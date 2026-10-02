@@ -28,7 +28,8 @@ import {
   startE2E,
   toConfirm,
   toggleEuroSwitch,
-  euroSwitchChecked
+  euroSwitchChecked,
+  startCompare
 } from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
@@ -126,8 +127,7 @@ async function pickYear(scene: Locator, year: number): Promise<void> {
 
 // «Confronta due anni» fra due anni: restituisce il testo del pannello che compare.
 async function compareYears(scene: Locator, from: number, to: number): Promise<string> {
-  const start = scene.locator("[data-compare-start]");
-  if (await start.isVisible()) await start.click();
+  if (!(await scene.locator("[data-compare-from]").isVisible())) await startCompare(scene);
   await scene.locator("[data-compare-from]").selectOption(String(from));
   await scene.locator("[data-compare-to]").selectOption(String(to));
   const panel = scene.locator(".timeline-compare");
@@ -163,15 +163,20 @@ async function dashedLines(scene: Locator): Promise<number> {
 }
 
 // Comandi visibili (button, select, input, summary) di <main> che toccano la prima schermata.
-async function controlsInFirstScreen(page: Page): Promise<readonly string[]> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary)')]
-      .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-      .filter(element => {
-        const rect = element.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight - 1;
-      })
-      .map(element => `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`} «${element.textContent.trim().slice(0, 30)}»`)
+// allowed: un contenitore i cui comandi sono ammessi nella prima schermata (la fila degli anni sopra il
+// grafico, #45); vuoto = nessuno.
+async function controlsInFirstScreen(page: Page, allowed = ""): Promise<readonly string[]> {
+  return page.evaluate(
+    within =>
+      [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary)')]
+        .filter(element => within === "" || element.closest(within) === null)
+        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+        .filter(element => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight - 1;
+        })
+        .map(element => `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`} «${element.textContent.trim().slice(0, 30)}»`),
+    allowed
   );
 }
 
@@ -260,7 +265,10 @@ check(
     assert.ok(figure.y + figure.height <= fold, `la cifra della prima scheda finisce a ${Math.round(figure.y + figure.height)} px, oltre la prima schermata`);
     assert.ok(chart.y >= answer.y + answer.height, `il grafico (${Math.round(chart.y)} px) viene dopo la frase`);
     assert.ok(chart.y < fold, `il grafico parte a ${Math.round(chart.y)} px, fuori dalla prima schermata`);
-    assert.deepEqual(await controlsInFirstScreen(page), []);
+    // La fila degli anni sta sopra il grafico (#45): è l'unico comando ammesso, e viene dopo la cifra.
+    const years = must(await page.locator("#pensions-playground .timeline-controls").first().boundingBox(), "fila degli anni");
+    assert.ok(years.y >= figure.y + figure.height - 1, "la fila degli anni viene dopo la cifra della prima scheda");
+    assert.deepEqual(await controlsInFirstScreen(page, "#pensions-playground .timeline-controls"), []);
     assert.deepEqual((await firstScreen(page)).controlsBeforeAnswer, []);
   }
 );
@@ -482,10 +490,15 @@ check(
       `la cifra sta a ${answer.top}–${answer.bottom} px dal bordo della scheda (misurato nella #36: 189)`
     );
     assert.ok(chart.bottom <= 844, `il grafico finisce a ${chart.bottom} px dal bordo della scheda: oltre la prima schermata`);
-    assert.ok(
-      Math.abs(chart.top - 317) <= 60 && Math.abs(chart.bottom - 597) <= 60,
-      `grafico fra ${chart.top} e ${chart.bottom} px (misurato nella #36: 317-597)`
+    // Dalla #45 la fila degli anni sta fra la cifra e il grafico: il grafico parte sotto di lei.
+    const years = must(
+      await scene.evaluate(node => {
+        const row = node.querySelector(".timeline-controls")?.getBoundingClientRect();
+        return row === undefined ? null : Math.round(row.bottom - node.getBoundingClientRect().top);
+      }),
+      "fila degli anni"
     );
+    assert.ok(years <= chart.top + 1, `la fila degli anni (fino a ${years} px) sta sopra il grafico (da ${chart.top} px)`);
     const lead = await readText(scene.locator("#pensions-workers-lead"));
     assert.ok(
       lead.includes("da 15 a 64 anni, in media nell’anno") && lead.includes("al 31 dicembre") && lead.includes("chi ne riceve due conta una volta"),
@@ -1003,7 +1016,8 @@ const TRANSLATE_EN = translator(EN);
 
 function englishLead(lead: Lead | null): string {
   const found = must(lead, "frase d'apertura inglese");
-  return norm(`${found.answer} ${found.more}`);
+  // Dalla #45 il modello separa l'attacco (governo e periodo) dalla risposta: la frase è intro, risposta, resto.
+  return norm(`${found.intro} ${found.answer} ${found.more}`);
 }
 
 // La frase italiana di /lavoro ricostruita qui, sul modello scritto in docs/comportamento-atteso.md.

@@ -18,7 +18,8 @@ import {
   waitForData,
   type Lang,
   toggleEuroSwitch,
-  euroSwitchChecked
+  euroSwitchChecked,
+  startCompare
 } from "./harness.ts";
 
 const run = await startE2E();
@@ -427,7 +428,8 @@ for (const timeline of TIMELINES) {
       assert.equal(await chips.nth(2).getAttribute("aria-pressed"), "true", "l'ultimo è scelto");
       assert.equal(await chips.nth(0).getAttribute("aria-pressed"), "false");
       assert.match(normalizeText(await controls.locator("[data-all-years]").innerText()), /^Tutti gli anni/);
-      assert.equal(normalizeText(await controls.locator("[data-compare-start]").innerText()), "Confronta due anni");
+      // A 1280 px «Confronta due anni» sta in fila (#45: sotto i 768 px sta nell'elenco degli anni).
+      assert.equal(normalizeText(await controls.locator("[data-compare-start].compare-inline").innerText()), "Confronta due anni");
       await chips.nth(0).click();
       await settle(page);
       assert.equal(await chips.nth(0).getAttribute("aria-pressed"), "true", "il tocco sceglie l'anno");
@@ -523,7 +525,7 @@ check(
     const page = await open("/pensioni", sizeFor(1280));
     const card = page.locator("#pensions-playground");
     const chart = chartOf(page, "#pensions-playground");
-    await card.locator("[data-compare-start]").click();
+    await startCompare(card);
     await settle(page);
     const from = card.locator("[data-compare-from]");
     const to = card.locator("[data-compare-to]");
@@ -548,7 +550,7 @@ toConfirm(run, "SITO-54", "il confronto parte dall'anno prima di quello scelto, 
   const card = page.locator("#pensions-playground");
   const chart = chartOf(page, "#pensions-playground");
   const chosen = (await chartYears(chart)).selected;
-  await card.locator("[data-compare-start]").click();
+  await startCompare(card);
   await settle(page);
   const panel = await compareText(chart);
   observe("pannello", panel);
@@ -717,7 +719,7 @@ check(
     const spend = page.locator("#pensions-playground");
     await spend.scrollIntoViewIfNeeded();
     await toggleEuroSwitch(spend.locator(".euro-switch"));
-    await spend.locator("[data-compare-start]").click();
+    await startCompare(spend);
     await settle(page);
     await spend.locator(".playground-share").click();
     await page.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);

@@ -291,8 +291,9 @@ async function mainSeriesColors(page: Page, scope: string): Promise<readonly str
       const fill = shape.getAttribute("fill");
       const width = Number.parseFloat(shape.getAttribute("stroke-width") ?? "0");
       if (shape.tagName === "path" && stroke !== null && stroke !== "none" && width >= 2) colors.push(`stroke ${stroke}`);
+      // Dalla #45 le barre sono path pieni (angoli arrotondati), non più rect: contano come i rect.
       else if (
-        shape.tagName === "rect" &&
+        (shape.tagName === "rect" || shape.tagName === "path") &&
         fill !== null &&
         fill !== "none" &&
         shape.getBoundingClientRect().width > 3 &&

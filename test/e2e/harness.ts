@@ -664,6 +664,21 @@ export async function tapTargets(page: Page): Promise<readonly TapTarget[]> {
   return page.evaluate(measureTapTargets, FIELD_BOX_SELECTOR);
 }
 
+// ─── «Confronta due anni» (#45) ──────────────────────────────────────────────────────────────
+
+// «Confronta due anni» c'è tre volte nella fila degli anni: in fila da 768 px (.compare-inline), e
+// sotto i 768 px dentro l'elenco di «Tutti gli anni» (finestra o riquadro, .year-picker-compare).
+// Il foglio di stile ne mostra uno per larghezza. Questo aiuto preme quello che il lettore vede.
+export async function startCompare(scope: Locator): Promise<void> {
+  const inline = scope.locator("[data-compare-start].compare-inline").first();
+  if (await inline.isVisible()) {
+    await inline.click();
+    return;
+  }
+  await scope.locator("[data-all-years]").first().click();
+  await scope.locator("[data-compare-start].year-picker-compare:visible").first().click();
+}
+
 // ─── Il commutatore «Come pubblicato / Rivalutato a oggi» (D36) ────────────────────────────────
 
 // Il commutatore delle schede in euro è un gruppo di due pulsanti (.euro-switch, con

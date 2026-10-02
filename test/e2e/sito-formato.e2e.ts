@@ -674,10 +674,13 @@ async function hoverEveryChart(page: Page): Promise<void> {
       .map(element => {
         element.scrollIntoView({ block: "center", behavior: "instant" });
         const rect = element.getBoundingClientRect();
-        return { index: elements.indexOf(element), width: rect.width, height: rect.height };
+        // Un grafico coperto da un altro elemento non riceve il puntatore e non può aprire suggerimenti:
+        // sulla home la scheda del carosello si tocca tutta (#45) e copre il piccolo grafico.
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return { index: elements.indexOf(element), width: rect.width, height: rect.height, reachable: hit !== null && element.contains(hit) };
       })
   );
-  for (const box of boxes) {
+  for (const box of boxes.filter(item => item.reachable)) {
     const chart = page.locator("[_echarts_instance_]").nth(box.index);
     await chart.scrollIntoViewIfNeeded();
     for (const fraction of [0.2, 0.5, 0.8]) {

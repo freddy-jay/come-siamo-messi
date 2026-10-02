@@ -24,7 +24,8 @@ import {
   waitForData,
   type OpenOptions,
   toggleEuroSwitch,
-  euroSwitchChecked
+  euroSwitchChecked,
+  startCompare
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
@@ -427,29 +428,23 @@ check(run, "DEB-03", "subito dopo la frase il PIL è spiegato fra parentesi («p
   assert.match(after, /^Il PIL \(prodotto interno lordo\)/);
 });
 
+// La prima schermata secondo il design system (03-page-anatomy): titolo, frase e l'inizio della risposta
+// sopra la piega; del grafico basta l'inizio. Dalla #45 la fila degli anni sta sopra il grafico.
 check(
   run,
   "DEB-04",
-  "a 390×844 si vedono h1, frase e il grafico dello stock tutto intero; la fila degli anni viene dopo, e prima di lei nessun comando tranne il grafico",
+  "a 390×844 si vedono h1, frase, cifra della prima scheda e l'inizio del grafico; la fila degli anni sta fra la cifra e il grafico, e prima della frase nessun comando",
   async ({ open }) => {
     const page = await open(DEB_PATH);
     const screen = await firstScreen(page);
     assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "titolo e frase nella prima schermata");
-    const chart = page.locator("#debt-playground-stage .stage-echart");
-    const box = must(await chart.boundingBox(), "il grafico");
-    assert.ok(
-      box.y >= 0 && box.y + box.height <= FIRST_SCREEN.height,
-      `il grafico sta tutto nella prima schermata (da ${Math.round(box.y)} a ${Math.round(box.y + box.height)} px)`
-    );
+    assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
+    const figure = must(await page.locator("#debt-playground [data-playground-answer] b").first().boundingBox(), "la cifra della prima scheda");
+    assert.ok(figure.y + figure.height <= FIRST_SCREEN.height, `la cifra della prima scheda finisce a ${Math.round(figure.y + figure.height)} px`);
+    const chart = must(await page.locator("#debt-playground-stage .stage-echart").boundingBox(), "il grafico");
+    assert.ok(chart.y < FIRST_SCREEN.height, `il grafico parte a ${Math.round(chart.y)} px, fuori dalla prima schermata`);
     const years = must(await page.locator("#debt-playground-stage .timeline-controls").boundingBox(), "la fila degli anni");
-    assert.ok(years.y >= box.y + box.height - 1, "la fila degli anni viene dopo il grafico");
-    const before = await page.locator("main").evaluate((main, limit) => {
-      return [...main.querySelectorAll('button, select, input:not([type="hidden"]), summary, [role="slider"]')]
-        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-        .filter(element => element.getBoundingClientRect().top < limit)
-        .map(element => element.getAttribute("role") ?? element.tagName.toLowerCase());
-    }, years.y);
-    assert.deepEqual(before, ["slider"], "prima della fila degli anni c'è solo il grafico");
+    assert.ok(years.y >= figure.y + figure.height - 1 && years.y + years.height <= chart.y + 1, "la fila degli anni sta fra la cifra e il grafico");
   }
 );
 
@@ -558,7 +553,7 @@ check(
     await page.keyboard.press("Escape");
     await settle(page);
     assert.equal(await panel.isVisible(), false, "Esc chiude il confronto");
-    await card.locator("[data-compare-start]").click();
+    await startCompare(card);
     await settle(page);
     assert.equal(await card.locator("[data-compare-from]").isVisible(), true, "compare il menu Da");
     assert.equal(await card.locator("[data-compare-to]").isVisible(), true, "compare il menu A");
@@ -640,7 +635,7 @@ check(run, "DEB-10", "con «In euro di oggi» acceso il 2000 resta in euro come 
 
 check(run, "DEB-11", "con «In euro di oggi» acceso confrontare il 2000 con un anno coperto: il confronto è rifiutato", async ({ open }) => {
   const { page, card } = await openRealStock(open);
-  await card.locator("[data-compare-start]").click();
+  await startCompare(card);
   await settle(page);
   await card.locator("[data-compare-from]").selectOption("2000");
   await card.locator("[data-compare-to]").selectOption("2010");
@@ -1401,7 +1396,8 @@ check(
     assert.equal(await steps.count(), 2, "l'esempio disegna i suoi due passaggi");
     const start = inflation.startYear;
     const expected = (100 * must(inflation.index[String(LATEST_INFLATION_YEAR)], "indice")) / must(inflation.index[String(start)], "indice");
-    assert.equal(await textOf(steps.nth(0)), `${start} 100 € prezzo di riferimento`);
+    // Dalla #45 cifra e unità sono legate dallo spazio indivisibile (SITO-34).
+    assert.equal(await textOf(steps.nth(0)), `${start} 100${NBSP}€ prezzo di riferimento`);
     assert.ok((await textOf(steps.nth(1))).replaceAll(NBSP, " ").startsWith(`${LATEST_INFLATION_YEAR} ≈ ${num(expected, 1)} €`), await textOf(steps.nth(1)));
   }
 );
