@@ -127,7 +127,8 @@ void test("la nota del PIL è il calo percentuale più forte fra due trimestri d
   const note = growthFallNote(IT, { words: comeVaWords(IT, "it-IT"), period: quarterPeriod }, data);
   assert.ok(note !== null);
   assert.equal(note.key, data.gdp.quarters[best.index]);
-  assert.ok(note.text.endsWith(`−${Math.abs(best.change).toFixed(1).replace(".", ",")}% in un trimestre`), note.text);
+  assert.ok(note.text.endsWith(`: −${Math.abs(best.change).toFixed(1).replace(".", ",")}%`), note.text);
+  assert.match(note.aria, /fra due trimestri/);
   assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
 });
 
