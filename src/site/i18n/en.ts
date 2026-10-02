@@ -2303,5 +2303,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The fiscal residual, revenue minus spending, is not published by the source: the portal calculates it. There are {0} territories: 19 regions plus the autonomous provinces of Trento and Bolzano.",
   "Entrate, spese e residuo in miliardi di euro, {0}, dal residuo più alto. Residuo: calcolo del portale.":
     "Revenue, spending and residual in billions of euros, {0}, highest residual first. Residual: portal calculation.",
-  "Conti Pubblici Territoriali, Presidenza del Consiglio": "Conti Pubblici Territoriali, Presidency of the Council of Ministers"
+  "Conti Pubblici Territoriali, Presidenza del Consiglio": "Conti Pubblici Territoriali, Presidency of the Council of Ministers",
+  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}."
 };
