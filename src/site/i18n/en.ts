@@ -2097,8 +2097,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} ({1}°)": "{0} (no. {1})",
   "UE-27 nel complesso": "EU-27 as a whole",
   "L’Italia ha {0} dell’UE{1}: {2}{3} del PIL nel {4}": "Italy has {0} in the EU{1}: {2}{3} of GDP in {4}",
-  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.":
-    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Higher only means more debt.",
+  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.":
+    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Ranking: portal calculation; higher only means more debt.",
   "Debito pubblico in % del PIL nel {0}: {1}. La classifica intera è nei dettagli.":
     "Public debt as a % of GDP in {0}: {1}. The full ranking is in the details.",
   "Debito lordo consolidato delle amministrazioni pubbliche in rapporto al PIL, come lo pubblica Eurostat per la procedura sui disavanzi eccessivi, a fine anno.":
@@ -2123,8 +2123,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Persone per reddito complessivo dichiarato, anno d’imposta {0}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfettari.":
     "People by total declared income, tax year {0}. Shares: portal calculation on MEF data; flat-rate scheme income excluded.",
   "Anno d’imposta {0}: fino a {1} {2}, oltre {3} di chi ha dichiarato un reddito.": "Tax year {0}: up to {1} {2}, above {3} of those who declared an income.",
-  "Fino a {0}": "Up to {0}",
-  "Oltre {0}": "Above {0}",
+  "Fino alla soglia": "Up to the threshold",
+  "Sopra la soglia": "Above the threshold",
   "Reddito complessivo dichiarato ai fini IRPEF, con la cedolare secca; senza i redditi dei regimi forfetario e di vantaggio (quadro LM), come nei dati del MEF. Contano anche le dichiarazioni con reddito zero o negativo. Entro la soglia: {0} su {1}.":
     "Total income declared for IRPEF (personal income tax), including the flat tax on rents; without the income of the flat-rate and start-up schemes (section LM), as in the MEF data. Returns with zero or negative income count too. Within the threshold: {0} out of {1}.",
   "Il MEF non pubblica alcune celle con pochi contribuenti: la quota è calcolata sui due estremi possibili e arrotondata all’intero, che per tutti e due è lo stesso.":
