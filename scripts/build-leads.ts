@@ -186,7 +186,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "labour-caption": ({ t }) => labourCaption(t, "employed"),
   // /crescita e /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
   ...lightCardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  "growth-caption": ({ t, locale }) => growthCaption(t, locale, snapshot("come-va.json", isComeVaSnapshot)),
+  "growth-caption": ({ t }) => growthCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.

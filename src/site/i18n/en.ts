@@ -335,7 +335,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Impatto maggiore": "Biggest impact",
   "{0} sulla voce": "{0} on the item",
   "base precedente non confrontabile": "previous base not comparable",
-  "{0}, bilancio dello Stato": "{0}, State budget",
+  "Italia, {0}": "Italy, {0}",
   "Dal {0}": "Since {0}",
   "dal {0} di allora": "from {0} back then",
   "Quota delle politiche previdenziali sulle spese finali dello Stato": "Share of pension policy in the State’s final spending",
@@ -1181,10 +1181,9 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, {1}: {2}": "{0}, {1}: {2}",
   "Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.":
     "Residual by year, € bn of each year, portal calculation on CPT data. Tap a year.",
-  "Solo il bilancio dello Stato, {0}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.":
-    "Only the State budget, {0}, as published by BDAP: not total public spending, so it cannot be compared with the residual.",
-  "Le regioni grandi spendono di più perché hanno più abitanti.": "Large regions spend more because they have more inhabitants.",
-  "Il tratteggio è il valore Italia.": "The dashed line is the value for Italy.",
+  "Solo il bilancio dello Stato (BDAP): non la spesa pubblica totale, quindi non si confronta con il residuo.":
+    "Only the State budget (BDAP): not total public spending, so it cannot be compared with the residual.",
+  "Le regioni grandi hanno più abitanti.": "Large regions have more inhabitants.",
   "per vedere com’è cambiata dal {0}.": "to see how it has changed since {0}.",
   Residuo: "Residual",
   "{0} su {1}": "{0} of {1}",
@@ -1280,9 +1279,10 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
   "Nella UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
     "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
-  "Ogni linea parte da 100 al primo trimestre disponibile.": "Every line starts at 100 in the first available quarter.",
-  "Ogni linea parte da 100 all’inizio del governo scelto: {0} vuol dire {1}.": "Every line starts at 100 at the start of the chosen government: {0} means {1}.",
-  "Ogni linea parte da 100 all’inizio del governo scelto.": "Every line starts at 100 at the start of the chosen government.",
+  "Ogni linea parte da 100 al primo trimestre disponibile: 105 vuol dire +5%.": "Every line starts at 100 in the first available quarter: 105 means +5%.",
+  "Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%.":
+    "Every line starts at 100 when the chosen government took office: 105 means +5%.",
+  "… altre {0} …": "… {0} more …",
   "Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.": "Index recalculated by the portal from Eurostat GDP at constant prices.",
   "Il {0} italiano è nei dettagli.": "Italy’s {0} figure is in the details.",
   "Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al {0}, ultimo anno con i dati di tutte e due.":

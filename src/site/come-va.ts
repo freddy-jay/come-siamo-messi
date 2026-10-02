@@ -1012,7 +1012,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // L'indice ricalcolato meno 100 è la variazione: 102,6 → «+2,6%».
       endValue: value => percentDelta(value - 100),
       // La didascalia dice come leggere l'indice con il numero vero dell'Italia: 102,6 vuol dire +2,6%.
-      captionFor: governmentId => growthCaption(t, locale, snapshot, governmentId),
+      captionFor: governmentId => growthCaption(t, snapshot, governmentId),
       methodNote: t`Il grafico prende l’indice del PIL di Eurostat (a prezzi costanti, destagionalizzato, 2015 = 100) e lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto: così tutte le linee partono dallo stesso punto e la distanza da 100 è la crescita. In tabella i valori come li pubblica Eurostat.`,
       sourceName: t`Eurostat, conti nazionali trimestrali`,
       tableCaption: t`PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.`,
