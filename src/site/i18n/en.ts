@@ -929,7 +929,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Gli anni scendono dal più recente al più lontano; nel grafico qui sopra vanno da sinistra a destra.":
     "Years run from the most recent down to the earliest; in the chart above they run from left to right.",
   "n.d.: valore non pubblicato per quell’anno.": "n/a: no value published for that year.",
-  "Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.": "Change the item below: health, education, defence, pensions.",
   "Nessun anno comune disponibile per questo confronto. Prova un’altra misura.": "No common year is available for this comparison. Try another measure.",
   "Anno aggiornato da {0} a {1}: è l’ultimo anno comune disponibile per questa selezione.":
     "Year changed from {0} to {1}: this is the latest common year available for this selection.",
@@ -1058,18 +1057,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.":
     "Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.",
   "Statistiche fiscali del Dipartimento delle Finanze": "Tax statistics from the Department of Finance",
-  "il debito pubblico italiano": "Italy’s public debt",
-  "la spesa per le pensioni in Italia": "Italy’s pension expenditure",
-  "la spesa pubblica italiana": "Italy’s total public expenditure",
-  "la spesa pubblica italiana in {0}": "Italy’s public spending on {0}",
-  "vale {0}{1} del prodotto interno lordo (PIL)": "is {0}{1} of gross domestic product (GDP)",
-  "assorbe {0}{1} della spesa pubblica": "takes {0}{1} of total public expenditure",
-  "vale {0} per abitante": "is {0} per person",
-  "il valore più alto tra i {0} Stati UE con dati": "the highest value among the {0} EU countries with data",
-  "il secondo valore più alto tra i {0} Stati UE (il più alto: {1})": "the second-highest value among the {0} EU countries (highest: {1})",
-  "{0}ª su {1} Stati UE, dal valore più alto al più basso": "ranked {0} of {1} EU countries, from highest to lowest",
-  "Nel {0} {1} {2}: {3}{4}.": "In {0}, {1} {2}: {3}{4}.",
-  "UE-27 nel complesso: {0}.": "EU-27 as a whole: {0}.",
   "65 anni e oltre": "Ages 65+",
   "{0} anni": "Ages {0}",
   "meno di {0}": "under {0}",
@@ -2066,6 +2053,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
     "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
   Scarto: "Gap",
+  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL ciascuna)":
+    "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP each)",
+  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL)": "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP)",
+  "meno soprattutto in {0} ({1}\u00a0punti ciascuna)": "less above all on {0} ({1}\u00a0points each)",
+  "meno soprattutto in {0} ({1}\u00a0punti)": "less above all on {0} ({1}\u00a0points)",
+  "Nel {0} l’Italia spende {1} e {2}.": "In {0}, Italy spends {1} and {2}.",
+  "Nel {0} l’Italia spende {1}.": "In {0}, Italy spends {1}.",
+  "Nel {0} l’Italia spende rispetto alla UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
+  "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.":
+    "Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.",
   "I punti vuoti sono dati provvisori.": "Hollow dots are provisional data.",
   "I punti vuoti sono segnalati dalla fonte.": "Hollow dots are flagged by the source.",
   "Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e la UE-27.":

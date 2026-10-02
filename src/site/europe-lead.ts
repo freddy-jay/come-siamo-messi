@@ -1,8 +1,10 @@
-// La frase d'apertura di /europa, pura: la usano la pagina (europe.ts, che la riscrive a ogni scelta)
-// e scripts/build-leads.ts, che la scrive nell'HTML con la scelta di partenza. Stessa funzione, stessi
-// byte: la pagina non salta quando i dati arrivano (D33). Sta fuori da europe-model.ts perché quello
-// è anche sul percorso critico delle tre pagine "Come va l'Italia?", che la frase non la usano.
-import { availableYears, observation, ranking } from "./europe-model.ts";
+// I testi della classifica di /europa, puri: i nomi delle voci e delle unità, il formato dei valori,
+// la scelta di partenza e la didascalia sotto le barre. Li usano la pagina (europe.ts), la scheda della
+// spesa (europe-spending-model.ts) e scripts/build-leads.ts, che scrive la didascalia nell'HTML: stessa
+// funzione, stessi byte, la pagina non salta quando i dati arrivano (D33). La frase d'apertura della
+// pagina è la risposta della prima scheda e sta in europe-spending-model.ts (spendingLead). Sta fuori
+// da europe-model.ts perché quello è anche sul percorso critico delle tre pagine "Come va l'Italia?".
+import { availableYears } from "./europe-model.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit, EuropeSeriesHolder } from "./europe-model.ts";
 import { numberFormat } from "./text.ts";
 import type { Translate } from "./types.ts";
@@ -52,75 +54,6 @@ export interface EuropeLeadChoice {
 export function defaultEuropeChoice(snapshot: EuropeSeriesHolder): EuropeLeadChoice | null {
   const year = availableYears(snapshot, "debt", "gdp", ["IT", "EU27_2020"]).at(-1);
   return year === undefined ? null : { metric: "debt", unit: "gdp", year, aggregate: "EU27_2020" };
-}
-
-// La risposta (in grassetto nella pagina) e il contesto che la segue. null se manca il valore
-// dell'Italia: la frase non si scrive senza il suo numero.
-export function europeLead(
-  t: Translate,
-  locale: string,
-  snapshot: EuropeSeriesHolder,
-  choice: EuropeLeadChoice
-): { readonly answer: string; readonly context: string } | null {
-  const italyValue = observation(snapshot, choice.metric, choice.unit, "IT", choice.year).value;
-  if (!isFiniteNumber(italyValue)) return null;
-  const ranks = ranking(snapshot, choice.metric, choice.unit, choice.year);
-  const italyRank = ranks.rows.find(row => row.geo === "IT");
-  const aggregate = observation(snapshot, choice.metric, choice.unit, choice.aggregate, choice.year);
-  const format = europeValueFormatter(t, locale);
-  const metricNames = europeMetricNames(t);
-  const label = (geo: string): string => countryName(locale, geo);
-  const name = metricNames[choice.metric];
-  const subject =
-    choice.metric === "debt"
-      ? t`il debito pubblico italiano`
-      : choice.metric === "pensions"
-        ? t`la spesa per le pensioni in Italia`
-        : choice.metric === "TOTAL"
-          ? t`la spesa pubblica italiana`
-          : t`la spesa pubblica italiana in ${name.toLocaleLowerCase(locale)}`;
-  // L'articolo davanti a un numero segue la pronuncia: "lo 0,9%", "l'8%", "l'11%", "l'81,7%", "il 137,1%".
-  // In inglese la traduzione lascia cadere il segnaposto dell'articolo.
-  const article = (value: number): string => {
-    if (!locale.startsWith("it")) return "";
-    const n = Math.floor(Math.abs(value));
-    if (n === 0) return "lo ";
-    const vowel =
-      n === 1 ||
-      n === 8 ||
-      n === 11 ||
-      (n >= 80 && n <= 89) ||
-      (n >= 800 && n <= 899) ||
-      (n >= 8000 && n <= 8999) ||
-      (n >= 11000 && n <= 11999) ||
-      (n >= 80000 && n <= 89999);
-    return vowel ? "l’" : "il ";
-  };
-  const measure =
-    choice.unit === "gdp"
-      ? t`vale ${article(italyValue)}${format(italyValue, choice.unit)} del prodotto interno lordo (PIL)`
-      : choice.unit === "spending"
-        ? t`assorbe ${article(italyValue)}${format(italyValue, choice.unit)} della spesa pubblica`
-        : t`vale ${format(italyValue, choice.unit)} per abitante`;
-  const count = ranks.rows.length;
-  const top = ranks.rows[0];
-  const first = top && top.geo !== "IT" ? label(top.geo) : "";
-  const position = !italyRank
-    ? ""
-    : italyRank.rank === 1
-      ? t`il valore più alto tra i ${count} Stati UE con dati`
-      : italyRank.rank === 2
-        ? t`il secondo valore più alto tra i ${count} Stati UE (il più alto: ${first})`
-        : t`${italyRank.rank}ª su ${count} Stati UE, dal valore più alto al più basso`;
-  const tied = italyRank?.tied ? ` (${t`a pari merito`})` : "";
-  // "scuola" mandava a vuoto: nel menu la voce si chiama "Istruzione" e chi la cercava alla S
-  // non la trovava. Le quattro parole citate sono ora i nomi esatti di quattro voci del menu.
-  // La risposta in grassetto, come su /pensioni: il resto della frase (il riferimento UE-27 e
-  // l’invito ai comandi) resta nel colore della frase d’apertura. PIL si scioglie la prima volta.
-  return {
-    answer: t`Nel ${choice.year} ${subject} ${measure}: ${position}${tied}.`,
-    context: `${t`UE-27 nel complesso: ${format(aggregate.value, choice.unit)}.`} ${t`Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.`}`
-  };
 }
 
 // Il nome dell'unità sotto la cifra e nelle tabelle.

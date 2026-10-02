@@ -7,6 +7,7 @@ import {
   spendingCaption,
   spendingCardFigure,
   spendingComparison,
+  spendingLead,
   spendingYear
 } from "../src/site/europe-spending-model.ts";
 import { COUNTRIES, historyExtremes, observation } from "../src/site/europe-model.ts";
@@ -182,4 +183,44 @@ void test("le linee di contesto nominano il più alto e il più basso nell'ultim
     assert.equal(observation(decoded, "debt", "gdp", found.highest, year).value, max);
     assert.equal(observation(decoded, "debt", "gdp", found.lowest, year).value, min);
   }
+});
+
+// La frase d'apertura di /europa è la risposta della prima scheda (D9): la voce più sopra la UE-27 e
+// quella più sotto, con gli scarti, e «calcolo del portale» accanto.
+void test("la frase d'apertura dice dove l'Italia spende di più e di meno della UE-27, ricalcolata dai valori grezzi", () => {
+  const data = wire();
+  const comparison = must(spendingComparison(decodeEuropeSnapshot(data)), "confronto");
+  const lead = must(spendingLead(it, "it-IT", comparison), "frase d'apertura");
+  const gaps = SPENDING_FUNCTIONS.map(fn => ({
+    fn,
+    gap: Math.round(must(raw(data, fn, "IT", comparison.year), fn) * 10) - Math.round(must(raw(data, fn, "EU27_2020", comparison.year), fn) * 10)
+  }));
+  const top = Math.max(...gaps.map(row => row.gap));
+  const bottom = Math.min(...gaps.map(row => row.gap));
+  const tenths = (value: number): string => `${Math.trunc(Math.abs(value) / 10)},${Math.abs(value) % 10}`;
+  assert.ok(lead.answer.startsWith(`Nel ${comparison.year} l’Italia spende `), lead.answer);
+  if (top > 0) assert.ok(lead.answer.includes(`(+${tenths(top)}${NBSP}punti percentuali di PIL`), lead.answer);
+  if (bottom < 0) assert.ok(lead.answer.includes(`(−${tenths(bottom)}${NBSP}punti`), lead.answer);
+  assert.match(lead.context, /calcolo del portale/);
+  // Con i dati del 5 settembre 2026.
+  if (comparison.year === 2024 && top === 17 && bottom === -8)
+    assert.equal(
+      lead.answer,
+      `Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale (+1,7${NBSP}punti percentuali di PIL) e meno soprattutto in sanità e istruzione (−0,8${NBSP}punti ciascuna).`
+    );
+  assert.ok(must(spendingLead(en, "en-GB", comparison), "frase inglese").answer.startsWith(`In ${comparison.year}, Italy spends `));
+});
+
+void test("la frase d'apertura con un lato solo nomina la UE-27 nella parte che resta", () => {
+  const above = must(spendingComparison(synthetic(complete(2024, 2, 1))), "tutte sopra");
+  assert.equal(
+    must(spendingLead(it, "it-IT", above), "sopra").answer,
+    `Nel 2024 l’Italia spende più della UE-27 soprattutto in servizi pubblici generali, difesa, ordine pubblico e sicurezza, affari economici, protezione dell’ambiente, abitazioni e servizi collettivi, sanità, cultura, ricreazione e religione, istruzione e protezione sociale (+1,0${NBSP}punti percentuali di PIL ciascuna).`
+  );
+  const below = must(spendingComparison(synthetic({ ...complete(2024, 1, 2), GF07: { IT: { 2024: 1 }, EU27_2020: { 2024: 3 } } })), "tutte sotto");
+  assert.equal(
+    must(spendingLead(it, "it-IT", below), "sotto").answer,
+    `Nel 2024 l’Italia spende rispetto alla UE-27 meno soprattutto in sanità (−2,0${NBSP}punti).`
+  );
+  assert.equal(spendingLead(it, "it-IT", must(spendingComparison(synthetic(complete(2024, 1, 1))), "pari")), null);
 });
