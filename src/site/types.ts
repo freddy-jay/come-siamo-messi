@@ -1004,6 +1004,76 @@ export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapsho
 }
 
 // ---------------------------------------------------------------------------
+// public/data/inequality.json — disuguaglianza dei redditi (Eurostat, EU-SILC)
+// ---------------------------------------------------------------------------
+
+// Un anno di una serie EU-SILC come la pubblica Eurostat. flag è la nota della fonte (b
+// interruzione di serie, p provvisorio), stringa vuota quando non c'è: un anno che Eurostat non
+// pubblica non ha una riga, non uno zero.
+export interface InequalityPoint {
+  readonly year: number;
+  readonly value: number;
+  readonly flag: string;
+}
+
+// La serie dell'indice di Gini di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
+export interface InequalityCountrySeries {
+  readonly geo: string;
+  readonly points: readonly InequalityPoint[];
+}
+
+// Un dataset letto, con il giorno dell'ultimo aggiornamento dichiarato da Eurostat nel CSV.
+export interface InequalityDataset extends EurostatDatasetRef {
+  readonly updated: string;
+}
+
+export interface InequalitySource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly InequalityDataset[];
+}
+
+export interface InequalityCoverage {
+  readonly giniStartYear: number;
+  readonly giniLatestYear: number;
+  readonly povertyStartYear: number;
+  readonly povertyLatestYear: number;
+}
+
+export interface InequalitySnapshot {
+  readonly source: InequalitySource;
+  readonly coverage: InequalityCoverage;
+  // L'indice di Gini del reddito disponibile equivalente (ilc_di12): Italia, UE-27 e i 27 Stati.
+  readonly gini: {
+    readonly italy: readonly InequalityPoint[];
+    readonly eu27: readonly InequalityPoint[];
+    readonly countries: readonly InequalityCountrySeries[];
+  };
+  // Il tasso di rischio di povertà, soglia al 60% della mediana nazionale (ilc_li02): Italia e UE-27.
+  readonly poverty: {
+    readonly italy: readonly InequalityPoint[];
+    readonly eu27: readonly InequalityPoint[];
+  };
+}
+
+export function isInequalitySnapshot(value: unknown): value is InequalitySnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const coverage = recordAt(value, "coverage");
+  const gini = recordAt(value, "gini");
+  const poverty = recordAt(value, "poverty");
+  return (
+    coverage !== undefined &&
+    hasNumbers(coverage, ["giniStartYear", "giniLatestYear", "povertyStartYear", "povertyLatestYear"]) &&
+    gini !== undefined &&
+    hasRecordArrays(gini, ["italy", "eu27", "countries"]) &&
+    poverty !== undefined &&
+    hasRecordArrays(poverty, ["italy", "eu27"])
+  );
+}
+
+// ---------------------------------------------------------------------------
 // public/data/wealth.json — conti distributivi della Banca d'Italia
 // ---------------------------------------------------------------------------
 
