@@ -304,6 +304,22 @@ export function seriesScale(
   return under.length ? valueScale(low, high, zeroBased, "headroom", Math.max(...under)) : scale;
 }
 
+// Dove sta l'unità scritta in cima all'asse, in pixel del disegno (zero al bordo sinistro e in alto
+// del disegno, negativo a sinistra, nella colonna delle tacche): serve a chi scrive un'etichetta vicino
+// (il punto scelto sul primo anno) per non coprirla. null se l'asse non ha unità.
+export interface UnitBox {
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+export function unitBox(theme: Theme, scale: AxisScale, axis: ValueAxisFormat, plot: PlotSize): UnitBox | null {
+  if (!axis.unit) return null;
+  const left = Math.max(tickTextWidth(theme, axis.tick(scale.min)), tickTextWidth(theme, axis.tick(scale.top))) + theme.chart.labelGap;
+  const center = ((scale.max - scale.top) / (scale.max - scale.min || 1)) * plot.height - UNIT_LINE;
+  return { right: tickTextWidth(theme, axis.unit) + HALO - left, top: center - UNIT_LINE / 2, bottom: center + UNIT_LINE / 2 };
+}
+
 // L'unità scritta una volta sola, in cima all'asse dei valori («mld €», «% del PIL»): sopra la tacca
 // più alta, allineata a sinistra con il suo numero, sulla riga di testo prima di lei. La tacca più
 // alta diventa un'etichetta di tre righe (unità, numero, una riga vuota) così il numero resta
@@ -525,8 +541,12 @@ export function lineWidth(theme: Theme, role: LineRole): number {
 // aggregato o un riferimento, punteggiato per l'area euro.
 export type LineDash = "solid" | "dashed" | "dotted";
 
+// Le linee piene hanno giunti e fine tondi (la tavola «Grafici più puliti»: la linea finisce morbida
+// sull'ultimo punto, e i gomiti dei trimestri non fanno spigoli); tratteggi e puntini restano dritti,
+// o i trattini si gonfierebbero in pillole.
 export function chartLine(theme: Theme, color: string, role: LineRole = "series", dash: LineDash = "solid"): EChartsLineStyle {
-  return { color, width: lineWidth(theme, role), type: dash };
+  const line = { color, width: lineWidth(theme, role), type: dash };
+  return dash === "solid" ? { ...line, cap: "round", join: "round" } : line;
 }
 
 // Quattro misure di punto: il punto di una serie, il punto scelto (o quello da guardare, come

@@ -33,6 +33,7 @@ import {
   tileSeam,
   textHalo,
   tileRadius,
+  unitBox,
   valueAxis,
   type ValueAxisFormat,
   seriesScale,
@@ -546,7 +547,11 @@ export function renderEchartsTimeLine(
       points.filter((item, other) => other !== index && near(item.value, other, above)).length +
       years.filter((year, other) => near(referenceValue(year), other, above)).length;
     const roomBelow = plotHeight - y > theme.chart.labelBelow + theme.chart.labelGap;
-    return roomBelow && crossing(true) > 0 && crossing(false) === 0;
+    // Sopra il punto l'etichetta coprirebbe l'unità in cima all'asse (il primo anno scelto, in alto a
+    // sinistra: «mila €» e «2010 · 200,1» sulla stessa riga).
+    const unit = unitBox(theme, scale, axis, { width: plotWidth, height: plotHeight });
+    const onUnit = unit !== null && left < unit.right && y - band < unit.bottom && y > unit.top;
+    return roomBelow && (onUnit || (crossing(true) > 0 && crossing(false) === 0));
   };
   const selectedMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => item.year === selectedYear);

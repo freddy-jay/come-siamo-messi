@@ -43,6 +43,9 @@ export interface EChartsLineStyle {
   readonly width?: number | undefined;
   readonly type?: string | undefined;
   readonly opacity?: number | undefined;
+  // Le estremità e i giunti della linea: tondi sulle linee piene (chart-theme.ts, chartLine).
+  readonly cap?: string | undefined;
+  readonly join?: string | undefined;
 }
 
 export interface EChartsItemStyle {
