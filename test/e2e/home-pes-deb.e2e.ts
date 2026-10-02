@@ -24,8 +24,7 @@ import {
   waitForData,
   type OpenOptions,
   toggleEuroSwitch,
-  euroSwitchChecked,
-  knownDefect
+  euroSwitchChecked
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
@@ -824,37 +823,29 @@ async function waitForScrollEnd(page: Page): Promise<void> {
   );
 }
 
-// DIFETTO NOTO [#39]: lo scorrimento verso la scheda parte una volta sola, prima che i grafici sopra
-// prendano la loro altezza (lo scheletro riserva 60 px in meno per grafico a 1280 px), e la scheda si
-// ferma circa 120 px sotto il punto giusto. Il difetto dipende dall'ordine di arrivo e non si presenta a
-// ogni apertura: il controllo apre l'indirizzo quattro volte e vuole la scheda al suo posto ogni volta.
-// Così il difetto noto non «sparisce» per caso, e il giorno in cui è corretto davvero il test lo dice.
+// DEB-17 (era un DIFETTO NOTO, corretto con la #45): la scheda deve essere al suo posto a ogni apertura,
+// non solo di solito; il controllo apre l'indirizzo quattro volte.
 const DEB_DEEP_LINK_TRIES = 4;
 
-knownDefect(
-  run,
-  "DEB-17",
-  "?scene=holders&anno=2021&voce=householdsOther scorre ai detentori con quell'anno e quella voce, a ogni apertura",
-  async ({ open }) => {
-    for (let attempt = 1; attempt <= DEB_DEEP_LINK_TRIES; attempt += 1) {
-      const page = await open(`${DEB_PATH}?scene=holders&anno=2021&voce=householdsOther`, { width: 1280, height: HEIGHTS[1280] });
-      const card = page.locator("#debt-holders");
-      await page.waitForTimeout(300);
-      await waitForScrollEnd(page);
-      const top = await card.evaluate(element => element.getBoundingClientRect().top);
-      assert.ok(Math.abs(top - 96) <= 24, `apertura ${attempt}: il bordo superiore della scheda sta a circa 96 px (è a ${Math.round(top)})`);
-      const big = await bigFigure(card);
-      assert.equal(big[0], `${must(await card.locator('[data-stage-key="slice"][data-stage-value="householdsOther"] b').textContent(), "etichetta")}, 2021`);
-      assert.equal(
-        await card.locator('.recent-years .year-chip[aria-pressed="true"], .year-picker .year-chip[aria-pressed="true"]').first().getAttribute("data-year"),
-        "2021"
-      );
-      await page.context().close();
-    }
+check(run, "DEB-17", "?scene=holders&anno=2021&voce=householdsOther scorre ai detentori con quell'anno e quella voce, a ogni apertura", async ({ open }) => {
+  for (let attempt = 1; attempt <= DEB_DEEP_LINK_TRIES; attempt += 1) {
+    const page = await open(`${DEB_PATH}?scene=holders&anno=2021&voce=householdsOther`, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#debt-holders");
+    await page.waitForTimeout(300);
+    await waitForScrollEnd(page);
+    const top = await card.evaluate(element => element.getBoundingClientRect().top);
+    assert.ok(Math.abs(top - 96) <= 24, `apertura ${attempt}: il bordo superiore della scheda sta a circa 96 px (è a ${Math.round(top)})`);
+    const big = await bigFigure(card);
+    assert.equal(big[0], `${must(await card.locator('[data-stage-key="slice"][data-stage-value="householdsOther"] b').textContent(), "etichetta")}, 2021`);
+    assert.equal(
+      await card.locator('.recent-years .year-chip[aria-pressed="true"], .year-picker .year-chip[aria-pressed="true"]').first().getAttribute("data-year"),
+      "2021"
+    );
+    await page.context().close();
   }
-);
+});
 
-knownDefect(run, "DEB-17", "?scene=maturity apre il dettaglio della durata e la pagina ci scorre, a ogni apertura", async ({ open }) => {
+check(run, "DEB-17", "?scene=maturity apre il dettaglio della durata e la pagina ci scorre, a ogni apertura", async ({ open }) => {
   for (let attempt = 1; attempt <= DEB_DEEP_LINK_TRIES; attempt += 1) {
     const page = await open(`${DEB_PATH}?scene=maturity&anno=2022&voce=y10to30`, { width: 1280, height: HEIGHTS[1280] });
     await page.waitForTimeout(300);

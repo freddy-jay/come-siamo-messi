@@ -22,7 +22,6 @@ import {
   waitForData,
   toggleEuroSwitch,
   euroSwitchChecked,
-  knownDefect,
   delayRequests,
   isEchartsScript
 } from "./harness.ts";
@@ -51,6 +50,9 @@ const territorial: TerritorialAccountsSnapshot = await loadSnapshot("territorial
 // europe.json è il formato compatto di trasporto: le serie si ricavano con la stessa funzione del sito.
 const europe: EuropeSnapshot = decodeEuropeSnapshot(await loadSnapshot("europe", isEuropeWireSnapshot));
 const wealth: WealthSnapshot = await loadSnapshot("wealth", isWealthSnapshot);
+// In cima con gli altri snapshot: un await a livello di file dopo che i test sono registrati lascia
+// partire e finire i test (e chiudere il browser) prima che arrivi, con --test-name-pattern.
+const stateSpending = await loadStateSpending();
 
 const NBSP = " ";
 const MINUS = "−";
@@ -607,8 +609,6 @@ async function loadStateSpending(): Promise<StateSpendingJson> {
     throw new E2EError("state-spending-regions.json: forma inattesa");
   return { years: years.filter((year): year is number => typeof year === "number"), territories };
 }
-
-const stateSpending = await loadStateSpending();
 
 check(run, "REG-11", "«Quanto spende lo Stato in ogni regione?» disegna il grafico all'apertura e segue «Misura» e «Anno»", async ({ open }) => {
   const page = await open("/regioni");
@@ -1689,10 +1689,9 @@ check(
 
 // La risposta della prima scheda porta la quota del 10% più ricco: la frase in cima dice la mediana
 // e le quote non le ripete (D27), quindi il confronto è fra la barra e la risposta della scheda.
-// DIFETTO NOTO [#39; causa in #44]: quando la libreria dei grafici arriva dopo la scheda, mountCategoryBars
-// (src/site/app/charts.ts) ridisegna senza la base pubblicata e rifà le quote sul loro totale (100,1):
-// la barra dice 60,3% e la risposta 60,4% (D29). La libreria in ritardo rende il difetto ripetibile.
-knownDefect(
+// RIC-06 (era un DIFETTO NOTO, corretto con la #45): anche con la libreria dei grafici in ritardo la barra
+// dice la quota pubblicata.
+check(
   run,
   "RIC-06",
   "la barra del 10% più ricco e la risposta della prima scheda dicono la stessa quota, quella pubblicata, anche con i grafici in ritardo",
@@ -2030,9 +2029,8 @@ const SCENE_PROBES: readonly SceneProbe[] = [
   { path: "/ricchezza?scene=quanto&misura=total&anno=2015", card: "#wealth-quanto", expectText: /Totale.*2015|2015/ }
 ];
 
-// DIFETTO NOTO [#39]: con ?scene=conti a 390 px lo scorrimento si calcola mentre le schede sopra crescono
-// ancora, e la scheda si ferma a circa 490 px dal bordo invece di 96.
-knownDefect(run, "RIC-18", "un indirizzo con ?scene=…&misura=…&anno=… apre il dettaglio e porta alla scheda, con misura e anno scelti", async ({ open }) => {
+// RIC-18 (era un DIFETTO NOTO, corretto con la #45).
+check(run, "RIC-18", "un indirizzo con ?scene=…&misura=…&anno=… apre il dettaglio e porta alla scheda, con misura e anno scelti", async ({ open }) => {
   for (const probe of SCENE_PROBES) {
     const page = await open(probe.path);
     await settleScroll(page);
@@ -2105,8 +2103,8 @@ check(run, "RIC-22", "fuori dal dettaglio «Altre 5 domande» le domande in vist
   }
 });
 
-// DIFETTO NOTO [#39; causa in #44]: lo stesso di RIC-06, a ogni larghezza e nei due temi.
-knownDefect(
+// RIC-23 (era un DIFETTO NOTO, corretto con la #45): lo stesso di RIC-06, a ogni larghezza e nei due temi.
+check(
   run,
   "RIC-23",
   "la barra del 10% più ricco non ha una quota diversa dalla risposta della scheda, a ogni larghezza e nei due temi, anche con i grafici in ritardo",

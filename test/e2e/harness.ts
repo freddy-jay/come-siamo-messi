@@ -161,7 +161,8 @@ export interface Oracle {
 }
 
 // I codici elencati sotto un titolo del riepilogo: «- LAV-06, CRE-06: …» dà LAV-06 e CRE-06.
-function listedIds(lines: readonly string[], heading: string): Set<string> {
+// I difetti noti possono essere zero (allowEmpty): il riepilogo lo dice con una riga senza codici.
+function listedIds(lines: readonly string[], heading: string, allowEmpty = false): Set<string> {
   const start = lines.indexOf(heading);
   if (start === -1) throw new OracleError(`docs/comportamento-atteso.md: manca il titolo «${heading}» nel riepilogo`);
   const found = new Set<string>();
@@ -171,7 +172,7 @@ function listedIds(lines: readonly string[], heading: string): Set<string> {
     const colon = line.indexOf(":");
     for (const match of (colon === -1 ? line : line.slice(0, colon)).matchAll(/[A-Z]+-\d{2,3}/g)) found.add(match[0]);
   }
-  if (found.size === 0) throw new OracleError(`docs/comportamento-atteso.md: nessun codice sotto «${heading}»`);
+  if (found.size === 0 && !allowEmpty) throw new OracleError(`docs/comportamento-atteso.md: nessun codice sotto «${heading}»`);
   return found;
 }
 
@@ -184,7 +185,7 @@ export function parseOracle(markdown: string): Oracle {
   if (summaryStart === -1) throw new OracleError("docs/comportamento-atteso.md: manca «## Riepilogo per la suite»");
   const summary = text.slice(summaryStart).split("\n");
   const toConfirm = new Set([...listedIds(summary, "### Da confermare"), ...listedIds(summary, "### Da confermare all'unione")]);
-  const knownDefects = listedIds(summary, "### Difetti noti (fallimenti attesi)");
+  const knownDefects = listedIds(summary, "### Difetti noti (fallimenti attesi)", true);
   for (const id of [...toConfirm, ...knownDefects]) {
     if (!ids.has(id)) throw new OracleError(`docs/comportamento-atteso.md: ${id} sta nel riepilogo ma non è definito`);
   }

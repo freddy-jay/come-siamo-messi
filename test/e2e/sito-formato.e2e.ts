@@ -9,7 +9,6 @@ import {
   SITE_PAGES,
   WIDTHS,
   check,
-  knownDefect,
   normalizeText,
   openAllDetails,
   openPage,
@@ -20,7 +19,7 @@ import {
   toConfirm,
   type Lang
 } from "./harness.ts";
-import { checkHealthyCell, figureProblems, visibleBlocks, wrappedFigures } from "./sito-support.ts";
+import { figureProblems, visibleBlocks, wrappedFigures } from "./sito-support.ts";
 
 const run = await startE2E();
 
@@ -315,9 +314,6 @@ toConfirm(
 
 // ─── Cifre e testi: SITO-34, 35, 63…71 ───────────────────────────────────────────────────────
 
-// Le celle in difetto di SITO-34 (spazio semplice fra cifra e unità): vedi docs/comportamento-atteso.md.
-const SPACING_DEFECTS: readonly string[] = ["/debito-pubblico", "/europa", "/le-mie-tasse", "/viaggio-di-un-euro"];
-
 async function allBlocks(page: Page): Promise<readonly { readonly text: string; readonly where: string }[]> {
   return visibleBlocks(page, { openDetails: true });
 }
@@ -333,8 +329,7 @@ for (const entry of SITE_PAGES) {
     }
     assert.deepEqual([...new Set(found)], []);
   };
-  if (SPACING_DEFECTS.includes(entry.path)) knownDefect(run, "SITO-34", title, body);
-  else checkHealthyCell(run, "SITO-34", title, body);
+  check(run, "SITO-34", title, body);
 }
 
 for (const entry of SITE_PAGES) {
