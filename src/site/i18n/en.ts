@@ -1101,9 +1101,11 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
-  "mln": "million",
-  "mila": "thousand",
-  "indice": "index",
+  "€ su 100": "€ per 100",
+  "€ al litro": "€ per litre",
+  mln: "million",
+  mila: "thousand",
+  indice: "index",
   "%": "%",
   "mln €": "m €",
   "mila €": "thousand €",
@@ -1370,7 +1372,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Residuo fiscale per territorio nel {0}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
     "Fiscal residual by territory in {0}, billions of euros. Residual = revenue minus spending, calculated by this portal.",
   "{0}: residuo fiscale dal {1} al {2}. I valori sono nella tabella.": "{0}: fiscal residual from {1} to {2}. The values are in the table.",
-  mld: "bn",
   "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
   "Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.": "Enter your household’s net wealth to see where it stands.",

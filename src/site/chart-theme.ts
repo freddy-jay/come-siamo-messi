@@ -206,6 +206,12 @@ const HEADROOM = 0.06;
 const UNIT_LINE = 14;
 const UNIT_CLEAR = 9;
 
+// Lo spazio sotto la linea di base del testo a 12px (la discesa di Titillium con la sua interlinea):
+// serve a trasformare «la linea di base sta 12px sopra il centro del punto» nella distanza fra il
+// punto e il riquadro dell'etichetta, che è quella che ECharts chiede (e dove cade il centro di un'etichetta).
+const TEXT_DESCENT = 3;
+const TEXT_ASCENT = 11;
+
 // I passi tondi: 1, 2, 2,5 e 5 per una potenza di dieci.
 const ROUND_STEPS = [1, 2, 2.5, 5] as const;
 
@@ -257,7 +263,8 @@ export function seriesScale(
   extra: readonly number[],
   zeroBased: boolean,
   axis: ValueAxisFormat,
-  plot: PlotSize
+  plot: PlotSize,
+  firstLabel = true
 ): AxisScale {
   const values = [...series.filter((value): value is number => value !== null && Number.isFinite(value)), ...extra];
   if (!values.length) return valueScale(0, 1, zeroBased);
@@ -274,6 +281,13 @@ export function seriesScale(
     (value, index): value is number =>
       value !== null && Number.isFinite(value) && left + (index / last) * plot.width < unitEnd && Math.abs(y(value) - unitY) < UNIT_CLEAR
   );
+  // Il primo valore scritto sotto il suo punto (firstValueLabel) comincia dove comincia la linea, cioè
+  // sotto l'unità quando l'unità è più larga delle tacche: anche lui non deve finirci sopra.
+  const firstIndex = series.findIndex(value => value !== null && Number.isFinite(value));
+  const first = series[firstIndex];
+  const labelCenter = first == null ? null : y(first) + theme.chart.labelBelow - TEXT_ASCENT / 2;
+  if (firstLabel && first != null && labelCenter !== null && left + (firstIndex / last) * plot.width < unitEnd && Math.abs(labelCenter - unitY) < UNIT_LINE)
+    under.push(first);
   return under.length ? valueScale(low, high, zeroBased, "headroom", Math.max(...under)) : scale;
 }
 
@@ -365,13 +379,15 @@ export function yearLabels(theme: Theme, candidates: readonly YearCandidate[], w
   };
   shown.add(0);
   if (count === 1) return shown;
+  // Una tela non ancora disposta (larghezza zero): il primo e l'ultimo anno, finché non si misura.
+  if (width <= 0) return shown.add(count - 1);
   const last = box(count - 1);
   let previous = box(0);
   // Un anno tondo per decennio: per i dati trimestrali il primo trimestre di quell'anno.
   let lastRound: number | null = null;
   for (let index = 1; index < count - 1; index += 1) {
     const year = must(candidates[index], "anno candidato").year;
-    if (year % step !== 0 || year === lastRound || year === candidates[0]?.year) continue;
+    if (year % step !== 0 || year === lastRound || year === candidates[0]?.year || year === candidates[count - 1]?.year) continue;
     lastRound = year;
     const [start, end] = box(index);
     if (start - previous[1] < gap || last[0] - end < gap) continue;
@@ -399,12 +415,6 @@ export function yearAxisLabel(theme: Theme, dark = false): YearAxisLabel {
 // ---------------------------------------------------------------------------
 // Il primo valore e il punto scelto, scritti sulla linea
 // ---------------------------------------------------------------------------
-
-// Lo spazio sotto la linea di base del testo a 12px (la discesa di Titillium con la sua interlinea):
-// serve a trasformare «la linea di base sta 12px sopra il centro del punto» nella distanza fra il
-// punto e il riquadro dell'etichetta, che è quella che ECharts chiede.
-const TEXT_DESCENT = 3;
-const TEXT_ASCENT = 11;
 
 export type LabelAlign = "left" | "right" | "center";
 

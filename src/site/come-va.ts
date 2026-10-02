@@ -962,7 +962,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               {
                 width: Math.max(0, chartNode.clientWidth - labelRoom),
                 height: Math.max(0, chartNode.clientHeight - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
-              }
+              },
+              false
             ),
             { unit: axis.unit, tick: axis.tick }
           ),

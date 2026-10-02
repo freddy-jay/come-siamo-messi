@@ -79,6 +79,8 @@ export type InsightChart =
       // Il nome di ogni punto nel tooltip («T2 2026», «1° trimestre 2026») e l'unità dei valori.
       readonly pointLabels: readonly string[];
       readonly suffix: string;
+      // L'unità scritta una volta in cima all'asse dei valori («indice», «%»): le tacche sono nude.
+      readonly unit: string;
       readonly lines: readonly InsightLine[];
       // Un indice può adattare l'asse; una quota parte da zero (04, regole di codifica).
       readonly zeroBased: boolean;
@@ -320,6 +322,7 @@ export function growthInsight(t: Translate, locale: string, data: ComeVaSnapshot
       axisLabels: quarters.map(quarter => quarter.slice(0, 4)),
       pointLabels: quarters.map(quarter => quarterLabel(t, quarter)),
       suffix: "",
+      unit: t`indice`,
       lines: [
         { key: "EU27_2020", label: t`UE-27`, values: eu, role: "context", endLabel: t`UE-27 ${index(figures.eu)}`, startLabel: null },
         { key: "IT", label: t`Italia`, values: italy, role: "answer", endLabel: t`Italia ${index(figures.italy)}`, startLabel: null }
@@ -597,6 +600,7 @@ export function wealthInsight(t: Translate, locale: string, data: WealthSnapshot
       axisLabels: figures.points.map(point => String(point.year)),
       pointLabels: figures.points.map(point => wealthPeriodLabel(t, data.coverage, point.year)),
       suffix: "%",
+      unit: t`%`,
       lines: [
         {
           key: "d10",
