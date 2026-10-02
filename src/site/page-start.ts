@@ -15,7 +15,7 @@
 // la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
 // piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
-  "income" | "pensions" | "debt" | "wealth" | "execution" | "analysis" | "taxes" | "catalog" | "vocabulary" | "ownModule" | "static" | "home";
+  "income" | "pensions" | "debt" | "wealth" | "inequality" | "execution" | "analysis" | "taxes" | "catalog" | "vocabulary" | "ownModule" | "static" | "home";
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico, il carosello delle domande solo in home.
@@ -66,6 +66,8 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       module: "/app/wealth.js"
     }
   ],
+  // /disuguaglianza: lo snapshot EU-SILC e il modulo delle tre schede, solo qui.
+  ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], module: "/app/inequality.js" }],
   [
     // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
     "execution",

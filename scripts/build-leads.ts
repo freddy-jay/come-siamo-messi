@@ -76,6 +76,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
+  isInequalitySnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
@@ -83,6 +84,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
+import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rankingCardCaption } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { spendingCaption, spendingCardFigure, spendingComparison } from "../src/site/europe-spending-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
@@ -273,7 +275,13 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     const figure = perResidentFor();
     const dates = populationDates(locale);
     return figure === null || dates === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, dates.updated, dates.read);
-  }
+  },
+  // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
+  inequality: ({ t, locale }) => inequalityLead(t, locale, snapshot("inequality.json", isInequalitySnapshot)),
+  ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-europe-card", ({ t, locale }) => rankCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
+  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot))
 };
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {

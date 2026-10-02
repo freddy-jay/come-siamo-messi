@@ -155,6 +155,10 @@ Scelte di presentazione. La risposta è **quanti euro su 100 di costo del lavoro
 
 Limiti dichiarati: i tre profili sono casi tipo, non persone; il salario medio è quello di industria e servizi (sezioni NACE da B a N); dal 2024 le stime passano dall’OCSE al Centro comune di ricerca e il salario medio cambia; la benzina parte dal 2005; lo scenario dei 1.000 euro reinveste ogni anno al rendimento medio del decennale, senza bollo, commissioni né variazioni di prezzo dei titoli.
 
+## Pagina dedicata: disuguaglianza (2 ottobre 2026)
+
+**Pubblicata.** `/disuguaglianza`, «Quanto è diseguale l’Italia?», nel gruppo «Dove ti collochi?» accanto a Redditi e Ricchezza. Tre schede leggere (D38): l’indice di Gini del reddito dell’Italia dal 2014 con l’UE-27 in grigio, il tasso di rischio di povertà (sotto il 60% della mediana) dal 2004 con l’UE-27 dal 2013, e la posizione dell’Italia fra i 27 Stati UE per indice di Gini. Snapshot nuovo `inequality.json` (Eurostat EU-SILC, `ilc_di12` e `ilc_li02`), separato da `households.json` per non cambiare il tipo che usano Analisi e Ricchezza. Differenze dall’UE-27 e posizioni sono calcoli dichiarati del portale. Fuori: le cause (nessuna fonte dichiarata le attribuisce), la povertà assoluta ISTAT, il rapporto S80/S20.
+
 # Il vocabolario: che cosa vuol dire, in due righe
 
 La pagina `/vocabolario` (anche `/en/vocabolario`, issue #15) raccoglie le 23 parole dei conti pubblici che il sito usa, in quattro gruppi nell’ordine in cui un lettore le incontra (bilancio dello Stato, tasse, debito prezzi e lavoro, famiglie), ciascuna con due frasi, le pagine dove compare e la fonte ufficiale di cui segue l’uso (glossario della Ragioneria Generale dello Stato, legge 196/2009 per le missioni, Agenzia delle Entrate per gli scaglioni IRPEF, glossario Eurostat, ISTAT, Banca d’Italia, Conti Pubblici Territoriali). Le definizioni sono testo del portale, non citazioni, e la pagina lo dice. Non è nel menu: ci si arriva dal piede di ogni pagina, come al catalogo, e dalle glosse in linea delle altre pagine, che restano dove sono e diventano un collegamento alla parola (`src/site/glossary.ts`).

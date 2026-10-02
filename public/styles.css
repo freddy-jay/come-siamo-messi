@@ -2952,6 +2952,18 @@ i.mix-financial { background: var(--accent); }
 .journey-cart-track { background: var(--aggregate-grey); }
 .journey-cart-track .bar-row-bar { border-radius: 0; }
 
+/* /disuguaglianza: la classifica breve dei 27 Stati per indice di Gini. Le righe di .bar-row senza
+   bottone, come i carrelli qui sopra: l'Italia in blu, gli altri Stati in grigio (D21, D22); la
+   posizione in cifre a larghezza fissa prima del nome; la riga «…» dice quante posizioni salta. */
+.inequality-ranking .bar-row { cursor: default; }
+.inequality-ranking .bar-row:hover .bar-row-name { color: inherit; }
+.inequality-row .bar-row-bar { background: var(--bar-grey); }
+.inequality-row.is-italy .bar-row-bar { background: var(--primary); }
+.inequality-rank { display: inline-block; min-width: 3ch; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-row-figure small { color: var(--muted); font-weight: 400; }
+.inequality-gap { color: var(--muted); font-size: 14px; line-height: 20px; }
+.inequality-ranking-table tr.is-italy :is(th, td) { font-weight: 700; }
+
 /* Il litro: a sinistra il prodotto, a destra le tasse, sopra una barra sola. */
 .journey-litre-split { width: min(100%, 1020px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .journey-litre-label { min-width: 0; margin: 0; display: grid; color: var(--ink); font-size: 14px; line-height: 20px; }

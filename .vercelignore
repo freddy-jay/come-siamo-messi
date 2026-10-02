@@ -162,3 +162,10 @@
 !/public/irpef.js
 !/public/vocabolario.html
 !/public/vocabolario.js
+
+# La disuguaglianza (/disuguaglianza): pagine, modulo, modello e snapshot EU-SILC.
+!/public/app/inequality.js
+!/public/data/inequality.json
+!/public/disuguaglianza.html
+!/public/en/disuguaglianza.html
+!/public/inequality-model.js
