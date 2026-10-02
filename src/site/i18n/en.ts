@@ -1174,13 +1174,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Tocca una regione": "Tap a region",
   "{0}: 19 regioni più Trento e Bolzano": "{0}: 19 regions plus Trento and Bolzano",
   "Entrate meno spese, miliardi di euro, {0}: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.":
-    "Revenue minus spending, billion euros, {0}: in blue those who pay in more than they receive. Portal calculation on the CPT. Lazio also counts the spending of the ministries based in Rome: see Details.",
+    "Revenue minus spending, € bn, {0}: blue pays in more than it gets. Portal calculation on CPT data. Lazio includes the ministries in Rome: see Details.",
   "Quali territori versano più di quanto ricevono?": "Which territories pay in more than they receive?",
   "Di più: com’è cambiato ogni territorio dal {0}": "More: how each territory has changed since {0}",
   "Altre domande sulle regioni": "Other questions about the regions",
-  "{0}, residuo fiscale: {1}": "{0}, fiscal residual: {1}",
-  "Residuo anno per anno, miliardi di euro dell’anno, in blu sopra lo zero: calcolo del portale sui CPT. Tocca un anno per sceglierlo.":
-    "Residual year by year, billion euros of each year, in blue above zero: portal calculation on the CPT. Tap a year to choose it.",
+  "{0}, residuo fiscale: {1}": "{0} residual: {1}",
+  "Residuo per anno, in miliardi di euro dell’anno: calcolo del portale sui CPT. Tocca un anno per sceglierlo.":
+    "Residual by year, € bn of each year: portal calculation on CPT data. Tap a year to choose it.",
   "Solo il bilancio dello Stato, {0}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.":
     "Only the State budget, {0}, as published by BDAP: not total public spending, so it cannot be compared with the residual.",
   "Le regioni grandi spendono di più perché hanno più abitanti.": "Large regions spend more because they have more inhabitants.",
