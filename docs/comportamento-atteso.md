@@ -503,7 +503,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **RED-03.** A 390 px, sotto la frase → «Fonte e metodo ↓» e «Dove ti collochi? ↓» su una riga, tutti e due alti 44 px [#38 c.3].
 - **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il menu «Fascia d'età» sopra la tabella; il modulo del confronto («Confronta →») sta dopo la tabella [#48; integrazione aaf06e26]. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
 - **RED-05.** Sotto i 768 px → la tabella mostra una colonna d'età alla volta; da 768 px la tabella è intera e il menu «Fascia d'età» sparisce [#38 c.3].
-- **RED-06.** Sotto i 768 px → l'invito «Tocca una fascia.» chiude la didascalia sotto la tabella [#38 c.3; D38].
+- **RED-06.** Sotto i 768 px → l'invito «Tocca una fascia.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
 
 ### Controlli
 
