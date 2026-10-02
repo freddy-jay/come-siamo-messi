@@ -516,14 +516,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const theme = siteTheme();
-    el(historyCard.article, "[data-title]").textContent = t`${region.name} dal ${firstYear}`;
+    el(historyCard.article, "[data-title]").textContent = t`Com’è cambiata dal ${firstYear}?`;
     const value = residual(region, index);
     // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
     // spese, da cui esce il residuo, stanno nei dettagli.
     figures(
       historyCard,
       {
-        label: t`Residuo ${year}: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
+        label: t`${shortName(region.name, true)}, ${year}: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
         value: mld(value, true),
         note: ""
       },
