@@ -3,6 +3,7 @@
 // per gli anni scoperti il fattore è null e chi disegna una serie più lunga deve dirlo.
 
 import type { AppContext } from "../context.ts";
+import { publishedEuroNote } from "../leads.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
 
@@ -59,9 +60,7 @@ export function inflationCoverageNote(ctx: AppContext, years: readonly number[])
 export function euroValueModeNote(ctx: AppContext, year?: number): string {
   if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
     return t`euro come pubblicati: l’indice ISTAT dei prezzi non copre il ${year}`;
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati dalla fonte, senza rivalutazione`;
+  return ctx.state.valueMode === "real" ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione` : publishedEuroNote(t);
 }
 
 // Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.

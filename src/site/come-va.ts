@@ -9,22 +9,23 @@ import {
   comeVaWords,
   date,
   DAY,
-  gdpChange,
   governmentAt,
   governmentFor,
   governmentSpan,
+  growthFigures,
   growthLead,
+  labourFigures,
   labourLead,
   lastObservedIndex,
   quarterPeriod,
-  taxChange,
+  taxFigures,
   taxLead,
   yearPeriod,
   type GovernmentSpan,
   type Lead,
-  type Period,
-  type TaxChange
+  type Period
 } from "./come-va-model.ts";
+import type { CardFigure } from "./leads.ts";
 import {
   axisLine,
   axisTicks,
@@ -166,12 +167,6 @@ interface FittedChart extends MountedChart {
 }
 
 // Una cifra della scheda: etichetta, cifra, riga di calcolo. Una risposta in testa, il resto contorno.
-interface CardFigure {
-  readonly label: string;
-  readonly figure: string;
-  readonly caption: string;
-}
-
 interface CardFigures {
   readonly answer: CardFigure | null;
   readonly readout: readonly CardFigure[];
@@ -215,12 +210,6 @@ interface EuropeCardOptions {
   readonly figuresFor: (government: Government, span: GovernmentSpan, shown: (geo: string) => boolean) => CardFigures;
   readonly leadFor: (governmentId: string) => Lead | null;
   readonly baseline?: Baseline | null | undefined;
-}
-
-// Un paese con il suo calcolo, dopo aver scartato quelli senza dati nel periodo.
-interface GeoTaxChange {
-  readonly geo: string;
-  readonly item: TaxChange;
 }
 
 // ---------------------------------------------------------------------------
@@ -275,10 +264,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const writeGovernment = (id: string): void => {
     writeChoice("governo", id === current.id ? null : id);
   };
-  const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, percentDelta, periodLabel, governmentName, fromPercent, toPercent } = comeVaWords(
-    t,
-    locale
-  );
+  const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, periodLabel, governmentName } = comeVaWords(t, locale);
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
   const leadAnswer = document.querySelector("[data-come-va-lead] [data-lead]:not([data-lead$='-more'])");
   const leadMore = document.querySelector("[data-come-va-lead] [data-lead$='-more']");
@@ -511,7 +497,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     </footer>`
   };
   const figureHtml = (item: CardFigure): string =>
-    `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.figure)}</b><small>${escapeHtml(item.caption)}</small></div>`;
+    `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.value)}</b><small>${escapeHtml(item.note)}</small></div>`;
   const bindShare = (): void => {
     const button = host.querySelector("[data-share]");
     if (!(button instanceof HTMLButtonElement)) return;
@@ -628,171 +614,170 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       return html;
     };
     const render = (): void => {
-      if (!chart) return;
       const government = must(
           governments.find(item => item.id === highlight),
           "governo evidenziato"
         ),
         span = governmentSpan(governments, periods, government);
+      // La nota sotto il grafico, la sua altezza e il suo nome sono testo e misure: si scrivono anche
+      // quando la libreria dei grafici non è ancora arrivata (app.ts monta la pagina con i soli dati
+      // e la rimonta quando ECharts è pronto), così il riquadro ha già la sua altezza e il disegno
+      // non sposta niente.
+      note.textContent =
+        view === "levels"
+          ? t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`
+          : t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
       // La classe "tall" è l'altezza dei tre pannelli impilati: nella vista a pannello unico
       // schiacciava diciassette anni in un riquadro più alto che largo. ECharts non si accorge
       // del cambio di altezza da solo, va rimisurato prima di ridisegnare.
       const wasTall = chartNode.classList.contains("tall");
       chartNode.classList.toggle("tall", view === "levels");
-      if (wasTall !== (view === "levels")) chart.resize();
+      if (wasTall !== (view === "levels")) chart?.resize();
       chartNode.setAttribute(
         "aria-label",
         view === "levels"
           ? t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`
           : t`Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo`
       );
-      chart.clear();
-      if (view === "levels") {
-        // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
-        // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
-        // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
-        // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno. Fisso, ma misurato
-        // sulla tacca più larga che l'asse può scrivere: a 48px «24 million» in inglese perdeva la
-        // prima cifra sul bordo (SITO-08). La tacca più alta sta al massimo un milione sopra il dato.
-        const widestTick = Math.max(
-          ...MEASURES.map(([key]) => {
-            const top = Math.max(...L[key]);
-            return nameWidth(axisPeople((Math.ceil(top / 1000) + 1) * 1000), canvasTickFont(theme));
-          })
-        );
-        const tickRoom = Math.ceil(widestTick) + 14;
-        const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
-        chart.setOption({
-          animation: false,
-          // Ogni riquadro alto il 21%: col 19% sotto il terzo restavano 70px vuoti a 390px.
-          grid: MEASURES.map((_, i): EChartsGrid => ({ left: tickRoom, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
-          title: MEASURES.map(([, name], i): EChartsTitle => ({
-            text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
-            left: 12,
-            top: `${i * 32}%`,
-            textStyle: chartName(theme, true)
-          })),
-          tooltip: { ...tooltipBase, formatter: tooltip },
-          axisPointer: { link: [{ xAxisIndex: "all" }] },
-          xAxis: MEASURES.map((_, i): EChartsAxis => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
-          yAxis: MEASURES.map((_, i): EChartsAxis => ({
-            ...ax(i).yAxis,
-            gridIndex: i,
-            splitNumber: 3,
-            axisLabel: { ...ax(i).yAxis.axisLabel, formatter: axisPeople }
-          })),
-          series: MEASURES.map(([key, name, color], i): EChartsSeries => ({
-            id: `level-${key}`,
-            name,
-            type: "line",
-            xAxisIndex: i,
-            yAxisIndex: i,
-            showSymbol: false,
-            data: periods.map((period, index) => [period.mid, L[key][index]]),
-            lineStyle: chartLine(theme, color),
-            itemStyle: { color },
-            markArea: markArea(xmin, xmax, highlight),
-            markLine: markLine(xmin, xmax),
-            // L'ultimo trimestre del governo evidenziato: il punto a cui arriva la risposta.
-            markPoint: span ? pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end]) : undefined
-          }))
-        });
-        MEASURES.forEach(([key], i) => {
-          relabel(chart, `level-${key}`, i, xmin, xmax, highlight, i === 0);
-        });
-        note.textContent = t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`;
-      } else {
-        const ax = axes({ topGap: bandTopGap(chart) });
-        const series: EChartsSeries[] = [];
-        const deltaAt = (key: LabourKey, base: number, index: number): number =>
-          must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][base], `${key} al punto zero`);
-        for (const item of governments) {
-          const itemSpan = governmentSpan(governments, periods, item);
-          if (!itemSpan) continue;
-          const chosen = item.id === highlight;
-          for (const [key, name, color] of MEASURES)
-            series.push({
-              id: `delta-${key}-${item.id}`,
+      if (chart) {
+        chart.clear();
+        if (view === "levels") {
+          // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
+          // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
+          // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
+          // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno. Fisso, ma misurato
+          // sulla tacca più larga che l'asse può scrivere: a 48px «24 million» in inglese perdeva la
+          // prima cifra sul bordo (SITO-08). La tacca più alta sta al massimo un milione sopra il dato.
+          const widestTick = Math.max(
+            ...MEASURES.map(([key]) => {
+              const top = Math.max(...L[key]);
+              return nameWidth(axisPeople((Math.ceil(top / 1000) + 1) * 1000), canvasTickFont(theme));
+            })
+          );
+          const tickRoom = Math.ceil(widestTick) + 14;
+          const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
+          chart.setOption({
+            animation: false,
+            // Ogni riquadro alto il 21%: col 19% sotto il terzo restavano 70px vuoti a 390px.
+            grid: MEASURES.map((_, i): EChartsGrid => ({ left: tickRoom, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
+            title: MEASURES.map(([, name], i): EChartsTitle => ({
+              text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
+              left: 12,
+              top: `${i * 32}%`,
+              textStyle: chartName(theme, true)
+            })),
+            tooltip: { ...tooltipBase, formatter: tooltip },
+            axisPointer: { link: [{ xAxisIndex: "all" }] },
+            xAxis: MEASURES.map((_, i): EChartsAxis => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
+            yAxis: MEASURES.map((_, i): EChartsAxis => ({
+              ...ax(i).yAxis,
+              gridIndex: i,
+              splitNumber: 3,
+              axisLabel: { ...ax(i).yAxis.axisLabel, formatter: axisPeople }
+            })),
+            series: MEASURES.map(([key, name, color], i): EChartsSeries => ({
+              id: `level-${key}`,
               name,
               type: "line",
+              xAxisIndex: i,
+              yAxisIndex: i,
               showSymbol: false,
-              emphasis: { disabled: true },
-              data: periods.slice(itemSpan.base, itemSpan.end + 1).map((period, j) => [period.mid, deltaAt(key, itemSpan.base, itemSpan.base + j)]),
-              // Il governo scelto ha lo spessore di una serie, gli altri quello dei comprimari.
-              lineStyle: chartLine(theme, color, chosen ? "series" : "peer"),
+              data: periods.map((period, index) => [period.mid, L[key][index]]),
+              lineStyle: chartLine(theme, color),
               itemStyle: { color },
-              markPoint: chosen
-                ? pickedPoint(must(periods[itemSpan.end], "ultimo trimestre del governo").mid, deltaAt(key, itemSpan.base, itemSpan.end))
-                : undefined
-            });
+              markArea: markArea(xmin, xmax, highlight),
+              markLine: markLine(xmin, xmax),
+              // L'ultimo trimestre del governo evidenziato: il punto a cui arriva la risposta.
+              markPoint: span ? pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end]) : undefined
+            }))
+          });
+          MEASURES.forEach(([key], i) => {
+            relabel(chart, `level-${key}`, i, xmin, xmax, highlight, i === 0);
+          });
+        } else {
+          const ax = axes({ topGap: bandTopGap(chart) });
+          const series: EChartsSeries[] = [];
+          const deltaAt = (key: LabourKey, base: number, index: number): number =>
+            must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][base], `${key} al punto zero`);
+          for (const item of governments) {
+            const itemSpan = governmentSpan(governments, periods, item);
+            if (!itemSpan) continue;
+            const chosen = item.id === highlight;
+            for (const [key, name, color] of MEASURES)
+              series.push({
+                id: `delta-${key}-${item.id}`,
+                name,
+                type: "line",
+                showSymbol: false,
+                emphasis: { disabled: true },
+                data: periods.slice(itemSpan.base, itemSpan.end + 1).map((period, j) => [period.mid, deltaAt(key, itemSpan.base, itemSpan.base + j)]),
+                // Il governo scelto ha lo spessore di una serie, gli altri quello dei comprimari.
+                lineStyle: chartLine(theme, color, chosen ? "series" : "peer"),
+                itemStyle: { color },
+                markPoint: chosen
+                  ? pickedPoint(must(periods[itemSpan.end], "ultimo trimestre del governo").mid, deltaAt(key, itemSpan.base, itemSpan.end))
+                  : undefined
+              });
+          }
+          // Fasce dei governi e linee di confine stanno su una serie sola, la prima: qui la si
+          // riscrive con addosso i due segni, invece di modificarla dopo averla messa in elenco.
+          const carrier = must(series[0], "prima serie della vista per governo");
+          const carrierId = must(carrier.id, "id della prima serie della vista per governo");
+          const withBands: readonly EChartsSeries[] = [
+            {
+              ...carrier,
+              markArea: markArea(xmin, xmax, highlight),
+              markLine: { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), zeroLineItem(theme, "y")] }
+            },
+            ...series.slice(1)
+          ];
+          // A destra il posto per i nomi delle tre misure, scritti alla fine delle linee del governo
+          // evidenziato: il colore da solo non bastava a dire quale linea è quale.
+          const labelRoom = Math.ceil(Math.max(...MEASURES.map(([, name]) => nameWidth(name, canvasFont(theme, true))))) + 14;
+          chart.setOption({
+            animation: false,
+            // In alto 32px invece di 24: lì stanno i nomi dei governi.
+            grid: chartGrid(theme, { top: 32, right: labelRoom }),
+            tooltip: { ...tooltipBase, formatter: tooltip },
+            xAxis: { ...ax.xAxis, min: xmin, max: xmax },
+            yAxis: {
+              ...ax.yAxis,
+              scale: false,
+              axisLabel: { ...ax.yAxis.axisLabel, formatter: (value: number): string => (value === 0 ? "0" : `${sign(value)}${axisPeople(Math.abs(value))}`) }
+            },
+            series: withBands
+          });
+          relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
+          if (span) {
+            const x = chart.convertToPixel({ xAxisIndex: 0 }, must(periods[span.end], "ultimo trimestre del governo").mid) + 8;
+            const plot = plotBand(chart, 0, x - 10);
+            if (plot)
+              chart.setOption({
+                graphic: endLabelGraphics(
+                  MEASURES.map(([key, name]) => ({
+                    text: name,
+                    x,
+                    y: chart.convertToPixel({ yAxisIndex: 0 }, deltaAt(key, span.base, span.end)),
+                    strong: key === "employed"
+                  })),
+                  plot.top,
+                  plot.bottom
+                )
+              });
+          }
+          // Il colore qui è identità (blu occupati, rosso disoccupati, verde acqua inattivi), non
+          // giudizio: sull'asse con lo zero al centro la direzione dice già "più" o "meno",
+          // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
         }
-        // Fasce dei governi e linee di confine stanno su una serie sola, la prima: qui la si
-        // riscrive con addosso i due segni, invece di modificarla dopo averla messa in elenco.
-        const carrier = must(series[0], "prima serie della vista per governo");
-        const carrierId = must(carrier.id, "id della prima serie della vista per governo");
-        const withBands: readonly EChartsSeries[] = [
-          {
-            ...carrier,
-            markArea: markArea(xmin, xmax, highlight),
-            markLine: { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), zeroLineItem(theme, "y")] }
-          },
-          ...series.slice(1)
-        ];
-        // A destra il posto per i nomi delle tre misure, scritti alla fine delle linee del governo
-        // evidenziato: il colore da solo non bastava a dire quale linea è quale.
-        const labelRoom = Math.ceil(Math.max(...MEASURES.map(([, name]) => nameWidth(name, canvasFont(theme, true))))) + 14;
-        chart.setOption({
-          animation: false,
-          // In alto 32px invece di 24: lì stanno i nomi dei governi.
-          grid: chartGrid(theme, { top: 32, right: labelRoom }),
-          tooltip: { ...tooltipBase, formatter: tooltip },
-          xAxis: { ...ax.xAxis, min: xmin, max: xmax },
-          yAxis: {
-            ...ax.yAxis,
-            scale: false,
-            axisLabel: { ...ax.yAxis.axisLabel, formatter: (value: number): string => (value === 0 ? "0" : `${sign(value)}${axisPeople(Math.abs(value))}`) }
-          },
-          series: withBands
-        });
-        relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
-        if (span) {
-          const x = chart.convertToPixel({ xAxisIndex: 0 }, must(periods[span.end], "ultimo trimestre del governo").mid) + 8;
-          const plot = plotBand(chart, 0, x - 10);
-          if (plot)
-            chart.setOption({
-              graphic: endLabelGraphics(
-                MEASURES.map(([key, name]) => ({
-                  text: name,
-                  x,
-                  y: chart.convertToPixel({ yAxisIndex: 0 }, deltaAt(key, span.base, span.end)),
-                  strong: key === "employed"
-                })),
-                plot.top,
-                plot.bottom
-              )
-            });
-        }
-        // Il colore qui è identità (blu occupati, rosso disoccupati, verde acqua inattivi), non
-        // giudizio: sull'asse con lo zero al centro la direzione dice già "più" o "meno",
-        // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
-        note.textContent = t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
       }
-      const when = span ? t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[span.end], "ultimo periodo"))}` : "";
-      // Accanto al numero la variazione in percentuale: +987 mila e −804 mila valgono +4,4% e
-      // −39,1% di basi molto diverse (sempre positive, quindi la percentuale è lecita).
-      const figureOf = ([key, name]: LabourMeasure, label: string): CardFigure => {
-        if (!span) return { label: name, figure: "", caption: "" };
-        const base = must(L[key][span.base], `${key} al punto zero`),
-          delta = must(L[key][span.end], `${key} all'ultimo periodo`) - base;
-        const share = base > 0 ? `${percentDelta((delta / base) * 100)} · ` : "";
-        return { label, figure: peopleDelta(delta), caption: `${share}${t`calcolo del portale sui livelli di Eurostat`}` };
-      };
-      const [employedMeasure, ...others] = MEASURES;
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (labourFigures, con
+      // scripts/build-leads.ts).
+      const figures = labourFigures(t, locale, snapshot, government.id);
       answer.innerHTML =
-        span && employedMeasure
-          ? `${figureHtml(figureOf(employedMeasure, t`Occupati durante il ${governmentName(government)}, ${when}`))}${span.truncated ? `<small>${escapeHtml(t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`)}</small>` : ""}`
+        span && figures.answer
+          ? `${figureHtml(figures.answer)}${span.truncated ? `<small>${escapeHtml(t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`)}</small>` : ""}`
           : "";
-      values.innerHTML = span ? others.map(measure => figureHtml(figureOf(measure, measure[1]))).join("") : "";
+      values.innerHTML = figures.readout.map(figureHtml).join("");
       writeLead(labourLead(t, locale, snapshot, government.id));
       // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
       // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, così
@@ -1167,23 +1152,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // La risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie
       // europea finisce in un altro trimestre, il periodo lo dice invece di far passare per stesso
       // periodo un confronto sbilanciato.
-      figuresFor: (government, span, shown) => {
-        const it = gdpChange(snapshot, "IT", span),
-          eu = gdpChange(snapshot, "EU27_2020", span);
-        const range = (end: number): string =>
-          t`dal ${periodLabel(must(periods[span.base], "punto zero"))} al ${periodLabel(must(periods[end], "ultimo periodo"))}`;
-        const off = (geo: string): string => (shown(geo) ? "" : ` · ${t`linea spenta nel grafico`}`);
-        return {
-          answer: it
-            ? {
-                label: t`Italia, durante il ${governmentName(government)}, ${range(it.end)}`,
-                figure: percentDelta(it.value),
-                caption: `${t`variazione del PIL: calcolo del portale sull’indice di Eurostat`}${off("IT")}`
-              }
-            : null,
-          readout: eu ? [{ label: t`UE-27, stesso calcolo`, figure: percentDelta(eu.value), caption: `${range(eu.end)}${off("EU27_2020")}` }] : []
-        };
-      },
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (growthFigures, con
+      // scripts/build-leads.ts).
+      figuresFor: (government, _span, shown) => growthFigures(t, locale, snapshot, government.id, shown),
       leadFor: governmentId => growthLead(t, locale, snapshot, governmentId)
     });
   }
@@ -1209,23 +1180,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // Il numero grande è la differenza in punti, non più la frase "da 41,7% a 43,1%", che
       // a 390 px andava a capo dentro la percentuale. «punti percentuali» sta nella frase in
       // testa alla pagina, la prima volta; qui basta «punti».
-      figuresFor: (government, span, shown) => {
-        const items: readonly GeoTaxChange[] = ["IT", "EU27_2020"]
-          .map(geo => ({ geo, item: taxChange(snapshot, geo, span) }))
-          .filter((entry): entry is GeoTaxChange => entry.item !== null);
-        const figures = items.map(({ geo, item }): readonly [string, CardFigure] => {
-          const diff = item.to - item.from;
-          const move = diff === 0 ? t`invariata` : t`${sign(diff)}${one.format(Math.abs(diff))}\u00a0punti`;
-          const notes = [
-            t`${fromPercent(item.from)} del ${must(periods[span.base], "punto zero").year} ${toPercent(item.to)} del ${must(periods[item.end], "ultimo anno").year}`,
-            geo === "IT" ? t`differenza calcolata dal portale` : "",
-            shown(geo) ? "" : t`linea spenta nel grafico`
-          ].filter(Boolean);
-          return [geo, { label: geo === "IT" ? t`Italia, durante il ${governmentName(government)}` : geoLabel(geo), figure: move, caption: notes.join(" · ") }];
-        });
-        const italy = figures.find(([geo]) => geo === "IT");
-        return { answer: italy ? italy[1] : null, readout: figures.filter(([geo]) => geo !== "IT").map(([, figure]) => figure) };
-      },
+      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (taxFigures, con
+      // scripts/build-leads.ts).
+      figuresFor: (government, _span, shown) => taxFigures(t, locale, snapshot, government.id, shown),
       leadFor: governmentId => taxLead(t, locale, snapshot, governmentId)
     });
   }

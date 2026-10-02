@@ -361,3 +361,84 @@ export function euroJourneyLead(t: Translate, formatters: MoneyFormatters, { yea
     detail: t`Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise. Lo stipendio medio è di ${gross} lordi l’anno nel ${year}: la media di chi lavora nell’industria e nei servizi.`
   };
 }
+
+// --- la risposta della prima scheda --------------------------------------------------------------
+// La cifra grande in cima alla prima scheda di una pagina (etichetta, cifra, nota), scritta
+// nell'HTML da scripts/build-leads.ts per la scelta di partenza (l'ultimo anno, come pubblicato) e
+// riscritta uguale dalla scheda quando i dati arrivano: sul telefono lento arrivava un secondo dopo
+// la frase d'apertura, con il JSON. La scheda chiama la stessa funzione con l'anno e il modo scelti
+// dal lettore, quindi il testo dell'HTML e quello del browser escono dallo stesso posto.
+export interface CardFigure {
+  readonly label: string;
+  readonly value: string;
+  readonly note: string;
+}
+
+// La nota degli importi senza rivalutazione: la usa euroValueModeNote (app/inflation.ts) quando
+// l'interruttore è spento, cioè sempre alla prima resa.
+export function publishedEuroNote(t: Translate): string {
+  return t`euro come pubblicati dalla fonte, senza rivalutazione`;
+}
+
+// /pensioni: la spesa ESSPROS dell'anno scelto.
+export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
+  return { label: `${year}`, value: compactMoney(t, formatters, value), note: `${t`spesa pensionistica totale (ESSPROS)`} · ${valueNote}` };
+}
+
+export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
+  const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
+  return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, publishedEuroNote(t));
+}
+
+// /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).
+export function debtProvisionalNote(t: Translate, flags: Readonly<Record<string, string>> | undefined, keys: readonly string[]): string {
+  return keys.some(key => flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";
+}
+
+// La quota del debito sul PIL dell'anno scelto: la vista di partenza della prima scheda.
+export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year: number, share: number, provisional: string): CardFigure {
+  return { label: `${year}`, value: `${formatters.decimal.format(share)}%`, note: t`quota del debito pubblico sul PIL` + provisional };
+}
+
+export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
+  const row = data.stock.filter(item => Number.isFinite(item.gdpShare)).at(-1);
+  return row === undefined ? null : debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]));
+}
+
+// /ricchezza: la quota di una fascia sul patrimonio di tutte le famiglie. Alla prima resa la fascia
+// è il 10% più ricco, la domanda del titolo.
+export function wealthTopLabel(t: Translate): string {
+  return t`10% più ricco`;
+}
+
+export function wealthShareFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, label: string, share: number, year: number): CardFigure {
+  const quarter = wealthPartialQuarter(t, coverage, year);
+  return {
+    label,
+    value: `${formatters.decimal.format(share)}%`,
+    note: quarter === null ? t`quota di tutta la ricchezza netta nel ${year}` : t`quota di tutta la ricchezza netta nel ${quarter} trimestre ${year}`
+  };
+}
+
+export function wealthCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
+  const year = data.series.filter(row => Number.isFinite(row.netWealth)).at(-1)?.year;
+  const share = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === year)?.shareOfNetWealth;
+  return year === undefined || share == null ? null : wealthShareFigure(t, formatters, data.coverage, wealthTopLabel(t), share, year);
+}
+
+// /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla
+// carta» nella frase d'apertura.
+export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): CardFigure | null {
+  const row = data.budgetExecution.at(-1);
+  if (row === undefined) return null;
+  const totals = spendingExecutionTotals(row);
+  const unspentShare = totals.definitive ? ((totals.definitive - totals.paidCompetence) / totals.definitive) * 100 : null;
+  return {
+    label: t`Pagato nell’anno · ${row.year}`,
+    value: billions(t, formatters, totals.paidCompetence),
+    note:
+      unspentShare === null
+        ? t`spese finali, pagato di competenza`
+        : t`su 100 euro autorizzati, ${formatters.decimal.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
+  };
+}

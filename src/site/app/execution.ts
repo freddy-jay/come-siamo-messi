@@ -3,7 +3,7 @@
 
 import { asShownCompact, revenueCollectionTotals, spendingExecutionTotals } from "../budget-totals.ts";
 import { MONEY_FORMATTERS, decimalFormatter, escapeHtml, formatBillions } from "./format.ts";
-import { executionLead } from "../leads.ts";
+import { type CardFigure, executionCardFigure, executionLead } from "../leads.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import type { AppContext } from "../context.ts";
 import { must, mustBe } from "../errors.ts";
@@ -13,6 +13,11 @@ import { analysisSource, executionData } from "./playground.ts";
 // Una cifra della scheda: etichetta con l'anno e il tipo di importo, cifra, nota sotto. La nota è
 // HTML già pronto, perché può portare una glossa che rimanda al vocabolario (#33).
 type ExecutionFigure = readonly [label: string, value: string, small: string];
+
+// Una risposta di leads.ts nella forma delle cifre della scheda: la nota è testo, va scappata.
+function figureOf({ label, value, note }: CardFigure): ExecutionFigure {
+  return [label, value, escapeHtml(note)];
+}
 
 interface ExecutionCardFill {
   readonly answer: ExecutionFigure;
@@ -53,8 +58,6 @@ export function renderExecutionSummary(ctx: AppContext): void {
   // lettore fa a mente non tornava. Gli arretrati e il totale di cassa restano, dichiarati, tra le
   // cifre di contorno. Totali e scarti sulle cifre come le stampa la scheda (884,2 = 843,9 + 40,3).
   const paid = asShownCompact(out.paidCompetence) + asShownCompact(out.paidResiduals);
-  const unspent = out.definitive - out.paidCompetence;
-  const unspentShare = out.definitive ? (unspent / out.definitive) * 100 : null;
   const uncollected = inc.assessed - inc.collected;
   const uncollectedShare = inc.assessed ? (uncollected / inc.assessed) * 100 : null;
   const shortfall = asShownCompact(inc.definitive) - asShownCompact(inc.collected);
@@ -66,13 +69,8 @@ export function renderExecutionSummary(ctx: AppContext): void {
   if (answer && lead !== null && answer.textContent !== lead) answer.textContent = lead;
   const rounding = t`Somme, scarti e percentuali sono calcoli del portale: scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.`;
   fillExecutionCard(ctx, "spese-finali", {
-    answer: [
-      t`Pagato nell’anno · ${spending.year}`,
-      formatBillions(out.paidCompetence),
-      unspentShare === null
-        ? t`spese finali, pagato di competenza`
-        : t`su 100 euro autorizzati, ${decimalFormatter.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
-    ],
+    // La stessa funzione scrive la risposta nell'HTML per la prima resa (scripts/build-leads.ts).
+    answer: figureOf(must(executionCardFigure(t, MONEY_FORMATTERS, analyses), "risposta della scheda delle spese")),
     readout: [
       [t`Legge di bilancio · ${spending.year}`, formatBillions(out.initial), t`previsione iniziale, votata dal Parlamento`],
       // Le glosse portano al vocabolario la prima volta che la pagina nomina la previsione

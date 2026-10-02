@@ -3,6 +3,7 @@
 // Node (regioni.ts importa theme.ts, che legge il foglio di stile appena caricato).
 import { must } from "./errors.ts";
 import { numberFormat } from "./text.ts";
+import type { CardFigure } from "./leads.ts";
 import type { TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
 // Residuo fiscale in milioni di euro: entrate meno spese dello stesso anno.
@@ -97,5 +98,30 @@ export function regionsLead(
       bottom.residual < 0
         ? t`In cima ${top.name}, con un residuo di ${mldLabel(t, locale, top.residual, true)}; in fondo ${bottom.name}, con ${mldLabel(t, locale, bottom.residual, true)}.`
         : t`In cima ${top.name}, con un residuo di ${mldLabel(t, locale, top.residual, true)}.`
+  };
+}
+
+// La risposta della prima scheda di /regioni (quanti territori versano più di quanto ricevono) e le
+// due cifre di contorno, per un anno. La fonte pubblica ventuno voci: diciannove regioni più Trento
+// e Bolzano; le regioni italiane sono venti, quindi la risposta dice "territori". Le usano la
+// pagina e scripts/build-leads.ts, che le scrive nell'HTML per la prima resa (l'ultimo anno).
+export function residualFigures(
+  t: Translate,
+  locale: string,
+  accounts: TerritorialAccountsSnapshot,
+  year: number
+): { readonly answer: CardFigure; readonly highest: CardFigure; readonly lowest: CardFigure } | null {
+  const rows = rankByResidual(accounts, year);
+  const top = rows[0],
+    bottom = rows.at(-1);
+  if (top === undefined || bottom === undefined) return null;
+  return {
+    answer: {
+      label: t`Territori che versano più di quanto ricevono`,
+      value: t`${rows.filter(row => row.residual > 0).length} su ${rows.length}`,
+      note: t`nel ${year}: 19 regioni più Trento e Bolzano`
+    },
+    highest: { label: t`Residuo più alto`, value: mldLabel(t, locale, top.residual, true), note: top.name },
+    lowest: { label: t`Residuo più basso`, value: mldLabel(t, locale, bottom.residual, true), note: bottom.name }
   };
 }

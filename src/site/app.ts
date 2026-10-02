@@ -711,8 +711,10 @@ async function initializeEuropeDebt(): Promise<void> {
 
 async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
   try {
-    // Il confronto è fatto di grafici: la libreria parte insieme ai dati, non dopo.
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([data, import("./europe.ts"), echartsReady()]);
+    // La risposta, la classifica in parole e le tabelle non aspettano la libreria dei grafici:
+    // europe.ts scrive tutto appena arrivano i dati e chiede ECharts al primo grafico, che si disegna
+    // quando la libreria è pronta (D35).
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([data, import("./europe.ts")]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
@@ -761,9 +763,9 @@ async function initializeRegions(): Promise<void> {
         console.error(error);
         return null;
       }),
-      import("./regioni.ts"),
-      // La pagina è un grafico: la libreria parte insieme ai dati, non dopo.
-      echartsReady()
+      // Le cifre e le tabelle non aspettano la libreria dei grafici: regioni.ts la chiede al
+      // montaggio e disegna i grafici quando è pronta.
+      import("./regioni.ts")
     ]);
     // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
     // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
@@ -792,13 +794,18 @@ async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
-    // La frase d'apertura è già nell'HTML, il resto sono grafici: la libreria parte insieme ai dati.
-    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts"), echartsReady()]);
+    // La frase d'apertura è già nell'HTML; risposta, cifre e tabella si scrivono appena arrivano i
+    // dati, senza aspettare la libreria dei grafici. La scheda si rimonta una volta quando ECharts è
+    // pronto, come al cambio di tema: le scelte del lettore stanno nell'indirizzo e restano.
+    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
     const drawComeVa = (): void => {
       mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
     };
     drawComeVa();
     onThemeChange(drawComeVa);
+    void echartsReady().then(library => {
+      if (library && root.isConnected) drawComeVa();
+    });
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
@@ -826,8 +833,7 @@ async function initializeEuroJourney(): Promise<void> {
         console.error(error);
         return null;
       }),
-      import("./euro-journey.ts"),
-      echartsReady()
+      import("./euro-journey.ts")
     ]);
     const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
     // La frase d'apertura è già nell'HTML (scripts/build-leads.ts, dalla stessa euroJourneyLead):
@@ -838,6 +844,11 @@ async function initializeEuroJourney(): Promise<void> {
     };
     drawJourney();
     onThemeChange(drawJourney);
+    // Le schede non aspettano la libreria dei grafici: si rimontano una volta quando è pronta (o,
+    // se non arriva, per scrivere «grafico non disponibile» al posto del disegno).
+    void echartsReady().then(() => {
+      if (journeyRoot.isConnected) drawJourney();
+    });
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;

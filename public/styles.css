@@ -386,7 +386,7 @@
      Pesi disponibili: Titillium 400, 400 corsivo, 600, 700 (800 non esiste, il browser lo
      simulerebbe); Roboto Mono 400 e 500 soltanto, quindi NESSUN numero in --font-mono va oltre
      il peso 500 o il browser sintetizza un finto grassetto sulle cifre. */
-  --font-sans: "Titillium Web", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
+  --font-sans: "Titillium Web", "Titillium Web ripiego Segoe", "Titillium Web ripiego Roboto", "Titillium Web ripiego Arial", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; /* --it-font-sans */
   --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
@@ -732,6 +732,25 @@
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/roboto-mono-latin-ext-400.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/roboto-mono-latin-500.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Roboto Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/roboto-mono-latin-ext-500.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Il ripiego con le misure di Titillium. Con font-display: swap il testo compare subito nel carattere
+   di sistema e cambia quando arriva il woff2: Segoe UI, Roboto e Arial sono più larghi o più stretti
+   di Titillium, quindi le righe andavano a capo in un altro punto e il titolo, la frase d’apertura e
+   tutto quello che sta sotto si spostavano (CLS fino a 0,1 sul telefono con i caratteri in ritardo).
+   Queste tre famiglie sono lo stesso carattere di sistema ridimensionato (size-adjust) alla
+   larghezza di Titillium, con ascendenti e discendenti di Titillium: lo scambio cambia il disegno
+   delle lettere, non gli a capo. Rapporti misurati in Chromium sulla frase d’apertura di /pensioni
+   (larghezza Titillium / larghezza del ripiego, peso per peso). local() trova il carattere solo se
+   c’è sul dispositivo, altrimenti la famiglia salta alla successiva di --font-sans. */
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 400; src: local("Segoe UI"); size-adjust: 94.7%; ascent-override: 119.3%; descent-override: 41.2%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 600; src: local("Segoe UI Semibold"); size-adjust: 93.8%; ascent-override: 120.5%; descent-override: 41.6%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 700; src: local("Segoe UI Bold"); size-adjust: 91.8%; ascent-override: 123.1%; descent-override: 42.5%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 400; src: local("Roboto"); size-adjust: 103.1%; ascent-override: 109.6%; descent-override: 37.8%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 600; src: local("Roboto Bold"); size-adjust: 99.8%; ascent-override: 113.3%; descent-override: 39.1%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 700; src: local("Roboto Bold"); size-adjust: 101.1%; ascent-override: 111.8%; descent-override: 38.6%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 400; src: local("Arial"); size-adjust: 93.1%; ascent-override: 121.4%; descent-override: 41.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 600; src: local("Arial Bold"); size-adjust: 88.9%; ascent-override: 127.1%; descent-override: 43.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 700; src: local("Arial Bold"); size-adjust: 90.1%; ascent-override: 125.5%; descent-override: 43.3%; line-gap-override: 0%; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -2474,25 +2493,62 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* Il confronto europeo non è una scheda condivisa: la sua sagoma (in europa.html e dentro
    debito-pubblico.html) è la struttura che europe.js disegna, una riga di testo per riga, con la
-   risposta e le barre nel colore delle sagome. */
-[data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) {
+   risposta e le barre nel colore delle sagome. Su /europa la risposta è già scritta nell'HTML
+   (data-lead, npm run build:leads): resta come sarà, senza la sagoma sopra. */
+[data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) {
+  border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-answer, .europe-bars, .europe-history) { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* La forma del grafico che arriva. Sotto la risposta già scritta, il palco in attesa era un
+   riquadro bianco grande quanto il grafico: sul telefono lento, per un secondo, una scheda vuota.
+   Ora il palco disegna la sagoma del suo grafico con le tinte delle sagome (--grid, --track-fill),
+   senza dati: assi e griglia per le serie nel tempo, righe per i grafici a barre. Sta in un
+   ::before, quindi non tocca né le misure del palco né il markup che la scheda scrive al primo
+   disegno (con il palco riempito, :empty non vale più e la sagoma sparisce). */
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty { position: relative; }
+.analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty::before {
+  content: ""; position: absolute; top: 20px; left: 50%; translate: -50% 0;
+  width: min(calc(100% - 32px), 1020px); height: var(--chart-height-stage);
+  border-bottom: 2px solid var(--grid);
+  background:
+    repeating-linear-gradient(to bottom, var(--track-fill) 0 12px, transparent 12px 25%) left -6px / 32px 100% no-repeat,
+    repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%) 44px 0 / calc(100% - 44px) 100% no-repeat;
+}
+.analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage:empty::before {
+  height: calc(var(--skeleton-bars) * 52px); border-bottom: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 14px, var(--track-fill) 14px 38px, transparent 38px 52px);
+}
+@media (max-width: 767px) {
+  .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 16px; width: calc(100% - 16px); }
+}
+/* /regioni: la classifica di ventun righe (i nomi a sinistra, la traccia di ogni barra) e la storia
+   di una regione (assi e griglia), con i margini della griglia del grafico (rankingGrid in regioni.ts). */
+[data-regions][aria-busy="true"] .regions-chart {
+  padding: 8px 0 30px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 30%, var(--grid) 30% 70%, transparent 70% 100%) left top / 96px calc(100% / 21) repeat-y content-box,
+    repeating-linear-gradient(to bottom, transparent 0 22%, var(--track-fill) 22% 78%, transparent 78% 100%) 112px top / calc(100% - 112px) calc(100% / 21) repeat-y content-box;
+}
+[data-regions][aria-busy="true"] .regions-chart:not(.tall) {
+  border-bottom: 2px solid var(--grid);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%) content-box;
+}
 
 /* Le altre due forme del palco, dichiarate nel valore di data-skeleton (le schede di /debito-pubblico
    e /ricchezza). "units": sotto il grafico nel tempo c'è anche il commutatore euro/quota, una fila
    da 44px con la sua nota. "bars": il palco a barre di categoryBarStage (app/charts.ts), con
    data-skeleton-bars voci: 52px a barra più 30 di margine, una riga di nota, i pulsanti della
    legenda (una colonna sul telefono, tre fino a 991px, poi una fila fino a cinque voci e due oltre:
-   la regola di charts.ts) e il riquadro del dettaglio. "switch": sopra il palco arriva la fila delle
-   scene, 44px più il suo margine: il posto lo tiene il margine del palco, così il palco non si
-   sposta quando la fila nasce. */
+   la regola di charts.ts) e il riquadro del dettaglio. La fila degli anni sopra il palco sta già
+   nell'HTML, vuota: la tiene alla sua altezza la regola di .playground-years:empty, e la scheda la
+   riempie dove sta (prima la simulava un margine del palco, 16px più corto della fila vera). */
 .analysis-playground[data-skeleton-bars="3"] { --skeleton-bars: 3; }
 .analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
 .analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
@@ -2507,7 +2563,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
       1.4 * 14px
   );
 }
-.analysis-playground[data-skeleton~="switch"][aria-busy="true"] > .playground-stage { margin-top: calc(44px + 12px); }
 @media (max-width: 991px) {
   .analysis-playground[data-skeleton~="bars"][aria-busy="true"] > .playground-stage { --skeleton-legend-rows: round(up, var(--skeleton-bars) / 3, 1); }
 }
@@ -2679,11 +2734,13 @@ i.mix-financial { background: var(--accent); }
    domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
    Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
    /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
-   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. */
-[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; padding: 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); color: var(--muted); }
+   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. Dentro c'è la sagoma
+   della scheda (domanda, risposta, grafico alla sua altezza, cifre di contorno): il riquadro non
+   ha più cornice né margini suoi, così la scheda vera nasce esattamente dove stava la sagoma. */
+[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; }
 [data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
 @media (min-width: 768px) {
-  [data-come-va][aria-busy="true"] { min-height: 900px; padding: 24px 32px; }
+  [data-come-va][aria-busy="true"] { min-height: 900px; }
   [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
 }
 

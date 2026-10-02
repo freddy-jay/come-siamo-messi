@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
-    <link rel="stylesheet" href="/styles.css?v=226">
-    <script type="module" src="/app.js?v=226"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=229">
+    <link rel="stylesheet" href="/styles.css?v=229">
+    <script type="module" src="/app.js?v=229"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -109,7 +109,7 @@
 
         <article class="analysis-playground playground-split" id="debt-playground" data-skeleton="units" aria-labelledby="debito-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer></div></div>
+            <div><div class="playground-answer" data-playground-answer><div><span data-lead="debt-card-label">2025</span><b data-lead="debt-card-value">137,1%</b><small data-lead="debt-card-note">quota del debito pubblico sul PIL</small></div></div></div>
             <div class="playground-controls" id="debt-playground-controls"></div>
           </header>
           <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Caricamento dei dati Eurostat sul debito…</p></div>
@@ -129,11 +129,12 @@
           <footer class="playground-foot"><p id="debt-interest-boundary"></p><p id="debt-interest-source"></p></footer>
         </article>
 
-        <article class="analysis-playground playground-split" id="debt-holders" data-skeleton="bars switch" data-skeleton-bars="6" aria-labelledby="debt-holders-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="debt-holders" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="debt-holders-title" aria-busy="true">
           <header class="playground-head">
             <div><h2 id="debt-holders-title">Chi possiede il debito pubblico italiano?</h2><p id="debt-holders-lead">Banca d’Italia, banche e assicurazioni italiane, famiglie, investitori esteri: chi detiene i titoli.</p><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="debt-holders-controls"></div>
           </header>
+          <div class="timeline-controls playground-years"></div>
           <div class="playground-stage" id="debt-holders-stage"></div>
           <div class="playground-readout" id="debt-holders-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
           <div class="playground-euro" id="debt-holders-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
@@ -142,11 +143,12 @@
 
         <details class="page-detail" id="debt-instruments-detail">
           <summary>In che forma è il debito: titoli, prestiti, depositi</summary>
-          <article class="analysis-playground playground-split" id="debt-instruments" data-skeleton="bars switch" data-skeleton-bars="3" aria-labelledby="debt-instruments-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="debt-instruments" data-skeleton="bars" data-skeleton-bars="3" aria-labelledby="debt-instruments-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="debt-instruments-title">In che forma è il debito?</h2><p id="debt-instruments-lead">Titoli di Stato, prestiti, valuta e depositi: la scomposizione per strumento finanziario.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="debt-instruments-controls"></div>
             </header>
+            <div class="timeline-controls playground-years"></div>
             <div class="playground-stage" id="debt-instruments-stage"></div>
             <div class="playground-readout" id="debt-instruments-readout"></div>
             <div class="playground-euro" id="debt-instruments-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
@@ -156,11 +158,12 @@
 
         <details class="page-detail" id="debt-maturity-detail">
           <summary>Con quale durata è emesso il debito</summary>
-          <article class="analysis-playground playground-split" id="debt-maturity" data-skeleton="bars switch" data-skeleton-bars="5" aria-labelledby="debt-maturity-title" aria-busy="true">
+          <article class="analysis-playground playground-split" id="debt-maturity" data-skeleton="bars" data-skeleton-bars="5" aria-labelledby="debt-maturity-title" aria-busy="true">
             <header class="playground-head">
               <div><h2 id="debt-maturity-title">Con quale durata è emesso il debito?</h2><p id="debt-maturity-lead">La distribuzione per scadenza originaria: la durata con cui il debito è stato emesso, non quanto manca al rimborso.</p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="debt-maturity-controls"></div>
             </header>
+            <div class="timeline-controls playground-years"></div>
             <div class="playground-stage" id="debt-maturity-stage"></div>
             <div class="playground-readout" id="debt-maturity-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
             <div class="playground-euro" id="debt-maturity-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>

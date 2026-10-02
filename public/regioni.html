@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
-    <link rel="stylesheet" href="/styles.css?v=226">
-    <script type="module" src="/app.js?v=226"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=229">
+    <link rel="stylesheet" href="/styles.css?v=229">
+    <script type="module" src="/app.js?v=229"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
@@ -110,10 +110,10 @@
                una riga di testo per riga; il primo disegno le sostituisce senza spostare lo schermo. -->
           <div aria-hidden="true" inert>
           <article class="analysis-playground playground-split" data-skeleton aria-busy="true">
-            <header class="playground-head"><div><div class="playground-answer"></div></div></header>
+            <header class="playground-head"><div><div class="playground-answer"><div><span data-lead="regions-card-label">Territori che versano più di quanto ricevono</span><b data-lead="regions-card-value">9 su 21</b><small data-lead="regions-card-note">nel 2023: 19 regioni più Trento e Bolzano</small></div></div></div></header>
             <div class="timeline-controls playground-years"></div>
             <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint">&nbsp;</p><div class="regions-chart tall"></div></div></div>
-            <div class="playground-readout"><div class="skeleton-metric"></div><div class="skeleton-metric"></div></div>
+            <div class="playground-readout"><div><span data-lead="regions-high-label">Residuo più alto</span><b data-lead="regions-high-value">+52,5 mld €</b><small data-lead="regions-high-note">Lombardia</small></div><div><span data-lead="regions-low-label">Residuo più basso</span><b data-lead="regions-low-value">−17,5 mld €</b><small data-lead="regions-low-note">Sicilia</small></div></div>
           </article>
           <article class="analysis-playground playground-split" data-skeleton aria-busy="true">
             <header class="playground-head"><div><p class="regions-hint">&nbsp;</p><div class="playground-answer"></div></div></header>
