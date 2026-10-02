@@ -475,7 +475,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       .join(" ");
     el("[data-history-source]").innerHTML = panelSource();
     el("[data-history-method]").textContent =
-      t`Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Le linee sottili chiare sono tutti gli altri Stati UE, per vedere dove sta l’Italia nel gruppo: se ne nominano solo il più alto e il più basso nell’ultimo anno, gli altri valori sono nella tabella Eurostat. I paesi che aggiungi prendono una linea propria: Germania, Francia, Spagna e Paesi Bassi con la loro tinta, la stessa su ogni pagina del sito, gli altri in grigio con il nome in fondo alla linea.`;
+      t`Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Le linee sottili chiare sono tutti gli altri Stati UE, per vedere dove sta l’Italia nel gruppo: se ne nominano solo il più alto e il più basso nell’ultimo anno, gli altri valori sono nella fonte Eurostat. I paesi che aggiungi prendono una linea propria: Germania, Francia, Spagna e Paesi Bassi con la loro tinta, la stessa su ogni pagina del sito, gli altri in grigio con il nome in fondo alla linea.`;
     // Le linee chiare degli altri Stati (D38: l'Italia sopra tutti, come la pagina del debito del CBS):
     // ogni Stato UE che il lettore non ha scelto. Di queste se ne nominano due, la più alta e la più
     // bassa nell'ultimo anno dell'asse (historyExtremes, europe-model.ts); il tooltip di un anno dice
@@ -705,10 +705,10 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // La didascalia della serie storica: che cosa sono i punti vuoti, quando ci sono.
     el("[data-history-caption]").textContent = [
       historySubject,
-      t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
+      // Una frase sola, per non allungare la scheda: che cosa è tratteggiato e che cosa è chiaro.
       extremes && lastHistoryYear !== undefined
-        ? t`Le linee chiare sono gli altri Stati UE: nominati solo il più alto e il più basso fra loro nel ${lastHistoryYear}.`
-        : "",
+        ? t`Valori Eurostat di oggi. UE-27 tratteggiata; in chiaro gli altri Stati, nominati il più alto e il più basso nel ${lastHistoryYear}.`
+        : t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
       shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
     ]
       .filter(Boolean)

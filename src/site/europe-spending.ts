@@ -300,16 +300,25 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
       <button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>`;
   }
 
-  root.addEventListener("click", event => {
-    const found = mustBe(event.target, Element, "bersaglio del clic nella scheda della spesa").closest("[data-share]");
-    if (!(found instanceof HTMLButtonElement)) return;
-    const url = new URL(window.location.href);
-    url.hash = root.id;
-    sharePage(url.href, found);
-  });
+  // La scheda resta la stessa a ogni rimontaggio (cambio di tema): l'ascoltatore si stacca con la
+  // pulizia, o dopo tre cambi di tema Condividi partiva tre volte. disposed ferma anche un grafico
+  // chiesto da un montaggio già sostituito, che altrimenti nascerebbe nel riquadro del nuovo.
+  const listeners = new AbortController();
+  let disposed = false;
+  root.addEventListener(
+    "click",
+    event => {
+      const found = mustBe(event.target, Element, "bersaglio del clic nella scheda della spesa").closest("[data-share]");
+      if (!(found instanceof HTMLButtonElement)) return;
+      const url = new URL(window.location.href);
+      url.hash = root.id;
+      sharePage(url.href, found);
+    },
+    { signal: listeners.signal }
+  );
 
   const start = (library: ReturnType<typeof echartsLibrary>): void => {
-    if (!library || !box.isConnected) {
+    if (disposed || !library || !box.isConnected) {
       if (!library) box.hidden = true;
       return;
     }
@@ -333,6 +342,8 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
   root.removeAttribute("aria-busy");
   if (window.location.hash === `#${root.id}`) root.scrollIntoView({ block: "start" });
   return () => {
+    disposed = true;
+    listeners.abort();
     resize.disconnect();
     chart?.dispose();
   };
