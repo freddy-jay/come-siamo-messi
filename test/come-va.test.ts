@@ -19,6 +19,7 @@ import {
   gdpChange,
   governmentFor,
   governmentSpan,
+  growthCaption,
   growthFigures,
   lastObservedIndex,
   quarterPeriod,
@@ -275,6 +276,11 @@ void test("crescita: la risposta è l'indice ricalcolato a 100 sul punto zero de
   assert.ok(Math.abs(rebased - 100 - change.value) < 1e-9);
   const answer = must(growthFigures(italian, "it-IT", snapshot, "meloni").answer, "risposta della scheda");
   assert.equal(answer.value, `+${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rebased - 100)}%`);
+  // La didascalia spiega l'indice con un esempio fisso: la cifra vera sta già nella risposta e in
+  // fondo alla linea, e una terza volta nella stessa scheda era troppo (SITO-74).
+  const caption = must(growthCaption(italian, snapshot, "meloni"), "didascalia della scheda");
+  assert.ok(caption.includes("105 vuol dire +5%"), caption);
+  assert.ok(!caption.includes(answer.value), `la didascalia non ripete la risposta: ${caption}`);
 });
 
 // La domanda di una pagina in NAV_LINKS, letta dal sorgente del menu.

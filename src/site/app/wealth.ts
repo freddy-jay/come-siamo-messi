@@ -42,7 +42,7 @@ import {
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, revaluedValueNote, samePriceBasis, withRevaluedNote } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 // L'ordine è quello della pagina: la prima scena è la prima scheda (#wealth-playground, com'era il
@@ -738,6 +738,9 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   // pickBreakdown (breakdown.ts) dà alla cifra grande lo stesso cento per cento del grafico.
   const pick = pickBreakdown(items, selection["slice"], items.find(item => item.key === "housing") ?? must(items[0], "prima voce della composizione"));
   const { selected, total: shown } = pick;
+  const ranked = [...items].sort((left, right) => right.value - left.value);
+  const visibleItems = ranked.slice(0, 4);
+  const hiddenItems = ranked.slice(4);
   const housingShare = values.housing === null ? null : shareOf(values.housing, values.totalAssets);
   // Il patrimonio netto del totale nazionale può mancare (nelle fasce c'è sempre): in quel
   // caso resta senza cifra solo il suo riquadro, il resto della scheda si disegna.
@@ -771,8 +774,11 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     year: yearRow,
     // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, la riga è il pulsante; la voce
     // della risposta (le case all'apertura) nel primario.
-    stage: categoryListStage(items, {
+    // In vista le quattro voci più grandi (D38: la scheda entra in un telefono); le altre stanno nei
+    // dettagli, con la stessa quota sul totale delle sette voci (base: shown).
+    stage: categoryListStage(visibleItems, {
       ariaLabel: group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`,
+      base: shown,
       // Premuta solo la voce toccata dal lettore: quella di partenza è la risposta, nel primario.
       selected: selection["slice"] === undefined ? null : selected.key,
       highlight: [selected.key]
@@ -780,17 +786,15 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     // La cifra grande è la voce scelta (le case, all'apertura), non il totale delle attività: il
     // tocco su una barra la cambia. Sotto, il patrimonio netto con i debiti già tolti.
     readout:
+      metric(t`${selected.short}, ${row.year}: quota delle attività`, `${decimalFormatter.format(pick.share)}%`, revaluedValueNote(ctx, row.year)) +
       metric(
-        t`${selected.short}, ${row.year}`,
-        `${decimalFormatter.format(pick.share)}%`,
-        group
-          ? withRevaluedNote(
-              ctx,
-              t`delle attività medie di una famiglia della fascia: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)}`,
-              row.year
-            )
-          : withRevaluedNote(ctx, t`delle attività delle famiglie: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)}`, row.year)
+        group ? t`Attività medie della fascia` : t`Attività delle famiglie`,
+        formatCompactMoney(shown),
+        withRevaluedNote(ctx, `${selected.short}: ${formatCompactMoney(selected.value)}`, row.year)
       ) +
+      hiddenItems
+        .map(item => metric(t`${item.short}, ${row.year}`, `${decimalFormatter.format((item.value / shown) * 100)}%`, formatCompactMoney(item.value)))
+        .join("") +
       (group
         ? metric(t`Patrimonio netto`, formatCompactMoney(scaledAmount(netWealth, factor)), t`attività meno debiti, in media per famiglia della fascia`)
         : metric(
@@ -798,6 +802,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
             formatCompactMoney(scaledAmount(netWealth, factor)),
             debts === null ? t`attività meno debiti` : t`attività meno ${formatCompactMoney(debts * factor)} di mutui e altri debiti`
           )),
+    caption: t`Le quattro voci più grandi; le altre nei dettagli. Quote: calcolo del portale.`,
     boundary: t`“Imprese e partecipazioni” somma due voci della fonte; le altre voci sono come pubblicate.`,
     method: `${
       group
@@ -1207,34 +1212,37 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
   // quanto vale sul patrimonio che la famiglia media della fascia ha già. Le barre stanno sulla stessa
   // scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%. La fascia toccata
   // diventa la risposta.
-  const relGainOf = (item: CategoryBarItem): number | null => gains.find(band => band.key === item.key)?.relGain ?? null;
-  const rowFigure = (item: CategoryBarItem): string => {
-    const relGain = relGainOf(item);
-    return relGain === null ? `+${formatCompactMoney(item.value)}` : t`+${formatCompactMoney(item.value)} · +${decimalFormatter.format(relGain)}%`;
-  };
+  // Una cifra per riga (D38): il guadagno in euro. Quanto vale sul patrimonio che la fascia ha già sta
+  // nei dettagli, per la fascia della risposta.
+  const rowFigure = (item: CategoryBarItem): string => `+${formatCompactMoney(item.value)}`;
   return {
-    controls: controlSelect(
-      "pct",
-      t`Rincaro simulato`,
-      [
-        { value: "10", label: t`Case a +10%` },
-        { value: "20", label: t`Case a +20%` },
-        { value: "30", label: t`Case a +30%` }
-      ],
-      String(pct)
-    ),
-    stage: categoryListStage(items, {
-      ariaLabel: t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}, con le case a +${pct}%: guadagno in euro e in percentuale del patrimonio che ha già`,
-      selected: selection["slice"] === undefined ? null : selectedItem.key,
-      highlight: [selectedItem.key],
-      base: fullScaleGain,
-      figure: rowFigure
-    }),
+    controls: "",
+    // Il rincaro si sceglie con tre pillole sopra l'elenco (un comando solo, più basso del menu: la
+    // scheda entra in un telefono, D38).
+    stage:
+      stageSwitch(
+        "pct",
+        t`Rincaro simulato delle case`,
+        [
+          { value: "10", label: "+10%" },
+          { value: "20", label: "+20%" },
+          { value: "30", label: "+30%" }
+        ],
+        String(pct)
+      ) +
+      categoryListStage(items, {
+        ariaLabel: t`Quanto guadagnerebbe in euro la famiglia media di ogni fascia nel ${row.year}, con le case a +${pct}%`,
+        selected: selection["slice"] === undefined ? null : selectedItem.key,
+        highlight: [selectedItem.key],
+        base: fullScaleGain,
+        figure: rowFigure
+      }),
     readout:
+      metric(t`${selected.short}, ${row.year}: guadagno con le case a +${pct}%`, `+${formatCompactMoney(selected.gain)}`, revaluedValueNote(ctx, row.year)) +
       metric(
-        t`${selected.short}, ${row.year}`,
-        `+${formatCompactMoney(selected.gain)}`,
-        withRevaluedNote(ctx, t`guadagno della famiglia media della fascia`, row.year)
+        t`Sul patrimonio che ha già`,
+        selected.relGain === null ? t`n.d.` : `+${decimalFormatter.format(selected.relGain)}%`,
+        t`il guadagno diviso per il patrimonio netto medio della fascia, calcolo del portale`
       ) +
       // "po’" con l'apostrofo tipografico: tidyLabel rimette gli accenti alle etichette BDAP
       // scritte "Competitivita'", e con l'apostrofo dritto trasformava "un po'" in "un pò".
@@ -1243,8 +1251,8 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
         `${decimalFormatter.format(topBand.share)}% → ${decimalFormatter.format(topBand.newShare)}%`,
         t`la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce`
       ),
-    caption: t`Simulazione del portale: per ogni fascia il guadagno in euro e quanto vale sul patrimonio che ha già. Barre sulla scala del rincaro a +30%.`,
-    boundary: t`Si muove solo il valore delle case: affitti, mutui, altri prezzi e comportamenti restano quelli dell’ultimo anno.`,
+    caption: t`Simulazione del portale, in euro per famiglia media.`,
+    boundary: t`Si muove solo il valore delle case: affitti, mutui, altri prezzi e comportamenti restano quelli dell’ultimo anno. Le barre stanno sulla scala del rincaro a +30%.`,
     method: t`È una simulazione del portale, non un dato pubblicato, fatta sull’ultimo anno disponibile. Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
     amounts: "euro",
     money: { year: row.year, nominalValue: (selected.housingPerHousehold * pct) / 100, derived: true },
@@ -1325,7 +1333,7 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(`${selected.year}`, percent(selected.value), t`${tenure.note} con costi della casa oltre il 40% del reddito disponibile`) +
+      metric(t`${selected.year}, oltre il 40% del reddito per la casa`, percent(selected.value)) +
       (isReference
         ? metric(
             t`Il divario`,
@@ -1342,8 +1350,9 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
         t`${selected.value - first.value >= 0 ? "+" : "−"}${decimalFormatter.format(Math.abs(selected.value - first.value))}\u00a0punti`,
         t`variazione della quota dal primo anno pubblicato al ${selected.year}; nel mezzo il massimo è ${percent(peak.value)} nel ${peak.year}`
       ),
+    caption: t`Eurostat: costi per abitare (affitto, mutuo, utenze), non il prezzo per comprare casa.`,
     boundary: t`La curva conta quanto si spende per abitare (affitto, interessi del mutuo, utenze), non il prezzo per comprare casa.`,
-    method: t`Nei costi dell’abitazione Eurostat conta anche la manutenzione, ma non la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al ${peak.year} (${percent(peak.value)}) e nel ${latestPoint.year} è ${percent(latestPoint.value)}. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.`,
+    method: t`Nei costi dell’abitazione Eurostat conta anche la manutenzione, ma non la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al ${peak.year} e poi cambia strada più volte. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.`,
     amounts: "share",
     source: `${dataset ? `${t`Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT`} · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a>` : t`Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT`} · ${t`divario fra i gruppi: calcolo del portale`}`
   };

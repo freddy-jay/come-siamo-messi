@@ -516,14 +516,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const theme = siteTheme();
-    el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato dal ${firstYear}?`;
+    el(historyCard.article, "[data-title]").textContent = t`Com’è cambiata dal ${firstYear}?`;
     const value = residual(region, index);
     // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
     // spese, da cui esce il residuo, stanno nei dettagli.
     figures(
       historyCard,
       {
-        label: t`${year}, residuo fiscale: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
+        label: t`${shortName(region.name, true)}, ${year}: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
         value: mld(value, true),
         note: ""
       },
@@ -540,7 +540,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     );
-    historyCard.caption.textContent = t`Residuo anno per anno, miliardi di euro dell’anno, in blu sopra lo zero: calcolo del portale sui CPT. Tocca un anno per sceglierlo.`;
+    historyCard.caption.textContent = t`Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
@@ -692,23 +692,30 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const italyPublished = italy === undefined ? undefined : italy.values[measure][year];
     const italyValue = italyPublished !== undefined && Number.isFinite(italyPublished) ? convert(italyPublished) : null;
     const dataset = snapshot.source.datasets.find(item => item.year === year);
-    const ascending = [...rows].reverse();
+    // Una classifica breve (D38: la scheda sta in 0,8 schermate): le prime cinque regioni, una riga
+    // di buco «… altre N regioni …» e le ultime cinque; tutte le regioni sono nella tabella dei dettagli.
+    const shown: readonly (StateSpendingRow | number)[] = rows.length > 12 ? [...rows.slice(0, 5), rows.length - 10, ...rows.slice(-5)] : rows;
+    const ascending = [...shown].reverse();
+    const rowAt = (index: number): StateSpendingRow | null => {
+      const row = must(ascending[index], `riga ${index} della classifica`);
+      return typeof row === "number" ? null : row;
+    };
     const theme = siteTheme();
     const highestRow = must(rows[0], "regione con il valore più alto"),
       lowestRow = must(rows.at(-1), "regione con il valore più basso");
-    figures(
-      stateCard,
-      { label: t`Italia`, value: italyValue === null ? t`Non disponibile` : `${format(italyValue)}\u00a0${unit}`, note: t`${year}, bilancio dello Stato` },
-      [
-        { label: t`Valore più alto`, value: `${format(highestRow.value)}\u00a0${unit}`, note: highestRow.name },
-        { label: t`Valore più basso`, value: `${format(lowestRow.value)}\u00a0${unit}`, note: lowestRow.name }
-      ]
-    );
+    figures(stateCard, { label: t`Italia, ${year}`, value: italyValue === null ? t`Non disponibile` : `${format(italyValue)}\u00a0${unit}`, note: "" }, [
+      { label: t`Valore più alto`, value: `${format(highestRow.value)}\u00a0${unit}`, note: highestRow.name },
+      { label: t`Valore più basso`, value: `${format(lowestRow.value)}\u00a0${unit}`, note: lowestRow.name }
+    ]);
     // L'avvertenza sul perimetro è la didascalia, sotto il grafico (D38): i due grafici a barre
     // della pagina si somigliano abbastanza da invitare al confronto, e non si confrontano.
     stateCard.caption.textContent =
-      `${t`Solo il bilancio dello Stato, ${year}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.`} ${measure === "total" ? t`Le regioni grandi spendono di più perché hanno più abitanti.` : italyValue === null ? "" : t`Il tratteggio è il valore Italia.`}`.trim();
-    stateCard.chart.className = "regions-chart tall";
+      `${t`Solo il bilancio dello Stato (BDAP): non la spesa pubblica totale, quindi non si confronta con il residuo.`} ${measure === "total" ? t`Le regioni grandi hanno più abitanti.` : ""}`.trim();
+    stateCard.chart.className = "regions-chart";
+    // Alta quanto le sue righe: 24px a riga più i margini della griglia (il nome Italia in cima).
+    // In cima resta posto per il nome della linea Italia solo quando c'è (non in miliardi).
+    const reference = italyValue !== null && measure !== "total";
+    stateCard.chart.style.height = `${ascending.length * 24 + (reference ? 40 : 16)}px`;
     stateCard.chart.setAttribute("aria-label", t`Spesa dello Stato per regione nel ${year}, ${unit}. I valori sono nella tabella.`);
     // Il valore Italia entra nell'asse solo quando è disegnato: in miliardi è la somma di tutte le
     // regioni (565 contro 82 della più alta) e schiacciava le barre in un settimo del grafico.
@@ -717,11 +724,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     stateChart?.setOption(
       {
         animation: false,
-        grid: { ...rankingGrid(compact), top: 32, right: compact ? 56 : 70 },
+        // Niente asse dei valori: le cifre sono scritte accanto a ogni barra.
+        grid: { ...rankingGrid(compact), top: reference ? 32 : 8, bottom: 8, right: compact ? 56 : 70 },
         tooltip: {
           ...chartTooltip(theme, "item"),
-          formatter: (params: RegionsItemParams) =>
-            `<b>${escapeHtml(must(ascending[params.dataIndex], `riga ${params.dataIndex} della classifica`).name)}</b> · ${year}<br>${escapeHtml(format(params.value))} ${escapeHtml(unit)}`
+          formatter: (params: RegionsItemParams) => {
+            const row = rowAt(params.dataIndex);
+            return row ? `<b>${escapeHtml(row.name)}</b> · ${year}<br>${escapeHtml(format(params.value))} ${escapeHtml(unit)}` : "";
+          }
         },
         // Massimo esplicito: con l'arrotondamento automatico l'asse arrivava a 25.000 con un
         // massimo di 20.394 e un quinto della zona di disegno restava vuoto.
@@ -735,20 +745,15 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           // Sulle tacche bastano gli interi ("200", non "200,0"): i decimali restano nella colonna.
           // Il massimo stretto sui dati (130 per 125) di solito non cade su una tacca: la sua
           // etichetta si toglie, altrimenti l'asse leggeva "… 90 120 130" o "0 50 100 130".
-          axisLabel: {
-            ...axisTicks(theme),
-            hideOverlap: true,
-            showMaxLabel: false,
-            formatter: (value: number) => grouped(value, 0)
-          },
-          splitLine: gridLines(theme),
+          axisLabel: { show: false },
+          splitLine: { show: false },
           axisLine: { show: false },
           axisTick: { show: false }
         },
         yAxis: [
           {
             type: "category",
-            data: ascending.map(row => shortName(row.name, compact)),
+            data: ascending.map(row => (typeof row === "number" ? t`… altre ${row} …` : shortName(row.name, compact))),
             axisTick: { show: false },
             axisLine: { show: false },
             axisLabel: { ...chartName(theme), interval: 0, width: compact ? 100 : 168, overflow: "truncate" }
@@ -758,13 +763,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
           {
             type: "category",
             position: "right",
-            data: ascending.map(row => shortName(row.name, compact)),
+            data: ascending.map((_, index) => String(index)),
             axisTick: { show: false },
             axisLine: { show: false },
             axisLabel: {
               ...chartNumber(theme, true),
               interval: 0,
-              formatter: (_value: string, index: number) => format(must(ascending[index], `riga ${index} della classifica`).value)
+              formatter: (_value: string, index: number) => {
+                const row = rowAt(index);
+                return row ? format(row.value) : "";
+              }
             }
           }
         ],
@@ -773,7 +781,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             type: "bar",
             yAxisIndex: 0,
             barWidth: barThickness(theme, width),
-            data: ascending.map(row => row.value),
+            data: ascending.map(row => (typeof row === "number" ? null : row.value)),
             itemStyle: { color: theme.primary, borderRadius: barRadius(theme, highestRow.value) },
             showBackground: true,
             backgroundStyle: { color: theme.trackFill },

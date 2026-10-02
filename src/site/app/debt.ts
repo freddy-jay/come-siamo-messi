@@ -121,7 +121,7 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
   const primary = row.actual.primaryBalance;
   const net = row.actual.netBalance;
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
-  const gapNote = interestGapNote(row, formatBillions);
+  const gapNote = publishedRow === undefined ? null : interestGapNote(publishedRow, formatBillions, "debt", ctx.state.valueMode === "real");
   // Il metodo dice che cosa sono questi numeri, senza ripetere la cifra della risposta.
   const story =
     primary < 0
