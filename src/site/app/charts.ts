@@ -510,11 +510,27 @@ export function renderEchartsTimeLine(
   const draft = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: container.clientWidth, height: plotHeight });
   const scale = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: widthFor(draft), height: plotHeight });
   const plotWidth = widthFor(scale);
-  const shownYears = yearLabels(
-    theme,
-    years.map((year, index) => ({ year, at: index / Math.max(1, years.length - 1) })),
-    plotWidth
-  );
+  // Gli anni da scrivere si decidono sulla larghezza vera della tela, letta quando ECharts dispone
+  // l'asse: un grafico disegnato mentre era nascosto (il dettaglio della home) o poi ridimensionato
+  // rifà il conto, invece di restare con i soli primo e ultimo anno.
+  const yearCandidates = years.map((year, index) => ({ year, at: index / Math.max(1, years.length - 1) }));
+  let yearsWidth = -1;
+  let yearsShown: ReadonlySet<number> = new Set<number>();
+  const shownYear = (index: number): boolean => {
+    const width = Math.max(
+      0,
+      chart.getWidth() -
+        (Math.max(tickTextWidth(theme, axis.tick(scale.min)), tickTextWidth(theme, axis.tick(scale.top))) +
+          theme.chart.labelGap +
+          theme.chart.inset.right +
+          endRoom)
+    );
+    if (width !== yearsWidth) {
+      yearsWidth = width;
+      yearsShown = yearLabels(theme, yearCandidates, width);
+    }
+    return yearsShown.has(index);
+  };
   // Dove cade un punto in pixel, dentro il disegno stimato.
   const at = (index: number, value: number): readonly [number, number] => [
     (index / Math.max(1, points.length - 1)) * plotWidth,
@@ -571,7 +587,7 @@ export function renderEchartsTimeLine(
     const index = points.findIndex(item => isFiniteValue(item.value));
     const value = points[index]?.value;
     if (index < 0 || !isFiniteValue(value) || points[index]?.year === selectedYear) return [];
-    const above = plotHeight - at(index, value)[1] < theme.chart.labelBelow + theme.chart.labelGap;
+    const above = plotHeight > 0 && plotHeight - at(index, value)[1] < theme.chart.labelBelow + theme.chart.labelGap;
     return [{ coord: [index, value], symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, axis.value(value), dark, "left", above) }];
   };
   const markAreas = (): EChartsMarkArea | undefined => {
@@ -619,7 +635,7 @@ export function renderEchartsTimeLine(
       axisLine: axisLine(theme, dark),
       axisTick: { show: false },
       // Il primo anno, i decenni, l'ultimo (chart-theme.ts, yearLabels).
-      axisLabel: { ...yearAxisLabel(theme, dark), interval: (index: number): boolean => shownYears.has(index) }
+      axisLabel: { ...yearAxisLabel(theme, dark), interval: (index: number): boolean => shownYear(index) }
     },
     // Con serie lontane dallo zero (tassi, quote sul PIL) l'asse si adatta ai dati; per gli importi
     // di bilancio invece lo zero resta il riferimento (zeroBased, nella scala).
