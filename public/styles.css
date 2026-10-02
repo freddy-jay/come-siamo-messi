@@ -3111,9 +3111,19 @@ i.mix-financial { background: var(--accent); }
 .budget-path-steps a[aria-current="step"] { padding-top: 8px; border-top: 3px solid var(--primary); color: var(--primary); }
 .budget-path .next-chapter { margin-top: 20px; }
 .budget-path-number { font-size: 12px; font-variant-numeric: tabular-nums; }
-/* La voce in home, sotto la riga delle fonti e sopra il carosello: una riga sola, alta quanto un
-   bersaglio da 44px, che prende metà del margine della riga sopra. */
-.budget-path-entry { margin: -12px 0 12px; }
+/* La voce in home. Nell'HTML viene dopo il carosello: sul telefono e fino a 991px sta lì, sotto i
+   puntini, perché sopra il carosello spingeva i puntini fuori dalla prima schermata a 390×844 (che
+   finiscono a 844px esatti). Da 992px la riga delle fonti è larga al massimo 720px e accanto resta
+   spazio: la voce sale lì, nella riga della frase, e resta nella prima schermata a 1280. Il titolo,
+   la frase e il carosello tengono la loro altezza: i loro margini non si toccano, quindi nella
+   griglia non si sommano. */
+.budget-path-entry { margin: 4px 0 0; }
+@media (min-width: 992px) {
+  .hero-copy { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); column-gap: 32px; }
+  .hero-copy > * { grid-column: 1 / -1; }
+  .hero-copy > .hero-lead { grid-row: 2; grid-column: 1; }
+  .hero-copy > .budget-path-entry { grid-row: 2; grid-column: 2; align-self: end; margin: 0 0 24px; }
+}
 .budget-path-entry a { min-height: 44px; display: inline-flex; align-items: center; color: var(--primary); font-weight: 700; text-decoration: none; }
 .budget-path-entry a:hover { text-decoration: underline; }
 

@@ -112,13 +112,15 @@ void test("previsto-e-speso ha un solo capitolo successivo, ed è il passo «da 
   }
 });
 
-void test("la home apre il percorso dall'alto, sotto la riga delle fonti", async () => {
+// Nell'HTML la voce viene dopo il carosello, dentro l'intestazione: sopra spingeva i puntini fuori
+// dalla prima schermata a 390×844. Da 992px il CSS la porta accanto alla riga delle fonti.
+void test("la home apre il percorso dall'intestazione, subito dopo il carosello", async () => {
   const titles = { it: "Il bilancio in 4 domande", en: "The budget in 4 questions" } as const;
   for (const lang of LANGS) {
     const html = await readFile(budgetPathPagePath("index", lang), "utf8");
     assert.equal(tFor(lang)`Il bilancio in 4 domande`, titles[lang]);
     const entry = html.indexOf(`<p class="budget-path-entry"><a href="#conti">${titles[lang]}&nbsp;→</a></p>`);
-    assert.ok(entry > html.indexOf('class="hero-lead"'), `${lang}: la voce del percorso sta sotto la riga delle fonti`);
-    assert.ok(entry < html.indexOf("data-question-carousel"), `${lang}: la voce del percorso sta sopra il carosello`);
+    assert.ok(entry > html.indexOf("data-question-dots"), `${lang}: la voce del percorso sta dopo il carosello`);
+    assert.ok(entry < html.indexOf('<section class="accounts-section" id="conti">'), `${lang}: la voce del percorso sta nell'intestazione, prima dei conti`);
   }
 });
