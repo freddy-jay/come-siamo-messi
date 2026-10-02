@@ -200,6 +200,12 @@ export interface AxisScale {
 export type ScaleTop = "headroom" | "tick";
 const HEADROOM = 0.06;
 
+// La riga dell'unità sopra la tacca più alta (l'interlinea dell'etichetta a tre righe), e quanto
+// vicino alla linea di base dell'unità una linea del grafico la copre: mezza riga di testo e mezzo
+// tratto.
+const UNIT_LINE = 14;
+const UNIT_CLEAR = 9;
+
 // I passi tondi: 1, 2, 2,5 e 5 per una potenza di dieci.
 const ROUND_STEPS = [1, 2, 2.5, 5] as const;
 
@@ -210,8 +216,9 @@ const GRID_LINES = { least: 3, most: 4 } as const;
 // che danno 3 o 4 righe (lo zero compreso). Con zeroBased l'asse parte da zero (gli importi, le
 // quote); altrimenti dal multiplo del passo sotto il valore più basso (i tassi, gli indici). Prima
 // ECharts sceglieva da sé e sulle schede del telefono le righe erano cinque o sei, con l'unità
-// ripetuta su ognuna.
-export function valueScale(low: number, high: number, zeroBased = true, top: ScaleTop = "headroom"): AxisScale {
+// ripetuta su ognuna. clear è un valore che la tacca più alta deve superare: quello della linea dove
+// passa sotto l'unità (seriesScale), così l'unità non si scrive sopra la linea.
+export function valueScale(low: number, high: number, zeroBased = true, top: ScaleTop = "headroom", clear?: number): AxisScale {
   const lo = zeroBased ? Math.min(0, low) : low;
   const hi = zeroBased ? Math.max(0, high) : high;
   const span = hi - lo || Math.abs(hi) || 1;
@@ -221,7 +228,8 @@ export function valueScale(low: number, high: number, zeroBased = true, top: Sca
   const candidates = [magnitude / 10, magnitude, magnitude * 10].flatMap(power => ROUND_STEPS.map(step => step * power));
   const scaleFor = (interval: number): AxisScale => {
     const min = zeroBased && lo >= 0 ? 0 : Math.floor((top === "tick" ? lo : padded.lo) / interval) * interval;
-    const rawMax = top === "tick" ? Math.ceil(hi / interval) * interval : padded.hi;
+    const natural = top === "tick" ? Math.ceil(hi / interval) * interval : padded.hi;
+    const rawMax = clear !== undefined && Math.floor(natural / interval + 1e-9) * interval < clear ? Math.ceil(clear / interval) * interval : natural;
     const topTick = Math.floor(rawMax / interval + 1e-9) * interval;
     const maxIsTick = top === "tick" || Math.abs(rawMax - topTick) < interval * 1e-6;
     return { min, max: rawMax, interval, top: topTick, maxIsTick };
@@ -232,18 +240,54 @@ export function valueScale(low: number, high: number, zeroBased = true, top: Sca
   return pool.reduce((best, scale) => (Math.abs(scale.interval - target) < Math.abs(best.interval - target) ? scale : best));
 }
 
+// La scala di una serie nel tempo, con l'unità che non finisce sopra la linea: se nei primi punti
+// (quelli che stanno sotto l'unità, a sinistra) la linea passa all'altezza della riga dell'unità, la
+// tacca più alta sale sopra quei punti. Sull'indice di Gini (da 32 a 35, asse fino a 37) «indice»
+// cadeva proprio sulla linea; con l'asse a 0, 20, 40 resta sopra. series sono i valori della linea in
+// ordine (null dove manca l'anno), extra gli altri valori disegnati (la serie di contesto); plot è
+// il riquadro del disegno stimato in pixel.
+export interface PlotSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+export function seriesScale(
+  theme: Theme,
+  series: readonly (number | null)[],
+  extra: readonly number[],
+  zeroBased: boolean,
+  axis: ValueAxisFormat,
+  plot: PlotSize
+): AxisScale {
+  const values = [...series.filter((value): value is number => value !== null && Number.isFinite(value)), ...extra];
+  if (!values.length) return valueScale(0, 1, zeroBased);
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const scale = valueScale(low, high, zeroBased);
+  if (!axis.unit || plot.height <= 0) return scale;
+  const left = Math.max(tickTextWidth(theme, axis.tick(scale.min)), tickTextWidth(theme, axis.tick(scale.top))) + theme.chart.labelGap;
+  const unitEnd = tickTextWidth(theme, axis.unit) + HALO;
+  const y = (value: number): number => ((scale.max - value) / (scale.max - scale.min || 1)) * plot.height;
+  const unitY = y(scale.top) - UNIT_LINE;
+  const last = Math.max(1, series.length - 1);
+  const under = series.filter(
+    (value, index): value is number =>
+      value !== null && Number.isFinite(value) && left + (index / last) * plot.width < unitEnd && Math.abs(y(value) - unitY) < UNIT_CLEAR
+  );
+  return under.length ? valueScale(low, high, zeroBased, "headroom", Math.max(...under)) : scale;
+}
+
 // L'unità scritta una volta sola, in cima all'asse dei valori («mld €», «% del PIL»): sopra la tacca
 // più alta, allineata a sinistra con il suo numero, sulla riga di testo prima di lei. La tacca più
 // alta diventa un'etichetta di tre righe (unità, numero, una riga vuota) così il numero resta
 // centrato sulla sua riga della griglia come gli altri; la riga dell'unità è larga quanto il numero,
 // quindi non allarga il margine (con «% del PIL» su ogni tacca il margine era di 58px a 390px).
-// Le altre tacche sono numeri nudi.
+// Le altre tacche sono numeri nudi. L'unità sporge verso il disegno: dove la linea passa lì sopra
+// (un indice che parte alto) la stacca il filo del fondo, come ogni testo sopra una linea.
 export interface UnitAxisLabel {
   readonly formatter: (value: number) => string;
-  readonly rich: Readonly<Record<string, ChartFont & { readonly lineHeight: number; readonly width?: number; readonly align?: string }>>;
+  readonly rich: Readonly<Record<string, ChartFont & Partial<TextHalo> & { readonly lineHeight: number; readonly width?: number; readonly align?: string }>>;
 }
-
-const UNIT_LINE = 14;
 
 export function unitAxisLabel(theme: Theme, scale: AxisScale, unit: string, tick: (value: number) => string, dark = false): UnitAxisLabel {
   const font = axisTicks(theme, dark);
@@ -251,10 +295,24 @@ export function unitAxisLabel(theme: Theme, scale: AxisScale, unit: string, tick
   return {
     formatter: (value: number): string => (unit && near(value) ? `{unit|${unit}}\n{tick|${tick(value)}}\n{tick|}` : tick(value)),
     rich: {
-      unit: { ...font, lineHeight: UNIT_LINE, width: tickTextWidth(theme, tick(scale.top)), align: "left" },
+      unit: {
+        ...font,
+        ...textHalo(theme, dark ? theme.surfaceDark : theme.card),
+        lineHeight: UNIT_LINE,
+        width: Math.max(tickTextWidth(theme, tick(scale.min)), tickTextWidth(theme, tick(scale.top))),
+        align: "left"
+      },
       tick: { ...font, lineHeight: UNIT_LINE }
     }
   };
+}
+
+// Come un grafico scrive i suoi numeri: l'unità in cima all'asse, le tacche (numeri nudi, interi
+// quando lo sono: «0 100 200 300») e la cifra scritta sulla linea (nuda, col suo decimale: «350,4»).
+export interface ValueAxisFormat {
+  readonly unit: string;
+  readonly tick: (value: number) => string;
+  readonly value: (value: number) => string;
 }
 
 // L'asse dei valori di una serie nel tempo, intero: scala, numeri nudi con l'unità in cima, 3 o 4
@@ -352,12 +410,13 @@ export type LabelAlign = "left" | "right" | "center";
 
 // Il primo valore della serie, scritto sotto il suo punto (la linea di base a --chart-label-below,
 // 18px, dal centro): Titillium 600 nel grigio degli assi, sul filo del fondo. Il punto non si
-// disegna: la cifra basta.
-export function firstValueLabel(theme: Theme, text: string, dark = false, align: LabelAlign = "left"): EChartsLabel {
+// disegna: la cifra basta. above la porta sopra il punto (a --chart-label-above), quando sotto non
+// c'è posto prima degli anni.
+export function firstValueLabel(theme: Theme, text: string, dark = false, align: LabelAlign = "left", above = false): EChartsLabel {
   return {
     show: true,
-    position: "bottom",
-    distance: theme.chart.labelBelow - TEXT_ASCENT,
+    position: above ? "top" : "bottom",
+    distance: above ? theme.chart.labelAbove - TEXT_DESCENT : theme.chart.labelBelow - TEXT_ASCENT,
     align,
     ...chartName(theme, false, dark ? theme.onDarkAxis : theme.axisText),
     ...textHalo(theme, dark ? theme.surfaceDark : theme.card),

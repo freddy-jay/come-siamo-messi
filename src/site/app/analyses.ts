@@ -30,7 +30,7 @@ import type { BudgetCategoryLike } from "./budget.ts";
 import { budgetCategoryLabel } from "./budget.ts";
 import type { SceneUrlValues } from "./chart-state.ts";
 import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
-import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter } from "./format.ts";
+import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter, plainAxis } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
 import { valueModeNote } from "./inflation.ts";
 import { type PlaygroundScene, controlSelect, executionData, explorerSelection, flowMarkup, metric, mountPlayground, sourceMarkup } from "./playground.ts";
@@ -817,6 +817,7 @@ function renderHouseholdsExplorer(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: value => formatHouseholdValue(value, measure.unit),
+        axis: plainAxis(measure.unit === "index" ? t`indice` : t`%`),
         zeroBased: false,
         breakLabel: t`interruzione di serie segnalata da Eurostat`,
         ariaTitle: t`${localized(measure.label)} dal ${first.year} al ${latest.year}`,

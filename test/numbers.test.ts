@@ -136,8 +136,8 @@ void test("i formattatori condivisi attaccano l'unità al numero con lo spazio c
     format.formatCompactMoney(value),
     format.formatCompactMoney(-value, { signed: true }),
     format.formatPersonRound(value),
-    format.personAxisLabel(value),
-    format.billionsAxisLabel(value),
+    format.moneyAxis([value]).tick(value),
+    format.moneyAxis([value]).value(value),
     format.formatBytes(value) ?? ""
   ]);
   const loose = outputs.filter(text => text.includes(" "));

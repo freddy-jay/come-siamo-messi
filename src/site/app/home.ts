@@ -14,7 +14,6 @@ import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { drawWhenEchartsArrives, echartsLibrary, echartsReady } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
 import {
-  axisNumberFormatter,
   changePercent,
   countLabel,
   decimalFormatter,
@@ -24,6 +23,7 @@ import {
   formatCompactMoney,
   formatPercent,
   MONEY_FORMATTERS,
+  moneyAxis,
   numberArticle,
   shortLabel,
   tidyLabel
@@ -921,7 +921,7 @@ function renderDetailChart(ctx: AppContext, config: DetailConfig): void {
   }));
   renderEchartsTimeLine(ctx, elements.detailChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
+    axis: moneyAxis(points.map(point => point.value)),
     zeroBased: false,
     money: true,
     ariaTitle: t`Andamento di ${config.label}`,
@@ -1128,7 +1128,7 @@ export function renderHistory(ctx: AppContext): void {
   const points: readonly TimeLinePoint[] = series.map(item => ({ year: item.year, value: item.actual[measure.id], flag: null }));
   renderEchartsTimeLine(ctx, elements.historyChart, points, state.accountYear, {
     formatValue: formatBillions,
-    shortFormat: value => t`${axisNumberFormatter.format(value / 1_000_000_000)}\u00a0mld`,
+    axis: moneyAxis(points.map(point => point.value)),
     zeroBased: false,
     dark: true,
     money: true,

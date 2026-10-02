@@ -68,7 +68,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Dentro “{0}”, questa voce è distribuita tra le missioni dello Stato.": "Within “{0}”, this item is spread across the State’s budget missions.",
   "Dentro “{0}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.":
     "Within “{0}”, this item is spread across more specific revenue classifications.",
-  "{0}\u00a0mld": "{0}bn",
   "Andamento di {0}": "Trend of {0}",
   "Entrate finali": "Final revenue",
   "Spese finali": "Final spending",
@@ -1102,6 +1101,13 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
+  "indice": "index",
+  "%": "%",
+  "mln €": "m €",
+  "mila €": "thousand €",
+  "€": "€",
+  "per pensionato": "per pensioner",
+  "mila persone": "thousand people",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
@@ -1410,7 +1416,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
   "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
     "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is this wealth made of?»",
-  "{0}\u00a0mln\u00a0€": "€{0}m",
   "il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale":
     "the average wealth of the richest 10% compared with that of the less wealthy half: a division between two published averages, a portal calculation",
   "gruppo di riferimento": "reference group",

@@ -5,7 +5,8 @@
 
 import type { AppContext } from "../context.ts";
 import type { AccountMeasure, ShareBaseId, StateAccountRow, UnitKey, UnitMode } from "../types.ts";
-import { billionsAxisLabel, decimalFormatter, formatBillions } from "./format.ts";
+import { decimalFormatter, formatBillions, moneyAxis, plainAxis } from "./format.ts";
+import type { ValueAxisFormat } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 
 const PAGE_SIZE = 12;
@@ -93,7 +94,8 @@ export function shareOf(amount: number, total: number): number | null {
 interface UnitViewShared {
   readonly value: (amount: number, row: StateAccountRow) => number | null;
   readonly formatValue: (value: number) => string;
-  readonly shortFormat: (value: number) => string;
+  // L'asse dei valori: l'unità in cima e le tacche nude (chart-theme.ts, ValueAxisFormat).
+  readonly axis: ValueAxisFormat;
   readonly share: boolean;
   readonly money: boolean;
   readonly zeroBased: boolean;
@@ -123,7 +125,7 @@ function shareView(base: ShareBase): ShareUnitView {
     zeroBased: true,
     value: (amount, row) => shareOf(amount, base.of(row)),
     formatValue: value => `${decimalFormatter.format(value)}%`,
-    shortFormat: value => `${Number.isInteger(value) ? value : decimalFormatter.format(value)}%`
+    axis: plainAxis(t`%`)
   };
 }
 
@@ -136,9 +138,9 @@ function euroView(): EuroUnitView {
     zeroBased: true,
     value: amount => amount,
     formatValue: formatBillions,
-    // Stessa regola già usata da shareView: niente decimale sui valori interi. "150,0 mld"
-    // ripete su ogni tacca un decimale sempre a zero, cioè precisione che non c'è.
-    shortFormat: billionsAxisLabel
+    // Le tacche in miliardi, nude («0 100 200»), con «mld €» una volta in cima all'asse: il bilancio
+    // dello Stato sta tutto sopra il miliardo.
+    axis: moneyAxis([1_000_000_000])
   };
 }
 

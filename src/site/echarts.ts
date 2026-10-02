@@ -62,6 +62,8 @@ export interface EChartsRichStyle {
   readonly fontFamily?: string | undefined;
   readonly overflow?: string | undefined;
   readonly lineHeight?: number | undefined;
+  readonly textBorderColor?: string | undefined;
+  readonly textBorderWidth?: number | undefined;
   // Un blocco senza testo, pieno di un colore: il pallino dell'Italia accanto al suo nome
   // nella classifica di /europa.
   readonly height?: number | undefined;

@@ -35,7 +35,6 @@ import { interestGapNote, missionSeriesPoints } from "./budget.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
 import {
-  billionsAxisLabel,
   countLabel,
   decimalFormatter,
   escapeHtml,
@@ -44,7 +43,9 @@ import {
   formatCompactMoney,
   formatDate,
   MONEY_FORMATTERS,
-  numberArticle
+  moneyAxis,
+  numberArticle,
+  plainAxis
 } from "./format.ts";
 import { LANG, t } from "./i18n.ts";
 import { inflationFactor, revaluedValueNote, withRevaluedNote } from "./inflation.ts";
@@ -134,7 +135,7 @@ function renderDebtInterestScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, row.year, {
         formatValue: formatBillions,
-        shortFormat: billionsAxisLabel,
+        axis: moneyAxis(points.map(point => point.value)),
         valueLabel: t`Interessi`,
         zeroBased: true,
         money: true,
@@ -312,8 +313,6 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
   const selected = points.find(item => item.year === Number(selection["focus"])) ?? latest;
   const delta = selected.value - start.value;
   const share = (value: number): string => `${decimalFormatter.format(value)}%`;
-  // Sulle tacche dell'asse il decimale è rumore e ruba larghezza al disegno: "100,0%" diventa "100%".
-  const shortFormat = (value: number): string => `${Number.isInteger(value) ? value : decimalFormatter.format(value)}%`;
   const stockRow = data.stock.find(item => item.year === selected.year);
   const provisional = debtProvisionalNote(stockRow, ["gdpShare"]);
   // La nota sul salto più ampio fra due anni (chart-notes.ts): la quota è un rapporto, non cambia con
@@ -340,7 +339,7 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     mount: (stage: HTMLElement) => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: share,
-        shortFormat,
+        axis: plainAxis(t`% del PIL`),
         valueLabel: t`Debito in % del PIL`,
         // L'asse parte da zero: con l'asse adattivo lo stesso dato sembrava un'impennata verticale
         // qui e una salita graduale nel confronto europeo. Sarebbe l'asse a decidere la conclusione.
