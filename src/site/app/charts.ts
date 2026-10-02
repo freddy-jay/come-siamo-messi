@@ -520,17 +520,33 @@ export function renderEchartsTimeLine(
     ((scale.max - value) / (scale.max - scale.min || 1)) * plotHeight
   ];
   // L'etichetta del punto scelto sta sopra il punto; va sotto negli anni di previsione (sopra c'è il
-  // nome della fascia) e quando sopra coprirebbe il punto della nota sul salto (il 2020 del debito,
-  // più alto del 2025 scelto).
+  // nome della fascia), quando sopra coprirebbe il punto della nota sul salto (il 2020 del debito, più
+  // alto del 2025 scelto) e quando sopra passa la linea e sotto no (la povertà del 2025, scesa dopo un
+  // 2024 più alto), sempre che sotto resti posto prima degli anni.
   const pickedBelow = (index: number, value: number, text: string, align: LabelAlign): boolean => {
     if (points[index]?.projected === true) return true;
-    if (!notes || !isFiniteValue(noteValue)) return false;
     const [x, y] = at(index, value);
     const width = tickTextWidth(theme, text);
     const left = align === "right" ? x - width : align === "left" ? x : x - width / 2;
-    const [noteX, noteY] = at(noteIndex, noteValue);
     const reach = pointSize(theme, "selected");
-    return noteX > left - reach && noteX < left + width + reach && noteY > y - theme.chart.labelAbove - theme.chart.fontSize && noteY < y;
+    const band = theme.chart.labelAbove + theme.chart.fontSize;
+    const inBox = (pointX: number): boolean => pointX > left - reach && pointX < left + width + reach;
+    if (notes && isFiniteValue(noteValue)) {
+      const [noteX, noteY] = at(noteIndex, noteValue);
+      if (inBox(noteX) && noteY > y - band && noteY < y) return true;
+    }
+    // Quanti punti delle linee (la serie e quella di contesto) cadono nel riquadro dell'etichetta, sopra
+    // e sotto il punto.
+    const near = (pointValue: number | null | undefined, other: number, above: boolean): boolean => {
+      if (!isFiniteValue(pointValue)) return false;
+      const [otherX, otherY] = at(other, pointValue);
+      return inBox(otherX) && (above ? otherY < y && otherY > y - band : otherY > y && otherY < y + band);
+    };
+    const crossing = (above: boolean): number =>
+      points.filter((item, other) => other !== index && near(item.value, other, above)).length +
+      years.filter((year, other) => near(referenceValue(year), other, above)).length;
+    const roomBelow = plotHeight - y > theme.chart.labelBelow + theme.chart.labelGap;
+    return roomBelow && crossing(true) > 0 && crossing(false) === 0;
   };
   const selectedMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => item.year === selectedYear);
