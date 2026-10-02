@@ -176,10 +176,12 @@
         <div class="section-heading"><div><p class="eyebrow"><span></span>Eurostat · Europa</p><h2>Siamo davvero i più indebitati d’Europa?</h2></div><p>I valori più alti tra i 27 Stati UE e la posizione dell’Italia. Scegli percentuale sul PIL o euro per abitante, poi esplora la classifica completa.</p></div>
         <div id="europe-comparison" data-europe="debt" data-europe-debt aria-busy="true">
           <p class="visually-hidden">Caricamento dei dati ufficiali Eurostat…</p>
-          <!-- Sagome: la risposta e la classifica come le disegna europe.js, una riga di testo per riga, e le
-               barre alla loro altezza di cinque righe; il primo disegno le sostituisce senza spostare lo schermo. -->
+          <!-- Sagoma: la scheda leggera come la disegna europe.js (domanda, comando, barre alla loro altezza,
+               didascalia scritta da npm run build:leads, dettagli) e la serie storica chiusa; il primo disegno
+               la sostituisce senza spostare lo schermo. -->
           <div aria-hidden="true" inert>
-            <div class="europe-visuals"><section class="europe-panel europe-ranking"><header class="playground-head europe-head"><div><h2>&nbsp;</h2><div class="europe-answer"><div class="europe-result-main"><span>&nbsp;</span><strong>&nbsp;</strong><span>&nbsp;</span></div><div class="europe-result-context"><strong>&nbsp;</strong><span>&nbsp;</span></div><p class="europe-result-note">&nbsp;</p></div></div></header><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><div class="europe-bars"></div></section><details class="europe-panel europe-history-panel" open><summary>&nbsp;</summary><p class="europe-chart-hint">&nbsp;</p><div class="europe-history"></div></details></div>
+            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Dove si colloca l’Italia?</h2></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Debito pubblico, % del PIL, 2025: dal valore più alto al più basso, non dal migliore al peggiore. Il tratteggio è la UE-27, Italia inclusa.</p><details class="card-details"><summary>Dettagli, metodo e fonte</summary></details></article>
+            <details class="page-detail europe-panel europe-history-panel"><summary>Come è cambiato nel tempo?</summary></details>
           </div>
         </div>
         <p class="next-chapter"><a href="/europa">E sanità, scuola, difesa? Confronta la spesa in Europa&nbsp;→</a></p>

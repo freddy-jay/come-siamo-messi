@@ -441,6 +441,15 @@ export const EN: Readonly<Record<string, string>> = {
   Entrate: "Revenue",
   Anno: "Year",
   Voce: "Item",
+  "{0}, {1}, {2}: dal valore più alto al più basso, non dal migliore al peggiore.":
+    "{0}, {1}, {2}: from the highest value to the lowest, not from best to worst.",
+  "Il tratteggio è la UE-27, Italia inclusa.": "The dashed line is the EU-27, Italy included.",
+  "Per abitante: calcolo del portale.": "Per inhabitant: portal calculation.",
+  "Nessun anno disponibile per questa selezione.": "No year available for this selection.",
+  "… un altro paese …": "… one more country …",
+  "… altri {0} paesi …": "… {0} more countries …",
+  "Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.": "Values as Eurostat publishes them today; the EU-27 is dashed.",
+  "I punti vuoti sono segnalati dalla fonte ({0}).": "Hollow points are flagged by the source ({0}).",
   Entrata: "Revenue item",
   "Tutte le spese finali": "All final spending",
   "Tutte le entrate finali": "All final revenue",
@@ -981,28 +990,10 @@ export const EN: Readonly<Record<string, string>> = {
   "bassa affidabilità": "low reliability",
   "Segnalazione Eurostat": "Eurostat flag",
   "Non disponibile": "Not available",
-  "\u00a0€/abitante": "\u00a0€/person",
-  "\u00a0punti percentuali": "\u00a0percentage points",
-  "Che cosa confrontiamo": "What to compare",
-  "Apri la classifica completa": "Open the full ranking",
-  "Tutti i valori in tabella": "All values in a table",
   "Come è cambiato nel tempo?": "How has it changed over time?",
-  "Gli stessi paesi della classifica, seguiti nel tempo.": "The same countries from the ranking, tracked over time.",
   "Fonte: Eurostat": "Source: Eurostat",
   "importo per abitante: calcolo del portale": "amount per person: calculated by this portal",
-  "Paesi e aggregati nella serie storica": "Countries and aggregates in the historical series",
-  "Per il debito la % della spesa non si applica: si accumula negli anni, non è una spesa annuale.":
-    "The spending share does not apply to debt: it builds up over the years, it is not annual expenditure.",
-  "Per le pensioni la % della spesa non si applica: queste pensioni includono regimi pubblici e privati.":
-    "The spending share does not apply to pensions: these pensions include public and private schemes.",
-  "Per la spesa totale la % della spesa non si applica: sarebbe sempre 100% per ogni paese.":
-    "The spending share does not apply to total expenditure: it would always be 100% for every country.",
   "calcolo del portale": "calculated by this portal",
-  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.":
-    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: 1 country is not shown.",
-  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: {0} paesi non sono mostrati.":
-    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: {0} countries are not shown.",
-  "Differenza Italia-UE27: {0}, calcolo del portale.": "Italy minus EU-27: {0}, calculated by this portal.",
   "posizione non disponibile": "rank not available",
   "del PIL": "of GDP",
   "della spesa pubblica totale": "of total public spending",
@@ -1012,41 +1003,24 @@ export const EN: Readonly<Record<string, string>> = {
   "Valori per abitante: calcolo del portale su dati Eurostat.": "Per-person values: calculated by this portal from Eurostat data.",
   "Posizione calcolata dal portale sui valori mostrati.": "Rank calculated by this portal from the values shown.",
   "= due o più paesi con lo stesso valore arrotondato.": "= two or more countries with the same rounded value.",
-  "Selezione tua: 1 linea nel grafico.": "Your selection: 1 line in the chart.",
-  "Selezione tua: {0} linee nel grafico.": "Your selection: {0} lines in the chart.",
   "Gli anni scendono dal più recente al più lontano; nel grafico qui sopra vanno da sinistra a destra.":
     "Years run from the most recent down to the earliest; in the chart above they run from left to right.",
   "n.d.: valore non pubblicato per quell’anno.": "n/a: no value published for that year.",
-  "i punti segnalati dalla fonte sono disegnati vuoti": "points flagged by the source are drawn hollow",
-  "Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.": "Change the indicator and the measure below: health, education, defence, pensions.",
-  "Aggiungi o rimuovi paesi": "Add or remove countries",
-  "Apri tutti i valori storici": "Open all historical values",
+  "Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.": "Change the item below: health, education, defence, pensions.",
   "Nessun anno comune disponibile per questo confronto. Prova un’altra misura.": "No common year is available for this comparison. Try another measure.",
   "Anno aggiornato da {0} a {1}: è l’ultimo anno comune disponibile per questa selezione.":
     "Year changed from {0} to {1}: this is the latest common year available for this selection.",
   "Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.":
     "Measure changed to % of GDP: the share of total expenditure does not apply to this indicator.",
-  "Quanto pesa sull’economia del Paese. Fonte: Eurostat.": "Its size relative to the country’s economy. Source: Eurostat.",
-  "Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.":
-    "Out of every 100 euros of public spending, how much goes to this category. Source: Eurostat.",
-  "Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.":
-    "Nominal euros per person, without cost-of-living adjustment. Source: Eurostat; portal calculation.",
-  "Mostra solo 5 paesi": "Show only 5 countries",
   "Dove si colloca l’Italia?": "Where does Italy rank?",
-  "Dal valore più alto al più basso, non dal migliore al peggiore.": "From highest to lowest value, not from best to worst.",
   Italia: "Italy",
   "{0}ª su {1}": "Rank {0} of {1}",
   "a pari merito": "tied",
   "UE-27": "EU-27",
-  "Pensioni: regimi collettivi pubblici e privati (ESSPROS).": "Pensions: public and private collective schemes (ESSPROS).",
-  "Riferimento UE-27: {0}, Italia inclusa.": "EU-27 reference: {0}, including Italy.",
   "Dati non disponibili": "Data unavailable",
   "{0} paesi su 27 con dati nel {1}. Aggregati esclusi dalla classifica.": "{0} of 27 countries have data in {1}. Aggregates are excluded from the ranking.",
   Paese: "Country",
   "Tabella dei valori, scorre se non entra": "Table of values, scrolls if it does not fit",
-  "Nascondi {0} dal grafico": "Hide {0} from the chart",
-  "Mostra {0} nel grafico": "Show {0} in the chart",
-  "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
   "Puoi confrontare fino a {0} paesi oltre all’Italia: per aggiungerne un altro togline uno.":
     "You can compare up to {0} countries besides Italy: to add another one, remove one first.",
   "Ogni voce è anche un pulsante qui sotto, con il suo importo.": "Each item is also a button below, with its amount.",
@@ -1054,7 +1028,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote sul totale: calcolo del portale.": "Shares of the total: portal calculation.",
   "Quote come le pubblica la fonte: {0}.": "Shares as the source publishes them: {0}.",
   "Quote come le pubblica la fonte.": "Shares as the source publishes them.",
-  "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
   "Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Germania, Francia, Spagna e Paesi Bassi hanno una tinta loro, la stessa su ogni pagina del sito; gli altri paesi sono grigi e si riconoscono dal nome in fondo alla linea.":
@@ -1132,7 +1105,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.":
     "Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.",
   "Statistiche fiscali del Dipartimento delle Finanze": "Tax statistics from the Department of Finance",
-  "tra gli Stati UE con dati, dal valore più alto al più basso": "among EU countries with data, from highest to lowest",
   "il debito pubblico italiano": "Italy’s public debt",
   "la spesa per le pensioni in Italia": "Italy’s pension expenditure",
   "la spesa pubblica italiana": "Italy’s total public expenditure",
@@ -1605,10 +1577,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
   "Metodo e limiti": "Method and limits",
-  "Stesso anno e stessa definizione Eurostat per tutti i paesi; la posizione è calcolata dal portale sui valori mostrati.":
-    "Same year and same Eurostat definition for every country; the rank is calculated by this portal on the values shown.",
-  "Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).":
-    "Values as Eurostat publishes them today: hollow points are the ones the source flags (for example a provisional or estimated value).",
   Condividi: "Share",
   "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
   "Fra il {0} e il {1} i beneficiari di pensioni di vecchiaia calano di {2} e quelli di invalidità crescono di {3} (calcolo del portale sui dati Eurostat).":

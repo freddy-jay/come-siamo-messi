@@ -71,7 +71,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
-import { defaultEuropeChoice, europeAnswer, europeLead } from "../src/site/europe-lead.ts";
+import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -189,13 +189,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "growth-caption": ({ t, locale }) => growthCaption(t, locale, snapshot("come-va.json", isComeVaSnapshot)),
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
-  // /europa: il riquadro della risposta, dentro la sagoma del confronto.
-  "europe-answer-heading": context => europeAnswerFor(context)?.heading ?? null,
-  "europe-answer-value": context => europeAnswerFor(context)?.value ?? null,
-  "europe-answer-unit": context => europeAnswerFor(context)?.unit ?? null,
-  "europe-answer-rank": context => europeAnswerFor(context)?.rank ?? null,
-  "europe-answer-rank-note": context => europeAnswerFor(context)?.rankNote ?? null,
-  "europe-answer-note": context => europeAnswerFor(context)?.note ?? null
+  // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
+  "europe-caption": ({ t }) => europeCaptionFor(t)
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
@@ -221,10 +216,9 @@ function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLe
   return choice === null ? null : europeLead(t, locale, data, choice);
 }
 
-function europeAnswerFor({ t, locale }: LeadContext): ReturnType<typeof europeAnswer> | null {
-  const data = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
-  const choice = defaultEuropeChoice(data);
-  return choice === null ? null : europeAnswer(t, locale, data, choice);
+function europeCaptionFor(t: Translate): string | null {
+  const choice = defaultEuropeChoice(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
+  return choice === null ? null : europeRankingCaption(t, choice);
 }
 
 export function leadContext(lang: PageLanguage): LeadContext {
