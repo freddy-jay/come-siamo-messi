@@ -140,6 +140,17 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **SITO-74.** In ogni scheda contare le cifre con la loro unità, anche quelle scritte nel grafico → la stessa cifra compare al massimo due volte: nella risposta e nel grafico [richiesta; anteprima del 1° ottobre 2026: una scheda a barre di /pensioni diceva «319,3 mld €» quattro volte]. (misura: «Cifre ripetute» nelle Misure comuni)
 - **SITO-75.** Aprire un indirizzo con `?scene=<scheda>&voce=<voce>&anno=<anno>` (per esempio `/pensioni?scene=funding&voce=contributions`) → si apre la scheda nominata, con la voce e l'anno scelti già applicati (la voce ha `aria-pressed="true"`), e senza difetti di impaginazione: nessuno scorrimento orizzontale (SITO-05), nessuna fascia vuota (SITO-73), nessuna cifra ripetuta (SITO-74) [richiesta; #35 c.8]. Lo scorrimento fino alla scheda è SITO-60.
 
+### Schede leggere (D38 «Un grafico, un messaggio»)
+
+Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda di dati è leggera (`article.playground-light`): la domanda, una cifra di risposta prima di ogni comando, un grafico che disegna solo quello che risponde, una riga di didascalia, e tutto il resto dentro un solo «Dettagli, metodo e fonte». Le domande in più stanno dietro «Altre domande su …» (`details.page-detail`, chiuso), e restano schede: i controlli qui sotto le aprono prima di misurare.
+
+- **SITO-76.** In ogni scheda leggera, in italiano e in inglese → un solo dettaglio `details.card-details`, «Dettagli, metodo e fonte» («Details, method and source»), e nessun altro dettaglio nella scheda; fa eccezione «Scegli una voce» di /previsto-e-speso, che è la riga dei comandi [D38; #47; #48; #49; #50].
+- **SITO-77.** A 390 px, con i «Dettagli» chiusi → ogni scheda leggera è alta al massimo 675 px (0,8 della prima schermata); su /regioni, dove il lettore cerca la sua riga in una classifica, al massimo 844 px [D38].
+- **SITO-78.** Guardare i grafici delle schede leggere → nessuna legenda, né HTML né del grafico: le etichette stanno sul grafico, e se una chiave serve sta in parole colorate nella didascalia [D38].
+- **SITO-79.** Cercare «Come pubblicato / Rivalutato a oggi» → al massimo una volta per pagina, nell'apertura sotto la frase (sulla home nella sezione del conto), mai dentro una scheda; /pensioni, /debito-pubblico e /ricchezza ce l'hanno [D38]. (selettore: `main .section-heading #value-mode-switch`, `[data-value-mode]`)
+- **SITO-80.** Sulle schede con la serie nel tempo, scegliere un anno sul grafico (freccia ← col fuoco sul grafico) → l'anno scelto cambia e la cifra della risposta passa a quell'anno: la risposta dice l'anno scelto [D38; D31].
+- **SITO-81.** Nelle schede a elenco (una riga per voce: nome, barra, «% · €»), toccare una riga → la riga è scelta (`aria-pressed="true"`) e «Dettagli» parla di quella voce [D38]. (selettore: `button[data-stage-key="slice"]`)
+
 ### Da non vedere mai
 
 - **SITO-63.** «NaN», «undefined», «null», «Infinity» o «[object Object]», come parole intere, in un testo visibile o in un suggerimento dei grafici [AGENTS.md p.3].

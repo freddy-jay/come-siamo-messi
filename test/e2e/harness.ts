@@ -681,18 +681,27 @@ export async function startCompare(scope: Locator): Promise<void> {
 
 // ─── Il commutatore «Come pubblicato / Rivalutato a oggi» (D36) ────────────────────────────────
 
-// Il commutatore delle schede in euro è un gruppo di due pulsanti (.euro-switch, con
-// data-euro-state="nominal" o "real" e [data-euro-mode] con aria-pressed), non più un
-// interruttore role=switch con aria-checked. Questi due aiuti tengono il linguaggio dei test:
-// «acceso» vuol dire «Rivalutato a oggi» scelto.
+// Dal 2 ottobre 2026 (D38) il commutatore c'è una volta per pagina, nell'apertura:
+// #value-mode-switch, con i pulsanti [data-value-mode="nominal" | "real"] e aria-pressed. Prima stava
+// in ogni scheda (.euro-switch, [data-euro-mode], data-euro-state). Questi aiuti leggono e premono
+// tutti e due, e tengono il linguaggio dei test: «acceso» vuol dire «Rivalutato a oggi» scelto.
+export const VALUE_SWITCH = "#value-mode-switch";
+
+export function valueSwitch(page: Page): Locator {
+  return page.locator(VALUE_SWITCH);
+}
+
 export async function euroSwitchChecked(euroSwitch: Locator): Promise<"true" | "false" | null> {
   const state = await euroSwitch.getAttribute("data-euro-state");
-  return state === "real" ? "true" : state === "nominal" ? "false" : null;
+  if (state !== null) return state === "real" ? "true" : state === "nominal" ? "false" : null;
+  const real = euroSwitch.locator('[data-value-mode="real"]');
+  if ((await real.count()) === 0) return null;
+  return (await real.first().getAttribute("aria-pressed")) === "true" ? "true" : "false";
 }
 
 // Preme la voce del commutatore che non è scelta: da «Come pubblicato» a «Rivalutato a oggi» e ritorno.
 export async function toggleEuroSwitch(euroSwitch: Locator): Promise<void> {
-  await euroSwitch.locator('[data-euro-mode]:not([aria-pressed="true"])').click();
+  await euroSwitch.locator(':is([data-euro-mode], [data-value-mode]):not([aria-pressed="true"])').first().click();
 }
 
 // ─── Impaginazione delle schede (SITO-73, SITO-74) ───────────────────────────────────────────

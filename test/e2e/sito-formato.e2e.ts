@@ -432,6 +432,11 @@ for (const measure of ["netBalance", "primaryBalance", "publicSaving"] as const)
         });
       }, measure);
       assert.ok(years.length >= 20, "la serie c'è");
+      // Con D38 «Un dato, tanti anni» sta dietro «Di più: la serie storica» (#history-more, chiuso).
+      await page.evaluate(() => {
+        const more = document.querySelector("#history-more");
+        if (more instanceof HTMLDetailsElement) more.open = true;
+      });
       await page.locator("#history-measure").selectOption(measure);
       await page.locator("#history-chart").focus();
       await page.keyboard.press("End");

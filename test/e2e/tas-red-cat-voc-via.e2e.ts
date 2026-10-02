@@ -13,6 +13,7 @@ import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { compareIncome, locateIncome, nationalComparison } from "../../src/site/income-model.ts";
 import type { CountBounds } from "../../src/site/income-model.ts";
+import { allocateCoins, basketComparison, journey, latestLitre } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
 import { STATE_THEMES } from "../../src/site/leads.ts";
 import {
@@ -120,10 +121,6 @@ async function colorOf(locator: Locator): Promise<string> {
   return locator.evaluate(element => getComputedStyle(element).color);
 }
 
-async function backgroundOf(locator: Locator): Promise<string> {
-  return locator.evaluate(element => getComputedStyle(element).backgroundColor);
-}
-
 async function themeColor(page: Page, variable: "--primary" | "--ink"): Promise<string> {
   return page.evaluate(name => {
     const probe = document.createElement("span");
@@ -171,21 +168,34 @@ interface ReceiptRow {
   readonly euros: number;
   readonly share: number;
   readonly expanded: boolean;
+  // Il testo intero del pulsante della riga: dopo D38 dice solo gli euro, mai la quota.
+  readonly text: string;
 }
 
 // Le righe dello scontrino con i testi presi da textContent: quelle dentro il dettaglio chiuso
-// «Altre N righe» hanno innerText vuoto.
+// «Altre N righe» hanno innerText vuoto. Le righe dicono solo gli euro (D38): la quota di ogni
+// voce sta nella tabella di «Dettagli, metodo e fonte» (#tax-table), una riga per riga dello
+// scontrino, nello stesso ordine.
 async function receiptRows(page: Page): Promise<readonly ReceiptRow[]> {
-  const rows = await page.evaluate(() =>
-    [...document.querySelectorAll("#tax-receipt [data-mission]")].map(button => ({
+  const rows = await page.evaluate(() => {
+    const shares = [...document.querySelectorAll("#tax-table tbody tr")].map(row => row.querySelector("td:last-child")?.textContent ?? "");
+    return [...document.querySelectorAll("#tax-receipt [data-mission]")].map((button, index) => ({
       code: button.getAttribute("data-mission") ?? "",
       label: button.querySelector("span")?.textContent.trim() ?? "",
       euros: button.querySelector("b")?.textContent ?? "",
-      share: button.querySelector("small")?.textContent ?? "",
-      expanded: button.getAttribute("aria-expanded") === "true"
-    }))
-  );
+      share: shares[index] ?? "",
+      expanded: button.getAttribute("aria-expanded") === "true",
+      text: button.textContent
+    }));
+  });
   return rows.map(row => ({ ...row, euros: italianNumber(row.euros), share: italianNumber(row.share) }));
+}
+
+// Apre «Dettagli, metodo e fonte» dello scontrino: la riga del prestito, la tabella e il metodo
+// stanno lì dentro dopo D38.
+async function openTaxDetails(page: Page): Promise<void> {
+  const details = page.locator("#tax-details");
+  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
 }
 
 async function receiptTotal(page: Page): Promise<number> {
@@ -292,6 +302,12 @@ check(run, "TAS-05", "cinque righe aperte e «Altre 8 righe» chiuso sotto i 120
     const page = await open(TAX, { width });
     const rows = await receiptRows(page);
     assert.equal(rows.length, 13, "tredici righe in tutto");
+    // D38: ogni riga dice solo gli euro; la quota sta nella tabella dei dettagli.
+    assert.deepEqual(
+      rows.filter(row => row.text.includes("%")).map(row => plain(row.text)),
+      [],
+      "righe dello scontrino con la quota accanto agli euro"
+    );
     const more = page.locator("details.tax-receipt-more");
     assert.equal(await more.locator("summary").innerText(), "Altre 8 righe dello scontrino");
     assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, `chiuso a ${width} px`);
@@ -321,32 +337,42 @@ check(run, "TAS-06", "la voce più grande della frase è la prima riga, con la s
   assert.equal(first.euros, italianNumber(must(found[3], "euro")));
 });
 
-check(run, "TAS-07", "sotto lo scontrino la riga del prestito: fuori dal totale, con i miliardi del bilancio e il calcolo del portale", async ({ open }) => {
-  const page = await open(TAX);
-  const note = page.locator("#tax-borrowed");
-  assert.ok(await isShown(note), "la riga del prestito si vede");
-  const receipt = await boxOf(page.locator("#tax-receipt"));
-  assert.ok((await boxOf(note)).top >= receipt.bottom - 1, "sta sotto lo scontrino");
-  const text = await textOf(page, "#tax-borrowed");
-  const spending = latestAccount.actual.finalSpending;
-  const revenue = latestAccount.actual.finalRevenue;
-  const expectedBorrowed = Math.round(7100 * (spending / revenue - 1));
-  const found = must(
-    /^Il bilancio (\d{4}) autorizzava ([\d,]+) mld € di spese a fronte di ([\d,]+) mld € di entrate previste: la differenza si copre con prestiti\. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa (\d[\d.]*) € \(calcolo del portale\)\.$/.exec(
-      text
-    ),
-    `frase del prestito: ${text}`
-  );
-  assert.equal(Number(found[1]), latestAccount.year);
-  assert.equal(found[2], oneDecimal.format(spending / 1e9));
-  assert.equal(found[3], oneDecimal.format(revenue / 1e9));
-  assert.ok(Math.abs(italianNumber(must(found[4], "prestito")) - expectedBorrowed) <= 1, `prestito ${found[4]} contro ${expectedBorrowed}`);
-  const rowsTotal = (await receiptRows(page)).reduce((sum, row) => sum + row.euros, 0);
-  assert.equal(rowsTotal, await receiptTotal(page), "il prestito non entra nel totale dello scontrino");
-});
+check(
+  run,
+  "TAS-07",
+  "sotto lo scontrino, in «Dettagli», la riga del prestito: fuori dal totale, con i miliardi del bilancio e il calcolo del portale",
+  async ({ open }) => {
+    const page = await open(TAX);
+    const note = page.locator("#tax-borrowed");
+    // D38: il paragrafo del prestito sta nell'unico «Dettagli, metodo e fonte» dello scontrino.
+    assert.equal(await page.locator("#tax-details #tax-borrowed").count(), 1, "la riga del prestito sta in «Dettagli, metodo e fonte»");
+    await openTaxDetails(page);
+    assert.ok(await isShown(note), "aperti i dettagli, la riga del prestito si vede");
+    const receipt = await boxOf(page.locator("#tax-receipt"));
+    assert.ok((await boxOf(note)).top >= receipt.bottom - 1, "sta sotto lo scontrino");
+    const text = await textOf(page, "#tax-borrowed");
+    const spending = latestAccount.actual.finalSpending;
+    const revenue = latestAccount.actual.finalRevenue;
+    const expectedBorrowed = Math.round(7100 * (spending / revenue - 1));
+    const found = must(
+      /^Il bilancio (\d{4}) autorizzava ([\d,]+) mld € di spese a fronte di ([\d,]+) mld € di entrate previste: la differenza si copre con prestiti\. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa (\d[\d.]*) € \(calcolo del portale\)\.$/.exec(
+        text
+      ),
+      `frase del prestito: ${text}`
+    );
+    assert.equal(Number(found[1]), latestAccount.year);
+    assert.equal(found[2], oneDecimal.format(spending / 1e9));
+    assert.equal(found[3], oneDecimal.format(revenue / 1e9));
+    assert.ok(Math.abs(italianNumber(must(found[4], "prestito")) - expectedBorrowed) <= 1, `prestito ${found[4]} contro ${expectedBorrowed}`);
+    const rowsTotal = (await receiptRows(page)).reduce((sum, row) => sum + row.euros, 0);
+    assert.equal(rowsTotal, await receiptTotal(page), "il prestito non entra nel totale dello scontrino");
+  }
+);
 
 check(run, "TAS-08", "scrivere un altro reddito aggiorna frase, totale, righe, prestito e «Lo sapevi?»", async ({ open }) => {
   const page = await open(TAX);
+  // Prestito, contributi e due «Lo sapevi?» stanno nei dettagli dopo D38: aperti, si leggono.
+  await openAllDetails(page);
   const before = {
     sentence: await textOf(page, "#tax-answer"),
     total: await receiptTotal(page),
@@ -514,9 +540,17 @@ check(run, "TAS-17", "aprire o chiudere «Altre 8 righe» e scrivere un altro re
 
 check(run, "TAS-18", "i contributi stanno in un riquadro separato dallo scontrino e vanno all'INPS, non allo Stato", async ({ open }) => {
   const page = await open(TAX);
+  // D38: il riquadro dice una cifra sola (quello che il datore versa per la tua pensione); la tua
+  // quota e il resto stanno nel suo «Dettagli, metodo e fonte».
+  const figures = await page
+    .locator("#tax-contrib b")
+    .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent));
+  assert.equal(figures.length, 1, `cifre in vista nel riquadro dei contributi: ${figures.join(", ")}`);
+  assert.match(plain(await textOf(page, "#tax-contrib")), /non vanno allo Stato/, "in vista: i contributi non vanno allo Stato");
+  await toggleSummary(page.locator("#tax-contrib details.card-details"));
   const text = await textOf(page, "#tax-contrib");
   assert.match(text, /riguarda solo l’IRPEF/);
-  assert.match(text, /non vanno allo Stato ma all’INPS/);
+  assert.match(text, /vanno all’INPS/);
   assert.equal(await page.locator("#tax-receipt #tax-contrib, #tax-contrib #tax-receipt").count(), 0, "non è dentro lo scontrino");
   const receipt = await boxOf(page.locator("#tax-receipt"));
   const contributions = await boxOf(page.locator("#tax-contrib"));
@@ -530,6 +564,12 @@ check(run, "TAS-19", "«Lo sapevi?» parte dalla tua IRPEF: interessi uguali all
     (await receiptRows(page)).find(row => row.code === "034"),
     "riga del debito pubblico (034)"
   );
+  // D38: due «Lo sapevi?» in vista (gli interessi, la sanità), gli altri due dietro «Di più».
+  const inView = await textOf(page, "#tax-facts");
+  assert.match(inView, /non comprano niente/, "in vista: gli interessi");
+  assert.match(inView, /La sanità non ha una riga sua/, "in vista: la sanità");
+  assert.ok(!(await isShown(page.locator("#tax-facts details.tax-facts-more article").first())), "la velocità della spesa sta dietro «Di più», chiuso");
+  await toggleSummary(page.locator("#tax-facts details.tax-facts-more"));
   const facts = await textOf(page, "#tax-facts");
   const found = must(/(\d[\d.]*) € non comprano niente/.exec(facts), `interessi in «Lo sapevi?»: ${facts}`);
   assert.equal(italianNumber(must(found[1], "interessi")), interestRow.euros, "gli interessi sono gli euro della riga del debito dello scontrino");
@@ -564,6 +604,8 @@ check(run, "TAS-21", "«scaglioni» e «contributi» portano al vocabolario, nel
     assert.ok(hrefs.every(href => href.startsWith(prefix)));
   }
   const page = await open(TAX);
+  // Il metodo sta in «Dettagli, metodo e fonte» dello scontrino (D38): si apre prima.
+  await openTaxDetails(page);
   await page.locator('#tax-boundary a[href="/vocabolario#scaglione"]').click();
   await page.waitForURL(url => url.pathname === "/vocabolario" && url.hash === "#scaglione");
   await page.waitForSelector("#scaglione");
@@ -572,6 +614,7 @@ check(run, "TAS-21", "«scaglioni» e «contributi» portano al vocabolario, nel
 
 check(run, "TAS-22", "le righe sommano al totale, e il totale è l'IRPEF della frase, non l'IRPEF più il prestito", async ({ open }) => {
   const page = await open(TAX);
+  await openTaxDetails(page);
   for (const value of [EXAMPLE_INCOME, 18_000, 85_000]) {
     await setIncome(page, value);
     const total = await receiptTotal(page);
@@ -600,6 +643,8 @@ check(run, "TAS-24", "«il bilancio autorizza» e mai «lo Stato spende» (IT e 
   for (const lang of LANGS_BOTH) {
     const page = await open(TAX, { lang });
     await setIncome(page, 42_000);
+    // Prestito e velocità della spesa stanno nei dettagli dopo D38: si leggono aperti.
+    await openAllDetails(page);
     const text = normalizeText(await page.locator("main").innerText());
     assert.ok(!/lo Stato spende|the State spends/i.test(text), `${lang}: «lo Stato spende» compare nel testo`);
     assert.match(text, lang === "it" ? /Il bilancio autorizza/ : /budget authori[sz]es/i);
@@ -644,9 +689,36 @@ async function submitIncome(page: Page, amount: string, ageKey = "all"): Promise
   await settle(page);
 }
 
-// Il numero grande del confronto: «69,7–81,3%».
+// La cifra grande del confronto, in decimi dopo D38: «Fra 7 e 8 su 10».
 async function resultHeadline(page: Page): Promise<string> {
   return textOf(page, "#income-result h3 strong");
+}
+
+// L'intervallo esatto, in percento («69,7–81,3%»): dopo D38 sta nel «Dettagli, metodo e fonte» del
+// risultato, primo paragrafo. Letto da textContent: i dettagli possono essere chiusi.
+async function resultRange(page: Page): Promise<string> {
+  return plain(
+    await page
+      .locator("#income-result .card-details-body p strong")
+      .first()
+      .evaluate(node => node.textContent)
+  );
+}
+
+// Tutto il testo del risultato, anche quello dei dettagli chiusi.
+async function resultText(page: Page): Promise<string> {
+  return plain(await page.locator("#income-result").evaluate(node => node.textContent));
+}
+
+// La cifra grande che il confronto deve scrivere (D38): gli estremi dell'intervallo in decimi,
+// arrotondati al decimo più vicino, senza decimali e senza il complemento.
+function expectedTenths([low, high]: CountBounds, total: number): string {
+  const lowTenth = Math.round(((low / total) * 100) / 10);
+  const highTenth = Math.round(((high / total) * 100) / 10);
+  if (lowTenth !== highTenth) return `Fra ${lowTenth} e ${highTenth} su 10`;
+  if (lowTenth === 0) return "Quasi nessuno";
+  if (lowTenth === 10) return "Quasi tutti";
+  return `Circa ${lowTenth} su 10`;
 }
 
 // Quante colonne d'età si vedono nella tabella.
@@ -662,6 +734,12 @@ async function visibleAgeColumns(page: Page): Promise<readonly string[]> {
 
 async function cohortWidth(page: Page, key: string): Promise<number> {
   return (await boxOf(page.locator(`#income-distribution thead th[data-income-cohort="${key}"]`))).width;
+}
+
+// «Mostra tutte le 34 classi MEF» sta nel «Dettagli, metodo e fonte» sotto la tabella dopo D38.
+async function openOverviewDetails(page: Page): Promise<void> {
+  const details = page.locator("details.income-overview-details");
+  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
 }
 
 for (const lang of LANGS_BOTH) {
@@ -721,22 +799,21 @@ check(run, "RED-03", "a 390 px sotto la frase «Fonte e metodo ↓» e «Dove ti
   assert.ok(methodBox.height >= 44 && personalBox.height >= 44, `alti ${methodBox.height} e ${personalBox.height} px`);
 });
 
-check(run, "RED-04", "prima schermata a 390×844: h1 e frase, poi «Fascia d'età» sopra la tabella, intestazione e prime tre fasce", async ({ open }) => {
+// Dopo la #48 (D38) il confronto viene prima della tabella: nella prima schermata, dopo h1 e frase,
+// c'è il modulo «Dove ti collochi?» intero; la tabella segue, col menu «Fascia d'età» sopra.
+check(run, "RED-04", "prima schermata a 390×844: h1 e frase, poi il modulo del confronto; sotto, «Fascia d'età» sopra la tabella", async ({ open }) => {
   const page = await open(INCOME, { width: 390, height: 844 });
   const screen = await firstScreen(page);
   assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "h1 e frase nella prima schermata");
+  const amount = await boxOf(page.locator("#income-amount"));
+  const submit = await boxOf(page.locator("#income-submit"));
+  assert.ok(amount.top >= screen.answerBottom, "il campo del reddito sta dopo la frase");
+  assert.ok(submit.bottom <= 844, `«Confronta →» finisce a ${Math.round(submit.bottom)} px`);
   const picker = await boxOf(page.locator("#income-distribution-age"));
   const pickerBox = await boxOf(page.locator(".income-cohort-picker"));
   const table = await boxOf(page.locator("#income-distribution table"));
-  assert.ok(pickerBox.top >= screen.answerBottom, "il menu sta dopo la frase");
+  assert.ok(pickerBox.top >= submit.bottom, "la tabella e il suo menu stanno dopo il confronto");
   assert.ok(picker.bottom <= table.top + 1, "il menu sta sopra la tabella");
-  const head = await boxOf(page.locator("#income-distribution thead"));
-  assert.ok(head.bottom <= 844, `l'intestazione della tabella finisce a ${Math.round(head.bottom)} px`);
-  const bands = page.locator(".income-band-button");
-  for (let index = 0; index < 3; index += 1) {
-    const box = await boxOf(bands.nth(index));
-    assert.ok(box.bottom <= 844, `la fascia ${index + 1} finisce a ${Math.round(box.bottom)} px`);
-  }
 });
 
 check(run, "RED-05", "sotto i 768 px una colonna d'età alla volta, da 768 px la tabella intera", async ({ open }) => {
@@ -752,10 +829,11 @@ check(run, "RED-05", "sotto i 768 px una colonna d'età alla volta, da 768 px la
 });
 
 for (const width of [390, 767]) {
-  check(run, "RED-06", `a ${width} px «Tocca o clicca una fascia…» sta sotto la tabella`, async ({ open }) => {
+  // D38: l'invito a toccare una fascia chiude l'unica didascalia sotto la tabella.
+  check(run, "RED-06", `a ${width} px «Tocca una fascia» sta nella didascalia sotto la tabella`, async ({ open }) => {
     const page = await open(INCOME, { width });
-    const hint = page.locator(".income-tap-hint");
-    assert.match(await textOf(page, ".income-tap-hint"), /^Tocca o clicca una fascia/);
+    const hint = page.locator(".income-reading");
+    assert.match(await textOf(page, ".income-reading"), /Tocca una fascia\.$/);
     assert.ok(await isShown(hint));
     const table = await boxOf(page.locator("#income-distribution"));
     assert.ok((await boxOf(hint)).top >= table.bottom - 1, "sta sotto la tabella");
@@ -815,6 +893,7 @@ toConfirm(
 
 check(run, "RED-09", "«Mostra tutte le 34 classi MEF» passa dalle 9 fasce alle 34 classi ufficiali e torna indietro", async ({ open }) => {
   const page = await open(INCOME, { width: 1280 });
+  await openOverviewDetails(page);
   const toggle = page.locator("#income-detail");
   assert.equal(await page.locator(".income-data-row").count(), 9);
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
@@ -830,6 +909,10 @@ check(run, "RED-09", "«Mostra tutte le 34 classi MEF» passa dalle 9 fasce alle
   assert.equal(await page.locator(".income-data-row").count(), 9, "tornano le 9 fasce");
 });
 
+// Dopo D38 la cifra grande è in decimi («Fra 7 e 8 su 10 dei contribuenti italiani dichiarano meno
+// di te»); l'intervallo esatto in percento, i contribuenti del confronto e il confronto con tutta
+// Italia stanno nel «Dettagli, metodo e fonte» del risultato. La classe MEF e il calcolo del
+// portale restano in vista sotto la barra.
 for (const amount of [30_000, 12_345, 80_000, 250_000]) {
   check(
     run,
@@ -840,17 +923,23 @@ for (const amount of [30_000, 12_345, 80_000, 250_000]) {
       await submitIncome(page, String(amount));
       const expected = comparisonFor(amount, "all");
       const [low, high] = expectedPercents(expected.below, expected.total);
-      const shown = percentsIn(await resultHeadline(page));
       assert.ok(expected.below[0] !== expected.below[1], "per questi importi l'intervallo non è un punto");
-      assert.equal(shown.length, 2, `un intervallo, non un punto: ${await resultHeadline(page)}`);
+      const headline = await resultHeadline(page);
+      assert.equal(headline, expectedTenths(expected.below, expected.total), "la cifra grande è in decimi, senza decimali");
+      assert.match(await textOf(page, "#income-result h3"), /(dei|i) contribuenti italiani dichiara(no)? meno di te$/, "senza il complemento");
+      const shown = percentsIn(await resultRange(page));
+      assert.equal(shown.length, 2, `nei dettagli un intervallo, non un punto: ${await resultRange(page)}`);
       assert.ok(
         Math.abs(must(shown[0], "minimo") - low) <= 0.11 && Math.abs(must(shown[1], "massimo") - high) <= 0.11,
         `${shown.join("–")} contro ${low}–${high}`
       );
-      const text = await textOf(page, "#income-result");
-      assert.ok(text.includes(`«${expected.bandLabel}»`), `il nome ufficiale della classe MEF «${expected.bandLabel}»`);
-      assert.ok(text.includes(`${integerFormat.format(expected.total)} contribuenti`), "quanti contribuenti entrano nel confronto");
-      assert.match(text, /calcolo del portale/);
+      const visible = await textOf(page, "#income-result");
+      assert.ok(visible.includes(`«${expected.bandLabel}»`), `il nome ufficiale della classe MEF «${expected.bandLabel}», in vista`);
+      assert.match(visible, /calcolo del portale/);
+      assert.ok(
+        (await resultText(page)).includes(`il confronto ne comprende ${integerFormat.format(expected.total)}`),
+        "quanti contribuenti entrano nel confronto"
+      );
       assert.ok((await boxOf(page.locator(".income-rank-band"))).width > 0, "la fascia evidenziata sulla barra si vede");
     }
   );
@@ -863,13 +952,16 @@ toConfirm(run, "RED-11", "scegliere una fascia d'età: il risultato è per quell
     income.groups.find(item => item.key === "25 - 44"),
     "fascia 25–44"
   );
-  const text = await textOf(page, "#income-result");
+  const comparison = comparisonFor(30_000, "25 - 44");
+  const text = await resultText(page);
   observe("risultato", text);
+  assert.equal(await resultHeadline(page), expectedTenths(comparison.below, group.total));
+  assert.match(await textOf(page, "#income-result h3"), /(dei|i) contribuenti di 25–44 anni dichiara(no)? meno di te$/);
   assert.match(text, /dei contribuenti di 25–44 anni dichiara meno di te/);
-  assert.ok(text.includes(`${integerFormat.format(group.total)} contribuenti`));
-  assert.match(text, /E rispetto a tutta Italia\?/, "sotto, il confronto con tutta Italia");
-  const [low, high] = expectedPercents(comparisonFor(30_000, "25 - 44").below, group.total);
-  const shown = percentsIn(await resultHeadline(page));
+  assert.ok(text.includes(`il confronto ne comprende ${integerFormat.format(group.total)}`));
+  assert.match(text, /E rispetto a tutta Italia\?/, "nei dettagli, il confronto con tutta Italia");
+  const [low, high] = expectedPercents(comparison.below, group.total);
+  const shown = percentsIn(await resultRange(page));
   assert.ok(Math.abs(must(shown[0], "minimo") - low) <= 0.11 && Math.abs(must(shown[1], "massimo") - high) <= 0.11);
 });
 
@@ -894,9 +986,10 @@ toConfirm(run, "RED-13", "reddito 0 o negativo: accettato, con il suo intervallo
   for (const amount of [0, -5000]) {
     await submitIncome(page, String(amount));
     assert.ok(!(await isShown(page.locator("#income-input-error"))), `${amount} € è accettato`);
-    const headline = await resultHeadline(page);
-    observe(`intervallo per ${amount} €`, headline);
-    assert.equal(percentsIn(headline).length >= 1, true);
+    observe(`cifra grande per ${amount} €`, await resultHeadline(page));
+    const range = await resultRange(page);
+    observe(`intervallo per ${amount} €`, range);
+    assert.equal(percentsIn(range).length >= 1, true);
     const expected = comparisonFor(amount, "all");
     assert.ok((await textOf(page, "#income-result")).includes(`«${expected.bandLabel}»`));
   }
@@ -907,9 +1000,9 @@ toConfirm(run, "RED-14", "reddito molto alto (10.000.000 €): ultima classe uff
   await submitIncome(page, "10000000");
   const last = must(income.bands.at(-1), "ultima classe");
   const text = await textOf(page, "#income-result");
-  observe("risultato", text);
+  observe("risultato", await resultText(page));
   assert.ok(text.includes(`«${last.label}»`), `cade nell'ultima classe «${last.label}»`);
-  const shown = percentsIn(await resultHeadline(page));
+  const shown = percentsIn(await resultRange(page));
   assert.equal(shown.length, 2, "è un intervallo");
   assert.ok(must(shown[1], "massimo") <= 100);
 });
@@ -917,14 +1010,14 @@ toConfirm(run, "RED-14", "reddito molto alto (10.000.000 €): ultima classe uff
 toConfirm(run, "RED-15", "scrivere cifra per cifra: il risultato si aggiorna dopo una breve pausa, non a ogni tasto", async ({ open, observe }) => {
   const page = await open(INCOME, { width: 1280 });
   await submitIncome(page, "10000");
-  const first = await resultHeadline(page);
+  const first = await resultRange(page);
   await page.locator("#income-amount").fill("");
   await page.locator("#income-amount").pressSequentially("90000", { delay: 30 });
-  const immediately = await resultHeadline(page).catch(() => "");
+  const immediately = await resultRange(page).catch(() => "");
   observe("subito dopo l'ultimo tasto", immediately);
   assert.equal(immediately, first, "a ogni tasto il risultato non cambia");
   await page.waitForTimeout(800);
-  const afterPause = await resultHeadline(page).catch(() => "");
+  const afterPause = await resultRange(page).catch(() => "");
   observe("dopo la pausa", afterPause);
   assert.notEqual(afterPause, first, "dopo la pausa il risultato è quello nuovo");
   const [low] = expectedPercents(comparisonFor(90_000, "all").below, income.total);
@@ -953,9 +1046,12 @@ check(run, "RED-17", "mai una percentuale sola al posto dell'intervallo, per red
   for (const amount of [0, 8000, 19_999, 30_000, 45_000, 60_000, 150_000, 1_000_000]) {
     await submitIncome(page, String(amount));
     const expected = comparisonFor(amount, "all");
-    const shown = percentsIn(await resultHeadline(page));
+    // La cifra grande è in decimi (D38) e non porta percentuali; l'intervallo esatto sta nei dettagli.
+    const headline = await resultHeadline(page);
+    assert.ok(!headline.includes("%"), `${amount} €: una percentuale nella cifra grande (${headline})`);
+    const shown = percentsIn(await resultRange(page));
     assert.equal(shown.length, expected.below[0] === expected.below[1] ? 1 : 2, `${amount} €: ${shown.join("–")} (modello: ${expected.below.join("–")})`);
-    const text = await textOf(page, "#income-result");
+    const text = await resultText(page);
     assert.ok(text.includes("La fascia evidenziata è l’intervallo possibile"), `${amount} €: la pagina dichiara l'intervallo`);
   }
 });
@@ -970,6 +1066,7 @@ for (const width of [768, 820, 1280]) {
 
 check(run, "RED-19", "a 390 px la colonna scelta non si stringe quando si apre una fascia (9 fasce e 34 classi)", async ({ open }) => {
   const page = await open(INCOME, { width: 390 });
+  await openOverviewDetails(page);
   for (const key of ["all", "25 - 44", "oltre 64"]) {
     await page.locator("#income-distribution-age").selectOption(key);
     for (const detailed of [false, true]) {
@@ -1005,6 +1102,7 @@ check(run, "RED-20", "a 390 px un solo pulsante-cella per fascia: nove, non vent
 
 check(run, "RED-21", "i nomi ufficiali delle classi MEF restano visibili: nella tabella a 34 classi e nel risultato", async ({ open }) => {
   const page = await open(INCOME, { width: 1280 });
+  await openOverviewDetails(page);
   await page.locator("#income-detail").click();
   await settle(page);
   const labels = await page
@@ -1029,8 +1127,11 @@ check(run, "RED-21", "i nomi ufficiali delle classi MEF restano visibili: nella 
 
 const CATALOG = "/catalogo";
 const catalogFamilies = catalog.families;
+// Le schede alla prima resa (D38): cinque; poi «Mostra altre» aggiunge 12 schede sotto i 1050 px, 24 da lì.
+const CATALOG_FIRST_PAGE = 5;
 
-// «12 di 207» → 207; «21» → 21: il totale dei risultati, e la scritta accanto («famiglie»).
+// «5 di 207» → 207 («5 of 207» nella pagina inglese); «21» → 21: il totale dei risultati, e la
+// scritta accanto («famiglie»).
 // Il conteggio dice «…» finché le pubblicazioni, che arrivano dopo da catalog.json, non ci sono:
 // si aspetta la cifra prima di leggerla.
 async function waitForResultCount(page: Page): Promise<void> {
@@ -1040,7 +1141,7 @@ async function waitForResultCount(page: Page): Promise<void> {
 async function resultTotal(page: Page): Promise<number> {
   await waitForResultCount(page);
   const text = await textOf(page, "#result-count");
-  return italianNumber(must(text.split(" di ").at(-1), "totale dei risultati"));
+  return italianNumber(must(text.split(/ (?:di|of) /).at(-1), "totale dei risultati"));
 }
 
 async function resultLabel(page: Page): Promise<string> {
@@ -1133,7 +1234,8 @@ check(run, "CAT-04", "scrivere nella ricerca filtra le schede e la riga dei risu
   await settle(page);
   const total = await resultTotal(page);
   assert.ok(total > 0 && total < catalog.stats.totalFamilies, `${total} risultati per «rendiconto»`);
-  assert.equal(await shownCards(page), Math.min(12, total));
+  // D38: alla prima resa, e dopo ogni filtro, cinque schede (FIRST_PAGE in app/catalog.ts).
+  assert.equal(await shownCards(page), Math.min(CATALOG_FIRST_PAGE, total));
   assert.equal(await resultLabel(page), "famiglie");
   // Un solo risultato: la scritta va al singolare.
   const single = must(filterCombos(1)[0], "una combinazione con una sola famiglia");
@@ -1273,17 +1375,17 @@ for (const width of [390, 1280]) {
     const more = page.locator("#load-more");
     const size = width >= 1050 ? 24 : 12;
     assert.equal(await more.innerText(), `Mostra altre ${size} famiglie`);
-    // Nessuna combinazione di filtri dà 25 famiglie: il singolare si prova solo con la pagina da 12.
-    if (size !== 12) return;
-    const combo = must(filterCombos(size + 1)[0], `una combinazione con ${size + 1} famiglie`);
+    // Con cinque schede alla prima resa (D38), una combinazione da sei famiglie lascia una scheda sola.
+    const first = CATALOG_FIRST_PAGE;
+    const combo = must(filterCombos(first + 1)[0], `una combinazione con ${first + 1} famiglie`);
     await pickFilter(page, "#content-filter", combo.content);
     if (combo.theme !== "") await pickFilter(page, "#theme-filter", combo.theme);
-    assert.equal(await resultTotal(page), size + 1);
-    assert.equal(await textOf(page, "#result-count"), `${size} di ${size + 1}`);
+    assert.equal(await resultTotal(page), first + 1);
+    assert.equal(await textOf(page, "#result-count"), `${first} di ${first + 1}`);
     assert.equal(await more.innerText(), "Mostra un’altra famiglia");
     await more.click();
     await settle(page);
-    assert.equal(await shownCards(page), size + 1, "arriva l'ultima scheda");
+    assert.equal(await shownCards(page), first + 1, "arriva l'ultima scheda");
     assert.ok(!(await isShown(more)), "il pulsante sparisce");
   });
 }
@@ -1723,14 +1825,31 @@ check(run, "VOC-13", "versato: accertato, riscosso e versato ogni 100 €, con l
       assert.match(text, /^.*n\.d\./);
       continue;
     }
-    // La cifra grande è quella della parola: il versato in Tesoreria ogni 100 € accertati; il
-    // riscosso sta nella sua barra, con i suoi miliardi.
+    // La cifra grande è quella della parola: il versato in Tesoreria ogni 100 € accertati. Le barre
+    // dicono una cifra ciascuna (D38), gli euro su 100; i miliardi stanno nella riga sotto.
     const paid = Math.round((totals.paidToTreasury / totals.assessed) * 1000) / 10;
     const collected = Math.round((totals.collected / totals.assessed) * 1000) / 10;
     assert.equal(await exampleFigure(page, "collection"), paid, `${year}: ${text}`);
-    assert.ok(text.includes(`Riscosso ${oneDecimal.format(collected)} € · ${oneDecimal.format(totals.collected / 1e9)} mld €`), `${year}: riscosso`);
-    assert.ok(text.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld €`), `${year}: accertato`);
-    assert.ok(text.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld €`), `${year}: versato`);
+    const bars = await page
+      .locator('[data-example-panel="collection"] .vocabulary-bar')
+      .evaluateAll(nodes =>
+        nodes.map(node => ({ label: node.querySelector("span")?.textContent ?? "", figures: [...node.querySelectorAll("b")].map(b => b.textContent) }))
+      );
+    assert.deepEqual(
+      bars.map(bar => ({ label: plain(bar.label), figures: bar.figures.map(plain) })),
+      [
+        { label: "Accertato", figures: ["100 €"] },
+        { label: "Riscosso", figures: [`${oneDecimal.format(collected)} €`] },
+        { label: "Versato", figures: [`${oneDecimal.format(paid)} €`] }
+      ],
+      `${year}: una cifra per barra, gli euro su 100`
+    );
+    assert.ok(
+      text.includes(
+        `In miliardi: ${oneDecimal.format(totals.assessed / 1e9)} mld € accertati, ${oneDecimal.format(totals.collected / 1e9)} mld € riscossi, ${oneDecimal.format(totals.paidToTreasury / 1e9)} mld € versati.`
+      ),
+      `${year}: i miliardi accertati, riscossi e versati: ${text}`
+    );
   }
   // Sull'ultimo anno le somme sono quelle che scrive /previsto-e-speso.
   await setExampleRange(page, "collection", bounds.max);
@@ -1897,57 +2016,86 @@ check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separat
 // ═══ /viaggio-di-un-euro (VIA) ═══════════════════════════════════════════════════════════════
 
 const JOURNEY = "/viaggio-di-un-euro";
-const CASE_IDS = ["low", "average", "high", "family"] as const;
 const journeyYear = euroJourney.coverage.latestYear;
 
-// Le cinque schede sono la scheda condivisa del sito (D26): l'articolo .analysis-playground figlio
-// di #viaggio, una volta montato (prima ci sono gli scheletri, con la stessa classe e data-skeleton).
-const JOURNEY_CARDS = "#viaggio > article.analysis-playground:not([data-skeleton])";
-const JOURNEY_CARD_IDS = ["journey-coins", "journey-carts", "journey-fuel", "journey-history", "journey-savings"] as const;
+// Dopo D38 (#48) la pagina ha tre schede leggere (article.analysis-playground.playground-light),
+// già intere nell'HTML: domanda, una cifra, una figura, una didascalia e un solo «Dettagli, metodo e
+// fonte». Il profilo è uno solo, lo stipendio medio: i comandi «Chi lavora», l'animazione, la
+// scheda del risparmio in BTP sono stati tolti; la serie dal 2002 sta nei dettagli della prima.
+const JOURNEY_CARDS = "#viaggio > article.analysis-playground";
+const JOURNEY_CARD_IDS = ["journey-coins", "journey-carts", "journey-fuel"] as const;
+type JourneyCardId = (typeof JOURNEY_CARD_IDS)[number];
 
 function card(page: Page, index: number): Locator {
   return page.locator(JOURNEY_CARDS).nth(index);
 }
 
+// I numeri attesi, dai calcoli puri del sito sullo snapshot (euro-journey-model.ts): le monete dello
+// stipendio medio, le monete degli stipendi basso e alto, i carrelli, il litro dell'ultimo anno.
+const averageJourney = must(journey(euroJourney, "average", "average", journeyYear), "viaggio dello stipendio medio");
+const expectedCoins = allocateCoins(averageJourney).counts;
+const expectedLowGoods = allocateCoins(must(journey(euroJourney, "low", "average", journeyYear), "stipendio basso")).counts.goods;
+const expectedHighGoods = allocateCoins(must(journey(euroJourney, "high", "average", journeyYear), "stipendio alto")).counts.goods;
+const expectedCarts = basketComparison(euroJourney, "average", journeyYear);
+const expectedLitre = must(latestLitre(euroJourney), "litro dell'ultimo anno");
+
 interface AnswerParts {
+  readonly label: string;
+  readonly value: string;
+}
+
+// Le due parti della risposta della scheda leggera: che cosa misura (span) e la cifra (b).
+async function answerOf(page: Page, id: JourneyCardId): Promise<AnswerParts> {
+  const parts = await page
+    .locator(`#${id} .playground-answer > div`)
+    .first()
+    .evaluate(element => ({
+      label: element.querySelector(":scope > span")?.textContent ?? "",
+      value: element.querySelector(":scope > b")?.textContent ?? ""
+    }));
+  return { label: plain(parts.label), value: plain(parts.value) };
+}
+
+interface ReadoutParts {
   readonly label: string;
   readonly value: string;
   readonly note: string;
 }
 
-// Le tre parti di una risposta o di una cifra di contorno della scheda condivisa: che cosa misura
-// (span), la cifra (b) e la nota (small). Prese una per una, perché innerText del blocco le unisce
-// secondo il foglio di stile.
-async function answerParts(item: Locator): Promise<AnswerParts> {
-  return item.evaluate(element => ({
-    label: element.querySelector(":scope > span")?.textContent ?? "",
-    value: element.querySelector(":scope > b")?.textContent ?? "",
-    note: element.querySelector(":scope > small")?.textContent ?? ""
-  }));
+// Le cifre di contorno nei dettagli: che cosa misura (span), la cifra (b), la nota (small).
+async function readoutsOf(locator: Locator): Promise<readonly ReadoutParts[]> {
+  const items = await locator.evaluateAll(elements =>
+    elements.map(element => ({
+      label: element.querySelector(":scope > span")?.textContent ?? "",
+      value: element.querySelector(":scope > b")?.textContent ?? "",
+      note: element.querySelector(":scope > small")?.textContent ?? ""
+    }))
+  );
+  return items.map(item => ({ label: plain(item.label), value: plain(item.value), note: plain(item.note) }));
 }
 
-async function partsOf(page: Page, selector: string): Promise<AnswerParts> {
-  const parts = await answerParts(page.locator(selector).first());
-  return { label: plain(parts.label), value: plain(parts.value), note: plain(parts.note) };
+interface JourneyStep {
+  readonly step: string;
+  readonly count: number;
+  readonly dots: number;
 }
 
-async function chooseCase(page: Page, id: (typeof CASE_IDS)[number]): Promise<void> {
-  await page.locator(`button[data-case="${id}"]`).click();
-  await settle(page);
+// Le cinque tappe della prima scheda: la cifra stampata e i pallini, uno per euro.
+async function journeySteps(page: Page): Promise<readonly JourneyStep[]> {
+  const steps = await page.locator("#journey-coins .journey-step").evaluateAll(items =>
+    items.map(item => ({
+      step: item.getAttribute("data-step") ?? "",
+      count: item.querySelector(".journey-step-count")?.textContent ?? "",
+      // Un pallino è «●» (U+25CF), un solo carattere: si contano quelli.
+      dots: (item.querySelector(".journey-step-dots")?.textContent ?? "").split("●").length - 1
+    }))
+  );
+  return steps.map(item => ({ step: item.step, count: Math.abs(italianNumber(item.count)), dots: item.dots }));
 }
 
-async function pressedCases(page: Page): Promise<readonly string[]> {
-  return page
-    .locator("button[data-case]")
-    .evaluateAll(buttons => buttons.filter(button => button.getAttribute("aria-pressed") === "true").map(button => button.getAttribute("data-case") ?? ""));
-}
-
-// Le monete del primo riquadro per passo: quelle vere (senza le tratteggiate in più).
-async function coinCounts(page: Page): Promise<Readonly<Record<string, number>>> {
-  const steps = await page.locator("[data-coins] .journey-coin:not(.is-extra)").evaluateAll(coins => coins.map(coin => coin.getAttribute("data-step") ?? ""));
-  const counts: Record<string, number> = {};
-  for (const step of steps) counts[step] = (counts[step] ?? 0) + 1;
-  return counts;
+async function openCardDetails(page: Page, id: JourneyCardId): Promise<void> {
+  const details = page.locator(`#${id}-details`);
+  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
 }
 
 async function allText(page: Page): Promise<string> {
@@ -1955,25 +2103,26 @@ async function allText(page: Page): Promise<string> {
   return normalizeText(await page.locator("main").innerText());
 }
 
-// L'anno del litro sta nell'etichetta della risposta: «Benzina, 2025: tasse in un litro».
+// L'anno del litro sta nell'etichetta della risposta: «Benzina, 2025, media dell’anno».
 async function fuelYearShown(page: Page): Promise<number> {
-  const { label } = await partsOf(page, "[data-fuel-answer] > div");
-  return Number(must(/^Benzina, (\d{4}):/.exec(label), `anno nella risposta della benzina: ${label}`)[1]);
+  const { label } = await answerOf(page, "journey-fuel");
+  return Number(must(/^Benzina, (\d{4}), media/.exec(label), `anno nella risposta della benzina: ${label}`)[1]);
 }
 
 for (const lang of LANGS_BOTH) {
   check(run, "VIA-01", `l'h1 è la domanda; nel menu la pagina sta nel gruppo «Dove ti collochi?» accanto a Le mie tasse (${lang})`, async ({ open }) => {
     const page = await open(JOURNEY, { lang, width: 1280, height: 900 });
-    const expected = lang === "it" ? "Quanto ci costa ogni euro che spendiamo?" : "How much does every euro we spend cost us?";
+    const expected =
+      lang === "it" ? "Di 100 euro del tuo lavoro, quanti arrivano nel carrello?" : "Of 100 euros of your work, how many reach the shopping cart?";
     const screen = await firstScreen(page);
     assert.equal(screen.h1, screen.menuQuestion, "l'h1 è la domanda del menu");
-    if (lang === "it") assert.equal(screen.h1, expected);
+    assert.equal(screen.h1, expected);
     const hrefs = await page.locator("#nav-group-tu a").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
     const prefix = lang === "it" ? "" : "/en";
     const tax = hrefs.indexOf(`${prefix}/le-mie-tasse`);
-    const journey = hrefs.indexOf(`${prefix}${JOURNEY}`);
-    assert.ok(tax >= 0 && journey >= 0, `nel gruppo: ${hrefs.join(", ")}`);
-    assert.equal(Math.abs(tax - journey), 1, "accanto a Le mie tasse");
+    const journeyIndex = hrefs.indexOf(`${prefix}${JOURNEY}`);
+    assert.ok(tax >= 0 && journeyIndex >= 0, `nel gruppo: ${hrefs.join(", ")}`);
+    assert.equal(Math.abs(tax - journeyIndex), 1, "accanto a Le mie tasse");
     const label = await page.locator('.nav-group-toggle[aria-controls="nav-group-tu"] .nav-group-label').innerText();
     assert.equal(plain(label), lang === "it" ? "Dove ti collochi?" : plain(label));
   });
@@ -1982,40 +2131,43 @@ for (const lang of LANGS_BOTH) {
 check(
   run,
   "VIA-02",
-  "la prima frase: per lo stipendio medio, di 100 € di costo del lavoro quanti arrivano nel carrello e dove vanno gli altri",
+  "la prima frase: quanti dei 100 euro del tuo lavoro arrivano nel carrello, e che gli altri se ne vanno in quattro tappe",
   async ({ open }) => {
     const page = await open(JOURNEY);
     const sentence = await textOf(page, "[data-euro-lead]");
-    // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi dove vanno gli altri e
-    // che cos'è lo stipendio medio.
-    const found = must(
-      /^Di 100 euro che costa il lavoro di chi guadagna lo stipendio medio, nel carrello ne arrivano (\d+)\. Gli altri (\d+) vanno in contributi, imposte sul reddito, IVA e accise\. Lo stipendio medio è di ([\d.]+) € lordi l’anno nel (\d{4}): .+\.$/.exec(
-        sentence
-      ),
-      `frase: ${sentence}`
-    );
-    assert.match(
-      await textOf(page, '[data-euro-lead] [data-lead="euro-journey"]'),
-      /^Di 100 euro .+ nel carrello ne arrivano \d+\.$/,
-      "la risposta apre la frase"
-    );
-    assert.equal(Number(found[4]), journeyYear);
+    // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi gli altri, in quattro tappe.
+    const found = must(/^(\d+)\. Gli altri (\d+) se ne vanno in quattro tappe\.$/.exec(sentence), `frase: ${sentence}`);
+    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+\.$/, "la risposta, in grassetto, apre la frase");
     const goods = Number(found[1]);
+    assert.equal(goods, expectedCoins.goods, "le monete dello stipendio medio nel carrello, dal modello");
     assert.equal(goods + Number(found[2]), 100);
-    assert.equal((await coinCounts(page))["goods"], goods, "le monete nel carrello sono quelle della frase");
-    assert.ok(italianNumber(must(found[3], "stipendio lordo")) > 10_000);
+    const steps = await journeySteps(page);
+    assert.equal(
+      must(
+        steps.find(item => item.step === "goods"),
+        "tappa «Nel carrello»"
+      ).count,
+      goods,
+      "la prima scheda dice lo stesso numero"
+    );
+    assert.equal(steps.filter(item => item.step !== "goods").length, 4, "quattro tappe prima del carrello");
   }
 );
 
-check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, un comando solo («Chi lavora»), l'ultimo anno pubblicato", async ({ open }) => {
+check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, nessun comando sopra le figure, l'ultimo anno pubblicato", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(JOURNEY, { lang });
     await openAllDetails(page);
     assert.equal(await page.locator("main input, main textarea, main select, main form").count(), 0, `${lang}: campi o moduli`);
-    assert.equal(await page.locator("#viaggio .journey-choices").count(), 1, "un solo gruppo di scelte");
-    assert.equal(await page.locator("button[data-case]").count(), 4);
-    // L'anno sta nell'etichetta della risposta della prima scheda: «Stipendio medio, 2025: …».
-    assert.match((await partsOf(page, "[data-coins-answer] > div")).label, new RegExp(`, ${journeyYear}:`), "l'ultimo anno pubblicato");
+    // D38: nessun comando sopra la figura; i pulsanti stanno solo nei dettagli («Condividi»).
+    const controls = await page
+      .locator(`${JOURNEY_CARDS} :is(button, select, [role="tab"], [role="radio"])`)
+      .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent.trim()));
+    assert.deepEqual(controls, [], `${lang}: comandi fuori dai dettagli`);
+    assert.equal(await page.locator("button[data-case], [data-play]").count(), 0, `${lang}: «Chi lavora» e l'animazione sono stati tolti`);
+    if (lang === "it") {
+      assert.match((await answerOf(page, "journey-coins")).label, new RegExp(`, ${journeyYear}: euro su 100 di costo del lavoro$`), "l'ultimo anno pubblicato");
+    }
     assert.ok((await card(page, 0).innerText()).includes("100"), "100 € di costo del lavoro");
   }
 });
@@ -2023,74 +2175,30 @@ check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, un comando so
 check(
   run,
   "VIA-04",
-  "le cinque schede condivise: domanda, risposta, figura, cifre di contorno, piede «Metodo e limiti · Fonte ↗ · Condividi»; ogni calcolo del portale è etichettato",
+  "le tre schede leggere: domanda, una cifra, figura, didascalia, un solo «Dettagli, metodo e fonte» con metodo, fonte ↗ e «Condividi»; ogni calcolo del portale è etichettato",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
-    assert.deepEqual(
-      await page.locator(JOURNEY_CARDS).evaluateAll(cards => cards.map(item => item.id)),
-      [...JOURNEY_CARD_IDS],
-      "le cinque schede, nell'ordine"
-    );
-    const figures = [
-      "[data-coins] .journey-coin",
-      "[data-carts] .journey-cart",
-      "[data-litre] .journey-litre-bar",
-      "[data-history-chart]",
-      "[data-savings-values] > *"
-    ];
-    for (let index = 0; index < 5; index += 1) {
+    assert.deepEqual(await page.locator(JOURNEY_CARDS).evaluateAll(cards => cards.map(item => item.id)), [...JOURNEY_CARD_IDS], "le tre schede, nell'ordine");
+    const figures = [".journey-step", "[data-carts] .journey-cart-row", ".journey-litre-track"];
+    for (const [index, id] of JOURNEY_CARD_IDS.entries()) {
       const one = card(page, index);
-      const name = `scheda ${index + 1} (${JOURNEY_CARD_IDS[index] ?? ""})`;
+      const name = `scheda ${index + 1} (${id})`;
+      assert.ok(await one.evaluate(element => element.classList.contains("playground-light")), `${name}: scheda leggera`);
       assert.ok((await one.locator(".playground-head h2").innerText()).length > 0, `${name}: la domanda`);
-      const answer = await answerParts(one.locator(".playground-answer > div").first());
-      assert.ok(answer.label.trim() !== "" && answer.value.trim() !== "", `${name}: la risposta (${answer.label} · ${answer.value})`);
+      const answer = await answerOf(page, id);
+      assert.ok(answer.label !== "" && answer.value !== "", `${name}: la risposta (${answer.label} · ${answer.value})`);
       assert.ok((await one.locator(figures[index] ?? "").count()) >= 1, `${name}: la figura`);
-      // La scoperta sta nelle cifre di contorno o, dove c'è, nel riquadro sotto la figura.
-      const readout = plain((await one.locator(".playground-readout").textContent()) ?? "");
-      const aha = plain((await one.locator(".journey-aha").allTextContents()).join(" "));
-      assert.ok(readout !== "" || aha !== "", `${name}: cifre di contorno o scoperta`);
-      const foot = one.locator(".playground-foot");
-      assert.equal(plain(await foot.locator("details.card-method > summary").innerText()), "Metodo e limiti", `${name}: «Metodo e limiti»`);
-      assert.match(plain(await foot.innerText()), /Fonte: .+↗/, `${name}: la fonte con il suo link`);
-      assert.equal(plain(await foot.locator("[data-share]").innerText()), "Condividi", `${name}: «Condividi»`);
+      assert.equal(await one.locator(":scope > p.card-caption").count(), 1, `${name}: una didascalia`);
+      assert.equal(await one.locator("details").count(), 1, `${name}: un solo dettaglio`);
+      assert.equal(plain(await one.locator("details.card-details > summary").innerText()), "Dettagli, metodo e fonte", `${name}: «Dettagli, metodo e fonte»`);
     }
     await openAllDetails(page);
-    for (let index = 0; index < 5; index += 1) {
+    for (const [index, id] of JOURNEY_CARD_IDS.entries()) {
+      const foot = card(page, index).locator("details.card-details .playground-foot");
+      assert.match(plain(await foot.innerText()), /Fonte: .+↗/, `${id}: la fonte con il suo link`);
+      assert.equal(plain(await foot.locator("[data-share]").innerText()), "Condividi", `${id}: «Condividi»`);
       assert.match(plain(await card(page, index).innerText()), /portale/, `scheda ${index + 1}: nessuna etichetta «portale»`);
     }
-  }
-);
-
-toConfirm(
-  run,
-  "VIA-05",
-  "una scelta di «Chi lavora» porta le cifre a quel caso; quali schede cambiano e se cambia la frase in cima",
-  async ({ open, observe }) => {
-    const page = await open(JOURNEY, { width: 1280, height: 900 });
-    assert.deepEqual(await pressedCases(page), ["average"], "all'apertura è scelto lo stipendio medio");
-    const lead = await textOf(page, "[data-euro-lead]");
-    const before = {
-      coins: JSON.stringify(await coinCounts(page)),
-      carts: await textOf(page, "[data-carts-answer]"),
-      fuel: await textOf(page, "[data-fuel-answer]"),
-      history: await textOf(page, "[data-history-answer]"),
-      savings: await textOf(page, "[data-savings-answer]")
-    };
-    for (const id of ["low", "high", "family"] as const) {
-      await chooseCase(page, id);
-      assert.deepEqual(await pressedCases(page), [id], `scelta «${id}»`);
-      assert.notEqual(JSON.stringify(await coinCounts(page)), before.coins, `«${id}»: le monete cambiano`);
-    }
-    await chooseCase(page, "high");
-    observe("frase in cima uguale", (await textOf(page, "[data-euro-lead]")) === lead);
-    observe("schede che cambiano con «alto»", {
-      monete: JSON.stringify(await coinCounts(page)) !== before.coins,
-      carrelli: (await textOf(page, "[data-carts-answer]")) !== before.carts,
-      benzina: (await textOf(page, "[data-fuel-answer]")) !== before.fuel,
-      storia: (await textOf(page, "[data-history-answer]")) !== before.history,
-      risparmio: (await textOf(page, "[data-savings-answer]")) !== before.savings
-    });
-    assert.equal(await textOf(page, "[data-fuel-answer]"), before.fuel, "la benzina non dipende dallo stipendio");
   }
 );
 
@@ -2098,117 +2206,99 @@ for (const theme of THEMES_BOTH) {
   check(
     run,
     "VIA-06",
-    `prima scheda (${theme}): 100 monete, quante nel carrello, la scoperta, la nota del portale, le monete tue nel colore della risposta`,
+    `prima scheda (${theme}): le quattro tappe e il carrello fanno 100, la risposta, gli altri stipendi, la scoperta nei dettagli, il carrello nel colore della risposta`,
     async ({ open }) => {
       const page = await open(JOURNEY, { theme });
-      assert.equal(await page.locator("[data-coins] .journey-coin:not(.is-extra)").count(), 100);
-      const counts = await coinCounts(page);
-      const goods = must(counts["goods"], "monete nel carrello");
-      // La risposta della scheda condivisa: che cosa misura, la cifra, la nota (D26).
-      const answer = await partsOf(page, "[data-coins-answer] > div");
-      assert.equal(answer.label, `Stipendio medio, ${journeyYear}: monete che arrivano nel carrello`);
-      assert.equal(answer.value, `${goods} su 100`);
-      assert.equal(answer.note, `Le altre ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise.`);
-      // La scoperta sta nelle due cifre di contorno, sotto la figura.
-      const readout = page.locator("[data-coins-readout] > div");
-      assert.equal(await readout.count(), 2);
-      const before = await answerParts(readout.nth(0));
-      assert.equal(plain(before.label), "Prima della busta paga");
-      assert.match(plain(before.note), /contributi e imposte sul reddito/);
-      assert.equal(
-        italianNumber(must(/^(\d+) monete$/.exec(plain(before.value)), `monete prima della busta paga: ${before.value}`)[1] ?? ""),
-        100 - goods - must(counts["consumption"], "monete di IVA e accise"),
-        "quante escono prima della busta paga"
+      const steps = await journeySteps(page);
+      assert.deepEqual(
+        steps.map(item => item.step),
+        ["employer", "employee", "incomeTax", "consumption", "goods"]
       );
-      const perEuro = await answerParts(readout.nth(1));
-      assert.equal(plain(perEuro.label), "Per mettere 1 euro nel carrello");
-      assert.equal(plain(perEuro.note), "è quanto deve costare il lavoro");
-      // Le monete sono arrotondate all'intero: il costo si calcola sulla quota esatta, che sta fra goods ± 0,5.
-      const cost = italianNumber(must(/^([\d,]+) €$/.exec(plain(perEuro.value)), `costo: ${perEuro.value}`)[1] ?? "");
+      assert.equal(
+        steps.reduce((sum, item) => sum + item.count, 0),
+        100,
+        "le tappe e il carrello fanno 100 euro"
+      );
+      const expectedByStep = new Map<string, number>(Object.entries(expectedCoins));
+      for (const item of steps) {
+        assert.equal(item.dots, item.count, `${item.step}: un pallino per euro`);
+        assert.equal(item.count, expectedByStep.get(item.step), `${item.step}: gli euro del modello`);
+      }
+      const goods = must(
+        steps.find(item => item.step === "goods"),
+        "carrello"
+      ).count;
+      const answer = await answerOf(page, "journey-coins");
+      assert.equal(answer.label, `Stipendio medio, ${journeyYear}: euro su 100 di costo del lavoro`);
+      assert.equal(answer.value, `${goods} su 100`);
+      // Una riga sotto: gli stipendi basso e alto, sulla stessa scala; il calcolo del portale.
+      const caption = await textOf(page, "#journey-coins .card-caption");
+      assert.ok(caption.startsWith(`Stipendio basso ${expectedLowGoods} · alto ${expectedHighGoods} su 100.`), `didascalia: ${caption}`);
+      assert.ok(expectedLowGoods > goods && goods > expectedHighGoods, "il basso ne porta di più nel carrello, l'alto di meno");
+      assert.match(caption, /calcolo del portale su dati Eurostat/);
+      // La scoperta sta nelle due cifre di contorno, dentro i dettagli.
+      await openCardDetails(page, "journey-coins");
+      const readout = await readoutsOf(page.locator("[data-coins-readout] > div"));
+      assert.equal(readout.length, 2);
+      const [perEuro, before] = [must(readout[0], "per 1 euro"), must(readout[1], "prima della busta paga")];
+      assert.equal(perEuro.label, "Per mettere 1 euro nel carrello");
+      assert.equal(perEuro.note, "è quanto deve costare il lavoro");
+      // I pallini sono arrotondati all'intero: il costo si calcola sulla quota esatta, fra goods ± 0,5.
+      const cost = italianNumber(must(/^([\d,]+) €$/.exec(perEuro.value), `costo: ${perEuro.value}`)[1] ?? "");
       assert.ok(cost >= 100 / (goods + 0.5) - 0.01 && cost <= 100 / (goods - 0.5) + 0.01, `costo ${cost} contro ${100 / goods}`);
-      // Il confine della risposta, sempre in vista nel piede: calcolo del portale, IVA e accise stimate.
-      assert.match(await textOf(page, "#journey-coins .card-boundary"), /^Calcolo del portale su dati Eurostat; IVA e accise sono una stima\./);
-      const coin = page.locator('[data-coins] .journey-coin[data-step="goods"]').first();
-      assert.equal(await backgroundOf(coin), await themeColor(page, "--primary"), "le monete che restano a te hanno il colore della risposta");
-      assert.ok((await coin.evaluate(element => getComputedStyle(element).backgroundColor)) !== "rgba(0, 0, 0, 0)");
+      assert.equal(before.label, "Prima della busta paga");
+      assert.match(before.note, /contributi e imposte sul reddito/);
+      assert.equal(
+        italianNumber(must(/^(\d+) euro su 100$/.exec(before.value), `prima della busta paga: ${before.value}`)[1] ?? ""),
+        expectedCoins.employer + expectedCoins.employee + expectedCoins.incomeTax,
+        "quanti euro escono prima della busta paga"
+      );
+      // IVA e accise sono una stima del portale: lo dice il metodo nei dettagli.
+      assert.match(plain(await page.locator("#journey-coins-details .playground-foot").innerText()), /una stima del portale/);
+      const dots = page.locator('#journey-coins .journey-step[data-step="goods"] .journey-step-dots');
+      assert.equal(await colorOf(dots), await themeColor(page, "--primary"), "i pallini del carrello hanno il colore della risposta");
     }
   );
 }
 
-toConfirm(
-  run,
-  "VIA-07",
-  "«Guarda il viaggio»: le monete si muovono passo per passo con una didascalia; anche con prefers-reduced-motion",
-  async ({ open, observe }) => {
-    for (const reducedMotion of ["no-preference", "reduce"] as const) {
-      const page = await open(JOURNEY, { reducedMotion });
-      const idle = await textOf(page, "[data-caption]");
-      await page.locator("[data-play]").click();
-      const captions = new Set<string>();
-      const deadline = Date.now() + 8000;
-      while (Date.now() < deadline && captions.size < 4) {
-        captions.add(await textOf(page, "[data-caption]"));
-        await page.waitForTimeout(300);
-      }
-      observe(`didascalie viste (${reducedMotion})`, [...captions]);
-      observe(`monete in movimento (${reducedMotion})`, await page.locator("[data-coins]").evaluate(element => element.classList.contains("is-playing")));
-      if (reducedMotion === "no-preference") {
-        assert.ok(captions.size >= 3, `didascalie diverse: ${[...captions].join(" | ")}`);
-        assert.ok(!captions.has("") && [...captions].some(caption => caption !== idle));
-      }
-    }
-  }
-);
-
-check(run, "VIA-08", "«Lo scontrino in euro» e «Il giorno di liberazione» si aprono e seguono il caso scelto", async ({ open }) => {
+check(run, "VIA-08", "lo scontrino in euro e il giorno di liberazione stanno nei dettagli della prima scheda, per lo stipendio medio", async ({ open }) => {
   const page = await open(JOURNEY, { width: 390 });
-  const receipt = page.locator("#journey-receipt-more");
-  const calendar = page.locator("#journey-calendar-more");
-  assert.equal(await toggleSummary(receipt), true);
-  assert.equal(await toggleSummary(calendar), true);
-  assert.match(await textOf(page, "[data-receipt]"), /^Lo scontrino del tuo euro: stipendio medio, \d{4}/);
-  assert.match(await textOf(page, "[data-calendar]"), /^Il giorno di liberazione: \d+ \p{L}+/u);
-  const mediumReceipt = await textOf(page, "[data-receipt]");
-  const mediumCalendar = await textOf(page, "[data-calendar]");
-  await chooseCase(page, "high");
-  assert.match(await textOf(page, "[data-receipt]"), /stipendio alto/);
-  assert.notEqual(await textOf(page, "[data-receipt]"), mediumReceipt);
-  assert.notEqual(await textOf(page, "[data-calendar]"), mediumCalendar, "il giorno di liberazione cambia col caso");
+  assert.ok(!(await isShown(page.locator("[data-receipt]"))), "chiusi all'arrivo");
+  await openCardDetails(page, "journey-coins");
+  assert.match(await textOf(page, "[data-receipt] caption"), new RegExp(`^Lo scontrino del tuo euro: stipendio medio, ${journeyYear}`));
+  assert.ok(await isShown(page.locator("[data-receipt] table")), "lo scontrino si vede");
+  assert.match(await textOf(page, "[data-calendar] .journey-calendar-title"), /^Il giorno di liberazione: \d+ \p{L}+/u);
+  assert.ok(await isShown(page.locator("[data-calendar]")), "il giorno di liberazione si vede");
 });
 
 check(
   run,
   "VIA-09",
-  "carrelli dal più al meno (pane e latte in cima, benzina in fondo); contributi e imposte uguali in ogni carrello; «Apri tutti i valori» e «Metodo e limiti»",
+  "carrelli dal più al meno (pane e latte in cima, benzina in fondo), senza la parte uguale disegnata; contributi e imposte nella didascalia; tabella e metodo nei dettagli",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 390 });
-    const rows = await page.locator("[data-carts] .journey-cart").evaluateAll(items =>
+    const rows = await page.locator("[data-carts] .journey-cart-row").evaluateAll(items =>
       items.map(item => ({
-        name: item.querySelector(".journey-cart-name b")?.textContent ?? "",
-        value: item.querySelector(".journey-cart-value")?.textContent ?? "",
-        withheld: item.querySelector(".is-withheld")?.getAttribute("style") ?? ""
+        name: item.querySelector(".bar-row-name")?.textContent ?? "",
+        value: item.querySelector(".bar-row-figure")?.textContent ?? "",
+        bars: item.querySelectorAll(".bar-row-bar").length
       }))
     );
     assert.equal(rows.length, 5);
-    assert.ok(new Set(rows.map(row => row.withheld)).size === 1, "contributi e imposte pesano uguale in ogni carrello");
-    // La scoperta è la cifra di contorno della scheda (D26).
-    const withheld = await partsOf(page, "[data-carts-readout] > div");
-    assert.match(withheld.label, /^Contributi e imposte/);
-    assert.equal(withheld.note, "gli stessi in ogni carrello: cambia solo quanto si prendono IVA e accise");
+    // D38: niente segmento vuoto per contributi e imposte, una barra sola per carrello.
+    assert.equal(await page.locator("[data-carts] .is-withheld").count(), 0, "nessun segmento per la parte uguale");
+    assert.ok(
+      rows.every(row => row.bars === 1),
+      "una barra per carrello"
+    );
     const names = rows.map(row => plain(row.name));
     assert.ok(names.includes("Benzina") && names.includes("Pane e latte"));
     const values = rows.map(row => italianNumber(row.value));
-    // La risposta dice la forbice dei carrelli: dal meno al più.
-    const answer = await partsOf(page, "[data-carts-answer] > div");
-    assert.deepEqual(numbersIn(answer.value), [Math.min(...values), Math.max(...values)], `risposta: ${answer.value}`);
-    const details = page.locator("[data-carts-table]").locator("xpath=ancestor::details");
-    assert.equal(plain(await details.locator("summary").innerText()), "Apri tutti i valori");
-    assert.equal(await toggleSummary(details), true);
-    assert.equal(await page.locator("[data-carts-table] table").count(), 1, "la tabella");
-    assert.equal(await isShown(page.locator("[data-carts-table] table")), true);
-    // Il metodo sta in «Metodo e limiti», nel piede della scheda.
-    assert.equal(await toggleSummary(page.locator("#journey-carts details.card-method")), true);
-    assert.ok(await isShown(page.locator("[data-carts-method]")), "il metodo");
+    assert.deepEqual(
+      values,
+      expectedCarts.carts.map(cart => Math.round(cart.goods * 10) / 10),
+      "i carrelli del modello, nell'ordine"
+    );
     assert.equal(values[0], Math.max(...values), "in cima il carrello in cui arriva di più (pane e latte)");
     assert.equal(values.at(-1), Math.min(...values), "in fondo quello in cui arriva meno (benzina)");
     assert.deepEqual(
@@ -2216,52 +2306,75 @@ check(
       values,
       "in ordine decrescente"
     );
+    // La risposta dice la forbice: dal più pieno al meno pieno.
+    const answer = await answerOf(page, "journey-carts");
+    assert.deepEqual(numbersIn(answer.value), [Math.max(...values), Math.min(...values)], `risposta: ${answer.value}`);
+    assert.match(answer.value, /^Da [\d,]+ € con pane e latte a [\d,]+ € con la benzina$/);
+    // Contributi e imposte, uguali in ogni carrello, nella didascalia.
+    const caption = await textOf(page, "#journey-carts .card-caption");
+    assert.match(caption, /Contributi e imposte \([\d,]+ €\), uguali per tutti, non sono disegnati\./);
+    assert.equal(italianNumber(await textOf(page, '[data-lead="carts-withheld"]')), Math.round(expectedCarts.withheld * 10) / 10);
+    await openCardDetails(page, "journey-carts");
+    assert.equal(await page.locator("[data-carts-table] table").count(), 1, "la tabella");
+    assert.equal(await isShown(page.locator("[data-carts-table] table")), true);
+    assert.ok(await isShown(page.locator("[data-carts-method]")), "il metodo");
   }
 );
 
-check(run, "VIA-10", "benzina: tasse sul litro in euro e percentuale, la parte di IVA sull'accisa, accisa e IVA divise dal portale", async ({ open }) => {
+check(run, "VIA-10", "benzina: tasse sul litro in euro sul prezzo, la parte di IVA sull'accisa, accisa e IVA divise dal portale", async ({ open }) => {
   const page = await open(JOURNEY);
-  // La risposta della scheda condivisa: «Benzina, 2025: tasse in un litro» · «0,98 €» · «su 1,80 € al litro: il 54,3% del prezzo».
-  const answer = await partsOf(page, "[data-fuel-answer] > div");
-  assert.match(answer.label, /^Benzina, \d{4}: tasse in un litro$/, `etichetta: ${answer.label}`);
-  const taxes = italianNumber(must(/^([\d,]+) €$/.exec(answer.value), `tasse: ${answer.value}`)[1] ?? "");
-  const found = must(/^su ([\d,]+) € al litro: il ([\d,]+)% del prezzo$/.exec(answer.note), `nota: ${answer.note}`);
-  const price = italianNumber(must(found[1], "prezzo"));
-  assert.ok(Math.abs((taxes / price) * 100 - italianNumber(must(found[2], "quota"))) <= 0.8, `${taxes} su ${price} non fa ${found[2]}%`);
-  assert.match(await textOf(page, "[data-fuel-aha]"), /^E una parte dell’IVA si paga sull’accisa: [\d,]+ € al litro di tassa sulla tassa\.$/);
+  // La risposta della scheda leggera: «Benzina, 2025, media dell’anno» · «1,03 € di tasse su 1,73 €».
+  const answer = await answerOf(page, "journey-fuel");
+  assert.equal(answer.label, `Benzina, ${expectedLitre.year}, media dell’anno`);
+  const found = must(/^([\d,]+) € di tasse su ([\d,]+) €$/.exec(answer.value), `risposta: ${answer.value}`);
+  const taxes = italianNumber(must(found[1], "tasse"));
+  const price = italianNumber(must(found[2], "prezzo"));
+  assert.equal(taxes, Math.round(expectedLitre.litre.taxes * 100) / 100, "le tasse del modello");
+  assert.equal(price, Math.round(expectedLitre.litre.price * 100) / 100, "il prezzo del modello");
+  // La barra: la parte delle tasse è larga quanto la loro quota del prezzo.
+  const share = await page
+    .locator("[data-litre-taxes]")
+    .evaluate(element => (element instanceof HTMLElement ? Number.parseFloat(element.style.width) : Number.NaN));
+  assert.ok(Math.abs(share - (taxes / price) * 100) <= 0.8, `barra delle tasse al ${share}% contro ${((taxes / price) * 100).toFixed(1)}%`);
+  assert.match(await textOf(page, "#journey-fuel .card-caption"), /La divisione fra accisa e IVA è del portale\./);
+  await openCardDetails(page, "journey-fuel");
+  assert.match(
+    await textOf(page, "[data-fuel-aha]"),
+    /^Accisa [\d,]+ €, IVA [\d,]+ €: e [\d,]+ € di quell’IVA si pagano sull’accisa, una tassa sulla tassa\.$/
+  );
   const parts = (await page.locator("[data-litre] .journey-litre-parts li b").allInnerTexts()).map(italianNumber);
   assert.equal(parts.length, 4);
   assert.ok(Math.abs(parts.reduce((sum, part) => sum + part, 0) - price) <= 0.03, `le parti ${parts.join("+")} sommano al prezzo ${price}`);
   assert.ok(Math.abs(parts.slice(1).reduce((sum, part) => sum + part, 0) - taxes) <= 0.03, "accisa e le due IVA sono le tasse");
-  // Il confine della risposta, nel piede della scheda.
-  assert.match(await textOf(page, "#journey-fuel .card-boundary"), /Accisa e IVA le divide il portale, con l’aliquota IVA di legge/);
 });
 
 check(
   run,
   "VIA-11",
-  "«Dal 2005 a oggi, anno per anno»: toccare un anno sul grafico cambia il litro; sotto, l'ultima settimana del Bollettino e la tabella",
+  "nei dettagli della benzina, toccare un anno sul grafico cambia la risposta e il litro; l'ultima settimana del Bollettino e la tabella",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
-    const details = page.locator("#journey-fuel-more");
-    assert.equal(await toggleSummary(details), true);
+    await openCardDetails(page, "journey-fuel");
     const chart = page.locator("[data-fuel-chart]");
     await chart.waitFor();
     await page.waitForFunction(() => document.querySelector("[data-fuel-chart]")?.getAttribute("role") === "slider");
     const latestYear = await fuelYearShown(page);
     const litre = await textOf(page, "[data-litre]");
+    // Il grafico sta in fondo ai dettagli, sotto la piega: va portato in vista prima di toccarlo.
+    await chart.scrollIntoViewIfNeeded();
+    await settle(page);
     const box = await boxOf(chart);
     await page.mouse.click(box.left + box.width * 0.2, box.top + box.height / 2);
     await settle(page);
     const early = await fuelYearShown(page);
     assert.ok(early < latestYear, `toccando a sinistra l'anno passa da ${latestYear} a ${early}`);
-    assert.notEqual(await textOf(page, "[data-litre]"), litre, "il litro disegnato sopra cambia");
+    assert.notEqual(await textOf(page, "[data-litre]"), litre, "il litro dei dettagli cambia");
     await page.mouse.click(box.left + box.width * 0.6, box.top + box.height / 2);
     await settle(page);
     const middle = await fuelYearShown(page);
     assert.ok(middle > early, `più a destra anno più alto: ${early} poi ${middle}`);
-    // L'ultima settimana del Bollettino è la cifra di contorno della scheda (D26).
-    const latest = await partsOf(page, "[data-fuel-readout] > div");
+    // L'ultima settimana del Bollettino è la cifra di contorno dei dettagli.
+    const latest = must((await readoutsOf(page.locator("[data-fuel-readout] > div")))[0], "ultima settimana");
     assert.match(latest.label, /^Ultima settimana pubblicata, \d{1,2}°? \p{L}+ \d{4}$/u, `etichetta: ${latest.label}`);
     assert.match(latest.value, /^[\d,]+ € al litro$/);
     assert.match(latest.note, /^di cui [\d,]+ € di tasse$/);
@@ -2272,35 +2385,28 @@ check(
 check(
   run,
   "VIA-12",
-  "storia: quanto arrivava nel carrello nel primo e nell'ultimo anno, la distanza basso-alto, il calcolo del portale, l'interruzione del modello",
+  "la serie dal primo anno sta nei dettagli della prima scheda: grafico, tabella con le interruzioni, il cambio di modello nel metodo",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
+    const startYear = euroJourney.coverage.startYear;
     const firstBreak = Math.min(...euroJourney.coverage.breakYears);
-    const lastComparable = firstBreak - 1;
-    // Il confine della risposta: calcolo del portale, e da quando Eurostat calcola in un altro modo.
-    const boundary = await textOf(page, "[data-history-note]");
-    assert.match(boundary, /^Calcolo del portale su dati Eurostat\./, `confine: ${boundary}`);
-    assert.match(boundary, new RegExp(`Dal ${firstBreak} Eurostat calcola in un altro modo: i confronti si fermano al ${lastComparable}\\.`));
-    const answer = await partsOf(page, "[data-history-answer] > div");
-    assert.match(
-      answer.label,
-      new RegExp(`, ${lastComparable}: euro nel carrello su 100 € di costo del lavoro$`),
-      `l'ultimo anno confrontabile è il ${lastComparable}: ${answer.label}`
+    await openCardDetails(page, "journey-coins");
+    assert.ok(
+      (await page.locator("#journey-coins-details h3.card-details-title").allInnerTexts()).map(plain).includes(`Dal ${startYear} a oggi`),
+      `il titolo «Dal ${startYear} a oggi»`
     );
-    assert.match(answer.value, /^[\d,]+ €$/);
-    assert.match(answer.note, new RegExp(`^Nel ${euroJourney.coverage.startYear} erano [\\d,]+ €\\.$`), `nota: ${answer.note}`);
-    const gap = await partsOf(page, "[data-history-readout] > div");
-    assert.equal(gap.label, `Fra stipendio basso e stipendio alto, ${lastComparable}`);
-    assert.match(gap.value, /^[\d,]+ €$/);
-    assert.match(gap.note, new RegExp(`^di distanza su 100 €; nel ${euroJourney.coverage.startYear} erano [\\d,]+ €$`));
-    const details = page.locator("[data-history-table]").locator("xpath=ancestor::details");
-    assert.equal(await toggleSummary(details), true);
-    assert.equal(await page.locator("[data-history-table] table").count(), 1);
+    await page.waitForFunction(() => (document.querySelector("[data-history-chart]")?.getBoundingClientRect().height ?? 0) > 100);
     assert.ok((await boxOf(page.locator("[data-history-chart]"))).height > 100, "il grafico ha altezza");
-    // Il metodo sta in «Metodo e limiti», nel piede della scheda.
-    const methodDetails = page.locator("#journey-history details.card-method");
-    assert.equal(await toggleSummary(methodDetails), true);
-    const method = plain(await methodDetails.innerText());
+    const yearsInTable = await page.locator("[data-history-table] tbody th").evaluateAll(cells => cells.map(cell => cell.textContent.trim()));
+    assert.ok(yearsInTable.includes(String(startYear)) || yearsInTable.includes(`${startYear} (b)`), `il primo anno nella tabella: ${yearsInTable.join(", ")}`);
+    assert.ok(
+      yearsInTable.some(year => year.startsWith(String(journeyYear))),
+      "l'ultimo anno nella tabella"
+    );
+    for (const year of euroJourney.coverage.breakYears.filter(item => item >= startYear && item <= journeyYear))
+      assert.ok(yearsInTable.includes(`${year} (b)`), `il ${year} segnato come interruzione`);
+    // Il metodo, nel piede dei dettagli: OCSE fino a prima dell'interruzione, poi EUROMOD, linea tratteggiata.
+    const method = plain(await page.locator("#journey-coins-details .playground-foot").innerText());
     assert.match(method, /OCSE/);
     assert.match(method, /EUROMOD/);
     assert.match(method, new RegExp(String(firstBreak)));
@@ -2310,74 +2416,34 @@ check(
 
 check(
   run,
-  "VIA-13",
-  "risparmio: i 1.000 € in BTP tolte le tasse, il materasso, quanto servono per le stesse cose; «Apri il conto» apre grafico, anni e tabella; le aliquote in «Metodo e limiti»",
-  async ({ open }) => {
-    const page = await open(JOURNEY, { width: 1280, height: 900 });
-    assert.match(await textOf(page, "#journey-savings-title"), new RegExp(`^Che fine hanno fatto 1\\.000 euro del ${euroJourney.coverage.startYear}\\?$`));
-    // La risposta è il BTP tolte le tasse; le altre tre cifre stanno sotto, come cifre di contorno.
-    const answer = await partsOf(page, "[data-savings-answer] > div");
-    assert.match(answer.label, /^In BTP decennali, \d{4}, tolte le tasse$/, `etichetta: ${answer.label}`);
-    assert.match(answer.value, /^[\d.]+ €$/);
-    assert.match(answer.note, new RegExp(`1\\.000 euro messi da parte nel ${euroJourney.coverage.startYear}$`));
-    const items = page.locator("[data-savings-values] > div");
-    assert.equal(await items.count(), 3);
-    const valueAt = async (index: number): Promise<AnswerParts> => {
-      const item = await answerParts(items.nth(index));
-      return { label: plain(item.label), value: plain(item.value), note: plain(item.note) };
-    };
-    const mattress = await valueAt(0);
-    assert.equal(mattress.label, "Sotto il materasso");
-    assert.equal(mattress.value, "1.000 €");
-    const needed = await valueAt(1);
-    assert.equal(needed.label, "Per comprare le stesse cose");
-    assert.match(needed.value, /^[\d.]+ €$/);
-    assert.match(needed.note, /^euro del \d{4}$/);
-    const taxes = await valueAt(2);
-    assert.equal(taxes.label, "Tasse sugli interessi");
-    assert.match(taxes.value, /^[\d.]+ €$/);
-    assert.match(taxes.note, /^pagate in \d+ anni$/);
-    assert.match(await textOf(page, "[data-savings-aha]"), /Sugli interessi si paga ancora/);
-    assert.match(await textOf(page, "[data-savings-note]"), /^Scenario del portale/);
-    const details = page.locator("#journey-savings-more");
-    assert.equal(await toggleSummary(details), true);
-    assert.match(await textOf(page, "[data-savings-lost]"), /In \d+ anni su \d+ il BTP, tolte le tasse, ha reso meno dell’inflazione/);
-    assert.ok((await boxOf(page.locator("[data-savings-chart]"))).height > 100, "il grafico");
-    assert.equal(await page.locator("[data-savings-table] table").count(), 1, "la tabella");
-    // Le aliquote sugli interessi, con la data da cui valgono, in «Metodo e limiti».
-    const method = page.locator("#journey-savings details.card-method");
-    assert.equal(await toggleSummary(method), true);
-    assert.match(plain(await method.innerText()), /Le tasse sugli interessi dei titoli di Stato \(BTP e BOT\): [\d,]+% \(/);
-  }
-);
-
-check(
-  run,
   "VIA-14",
-  "«Le aliquote di legge e i dati della pagina» e «Metodo e limiti»: fonte e calcolo del portale, ogni aliquota con la sua norma e il link a Normattiva (in vigore al 31 dicembre 2025) o EUR-Lex",
+  "«Le aliquote di legge e i dati della pagina» e il metodo nei dettagli: fonte e calcolo del portale, ogni aliquota con la sua norma e il link a Normattiva (in vigore al 31 dicembre 2025) o EUR-Lex",
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
     await openAllDetails(page);
     const laws = page.locator("#journey-laws-more");
     assert.equal(plain(await laws.locator("summary").first().innerText()), "Le aliquote di legge e i dati della pagina");
     // Che cosa è della fonte e che cosa è calcolo del portale: nel metodo della prima scheda.
-    const method = plain(await page.locator("#journey-coins details.card-method").innerText());
+    const method = plain(await page.locator("#journey-coins-details .playground-foot").innerText());
     assert.match(method, /una stima del portale/);
     assert.match(method, /sono di Eurostat/);
-    // Le norme: l'elenco in fondo alla pagina e quelle citate nel metodo della benzina. I link
-    // interni (#journey-fuel-title) e i dati della pagina (/data/) non sono norme.
+    // Le norme: l'elenco in fondo alla pagina e quelle citate nel metodo della benzina. I dati della
+    // pagina (/data/) e le fonti statistiche non sono norme.
     const links = await page
-      .locator("#journey-laws-more a, #journey-fuel details.card-method a")
+      .locator("#journey-laws-more a, #journey-fuel-details .playground-foot a")
       .evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
     const legal = links.filter(href => href.startsWith("https://") && !href.includes("eurostat") && !href.includes("energy.ec.europa.eu"));
-    assert.ok(legal.length >= 10, `${legal.length} collegamenti alle norme`);
+    // Le aliquote IVA dell'elenco, una norma ciascuna, più le due norme del metodo della benzina
+    // (D38 ha tolto la scheda del risparmio, con le sue aliquote sugli interessi).
+    const rateCount = euroJourney.rates.vatStandard.length + euroJourney.rates.vatReduced.length + euroJourney.rates.vatSuperReduced.length;
+    assert.ok(legal.length >= rateCount + 2, `${legal.length} collegamenti alle norme, attesi almeno ${rateCount + 2}`);
     for (const href of legal) {
       const url = new URL(href);
       assert.ok(url.hostname === "www.normattiva.it" || url.hostname === "eur-lex.europa.eu", `${href} non è su Normattiva o EUR-Lex`);
       if (url.hostname === "www.normattiva.it") assert.ok(href.includes("vig=2025-12-31"), `${href}: manca la versione in vigore al 31 dicembre 2025`);
     }
     const rates = (await laws.locator("li").allInnerTexts()).map(plain);
-    assert.ok(rates.length >= 10, `${rates.length} aliquote nell'elenco`);
+    assert.equal(rates.length, rateCount, `${rates.length} aliquote nell'elenco`);
     assert.ok(
       rates.every(item => / · (Normattiva|EUR-Lex) ↗$/.test(item)),
       `ogni aliquota porta la sua norma: ${rates.filter(item => !/ · (Normattiva|EUR-Lex) ↗$/.test(item)).join(" | ")}`
@@ -2405,8 +2471,9 @@ for (const theme of THEMES_BOTH) {
         .map(node => `${node.tagName.toLowerCase()}.${node.getAttribute("class") ?? ""}: «${node.textContent.trim().slice(0, 50)}»`)
     );
     assert.deepEqual(clipped, [], "testi tagliati");
-    // Le didascalie della scheda condivisa: il confine nel piede e le note delle cifre di contorno.
-    for (const selector of [".journey-caption", ".card-boundary", ".playground-readout small", ".scroll-table-caption", ".journey-aha"]) {
+    // Le didascalie della scheda leggera e dei suoi dettagli: la riga sotto la figura, le note delle
+    // cifre di contorno, le didascalie delle tabelle, il testo del metodo.
+    for (const selector of [".card-caption", ".card-method-text", ".playground-readout small", ".scroll-table-caption", ".journey-receipt-note"]) {
       const boxes = await page
         .locator(selector)
         .evaluateAll(nodes => nodes.filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect().right));
@@ -2418,26 +2485,38 @@ for (const theme of THEMES_BOTH) {
   });
 }
 
+// Dopo D38 la scelta del lettore che resta sulla pagina è l'anno del litro, toccato sul grafico dei
+// dettagli della benzina: sta nell'indirizzo (?anno=, D30) e passa alla pagina inglese.
 toConfirm(
   run,
   "VIA-16",
-  "premere EN dopo una scelta di «Chi lavora»: la scelta sta nell'indirizzo (?profilo=, D30) e la pagina inglese riparte da lì",
+  "premere EN dopo aver scelto un anno sul grafico della benzina: l'anno sta nell'indirizzo (?anno=, D30) e la pagina inglese riparte da lì",
   async ({ open, observe }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
-    await chooseCase(page, "high");
-    assert.equal(new URL(page.url()).search, "?profilo=high", "la scelta del lettore è nell'indirizzo");
+    await openCardDetails(page, "journey-fuel");
+    await page.waitForFunction(() => document.querySelector("[data-fuel-chart]")?.getAttribute("role") === "slider");
+    await page.locator("[data-fuel-chart]").scrollIntoViewIfNeeded();
+    await settle(page);
+    const box = await boxOf(page.locator("[data-fuel-chart]"));
+    await page.mouse.click(box.left + box.width * 0.2, box.top + box.height / 2);
+    await settle(page);
+    const picked = await fuelYearShown(page);
+    assert.equal(new URL(page.url()).search, `?anno=${picked}`, "la scelta del lettore è nell'indirizzo");
     await page.locator('.lang-toggle a[hreflang="en"]').click();
     await page.waitForURL(url => url.pathname === `/en${JOURNEY}`);
-    await page.waitForSelector("button[data-case]");
+    await page.waitForSelector("#journey-fuel-details");
     await settle(page);
     const url = new URL(page.url());
     observe("indirizzo", `${url.pathname}${url.search}${url.hash}`);
-    observe("scelta nella pagina inglese", await pressedCases(page));
-    assert.equal(url.search, "?profilo=high", "la scelta passa alla pagina inglese con l'indirizzo");
-    assert.deepEqual(await pressedCases(page), ["high"]);
-    // Tornare al valore di partenza toglie il parametro: l'indirizzo della pagina intatta resta pulito.
-    await chooseCase(page, "average");
-    assert.equal(new URL(page.url()).search, "", "lo stipendio medio non scrive nulla nell'indirizzo");
+    const englishLabel = (await answerOf(page, "journey-fuel")).label;
+    observe("risposta della benzina nella pagina inglese", englishLabel);
+    assert.equal(url.search, `?anno=${picked}`, "la scelta passa alla pagina inglese con l'indirizzo");
+    assert.ok(englishLabel.includes(String(picked)), `la pagina inglese riparte dal ${picked}: ${englishLabel}`);
+    assert.equal(
+      await page.locator("#journey-fuel-details").evaluate(element => element instanceof HTMLDetailsElement && element.open),
+      true,
+      "i dettagli della benzina si aprono da soli"
+    );
   }
 );
 
@@ -2454,10 +2533,6 @@ check(run, "VIA-18", "il gasolio non compare in nessuna scheda (IT e EN)", async
     const page = await open(JOURNEY, { lang });
     const text = await allText(page);
     assert.ok(!/gasolio|diesel/i.test(text), `${lang}: gasolio nel testo`);
-    for (const id of CASE_IDS) {
-      await chooseCase(page, id);
-      assert.ok(!/gasolio|diesel/i.test(normalizeText(await page.locator("main").innerText())), `${lang} ${id}`);
-    }
   }
 });
 
@@ -2473,15 +2548,6 @@ check(run, "VIA-20", "cifre da quattro numeri col punto delle migliaia; cifra e 
   const text = await allText(page);
   const unseparated = [...text.matchAll(/(?<![\d.,])\d{4}(?![\d.,])\s?€/g)].map(match => match[0]);
   assert.deepEqual(unseparated, [], "importi da quattro cifre senza punto");
-  for (const id of CASE_IDS) {
-    await chooseCase(page, id);
-    const caseText = normalizeText(await page.locator("main").innerText());
-    assert.deepEqual(
-      [...caseText.matchAll(/(?<![\d.,])\d{4}(?![\d.,])\s?€/g)].map(match => match[0]),
-      [],
-      `caso ${id}`
-    );
-  }
   const broken = await page.locator("#viaggio").evaluate(root => {
     const found: string[] = [];
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -2521,6 +2587,6 @@ check(run, "VIA-21", "nessuna indicazione ↔ del trascinamento sui grafici dell
 // Non verificabili da un browser (nel rapporto):
 //  - VOC-16: che i collegamenti alle fonti esterne (RGS, Normattiva, Agenzia delle Entrate, Eurostat,
 //    ISTAT, Banca d'Italia, CPT) rispondano: si controlla il dominio e il protocollo, non la rete.
-//  - VIA-12: che il grafico segni l'interruzione del modello: si controlla il testo («linea tratteggiata»)
-//    e la nota sul metodo, non i pixel del canvas.
+//  - VIA-12: che il grafico segni l'interruzione del modello: si controlla il testo («linea tratteggiata»),
+//    la tabella con «(b)» e la nota sul metodo, non i pixel del canvas.
 // FINE-DEL-FILE
