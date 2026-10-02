@@ -2060,8 +2060,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Spese autorizzate dal bilancio dello Stato nel {0}: interessi sul debito {1}, scuola e università {2}.":
     "Spending authorised by the State budget in {0}: interest on the debt {1}, schools and universities {2}.",
   "Scuola e università": "Schools and universities",
-  "Interessi: la voce «Spese per interessi» del rendiconto, cioè tutti gli interessi che il bilancio dello Stato autorizza nell’anno. Dentro la sola missione 034 «Debito pubblico» sono {0}.":
-    "Interest: the “Spese per interessi” (interest expenditure) line of the final accounts, that is all the interest the State budget authorises in the year. Within mission 034 “Debito pubblico” (public debt) alone it is {0}.",
+  "Interessi: la riga «Spese per Interessi» dei saldi del rendiconto, cioè tutti gli interessi che il bilancio dello Stato autorizza nell’anno. Dentro la sola missione 034 «Debito pubblico» sono {0}.":
+    "Interest: the “Spese per Interessi” (interest expenditure) line of the balances in the final accounts, that is all the interest the State budget authorises in the year. Within mission 034 “Debito pubblico” (public debt) alone it is {0}.",
   "Scuola: missione 022 «Istruzione scolastica», {0}. Università: missione 023 «Istruzione universitaria e formazione post-universitaria», {1}. La somma delle due è un calcolo del portale.":
     "Schools: mission 022 “Istruzione scolastica”, {0}. Universities: mission 023 “Istruzione universitaria e formazione post-universitaria”, {1}. Their sum is a portal calculation.",
   "Sono previsioni definitive di competenza: quanto il bilancio autorizza a spendere nell’anno, non quanto è stato pagato.":
@@ -2108,8 +2108,8 @@ export const EN: Readonly<Record<string, string>> = {
   Stato: "State",
   "{0} ({1}°, pari merito)": "{0} (no. {1}, tied)",
   "Nel {0} lavoravano {1} persone per ogni pensionato": "In {0} there were {1} people in work for every pensioner",
-  "Occupati da 15 a 64 anni (media dell’anno) e persone con almeno una pensione, {0}. Rapporto: calcolo del portale; chi lavora in pensione conta in tutti e due.":
-    "People in work aged 15 to 64 (yearly average) and people with at least one pension, {0}. Ratio: portal calculation; a pensioner who works counts in both.",
+  "Occupati da 15 a 64 anni e persone con almeno una pensione, {0}. Rapporto: calcolo del portale; chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.":
+    "People in work aged 15 to 64 and people with at least one pension, {0}. Ratio: portal calculation; a pensioner who works before 65 counts in both.",
   "Nel {0}: occupati da 15 a 64 anni {1}, pensionati {2}.": "In {0}: people in work aged 15 to 64 {1}, pensioners {2}.",
   "Occupati da 15 a 64 anni": "In work, aged 15 to 64",
   "Occupati: media annua dell’indagine sulle forze di lavoro, persone da 15 a 64 anni. Pensionati: persone che ricevono almeno una pensione, contate una volta anche se ne hanno più d’una.":

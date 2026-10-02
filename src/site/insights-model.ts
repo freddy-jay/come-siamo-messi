@@ -210,7 +210,7 @@ export function interestInsight(t: Translate, locale: string, data: StateAccount
       ]
     },
     method: [
-      t`Interessi: la voce «Spese per interessi» del rendiconto, cioè tutti gli interessi che il bilancio dello Stato autorizza nell’anno. Dentro la sola missione 034 «Debito pubblico» sono ${amount(figures.debtMission)}.`,
+      t`Interessi: la riga «Spese per Interessi» dei saldi del rendiconto, cioè tutti gli interessi che il bilancio dello Stato autorizza nell’anno. Dentro la sola missione 034 «Debito pubblico» sono ${amount(figures.debtMission)}.`,
       t`Scuola: missione 022 «Istruzione scolastica», ${amount(figures.school)}. Università: missione 023 «Istruzione universitaria e formazione post-universitaria», ${amount(figures.university)}. La somma delle due è un calcolo del portale.`,
       t`Sono previsioni definitive di competenza: quanto il bilancio autorizza a spendere nell’anno, non quanto è stato pagato.`
     ],
@@ -455,7 +455,7 @@ export function workersInsight(t: Translate, locale: string, data: PensionsSnaps
   return {
     id: "workers",
     title: t`Nel ${figures.year} lavoravano ${ratio} persone per ogni pensionato`,
-    caption: t`Occupati da 15 a 64 anni (media dell’anno) e persone con almeno una pensione, ${figures.year}. Rapporto: calcolo del portale; chi lavora in pensione conta in tutti e due.`,
+    caption: t`Occupati da 15 a 64 anni e persone con almeno una pensione, ${figures.year}. Rapporto: calcolo del portale; chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.`,
     ariaLabel: t`Nel ${figures.year}: occupati da 15 a 64 anni ${people(figures.employed)}, pensionati ${people(figures.pensioners)}.`,
     chart: {
       kind: "bars",
