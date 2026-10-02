@@ -1074,6 +1074,7 @@ html.nav-locked { overflow: hidden; }
    fonte» della scheda (D38), con l'elenco completo e la nota sulle due cifre degli interessi. Il
    ritorno dal dettaglio di un flusso resta fuori, sopra il diagramma, perché serve mentre lo si guarda. */
 .account-details .sankey-toolbar { min-height: 0; padding: 0; border-bottom: 0; }
+.sankey-shell > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
 .account-interest-note { margin: 0; max-width: var(--measure); }
 .sankey-back { margin: 12px 24px 0; }
 .sankey-back[hidden] { display: none; }
