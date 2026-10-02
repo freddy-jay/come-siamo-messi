@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
 import { growthFigures, growthLead, labourFigures, labourLead, taxFigures, taxLead } from "../src/site/come-va-model.ts";
-import { defaultCoinsFigures, euroJourneyLeadInput } from "../src/site/euro-journey-model.ts";
+import { defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
   catalogCounts,
@@ -76,9 +76,14 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
 }
 
 // La frase del viaggio di un euro: i numeri dal modello, il testo da leads.ts.
-function journeyLead(t: Translate, locale: string): EuroJourneyLead | null {
+function journeyLead(t: Translate): EuroJourneyLead | null {
   const input = euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot));
-  return input === null ? null : euroJourneyLead(t, moneyFormatters(locale), input);
+  return input === null ? null : euroJourneyLead(t, input);
+}
+
+// Le tre schede del viaggio, intere alla prima resa: risposte, monete, carrelli e litro.
+function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFirstFigures | null {
+  return defaultJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
 }
 
 interface LeadContext {
@@ -152,8 +157,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
   "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
   "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null,
-  "euro-journey": ({ t, locale }) => journeyLead(t, locale)?.answer ?? null,
-  "euro-journey-detail": ({ t, locale }) => journeyLead(t, locale)?.detail ?? null,
+  "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
+  "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
   ...lightCardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
   // /pensioni: le risposte delle altre due schede leggere, così nessuna scheda aspetta il JSON.
@@ -168,10 +173,26 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),
   ...cardLeads("regions-high", context => regionsFiguresFor(context)?.highest ?? null),
   ...cardLeads("regions-low", context => regionsFiguresFor(context)?.lowest ?? null),
-  // /viaggio-di-un-euro: la scheda delle monete, dentro la sua sagoma.
-  ...cardLeads("coins-card", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.answer ?? null),
-  ...cardLeads("coins-before", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.before ?? null),
-  ...cardLeads("coins-per-goods", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.perGoods ?? null),
+  // /viaggio-di-un-euro: le tre schede leggere intere, monete e carrelli compresi (i pallini sono testo).
+  ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
+  ...Object.fromEntries(
+    (["employer", "employee", "incomeTax", "consumption", "goods"] as const).flatMap(step => [
+      [`coins-step-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].count ?? null],
+      [`coins-dots-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].dots ?? null]
+    ])
+  ),
+  "coins-range": context => journeyFigures(context)?.range ?? null,
+  ...lightCardLeads("carts-card", context => journeyFigures(context)?.carts.answer ?? null),
+  ...Object.fromEntries(
+    (["food", "bar", "average", "goods", "fuel"] as const).map(basket => [
+      `carts-${basket}`,
+      (context: LeadContext) => journeyFigures(context)?.carts.values[basket] ?? null
+    ])
+  ),
+  "carts-withheld": context => journeyFigures(context)?.carts.withheld ?? null,
+  ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
+  "litre-product": context => journeyFigures(context)?.litre.product ?? null,
+  "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
   // /lavoro, /crescita, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   ...cardLeads("labour-unemployed", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
