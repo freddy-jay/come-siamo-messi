@@ -678,7 +678,14 @@ for (const lang of LANG_LIST) {
         const page = await open(`/disuguaglianza?scene=${scene}&anno=${year}`, { lang });
         const id = DIS_CARD[scene].slice(1);
         const top = await cardTop(page, id);
-        assert.ok(top >= 0 && top < 844 / 2, `la scheda è in vista (bordo superiore a ${Math.round(top)} px)`);
+        // La prima scheda non fa scorrere la pagina (SITO-60): resta in cima, con la scheda nella prima
+        // schermata sotto l'apertura, che con i caratteri di Linux in CI è più alta (scheda a 439 px).
+        if (scene === DIS_SCENES[0]) {
+          assert.equal(await page.evaluate(() => window.scrollY), 0, "con la prima scheda la pagina resta in cima");
+          assert.ok(top >= 0 && top < 844, `la prima scheda è nella prima schermata (bordo superiore a ${Math.round(top)} px)`);
+        } else {
+          assert.ok(top >= 0 && top < 844 / 2, `la scheda è in vista (bordo superiore a ${Math.round(top)} px)`);
+        }
         const expected = answerFor(lang, scene, year);
         assert.deepEqual(await readAnswer(page.locator(DIS_CARD[scene])), normalized(expected), "con la risposta di quell'anno");
         for (const other of DIS_SCENES.filter(item => item !== scene)) {
