@@ -72,7 +72,7 @@ import {
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
 import { defaultEuropeChoice, europeAnswer, europeLead } from "../src/site/europe-lead.ts";
-import { regionsLead, residualFigures } from "../src/site/regioni-model.ts";
+import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -175,9 +175,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
-  ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),
-  ...cardLeads("regions-high", context => regionsFiguresFor(context)?.highest ?? null),
-  ...cardLeads("regions-low", context => regionsFiguresFor(context)?.lowest ?? null),
+  ...lightCardLeads("regions-card", regionsAnswerFor),
+  "regions-caption": regionsCaptionFor,
   // /viaggio-di-un-euro: la scheda delle monete, dentro la sua sagoma.
   ...cardLeads("coins-card", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.answer ?? null),
   ...cardLeads("coins-before", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.before ?? null),
@@ -205,10 +204,15 @@ function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regions
   return year === undefined ? null : regionsLead(t, locale, accounts, year);
 }
 
-function regionsFiguresFor({ t, locale }: LeadContext): ReturnType<typeof residualFigures> {
+function regionsAnswerFor({ t }: LeadContext): CardFigure | null {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
   const year = accounts.years.at(-1);
-  return year === undefined ? null : residualFigures(t, locale, accounts, year);
+  return year === undefined ? null : residualAnswer(t, accounts, year);
+}
+
+function regionsCaptionFor({ t }: LeadContext): string | null {
+  const year = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot).years.at(-1);
+  return year === undefined ? null : residualCaption(t, year);
 }
 
 function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {

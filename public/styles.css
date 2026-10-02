@@ -2444,29 +2444,19 @@ dialog h3 { margin-top: 32px; }
    first: il grafico a barre orizzontali tiene tutte le 21 righe leggibili a 390px. */
 [data-regions] { min-width: 0; }
 .regions-stage { min-height: 0; padding: 20px 12px; }
-.regions-stage-inner { width: min(100%, 1020px); }
-.regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .regions-chart { width: 100%; height: 300px; }
 .regions-chart.tall { height: 600px; }
-/* Gli altri comandi di una scheda (la regione, le pillole Mostra e Misura) stanno sotto il grafico;
-   gli anni sono la fila degli anni del sito, sopra. Il menu si ferma a 280px: da solo, a tutta
-   scheda, era lungo 1.180px a 1280. */
+/* Il comando di una scheda (il territorio, le pillole della misura) sta in testa, sopra il grafico
+   (D38). Il menu si ferma a 280px: da solo, a tutta scheda, era lungo 1.180px a 1280. */
 .regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-.regions-stage-inner > .regions-controls { margin-top: 16px; }
-/* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
-   allargava quanto la tabella aperta (celle senza a capo) e il piede usciva dalla scheda, con il
-   metodo e la fonte tagliati a destra. Così la colonna resta larga quanto la scheda e la tabella
-   scorre dentro il suo riquadro. */
-.regions-table-details { min-width: 0; }
-/* Aperta, la tabella prende tutta la riga del piede e si allarga alla colonna del grafico: prima
-   restava larga quanto le sue celle, in metà scheda, con il resto bianco. */
-.playground-split > .playground-foot > .regions-table-details[open] { flex-basis: 100%; }
-.regions-table-details .europe-table { width: 100%; }
+/* La tabella sta nei dettagli: larga quanto la scheda, scorre dentro il suo riquadro; sotto il nome
+   riscritto di ogni regione, quello pubblicato da BDAP. */
+[data-regions] .europe-table { width: 100%; }
+[data-regions] .europe-table small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
-.regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
-.regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+
 .regions-method { margin-top: 12px; }
 .regions-method p { margin: 0 0 12px; }
 .regions-method a { color: var(--primary); font-weight: 700; }
@@ -2777,21 +2767,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
    aggiunte in coda per non riscrivere quelle condivise. */
 
-/* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
-   resta nel colore del testo. Il teal var(--accent) come testo dava 3,2:1, sotto il minimo AA. */
-.regions-hint .regions-key { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
-.regions-hint .regions-key i { width: 14px; height: 6px; border-radius: var(--radius); }
-/* L'avvertenza sul cambio di perimetro della spesa dello Stato è il testo più importante sopra
-   quel grafico: nell'inchiostro, non nel grigio della riga né nel primario, che la farebbe
-   leggere come una cifra in evidenza. */
-.regions-hint .regions-alert { color: var(--ink); }
+/* Ventuno righe: la classifica che si scorre per trovare la propria regione può arrivare a una
+   schermata (D38), con barre da 18px (--chart-bar-compact). Una riga è alta 24px sul telefono e 28px
+   da 576px, dove le barre tornano a 22px; i 16px sono i margini della griglia della classifica, che
+   non ha l'asse dei valori (le cifre sono scritte accanto a ogni barra). */
+.regions-chart.tall { height: calc(21 * 24px + 16px); }
 
-/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di più altezza,
-   altrimenti le barre si toccano e la traccia di fondo non si distingue. */
-.regions-chart.tall { height: 760px; }
-
-@media (min-width: 992px) {
-  .regions-chart.tall { height: 860px; }
+@media (min-width: 576px) {
+  .regions-chart.tall { height: calc(21 * 28px + 16px); }
 }
 
 /* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
