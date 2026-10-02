@@ -19,7 +19,9 @@ import {
   chartName,
   chartTooltip,
   gridLines,
-  noteMark,
+  noteAlign,
+  type NoteMarks,
+  noteMarks,
   noteSide,
   pointSize,
   type PointRole,
@@ -46,6 +48,7 @@ import type {
   EChartsMarkArea,
   EChartsMarkAreaBound,
   EChartsMarkLineItem,
+  EChartsMarkLineSegment,
   EChartsMarkPointItem
 } from "../echarts.ts";
 
@@ -438,11 +441,20 @@ export function renderEchartsTimeLine(
       : { show: false };
     return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
   };
-  // La nota sul salto: il punto e il testo accanto, dalla parte del centro del grafico.
-  const noteMarker = (): readonly EChartsMarkPointItem[] =>
+  // La nota sul salto: sui grafici con l'asse da zero il testo scende lungo un filo fino a metà del
+  // valore, dentro l'area, perché sopra il punto c'è l'etichetta dell'anno scelto; altrimenti accanto.
+  const notePosition = noteIndex / Math.max(1, points.length - 1);
+  const notes: NoteMarks | null =
     noteShown && isFiniteValue(noteValue)
-      ? [noteMark(theme, [noteIndex, noteValue], palette.line, annotation.text, noteSide(noteIndex / Math.max(1, points.length - 1)))]
-      : [];
+      ? noteMarks(
+          theme,
+          [noteIndex, noteValue],
+          palette.line,
+          annotation.text,
+          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) }
+        )
+      : null;
+  const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
@@ -505,12 +517,14 @@ export function renderEchartsTimeLine(
         })),
         lineStyle: chartLine(theme, palette.line),
         areaStyle: zeroBased ? { color: palette.area } : undefined,
-        markLine: breakLines.length
+        // Le interruzioni di serie e il filo della nota (che porta il suo stile sul primo estremo).
+        markLine: markLines.length
           ? {
               silent: true,
               symbol: "none",
+              label: { show: false },
               lineStyle: seriesBreak(theme),
-              data: breakLines
+              data: markLines
             }
           : undefined,
         markArea: markAreas(),
@@ -518,7 +532,7 @@ export function renderEchartsTimeLine(
         // anni) ECharts dirada i simboli della linea (showAllSymbol "auto": ne restavano 7) e
         // quello dell'anno scelto spariva finché il lettore non toccava il grafico.
         // La nota prima del punto scelto: se cadono sullo stesso anno, il punto scelto sta sopra.
-        markPoint: { data: [...noteMarker(), ...selectedMarker()] }
+        markPoint: { data: [...(notes?.points ?? []), ...selectedMarker()] }
       },
       {
         // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non

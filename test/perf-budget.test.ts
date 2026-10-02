@@ -43,7 +43,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // Il 2 ottobre 2026 (scheda leggera, D38) app/pensions.ts è uscito dal grafo di app.js: arriva con
 // import() solo su /pensioni, insieme a pensions-workers.js che lo importa. Grafo di app.js 73,5 KB,
 // pensions-workers.js con pensions.js 10,4 KB. Sempre il 2 ottobre, chart-notes.js (le note sui salti, 1,2 KB)
-// arriva con pensions.js e con debt.js: il margine di /pensioni sale da 11 a 12 KB.
+// arriva con pensions.js, debt.js e come-va.js: i margini di /pensioni e di come-va.js salgono di 1 KB.
 const SHARED_JS_CEILING = 76 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
@@ -52,7 +52,7 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/pensions-workers.js": 12 * KB,
   "/app/tax-receipt.js": 6 * KB,
   "/app/wealth.js": 16 * KB,
-  "/come-va.js": 16 * KB,
+  "/come-va.js": 17 * KB,
   "/euro-journey.js": 17 * KB,
   "/europe.js": 14 * KB,
   "/redditi.js": 5 * KB,

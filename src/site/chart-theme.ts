@@ -24,6 +24,7 @@ import type {
   EChartsLineStyle,
   EChartsMarkLine,
   EChartsMarkLineItem,
+  EChartsMarkLineSegment,
   EChartsMarkPointItem,
   EChartsTooltip
 } from "./echarts.ts";
@@ -53,6 +54,9 @@ const TILE_SEAM = 1;
 
 // Lo spazio fra il punto di una nota sul grafico e il suo testo.
 const NOTE_GAP = 6;
+
+// La larghezza oltre la quale una nota accanto al punto va a capo, dove lo spazio è poco (wrap).
+const NOTE_WRAP = 120;
 
 // Oltre questo numero di punti, su un grafico più stretto di --chart-band-names, i punti dei paesi
 // scendono di un pixel: altrimenti a 390px si toccano.
@@ -258,24 +262,58 @@ export function markedPoint(theme: Theme, color: string): EChartsItemStyle {
 }
 
 // La nota su un salto della serie (src/site/chart-notes.ts, una per grafico): il punto pieno del
-// colore della sua linea, col filo del fondo (mai vuoto: il vuoto vuol dire «segnalato dalla
-// fonte»), e accanto il testo nel carattere dei nomi, in inchiostro, con l'alone del fondo. side dice
-// da che parte del punto sta il testo: verso il centro del grafico, così non esce dalla tela.
+// colore della sua linea (mai vuoto: il vuoto vuol dire «segnalato dalla fonte») e il testo nel
+// carattere dei nomi, in inchiostro, con l'alone del fondo. Due collocazioni:
+// - "side": accanto al punto, a sinistra o a destra, dove la linea lascia spazio (i grafici di
+//   /lavoro e /crescita, con il salto in fondo all'asse);
+// - "below": sotto il punto, in fondo a un filo grigio che scende nell'area fino al valore at (i grafici
+//   con l'asse da zero, dove sopra il punto sta l'etichetta dell'anno scelto); align allinea il testo
+//   al filo verso il centro del grafico, così non esce dalla tela.
 export type NoteSide = "left" | "right";
+export type NoteAlign = "left" | "right" | "center";
+export type NotePlacement =
+  | { readonly kind: "side"; readonly side: NoteSide; readonly wrap?: boolean | undefined }
+  | { readonly kind: "below"; readonly at: number; readonly align: NoteAlign };
 
-export function noteMark(theme: Theme, coord: readonly [number, number], color: string, text: string, side: NoteSide): EChartsMarkPointItem {
-  return {
-    coord,
-    symbol: "circle",
-    symbolSize: theme.chart.point,
-    itemStyle: markedPoint(theme, color),
-    label: { show: true, position: side, distance: NOTE_GAP, ...chartName(theme), ...textHalo(theme), formatter: () => text }
-  };
+export interface NoteMarks {
+  readonly points: readonly EChartsMarkPointItem[];
+  readonly leader: EChartsMarkLineSegment | null;
+}
+
+export function noteMarks(theme: Theme, coord: readonly [number, number], color: string, text: string, placement: NotePlacement): NoteMarks {
+  const label = { show: true, ...chartName(theme), ...textHalo(theme), formatter: () => text };
+  const point = { coord, symbol: "circle", symbolSize: theme.chart.pointFocus, itemStyle: { color } };
+  switch (placement.kind) {
+    case "side":
+      return {
+        points: [
+          {
+            ...point,
+            label: { ...label, position: placement.side, distance: NOTE_GAP, ...(placement.wrap === true ? { width: NOTE_WRAP, overflow: "break" } : {}) }
+          }
+        ],
+        leader: null
+      };
+    case "below": {
+      const end: readonly [number, number] = [coord[0], placement.at];
+      return {
+        points: [point, { coord: end, symbol: "circle", symbolSize: 0, label: { ...label, position: "bottom", distance: NOTE_GAP, align: placement.align } }],
+        leader: [{ coord, lineStyle: structureLine(theme.axisLine) }, { coord: end }]
+      };
+    }
+    default:
+      return assertNever(placement, "collocazione della nota");
+  }
 }
 
 // Da che parte del punto scrivere la nota: a sinistra nella metà destra del grafico, a destra nell'altra.
 export function noteSide(position: number): NoteSide {
   return position > 0.5 ? "left" : "right";
+}
+
+// Come allineare il testo sotto il filo: verso il centro, come l'etichetta del punto scelto.
+export function noteAlign(position: number): NoteAlign {
+  return position > 0.66 ? "right" : position < 0.34 ? "left" : "center";
 }
 
 // Il punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie): vuoto, col filo

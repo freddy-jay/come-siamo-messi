@@ -45,7 +45,7 @@ import {
   denseSeries,
   graphicHalo,
   gridLines,
-  noteMark,
+  noteMarks,
   noteSide,
   pointSize,
   selectedPoint,
@@ -599,7 +599,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       const value = L[key][employedNoteIndex];
       return note === null || period === undefined || value == null
         ? []
-        : [noteMark(theme, [period.mid, value], colorOf(key), note.text, noteSide((period.mid - xmin) / (xmax - xmin)))];
+        : [...noteMarks(theme, [period.mid, value], colorOf(key), note.text, { kind: "side", side: noteSide((period.mid - xmin) / (xmax - xmin)) }).points];
     };
     const render = (): void => {
       const government = must(
@@ -869,7 +869,11 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const italyEnd = drawn.includes("IT") ? lastOf("IT") : -1;
         const italyNoteMark = (index: number): EChartsMarkPointItem[] => {
           const value = lineOf("IT")[index];
-          return note === null || value == null ? [] : [noteMark(theme, [index, value], colorOf("IT"), note.text, noteSide(index / Math.max(1, last)))];
+          // A destra del punto, su due righe: lì c'è il margine dei nomi a fine linea, e in fondo all'asse le linee non
+          // passano; a sinistra il testo usciva dalla tela a 390px.
+          return note === null || value == null
+            ? []
+            : [...noteMarks(theme, [index, value], colorOf("IT"), note.text, { kind: "side", side: "right", wrap: true }).points];
         };
         chart.setOption({
           animation: false,
