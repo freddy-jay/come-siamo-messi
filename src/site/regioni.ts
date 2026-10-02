@@ -22,6 +22,7 @@ import {
   axisTicks,
   barRadius,
   barThickness,
+  canvasFont,
   chartGrid,
   chartLine,
   chartName,
@@ -674,6 +675,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             areaStyle: { color: theme.negativeFill, origin: 0 }
           }
         ];
+    // Il margine destro si misura sull'etichetta del punto scelto quando cade sull'ultimo anno (sta
+    // a destra del punto): con il margine fisso, a 820 e 1280px «+52,5 mld €» usciva di 3-5px dal
+    // grafico e il «€» restava tagliato. La misura usa il carattere dell'etichetta (canvasFont).
+    const endLabels =
+      index !== last
+        ? []
+        : flows
+          ? [number(seriesValue(revenue, index), 1), number(seriesValue(spending, index), 1)]
+          : [compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)} ${t`mld €`}`];
+    const ruler = document.createElement("canvas").getContext("2d");
+    if (ruler) ruler.font = canvasFont(theme, true);
+    const endLabelWidth = ruler ? Math.max(0, ...endLabels.map(text => ruler.measureText(text).width)) : 0;
+    const historyRight = Math.max(compact ? 48 : 74, Math.ceil(endLabelWidth + 8 + pointSize(theme, "selected") / 2 + 8));
     historyChart?.resize();
     historyChart?.setOption(
       {
@@ -683,7 +697,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
         // Nessuna legenda dentro la tela: entrate e spese sono già nominate, con il loro colore,
         // nella riga sopra il grafico, come le legende di tutto il sito.
-        grid: chartGrid(theme, { right: compact ? 48 : 74, top: 32 }),
+        grid: chartGrid(theme, { right: historyRight, top: 32 }),
         tooltip: {
           ...chartTooltip(theme, "axis"),
           formatter: (params: readonly RegionsAxisParams[]) => {
