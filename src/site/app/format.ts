@@ -28,6 +28,10 @@ export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits
 // sempre a zero ("0,0 mld", "350,0 mld") è rumore ripetuto su ogni riga della griglia.
 export const axisNumberFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 1 });
 
+// Le cifre intere scritte sulla linea di un conteggio («2035 · 925» mila persone): arrotondate, senza
+// i decimali che numberFormatter lascerebbe passare («925,422»).
+export const integerFormatter = numberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
+
 // Gli snapshot lasciano passare null dove il dato non è pubblicato, e un conto può finire
 // a NaN: i formattatori rispondono "n.d." invece di stampare "NaN". È lo stesso controllo
 // che il codice faceva con Number.isFinite, scritto in modo che dopo il controllo anche il

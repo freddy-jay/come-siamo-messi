@@ -30,12 +30,12 @@ import {
   formatBillions,
   formatCompactMoney,
   formatDate,
-  MONEY_FORMATTERS,
   formatPercent,
   formatPersonCount,
   formatPersonRound,
+  integerFormatter,
+  MONEY_FORMATTERS,
   moneyAxis,
-  numberFormatter,
   plainAxis
 } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -666,7 +666,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
         // quella vera: la serie cresce del 61%, non del 400%. Un conteggio di persone è una
         // quantità, non un tasso, quindi lo zero resta il riferimento.
         zeroBased: true,
-        axis: plainAxis(t`mila persone`, 1_000, numberFormatter),
+        axis: plainAxis(t`mila persone`, 1_000, integerFormatter),
         breakLabel: t`da qui in poi previsione Eurostat`,
         anatomy: true,
         valueLabel: t`Persone che compiono ${age} anni`,
