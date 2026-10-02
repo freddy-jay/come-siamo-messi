@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=235">
-    <link rel="stylesheet" href="/styles.css?v=235">
-    <script type="module" src="/app.js?v=235"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -100,29 +100,46 @@
         </div>
 
         <div id="execution-summary" class="execution-summary">
-          <!-- Le due schede stanno già qui con domanda, limite e fonte: execution.js scrive solo le cifre
-               (sagome finché i dati non arrivano), il metodo e il collegamento alla pubblicazione. -->
-          <article class="analysis-playground playground-split" id="spese-finali" data-skeleton aria-labelledby="spese-finali-title" aria-busy="true">
-            <header class="playground-head"><div><h2 id="spese-finali-title">Quanta parte della spesa autorizzata è stata pagata nell’anno?</h2><div class="playground-answer"><div><span data-lead="execution-card-label">Pagato nell’anno · 2025</span><b data-lead="execution-card-value">843,9 mld €</b><small data-lead="execution-card-note">su 100 euro autorizzati, 10,4 non sono stati pagati nell’anno: calcolo del portale</small></div></div></div></header>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p class="card-boundary">Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p></p></details><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle spese ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Condividi</button></footer>
+          <!-- Le due schede leggere stanno già qui intere: risposta e percorso li scrive scripts/build-leads.ts
+               dallo snapshot; execution.js riempie solo i dettagli (cifre di contorno, metodo, fonte). -->
+          <article class="analysis-playground playground-split playground-light" id="spese-finali" aria-labelledby="spese-finali-title">
+            <header class="playground-head"><div><h2 id="spese-finali-title">Quanta parte della spesa autorizzata è stata pagata nell’anno?</h2><div class="playground-answer"><div><span data-lead="execution-card-label">Spese, 2025: autorizzate e non pagate nell’anno</span><b data-lead="execution-card-value">97,7 mld € rimasti sulla carta</b></div></div></div></header>
+            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Autorizzato</span><b data-lead="execution-from">941,6 mld €</b><small>previsione definitiva</small></div><div class="flow-step accent"><span>Pagato nell’anno</span><b data-lead="execution-to">843,9 mld €</b><small>pagato di competenza</small></div></div></div>
+            <p class="card-caption">Previsione definitiva e pagato di competenza del rendiconto MEF; la differenza è un calcolo del portale. Spendere meno non vuol dire risparmiare.</p>
+            <details class="card-details" id="spese-finali-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <div class="playground-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text"><p>Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.</p><p data-method></p></div><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle spese ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Condividi</button></footer>
+              </div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split" id="entrate-finali" data-skeleton aria-labelledby="entrate-finali-title" aria-busy="true">
-            <header class="playground-head"><div><h2 id="entrate-finali-title">Quanta parte delle entrate previste è stata riscossa?</h2><div class="playground-answer"></div></div></header>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p class="card-boundary">Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p></p></details><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle entrate ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Condividi</button></footer>
+          <article class="analysis-playground playground-split playground-light" id="entrate-finali" aria-labelledby="entrate-finali-title">
+            <header class="playground-head"><div><h2 id="entrate-finali-title">Quanta parte delle entrate previste è stata riscossa?</h2><div class="playground-answer"><div><span data-lead="revenue-card-label">Entrate, 2025: previste e non riscosse nell’anno</span><b data-lead="revenue-card-value">26,2 mld € non riscossi</b></div></div></div></header>
+            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Previsto</span><b data-lead="revenue-from">754,6 mld €</b><small>previsione definitiva</small></div><div class="flow-step accent"><span>Riscosso nell’anno</span><b data-lead="revenue-to">728,4 mld €</b><small>incassato davvero</small></div></div></div>
+            <p class="card-caption">Previsione definitiva e riscosso nell’anno, dal rendiconto MEF; la differenza è un calcolo del portale e non misura l’evasione.</p>
+            <details class="card-details" id="entrate-finali-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <div class="playground-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text"><p>Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.</p><p data-method></p></div><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle entrate ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Condividi</button></footer>
+              </div>
+            </details>
           </article>
         </div>
 
         <div id="voce-per-voce">
-          <article class="analysis-playground playground-split" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
+          <article class="analysis-playground playground-split playground-light" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
             <header class="playground-head">
-              <div><h2 id="voce-per-voce-title">Le previsioni erano corrette?</h2><p>Scegli spesa o entrate, l’anno e la voce: il percorso qui sotto va dal piano di partenza ai soldi davvero mossi.</p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="playground-controls"></div>
+              <div><h2 id="voce-per-voce-title">Le previsioni erano corrette?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <details class="card-choose"><summary>Scegli una voce</summary><div class="playground-controls" id="playground-controls"></div></details>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">Il percorso dei soldi sta arrivando dai dati BDAP…</p></div>
-            <div class="playground-readout" id="playground-readout"></div>
-            <footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer>
+            <p class="card-caption" id="playground-boundary"></p>
+            <details class="card-details" id="voce-per-voce-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><div class="card-method-text" id="playground-method"></div><p id="playground-source"></p></footer></div>
+            </details>
           </article>
         </div>
         <p class="next-chapter"><a href="/debito-pubblico">Continua: quanto debito abbiamo, chi lo possiede e quanto ci costa ogni anno&nbsp;→</a></p>

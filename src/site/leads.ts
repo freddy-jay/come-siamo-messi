@@ -8,7 +8,7 @@
 // Foglia senza DOM e senza stato: la caricano il browser, lo script di Node e i test. Per questo
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
-import { executionAnswerFigures, spendingExecutionTotals } from "./budget-totals.ts";
+import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
 import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
@@ -162,6 +162,24 @@ export function euroFormat(locale: string): NumberFormat {
 export function taxesLead(t: Translate, locale: string, income: number = DEFAULT_TAX_INCOME): string {
   const euro = euroFormat(locale);
   return t`Con un reddito di ${euro.format(income)} paghi circa ${euro.format(Math.round(estimateIrpef(income)))} di IRPEF (stima del portale).`;
+}
+
+// /le-mie-tasse: la testa dello scontrino (che cosa è, la cifra, come leggerla). build-leads la
+// scrive nell'HTML per il reddito di partenza, e lo scontrino la riscrive uguale: alla prima resa la
+// cifra c'è già, invece di «Stiamo caricando…». manualAmount è l'IRPEF scritta dal lettore.
+export function taxReceiptFigure(
+  t: Translate,
+  locale: string,
+  year: number,
+  income: number = DEFAULT_TAX_INCOME,
+  manualAmount: number | null = null
+): CardFigure {
+  const note = manualAmount === null ? t`stima del portale, divisa come la spesa dello Stato` : t`l’importo scritto da te, diviso come la spesa dello Stato`;
+  return {
+    label: t`La tua IRPEF, voce per voce · calcolo del portale sul rendiconto ${year}`,
+    value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
+    note: `${note} · ${t`tocca una voce per capire che cosa contiene`}`
+  };
 }
 
 // /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che
@@ -335,18 +353,13 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
   };
 }
 
-// /viaggio-di-un-euro: per lo stipendio medio, nell'ultimo anno pubblicato, quante delle 100 monete
-// del costo del lavoro arrivano nel carrello (la spesa media), come la prima scheda. Due frasi, due
-// elementi: la risposta in neretto (data-lead="euro-journey") e il resto, con la parola di gergo
-// spiegata (data-lead="euro-journey-detail"). Non si confronta con il 2002: nel 2024 Eurostat è
-// passata dal modello OCSE a quello del Centro comune di ricerca, e il confronto nel tempo sta
-// nella scheda storica, dove l'interruzione è segnata. I tre numeri li calcola
-// euroJourneyLeadInput (euro-journey-model.ts): leads.ts sta nel percorso critico di ogni pagina
-// e non si porta dietro il modello del viaggio.
+// /viaggio-di-un-euro: il titolo chiede quanti dei 100 euro del tuo lavoro arrivano nel carrello, e
+// la frase risponde con il numero e basta: «45. Gli altri 55 se ne vanno in quattro tappe.» Per lo
+// stipendio medio e la spesa media, nell'ultimo anno pubblicato, come la prima scheda. Due elementi:
+// la risposta in neretto (data-lead="euro-journey") e il resto (data-lead="euro-journey-detail").
+// Il numero lo calcola euroJourneyLeadInput (euro-journey-model.ts): leads.ts sta nel percorso
+// critico di ogni pagina e non si porta dietro il modello del viaggio.
 export interface EuroJourneyLeadInput {
-  readonly year: number;
-  // Lo stipendio lordo medio dell'anno, in euro.
-  readonly gross: number;
   // Le monete su 100 che arrivano nel carrello.
   readonly goods: number;
 }
@@ -356,11 +369,10 @@ export interface EuroJourneyLead {
   readonly detail: string;
 }
 
-export function euroJourneyLead(t: Translate, formatters: MoneyFormatters, { year, gross: grossValue, goods }: EuroJourneyLeadInput): EuroJourneyLead {
-  const gross = t`${formatters.integer.format(Math.round(grossValue))}\u00a0€`;
+export function euroJourneyLead(t: Translate, { goods }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`Di 100 euro che costa il lavoro di chi guadagna lo stipendio medio, nel carrello ne arrivano ${goods}.`,
-    detail: t`Gli altri ${100 - goods} vanno in contributi, imposte sul reddito, IVA e accise. Lo stipendio medio è di ${gross} lordi l’anno nel ${year}: la media di chi lavora nell’industria e nei servizi.`
+    answer: t`${goods}.`,
+    detail: t`Gli altri ${100 - goods} se ne vanno in quattro tappe.`
   };
 }
 
@@ -504,20 +516,46 @@ export function wealthTopCardFigure(t: Translate, formatters: MoneyFormatters, d
   return year === undefined || share == null ? null : wealthTopFigure(t, formatters, data.coverage, share, year);
 }
 
-// /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla
-// carta» nella frase d'apertura.
-export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): CardFigure | null {
+// /previsto-e-speso: le due schede leggere (D38), ciascuna con una cifra sola e un percorso di due
+// tappe. Spese: autorizzato e pagato nell'anno (pagato di competenza, la stessa base di «rimasti
+// sulla carta» nella frase d'apertura); entrate: previsto e riscosso. Le differenze si fanno sulle
+// cifre stampate, al decimo di miliardo, così una sottrazione a mente torna.
+export interface ExecutionFlowFigures {
+  readonly answer: CardFigure;
+  readonly from: string;
+  readonly to: string;
+}
+
+export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
   const row = data.budgetExecution.at(-1);
   if (row === undefined) return null;
-  const totals = spendingExecutionTotals(row);
-  const unspentShare = totals.definitive ? ((totals.definitive - totals.paidCompetence) / totals.definitive) * 100 : null;
+  const figures = executionAnswerFigures(spendingExecutionTotals(row));
   return {
-    label: t`Pagato nell’anno · ${row.year}`,
-    value: billions(t, formatters, totals.paidCompetence),
-    note:
-      unspentShare === null
-        ? t`spese finali, pagato di competenza`
-        : t`su 100 euro autorizzati, ${formatters.decimal.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
+    answer: {
+      label: t`Spese, ${row.year}: autorizzate e non pagate nell’anno`,
+      value: t`${compactMoney(t, formatters, figures.unspent)} rimasti sulla carta`,
+      note: ""
+    },
+    from: compactMoney(t, formatters, figures.authorised),
+    to: compactMoney(t, formatters, figures.paid)
+  };
+}
+
+export function revenueCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
+  const year = data.budgetExecution.at(-1)?.year;
+  const row = data.revenueCollection.find(item => item.year === year) ?? data.revenueCollection.at(-1);
+  if (row === undefined) return null;
+  const totals = revenueCollectionTotals(row);
+  const forecast = asShownCompact(totals.definitive);
+  const collected = asShownCompact(totals.collected);
+  const gap = forecast - collected;
+  return {
+    answer:
+      gap >= 0
+        ? { label: t`Entrate, ${row.year}: previste e non riscosse nell’anno`, value: t`${compactMoney(t, formatters, gap)} non riscossi`, note: "" }
+        : { label: t`Entrate, ${row.year}: riscosse oltre la previsione`, value: t`${compactMoney(t, formatters, -gap)} in più del previsto`, note: "" },
+    from: compactMoney(t, formatters, forecast),
+    to: compactMoney(t, formatters, collected)
   };
 }
 

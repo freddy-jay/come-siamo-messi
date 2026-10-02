@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=235">
-    <link rel="stylesheet" href="/styles.css?v=235">
-    <script type="module" src="/app.js?v=235"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,10 +111,13 @@
                lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
                in #tax-live. -->
           <div class="tax-receipt-column">
-            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty tax-receipt-loading"><span class="visually-hidden">Loading the final accounts data…</span><i></i><i></i><i></i><i></i><i></i><i></i></p></div>
-            <!-- La parte che lo Stato prende in prestito, in una riga sua: il totale dello
-                 scontrino qui sopra è la sola IRPEF, e le righe sommano a quello. -->
-            <p class="tax-borrowed" id="tax-borrowed" hidden></p>
+            <div class="tax-receipt-card">
+              <div class="tax-receipt" id="tax-receipt"><header><h2 class="visually-hidden">Your receipt</h2><p data-lead="tax-receipt-label">Your IRPEF, item by item · portal calculation, 2025 final accounts</p><b data-lead="tax-receipt-value">€7,100</b><small data-lead="tax-receipt-note">portal estimate, split the same way as State spending · tap an item to see what it contains</small></header><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Loading the receipt lines…</p></div>
+              <details class="card-details" id="tax-details">
+                <summary>Details, method and source</summary>
+                <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Receipt table: euros and share of each item"></div><div class="tax-boundary" id="tax-boundary"></div></div>
+              </details>
+            </div>
           </div>
           <form class="tax-inputs" id="tax-form">
             <label for="tax-income" class="field-box">
@@ -135,7 +138,6 @@
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
         <div class="tax-facts" id="tax-facts"></div>
-        <div class="tax-boundary" id="tax-boundary"></div>
         <p class="next-chapter"><a href="/en/redditi">Continue: how much do Italians declare, and where do you stand?&nbsp;→</a></p>
       </section>
     </main>

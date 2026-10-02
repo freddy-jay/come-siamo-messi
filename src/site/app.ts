@@ -824,18 +824,13 @@ void initializeComeVa();
 
 // Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
 // petrolifero della Commissione europea). Si monta come Europa, Regioni e «Come va»: un modulo
-// suo, caricato solo qui. L'indice ISTAT serve alla scheda del risparmio: se non arriva, quella
-// scheda lo dice e il resto della pagina funziona lo stesso.
+// suo, caricato solo qui.
 async function initializeEuroJourney(): Promise<void> {
   const root = document.querySelector("[data-euro-journey]");
   if (!root) return;
   try {
-    const [snapshot, inflation, { mountEuroJourney, refreshEuroJourneyLead }] = await Promise.all([
+    const [snapshot, { mountEuroJourney, refreshEuroJourneyLead }] = await Promise.all([
       fetchJson("/data/euro-journey.json", isEuroJourneySnapshot),
-      fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      }),
       import("./euro-journey.ts")
     ]);
     const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
@@ -843,7 +838,7 @@ async function initializeEuroJourney(): Promise<void> {
     // qui si riscrive solo se lo snapshot arrivato dice altro, così la pagina non si muove.
     refreshEuroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
     const drawJourney = (): void => {
-      mountEuroJourney(journeyRoot, { snapshot, inflation }, { t, locale: LOCALE_TAG });
+      mountEuroJourney(journeyRoot, { snapshot }, { t, locale: LOCALE_TAG });
     };
     drawJourney();
     onThemeChange(drawJourney);

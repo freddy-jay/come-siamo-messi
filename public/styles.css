@@ -1614,9 +1614,29 @@ i.mix-financial { background: var(--stack-3); }
 .tax-inputs label:not(.field-box) span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .tax-field-note { margin: -8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .tax-inputs-note { margin: 2px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-/* La parte presa in prestito, una riga sotto lo scontrino e fuori dal suo totale. */
-.tax-borrowed { margin: 12px 4px 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.tax-receipt { padding: 24px 24px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); }
+/* La parte presa in prestito, fuori dal totale dello scontrino: nei suoi dettagli (D38). */
+.tax-borrowed { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.tax-borrowed[hidden] { display: none; }
+/* La scheda dello scontrino: lo scontrino e, sotto, l'unico «Dettagli, metodo e fonte». */
+.tax-receipt-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); overflow: hidden; }
+.tax-receipt { padding: 24px 24px 12px; }
+.tax-receipt-card .tax-boundary { margin: 0; }
+.tax-receipt-card .card-table th[scope="row"] { font-weight: 400; }
+/* La sagoma delle righe, finché state-account.json non arriva: la testa dello scontrino è già
+   scritta nell'HTML (build-leads), le righe sono alte quanto quelle vere. Cinque righe e il
+   sommario delle altre; da 1200px, dove le righe partono tutte aperte, tredici. */
+.tax-receipt-skeleton { padding-top: 8px; }
+.tax-receipt-skeleton li { height: 63px; border-bottom: 1px solid var(--line); }
+.tax-receipt-skeleton li::before { content: ""; display: block; height: 20px; margin-top: 12px; border-radius: var(--radius); background: var(--track-fill); }
+.tax-receipt-skeleton li:nth-child(n+6) { display: none; }
+.tax-receipt-skeleton-more { height: 45px; margin: 0; }
+@media (min-width: 1200px) {
+  .tax-receipt-skeleton li:nth-child(n+6) { display: block; }
+}
+/* Sul telefono i nomi lunghi vanno su due righe. */
+@media (max-width: 767px) {
+  .tax-receipt-skeleton li { height: 72px; }
+}
 .tax-receipt header { padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
 .tax-receipt header p { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
 .tax-receipt header b { display: block; margin-top: 8px; color: var(--primary); font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); letter-spacing: var(--tracking-narrow); line-height: 1; }
@@ -1631,7 +1651,7 @@ i.mix-financial { background: var(--stack-3); }
    riga aperta e il testo si allinea a quello delle righe. */
 .tax-receipt-more { border-top: 1px solid var(--line); }
 .tax-receipt .tax-receipt-more > summary { padding: 10px 8px; font-size: 14px; }
-.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .tax-receipt li > button:hover, .tax-receipt li.open > button { background: var(--surface-soft); }
 /* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
    cliccabile, non per le sottovoci elencate dentro al dettaglio. */
@@ -1642,7 +1662,6 @@ i.mix-financial { background: var(--stack-3); }
 .tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
 .tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
 .tax-receipt li b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
    agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
    riempimento primario e --selected sulla riga aperta sono gli stessi di mountCategoryBars,
@@ -1654,13 +1673,6 @@ i.mix-financial { background: var(--stack-3); }
    così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
    di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
 .tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-/* Il primo caricamento ha la sagoma condivisa (lo stesso grigio che scorre delle altre schede)
-   al posto della frase: il titolo, la cifra, quattro righe dello scontrino. La frase resta per
-   chi usa uno screen reader; l'altezza minima è quella di .tax-receipt-empty. */
-.tax-receipt-loading { gap: 16px; }
-.tax-receipt-loading i { display: block; width: 100%; height: 60px; }
-.tax-receipt-loading i:first-of-type { width: 75%; height: 48px; }
-.tax-receipt-loading i:nth-of-type(2) { width: 45%; height: 56px; }
 .tax-line-detail { margin: 2px 8px 12px; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); }
 .tax-line-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.55; }
 .tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: 12px !important; font-style: italic; }
@@ -1669,19 +1681,16 @@ i.mix-financial { background: var(--stack-3); }
 .tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .tax-line-sub span { color: var(--muted); font-size: 14px; }
 .tax-line-sub b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.tax-contrib { margin: 0; padding: 20px 20px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
 .tax-contrib:empty { display: none; }
-.tax-contrib .eyebrow { margin-bottom: 8px; }
 .tax-contrib h2 { margin: 0 0 8px; }
-.tax-contrib-intro { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.tax-contrib-cards { margin-top: 16px; display: grid; grid-template-columns: 1fr; gap: 12px; }
-.tax-contrib-cards > div { padding: 16px 0; border-top: 1px solid var(--line); }
-.tax-contrib-cards span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
-.tax-contrib-cards b { display: block; margin: 8px 0 4px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 28px); letter-spacing: var(--tracking-short); }
-.tax-contrib-cards p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.tax-contrib-punch { margin: 16px 0 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); color: var(--ink); font-size: 14px; line-height: 1.55; }
-.tax-contrib-note { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.tax-contrib-note a { color: var(--primary); font-weight: 700; }
+.tax-contrib > .playground-answer { margin: 0 0 8px; }
+.tax-contrib-intro { margin: 0 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+/* I dettagli della pensione arrivano ai bordi della scheda, come quelli delle schede leggere. */
+.tax-contrib > .card-details { margin-inline: -20px; }
+.tax-contrib > .card-details > summary { padding-inline: 20px; }
+.tax-contrib > .card-details > .card-details-body { padding-inline: 20px; }
+.tax-facts-more { margin-top: 8px; }
 .tax-facts { margin: 40px 0 0; }
 .tax-facts:empty { display: none; }
 .tax-facts .eyebrow { margin-bottom: 16px; }
@@ -1707,6 +1716,25 @@ i.mix-financial { background: var(--stack-3); }
 /* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
    voce», con lo stesso stacco di .playground-split + .playground-split. */
 .execution-summary { display: grid; gap: 24px; margin-bottom: 24px; }
+/* «Voce per voce»: i tre menu (spesa o entrate, anno, voce) stanno dietro «Scegli una voce» (D38):
+   la scheda si legge senza toccare nulla, con la scelta di partenza. */
+.card-choose { flex: 1 0 100%; min-width: 0; }
+.card-choose > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
+.card-choose[open] > summary { margin-bottom: 8px; }
+/* Le due tappe delle schede leggere stanno nella colonna della scheda, non a tutta larghezza. */
+.execution-summary .flow-steps { width: min(100%, 640px); }
+.playground-light > .playground-stage:has(> .flow-steps) { padding-bottom: 16px; }
+/* Sul telefono le tappe della scheda leggera sono più basse: quattro tappe una sotto l'altra
+   portavano «Voce per voce» oltre lo schermo. */
+@media (max-width: 767px) {
+  .playground-light .flow-steps { gap: 20px; }
+  .playground-light .flow-step { padding: 12px 16px; }
+  /* Quattro tappe vanno su due righe da due, nell'ordine di lettura: a sinistra e a destra, poi
+     sotto. La freccia dopo la seconda tappa non c'è: la riga sotto continua da sinistra. */
+  .playground-light .flow-steps:has(> :nth-child(4)) { grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+  .playground-light .flow-steps:has(> :nth-child(4)) > .flow-step:nth-child(odd)::after { content: "→"; inset: 50% -22px auto auto; transform: translateY(-50%); }
+  .playground-light .flow-steps:has(> :nth-child(4)) > .flow-step:nth-child(2)::after { content: none; }
+}
 /* Le altre domande dello stesso gruppo, schede-link in fondo alle pagine (.related-questions). */
 .next-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .next-grid a { display: block; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: inherit; text-decoration: none; transition: transform .18s, border-color .18s, box-shadow .18s; }
@@ -1826,6 +1854,12 @@ i.mix-financial { background: var(--stack-3); }
 .connection-tags span { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
 
 .coverage-section { background: var(--paper); }
+/* «Di più» del catalogo (D38): incroci possibili e copertura delle domande, chiusi alla prima resa. */
+.catalog-more { background: var(--paper); }
+.catalog-more > summary { min-height: 44px; padding: 24px max(32px, calc((100% - 1320px) / 2)); border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; cursor: pointer; }
+@media (max-width: 767px) {
+  .catalog-more > summary { padding-inline: 16px; }
+}
 .coverage-table { border-top: 2px solid var(--ink); }
 .coverage-row { min-height: 88px; padding: 20px 8px; display: grid; grid-template-columns: 1.25fr .45fr 1fr; gap: 32px; align-items: center; border-bottom: 1px solid var(--line); }
 .coverage-row > strong { font-family: var(--font-display); font-size: 16px; }
@@ -2218,6 +2252,15 @@ dialog h3 { margin-top: 32px; }
 .income-section-head .button { font-size: 14px; flex-shrink: 0; padding: 12px 16px; }
 .income-reading { color: var(--muted); max-width: 800px; margin: 20px 0; }
 .income-reading strong { color: var(--ink); }
+/* La tabella come scheda leggera (D38): sotto la tabella una riga di didascalia, poi un solo
+   «Dettagli, metodo e fonte» con la fonte e le 34 classi MEF. */
+.income-overview > .card-caption { margin: 0; padding: 8px 0 0; }
+.income-overview > .card-details { margin-top: 8px; background: transparent; }
+.income-overview > .card-details > :is(summary, .card-details-body) { padding-inline: 0; }
+.income-overview .card-details-body > :is(.income-source-note, .income-overview-tools) { margin: 0; padding: 0; }
+/* La fascia del lettore, dopo il confronto: una scelta fra i dati, quindi --selected (D17). */
+.income-data-row.is-yours > :is(th, td) { box-shadow: inset 0 2px 0 var(--selected), inset 0 -2px 0 var(--selected); }
+.income-data-row.is-yours > th .income-band-button { font-weight: 700; }
 .income-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius); }
 .income-table { border-collapse: separate; border-spacing: 4px; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
 .income-table caption { text-align: left; margin-bottom: 12px; color: var(--muted); font-size: 14px; }
@@ -2242,8 +2285,6 @@ dialog h3 { margin-top: 32px; }
 .income-intro-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 14px; color: var(--muted); }
 .income-intro-links a { min-height: 44px; display: inline-flex; align-items: center; }
 .income-personal-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 16px; text-underline-offset: 5px; padding: 8px 0; }
-.income-grid-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); }
-.income-tap-hint { color: var(--ink-secondary); font-size: 14px; margin: 12px 0 12px; }
 .income-overview-tools { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0 0; font-size: 14px; }
 .income-overview-tools .button { font-size: 14px; padding: 12px 16px; min-height: 44px; }
 .income-overview-tools a { min-height: 44px; padding: 12px 0; display: inline-flex; align-items: center; }
@@ -2275,9 +2316,6 @@ dialog h3 { margin-top: 32px; }
 #personal-title, #distribution-title { scroll-margin-top: 96px; }
 .income-table tfoot th, .income-table tfoot td { background: var(--paper); font-weight: 700; }
 /* La legenda del colore e’ una frase, non piu’ due numeri: va a capo invece di sforare. */
-.income-key { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
-.income-key b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.income-key i { width: 55px; height: 14px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface-soft), var(--primary)); }
 .income-source-note { margin: 16px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .income-note { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .income-personal { padding: 44px 0; }
@@ -2305,10 +2343,17 @@ dialog h3 { margin-top: 32px; }
 .income-rank-axis { position: relative; display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--on-dark-soft); }
 .income-rank-mid { position: absolute; left: 50%; transform: translateX(-50%); }
 .income-rank-source { margin: 8px 0 0; font-size: 14px; color: var(--on-dark-soft); }
-.income-result-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--on-dark-axis-line); }
-.income-result-metrics strong { display: block; font-size: 24px; color: var(--on-dark); }
-.income-result-metrics span { font-size: 16px; color: var(--on-dark-soft); }
-.income-national { background: var(--card); padding: 24px 24px; margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius); }
+/* L'unico «Dettagli, metodo e fonte» del risultato (D38), sul fondo scuro della scheda. */
+.income-result-card { padding-bottom: 0; }
+.income-result-card > .card-details { margin: 16px -32px 0; border-top-color: var(--on-dark-axis-line); background: transparent; }
+.income-result-card > .card-details > summary { padding-inline: 32px; color: var(--on-dark-accent); }
+.income-result-card > .card-details > .card-details-body { padding-inline: 32px; color: var(--on-dark-soft); }
+.income-result-card > .card-details p { margin: 0; }
+.income-result-card > .card-details strong { color: var(--on-dark); }
+/* «Quale reddito usare?»: la nota sulle grandezze, sotto il modulo, a un tocco. */
+.income-help-details { margin: 8px 0 0; }
+.income-help-details > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
+.income-help-details > .income-note { max-width: var(--measure); margin: 0 0 8px; }
 .income-method { border-top: 1px solid var(--line); padding-top: 32px; }
 .income-method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; margin-top: 24px; }
 .income-method-grid p, .income-method details p { color: var(--muted); margin: 0; }
@@ -2330,9 +2375,6 @@ dialog h3 { margin-top: 32px; }
   .income-intro { grid-template-columns: 1fr; gap: 8px; padding: 0 0 12px; }
   .income-overview { padding: 12px 12px 8px; }
   .income-reading { margin: 8px 0 12px; font-size: 14px; }
-  .income-grid-legend { flex-wrap: wrap; gap: 4px 12px; }
-  .income-key i { width: 30px; height: 10px; }
-  .income-key { gap: 4px; }
   .income-table-scroll { overflow: visible; border-radius: 0; }
   .income-table { border-spacing: 2px; width: 100%; }
   .income-table .income-wide-value { display: none; }
@@ -2363,14 +2405,14 @@ dialog h3 { margin-top: 32px; }
 @media (max-width: 575px) {
   .income-page { width: calc(100% - 24px); }
   .income-overview { padding: 16px 8px 4px; }
-  .income-grid-legend { font-size: 14px; }
   .income-overview-tools { font-size: 14px; }
   .income-overview-tools .button { padding: 8px 12px; }
-  .income-form, .income-method-grid, .income-result-metrics { grid-template-columns: 1fr; }
+  .income-form, .income-method-grid { grid-template-columns: 1fr; }
   .income-form .button { width: 100%; }
-  .income-result-card { padding: 24px; }
+  .income-result-card { padding: 24px 24px 0; }
+  .income-result-card > .card-details { margin-inline: -24px; }
+  .income-result-card > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
   .income-result-card h3 strong { font-size: clamp(28px, 7.8vw, 40px); overflow-wrap: anywhere; }
-  .income-result-metrics strong { overflow-wrap: anywhere; }
 }
 
 /* Regioni: residuo fiscale (CPT) e spesa dello Stato per regione (BDAP). Mobile
@@ -2469,8 +2511,8 @@ dialog h3 { margin-top: 32px; }
 
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
-.analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric) {
+.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+.analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
@@ -2479,8 +2521,8 @@ dialog h3 { margin-top: 32px; }
 .value-skeleton { min-height: 62px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
-  .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric) { animation: none; }
+  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+  .analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty { animation: none; }
 }
 
 /* La pagina ferma al caricamento. Prima del JSON la pagina era corta: piè di pagina e "Altre
@@ -2492,8 +2534,7 @@ dialog h3 { margin-top: 32px; }
    - le schede con data-skeleton tengono il posto a ogni riga che arriverà, con l'altezza scritta
      in righe di testo e nelle misure del foglio (corpo, interlinea, bersaglio da 44px, altezza del
      grafico), mai in pixel copiati da una pagina già disegnata: la risposta (un'etichetta, la
-     cifra, due righe di nota), il palco (grafico, una fila di comandi, una riga di aiuto), le
-     cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML). Le sagome le sostituisce il primo disegno della scheda. */
+     cifra, due righe di nota), il palco (grafico, una fila di comandi, una riga di aiuto). Le sagome le sostituisce il primo disegno della scheda. */
 main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Su desktop la colonna della risposta è larga quanto il suo contenuto: vuota, la sagoma sparirebbe. */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-head > div:first-child { flex: 1; }
@@ -2504,20 +2545,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
   min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px);
 }
-.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
-  min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 8px);
-}
 @media (max-width: 767px) {
-  /* Sul telefono i comandi del grafico vanno su due file e l'aiuto su due righe, le cifre di
-     contorno stanno una per riga e la nota dell'interruttore va a capo. */
+  /* Sul telefono i comandi del grafico vanno su due file e l'aiuto su due righe, la nota
+     dell'interruttore va a capo. */
   .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage {
     min-height: calc(var(--chart-height-stage) + 2 * 16px + 2 * 20px + 3 * 8px + 2 * 44px + 2 * 1.55 * 14px);
   }
-  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
-    min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 12px);
-  }
 }
-.analysis-playground:not([aria-busy="true"]) .skeleton-metric { display: none; }
 /* La fila degli anni ancora vuota tiene il posto della sua fila di pillole (bersaglio da 44px). */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* La sagoma del confronto europeo (in europa.html e dentro debito-pubblico.html) è la scheda
@@ -2806,6 +2840,11 @@ i.mix-financial { background: var(--accent); }
 .income-cohort-picker { display: none; }
 @media (max-width: 767px) {
   .income-cohort-picker { display: flex; margin: 0 0 8px; }
+  /* Sul telefono il menu dice già quale fascia d’età si guarda: l'intestazione resta per chi usa
+     un lettore di schermo, il totale al 100% lo dice la didascalia. */
+  .income-table-scroll .income-table thead th { height: 0; padding: 0; border: 0; }
+  .income-table-scroll .income-table thead th > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .income-table-scroll .income-table tfoot { display: none; }
   .income-axes { grid-template-areas: "y table"; }
   .income-axis-x { display: none; }
   .income-table-scroll[data-income-mobile-cohort="all"] [data-income-cohort]:not([data-income-cohort="all"]),
@@ -2853,70 +2892,55 @@ i.mix-financial { background: var(--accent); }
 .playground-answer small { max-width: var(--measure); }
 .playground-head > .playground-answer { margin-top: 0; }
 
-/* Il viaggio di un euro (/viaggio-di-un-euro): quattro scoperte, una per scheda (le cento monete,
-   i cinque carrelli, un litro di benzina, la serie dal 2002) e il risparmio; lo scontrino, il
-   calendario e le serie stanno dietro un «apri». Mobile first: a 390px la griglia delle monete sta
-   in dieci colonne sopra la sua legenda; da 768px monete e legenda stanno affiancate. Le tinte
-   delle cinque destinazioni sono le --journey-* dei due blocchi dei colori: qui si usano soltanto,
-   e monete, legenda e scontrino le prendono dal proprio data-step, senza colori scritti dal modulo. */
+/* Il viaggio di un euro (/viaggio-di-un-euro): tre schede leggere (D38), già intere nell'HTML
+   (scripts/build-leads.ts scrive anche monete, carrelli e litro). Il viaggio di 100 euro in quattro
+   tappe, i carrelli, il litro di benzina; lo scontrino, il giorno di liberazione, le serie e le
+   tabelle stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda. Nelle figure in cima alla
+   scheda il blu è la risposta (quello che arriva nel carrello, le tasse nel litro) e il grigio è il
+   resto; le tinte delle cinque destinazioni (--journey-*) restano allo scontrino dei dettagli. */
 [data-euro-journey] { min-width: 0; display: grid; gap: 24px; }
-/* Le schede sono la scheda condivisa del sito (.analysis-playground.playground-split, come su
-   /pensioni): titolo e risposta, il comando, il palco, le cifre di contorno, il piede. Qui solo il
-   palco: le figure del viaggio (monete, carrelli, litro) non sono un grafico, e il palco non ha né
-   l'altezza minima né il centrato dei grafici. Le figure e gli «apri» stanno uno sotto l'altro e
-   partono dal bordo della colonna, senza riquadri dentro la scheda. */
 [data-euro-journey] .playground-stage { min-height: 0; display: grid; gap: 16px; place-items: stretch; overflow: visible; }
 [data-euro-journey] .playground-stage > * { min-width: 0; margin: 0; }
-/* La fila «Chi lavora» sta dove le altre schede hanno gli anni, sotto la risposta. */
-.journey-choices { min-width: 0; padding-top: 16px; }
-.page-detail > .journey-laws, .page-detail > p { max-width: var(--measure); color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.journey-choices-label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.journey-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.journey-chip { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.journey-chip b { font-size: 14px; line-height: 1.2; }
-.journey-chip small { color: var(--muted); font-size: 14px; line-height: 1.3; }
-.journey-chip:hover { border-color: var(--primary); }
-.journey-chip[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
-.journey-chip[aria-pressed="true"] small { color: var(--on-primary); }
+.page-detail > div > .journey-laws, .page-detail > div > p { max-width: var(--measure); color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 [data-euro-journey] :is(button, summary, a, .journey-chart):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-
-.journey-stage { display: grid; gap: 20px; }
-.journey-coins-wrap { width: 100%; max-width: 460px; min-width: 0; margin-inline: auto; }
-.journey-coins { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
-.journey-coin { aspect-ratio: 1; border-radius: 50%; background: var(--coin, var(--journey-goods)); transition: background-color .3s ease-out, box-shadow .3s ease-out; }
-/* Moneta, riga della legenda e riga dello scontrino prendono la tinta dal proprio data-step. */
+/* Lo scontrino prende la tinta di ogni riga dal suo data-step. */
 [data-euro-journey] [data-step="employer"] { --coin: var(--journey-employer); }
 [data-euro-journey] [data-step="employee"] { --coin: var(--journey-employee); }
 [data-euro-journey] [data-step="incomeTax"] { --coin: var(--journey-income-tax); }
 [data-euro-journey] [data-step="consumption"] { --coin: var(--journey-consumption); }
 [data-euro-journey] [data-step="goods"] { --coin: var(--journey-goods); }
-.journey-coin.is-extra { border: 2px dashed var(--journey-goods); background: var(--card); }
-/* Durante il viaggio le monete non ancora arrivate sono solo il contorno: tutte del lavoro, poi
-   ogni destinazione riempie le sue. Alla fine resta il pieno, cioè la vista di sempre. */
-.journey-coins.is-playing .journey-coin:not(.is-revealed) { background: transparent; box-shadow: inset 0 0 0 2px var(--journey-goods); }
-/* La moneta tratteggiata ha già il suo contorno: senza questa riga, durante il viaggio, i due
-   contorni insieme facevano una ruota dentata. */
-.journey-coins.is-playing .journey-coin.is-extra:not(.is-revealed) { box-shadow: none; }
-.journey-coins.is-playing .journey-coin.is-revealed { animation: journey-coin-in .3s ease-out both; }
-@keyframes journey-coin-in { from { transform: translateY(-6px) scale(1.18); } to { transform: none; } }
-.journey-extra-note { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; }
-.journey-play-row { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.journey-play { min-height: 44px; padding: 8px 20px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.journey-play:hover { text-decoration: underline; }
-.journey-caption { flex: 1 1 200px; min-height: 2.9em; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.45; }
 
-/* La legenda delle monete è anche il conto: pallino, quante, dove vanno. La riga del carrello è la
-   risposta e pesa di più. */
-.journey-coin-key { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
-.journey-coin-key li { display: grid; grid-template-columns: 12px 2.5ch minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ink); font-size: 16px; line-height: 1.3; }
-.journey-coin-key .journey-swatch { margin-right: 0; }
-.journey-coin-key b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.journey-coin-key li[data-step="goods"] { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
-.journey-coin-key li[data-step="goods"] b { color: var(--primary-strong); font-weight: 700; }
-/* La scoperta della scheda, la frase che cambia il modo di guardare il numero: il riquadro con
-   il filo del sito (--callout-rule), su --surface-soft, l'unico pannello dentro la scheda. */
-.journey-aha { margin: 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); color: var(--ink); font-size: 16px; line-height: 1.5; }
-.journey-aha:empty { display: none; }
+/* Le quattro tappe e il carrello: il nome e quante monete, poi le monete, un pallino per euro. I
+   pallini sono testo (U+25CF) scritti da build-leads: vanno a capo da soli, e la scheda ha la sua
+   altezza vera già alla prima resa. Grigi le uscite, blu quello che arriva nel carrello. */
+.journey-steps { width: min(100%, 640px); margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
+.journey-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; color: var(--ink); font-size: 14px; line-height: 20px; }
+.journey-step-name { font-weight: 700; }
+.journey-step-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.journey-step-dots { grid-column: 1 / -1; color: var(--aggregate-grey); font-family: var(--font-sans); font-size: 24px; line-height: 22px; letter-spacing: var(--tracking-short); word-break: break-all; }
+.journey-step[data-step="goods"] .journey-step-count, .journey-step[data-step="goods"] .journey-step-dots { color: var(--primary); }
+.journey-step[data-step="goods"] .journey-step-count { font-weight: 700; }
+
+/* I carrelli: la riga del sito (.bar-row) senza il bottone. Il binario è il netto, uguale in ogni
+   carrello: il blu è quello che arriva nel carrello, il grigio del binario è IVA e accise. */
+.journey-carts .bar-row { cursor: default; }
+.journey-carts .bar-row:hover .bar-row-name { color: inherit; }
+.journey-cart-track { background: var(--aggregate-grey); }
+.journey-cart-track .bar-row-bar { border-radius: 0; }
+
+/* Il litro: a sinistra il prodotto, a destra le tasse, sopra una barra sola. */
+.journey-litre-split { width: min(100%, 1020px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.journey-litre-label { min-width: 0; margin: 0; display: grid; color: var(--ink); font-size: 14px; line-height: 20px; }
+.journey-litre-label span { font-weight: 700; }
+.journey-litre-label b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.journey-litre-label.is-taxes { text-align: right; }
+.journey-litre-label.is-taxes b { color: var(--primary); font-weight: 700; }
+.journey-litre-track { grid-column: 1 / -1; height: 32px; display: flex; justify-content: flex-end; overflow: hidden; border-radius: var(--radius); background: var(--aggregate-grey); }
+.journey-litre-taxes { height: 100%; display: block; border-left: 2px solid var(--card); background: var(--primary); }
+
+/* Dentro i dettagli: un titolo piccolo sopra la serie, nel corpo dei dettagli. */
+.card-details-title { margin: 8px 0 0; color: var(--ink); font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; }
+
 .journey-receipt { width: 100%; max-width: 640px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .journey-receipt caption { padding-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: 700; text-align: left; }
 .journey-receipt th, .journey-receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
@@ -2928,31 +2952,17 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
 .journey-receipt tr.is-sum > * { border-bottom-color: var(--line); }
 .journey-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--coin); vertical-align: -1px; }
-/* Le tabelle dei valori sul telefono: niente scorrimento di lato e nessuna intestazione tagliata.
-   Ogni riga diventa una schedina con l'anno (o il carrello) in grassetto e le coppie
-   nome–valore su due colonne; il nome viene dall'attributo data-label della cella, quindi
-   l'intestazione della tabella non serve più e si nasconde. Da 576px torna la tabella. */
-@media (max-width: 575px) {
-  .journey-stack.europe-table-scroll { max-height: none; overflow: visible; }
-  .journey-stack .europe-table { display: block; min-width: 0; margin: 8px 0 0; }
-  .journey-stack .europe-table thead { display: none; }
-  .journey-stack .europe-table tbody { display: grid; gap: 8px; }
-  .journey-stack .europe-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--radius); }
-  .journey-stack .europe-table tr > * { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; padding: 2px 0; border: 0; white-space: normal; text-align: right; }
-  .journey-stack .europe-table th[scope="row"], .journey-stack .europe-table td[colspan] { grid-column: 1 / -1; justify-content: flex-start; text-align: left; }
-  .journey-stack .europe-table td::before { content: attr(data-label); color: var(--muted); font-weight: 400; text-align: left; }
-  .journey-stack .europe-table td[colspan]::before { content: none; }
-  .journey-stack .europe-table td.is-italy { padding-inline: 6px; border-radius: var(--radius); }
-  .journey-stack .europe-table tr.is-highlight { border-color: var(--line-strong); background: var(--surface-soft); }
-}
+/* Le tabelle dei valori, nei dettagli: scorrono dentro la loro scatola (D32), alta al più 320px,
+   con l'intestazione ferma in cima; sul telefono la tabella larga scorre anche di lato, dentro. */
+.journey-table { max-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); }
+.journey-table .europe-table { margin: 0; }
+.journey-table .europe-table :is(th, td) { padding: 8px; }
+.journey-table .europe-table th small { display: block; color: var(--muted); font-weight: 400; white-space: normal; }
 .journey-receipt-note { max-width: 640px; margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 
-.journey-calendar { margin-top: 8px; }
 .journey-calendar-title { margin: 0 0 12px; color: var(--ink); font-size: 16px; }
 .journey-calendar-title b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); }
-/* L'anno è il binario (--surface-track), i giorni per te sono il pieno (--journey-goods, il colore
-   delle monete nel carrello). Il grigio di IVA e accise resta alle sole IVA e accise: sulla
-   stessa scheda non può voler dire anche «tutti i contributi e tutte le tasse». */
+/* L'anno è il binario (--surface-track), i giorni per te sono il pieno (--journey-goods). */
 .journey-calendar-bar { position: relative; height: 20px; display: flex; border-radius: var(--radius); background: var(--surface-track); }
 .journey-calendar-taxes { width: var(--free); }
 .journey-calendar-you { flex: 1 1 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--journey-goods); }
@@ -2965,129 +2975,32 @@ i.mix-financial { background: var(--accent); }
 .journey-calendar-key .is-you i { background: var(--journey-goods); }
 .journey-calendar-note { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 
+/* Il litro tassa per tassa, nei dettagli: l'IVA è la stessa famiglia dell'accisa, vuota invece che
+   piena; la parte pagata sopra l'accisa è vuota e tratteggiata (il tratteggio del sito vuol dire
+   «non è un'osservazione ordinaria»: questa quota la isola il portale). */
 .journey-litre { margin: 0; }
-.journey-litre-bar { height: 32px; display: flex; gap: 2px; overflow: hidden; border-radius: var(--radius); }
+.journey-litre-bar { height: 24px; display: flex; gap: 2px; overflow: hidden; border-radius: var(--radius); }
 .journey-litre-bar span { flex-basis: 0; min-width: 2px; }
-.journey-litre-product, .journey-litre-key-product i { background: var(--journey-goods); }
-.journey-litre-excise, .journey-litre-key-excise i { background: var(--journey-consumption); }
-/* L'IVA è la stessa famiglia dell'accisa, vuota invece che piena; la parte pagata sopra
-   l'accisa è vuota e tratteggiata: il tratteggio del sito vuol dire «non è un'osservazione
-   ordinaria», e questa quota nessuna norma la chiama tassa, la isola il portale per far vedere
-   una tassa calcolata su una tassa. Niente righe: la grammatica dei grafici non le prevede. */
-.journey-litre-vat, .journey-litre-key-vat i { background: var(--card); box-shadow: inset 0 0 0 2px var(--journey-consumption); }
-.journey-litre-vat-excise, .journey-litre-key-vat-excise i { border: 2px dashed var(--journey-consumption); background: var(--card); }
+.journey-litre-product, .journey-litre-key-product i { background: var(--aggregate-grey); }
+.journey-litre-excise, .journey-litre-key-excise i { background: var(--primary); }
+.journey-litre-vat, .journey-litre-key-vat i { background: var(--card); box-shadow: inset 0 0 0 2px var(--primary); }
+.journey-litre-vat-excise, .journey-litre-key-vat-excise i { border: 2px dashed var(--primary); background: var(--card); }
 .journey-litre-parts { margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; list-style: none; }
 .journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
 .journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
 .journey-litre-parts b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 
-/* Cinque carrelli: la stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di
-   costo del lavoro. Il pieno è quello che arriva nel carrello (--journey-goods, come le monete), il
-   grigio è IVA e accise (--journey-consumption), e contributi e imposte sono il binario vuoto
-   (--surface-track con il contorno della legenda): uguali in ogni riga, e diversi dal grigio di IVA
-   e accise. Le barre sono quadrate sullo zero e hanno la punta di 4px sui 100 euro; un dato che
-   manca è un riquadro tratteggiato con la sua frase, non una barra vuota. */
-.journey-carts { display: grid; gap: 12px; }
-.journey-carts-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
-.journey-carts-key span { display: inline-flex; align-items: center; gap: 8px; }
-.journey-carts-key i { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; }
-.journey-carts-key .is-goods i, .journey-cart-bar .is-goods { background: var(--journey-goods); }
-.journey-carts-key .is-consumption i, .journey-cart-bar .is-consumption { background: var(--journey-consumption); }
-.journey-carts-key .is-withheld i, .journey-cart-bar .is-withheld { background: var(--surface-track); box-shadow: var(--inset-legend); }
-.journey-carts-scale { display: grid; grid-template-columns: 1fr auto 1fr; color: var(--axis-text); font-family: var(--font-mono); font-size: 12px; }
-.journey-carts-scale span:last-child { justify-self: end; }
-.journey-carts-rows { margin: 0; padding: 0; display: grid; gap: 14px; list-style: none; }
-.journey-cart { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: baseline; gap: 4px 8px; }
-.journey-cart-name { grid-area: name; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
-.journey-cart-name small { color: var(--muted); font-size: 14px; }
-.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.journey-cart-bar, .journey-cart-missing { grid-area: bar; }
-.journey-cart-bar { height: 22px; display: flex; gap: 2px; }
-.journey-cart-bar span { flex-basis: 0; min-width: 2px; }
-.journey-cart-bar .is-withheld { border-radius: 0 var(--radius) var(--radius) 0; }
-.journey-cart-missing { margin: 0; padding: 8px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius); color: var(--ink-secondary); font-size: 14px; }
-/* Il rimando al litro dalla scheda dei carrelli porta qui: il titolo non deve finire sotto l'intestazione. */
-#journey-fuel-title { scroll-margin-top: 96px; }
-
-.journey-legend { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ink-secondary); font-size: 14px; }
-.journey-legend span { display: inline-flex; align-items: center; gap: 8px; }
-.journey-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--aggregate-grey); }
-[data-fuel-legend] i { width: 12px; height: 12px; border: 0; border-radius: 50%; }
-[data-fuel-legend] .is-product i { background: var(--journey-goods); }
-[data-fuel-legend] .is-taxes i { background: var(--journey-consumption); }
-[data-savings-legend] .is-needed i { border-top: 2px dashed var(--ink); }
-[data-savings-legend] .is-bondGross i { border-top: 2px dashed var(--primary-mid); }
-[data-savings-legend] .is-bondNet i { border-top: 3px solid var(--primary); }
 .journey-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dot); }
 .journey-chart { height: clamp(260px, 32vw, 360px); }
 .journey-chart.is-empty { height: auto; }
 
 .journey-laws { margin: 0 0 16px; padding-left: 18px; }
-/* Nel metodo i link sono norme lunghe: vanno a capo. La regola del piede (a capo vietato, per la
-   freccia della fonte) a 390px le faceva uscire dalla scheda. */
-.journey-laws a, [data-euro-journey] .card-method a { white-space: normal; overflow-wrap: anywhere; }
-
-/* Le sagome del viaggio. Le cinque schede le disegna euro-journey.js quando arrivano i dati; fino ad
-   allora l'HTML ha cinque schede in attesa (data-skeleton, aria-busy="true") con la domanda, la
-   sagoma della risposta, quella delle cifre di contorno (.skeleton-metric) e del piede. Il palco
-   non è un grafico: la sua sagoma è la forma della figura che arriverà, in righe di testo, bersagli
-   da 44px e misure delle figure del foglio (la barra del litro, le barre dei carrelli, la griglia
-   delle monete), mai pixel copiati da una pagina già disegnata. */
-[data-euro-journey] .skeleton-block {
-  border-radius: var(--radius);
-  background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
-  background-size: 300% 100%;
-  animation: skeleton-sweep 1.5s linear infinite;
-}
-[data-euro-journey] .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage { min-height: 0; }
-/* «Chi lavora»: l'etichetta e quattro bottoni da due righe, due per fila sul telefono. */
-[data-euro-journey] .skeleton-block.is-chips { min-height: calc(1.45 * 12px + 8px + 2 * (2 * 8px + 1.2 * 14px + 2 * 1.3 * 14px + 2px) + 8px); }
-/* Le cento monete: dieci per dieci, larghe al più 460px. */
-[data-euro-journey] .skeleton-block.is-coins { width: min(100%, 460px); aspect-ratio: 1; }
-/* Cinque carrelli: la legenda, la scala e cinque righe, nome e cifra sopra una barra da 22px. */
-[data-euro-journey] .skeleton-block.is-carts { min-height: calc(2 * 1.45 * 14px + 1.4 * 12px + 2 * 12px + 5 * (2 * 1.4 * 14px + 4px + 22px) + 4 * 14px); }
-/* Il litro: la barra da 32px e le quattro parti, una per riga sul telefono. */
-[data-euro-journey] .skeleton-block.is-litre { min-height: calc(32px + 12px + 4 * 1.45 * 14px + 3 * 8px); }
-/* La scoperta: tre righe nel riquadro. */
-[data-euro-journey] .skeleton-block.is-aha { min-height: calc(2 * 12px + 3 * 1.5 * 16px); }
-/* Un «apri» chiuso: il suo bersaglio da 44px. */
-[data-euro-journey] .skeleton-block.is-summary { min-height: 44px; }
-/* Il piede: la frase di confine su due righe, poi la fila di «Metodo e limiti», fonte e Condividi. */
-[data-euro-journey] .skeleton-block.is-foot { flex: 1 1 100%; min-height: calc(2 * 1.5 * 14px + 12px + 44px); }
+/* Nel metodo i link sono norme lunghe: vanno a capo. */
+.journey-laws a, [data-euro-journey] .card-method-text a { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
-  /* Sul telefono le parti del piede vanno una sotto l'altra. */
-  [data-euro-journey] .skeleton-block.is-foot { min-height: calc(3 * 1.5 * 14px + 3 * 12px + 44px + 2 * 1.5 * 14px + 44px); }
-}
-@media (min-width: 768px) {
-  /* I bottoni di «Chi lavora» stanno su una fila sola; le parti del litro anche; la scoperta in due righe. */
-  [data-euro-journey] .skeleton-block.is-chips { min-height: calc(1.45 * 12px + 8px + 2 * 8px + 1.2 * 14px + 2 * 1.3 * 14px + 2px); }
-  [data-euro-journey] .skeleton-block.is-litre { min-height: calc(32px + 12px + 1.45 * 14px); }
-  [data-euro-journey] .skeleton-block.is-aha { min-height: calc(2 * 12px + 2 * 1.5 * 16px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .journey-coin { transition: none; }
-  [data-euro-journey] .skeleton-block { animation: none; }
-  .journey-coins.is-playing .journey-coin.is-revealed { animation: none; }
-}
-@media (max-width: 767px) {
-  /* Sul telefono il grafico prende 12px per lato dal margine della scheda; il prefisso batte il
-     margine zero che il palco del viaggio dà ai suoi figli. */
+  /* Sul telefono il grafico prende 12px per lato dal margine dei dettagli. */
   [data-euro-journey] .journey-chart { width: calc(100% + 24px); height: 300px; margin-inline: -12px; }
   [data-euro-journey] .journey-chart.is-empty { width: 100%; margin-inline: 0; }
-}
-@media (min-width: 768px) {
-  .journey-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .journey-stage { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 28px; align-items: start; }
-  .journey-coins-wrap { margin-inline: 0; }
-}
-@media (min-width: 992px) {
-  /* Su schermo largo nome, barra e valore stanno sulla stessa riga: l'occhio non attraversa
-     mille pixel per legare un numero al suo carrello. La scala segue la colonna delle barre. */
-  .journey-carts { --cart-name: 260px; --cart-value: 72px; }
-  .journey-cart { grid-template-columns: var(--cart-name) minmax(0, 1fr) var(--cart-value); grid-template-areas: "name bar value"; align-items: center; column-gap: 16px; }
-  .journey-cart-value { justify-self: end; }
-  .journey-carts-scale { margin-inline: calc(var(--cart-name) + 16px) calc(var(--cart-value) + 16px); }
-  .journey-coins { gap: 6px; }
 }
 
 /* Vocabolario (/vocabolario). In cima l'indice delle parole, per gruppo, come pillole da 44px

@@ -878,10 +878,12 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
         html:
           answerMarkup(per100(paid), t`versati in Tesoreria nel ${year} ogni ${hundred} di entrate accertate.`) +
           barsMarkup([
-            { label: t`Accertato`, share: (100 / scale) * 100, value: t`${hundred} · ${billions(totals.assessed)}`, strong: false },
-            { label: t`Riscosso`, share: (collected / scale) * 100, value: t`${per100(collected)} · ${billions(totals.collected)}`, strong: false },
-            { label: t`Versato`, share: (paid / scale) * 100, value: t`${per100(paid)} · ${billions(totals.paidToTreasury)}`, strong: true }
-          ]),
+            // Una cifra per barra (D38): gli euro su 100; i miliardi li dice la riga sotto.
+            { label: t`Accertato`, share: (100 / scale) * 100, value: hundred, strong: false },
+            { label: t`Riscosso`, share: (collected / scale) * 100, value: per100(collected), strong: false },
+            { label: t`Versato`, share: (paid / scale) * 100, value: per100(paid), strong: true }
+          ]) +
+          `<p class="vocabulary-example-text">${escapeHtml(t`In miliardi: ${billions(totals.assessed)} accertati, ${billions(totals.collected)} riscossi, ${billions(totals.paidToTreasury)} versati.`)}</p>`,
         valueText: String(year)
       };
     },
