@@ -81,6 +81,10 @@ export function withRevaluedNote(ctx: AppContext, text: string, year?: number): 
 // da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.
 export function amountDisclosure(ctx: AppContext, year: number, nominal: number | null, formatValue: (value: number) => string, derived = false): string {
   if (nominal === null || !Number.isFinite(nominal)) return t`Valore come pubblicato non disponibile.`;
+  // Nell'anno base la rivalutazione non cambia la cifra: riscriverla qui la stamperebbe per la terza
+  // volta nella scheda (risposta, grafico, nota; D27 ne vuole al più due). Lo si dice a parole.
+  if (ctx.state.valueMode === "real" && realFactor(ctx, year) === 1)
+    return t`È anche la cifra come pubblicata: il ${year} è l’anno base della rivalutazione, che non la cambia.`;
   const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
   if (ctx.state.valueMode !== "real") return published;
   if (realFactor(ctx, year) === null) return `${published} ${t`L’indice ISTAT dei prezzi non copre il ${year}: questo valore resta come pubblicato.`}`;

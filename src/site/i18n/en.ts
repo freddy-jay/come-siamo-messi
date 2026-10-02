@@ -1295,8 +1295,8 @@ export const EN: Readonly<Record<string, string>> = {
   "calcolo del portale sul totale ESSPROS: superstiti {0}%, invalidità {1}%, altre prestazioni pensionistiche {2}%":
     "portal calculation on the ESSPROS total: survivors {0}%, disability {1}%, other pension benefits {2}%",
   "calcolo del portale sul totale ESSPROS": "portal calculation on the ESSPROS total",
-  "Calcolo del portale: nel bilancio dello Stato se ne vede il {0}%, cioè {1} stanziati nel {2} sui {3} spesi nel {4} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. ":
-    "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the {3} spent in {4} according to Eurostat. The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
+  "Calcolo del portale: nel bilancio dello Stato se ne vede il {0}%, cioè {1} stanziati nel {2} sulla spesa del {3} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. ":
+    "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the spending Eurostat recorded for {3} (the figure at the top of the card). The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
   "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
     "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
   "persone che compiono {0} anni: l’anno più alto della finestra è il {1}, con {2}": "people turning {0}: the highest year in this window is {1}, with {2}",
@@ -1519,6 +1519,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Valore come pubblicato non disponibile.": "Value as published not available.",
   "Calcolo del portale, senza rivalutazione: {0}.": "Calculated by this site, not revalued: {0}.",
   "Come pubblicato: {0}.": "As published: {0}.",
+  "È anche la cifra come pubblicata: il {0} è l’anno base della rivalutazione, che non la cambia.":
+    "It is also the figure as published: {0} is the base year of the revaluation, which leaves it unchanged.",
   "L’indice ISTAT dei prezzi non copre il {0}: questo valore resta come pubblicato.": "The ISTAT price index doesn’t cover {0}: this value stays as published.",
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
