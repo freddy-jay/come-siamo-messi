@@ -38,6 +38,7 @@ import {
   pensionsCardFigure,
   pensionsFundingCardFigure,
   pensionsLead,
+  revenueCardFigure,
   taxesLead,
   taxReceiptFigure,
   translator,
@@ -170,7 +171,19 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ),
   ...cardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
-  ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
+  // /previsto-e-speso: le due schede leggere, risposta e percorso di due tappe.
+  ...lightCardLeads(
+    "execution-card",
+    ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  ),
+  "execution-from": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
+  "execution-to": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
+  ...lightCardLeads(
+    "revenue-card",
+    ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  ),
+  "revenue-from": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
+  "revenue-to": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),
   ...cardLeads("regions-high", context => regionsFiguresFor(context)?.highest ?? null),

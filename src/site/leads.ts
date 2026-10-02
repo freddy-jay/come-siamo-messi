@@ -8,7 +8,7 @@
 // Foglia senza DOM e senza stato: la caricano il browser, lo script di Node e i test. Per questo
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
-import { executionAnswerFigures, spendingExecutionTotals } from "./budget-totals.ts";
+import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
 import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
@@ -491,19 +491,45 @@ export function wealthCardFigure(t: Translate, formatters: MoneyFormatters, data
   return year === undefined || share == null ? null : wealthShareFigure(t, formatters, data.coverage, wealthTopLabel(t), share, year);
 }
 
-// /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla
-// carta» nella frase d'apertura.
-export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): CardFigure | null {
+// /previsto-e-speso: le due schede leggere (D38), ciascuna con una cifra sola e un percorso di due
+// tappe. Spese: autorizzato e pagato nell'anno (pagato di competenza, la stessa base di «rimasti
+// sulla carta» nella frase d'apertura); entrate: previsto e riscosso. Le differenze si fanno sulle
+// cifre stampate, al decimo di miliardo, così una sottrazione a mente torna.
+export interface ExecutionFlowFigures {
+  readonly answer: CardFigure;
+  readonly from: string;
+  readonly to: string;
+}
+
+export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
   const row = data.budgetExecution.at(-1);
   if (row === undefined) return null;
-  const totals = spendingExecutionTotals(row);
-  const unspentShare = totals.definitive ? ((totals.definitive - totals.paidCompetence) / totals.definitive) * 100 : null;
+  const figures = executionAnswerFigures(spendingExecutionTotals(row));
   return {
-    label: t`Pagato nell’anno · ${row.year}`,
-    value: billions(t, formatters, totals.paidCompetence),
-    note:
-      unspentShare === null
-        ? t`spese finali, pagato di competenza`
-        : t`su 100 euro autorizzati, ${formatters.decimal.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
+    answer: {
+      label: t`Spese, ${row.year}: autorizzate e non pagate nell’anno`,
+      value: t`${compactMoney(t, formatters, figures.unspent)} rimasti sulla carta`,
+      note: ""
+    },
+    from: compactMoney(t, formatters, figures.authorised),
+    to: compactMoney(t, formatters, figures.paid)
+  };
+}
+
+export function revenueCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
+  const year = data.budgetExecution.at(-1)?.year;
+  const row = data.revenueCollection.find(item => item.year === year) ?? data.revenueCollection.at(-1);
+  if (row === undefined) return null;
+  const totals = revenueCollectionTotals(row);
+  const forecast = asShownCompact(totals.definitive);
+  const collected = asShownCompact(totals.collected);
+  const gap = forecast - collected;
+  return {
+    answer:
+      gap >= 0
+        ? { label: t`Entrate, ${row.year}: previste e non riscosse nell’anno`, value: t`${compactMoney(t, formatters, gap)} non riscossi`, note: "" }
+        : { label: t`Entrate, ${row.year}: riscosse oltre la previsione`, value: t`${compactMoney(t, formatters, -gap)} in più del previsto`, note: "" },
+    from: compactMoney(t, formatters, forecast),
+    to: compactMoney(t, formatters, collected)
   };
 }
