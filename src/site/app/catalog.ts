@@ -195,13 +195,17 @@ function datasetCard(dataset: CatalogDataset): string {
   `;
 }
 
+// Le famiglie alla prima resa (D38): cinque, poi «Mostra altre» ne aggiunge una pagina alla volta.
+// Cinque bastano a far capire che cos'è una famiglia; le altre duecento si cercano.
+const FIRST_PAGE = 5;
+
 export interface RenderCatalogOptions {
   readonly resetVisible?: boolean;
 }
 
 export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderCatalogOptions = {}): void {
   const { state, elements } = ctx;
-  if (resetVisible) state.visible = pageSize();
+  if (resetVisible) state.visible = FIRST_PAGE;
   const filtered = filteredItems(ctx);
   const grid = must(elements.grid, "#dataset-grid");
   const familyNote = document.getElementById("family-note");
@@ -364,6 +368,19 @@ export function renderAtlas(ctx: AppContext): void {
     // non cambia e hashchange non arriva, quindi un atlante richiuso si riapre al tocco del link.
     document.addEventListener("click", event => {
       if (event.target instanceof Element && event.target.closest('a[href$="#atlante"]')) details.open = true;
+    });
+  }
+  // Incroci possibili e «Quali domande reggono i dati?» stanno dietro «Di più» (D38): chi arriva da
+  // un collegamento con #collegamenti o #copertura (il piè di pagina di ogni pagina) li trova aperti.
+  const more = document.getElementById("catalog-more");
+  if (more instanceof HTMLDetailsElement) {
+    const openMore = (): void => {
+      if (window.location.hash === "#copertura" || window.location.hash === "#collegamenti") more.open = true;
+    };
+    openMore();
+    window.addEventListener("hashchange", openMore);
+    document.addEventListener("click", event => {
+      if (event.target instanceof Element && event.target.closest('a[href$="#copertura"], a[href$="#collegamenti"]')) more.open = true;
     });
   }
   must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;

@@ -1847,6 +1847,12 @@ i.mix-financial { background: var(--stack-3); }
 .connection-tags span { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
 
 .coverage-section { background: var(--paper); }
+/* «Di più» del catalogo (D38): incroci possibili e copertura delle domande, chiusi alla prima resa. */
+.catalog-more { background: var(--paper); }
+.catalog-more > summary { min-height: 44px; padding: 24px max(32px, calc((100% - 1320px) / 2)); border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; cursor: pointer; }
+@media (max-width: 767px) {
+  .catalog-more > summary { padding-inline: 16px; }
+}
 .coverage-table { border-top: 2px solid var(--ink); }
 .coverage-row { min-height: 88px; padding: 20px 8px; display: grid; grid-template-columns: 1.25fr .45fr 1fr; gap: 32px; align-items: center; border-bottom: 1px solid var(--line); }
 .coverage-row > strong { font-family: var(--font-display); font-size: 16px; }
