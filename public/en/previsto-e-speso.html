@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=236">
-    <link rel="stylesheet" href="/styles.css?v=236">
-    <script type="module" src="/app.js?v=236"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=237">
+    <link rel="stylesheet" href="/styles.css?v=237">
+    <script type="module" src="/app.js?v=237"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -136,9 +136,10 @@
               <details class="card-choose"><summary>Choose an item</summary><div class="playground-controls" id="playground-controls"></div></details>
             </header>
             <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
+            <p class="card-caption" id="playground-boundary"></p>
             <details class="card-details" id="voce-per-voce-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><p id="playground-boundary"></p><p id="playground-source"></p></footer></div>
+              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><div class="card-method-text" id="playground-method"></div><p id="playground-source"></p></footer></div>
             </details>
           </article>
         </div>
