@@ -1393,8 +1393,6 @@ a.term-link { padding-block: 12px; }
 .card-method { margin: 0; }
 .playground-share { justify-self: start; min-height: 44px; padding: 9px 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .playground-share:hover { border-color: var(--primary); }
-.playground-euro { padding: 0 16px; background: var(--card); }
-.playground-euro[hidden] { display: none; }
 /* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
 .chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
 /* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due
@@ -1434,7 +1432,7 @@ a.term-link { padding-block: 12px; }
    stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
    scheda, 80px a sinistra del grafico. */
 @media (min-width: 768px) {
-  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot, .card-caption),
+  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-foot, .card-caption),
   .playground-split > .card-details > :is(summary, .card-details-body) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
   .playground-split > .playground-readout > div { padding-inline: 0; }
 }
@@ -2569,7 +2567,7 @@ dialog h3 { margin-top: 32px; }
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
 .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
-.analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) {
+.analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric) {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
@@ -2579,7 +2577,7 @@ dialog h3 { margin-top: 32px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
   .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
-  .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) { animation: none; }
+  .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric) { animation: none; }
 }
 
 /* La pagina ferma al caricamento. Prima del JSON la pagina era corta: piè di pagina e "Altre
@@ -2592,8 +2590,7 @@ dialog h3 { margin-top: 32px; }
      in righe di testo e nelle misure del foglio (corpo, interlinea, bersaglio da 44px, altezza del
      grafico), mai in pixel copiati da una pagina già disegnata: la risposta (un'etichetta, la
      cifra, due righe di nota), il palco (grafico, una fila di comandi, una riga di aiuto), le
-     cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML) e l'interruttore degli
-     euro (.skeleton-switch). Le sagome le sostituisce il primo disegno della scheda. */
+     cifre di contorno (un .skeleton-metric per cifra, scritto nell'HTML). Le sagome le sostituisce il primo disegno della scheda. */
 main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Su desktop la colonna della risposta è larga quanto il suo contenuto: vuota, la sagoma sparirebbe. */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-head > div:first-child { flex: 1; }
@@ -2607,7 +2604,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
   min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 8px);
 }
-.analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 1.4 * 14px + 2px); }
 @media (max-width: 767px) {
   /* Sul telefono i comandi del grafico vanno su due file e l'aiuto su due righe, le cifre di
      contorno stanno una per riga e la nota dell'interruttore va a capo. */
@@ -2617,9 +2613,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-metric {
     min-height: calc(1.45 * 12px + 1.05 * var(--type-figure) + 2 * 1.45 * 14px + 2 * 12px);
   }
-  .analysis-playground[data-skeleton][aria-busy="true"] .skeleton-switch { min-height: calc(2 * 6px + 1.55 * 14px + 2 * 1.4 * 14px + 2px); }
 }
-.analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
+.analysis-playground:not([aria-busy="true"]) .skeleton-metric { display: none; }
 /* La fila degli anni ancora vuota tiene il posto della sua fila di pillole (bersaglio da 44px). */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
 /* Il confronto europeo non è una scheda condivisa: la sua sagoma (in europa.html e dentro

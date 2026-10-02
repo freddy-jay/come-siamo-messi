@@ -43,7 +43,8 @@ import {
   taxesLead,
   translator,
   wealthCardAnswer,
-  wealthCardFigure,
+  wealthMedianCardFigure,
+  wealthTopCardFigure,
   wealthLead
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
@@ -170,7 +171,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     debtInterestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
   ),
   ...lightCardLeads("debt-holders-card", ({ t, locale }) => debtHoldersCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
-  ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
+  // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
+  ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
+  ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),

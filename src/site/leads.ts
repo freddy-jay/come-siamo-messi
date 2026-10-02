@@ -461,25 +461,47 @@ export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: 
   return row === undefined ? null : debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]));
 }
 
-// /ricchezza: la quota di una fascia sul patrimonio di tutte le famiglie. Alla prima resa la fascia
-// è il 10% più ricco, la domanda del titolo.
+// /ricchezza: il nome corto della fascia più alta, che la Banca d'Italia pubblica come decile.
 export function wealthTopLabel(t: Translate): string {
   return t`10% più ricco`;
 }
 
-export function wealthShareFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, label: string, share: number, year: number): CardFigure {
-  const quarter = wealthPartialQuarter(t, coverage, year);
-  return {
-    label,
-    value: `${formatters.decimal.format(share)}%`,
-    note: quarter === null ? t`quota di tutta la ricchezza netta nel ${year}` : t`quota di tutta la ricchezza netta nel ${quarter} trimestre ${year}`
-  };
+// Il periodo di un anno della serie nell'etichetta di una risposta: l'anno, oppure il trimestre
+// quando l'anno più recente si ferma prima del quarto («1° trimestre 2026»).
+export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: number): string {
+  return year === coverage.latestYear && coverage.latestQuarter !== null && coverage.latestQuarter < 4
+    ? t`${coverage.latestQuarter}° trimestre ${year}`
+    : `${year}`;
 }
 
-export function wealthCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
+// /ricchezza, «Quanto possiede la famiglia di mezzo?»: il patrimonio mediano del periodo scelto, come
+// la Banca d'Italia lo pubblica. La nota resta solo con «Rivalutato a oggi», per dire in quali euro.
+export function wealthMedianFigure(
+  t: Translate,
+  formatters: MoneyFormatters,
+  coverage: WealthCoverage,
+  year: number,
+  value: number,
+  valueNote: string
+): CardFigure {
+  return { label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`, value: euroAmount(t, formatters, value), note: valueNote };
+}
+
+export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
+  const row = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth)).at(-1);
+  return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
+}
+
+// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota pubblicata della fascia più alta sul
+// patrimonio di tutte le famiglie.
+export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {
+  return { label: t`${wealthPeriodLabel(t, coverage, year)}, quota di tutta la ricchezza netta`, value: `${formatters.decimal.format(share)}%`, note: "" };
+}
+
+export function wealthTopCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
   const year = data.series.filter(row => Number.isFinite(row.netWealth)).at(-1)?.year;
   const share = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === year)?.shareOfNetWealth;
-  return year === undefined || share == null ? null : wealthShareFigure(t, formatters, data.coverage, wealthTopLabel(t), share, year);
+  return year === undefined || share == null ? null : wealthTopFigure(t, formatters, data.coverage, share, year);
 }
 
 // /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla

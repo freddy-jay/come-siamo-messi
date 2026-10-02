@@ -735,29 +735,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Oltre 30 anni": "Over 30 years",
   "Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.":
     "Issued with an original maturity of more than 30 years: the part furthest away in time at the moment of issue.",
-  "Quanta ricchezza": "How much wealth",
-  "Com’è fatta": "What it’s made of",
   "Com’è fatta questa ricchezza?": "What is this wealth made of?",
-  "Case, conti, titoli, imprese: di che cosa è composto il patrimonio delle famiglie, e quanto pesano i debiti.":
-    "Homes, accounts, bonds and shares, businesses: what household wealth is made up of, and how much debts weigh on it.",
-  "Chi ha quanto": "Who has how much",
-  "Come è divisa tra le famiglie?": "How is it shared among households?",
-  "La ricchezza ripartita per fasce: quanto possiede la metà meno ricca e quanto il 10% più ricco.":
-    "Wealth broken down by group: how much the less wealthy half owns and how much the richest 10% owns.",
   "Quanto è lontana la cima?": "How far away is the top?",
-  "La distanza in euro fra una famiglia media del 10% più ricco e una della metà meno ricca, anno per anno: un altro modo, oltre all’indice di Gini, di leggere la stessa disuguaglianza.":
-    "The gap in euros between an average household in the richest 10% and one in the less wealthy half, year by year: another way, besides the Gini index, of reading the same inequality.",
-  "E se le case…": "What if homes...",
   "E se le case valessero di più?": "What if homes were worth more?",
-  "Una simulazione del portale: se tutte le case valessero il 10, 20 o 30% in più, quanto guadagnerebbe la famiglia media di ogni fascia, e chi ci guadagnerebbe davvero?":
-    "A portal simulation: if all homes were worth 10, 20 or 30% more, how much would the average household in each group gain, and who would really benefit?",
   "Chi fatica a pagare la casa?": "Who struggles to pay for housing?",
-  "Comprare casa è il primo gradino della scala della ricchezza. Eurostat conta chi spende più del 40% del reddito per l’abitazione: in affitto capita molto più spesso che in una casa di proprietà.":
-    "Buying a home is the first rung on the wealth ladder. Eurostat counts who spends more than 40% of their income on housing: it happens far more often in rented homes than in owned ones.",
   "Conti e depositi": "Accounts and deposits",
   "Quanto c’è su conti e depositi?": "How much is held in accounts and deposits?",
-  "I soldi che le famiglie tengono liquidi: quanti sono in tutto, quanti in media a famiglia, e come sono distribuiti.":
-    "The money households keep as cash: how much there is in total, how much on average per household, and how it is distributed.",
   "apri i dati": "open the data",
   "Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)":
     "Source: Banca d’Italia, distributional wealth accounts for households (experimental statistics)",
@@ -784,13 +767,10 @@ export const EN: Readonly<Record<string, string>> = {
   "E circa {0} delle famiglie possiede più della tua.": "And about {0} of households own more than yours.",
   "Con {0}": "With {0}",
   "E senza contare la casa?": "And without the home?",
-  "Mediana per famiglia": "Median per household",
-  "metà delle famiglie possiede meno, metà possiede di più": "half of households own less, half own more",
   "Media per famiglia": "Average per household",
   "il totale nazionale diviso per il numero di famiglie": "the national total divided by the number of households",
   "Totale nazionale": "National total",
   "il patrimonio netto di tutte le famiglie messe insieme": "the net wealth of all households put together",
-  "Patrimonio netto delle famiglie dal {0} al {1} ({2})": "Net wealth of households from {0} to {1} ({2})",
   "{0} volte": "{0} times",
   "{0}\u00a0milioni": "{0}\u00a0million",
   "Case e immobili": "Homes and property",
@@ -831,9 +811,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le famiglie fra la {0}ª e la {1}ª posizione su cento": "Households between {0}th and {1}th position out of a hundred",
   "{0}: in media {1} a famiglia.": "{0}: on average {1} per household.",
   "Nessun anno con la ripartizione per fasce completa in questi dati.": "No year with a complete breakdown by group in this data.",
-  "Ricchezza netta per fascia di famiglie": "Net wealth by household group",
-  "quota di tutta la ricchezza netta nel {0}": "share of all net wealth in {0}",
-  "Il 5% più ricco": "The wealthiest 5%",
   "Indice di Gini": "Gini index",
   "in media per famiglia": "on average per household",
   "in tutto, su conti e depositi": "in total, in accounts and deposits",
@@ -1419,8 +1396,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La linea grigia tratteggiata segna il valore Italia.": "The dashed grey line marks the Italy value.",
   "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
-  "Quanto è lontana la cima": "How far away the top is",
-  "Chi fatica con la casa": "Who struggles with housing",
   "Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.": "Enter your household’s net wealth to see where it stands.",
   "Le soglie ufficiali dei decili non sono disponibili in questi dati.": "The official decile thresholds are not available in this data.",
   "della metà meno ricca": "in the less wealthy half",
@@ -1459,8 +1434,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Some items are not published for {0} and are therefore not shown: {1}. The percentages are calculated on the items that are there.",
   "Per questo anno la fonte non pubblica il valore delle case e degli altri immobili: la loro quota sulle attività delle famiglie non si può calcolare.":
     "For this year the source does not publish the value of homes and other property: their share of household assets cannot be worked out.",
-  "cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra":
-    "five households in a hundred, that is the upper half of the wealthiest 10%: on their own they hold almost all of the share on its bar, above",
   "L’indice ISTAT non copre tutti gli anni della serie: qui il confronto resta in euro come pubblicati.":
     "The ISTAT index does not cover every year of the series: the comparison here stays in euros as published.",
   "I valori sono già corretti per l’inflazione, in euro {0}: dal {1} al {2} la variazione è {3}.":
@@ -1592,13 +1565,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
   "{0}, {1}": "{0}, {1}",
-  "Misura del grafico": "Chart measure",
   "La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.":
     "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
-  "Com’è cambiata nel tempo?": "How has it changed over time?",
-  "Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: {0}, la {1} o il totale nazionale.":
-    "Net wealth (everything households own, minus debts) year by year: {0}, the {1} or the national total.",
-  "la famiglia di mezzo": "the household in the middle",
   Mediana: "Median",
   Media: "Average",
   "{0}, calcolo del portale": "{0}, calculated by this site",
@@ -1851,7 +1819,6 @@ export const EN: Readonly<Record<string, string>> = {
   Vocabolario: "Glossary",
   scaglioni: "brackets",
   "contributi previdenziali": "social contributions",
-  media: "average",
   PIL: "GDP",
   "Il {0} (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.":
     "{0} (gross domestic product: the value of everything a country produces in a year) is at constant prices, that is without the effect of inflation. Index: 2015 = 100, so above 100 the economy is larger than it was in 2015.",
@@ -1999,6 +1966,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Interessi che il bilancio dello Stato autorizza ogni anno (BDAP): previsione definitiva, non pagato. Solo lo Stato centrale.":
     "Interest the State budget authorises each year (BDAP): final appropriation, not payments. Central government only.",
   "Quanto è grande il debito?": "How big is the debt?",
+  "Quanto possiede la famiglia di mezzo?": "How much does the middle household own?",
+  "Mediana e media: l’esempio con i numeri nel vocabolario": "Median and average: the worked example in the glossary",
+  "Quanto ne ha il 10% più ricco?": "How much do the richest 10% hold?",
+  "Patrimonio della famiglia di mezzo (mediana) dal {0} al {1}": "Wealth of the middle household (median), {0} to {1}",
+  "Patrimonio mediano": "Median wealth",
+  "Media per famiglia, {0}": "Average per household, {0}",
+  "Tutte le famiglie, {0}": "All households, {0}",
+  "La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro rivalutati a oggi dal portale, su dati Banca d’Italia.":
+    "The household halfway up the ranking (median): half own less, half more. Euros revalued to today by the portal, on Banca d’Italia data.",
+  "La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato.":
+    "The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value.",
+  "Ricchezza netta per fascia di famiglie nel {0}: quota di ogni fascia come la pubblica la Banca d’Italia":
+    "Net wealth by household group in {0}: each group’s share as published by Banca d’Italia",
+  "Quote come le pubblica la Banca d’Italia. La metà meno ricca raggruppa 50 famiglie su 100, le altre fasce 10 ciascuna.":
+    "Shares as published by Banca d’Italia. The less wealthy half groups 50 households in 100, the other groups 10 each.",
+  "{0}, patrimonio della famiglia di mezzo": "{0}, wealth of the middle household",
+  "{0}, quota di tutta la ricchezza netta": "{0}, share of all net wealth",
   "Chi possiede il debito?": "Who holds the debt?",
   "{0}, debito in {1}: posizione dell’Italia": "{0}, debt ({1}): Italy’s position",
   "Dettagli, metodo e fonte": "Details, method and source",
@@ -2045,7 +2029,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} trimestre {1} la famiglia italiana di mezzo possiede {2} fra casa, conti e titoli, tolti i debiti.":
     "In the {0} quarter of {1} the Italian household in the middle owns {2} in home, accounts and securities, after debts.",
   "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).": "This is the median wealth (half of households have less, half have more).",
-  "quota di tutta la ricchezza netta nel {0} trimestre {1}": "share of all net wealth in the {0} quarter of {1}",
   "Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato».":
     "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or go back to “As published”.",
   "Le soglie sono pubblicate dalla Banca d’Italia ({0}) e valgono per il patrimonio netto dell’intera famiglia, non della singola persona. Il patrimonio mediano del pulsante è quello della famiglia a metà classifica: metà delle famiglie possiede meno, metà possiede di più. Fra una soglia e l’altra la posizione è stimata dal portale per interpolazione: per questo diciamo “circa”. Le medie di gruppo vengono dalla stessa fonte; la quota della casa e il patrimonio senza immobili sono calcoli del portale su quelle medie. Questa scheda resta come pubblicata, senza rivalutazione: soglie e medie sono dell’ultimo anno disponibile, quindi «Rivalutato a oggi» delle altre schede non le cambia.":
