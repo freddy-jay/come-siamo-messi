@@ -61,6 +61,7 @@ export interface EChartsRichStyle {
   readonly fontWeight?: number | undefined;
   readonly fontFamily?: string | undefined;
   readonly overflow?: string | undefined;
+  readonly lineHeight?: number | undefined;
   // Un blocco senza testo, pieno di un colore: il pallino dell'Italia accanto al suo nome
   // nella classifica di /europa.
   readonly height?: number | undefined;
@@ -106,14 +107,23 @@ export interface EChartsLabelParams {
 export interface EChartsAxisLabel {
   readonly show?: boolean | undefined;
   readonly color?: string | undefined;
-  // Gli assi portano numeri, e nel design system i numeri hanno un carattere loro
-  // (--it-data-font, Roboto Mono): le cifre a larghezza fissa incolonnano anni e importi.
+  // Gli assi portano numeri in Titillium 400, a cifre tabellari: incolonnano anni e importi e la
+  // virgola resta stretta (chart-theme.ts, axisTicks).
   readonly fontFamily?: string | undefined;
   readonly fontSize?: number | undefined;
   readonly fontWeight?: number | undefined;
   readonly width?: number | undefined;
   readonly overflow?: string | undefined;
   readonly hideOverlap?: boolean | undefined;
+  // La distanza fra l'etichetta e il disegno, e il primo e l'ultimo anno allineati ai bordi della tela
+  // invece che centrati sul loro punto (chart-theme.ts, yearAxisLabel).
+  readonly margin?: number | undefined;
+  readonly alignMinLabel?: string | undefined;
+  readonly alignMaxLabel?: string | undefined;
+  readonly showMinLabel?: boolean | undefined;
+  // Le tacche scritte su un asse dei valori che fa da asse del tempo (le date di /lavoro): solo questi
+  // valori, invece di quelli che ECharts sceglierebbe.
+  readonly customValues?: readonly number[] | undefined;
   // false toglie l'etichetta sul massimo quando il massimo non cade su una tacca ("… 90 120 130").
   readonly showMaxLabel?: boolean | undefined;
   readonly rich?: Readonly<Record<string, EChartsRichStyle>> | undefined;
@@ -140,6 +150,8 @@ export interface EChartsAxis {
   readonly max?: number | undefined;
   readonly scale?: boolean | undefined;
   readonly splitNumber?: number | undefined;
+  // Il passo fra due righe della griglia, deciso da chart-theme.ts (valueScale).
+  readonly interval?: number | undefined;
   readonly name?: string | undefined;
   readonly nameLocation?: string | undefined;
   readonly nameGap?: number | undefined;
@@ -147,7 +159,8 @@ export interface EChartsAxis {
   readonly axisLine?: { readonly show?: boolean | undefined; readonly lineStyle?: EChartsLineStyle | undefined } | undefined;
   readonly axisTick?: { readonly show: boolean } | undefined;
   readonly axisLabel?: EChartsAxisLabel | undefined;
-  readonly splitLine?: { readonly show?: boolean | undefined; readonly lineStyle?: EChartsLineStyle | undefined } | undefined;
+  readonly splitLine?:
+    { readonly show?: boolean | undefined; readonly showMaxLine?: boolean | undefined; readonly lineStyle?: EChartsLineStyle | undefined } | undefined;
 }
 
 export interface EChartsGrid {

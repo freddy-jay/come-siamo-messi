@@ -72,6 +72,8 @@ export interface ChartGeometry {
   readonly pointSelected: number;
   readonly pointFocus: number;
   readonly pointPeer: number;
+  // La UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
+  readonly pointAggregate: number;
   readonly ring: number;
   readonly bar: number;
   readonly barCompact: number;
@@ -85,6 +87,23 @@ export interface ChartGeometry {
   readonly stackNames: number;
   readonly compact: number;
   readonly wide: number;
+  // Le etichette scritte sulla linea: la linea di base del primo valore sotto il suo punto, quella
+  // del punto scelto sopra; e lo spazio minimo fra due etichette d'asse (e fra le tacche e il disegno).
+  readonly labelBelow: number;
+  readonly labelAbove: number;
+  readonly labelGap: number;
+  // Il grafico a punti per voce (/europa): la riga delle intestazioni, una riga per voce, la riga dei
+  // numeri dell'asse, le due colonne dei valori, lo spazio fra loro e fra loro e il disegno.
+  readonly dot: ChartDotGeometry;
+}
+
+export interface ChartDotGeometry {
+  readonly head: number;
+  readonly row: number;
+  readonly foot: number;
+  readonly column: number;
+  readonly columnGap: number;
+  readonly gap: number;
 }
 
 // Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro: contributi del
@@ -164,7 +183,6 @@ export interface Theme {
   readonly pointerInverse: string;
   readonly elevationMedium: string;
   readonly fontSans: string;
-  readonly fontMono: string;
   readonly sankey: SankeyTheme;
   readonly chart: ChartGeometry;
   readonly journey: JourneyPalette;
@@ -266,7 +284,6 @@ function readTheme(): Theme {
     pointerInverse: read("--pointer-inverse"),
     elevationMedium: read("--elevation-medium"),
     fontSans: read("--font-sans"),
-    fontMono: read("--font-mono"),
     onDarkAxis: read("--on-dark-axis"),
     onDarkAxisLine: read("--on-dark-axis-line"),
     onDarkGrid: read("--on-dark-grid"),
@@ -328,6 +345,7 @@ function readTheme(): Theme {
       pointSelected: readNumber("--chart-point-selected"),
       pointFocus: readNumber("--chart-point-focus"),
       pointPeer: readNumber("--chart-point-peer"),
+      pointAggregate: readNumber("--chart-point-aggregate"),
       ring: readNumber("--chart-ring"),
       bar: readNumber("--chart-bar"),
       barCompact: readNumber("--chart-bar-compact"),
@@ -345,7 +363,18 @@ function readTheme(): Theme {
       narrow: readNumber("--chart-narrow"),
       stackNames: readNumber("--chart-stack-names"),
       compact: readNumber("--chart-compact"),
-      wide: readNumber("--chart-wide")
+      wide: readNumber("--chart-wide"),
+      labelBelow: readNumber("--chart-label-below"),
+      labelAbove: readNumber("--chart-label-above"),
+      labelGap: readNumber("--chart-label-gap"),
+      dot: Object.freeze({
+        head: readNumber("--chart-dot-head"),
+        row: readNumber("--chart-dot-row"),
+        foot: readNumber("--chart-dot-foot"),
+        column: readNumber("--chart-dot-column"),
+        columnGap: readNumber("--chart-dot-column-gap"),
+        gap: readNumber("--chart-dot-gap")
+      })
     }),
     // Il viaggio di un euro: le cinque destinazioni, nell'ordine del viaggio.
     journey: Object.freeze({

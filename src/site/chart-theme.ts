@@ -15,9 +15,10 @@
 // errors.ts. Serve perché come-va.ts lo importa staticamente e arriva anche in Node (i test
 // prendono da lì le funzioni sui governi), dove theme.ts, che legge il DOM, non si carica.
 
-import { assertNever } from "./errors.ts";
+import { assertNever, must } from "./errors.ts";
 import type { Theme } from "./theme.ts";
 import type {
+  EChartsAxis,
   EChartsGrid,
   EChartsItemStyle,
   EChartsLabel,
@@ -78,14 +79,14 @@ export function chartName(theme: Theme, strong = false, color: string = theme.in
   return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: strong ? WEIGHT.strong : WEIGHT.name };
 }
 
-// I numeri: Roboto Mono 400 sulle tacche degli assi; Titillium 600 nelle colonne di valori accanto
-// alle barre e nella cifra sotto un nome. In Roboto Mono la virgola prende una casella intera come
-// una cifra, e «+52,5» si leggeva «+52 , 5»; le cifre di Titillium hanno già tutte la stessa
-// larghezza (6,72px a 12px), quindi la colonna resta allineata e la virgola resta stretta.
+// I numeri, tutti in Titillium: 400 sulle tacche degli assi, 600 nelle colonne di valori accanto
+// alle barre e nella cifra sotto un nome. Le cifre di Titillium hanno già tutte la stessa larghezza
+// (6,72px a 12px, cifre tabellari), quindi una colonna resta allineata e la virgola resta stretta.
+// Le tacche erano in Roboto Mono, dove la virgola prende una casella intera come una cifra: «22,5»
+// si leggeva «22 , 5», e «400 mld» prendeva 58px di margine a 390px (ottobre 2026, «Grafici più
+// puliti»).
 export function chartNumber(theme: Theme, column = false, color: string = column ? theme.ink : theme.axisText): ChartFont {
-  return column
-    ? { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: WEIGHT.column }
-    : { color, fontFamily: theme.fontMono, fontSize: theme.chart.fontSize, fontWeight: WEIGHT.number };
+  return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: column ? WEIGHT.column : WEIGHT.number };
 }
 
 // Lo stesso testo scritto come il `font` di una tela o di un testo libero di ECharts: serve dove la
@@ -97,7 +98,20 @@ export function canvasFont(theme: Theme, strong = false): string {
 // Il carattere delle tacche degli assi (axisTicks) nella stessa scorciatoia: serve a misurare
 // quanto è larga l'etichetta più lunga di un asse quando il margine non lo calcola ECharts.
 export function canvasTickFont(theme: Theme): string {
-  return `${WEIGHT.number} ${theme.chart.fontSize}px ${theme.fontMono}`;
+  return `${WEIGHT.number} ${theme.chart.fontSize}px ${theme.fontSans}`;
+}
+
+// Quanto è larga una tacca scritta in Titillium, senza tela: le cifre sono tabellari (0,56 em),
+// virgola, punto e spazio stretti. Serve dove la larghezza va decisa prima che ECharts disegni (il
+// posto dell'unità sopra la tacca più alta, la distanza fra due anni sull'asse) e anche in Node,
+// dove una tela non c'è.
+const DIGIT_EM = 0.56;
+const NARROW_EM = 0.25;
+
+export function tickTextWidth(theme: Theme, text: string): number {
+  let em = 0;
+  for (const char of text) em += /[.,\s]/.test(char) ? NARROW_EM : DIGIT_EM;
+  return em * theme.chart.fontSize;
 }
 
 // La pastiglia sotto un'etichetta che sta sopra le barre (il valore di una barra, il nome di una
@@ -136,23 +150,239 @@ export function graphicHalo(color: string): GraphicHalo {
 // Assi, griglia, tooltip
 // ---------------------------------------------------------------------------
 
-// Le tacche degli assi: numeri e anni, quindi Roboto Mono nel grigio degli assi. Sui pannelli
-// scuri il grigio chiaro dei pannelli.
+// Le tacche degli assi: numeri e anni, in Titillium 400 nel grigio degli assi. Sui pannelli scuri
+// il grigio chiaro dei pannelli.
 export function axisTicks(theme: Theme, dark = false): ChartFont {
   return chartNumber(theme, false, dark ? theme.onDarkAxis : theme.axisText);
 }
 
-// Un tratto con il solo colore: la linea di un asse, le linee della griglia.
+// Un tratto con il solo colore: la linea di un asse, le linee della griglia. show dice se si
+// disegna: la linea dell'asse no, mai (la riga della griglia sullo zero fa già da base).
 export interface ChartStroke {
+  readonly show: boolean;
   readonly lineStyle: EChartsLineStyle;
 }
 
+// Nessuna linea d'asse e nessuna tacca: l'asse è fatto dai soli numeri. Il colore resta, per chi
+// riaccende la linea su un asse di categorie che ne ha bisogno.
 export function axisLine(theme: Theme, dark = false): ChartStroke {
-  return { lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
+  return { show: false, lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
 }
 
-export function gridLines(theme: Theme, dark = false): ChartStroke {
-  return { lineStyle: { color: dark ? theme.onDarkGrid : theme.grid } };
+// Le righe della griglia: 1px nel colore --grid, chiaro. Il loro numero lo decide valueScale (3 o 4).
+export interface GridStroke extends ChartStroke {
+  readonly showMaxLine: boolean;
+}
+
+export function gridLines(theme: Theme, dark = false, maxLine = true): GridStroke {
+  return { show: true, showMaxLine: maxLine, lineStyle: { color: dark ? theme.onDarkGrid : theme.grid } };
+}
+
+// ---------------------------------------------------------------------------
+// La scala dell'asse dei valori, l'unità in cima, gli anni
+// ---------------------------------------------------------------------------
+
+// La scala di un asse dei valori: dove comincia, dove finisce, ogni quanto una riga della griglia.
+export interface AxisScale {
+  readonly min: number;
+  readonly max: number;
+  readonly interval: number;
+  // La tacca più alta scritta: sopra di lei sta l'unità.
+  readonly top: number;
+  // Vero quando il massimo cade su una tacca (l'asse dei punti di /europa, da 0 a 30): allora la
+  // riga e il numero del massimo si disegnano.
+  readonly maxIsTick: boolean;
+}
+
+// Fino a dove sale l'asse sopra il dato più alto di una serie: il 6% dell'escursione, così l'ultimo
+// punto e la sua etichetta non toccano il bordo. "tick" è l'altra regola, per gli assi che finiscono
+// su una tacca (il grafico a punti di /europa).
+export type ScaleTop = "headroom" | "tick";
+const HEADROOM = 0.06;
+
+// I passi tondi: 1, 2, 2,5 e 5 per una potenza di dieci.
+const ROUND_STEPS = [1, 2, 2.5, 5] as const;
+
+// Le righe della griglia, con lo zero: 3 o 4.
+const GRID_LINES = { least: 3, most: 4 } as const;
+
+// La scala di un asse: il passo è il numero tondo più vicino a un terzo dell'escursione, fra quelli
+// che danno 3 o 4 righe (lo zero compreso). Con zeroBased l'asse parte da zero (gli importi, le
+// quote); altrimenti dal multiplo del passo sotto il valore più basso (i tassi, gli indici). Prima
+// ECharts sceglieva da sé e sulle schede del telefono le righe erano cinque o sei, con l'unità
+// ripetuta su ognuna.
+export function valueScale(low: number, high: number, zeroBased = true, top: ScaleTop = "headroom"): AxisScale {
+  const lo = zeroBased ? Math.min(0, low) : low;
+  const hi = zeroBased ? Math.max(0, high) : high;
+  const span = hi - lo || Math.abs(hi) || 1;
+  const padded = { lo: zeroBased && lo >= 0 ? lo : lo - (zeroBased ? 0 : HEADROOM * span), hi: hi + HEADROOM * span };
+  const target = (top === "tick" ? hi - lo || span : padded.hi - padded.lo) / 3;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const candidates = [magnitude / 10, magnitude, magnitude * 10].flatMap(power => ROUND_STEPS.map(step => step * power));
+  const scaleFor = (interval: number): AxisScale => {
+    const min = zeroBased && lo >= 0 ? 0 : Math.floor((top === "tick" ? lo : padded.lo) / interval) * interval;
+    const rawMax = top === "tick" ? Math.ceil(hi / interval) * interval : padded.hi;
+    const topTick = Math.floor(rawMax / interval + 1e-9) * interval;
+    const maxIsTick = top === "tick" || Math.abs(rawMax - topTick) < interval * 1e-6;
+    return { min, max: rawMax, interval, top: topTick, maxIsTick };
+  };
+  const lines = (scale: AxisScale): number => Math.round((scale.top - scale.min) / scale.interval) + 1;
+  const fitting = candidates.map(scaleFor).filter(scale => lines(scale) >= GRID_LINES.least && lines(scale) <= GRID_LINES.most);
+  const pool = fitting.length ? fitting : candidates.map(scaleFor);
+  return pool.reduce((best, scale) => (Math.abs(scale.interval - target) < Math.abs(best.interval - target) ? scale : best));
+}
+
+// L'unità scritta una volta sola, in cima all'asse dei valori («mld €», «% del PIL»): sopra la tacca
+// più alta, allineata a sinistra con il suo numero, sulla riga di testo prima di lei. La tacca più
+// alta diventa un'etichetta di tre righe (unità, numero, una riga vuota) così il numero resta
+// centrato sulla sua riga della griglia come gli altri; la riga dell'unità è larga quanto il numero,
+// quindi non allarga il margine (con «% del PIL» su ogni tacca il margine era di 58px a 390px).
+// Le altre tacche sono numeri nudi.
+export interface UnitAxisLabel {
+  readonly formatter: (value: number) => string;
+  readonly rich: Readonly<Record<string, ChartFont & { readonly lineHeight: number; readonly width?: number; readonly align?: string }>>;
+}
+
+const UNIT_LINE = 14;
+
+export function unitAxisLabel(theme: Theme, scale: AxisScale, unit: string, tick: (value: number) => string, dark = false): UnitAxisLabel {
+  const font = axisTicks(theme, dark);
+  const near = (value: number): boolean => Math.abs(value - scale.top) < scale.interval * 1e-6;
+  return {
+    formatter: (value: number): string => (unit && near(value) ? `{unit|${unit}}\n{tick|${tick(value)}}\n{tick|}` : tick(value)),
+    rich: {
+      unit: { ...font, lineHeight: UNIT_LINE, width: tickTextWidth(theme, tick(scale.top)), align: "left" },
+      tick: { ...font, lineHeight: UNIT_LINE }
+    }
+  };
+}
+
+// L'asse dei valori di una serie nel tempo, intero: scala, numeri nudi con l'unità in cima, 3 o 4
+// righe chiare, nessuna linea d'asse, nessuna tacca. Chi lo usa passa solo la scala, l'unità e come
+// scrivere un numero.
+export interface ValueAxisOptions {
+  readonly unit: string;
+  readonly tick: (value: number) => string;
+  readonly dark?: boolean;
+}
+
+export function valueAxis(theme: Theme, scale: AxisScale, { unit, tick, dark = false }: ValueAxisOptions): EChartsAxis {
+  const label = unitAxisLabel(theme, scale, unit, tick, dark);
+  return {
+    type: "value",
+    min: scale.min,
+    max: scale.max,
+    interval: scale.interval,
+    axisLine: axisLine(theme, dark),
+    axisTick: { show: false },
+    axisLabel: { ...axisTicks(theme, dark), margin: theme.chart.labelGap, showMaxLabel: scale.maxIsTick, formatter: label.formatter, rich: label.rich },
+    splitLine: gridLines(theme, dark, scale.maxIsTick)
+  };
+}
+
+// Gli anni sotto una serie nel tempo: il primo, i decenni tondi, l'ultimo (sul computer, da
+// --chart-wide in su, anche i mezzi decenni). Un anno tondo cede il posto se resterebbe a meno di
+// --chart-label-gap (8px) da un'etichetta vicina: sul telefono il 2020 lascia il posto al 2024. Il
+// primo anno è allineato a sinistra, l'ultimo a destra, gli altri centrati sul loro punto.
+// positions sono le frazioni dell'asse (0 il primo punto, 1 l'ultimo) degli anni candidati, in
+// ordine; width è la larghezza del disegno in pixel. Torna gli indici di positions da scrivere.
+export interface YearCandidate {
+  readonly year: number;
+  readonly at: number;
+}
+
+export function yearLabels(theme: Theme, candidates: readonly YearCandidate[], width: number): ReadonlySet<number> {
+  const shown = new Set<number>();
+  const count = candidates.length;
+  if (count === 0) return shown;
+  const step = width >= theme.chart.wide ? 5 : 10;
+  const gap = theme.chart.labelGap;
+  const box = (index: number): readonly [number, number] => {
+    const candidate = must(candidates[index], "anno candidato");
+    const x = candidate.at * width;
+    const w = tickTextWidth(theme, String(candidate.year));
+    if (index === 0) return [x, x + w];
+    if (index === count - 1) return [x - w, x];
+    return [x - w / 2, x + w / 2];
+  };
+  shown.add(0);
+  if (count === 1) return shown;
+  const last = box(count - 1);
+  let previous = box(0);
+  // Un anno tondo per decennio: per i dati trimestrali il primo trimestre di quell'anno.
+  let lastRound: number | null = null;
+  for (let index = 1; index < count - 1; index += 1) {
+    const year = must(candidates[index], "anno candidato").year;
+    if (year % step !== 0 || year === lastRound || year === candidates[0]?.year) continue;
+    lastRound = year;
+    const [start, end] = box(index);
+    if (start - previous[1] < gap || last[0] - end < gap) continue;
+    shown.add(index);
+    previous = [start, end];
+  }
+  if (last[0] - box(0)[1] >= gap || count === 2) shown.add(count - 1);
+  return shown;
+}
+
+// L'etichetta degli anni: le tacche, con il primo anno allineato a sinistra e l'ultimo a destra,
+// così stanno dentro la tela senza rubare margine al disegno.
+export interface YearAxisLabel extends ChartFont {
+  readonly margin: number;
+  readonly alignMinLabel: string;
+  readonly alignMaxLabel: string;
+  readonly showMinLabel: boolean;
+  readonly showMaxLabel: boolean;
+}
+
+export function yearAxisLabel(theme: Theme, dark = false): YearAxisLabel {
+  return { ...axisTicks(theme, dark), margin: theme.chart.labelGap, alignMinLabel: "left", alignMaxLabel: "right", showMinLabel: true, showMaxLabel: true };
+}
+
+// ---------------------------------------------------------------------------
+// Il primo valore e il punto scelto, scritti sulla linea
+// ---------------------------------------------------------------------------
+
+// Lo spazio sotto la linea di base del testo a 12px (la discesa di Titillium con la sua interlinea):
+// serve a trasformare «la linea di base sta 12px sopra il centro del punto» nella distanza fra il
+// punto e il riquadro dell'etichetta, che è quella che ECharts chiede.
+const TEXT_DESCENT = 3;
+const TEXT_ASCENT = 11;
+
+export type LabelAlign = "left" | "right" | "center";
+
+// Il primo valore della serie, scritto sotto il suo punto (la linea di base a --chart-label-below,
+// 18px, dal centro): Titillium 600 nel grigio degli assi, sul filo del fondo. Il punto non si
+// disegna: la cifra basta.
+export function firstValueLabel(theme: Theme, text: string, dark = false, align: LabelAlign = "left"): EChartsLabel {
+  return {
+    show: true,
+    position: "bottom",
+    distance: theme.chart.labelBelow - TEXT_ASCENT,
+    align,
+    ...chartName(theme, false, dark ? theme.onDarkAxis : theme.axisText),
+    ...textHalo(theme, dark ? theme.surfaceDark : theme.card),
+    formatter: () => text
+  };
+}
+
+// L'etichetta del punto scelto («2024 · 350,4»): Titillium 700 in inchiostro, la linea di base a
+// --chart-label-above (12px) sopra il centro del punto; sotto il punto quando sopra c'è il nome di
+// una fascia (gli anni di previsione). Vicino ai bordi si allinea verso l'interno.
+export function pickedLabel(theme: Theme, text: string, align: LabelAlign, below = false, dark = false): EChartsLabel {
+  return {
+    show: true,
+    position: below ? "bottom" : "top",
+    distance: below ? theme.chart.labelBelow - TEXT_ASCENT : theme.chart.labelAbove - theme.chart.pointSelected / 2 - TEXT_DESCENT,
+    align,
+    ...chartName(theme, true, dark ? theme.onDark : theme.ink),
+    ...textHalo(theme, dark ? theme.surfaceDark : theme.card),
+    formatter: () => text
+  };
+}
+
+// Da che parte allineare un'etichetta sopra un punto: verso il centro vicino ai bordi.
+export function labelAlign(position: number): LabelAlign {
+  return position > 0.66 ? "right" : position < 0.34 ? "left" : "center";
 }
 
 // I margini del disegno dentro il riquadro, con le etichette degli assi comprese. Una pagina

@@ -1207,9 +1207,13 @@ export function categoryListStage(items: readonly CategoryBarItem[], options: Ca
   const rows = items
     .map(item => {
       const share = breakdownShare(item.value, total);
-      const figure = rowFigure ? rowFigure(item) : `${categoryShare(item, total)} · ${formatCompactMoney(item.value)}`;
+      // La quota in inchiostro, l'importo dopo il punto in grigio (.bar-row-figure small): si legge
+      // prima la quota, che è la risposta.
+      const figure = rowFigure
+        ? escapeHtml(rowFigure(item))
+        : `${escapeHtml(categoryShare(item, total))} <small>· ${escapeHtml(formatCompactMoney(item.value))}</small>`;
       const width = Math.max(0, Math.min(100, share));
-      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${escapeHtml(figure)}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${figure}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
     })
     .join("");
   return `<ul class="bar-rows" aria-label="${escapeHtml(ariaLabel)}">${rows}</ul>`;
