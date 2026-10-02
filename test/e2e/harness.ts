@@ -351,13 +351,14 @@ export function sitePageFor(page: Page): SitePage {
 }
 
 // «Dati caricati» delle Misure comuni: il selettore ready c'è, la frase-risposta non è vuota e non
-// ha .value-skeleton, nessun elemento ha aria-busy="true". Nessuna pagina li lascia accesi a dati
-// arrivati, nemmeno nei details chiusi (misurato sul ramo d'integrazione).
+// ha .value-skeleton, nessun elemento ha aria-busy="true" fuori da un <details> chiuso. Dentro un
+// details chiuso i dati possono arrivare solo all'apertura (su /pensioni state-account.json si
+// scarica quando il lettore apre «Altre domande», integrazione aaf06e26): li aspetta openAllDetails().
 function dataArrived(selectors: { readonly ready: string; readonly answer: string }): boolean {
   if (document.querySelector(selectors.ready) === null) return false;
   const answer = document.querySelector(selectors.answer);
   if (answer === null || answer.textContent.trim() === "") return false;
-  return document.querySelector(".value-skeleton, [aria-busy='true']") === null;
+  return [...document.querySelectorAll(".value-skeleton, [aria-busy='true']")].every(element => element.closest("details:not([open])") !== null);
 }
 
 // Dice quale delle condizioni di dataArrived manca, per un messaggio d'errore che serva.
@@ -367,7 +368,9 @@ function describeMissingData(selectors: { readonly ready: string; readonly answe
   const answer = document.querySelector(selectors.answer);
   if (answer === null) missing.push(`manca ${selectors.answer}`);
   else if (answer.textContent.trim() === "") missing.push(`${selectors.answer} è vuoto`);
-  const busy = [...document.querySelectorAll(".value-skeleton, [aria-busy='true']")].slice(0, 5);
+  const busy = [...document.querySelectorAll(".value-skeleton, [aria-busy='true']")]
+    .filter(element => element.closest("details:not([open])") === null)
+    .slice(0, 5);
   for (const element of busy)
     missing.push(`in caricamento: ${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`}.${[...element.classList].join(".")}`);
   return missing.join("; ");
@@ -713,11 +716,13 @@ export async function toggleEuroSwitch(euroSwitch: Locator): Promise<void> {
 // la griglia le allunga all'altezza della vicina, e il vuoto in fondo viene da lì, non da loro.
 export const CARD_SELECTOR = "main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)";
 
-// Apre ogni <details> della pagina e aspetta che i grafici dentro si ridisegnino. Li lascia aperti.
+// Apre ogni <details> della pagina, aspetta i dati che arrivano solo all'apertura (nessun
+// .value-skeleton né aria-busy="true" rimasto) e che i grafici dentro si ridisegnino. Li lascia aperti.
 export async function openAllDetails(page: Page): Promise<void> {
   await page.evaluate(() => {
     for (const details of document.querySelectorAll("details")) details.open = true;
   });
+  await page.waitForFunction(() => document.querySelector(".value-skeleton, [aria-busy='true']") === null, undefined, { timeout: DATA_TIMEOUT_MS });
   // L'evento toggle arriva in un compito successivo e i grafici che si ridisegnano al toggle
   // cambiano a loro volta l'altezza della pagina: due giri di attesa, non uno.
   for (let round = 0; round < 2; round += 1) {

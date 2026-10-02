@@ -493,7 +493,8 @@ check(
       ["generalGovernment", latest.generalGovernment],
       ["other", latest.other]
     ] as const) {
-      assert.equal(await readText(rowFigure(key)), share(value, latest.total), `la quota di ${key} sulla sua riga`);
+      // Ogni riga porta «% · €» (876fcb23, categoryListStage).
+      assert.equal(await readText(rowFigure(key)), `${share(value, latest.total)} · ${billions(value)}`, `quota ed euro di ${key} sulla sua riga`);
     }
     // La risposta è detta in parole sulle quote; gli euro stanno nei dettagli (spec D38, /pensioni).
     assert.equal(await readText(scene.locator("[data-playground-answer] b")), "Metà dai contributi, metà dalle tasse di tutti");
@@ -520,7 +521,11 @@ check(
       pensions.receipts.find(item => item.year === 2022),
       "entrate 2022"
     );
-    assert.equal(await readText(rowFigure("generalGovernment")), share(row.generalGovernment, row.total), "la quota del 2022 sulla riga");
+    assert.equal(
+      await readText(rowFigure("generalGovernment")),
+      `${share(row.generalGovernment, row.total)} · ${billions(row.generalGovernment)}`,
+      "quota ed euro del 2022 sulla riga"
+    );
     assert.ok((await readText(scene.locator(".playground-readout"))).includes(`Entrate totali ${billions(row.total)}`));
     // D30: la scelta del lettore resta anche quando cambia l'anno, nella pagina e nell'indirizzo.
     assert.equal(await voce.getAttribute("aria-pressed"), "true", "cambiando anno la voce scelta resta");
@@ -636,10 +641,13 @@ check(
       false,
       "«Dettagli, metodo e fonte» parte chiuso"
     );
-    // Il limite più importante resta visibile, nella didascalia sotto il grafico (D38).
+    // La didascalia dice chi ha fatto il calcolo e spiega il tratteggio dove si vede (876fcb23); il
+    // limite («non dice quanto paga ciascun occupato») è nei dettagli, o nella didascalia se non c'è tratteggio.
     const caption = await readText(scene.locator(".card-caption"));
-    assert.ok(caption.includes("Non dice quanto paga ciascun occupato"), `il limite visibile: ${caption}`);
+    assert.ok(caption.includes("calcolo del portale"), `chi ha fatto il calcolo: ${caption}`);
+    assert.ok(/Tratteggio: cambio di serie Eurostat nel \d{4}|Non dice quanto paga ciascun occupato/.test(caption), `tratteggio o limite: ${caption}`);
     await openDetails(scene);
+    assert.ok((await allText(scene)).includes("non dice quanto paga ciascun occupato"), "il limite sta nei dettagli");
     const readout = await readText(scene.locator(".playground-readout"));
     assert.ok(readout.includes(`Occupati ${FORMATS.it.one.format(must(row.employed, "occupati") / 1e6)} milioni`), readout);
     assert.ok(readout.includes(`Pensionati ${FORMATS.it.one.format(must(row.pensioners, "pensionati") / 1e6)} milioni`), readout);
@@ -848,7 +856,7 @@ check(
     assert.equal(await scene.locator('button.bar-row[data-stage-value="generalGovernment"]').getAttribute("aria-pressed"), "true");
     assert.equal(
       await readText(scene.locator('button.bar-row[data-stage-value="generalGovernment"] .bar-row-figure')),
-      `${FORMATS.it.one.format((row.generalGovernment / row.total) * 100)}%`
+      `${FORMATS.it.one.format((row.generalGovernment / row.total) * 100)}% · ${billions(row.generalGovernment)}`
     );
     assert.equal(await scene.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2015");
     await page.waitForFunction(() => Math.abs(document.getElementById("pensions-funding")?.getBoundingClientRect().top ?? 9999) < 200);
