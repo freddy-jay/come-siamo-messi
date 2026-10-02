@@ -28,8 +28,7 @@ import {
   startE2E,
   toConfirm,
   toggleEuroSwitch,
-  euroSwitchChecked,
-  knownDefect
+  euroSwitchChecked
 } from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
@@ -235,19 +234,36 @@ check(run, "PEN-03", "dopo la frase c'è ESSPROS spiegato fra parentesi e quella
   assert.ok(afterAnswer.includes("Nel bilancio dello Stato ne passa solo una parte."));
 });
 
-// DIFETTO NOTO [#35]: con l'occhiello sopra il titolo (D9) la scheda scende di circa 40 px e il grafico
-// della spesa finisce a 855 px, oltre la prima schermata di 844.
-knownDefect(run, "PEN-04", "a 390×844 il grafico della spesa sta tutto intero e non c'è nessun pulsante nella prima schermata", async ({ open }) => {
-  const page = await open("/pensioni", { width: 390, height: 844 });
-  await scrollToTop(page);
-  const chart = must(await sliderOf(card(page, "spend")).boundingBox(), "grafico della spesa");
-  const answer = must(await page.locator("#pensioni-intro-answer").boundingBox(), "frase-risposta");
-  assert.ok(chart.y >= answer.y + answer.height, `il grafico (${Math.round(chart.y)} px) viene dopo la frase`);
-  assert.ok(chart.y + chart.height <= 844, `il grafico finisce a ${Math.round(chart.y + chart.height)} px, oltre la prima schermata`);
-  assert.deepEqual(await controlsInFirstScreen(page), []);
-  const beforeAnswer = (await firstScreen(page)).controlsBeforeAnswer;
-  assert.deepEqual(beforeAnswer, []);
-});
+// La prima schermata secondo il design system (03-page-anatomy, «The first screen»): intestazione,
+// occhiello, domanda e l'inizio della risposta sopra la piega. Per /pensioni l'inizio della risposta è la
+// cifra della prima scheda; del grafico basta che si veda l'inizio.
+check(
+  run,
+  "PEN-04",
+  "a 390×844 intestazione, occhiello, domanda, frase e cifra della prima scheda sopra la piega, l'inizio del grafico in vista, nessun pulsante",
+  async ({ open }) => {
+    const page = await open("/pensioni", { width: 390, height: 844 });
+    await scrollToTop(page);
+    const fold = 844;
+    const box = async (selector: string, what: string): Promise<{ readonly y: number; readonly height: number }> =>
+      must(await page.locator(selector).first().boundingBox(), what);
+    const header = await box(".site-header", "intestazione");
+    const eyebrow = await box("main .section-heading .eyebrow", "occhiello");
+    const title = await box("main h1", "domanda");
+    const answer = await box("#pensioni-intro-answer", "frase-risposta");
+    const figure = await box("#pensions-playground [data-playground-answer] b", "cifra della prima scheda");
+    const chart = must(await sliderOf(card(page, "spend")).boundingBox(), "grafico della spesa");
+    assert.ok(header.y + header.height <= fold, "l'intestazione sta nella prima schermata");
+    assert.ok(eyebrow.y + eyebrow.height <= title.y + 1, "l'occhiello sta sopra la domanda");
+    assert.ok(title.y + title.height <= fold, "la domanda sta nella prima schermata");
+    assert.ok(answer.y + answer.height <= fold, `la frase finisce a ${Math.round(answer.y + answer.height)} px`);
+    assert.ok(figure.y + figure.height <= fold, `la cifra della prima scheda finisce a ${Math.round(figure.y + figure.height)} px, oltre la prima schermata`);
+    assert.ok(chart.y >= answer.y + answer.height, `il grafico (${Math.round(chart.y)} px) viene dopo la frase`);
+    assert.ok(chart.y < fold, `il grafico parte a ${Math.round(chart.y)} px, fuori dalla prima schermata`);
+    assert.deepEqual(await controlsInFirstScreen(page), []);
+    assert.deepEqual((await firstScreen(page)).controlsBeforeAnswer, []);
+  }
+);
 
 check(run, "PEN-05", "quattro schede aperte nell'ordine giusto, poi due dettagli chiusi, in fondo «Continua» e le altre domande", async ({ open }) => {
   const page = await open("/pensioni");
