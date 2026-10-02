@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=240">
-    <link rel="stylesheet" href="/styles.css?v=240">
-    <script type="module" src="/app.js?v=240"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=246">
+    <link rel="stylesheet" href="/styles.css?v=246">
+    <script type="module" src="/app.js?v=246"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -169,7 +169,7 @@
                with the snapshot figures: app.js rewrites it for the chosen year and reading. -->
           <div class="account-head">
             <h2>Where does the money come from, and where does it go?</h2>
-            <p data-account-answer>In 2025 the State budget authorised €941.6bn of spending against €754.6bn of expected revenue.</p>
+            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spending authorised by the State budget</span><b data-lead="account-card-value">€941.6bn</b><small data-lead="account-card-note">against €754.6bn of expected revenue</small></p>
           </div>
           <button class="sankey-back" id="sankey-back" type="button" hidden>← Back</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
@@ -213,14 +213,14 @@
               </div>
               <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
               <p class="account-interest-note" data-account-interest-note></p>
+              <div class="account-source-note">
+                <p>The figures are <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>: the spending authorised and the revenue expected by year end, not what the State actually paid or collected. <a href="/en/previsto-e-speso">The comparison with what was paid and collected is in Planned vs spent&nbsp;→</a></p>
+                <div id="account-source-links"></div>
+              </div>
             </div>
           </details>
         </div>
 
-        <div class="account-source-note">
-          <p>The figures are <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>: the spending authorised and the revenue expected by year end, not what the State actually paid or collected. <a href="/en/previsto-e-speso">The comparison with what was paid and collected is in Planned vs spent&nbsp;→</a></p>
-          <div id="account-source-links"></div>
-        </div>
       </section>
 
       <section class="trend-section" id="andamento">

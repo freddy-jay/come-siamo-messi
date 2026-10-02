@@ -1060,6 +1060,8 @@ html.nav-locked { overflow: hidden; }
 .account-head { padding: 24px 24px 8px; }
 .account-head h2 { margin: 0 0 8px; }
 .account-head p { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
+/* La risposta del conto (D38) ha la forma di quella delle schede: etichetta, cifra, una nota. */
+.account-head .account-answer { margin: 4px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: inherit; line-height: inherit; }
 /* Quando anno, lettura e suggerimento non stanno sulla riga di «Rendiconto 2025» (a 820px) la
    riga va a capo intera, invece di spezzare le parole dentro le pillole («Come / pubblicato»). */
 .sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
@@ -1076,6 +1078,7 @@ html.nav-locked { overflow: hidden; }
 .account-details .sankey-toolbar { min-height: 0; padding: 0; border-bottom: 0; }
 .sankey-shell > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
 .account-interest-note { margin: 0; max-width: var(--measure); }
+.card-details-body > .account-source-note { margin: 0; padding: 0; }
 .sankey-back { margin: 12px 24px 0; }
 .sankey-back[hidden] { display: none; }
 .sankey-toolbar-actions .value-switch button { font-size: 12px; }
@@ -2250,7 +2253,7 @@ dialog h3 { margin-top: 32px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
   /* Home, elenco del conto su telefono: una tinta sola per le barre (il primario del sito),
      rossa per la parte non coperta. La traccia deve staccare dalla card var(--surface-soft). */
-  .account-ledger-lead { margin: 0 0 16px; font-size: 16px; }
+  .account-ledger-lead { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; }
   .account-ledger-base { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
   /* Niente vaschetta di sfondo: nessun grigio arriva a 3:1 sia sulla card sia sul rosso,
      e il 100% ora è scritto (quota accanto all'importo, base dichiarata sopra l'elenco). */
@@ -2770,7 +2773,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Home: elenco delle fonti della scheda del conto, richiudibile. Sta sotto la nota, a tutta
    larghezza, e si legge da sinistra a ogni larghezza, come già sul telefono: aperto nella colonna
    stretta di destra lasciava un vuoto di 800px accanto a sei righe allineate a destra. */
-.account-sources summary { min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 700; cursor: pointer; }
+.account-sources > p { margin: 0 0 4px; color: var(--ink); font-weight: 700; }
 .account-sources ul { margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; justify-items: start; list-style: none; }
 .account-source-note .account-sources a { display: inline; }
 .account-sources small { display: block; color: var(--muted); font-size: 12px; }

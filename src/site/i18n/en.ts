@@ -1307,10 +1307,11 @@ export const EN: Readonly<Record<string, string>> = {
   "resta sopra zero, ma è calato": "still above zero, but lower",
   "resta sopra zero, ed è cresciuto": "still above zero, and higher",
   "resta sopra zero, allo stesso livello": "still above zero, at the same level",
-  "Nel {0} il bilancio dello Stato autorizzava {1} di spese a fronte di {2} di entrate previste.":
-    "In {0} the State budget authorised {1} of spending against {2} of expected revenue.",
   "Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.":
     "Bars in proportion to the account total: the two columns read on the same scale.",
+  "importi rivalutati a euro {0}": "amounts revalued to {0}\u00a0euros",
+  "{0}, spese autorizzate dal bilancio dello Stato": "{0}, spending authorised by the State budget",
+  "a fronte di {0} di entrate previste": "against {0} of expected revenue",
   "una parte": "part",
   "da finanziare": "to be financed",
   "Le entrate previste coprono {0} delle spese autorizzate: restano {1} “{2}”.": "Expected revenue covers {0} of authorised spending: {1} remain “{2}”.",

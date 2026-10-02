@@ -573,3 +573,19 @@ export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters,
   const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
   return row === undefined ? null : debtHoldersFigure(t, formatters, row);
 }
+
+// La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le
+// spese che il bilancio dello Stato autorizza nell'anno, con le entrate previste nella nota. Sono
+// previsioni definitive di competenza, non pagamenti né incassi. valueNote: la nota della rivalutazione.
+export function accountCardFigure(t: Translate, formatters: MoneyFormatters, year: number, spending: number, revenue: number, valueNote: string): CardFigure {
+  return {
+    label: t`${year}, spese autorizzate dal bilancio dello Stato`,
+    value: billions(t, formatters, spending),
+    note: [t`a fronte di ${billions(t, formatters, revenue)} di entrate previste`, valueNote].filter(Boolean).join(" · ")
+  };
+}
+
+export function accountLatestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
+  const row = data.series.at(-1);
+  return row === undefined ? null : accountCardFigure(t, formatters, row.year, row.actual.finalSpending, row.actual.finalRevenue, "");
+}
