@@ -4,6 +4,8 @@
 // un numero della fonte (la quota di IVA e accise, il giorno di liberazione, lo scenario del
 // risparmio) è un calcolo del portale, che la pagina etichetta come tale.
 import { assertNever, PortalError } from "./errors.ts";
+import type { CardFigure } from "./leads.ts";
+import { numberFormat } from "./text.ts";
 import type {
   EuroJourneyCase,
   EuroJourneyCaseId,
@@ -13,7 +15,8 @@ import type {
   EuroJourneyRate,
   EuroJourneySnapshot,
   EuroJourneyYield,
-  InflationSnapshot
+  InflationSnapshot,
+  Translate
 } from "./types.ts";
 
 // I profili, nell'ordine dei bottoni della pagina.
@@ -422,4 +425,51 @@ export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly 
   const year = snapshot.coverage.latestYear;
   const latest = journey(snapshot, "average", "average", year);
   return latest === null ? null : { year, gross: latest.gross, goods: allocateCoins(latest).counts.goods };
+}
+
+// Il nome di un profilo, come lo dicono le pillole e la risposta della scheda delle monete.
+export function journeyCaseName(t: Translate, id: EuroJourneyCaseId): string {
+  switch (id) {
+    case "low":
+      return t`Stipendio basso`;
+    case "average":
+      return t`Stipendio medio`;
+    case "high":
+      return t`Stipendio alto`;
+    case "family":
+      return t`Famiglia`;
+    default:
+      return assertNever(id, "journeyCaseName");
+  }
+}
+
+// La risposta della scheda delle monete (quante delle cento arrivano nel carrello) e le due cifre
+// di contorno, per un profilo e un anno. Le usano la pagina e scripts/build-leads.ts, che le scrive
+// nell'HTML per la prima resa: lo stipendio medio, l'ultimo anno, la spesa media.
+export function coinsFigures(
+  t: Translate,
+  locale: string,
+  caseId: EuroJourneyCaseId,
+  year: number,
+  value: Journey
+): { readonly answer: CardFigure; readonly before: CardFigure; readonly perGoods: CardFigure } {
+  const { counts } = allocateCoins(value);
+  const before = counts.employer + counts.employee + counts.incomeTax;
+  const cents = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value.labourPerGoods);
+  return {
+    answer: {
+      label: t`${journeyCaseName(t, caseId)}, ${year}: monete che arrivano nel carrello`,
+      value: t`${counts.goods} su 100`,
+      note: t`Le altre ${100 - counts.goods} vanno in contributi, imposte sul reddito, IVA e accise.`
+    },
+    before: { label: t`Prima della busta paga`, value: t`${before} monete`, note: t`contributi e imposte sul reddito, prima ancora dello stipendio netto` },
+    perGoods: { label: t`Per mettere 1 euro nel carrello`, value: `${cents}\u00a0€`, note: t`è quanto deve costare il lavoro` }
+  };
+}
+
+// La scheda delle monete alla prima resa.
+export function defaultCoinsFigures(t: Translate, locale: string, snapshot: EuroJourneySnapshot): ReturnType<typeof coinsFigures> | null {
+  const year = snapshot.coverage.latestYear;
+  const value = journey(snapshot, "average", "average", year);
+  return value === null ? null : coinsFigures(t, locale, "average", year, value);
 }

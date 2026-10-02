@@ -76,7 +76,7 @@ export interface TimeLineOptions {
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
   readonly breakLabel?: string | undefined;
-  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sotto la tela,
+  // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sopra la tela,
   // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
   // la chiede /pensioni; le altre pagine la prendono quando passano all'anatomia nuova, e fino ad
   // allora il loro grafico resta com'era. La riga «anno · valore» sopra la tela della PR #24 non
@@ -992,8 +992,10 @@ export function mountCategoryBars(
   if (node === null) return;
   const library = echartsLibrary();
   if (!library) {
+    // Con le stesse opzioni: senza la base pubblicata le quote si rifacevano sul loro totale
+    // (100,1 su /ricchezza) e la barra diceva 60,3% mentre la risposta diceva 60,4% (D29).
     drawWhenEchartsArrives(node, () => {
-      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, options);
     });
     return;
   }

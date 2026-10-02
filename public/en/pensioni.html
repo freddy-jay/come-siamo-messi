@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
-    <link rel="stylesheet" href="/styles.css?v=226">
-    <script type="module" src="/app.js?v=226"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -106,7 +106,7 @@
 
         <article class="analysis-playground playground-split" id="pensions-playground" data-skeleton aria-labelledby="pensioni-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer></div></div>
+            <div><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-card-label">2024</span><b data-lead="pensions-card-value">€350.4bn</b><small data-lead="pensions-card-note">total pension spending (ESSPROS)</small></div></div></div>
             <div class="playground-controls" id="pensions-playground-controls"></div>
           </header>
           <div class="playground-stage" id="pensions-playground-stage"></div>
@@ -162,7 +162,7 @@
             </div>
             <div class="playground-readout" id="pension-readout"></div>
             <div class="playground-euro" id="pension-euro"></div>
-            <footer class="playground-foot"><p class="card-boundary" id="pension-story">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.</p><details class="supporting-details card-method"><summary>Method and limits</summary><p>Final appropriations (previsioni definitive di competenza) for mission 025 “Politiche previdenziali” in the State budget, from 2008: spending the budget authorises, not spending paid. The share is the ratio to authorised final spending in the same year, calculated by the portal; “In today’s euros” uses the ISTAT consumer price index.</p></details><p id="pension-source">Source: BDAP, State budget, mission 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Share</button></footer>
+            <footer class="playground-foot"><p class="card-boundary" id="pension-story">This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.</p><details class="supporting-details card-method"><summary>Method and limits</summary><p>Final appropriations (previsioni definitive di competenza) for mission 025 “Politiche previdenziali” in the State budget, from 2008: spending the budget authorises, not spending paid. The share is the ratio to authorised final spending in the same year, calculated by the portal; “In today’s euros” uses the ISTAT consumer price index.</p><p data-pension-real-change hidden></p></details><p id="pension-source">Source: BDAP, State budget, mission 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Share</button></footer>
           </article>
         </details>
 

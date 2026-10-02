@@ -3,6 +3,7 @@
 // per gli anni scoperti il fattore è null e chi disegna una serie più lunga deve dirlo.
 
 import type { AppContext } from "../context.ts";
+import { publishedEuroNote } from "../leads.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
 
@@ -59,9 +60,20 @@ export function inflationCoverageNote(ctx: AppContext, years: readonly number[])
 export function euroValueModeNote(ctx: AppContext, year?: number): string {
   if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
     return t`euro come pubblicati: l’indice ISTAT dei prezzi non copre il ${year}`;
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati dalla fonte, senza rivalutazione`;
+  return ctx.state.valueMode === "real" ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione` : publishedEuroNote(t);
+}
+
+// La stessa nota solo quando serve: con «Come pubblicato», che è la partenza, la dice una volta il
+// commutatore della pagina (D36), e ripeterla sotto ogni cifra in euro era rumore. Con «Rivalutato
+// a oggi» resta accanto alla cifra, perché lì il numero non è più quello della fonte.
+export function revaluedValueNote(ctx: AppContext, year?: number): string {
+  return ctx.state.valueMode === "real" ? euroValueModeNote(ctx, year) : "";
+}
+
+// La riga sotto una cifra in euro con la nota attaccata dopo « · » solo quando c'è.
+export function withRevaluedNote(ctx: AppContext, text: string, year?: number): string {
+  const note = revaluedValueNote(ctx, year);
+  return note ? `${text} · ${note}` : text;
 }
 
 // Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.

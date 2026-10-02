@@ -1,7 +1,7 @@
 // Il modello puro sta in europe-model.ts, i colori in theme.ts (letti dal :root di styles.css);
 // la versione (?v=) è quella con cui è stato caricato questo file.
 import { COUNTRIES, AGGREGATES, FUNCTIONS, observation, availableYears, historyYears, ranking, featuredCountries, fixedCountryColors } from "./europe-model.ts";
-import { europeLead, europeMetricNames, europeValueFormatter } from "./europe-lead.ts";
+import { europeAnswer, europeLead, europeMetricNames, europeUnitNames, europeValueFormatter } from "./europe-lead.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit } from "./europe-model.ts";
 import { siteTheme } from "./theme.ts";
 import {
@@ -23,7 +23,7 @@ import {
   textHalo
 } from "./chart-theme.ts";
 import { must, mustBe, PortalError } from "./errors.ts";
-import { echartsLibrary } from "./echarts.ts";
+import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { sharePage } from "./app/nav.ts";
 import type { EChartsGraphicRect, EChartsInstance, EChartsOption } from "./echarts.ts";
@@ -133,7 +133,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const historyPalette = siteTheme().countryPalette;
   const historyColor = (geo: string): string =>
     geo === "IT" ? siteTheme().italyBlue : AGGREGATES.includes(geo) ? siteTheme().aggregateGrey : (historyColors.get(geo) ?? siteTheme().aggregateGrey);
-  const units: Record<EuropeDisplayUnit, string> = { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
+  const units = europeUnitNames(t);
   const label = (geo: string): string => {
     if (!AGGREGATES.includes(geo)) return must(names.of(geo === "EL" ? "GR" : geo), `nome del paese ${geo}`);
     const description = must(snapshot.geographies[geo], `descrizione dell'aggregato ${geo}`);
@@ -163,12 +163,12 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const valueFormat = europeValueFormatter(t, locale);
   const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string => valueFormat(value, unit);
   // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
-  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? " €" : "%");
+  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? "\u00a0€" : "%");
   const gap = (a: number | null, b: number | null, unit: EuropeDisplayUnit = state.unit): string => {
     if (!isFiniteNumber(a) || !isFiniteNumber(b)) return t`Non disponibile`;
     const decimals = unit === "perCapita" ? 0 : 1;
     const delta = Number((a - b).toFixed(decimals));
-    return (unit === "perCapita" ? signedWhole : signedTenths).format(delta) + (unit === "perCapita" ? t` €/abitante` : t` punti percentuali`);
+    return (unit === "perCapita" ? signedWhole : signedTenths).format(delta) + (unit === "perCapita" ? t`\u00a0€/abitante` : t`\u00a0punti percentuali`);
   };
   // Le sigle della fonte, una sola volta e in ordine: "pb" diventa "[b][p]" -> in tabella si legge
   // "[bp]" e la legenda sotto la tabella traduce ogni lettera.
@@ -216,12 +216,14 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   // misura, l'anno) nei menu nuovi. Appesi al contenitore, escono dal DOM con lui.
   const host = document.createElement("div");
   root.replaceChildren(host);
+  // La classifica è una scheda del sito (D26): la testa ha la domanda e, sotto, la risposta in
+  // primary; prima la risposta stava fuori, in un riquadro tinto con la riga laterale, l'ultimo
+  // rimasto nel sito.
   host.innerHTML = `
-    <div class="europe-answer" data-answer data-output></div>
     <p class="europe-announcement" role="status" data-announcement></p>
     <div class="europe-visuals"><section class="europe-panel europe-ranking" id="${escapeHtml(panelId)}-classifica">
+        <header class="playground-head europe-head" data-output><div><h2 data-heading></h2><div class="europe-answer" data-answer></div></div></header>
         <div data-output>
-          <div class="europe-chart-heading"><h2 data-heading></h2></div>
           <p class="europe-chart-hint" data-ranking-subject></p>
           <p class="europe-chart-hint" data-ranking-note></p>
           <p class="europe-chart-hint europe-benchmark" data-benchmark></p>
@@ -250,27 +252,34 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         <p data-history-empty></p>
         <div class="europe-history" data-history role="img"></div>
         <p class="europe-chart-hint" data-history-flags></p>
-        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table></div><p class="europe-chart-hint" data-history-table-note></p></details>
+        <details class="europe-history-details"><summary>${escapeHtml(t`Apri tutti i valori storici`)}</summary><div class="europe-table-scroll" data-history-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori, scorre se non entra`)}"></div><p class="europe-chart-hint" data-history-table-note></p></details>
         <footer class="playground-foot"><p class="card-boundary">${escapeHtml(t`Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).`)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </details></div>`;
 
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
+  // La tabella storica con cinque colonne di paesi a 390px scorre di lato di 14-21px: data-more
+  // accende la sfumatura sul bordo destro finché c'è altro da vedere (D32), come su /lavoro.
+  const historyTableBox = el("[data-history-table]");
+  const historyTableEdge = (): void => {
+    historyTableBox.toggleAttribute("data-more", historyTableBox.scrollLeft + historyTableBox.clientWidth < historyTableBox.scrollWidth - 1);
+  };
+  historyTableBox.addEventListener("scroll", historyTableEdge, { passive: true });
+  // Il riquadro cambia misura quando il dettaglio si apre o la finestra si allarga: l'osservatore
+  // sta sul nodo e non sulla finestra, così un rimontaggio (cambio di tema) non lascia ascoltatori.
+  new ResizeObserver(historyTableEdge).observe(historyTableBox);
   const selectEl = (selector: string): HTMLSelectElement => mustBe(host.querySelector(selector), HTMLSelectElement, selector);
   const charts: EChartsInstance[] = [];
-  // Se la libreria non è arrivata (rete lenta, blocco del browser) il riquadro sparisce e la
-  // pagina resta leggibile con la tabella dei valori: prima questa pagina era l'unica a
-  // fermarsi con un errore, mentre le altre quattro degradavano. Ora fanno tutte così.
+  // La pagina non aspetta la libreria dei grafici: la risposta, la classifica in parole e le
+  // tabelle si scrivono appena arrivano i dati, e i due grafici nascono quando ECharts è pronto (in
+  // fondo, echartsReady). Finché non c'è, initChart restituisce null e render() salta il disegno;
+  // i riquadri tengono la loro altezza dal CSS. Se la libreria non arriva (rete lenta, blocco del
+  // browser) i riquadri spariscono e la pagina resta leggibile con la tabella dei valori.
   const initChart = (selector: string): EChartsInstance | null => {
-    const node = el(selector);
-    const chart = echartsLibrary()?.init(node, null, { renderer: "svg" }) ?? null;
-    if (!chart) {
-      node.hidden = true;
-      return null;
-    }
-    charts.push(chart);
+    const chart = echartsLibrary()?.init(el(selector), null, { renderer: "svg" }) ?? null;
+    if (chart) charts.push(chart);
     return chart;
   };
-  const bars = initChart("[data-bars]");
+  let bars = initChart("[data-bars]");
   let history: EChartsInstance | null = null;
   let historyOption: EChartsOption | null = null;
   // Lo spessore delle barre e la misura dei punti dipendono dalla larghezza dei due grafici
@@ -349,13 +358,6 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     host.querySelectorAll("[data-output]").forEach(node => {
       mustBe(node, HTMLElement, "[data-output]").hidden = !years.length;
     });
-    const unitHelp =
-      state.unit === "gdp"
-        ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.`
-        : state.unit === "spending"
-          ? t`Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.`
-          : t`Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.`;
-
     renderMethod();
     if (!years.length) return;
     // Da qui in poi l'anno c'è per forza: la riga sopra ha appena scelto l'ultimo disponibile.
@@ -382,7 +384,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // storica non poteva averla in nessun modo e il tratteggio "aggregato" non compariva mai.
     const pickable = [...AGGREGATES, ...[...COUNTRIES].sort((a, b) => label(a).localeCompare(label(b), locale))];
     el("[data-history-countries]").innerHTML =
-      `<legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend>${pickable.map(geo => `<label><input type="checkbox" data-history-geo="${geo}" ${historyGeos.includes(geo) ? "checked" : ""}${!historyGeos.includes(geo) && geo !== "IT" && !AGGREGATES.includes(geo) && pickedCountries >= historyPalette.length ? " disabled" : ""}>${escapeHtml(label(geo))}</label>`).join("")}${pickedCountries >= historyPalette.length ? `<p class="europe-chart-hint">${escapeHtml(t`Puoi confrontare fino a ${historyPalette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.`)}</p>` : ""}`;
+      `<legend>${escapeHtml(t`Paesi e aggregati nella serie storica`)}</legend>${pickable.map(geo => `<label><input type="checkbox" data-history-geo="${geo}" ${historyGeos.includes(geo) ? "checked" : ""}${!historyGeos.includes(geo) && geo !== "IT" && !AGGREGATES.includes(geo) && pickedCountries >= historyPalette.length ? " disabled" : ""}><span>${escapeHtml(label(geo))}</span></label>`).join("")}${pickedCountries >= historyPalette.length ? `<p class="europe-chart-hint">${escapeHtml(t`Puoi confrontare fino a ${historyPalette.length} paesi oltre all’Italia: per aggiungerne un altro togline uno.`)}</p>` : ""}`;
     el("[data-flags]").textContent = flagLegend(visibleRows);
     const italy = must(
       data.find(row => row.geo === "IT"),
@@ -407,10 +409,12 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       : skipped === 1
         ? t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.`
         : t`Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: ${skipped} paesi non sono mostrati.`;
+    // Il testo del riquadro esce dalla funzione che lo scrive nell'HTML per la prima resa
+    // (europeAnswer, con scripts/build-leads.ts); la cifra passa da showCell, che aggiunge la sigla
+    // di una segnalazione Eurostat quando c'è.
+    const answer = europeAnswer(t, locale, snapshot, { metric: state.metric, unit: state.unit, year, aggregate: state.aggregate });
     el("[data-answer]").innerHTML =
-      `<div class="europe-result-main"><span>${escapeHtml(t`Italia`)} · ${escapeHtml(metricNames[state.metric])} · ${year}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(units[state.unit])}</span></div>
-      <div class="europe-result-context"><strong>${escapeHtml(italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`Non disponibile`)}</strong><span>${escapeHtml(t`tra gli Stati UE con dati, dal valore più alto al più basso`)}${italyRank?.tied ? ` · ${escapeHtml(t`a pari merito`)}` : ""}</span></div>
-      <p class="europe-result-note">${escapeHtml(unitHelp)}${state.metric === "pensions" ? ` ${escapeHtml(t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`)}` : ""}</p>`;
+      `<div class="europe-result-main"><span>${escapeHtml(answer.heading)}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(answer.unit)}</span></div><div class="europe-result-context"><strong>${escapeHtml(answer.rank)}</strong><span>${escapeHtml(answer.rankNote)}</span></div><p class="europe-result-note">${escapeHtml(answer.note)}</p>`;
     const rankSaid = italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`posizione non disponibile`;
     // Il valore porta già il simbolo (% o €): qui serve solo la coda che dice di che cosa è quota,
     // altrimenti l'annuncio dice "4,0% % del PIL".
@@ -480,22 +484,22 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // Nelle intestazioni della tabella storica torna il pallino della linea e la colonna Italia è
     // evidenziata come nella classifica: il colore è l'unico modo per ritrovare la serie appena
     // vista nel grafico.
-    el("[data-history-table]").innerHTML =
-      `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
-        ...historyYearsList
-      ]
-        .reverse()
-        .map(
-          historyYear =>
-            `<tr><th scope="row">${historyYear}</th>${historyGeos
-              .map(geo => {
-                const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
-                historyCells.push(cell);
-                return `<td class="${geo === "IT" ? "is-italy" : ""}">${showCell(cell, state.unit, true)}</td>`;
-              })
-              .join("")}</tr>`
-        )
-        .join("")}</tbody></table>`;
+    historyTableBox.innerHTML = `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
+      ...historyYearsList
+    ]
+      .reverse()
+      .map(
+        historyYear =>
+          `<tr><th scope="row">${historyYear}</th>${historyGeos
+            .map(geo => {
+              const cell = observation(snapshot, state.metric, state.unit, geo, historyYear);
+              historyCells.push(cell);
+              return `<td class="${geo === "IT" ? "is-italy" : ""}">${showCell(cell, state.unit, true)}</td>`;
+            })
+            .join("")}</tr>`
+      )
+      .join("")}</tbody></table>`;
+    historyTableEdge();
     // La nota sta fuori dal riquadro che scorre di lato, quindi si legge per intero: la didascalia
     // dentro la tabella è larga quanto la tabella e con molti paesi scorre via a destra.
     el("[data-history-table-note]").textContent = [
@@ -866,6 +870,20 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   render();
   history = initChart("[data-history]");
   applyHistoryOption();
+  if (!bars)
+    void echartsReady().then(library => {
+      // Rimontato nel frattempo (cambio di tema): il montaggio nuovo ha i suoi grafici.
+      if (!barsBox.isConnected) return;
+      if (!library) {
+        barsBox.hidden = true;
+        historyBox.hidden = true;
+        return;
+      }
+      bars = initChart("[data-bars]");
+      history ??= initChart("[data-history]");
+      render();
+      applyHistoryOption();
+    });
   // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
   const named = window.location.hash.length > 1 ? host.querySelector(`.europe-panel#${CSS.escape(window.location.hash.slice(1))}`) : null;
   if (named) named.scrollIntoView({ block: "start" });

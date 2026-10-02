@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { MINUS, NBSP, numberFormat, unbreakable } from "../src/site/text.ts";
 import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 
@@ -57,6 +58,52 @@ void test("fra la cifra e la sua unità lo spazio non va a capo, in italiano e i
   );
 });
 
+// La stessa regola per le cifre scritte a mano, che il segnaposto qui sopra non vede: «100 €»,
+// «25.820 €», «50 milioni» nei moduli (commenti esclusi) e nel testo delle pagine statiche.
+const DIGIT_UNIT_AFTER_PLAIN_SPACE = /\d[ ](mila|milioni|mln|mld|miliardi|punti|€|thousand|million|billion|points)(?!\p{L})/gu;
+// E l'unità attaccata dopo, come coda di una cifra già scritta: formatter.format(x) + t` punti
+// percentuali` (lo scarto Italia-UE27 su /europa e /debito-pubblico diceva «+55,4 punti» con lo
+// spazio normale). Una stringa o un modello che comincia con uno spazio e poi l'unità.
+const UNIT_TAIL_AFTER_PLAIN_SPACE = /[`"'][ ](mila|milioni|mln|mld|miliardi|punti|€|thousand|million|billion|points|percentage points)(?!\p{L})/gu;
+
+// Un escape dello spazio indivisibile a cui è caduta la barra rovescia («100», l'escape e «€»
+// diventati «10000a0€»)
+// stampa le cifre del codice sulla pagina e passa tutte le altre scansioni: si cerca a parte.
+void test("nessun escape dello spazio indivisibile ha perso la barra", () => {
+  const broken = siteModules().flatMap(file =>
+    [...readSiteModule(file).matchAll(/(?<!\\u)00a0/g)].map(match => `src/site/${file}: …${match.input.slice(Math.max(0, match.index - 12), match.index + 6)}`)
+  );
+  assert.deepEqual(broken, []);
+});
+
+void test("le cifre scritte a mano si attaccano all'unità con lo spazio che non va a capo", () => {
+  const inModules = siteModules().flatMap(file =>
+    readSiteModule(file)
+      .split("\n")
+      .filter(line => !/^\s*(\/\/|\/?\*)/.test(line))
+      .flatMap(line =>
+        [...line.matchAll(DIGIT_UNIT_AFTER_PLAIN_SPACE), ...line.matchAll(UNIT_TAIL_AFTER_PLAIN_SPACE)].map(match => `src/site/${file}: …${match[0]}`)
+      )
+  );
+  const pages = [
+    ...readdirSync("public")
+      .filter(name => name.endsWith(".html"))
+      .map(name => `public/${name}`),
+    ...readdirSync("public/en")
+      .filter(name => name.endsWith(".html"))
+      .map(name => `public/en/${name}`)
+  ];
+  assert.ok(pages.length >= 30, `pagine lette: ${pages.length}`);
+  const inPages = pages.flatMap(page => {
+    const text = readFileSync(page, "utf8")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<script[\s\S]*?<\/script>/g, "")
+      .replace(/<[^>]+>/g, " ");
+    return [...text.matchAll(DIGIT_UNIT_AFTER_PLAIN_SPACE)].map(match => `${page}: …${match[0]}`);
+  });
+  assert.deepEqual([...inModules, ...inPages], [], "cifra e unità staccate da uno spazio normale: nei moduli \\u00a0, nelle pagine &nbsp;");
+});
+
 void test("ogni numero del sito passa da numberFormat", () => {
   const modules = siteModules();
   assert.ok(modules.length >= 25, `moduli letti: ${modules.length}`);
@@ -76,7 +123,7 @@ void test("ogni numero del sito passa da numberFormat", () => {
 // uno spazio normale, in nessuna scala: euro, milioni e miliardi, mila e milioni di persone, tacche
 // degli assi, dimensioni dei file.
 void test("i formattatori condivisi attaccano l'unità al numero con lo spazio che non va a capo", async () => {
-  assert.equal(NBSP, " ");
+  assert.equal(NBSP, "\u00a0");
   assert.equal(unbreakable("3,1 mld €"), `3,1${NBSP}mld${NBSP}€`);
   assert.doesNotMatch(numberFormat("it-IT", { style: "currency", currency: "EUR" }).format(30000), / /);
   // format.ts legge la lingua da <html lang> quando viene caricato: qui è l'italiano.

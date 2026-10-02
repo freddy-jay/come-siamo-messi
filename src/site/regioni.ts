@@ -22,6 +22,7 @@ import {
   axisTicks,
   barRadius,
   barThickness,
+  canvasFont,
   chartGrid,
   chartLine,
   chartName,
@@ -35,11 +36,21 @@ import {
   textHalo,
   zeroLine
 } from "./chart-theme.ts";
-import { echartsLibrary } from "./echarts.ts";
+import { echartsLibrary, echartsReady } from "./echarts.ts";
 import { mountYearControls } from "./app/chart-controls.ts";
 import { sharePage } from "./app/nav.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
-import { billionsLabel, mldLabel, rankByResidual, regionsLead, residual, residualChartLabels, residualLabel, residualTableRows } from "./regioni-model.ts";
+import {
+  billionsLabel,
+  mldLabel,
+  rankByResidual,
+  regionsLead,
+  residual,
+  residualChartLabels,
+  residualFigures,
+  residualLabel,
+  residualTableRows
+} from "./regioni-model.ts";
 import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -325,18 +336,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const stateCard = stateSpending ? cardNodes("regions-state-card") : null;
   const stateDetail = stateSpending ? mustBe(host.querySelector("[data-state-detail]"), HTMLDetailsElement, "[data-state-detail]") : null;
 
-  // Se la libreria non è arrivata (rete lenta, blocco del browser) il grafico sparisce e la
-  // tabella dei valori si apre da sola: la scheda resta leggibile.
-  const initChart = (target: RegionsCard): EChartsInstance | null => {
-    const chart = echartsLibrary()?.init(target.chart, null, { renderer: "svg" }) ?? null;
-    if (!chart) {
-      target.chart.hidden = true;
-      mustBe(target.article.querySelector(".regions-table-details"), HTMLDetailsElement, ".regions-table-details").open = true;
-    }
-    return chart;
+  // La pagina non aspetta la libreria dei grafici: risposta, cifre, note e tabelle si scrivono
+  // appena arrivano i dati, e i grafici nascono quando ECharts è pronto (in fondo, echartsReady).
+  // Finché non c'è, initChart restituisce null e i render lasciano stare il grafico; il riquadro
+  // tiene già la sua altezza dal CSS, quindi la pagina non si muove quando il disegno arriva.
+  const initChart = (target: RegionsCard): EChartsInstance | null => echartsLibrary()?.init(target.chart, null, { renderer: "svg" }) ?? null;
+  // Se la libreria non arriva (rete lenta, blocco del browser) il grafico sparisce e la tabella
+  // dei valori si apre da sola: la scheda resta leggibile.
+  const withoutChart = (target: RegionsCard): void => {
+    target.chart.hidden = true;
+    mustBe(target.article.querySelector(".regions-table-details"), HTMLDetailsElement, ".regions-table-details").open = true;
   };
-  const residualChart = initChart(residualCard);
-  const historyChart = initChart(historyCard);
+  let residualChart = initChart(residualCard);
+  let historyChart = initChart(historyCard);
   // La spesa dello Stato sta in un dettaglio chiuso: il suo grafico nasce quando il lettore lo
   // apre, perché dentro un <details> chiuso ECharts disegnerebbe una tela larga zero.
   let stateChart: EChartsInstance | null = null;
@@ -399,27 +411,14 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const year = state.year;
     const rows = rankByResidual(accounts, year);
     const ascending = [...rows].reverse();
-    const positive = rows.filter(row => row.residual > 0).length;
     const labels = residualChartLabels(accounts, year, locale);
     const width = widths.residual;
     const compact = compactAt(width);
     const theme = siteTheme();
-    const top = must(rows[0], "prima riga della classifica per residuo"),
-      bottom = must(rows.at(-1), "ultima riga della classifica per residuo");
-    // La fonte pubblica ventuno voci: diciannove regioni più Trento e Bolzano. Le regioni italiane
-    // sono venti, quindi la risposta dice "territori", non "regioni".
-    figures(
-      residualCard,
-      {
-        label: t`Territori che versano più di quanto ricevono`,
-        value: t`${positive} su ${rows.length}`,
-        note: t`nel ${year}: 19 regioni più Trento e Bolzano`
-      },
-      [
-        { label: t`Residuo più alto`, value: mld(top.residual, true), note: top.name },
-        { label: t`Residuo più basso`, value: mld(bottom.residual, true), note: bottom.name }
-      ]
-    );
+    // La risposta e le due estremità escono dalla stessa funzione che le scrive nell'HTML per la
+    // prima resa (residualFigures, con scripts/build-leads.ts).
+    const residualText = must(residualFigures(t, locale, accounts, year), "cifre della classifica per residuo");
+    figures(residualCard, residualText.answer, [residualText.highest, residualText.lowest]);
     residualCard.hint.innerHTML = `${escapeHtml(t`Entrate meno spese, in miliardi di euro, nel ${year}.`)} ${key(theme.primary, t`versa più di quanto riceve`)} ${key(theme.negative, t`riceve più di quanto versa`)}`;
     // Sotto il grafico, due note: che cosa succede toccando una regione, con l'avvertenza che gli
     // importi sono totali, e come i CPT contano la spesa delle sedi centrali dello Stato, che è la
@@ -674,6 +673,19 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
             areaStyle: { color: theme.negativeFill, origin: 0 }
           }
         ];
+    // Il margine destro si misura sull'etichetta del punto scelto quando cade sull'ultimo anno (sta
+    // a destra del punto): con il margine fisso, a 820 e 1280px «+52,5 mld €» usciva di 3-5px dal
+    // grafico e il «€» restava tagliato. La misura usa il carattere dell'etichetta (canvasFont).
+    const endLabels =
+      index !== last
+        ? []
+        : flows
+          ? [number(seriesValue(revenue, index), 1), number(seriesValue(spending, index), 1)]
+          : [compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)} ${t`mld €`}`];
+    const ruler = document.createElement("canvas").getContext("2d");
+    if (ruler) ruler.font = canvasFont(theme, true);
+    const endLabelWidth = ruler ? Math.max(0, ...endLabels.map(text => ruler.measureText(text).width)) : 0;
+    const historyRight = Math.max(compact ? 48 : 74, Math.ceil(endLabelWidth + 8 + pointSize(theme, "selected") / 2 + 8));
     historyChart?.resize();
     historyChart?.setOption(
       {
@@ -683,7 +695,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
         // Nessuna legenda dentro la tela: entrate e spese sono già nominate, con il loro colore,
         // nella riga sopra il grafico, come le legende di tutto il sito.
-        grid: chartGrid(theme, { right: compact ? 48 : 74, top: 32 }),
+        grid: chartGrid(theme, { right: historyRight, top: 32 }),
         tooltip: {
           ...chartTooltip(theme, "axis"),
           formatter: (params: readonly RegionsAxisParams[]) => {
@@ -1009,7 +1021,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     syncUrl();
     historyCard.article.scrollIntoView({ block: "start", behavior: "smooth" });
   }
-  if (residualChart) {
+  function bindResidualChart(residualChart: EChartsInstance): void {
     // Il nome sull'asse sta fuori dalla griglia, quindi lo raccoglie l'evento di ECharts.
     residualChart.on("click", params => {
       if (params.componentType !== "yAxis") return;
@@ -1028,7 +1040,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       openRegion(row === undefined ? undefined : byCode.get(row.code));
     });
   }
-  if (historyChart) {
+  function bindHistoryChart(historyChart: EChartsInstance): void {
     // Nella storia di una regione un anno è largo circa 12px a 390px: vale tutta la colonna
     // dell'anno, dentro la griglia.
     historyChart.getZr().on("click", event => {
@@ -1068,6 +1080,28 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // Un link con la misura della spesa dello Stato, o che punta alla sua scheda, la apre.
   if (stateDetail && (askedMeasure !== undefined || window.location.hash === "#regions-state-card")) stateDetail.open = true;
   render();
+  if (residualChart) bindResidualChart(residualChart);
+  if (historyChart) bindHistoryChart(historyChart);
+  // I grafici arrivano dopo le cifre: pronta la libreria, nascono nei loro riquadri e la pagina si
+  // ridisegna una volta (le cifre restano quelle, cambia solo il disegno). Se non arriva, le
+  // tabelle si aprono al posto dei grafici. Se nel frattempo la pagina è stata rimontata (cambio di
+  // tema) il contenitore è uscito dal DOM: ci pensa il montaggio nuovo.
+  if (!residualChart || !historyChart)
+    void echartsReady().then(library => {
+      if (!host.isConnected) return;
+      if (!library) {
+        withoutChart(residualCard);
+        withoutChart(historyCard);
+        if (stateCard) withoutChart(stateCard);
+        return;
+      }
+      residualChart ??= initChart(residualCard);
+      historyChart ??= initChart(historyCard);
+      if (residualChart) bindResidualChart(residualChart);
+      if (historyChart) bindHistoryChart(historyChart);
+      if (stateCard && stateDetail?.open === true) stateChart ??= initChart(stateCard);
+      render();
+    });
   // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
   const named = window.location.hash.length > 1 ? host.querySelector(`article#${CSS.escape(window.location.hash.slice(1))}`) : null;
   if (named) named.scrollIntoView({ block: "start" });

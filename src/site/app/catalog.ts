@@ -220,11 +220,15 @@ export function renderCatalog(ctx: AppContext, { resetVisible = false }: RenderC
   const shown = Math.min(state.visible, total);
   const singular = state.mode === "families" ? t`famiglia` : t`pubblicazione`;
   const plural = state.mode === "families" ? t`famiglie` : t`pubblicazioni`;
-  // La riga diceva "207 famiglie" sopra dodici schede: il lettore contava le schede e non
-  // capiva se la pagina fosse rotta. Quando le schede disegnate sono meno del totale la
-  // riga li dichiara entrambi; quando coincidono torna alla forma semplice.
+  // Senza filtri la riga dice quante famiglie ci sono in tutto («207 famiglie»): «12 di 207»
+  // sembrava già un filtro, e «Mostra altre» sotto le schede dice che ce ne sono altre. Con un
+  // filtro acceso, quando le schede disegnate sono meno dei risultati, la riga li dichiara
+  // entrambi. «Azzera filtri» c'è solo quando c'è qualcosa da azzerare.
+  const { search, content, theme, cadence } = state.filters;
+  const filtering = search.trim() !== "" || content !== "" || theme !== "" || cadence !== "";
   must(elements.resultCount, "#result-count").textContent =
-    shown < total ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(total)}` : numberFormatter.format(total);
+    filtering && shown < total ? t`${numberFormatter.format(shown)} di ${numberFormatter.format(total)}` : numberFormatter.format(total);
+  must(elements.reset, "#reset-filters").hidden = !filtering;
   must(elements.resultLabel, "#result-label").textContent = total === 1 ? singular : plural;
   grid.innerHTML =
     filtered.mode === "families"
@@ -415,6 +419,8 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
   must(elements.reset, "#reset-filters").addEventListener("click", () => {
     form.reset();
     readFilters(ctx);
+    // Azzerati i filtri il pulsante sparisce: il fuoco va sulla ricerca, non si perde nella pagina.
+    must(elements.search, "#search").focus();
   });
   must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");

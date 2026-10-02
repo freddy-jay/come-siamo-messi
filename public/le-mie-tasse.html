@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
-    <link rel="stylesheet" href="/styles.css?v=226">
-    <script type="module" src="/app.js?v=226"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -111,7 +111,7 @@
                lettore di schermo le rileggeva a ogni cifra digitata. Annuncia solo il totale,
                in #tax-live. -->
           <div class="tax-receipt-column">
-            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
+            <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty tax-receipt-loading"><span class="visually-hidden">Stiamo caricando i dati del rendiconto…</span><i></i><i></i><i></i><i></i><i></i><i></i></p></div>
             <!-- La parte che lo Stato prende in prestito, in una riga sua: il totale dello
                  scontrino qui sopra è la sola IRPEF, e le righe sommano a quello. -->
             <p class="tax-borrowed" id="tax-borrowed" hidden></p>
@@ -121,8 +121,8 @@
               <span>Reddito imponibile annuo</span>
               <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
             </label>
-            <p class="tax-field-note">Esempio: 30.000 €. Scrivi il tuo reddito imponibile.</p>
-            <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820 €)</button>
+            <p class="tax-field-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
+            <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
             <label for="tax-amount" class="field-box">
               <span>IRPEF stimata: puoi correggerla</span>
               <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>

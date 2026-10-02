@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=226">
-    <link rel="stylesheet" href="/styles.css?v=226">
-    <script type="module" src="/app.js?v=226"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -106,11 +106,12 @@
           <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">In the first quarter of 2026 the Italian household in the middle owns €178,262 in home, accounts and securities, after debts.</b> <span id="ricchezza-intro-context">This is the median wealth (half of households have less, half have more).</span></p>
         </div>
 
-        <article class="analysis-playground playground-split" id="wealth-playground" data-skeleton="bars switch" data-skeleton-bars="6" aria-labelledby="ricchezza-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-playground" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="ricchezza-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer></div></div>
+            <div><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-card-label">Richest 10%</span><b data-lead="wealth-card-value">60.4%</b><small data-lead="wealth-card-note">share of all net wealth in the first quarter of 2026</small></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
+          <div class="timeline-controls playground-years"></div>
           <div class="playground-stage" id="wealth-playground-stage"></div>
           <div class="playground-readout" id="wealth-playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
           <div class="playground-euro" id="wealth-playground-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
@@ -139,11 +140,12 @@
           </div>
         </article>
 
-        <article class="analysis-playground playground-split" id="wealth-composizione" data-skeleton="bars switch" data-skeleton-bars="7" aria-labelledby="wealth-composizione-title" aria-busy="true">
+        <article class="analysis-playground playground-split" id="wealth-composizione" data-skeleton="bars" data-skeleton-bars="7" aria-labelledby="wealth-composizione-title" aria-busy="true">
           <header class="playground-head">
             <div><h2 id="wealth-composizione-title">What is this wealth made of?</h2><p id="wealth-composizione-lead">Homes, accounts, bonds and shares, businesses: what household wealth is made up of, and how much debts weigh on it.</p><div class="playground-answer" data-playground-answer></div></div>
             <div class="playground-controls" id="wealth-composizione-controls"></div>
           </header>
+          <div class="timeline-controls playground-years"></div>
           <div class="playground-stage" id="wealth-composizione-stage"></div>
           <div class="playground-readout" id="wealth-composizione-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
           <div class="playground-euro" id="wealth-composizione-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>

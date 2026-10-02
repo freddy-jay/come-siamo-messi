@@ -4,6 +4,7 @@
 // nell'HTML e quella riscritta nel browser escono così dalla stessa funzione.
 import { must } from "./errors.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
+import type { CardFigure } from "./leads.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 
 // Un trimestre o un anno della serie, con gli estremi in millisecondi: start e end delimitano
@@ -25,9 +26,11 @@ export interface GovernmentSpan {
   readonly truncated: boolean;
 }
 
-// La frase d'apertura in due parti, come su /pensioni: la risposta sull'Italia in grassetto, il
-// confronto con la UE-27 dopo, in tondo.
+// La frase d'apertura in tre parti: il governo e il periodo in tondo, poi la risposta sull'Italia
+// in grassetto (D9: in grassetto solo la risposta, non tutta la frase), poi il confronto con la
+// UE-27, in tondo.
 export interface Lead {
+  readonly intro: string;
   readonly answer: string;
   readonly more: string;
 }
@@ -225,7 +228,8 @@ export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   const say = (value: number, still: string): string => (value > 0 ? t`${words.people(value)} in più` : value < 0 ? t`${words.people(value)} in meno` : still);
   const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
   return {
-    answer: t`Con il ${words.governmentName(government)}, ${range}, gli occupati sono ${say(delta("employed"), t`rimasti fermi`)}, i disoccupati ${say(delta("unemployed"), t`fermi`)} e gli inattivi ${say(delta("inactive"), t`fermi`)}.`,
+    intro: t`Con il ${words.governmentName(government)}, ${range},`,
+    answer: t`gli occupati sono ${say(delta("employed"), t`rimasti fermi`)}, i disoccupati ${say(delta("unemployed"), t`fermi`)} e gli inattivi ${say(delta("inactive"), t`fermi`)}.`,
     more: ""
   };
 }
@@ -253,7 +257,7 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
         ? t`è calata ${words.ofArticle(value)}${words.percent(Math.abs(value))}`
         : t`è rimasta ferma`;
   const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[it.end], "ultimo periodo"))}`;
-  const sentence = t`${range}, con il ${words.governmentName(government)}, il PIL italiano ${grew(it.value)}.`;
+  const intro = t`${range}, con il ${words.governmentName(government)},`;
   // Se la serie europea finisce in un altro trimestre lo si dice: la stessa frase farebbe
   // passare per stesso periodo un confronto sbilanciato.
   const more = !eu
@@ -261,7 +265,7 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
     : eu.end === it.end
       ? t`Nello stesso periodo la media UE-27 ${grewF(eu.value)}.`
       : t`La media UE-27, fino al ${words.periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grewF(eu.value)}.`;
-  return { answer: `${sentence.charAt(0).toLocaleUpperCase(locale)}${sentence.slice(1)}`, more };
+  return { intro: `${intro.charAt(0).toLocaleUpperCase(locale)}${intro.slice(1)}`, answer: t`il PIL italiano ${grew(it.value)}.`, more };
 }
 
 // /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
@@ -284,9 +288,114 @@ export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, 
         : t`invariata`;
   const startYear = must(periods[span.base], "punto zero").year;
   return {
-    answer: t`Con il ${words.governmentName(government)} la pressione fiscale è passata ${words.fromPercent(it.from)} del ${startYear} ${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
+    intro: t`Con il ${words.governmentName(government)} la pressione fiscale è passata ${words.fromPercent(it.from)} del ${startYear}`,
+    answer: t`${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
     more: eu
       ? t`Nella UE-27 è passata ${words.fromPercent(eu.from)} del ${startYear} ${words.toPercent(eu.to)} del ${must(periods[eu.end], "ultimo anno").year}.`
       : ""
   };
+}
+
+// --- la risposta della scheda --------------------------------------------------------------------
+// La cifra grande della scheda (answer) e quelle di contorno (readout), per un governo. Le usa
+// come-va.ts a ogni scelta e scripts/build-leads.ts, che le scrive nell'HTML per la prima resa (il
+// governo in carica, tutte le linee accese): la scheda arrivava intera solo con il JSON.
+export interface ComeVaFigures {
+  readonly answer: CardFigure | null;
+  readonly readout: readonly CardFigure[];
+}
+
+// shown: la linea di quel paese è nel grafico? Se la pastiglia l'ha spenta, la cifra lo dice.
+export type ShownLine = (geo: string) => boolean;
+
+const allShown: ShownLine = () => true;
+
+// /lavoro: gli occupati in testa, disoccupati e inattivi di contorno. Accanto al numero la
+// variazione in percentuale: +987 mila e −804 mila valgono +4,4% e −39,1% di basi molto diverse
+// (sempre positive, quindi la percentuale è lecita).
+export function labourFigures(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): ComeVaFigures {
+  const words = comeVaWords(t, locale);
+  const L = snapshot.labour,
+    periods = L.quarters.map(quarterPeriod);
+  const government = chosen(snapshot, governmentId);
+  const span = governmentSpan(snapshot.governments, periods, government);
+  if (!span) return { answer: null, readout: [] };
+  const figure = (key: "employed" | "unemployed" | "inactive", label: string): CardFigure => {
+    const base = must(L[key][span.base], `${key} al punto zero`),
+      delta = must(L[key][span.end], `${key} all'ultimo periodo`) - base;
+    const share = base > 0 ? `${words.percentDelta((delta / base) * 100)} · ` : "";
+    return { label, value: words.peopleDelta(delta), note: `${share}${t`calcolo del portale sui livelli di Eurostat`}` };
+  };
+  const when = t`dal ${words.periodLabel(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
+  return {
+    answer: figure("employed", t`Occupati durante il ${words.governmentName(government)}, ${when}`),
+    readout: [figure("unemployed", t`Disoccupati`), figure("inactive", t`Inattivi`)]
+  };
+}
+
+// /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie
+// europea finisce in un altro trimestre, il periodo lo dice invece di far passare per stesso
+// periodo un confronto sbilanciato.
+export function growthFigures(
+  t: Translate,
+  locale: string,
+  snapshot: ComeVaSnapshot,
+  governmentId: string | null = null,
+  shown: ShownLine = allShown
+): ComeVaFigures {
+  const words = comeVaWords(t, locale);
+  const periods = snapshot.gdp.quarters.map(quarterPeriod);
+  const government = chosen(snapshot, governmentId);
+  const span = governmentSpan(snapshot.governments, periods, government);
+  if (!span) return { answer: null, readout: [] };
+  const it = gdpChange(snapshot, "IT", span),
+    eu = gdpChange(snapshot, "EU27_2020", span);
+  const range = (end: number): string =>
+    t`dal ${words.periodLabel(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[end], "ultimo periodo"))}`;
+  const off = (geo: string): string => (shown(geo) ? "" : ` · ${t`linea spenta nel grafico`}`);
+  return {
+    answer: it
+      ? {
+          label: t`Italia, durante il ${words.governmentName(government)}, ${range(it.end)}`,
+          value: words.percentDelta(it.value),
+          note: `${t`variazione del PIL: calcolo del portale sull’indice di Eurostat`}${off("IT")}`
+        }
+      : null,
+    readout: eu ? [{ label: t`UE-27, stesso calcolo`, value: words.percentDelta(eu.value), note: `${range(eu.end)}${off("EU27_2020")}` }] : []
+  };
+}
+
+// /pressione-fiscale: ogni cifra porta i propri anni. L'etichetta "stesso periodo" era falsa:
+// l'Italia arriva al 2025, la UE-27 si ferma al 2024, e l'anno in più raddoppiava il divario. Il
+// numero grande è la differenza in punti; «punti percentuali» sta nella frase in testa alla pagina,
+// la prima volta, qui basta «punti».
+export function taxFigures(
+  t: Translate,
+  locale: string,
+  snapshot: ComeVaSnapshot,
+  governmentId: string | null = null,
+  shown: ShownLine = allShown
+): ComeVaFigures {
+  const words = comeVaWords(t, locale);
+  const periods = snapshot.taxes.years.map(yearPeriod);
+  const government = chosen(snapshot, governmentId);
+  const span = governmentSpan(snapshot.governments, periods, government);
+  if (!span) return { answer: null, readout: [] };
+  const figure = (geo: "IT" | "EU27_2020"): CardFigure | null => {
+    const item = taxChange(snapshot, geo, span);
+    if (!item) return null;
+    const diff = item.to - item.from;
+    const notes = [
+      t`${words.fromPercent(item.from)} del ${must(periods[span.base], "punto zero").year} ${words.toPercent(item.to)} del ${must(periods[item.end], "ultimo anno").year}`,
+      geo === "IT" ? t`differenza calcolata dal portale` : "",
+      shown(geo) ? "" : t`linea spenta nel grafico`
+    ].filter(Boolean);
+    return {
+      label: geo === "IT" ? t`Italia, durante il ${words.governmentName(government)}` : t`UE-27`,
+      value: diff === 0 ? t`invariata` : t`${words.sign(diff)}${words.one.format(Math.abs(diff))}\u00a0punti`,
+      note: notes.join(" · ")
+    };
+  };
+  const eu = figure("EU27_2020");
+  return { answer: figure("IT"), readout: eu ? [eu] : [] };
 }

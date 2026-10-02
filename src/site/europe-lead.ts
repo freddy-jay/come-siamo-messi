@@ -33,7 +33,7 @@ export function europeValueFormatter(t: Translate, locale: string): (value: numb
   const whole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
     tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (value, unit) =>
-    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? " €" : "%") : t`Non disponibile`;
+    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? "\u00a0€" : "%") : t`Non disponibile`;
 }
 
 // Il nome di un paese nella lingua della pagina (la Grecia è EL per Eurostat, GR per Intl).
@@ -120,5 +120,42 @@ export function europeLead(
   return {
     answer: t`Nel ${choice.year} ${subject} ${measure}: ${position}${tied}.`,
     context: `${t`UE-27 nel complesso: ${format(aggregate.value, choice.unit)}.`} ${t`Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.`}`
+  };
+}
+
+// Il nome dell'unità sotto la cifra e nelle tabelle.
+export function europeUnitNames(t: Translate): Record<EuropeDisplayUnit, string> {
+  return { gdp: t`% del PIL`, spending: t`% della spesa pubblica totale`, perCapita: t`Euro per abitante` };
+}
+
+// Il riquadro della risposta di /europa (D33): la riga con voce e anno, la cifra dell'Italia con la
+// sua unità, la posizione in classifica e la nota sull'unità. Lo scrive europe.ts a ogni scelta e
+// scripts/build-leads.ts nell'HTML per la prima resa (debito in % del PIL, l'ultimo anno comune).
+// La cifra è il solo testo: la sigla di una segnalazione Eurostat la aggiunge europe.ts.
+export interface EuropeAnswer {
+  readonly heading: string;
+  readonly value: string;
+  readonly unit: string;
+  readonly rank: string;
+  readonly rankNote: string;
+  readonly note: string;
+}
+
+export function europeAnswer(t: Translate, locale: string, snapshot: EuropeSeriesHolder, choice: EuropeLeadChoice): EuropeAnswer {
+  const rows = ranking(snapshot, choice.metric, choice.unit, choice.year).rows;
+  const italy = rows.find(row => row.geo === "IT");
+  const unitHelp =
+    choice.unit === "gdp"
+      ? t`Quanto pesa sull’economia del Paese. Fonte: Eurostat.`
+      : choice.unit === "spending"
+        ? t`Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.`
+        : t`Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.`;
+  return {
+    heading: `${t`Italia`} · ${europeMetricNames(t)[choice.metric]} · ${choice.year}`,
+    value: europeValueFormatter(t, locale)(observation(snapshot, choice.metric, choice.unit, "IT", choice.year).value, choice.unit),
+    unit: europeUnitNames(t)[choice.unit],
+    rank: italy ? t`${italy.rank}ª su ${rows.length}` : t`Non disponibile`,
+    rankNote: `${t`tra gli Stati UE con dati, dal valore più alto al più basso`}${italy?.tied ? ` · ${t`a pari merito`}` : ""}`,
+    note: `${unitHelp}${choice.metric === "pensions" ? ` ${t`Pensioni: regimi collettivi pubblici e privati (ESSPROS).`}` : ""}`
   };
 }

@@ -41,7 +41,7 @@ export function renderInflationNote(ctx: AppContext): void {
   } else {
     const todayValue = 100 * (baseIndex / exampleIndex);
     inflationExample.innerHTML = flowMarkup([
-      { label: `${exampleYear}`, value: t`100 €`, note: t`prezzo di riferimento` },
+      { label: `${exampleYear}`, value: t`100\u00a0€`, note: t`prezzo di riferimento` },
       { label: `${baseYear}`, value: t`≈ ${decimalFormatter.format(todayValue)}\u00a0€`, note: t`stesso potere d’acquisto`, accent: true }
     ]);
   }

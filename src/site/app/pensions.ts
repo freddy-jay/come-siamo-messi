@@ -35,11 +35,11 @@ import {
   personAxisLabel
 } from "./format.ts";
 import { t } from "./i18n.ts";
-import { pensionsLead } from "../leads.ts";
-import { appendAmountDisclosure, euroValueModeNote, inflationCoverageStartYear, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
+import { pensionsLead, pensionsSpendFigure } from "../leads.ts";
+import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
@@ -111,17 +111,27 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   });
   // "+78,7% dal 2008" in euro come pubblicati dice più del doppio della crescita reale
   // (+32,6%). Il pannello del confronto trascinato lo sa già dire, ma solo a chi scopre il
-  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula.
-  const realChangeNote = ((): string => {
-    if (ctx.state.valueMode === "real") return t`già rivalutati a oggi, corretti per l’inflazione`;
-    if (baseline === null || !Number.isFinite(value)) return "";
+  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula. La riga resta corta (la
+  // percentuale al netto dell'inflazione); la cifra in euro rivalutati e il perché stanno in
+  // «Metodo e limiti»: tutto nella didascalia si doveva leggere due volte.
+  const realChange = ((): { readonly caption: string; readonly method: string } => {
+    if (ctx.state.valueMode === "real") return { caption: t`già rivalutati a oggi, corretti per l’inflazione`, method: "" };
+    if (baseline === null || !Number.isFinite(value)) return { caption: "", method: "" };
     const factorNow = realFactor(ctx, row.year);
     const factorThen = realFactor(ctx, baseline.row.year);
-    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return "";
+    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return { caption: "", method: "" };
     const realDelta = value * factorNow - baseline.value * factorThen;
-    const realPercent = changePercent(value * factorNow, baseline.value * factorThen);
-    return t`euro come pubblicati: rivalutati a oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
+    const realPercent = formatPercent(changePercent(value * factorNow, baseline.value * factorThen));
+    return {
+      caption: t`al netto dell’inflazione ${realPercent}`,
+      method: t`In euro come pubblicati, dal ${baseline.row.year} al ${row.year}: ${formatPercent(changePercent(value, baseline.value))}. Rivalutati a oggi con l’indice ISTAT dei prezzi al consumo gli euro del ${baseline.row.year} valgono di più, e la variazione al netto dell’inflazione è ${formatBillions(realDelta, { signed: true })} (${realPercent}). Calcolo del portale.`
+    };
   })();
+  const realChangeMethod = pensionValue.closest("article")?.querySelector("[data-pension-real-change]");
+  if (realChangeMethod instanceof HTMLElement) {
+    realChangeMethod.textContent = realChange.method;
+    realChangeMethod.hidden = realChange.method === "";
+  }
   // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
   // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
@@ -129,7 +139,7 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? `${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`} · ${t`calcolo del portale`}` : t`dato non disponibile`}</small></div>`;
   const readout = view.isShare
     ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? `${t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora`} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`
-    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChangeNote ? ` · ${realChangeNote}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChange.caption ? ` · ${escapeHtml(realChange.caption)}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
   if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
   // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
   const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
@@ -393,11 +403,16 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      // La cifra grande dice in quali euro è: con l'interruttore acceso una risposta senza questa
-      // nota sarebbe un numero rivalutato spacciato per pubblicato.
-      metric(`${selected.year}`, formatCompactMoney(selected.value), `${t`spesa pensionistica totale (ESSPROS)`} · ${euroValueModeNote(ctx, selected.year)}`) +
+      // Con l'interruttore acceso la cifra grande dice in quali euro è: senza questa nota sarebbe un
+      // numero rivalutato spacciato per pubblicato. Con «Come pubblicato» lo dice il commutatore (#45).
+      // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
+      metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
-      metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), euroValueModeNote(ctx, selected.year)),
+      metric(
+        t`Dal ${first.year} al ${selected.year}`,
+        formatCompactMoney(delta, { signed: true }),
+        revaluedValueNote(ctx, selected.year) || t`calcolo del portale`
+      ),
     // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
     // in fondo, o il sito sembra contraddirsi.
     boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
@@ -505,7 +520,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       metric(
         `${row.year}`,
         formatCompactMoney(total),
-        `${t`entrate totali della protezione sociale, non solo pensioni`} · ${euroValueModeNote(ctx, row.year)}`
+        [t`entrate totali della protezione sociale, non solo pensioni`, revaluedValueNote(ctx, row.year)].filter(Boolean).join(" · ")
       ) +
       // La quota della voce scelta sta già sulla sua barra: qui resta solo la cifra che il grafico
       // non ha, la missione del bilancio dello Stato.
@@ -901,9 +916,7 @@ export function restorePensionLocation(): void {
   if (!target) return;
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
-  requestAnimationFrame(() => {
-    target.scrollIntoView({ block: "start" });
-  });
+  holdCardInView(target);
 }
 
 // sceneId ridisegna una scheda sola. Non la rende la scheda dell'URL: qui arriva anche il puntatore

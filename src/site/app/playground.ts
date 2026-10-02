@@ -3,6 +3,7 @@
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
 import type { AppContext } from "../context.ts";
+import type { CardFigure } from "../leads.ts";
 import { MissingElementError, must, mustBe } from "../errors.ts";
 import type {
   AnalysesDataset,
@@ -529,6 +530,12 @@ export function metric(label: string, value: string | null, note = ""): string {
   return `<div><span>${escapeLabel(label)}</span><b${wordy}>${escapeLabel(text)}</b>${note ? `<small>${escapeLabel(note)}</small>` : ""}</div>`;
 }
 
+// La risposta di una scheda scritta da leads.ts: la stessa che scripts/build-leads.ts mette
+// nell'HTML per la prima resa.
+export function metricFigure(figure: CardFigure): string {
+  return metric(figure.label, figure.value, figure.note);
+}
+
 // Una voce del menu di una scena: o direttamente il valore (gli anni sono numeri) oppure
 // valore ed etichetta separati, quando quello che si legge non è quello che si sceglie.
 export interface ControlOption {
@@ -613,4 +620,35 @@ export interface FlowStep {
 
 export function flowMarkup(steps: readonly FlowStep[]): string {
   return `<div class="flow-steps" style="--steps:${steps.length}">${steps.map((step, index) => `<div class="flow-step${step.accent ? " accent" : ""}"><span>${escapeHtml(step.label)}</span><b>${escapeHtml(step.value)}</b><small>${escapeHtml(step.note ?? (index < steps.length - 1 ? t`passaggio successivo` : t`dato osservato`))}</small></div>`).join("")}</div>`;
+}
+
+// Quanto a lungo la scheda di un link resta agganciata in cima mentre la pagina finisce di
+// disegnarsi: le schede sopra quella chiesta crescono quando arrivano i grafici o quando le
+// sagome lasciano il posto al contenuto, e un solo scrollIntoView la lasciava 120-400px più giù.
+const HOLD_CARD_MS = 4000;
+
+// Porta la scheda chiesta da un link (?scene=, un'ancora) in cima alla finestra e ce la tiene
+// finché la pagina cresce sopra di lei: a ogni cambio di misura della pagina si riscorre. Smette
+// dopo HOLD_CARD_MS, o al primo gesto del lettore (rotella, tocco, tasto, clic), così non gli
+// riprende mai la pagina dalle mani.
+export function holdCardInView(target: HTMLElement): void {
+  const scroll = (): void => {
+    target.scrollIntoView({ block: "start" });
+  };
+  const gestures = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+  const observer = new ResizeObserver(scroll);
+  const release = (): void => {
+    observer.disconnect();
+    gestures.forEach(name => {
+      window.removeEventListener(name, release);
+    });
+  };
+  gestures.forEach(name => {
+    window.addEventListener(name, release, { passive: true });
+  });
+  requestAnimationFrame(() => {
+    scroll();
+    observer.observe(document.body);
+  });
+  window.setTimeout(release, HOLD_CARD_MS);
 }
