@@ -107,10 +107,11 @@
         <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
                (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
-          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Quante persone lavorano, cercano lavoro o non lo cercano?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Occupati durante il governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="labour-card-value">+1,1 mln</b><small data-lead="labour-card-note">+4,8% · calcolo del portale sui livelli di Eurostat</small></div></div></div></header>
-            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart tall is-loading" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="labour-unemployed-label">Disoccupati</span><b data-lead="labour-unemployed-value">−560 mila</b><small data-lead="labour-unemployed-note">−27,3% · calcolo del portale sui livelli di Eurostat</small></div><div><span data-lead="labour-inactive-label">Inattivi</span><b data-lead="labour-inactive-value">−822 mila</b><small data-lead="labour-inactive-note">−6,4% · calcolo del portale sui livelli di Eurostat</small></div></div>
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Quante persone lavorano, cercano lavoro o non lo cercano?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Occupati, governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="labour-card-value">+1,1 mln</b><small data-lead="labour-card-note">+4,8% rispetto al T3 2022</small></div></div></div><div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="Quale gruppo di persone"><button type="button" class="active" aria-pressed="true" disabled>Occupati</button><button type="button" aria-pressed="false" disabled>Disoccupati</button><button type="button" aria-pressed="false" disabled>Inattivi</button></div></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="labour-caption">Occupati da 15 a 64 anni, dati Eurostat destagionalizzati. Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.</p>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
           </article>
         </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>

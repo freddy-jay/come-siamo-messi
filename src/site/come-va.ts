@@ -15,8 +15,11 @@ import {
   governmentSpan,
   growthFigures,
   growthLead,
+  LABOUR_KEYS,
+  labourCaption,
   labourFigures,
   labourLead,
+  labourName,
   lastObservedIndex,
   quarterPeriod,
   taxCaption,
@@ -25,6 +28,7 @@ import {
   taxLead,
   yearPeriod,
   type GovernmentSpan,
+  type LabourKey,
   type Lead,
   type Period
 } from "./come-va-model.ts";
@@ -34,7 +38,6 @@ import {
   axisTicks,
   bandLabel,
   canvasFont,
-  canvasTickFont,
   chartGrid,
   chartLine,
   chartName,
@@ -44,8 +47,7 @@ import {
   gridLines,
   pointSize,
   selectedPoint,
-  structureLine,
-  zeroLineItem
+  structureLine
 } from "./chart-theme.ts";
 import type { ChartFont } from "./chart-theme.ts";
 import { must, mustBe } from "./errors.ts";
@@ -58,14 +60,12 @@ import { escapeHtml } from "./text.ts";
 import type {
   EChartsAxis,
   EChartsGraphicText,
-  EChartsGrid,
   EChartsInstance,
   EChartsMarkArea,
   EChartsMarkLine,
   EChartsMarkLineItem,
   EChartsMarkPoint,
-  EChartsSeries,
-  EChartsTitle
+  EChartsSeries
 } from "./echarts.ts";
 // theme.ts legge il blocco :root del documento: senza DOM non si carica, e questo file viene
 // importato anche da Node (test/come-va.test.ts ne prende le funzioni pure sui governi). Si tiene
@@ -136,13 +136,6 @@ export interface MountComeVaOptions {
   readonly t: Translate;
   readonly locale: string;
 }
-
-// Le tre serie del lavoro: la chiave è anche il nome del campo dello snapshot.
-type LabourKey = "employed" | "unemployed" | "inactive";
-type LabourMeasure = readonly [LabourKey, string, string];
-
-// Le due viste di /lavoro: i livelli o le differenze dal punto zero di ogni governo.
-type LabourView = "levels" | "delta";
 
 // Il rettangolo di disegno di un pannello, trovato a tentoni: ECharts non lo espone.
 interface PlotBand {
@@ -270,7 +263,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const writeGovernment = (id: string): void => {
     writeChoice("governo", id === current.id ? null : id);
   };
-  const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
+  const { one, whole, tick, people, axisPeople, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
   // Tre pezzi: il governo e il periodo (-intro), la risposta in grassetto, il confronto (-more).
   const leadIntro = document.querySelector("[data-come-va-lead] [data-lead$='-intro']");
@@ -285,11 +278,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const regionNames = new Intl.DisplayNames([locale], { type: "region" });
   const geoLabel = (geo: string): string =>
     geo === "EU27_2020" ? t`UE-27` : geo === "EA21" ? t`Area euro` : must(regionNames.of(geo === "EL" ? "GR" : geo), `nome del paese ${geo}`);
-  const datasetUrl = (id: string): string =>
-    must(
-      snapshot.source.datasets.find(item => item.id === id),
-      `dataset ${id} nello snapshot`
-    ).apiUrl;
   const datasetLink = (id: string): string => {
     const dataset = must(
       snapshot.source.datasets.find(item => item.id === id),
@@ -505,23 +493,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   };
 
   const shared = {
-    // Niente freccia bidirezionale: nel resto del sito annuncia il trascinamento per confrontare
-    // due anni, qui il gesto è un tocco secco su una fascia e la freccia prometteva altro.
-    hint: `<p class="analysis-play-hint">${t`Puoi anche toccare una fascia del grafico per evidenziare quel governo.`}</p>`,
-    select: (key: string): string => `<label class="field-box"><span>${t`Evidenzia un governo`}</span><select data-government="${key}"></select></label>`,
     // D32: una regione con un nome, raggiungibile da tastiera.
-    table: `<div class="europe-table-scroll" data-table role="region" tabindex="0" aria-label="${t`Tabella dei valori, scorre se non entra`}"></div>`,
-    // Il piede (D36): confine visibile, «Metodo e limiti», fonte, «Condividi».
-    foot: (id: readonly string[], boundary: string, note: string, sourceName: string): string => `<footer class="playground-foot">
-      <p class="card-boundary">${boundary}</p>
-      <details class="supporting-details card-method"><summary>${t`Metodo e limiti`}</summary>
-        <p>${note}</p>
-        <p>${t`Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.`}</p>
-        <p>${t`Dati acquisiti il ${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(snapshot.source.retrievedAt))}.`} ${id.map(datasetLink).join(" · ")} · ${t`Governi:`} <a href="${escapeHtml(must(snapshot.source.governments[0], "fonte della cronologia dei governi"))}" target="_blank" rel="noreferrer">${t`cronologia ufficiale`} ↗</a></p>
-      </details>
-      <p>${t`Fonte: ${sourceName}`} · <a href="${escapeHtml(datasetUrl(must(id[0], "primo dataset della scheda")))}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a></p>
-      <button type="button" class="playground-share" data-share>${t`Condividi`}</button>
-    </footer>`
+    table: `<div class="europe-table-scroll" data-table role="region" tabindex="0" aria-label="${t`Tabella dei valori, scorre se non entra`}"></div>`
   };
   const figureHtml = (item: CardFigure): string =>
     `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`;
@@ -562,7 +535,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     y == null ? undefined : { data: [{ coord: [x, y], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme) }] };
 
   // ============================================================================================
-  // Lavoro: occupati, disoccupati, inattivi
+  // Lavoro: la scheda leggera (D38). Un gruppo di persone alla volta (occupati, disoccupati o
+  // inattivi), un pannello solo, i governi come fasce da toccare.
   // ============================================================================================
   if (page === "lavoro") {
     const L = snapshot.labour,
@@ -570,75 +544,43 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     const xmin = must(periods[0], "primo trimestre").start,
       xmax = must(periods.at(-1), "ultimo trimestre").end + 45 * DAY;
     // Qui non ci sono altri paesi: occupati, disoccupati e inattivi sono tre misure dello stesso
-    // paese, quindi prendono i colori delle misure (--employed, --unemployed, --inactive: il
-    // primario, il rosso del negativo e l'accento verde acqua). L'azzurro dell'Italia serve solo
-    // dove l'Italia va distinta da altri paesi, cioè su /crescita e /pressione-fiscale: il blu degli
-    // occupati coincide con quell'azzurro, ma qui è il colore di una misura, non di un paese.
-    const MEASURES: readonly LabourMeasure[] = [
-      ["employed", t`Occupati`, theme.employed],
-      ["unemployed", t`Disoccupati`, theme.unemployed],
-      ["inactive", t`Inattivi`, theme.inactive]
-    ];
-    let view: LabourView = params.get("vista") === "delta" ? "delta" : "levels",
+    // paese, quindi prendono i colori delle misure (--employed, --unemployed, --inactive). Il colore
+    // è identità, non giudizio.
+    const colorOf = (key: LabourKey): string => (key === "employed" ? theme.employed : key === "unemployed" ? theme.unemployed : theme.inactive);
+    // La serie scelta sta nell'indirizzo (?serie=, D30) come il governo: sopravvive al rimontaggio
+    // del cambio di tema e a un link condiviso. Gli occupati, la prima resa, non si scrivono.
+    const seriesParam = (key: LabourKey): string => (key === "employed" ? "occupati" : key === "unemployed" ? "disoccupati" : "inattivi");
+    let key: LabourKey = LABOUR_KEYS.find(item => seriesParam(item) === params.get("serie")) ?? "employed",
       highlight = chosenGovernment;
-    // La scheda condivisa (D26): risposta in testa (gli occupati), grafico e comandi, le altre due
-    // misure come contorno, il piede. I pannelli portano il proprio nome: nessuna legenda a colori.
-    host.innerHTML = `<article class="analysis-playground playground-split come-va-card" aria-labelledby="come-va-title">
-      <header class="playground-head"><div>
-        <h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2>
-        <div class="playground-answer" data-answer role="status" aria-live="polite"></div>
-      </div></header>
-      <div class="playground-stage come-va-stage">
-        <div class="analysis-echart come-va-chart tall" data-chart role="img" aria-label="${t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`}"></div>
-        ${shared.hint}
-        <div class="come-va-tools">
-          <div class="view-switch" role="group" aria-label="${t`Come leggere le serie`}">
-            <button type="button" class="${view === "levels" ? "active" : ""}" data-view="levels" aria-pressed="${view === "levels"}">${t`Quante persone`}</button>
-            <button type="button" class="${view === "delta" ? "active" : ""}" data-view="delta" aria-pressed="${view === "delta"}">${t`Dall’inizio di ogni governo`}</button>
-          </div>
-          ${shared.select("lavoro")}
-        </div>
-        <p class="come-va-note" data-note aria-live="polite"></p>
-        <details class="europe-history-details"><summary>${t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo trimestre").year})`}</summary><p class="scroll-table-caption" aria-hidden="true" data-table-caption></p>${shared.table}</details>
-      </div>
-      <div class="playground-readout" data-values></div>
-      ${shared.foot(
+    // I governi che hanno almeno un trimestre nella serie: le frecce sul grafico passano da uno all'altro.
+    const choices = governments.filter(government => governmentSpan(governments, periods, government));
+    host.innerHTML = `<article class="analysis-playground playground-split playground-light come-va-card" id="come-va-card" aria-labelledby="come-va-title">
+      <header class="playground-head">
+        <div><h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2><div class="playground-answer" data-answer role="status" aria-live="polite"></div></div>
+        <div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="${t`Quale gruppo di persone`}">${LABOUR_KEYS.map(item => `<button type="button" class="${item === key ? "active" : ""}" data-series="${item}" aria-pressed="${item === key}">${labourName(t, item)}</button>`).join("")}</div></div>
+      </header>
+      <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart" data-chart tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="${choices.length}"></div></div>
+      <p class="card-caption" data-caption></p>
+      ${lightDetails(
+        `<div class="come-va-table"><p class="scroll-table-caption" aria-hidden="true" data-table-caption></p>${shared.table}</div>`,
         ["employed", "unemployed", "inactive"],
-        // Il limite visibile è una frase sola, il più importante (si legge d'un fiato, ~140
-        // caratteri); il resto sta in «Metodo e limiti».
-        t`Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.`,
-        `${t`${glossaryLink("occupati", t`Occupati`, locale)} (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.`} ${t`Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`}`,
+        `<p>${t`${glossaryLink("occupati", t`Occupati`, locale)} (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.`} ${t`Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.`}</p><p>${t`Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.`}</p><p>${governmentMethod}</p>`,
         t`Eurostat, indagine sulle forze di lavoro`
       )}
     </article>`;
     bindShare();
     const chartNode = mustBe(host.querySelector("[data-chart]"), HTMLElement, "[data-chart]"),
-      select = mustBe(host.querySelector("[data-government]"), HTMLSelectElement, "[data-government]"),
-      values = mustBe(host.querySelector("[data-values]"), HTMLElement, "[data-values]"),
       answer = mustBe(host.querySelector("[data-answer]"), HTMLElement, "[data-answer]"),
-      note = mustBe(host.querySelector("[data-note]"), HTMLElement, "[data-note]"),
+      caption = mustBe(host.querySelector("[data-caption]"), HTMLElement, "[data-caption]"),
       captionNode = mustBe(host.querySelector("[data-table-caption]"), HTMLElement, "[data-table-caption]"),
       table = mustBe(host.querySelector("[data-table]"), HTMLElement, "[data-table]");
     bindTableEdge(table);
-    select.innerHTML = governmentOptions(periods);
-    select.value = highlight;
     const chart = initChart(chartNode);
-    const tooltip = (params: readonly AxisTooltipParam[]): string => {
-      const index = nearest(periods, must(params[0], "punto del tooltip").axisValue),
+    const tooltip = (items: readonly AxisTooltipParam[]): string => {
+      const index = nearest(periods, must(items[0], "punto del tooltip").axisValue),
         period = must(periods[index], "trimestre del tooltip"),
         government = governmentFor(governments, period);
-      let html = `<b>${periodLabel(period)}</b> · ${government ? governmentName(government) : "–"}`;
-      if (view === "levels")
-        for (const [key, name, color] of MEASURES) html += `<br>${dot(color)}${name}: ${people(must(L[key][index], `${key} al trimestre ${index}`))}`;
-      else {
-        const span = government && governmentSpan(governments, periods, government);
-        if (span) {
-          html += `<br><span style="opacity:.75">${t`dal ${periodLabel(must(periods[span.base], "punto zero del governo"))}`}${span.truncated ? ` (${t`primo dato disponibile`})` : ""}</span>`;
-          for (const [key, name, color] of MEASURES)
-            html += `<br>${dot(color)}${name}: ${peopleDelta(must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][span.base], `${key} al punto zero`))}`;
-        }
-      }
-      return html;
+      return `<b>${periodLabel(period)}</b> · ${government ? governmentName(government) : "–"}<br>${dot(colorOf(key))}${labourName(t, key)}: ${people(must(L[key][index], `${key} al trimestre ${index}`))}`;
     };
     const render = (): void => {
       const government = must(
@@ -646,217 +588,106 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           "governo evidenziato"
         ),
         span = governmentSpan(governments, periods, government);
-      // La nota sotto il grafico, la sua altezza e il suo nome sono testo e misure: si scrivono anche
-      // quando la libreria dei grafici non è ancora arrivata (app.ts monta la pagina con i soli dati
-      // e la rimonta quando ECharts è pronto), così il riquadro ha già la sua altezza e il disegno
-      // non sposta niente.
-      note.textContent =
-        view === "levels"
-          ? t`Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.`
-          : t`Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.`;
-      // La classe "tall" è l'altezza dei tre pannelli impilati: nella vista a pannello unico
-      // schiacciava diciassette anni in un riquadro più alto che largo. ECharts non si accorge
-      // del cambio di altezza da solo, va rimisurato prima di ridisegnare.
-      const wasTall = chartNode.classList.contains("tall");
-      chartNode.classList.toggle("tall", view === "levels");
-      if (wasTall !== (view === "levels")) chart?.resize();
+      // Testi e misure si scrivono anche quando la libreria dei grafici non è ancora arrivata (app.ts
+      // monta la pagina con i soli dati e la rimonta quando ECharts è pronto).
+      const name = labourName(t, key);
       chartNode.setAttribute(
         "aria-label",
-        view === "levels"
-          ? t`Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica`
-          : t`Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo`
+        t`${name} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.`
       );
+      chartNode.setAttribute("aria-valuenow", String(choices.findIndex(item => item.id === highlight) + 1));
+      chartNode.setAttribute("aria-valuetext", governmentName(government));
       if (chart) {
         chart.clear();
-        if (view === "levels") {
-          // Solo il primo pannello porta i nomi dei governi: agli altri due basta un margine
-          // normale sopra la serie. Il margine sinistro è fisso e uguale per i tre riquadri,
-          // perché containLabel lo adattava alla larghezza dell'etichetta ("4 mln" è più corta
-          // di "25 mln") e disallineava di cinque pixel le fasce di uno stesso anno. Fisso, ma misurato
-          // sulla tacca più larga che l'asse può scrivere: a 48px «24 million» in inglese perdeva la
-          // prima cifra sul bordo (SITO-08). La tacca più alta sta al massimo un milione sopra il dato.
-          const widestTick = Math.max(
-            ...MEASURES.map(([key]) => {
-              const top = Math.max(...L[key]);
-              return nameWidth(axisPeople((Math.ceil(top / 1000) + 1) * 1000), canvasTickFont(theme));
-            })
-          );
-          const tickRoom = Math.ceil(widestTick) + 14;
-          const ax = (i: number): { xAxis: EChartsAxis; yAxis: EChartsAxis } => axes({ topGap: i === 0 ? bandTopGap(chart) : "10%" });
-          chart.setOption({
-            animation: false,
-            // Ogni riquadro alto il 21%: col 19% sotto il terzo restavano 70px vuoti a 390px.
-            grid: MEASURES.map((_, i): EChartsGrid => ({ left: tickRoom, right: 8, top: `${6 + i * 32}%`, height: "21%", containLabel: false })),
-            title: MEASURES.map(([, name], i): EChartsTitle => ({
-              text: i === 2 ? t`Inattivi (non destagionalizzati)` : name,
-              left: 12,
-              top: `${i * 32}%`,
-              textStyle: chartName(theme, true)
-            })),
-            tooltip: { ...tooltipBase, formatter: tooltip },
-            axisPointer: { link: [{ xAxisIndex: "all" }] },
-            xAxis: MEASURES.map((_, i): EChartsAxis => ({ ...ax(i).xAxis, gridIndex: i, min: xmin, max: xmax })),
-            yAxis: MEASURES.map((_, i): EChartsAxis => ({
-              ...ax(i).yAxis,
-              gridIndex: i,
-              splitNumber: 3,
-              axisLabel: { ...ax(i).yAxis.axisLabel, formatter: axisPeople }
-            })),
-            series: MEASURES.map(([key, name, color], i): EChartsSeries => ({
+        const ax = axes({ topGap: bandTopGap(chart) });
+        chart.setOption({
+          animation: false,
+          // In alto 32px invece di 24: lì stanno i nomi dei governi.
+          grid: chartGrid(theme, { top: 32 }),
+          tooltip: { ...tooltipBase, formatter: tooltip },
+          xAxis: { ...ax.xAxis, min: xmin, max: xmax },
+          yAxis: { ...ax.yAxis, splitNumber: 4, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisPeople } },
+          series: [
+            {
               id: `level-${key}`,
               name,
               type: "line",
-              xAxisIndex: i,
-              yAxisIndex: i,
               showSymbol: false,
               data: periods.map((period, index) => [period.mid, L[key][index]]),
-              lineStyle: chartLine(theme, color),
-              itemStyle: { color },
+              lineStyle: chartLine(theme, colorOf(key)),
+              itemStyle: { color: colorOf(key) },
               markArea: markArea(xmin, xmax, highlight),
               markLine: markLine(xmin, xmax),
               // L'ultimo trimestre del governo evidenziato: il punto a cui arriva la risposta.
               markPoint: span ? pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end]) : undefined
-            }))
-          });
-          MEASURES.forEach(([key], i) => {
-            relabel(chart, `level-${key}`, i, xmin, xmax, highlight, i === 0);
-          });
-        } else {
-          const ax = axes({ topGap: bandTopGap(chart) });
-          const series: EChartsSeries[] = [];
-          const deltaAt = (key: LabourKey, base: number, index: number): number =>
-            must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][base], `${key} al punto zero`);
-          for (const item of governments) {
-            const itemSpan = governmentSpan(governments, periods, item);
-            if (!itemSpan) continue;
-            const chosen = item.id === highlight;
-            for (const [key, name, color] of MEASURES)
-              series.push({
-                id: `delta-${key}-${item.id}`,
-                name,
-                type: "line",
-                showSymbol: false,
-                emphasis: { disabled: true },
-                data: periods.slice(itemSpan.base, itemSpan.end + 1).map((period, j) => [period.mid, deltaAt(key, itemSpan.base, itemSpan.base + j)]),
-                // Il governo scelto ha lo spessore di una serie, gli altri quello dei comprimari.
-                lineStyle: chartLine(theme, color, chosen ? "series" : "peer"),
-                itemStyle: { color },
-                markPoint: chosen
-                  ? pickedPoint(must(periods[itemSpan.end], "ultimo trimestre del governo").mid, deltaAt(key, itemSpan.base, itemSpan.end))
-                  : undefined
-              });
-          }
-          // Fasce dei governi e linee di confine stanno su una serie sola, la prima: qui la si
-          // riscrive con addosso i due segni, invece di modificarla dopo averla messa in elenco.
-          const carrier = must(series[0], "prima serie della vista per governo");
-          const carrierId = must(carrier.id, "id della prima serie della vista per governo");
-          const withBands: readonly EChartsSeries[] = [
-            {
-              ...carrier,
-              markArea: markArea(xmin, xmax, highlight),
-              markLine: { ...markLine(xmin, xmax), data: [...boundaryLines(xmin, xmax), zeroLineItem(theme, "y")] }
-            },
-            ...series.slice(1)
-          ];
-          // A destra il posto per i nomi delle tre misure, scritti alla fine delle linee del governo
-          // evidenziato: il colore da solo non bastava a dire quale linea è quale.
-          const labelRoom = Math.ceil(Math.max(...MEASURES.map(([, name]) => nameWidth(name, canvasFont(theme, true))))) + 14;
-          chart.setOption({
-            animation: false,
-            // In alto 32px invece di 24: lì stanno i nomi dei governi.
-            grid: chartGrid(theme, { top: 32, right: labelRoom }),
-            tooltip: { ...tooltipBase, formatter: tooltip },
-            xAxis: { ...ax.xAxis, min: xmin, max: xmax },
-            yAxis: {
-              ...ax.yAxis,
-              scale: false,
-              axisLabel: { ...ax.yAxis.axisLabel, formatter: (value: number): string => (value === 0 ? "0" : `${sign(value)}${axisPeople(Math.abs(value))}`) }
-            },
-            series: withBands
-          });
-          relabel(chart, carrierId, 0, xmin, xmax, highlight, true);
-          if (span) {
-            const x = chart.convertToPixel({ xAxisIndex: 0 }, must(periods[span.end], "ultimo trimestre del governo").mid) + 8;
-            const plot = plotBand(chart, 0, x - 10);
-            if (plot)
-              chart.setOption({
-                graphic: endLabelGraphics(
-                  MEASURES.map(([key, name]) => ({
-                    text: name,
-                    x,
-                    y: chart.convertToPixel({ yAxisIndex: 0 }, deltaAt(key, span.base, span.end)),
-                    strong: key === "employed"
-                  })),
-                  plot.top,
-                  plot.bottom
-                )
-              });
-          }
-          // Il colore qui è identità (blu occupati, rosso disoccupati, verde acqua inattivi), non
-          // giudizio: sull'asse con lo zero al centro la direzione dice già "più" o "meno",
-          // e per disoccupati e inattivi scendere vuol dire meno persone in quella condizione.
-        }
+            }
+          ]
+        });
+        relabel(chart, `level-${key}`, 0, xmin, xmax, highlight, true);
       }
       // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (labourFigures, con
       // scripts/build-leads.ts).
-      const figures = labourFigures(t, locale, snapshot, government.id);
+      const figure = labourFigures(t, locale, snapshot, government.id, key).answer;
       answer.innerHTML =
-        span && figures.answer
-          ? `${figureHtml(figures.answer)}${span.truncated ? `<small>${escapeHtml(t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.`)}</small>` : ""}`
+        span && figure
+          ? figureHtml(span.truncated ? { ...figure, note: t`Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.` } : figure)
           : "";
-      values.innerHTML = figures.readout.map(figureHtml).join("");
+      const captionText = labourCaption(t, key);
+      if (caption.textContent !== captionText) caption.textContent = captionText;
       writeLead(labourLead(t, locale, snapshot, government.id));
-      // La tabella segue la vista scelta: in "Dall'inizio di ogni governo" il grafico disegna
-      // differenze dal punto zero del governo e la tabella pubblicava comunque i livelli, così
-      // i numeri della curva vivevano solo dentro il tooltip.
-      const spans = new Map(governments.map(item => [item.id, governmentSpan(governments, periods, item)]));
       const rows = [...periods]
         .map((period, index) => ({ period, index }))
         .reverse()
         .map(({ period, index }) => {
-          const rowGovernment = governmentFor(governments, period),
-            rowSpan = rowGovernment ? spans.get(rowGovernment.id) : undefined;
-          const cells = MEASURES.map(([key]) => {
-            if (view === "levels") return whole.format(must(L[key][index], `${key} al trimestre ${index}`));
-            if (!rowSpan) return "–";
-            const delta = must(L[key][index], `${key} al trimestre ${index}`) - must(L[key][rowSpan.base], `${key} al punto zero`);
-            return delta === 0 ? "0" : `${sign(delta)}${whole.format(Math.abs(delta))}`;
-          });
-          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+          const rowGovernment = governmentFor(governments, period);
+          const cells = LABOUR_KEYS.map(item => `<td>${whole.format(must(L[item][index], `${item} al trimestre ${index}`))}</td>`).join("");
+          return `<tr class="${rowGovernment?.id === highlight ? "is-highlight" : ""}"><th scope="row">${periodLabel(period)}</th><td>${escapeHtml(rowGovernment?.name ?? "–")}</td>${cells}</tr>`;
         })
         .join("");
-      // L'unità sta nella didascalia e solo lì (D32): «migliaia» sotto ogni intestazione allargava
-      // le colonne, e a 390px l'ultima finiva tagliata. La didascalia apre la tabella e la dice
-      // per prima: «Migliaia di persone».
-      const caption =
-        view === "levels"
-          ? t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`
-          : t`Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.`;
+      // L'unità sta nella didascalia e solo lì (D32): «Migliaia di persone».
       fillScrollTable(
         captionNode,
         table,
-        caption,
-        `<tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${MEASURES.map(([, name]) => `<th scope="col">${name}<small>${t`migliaia`}</small></th>`).join("")}</tr>`,
+        t`Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.`,
+        `<tr><th scope="col">${t`Trimestre`}</th><th scope="col">${t`Governo`}</th>${LABOUR_KEYS.map(item => `<th scope="col">${labourName(t, item)}</th>`).join("")}</tr>`,
         rows
       );
       tableEdge(table);
     };
     const setGovernment = (id: string): void => {
       highlight = id;
-      select.value = id;
       writeGovernment(id);
       render();
     };
-    select.addEventListener("change", () => {
-      setGovernment(select.value);
+    if (chart) bindTap(chart, setGovernment);
+    // Da tastiera il grafico è un cursore sui governi (D38: il governo si sceglie sul grafico, la
+    // strada da tastiera resta): frecce per il precedente e il seguente, Inizio e Fine per gli estremi.
+    chartNode.addEventListener("keydown", event => {
+      const index = choices.findIndex(item => item.id === highlight);
+      const next =
+        event.key === "ArrowLeft" || event.key === "ArrowDown"
+          ? index - 1
+          : event.key === "ArrowRight" || event.key === "ArrowUp"
+            ? index + 1
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? choices.length - 1
+                : null;
+      if (next === null) return;
+      event.preventDefault();
+      const target = choices[Math.min(Math.max(next, 0), choices.length - 1)];
+      if (target && target.id !== highlight) setGovernment(target.id);
     });
-    if (chart) bindTap(chart, setGovernment, () => (view === "levels" ? MEASURES.length : 1));
-    host.querySelectorAll("[data-view]").forEach(node => {
-      const button = mustBe(node, HTMLElement, "[data-view]");
+    host.querySelectorAll("[data-series]").forEach(node => {
+      const button = mustBe(node, HTMLButtonElement, "[data-series]");
       button.addEventListener("click", () => {
-        view = must(button.dataset["view"], "[data-view]") === "delta" ? "delta" : "levels";
-        writeChoice("vista", view === "delta" ? "delta" : null);
-        host.querySelectorAll("[data-view]").forEach(item => {
+        key = must(
+          LABOUR_KEYS.find(item => item === button.dataset["series"]),
+          "[data-series]"
+        );
+        writeChoice("serie", key === "employed" ? null : seriesParam(key));
+        host.querySelectorAll("[data-series]").forEach(item => {
           const on = item === button;
           item.classList.toggle("active", on);
           item.setAttribute("aria-pressed", String(on));

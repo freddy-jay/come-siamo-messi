@@ -2,7 +2,7 @@
 // numeri e le frasi d'apertura. Niente DOM e niente stato: lo usano come-va.ts nel browser,
 // scripts/build-leads.ts per scrivere la frase nell'HTML (D33) e i test. La frase scritta
 // nell'HTML e quella riscritta nel browser escono così dalla stessa funzione.
-import { must } from "./errors.ts";
+import { assertNever, must } from "./errors.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import type { CardFigure } from "./leads.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
@@ -354,27 +354,63 @@ export interface ComeVaFigures {
   readonly readout: readonly CardFigure[];
 }
 
-// /lavoro: gli occupati in testa, disoccupati e inattivi di contorno. Accanto al numero la
-// variazione in percentuale: +987 mila e −804 mila valgono +4,4% e −39,1% di basi molto diverse
-// (sempre positive, quindi la percentuale è lecita).
-export function labourFigures(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): ComeVaFigures {
+// Le tre serie di /lavoro: la chiave è anche il nome del campo dello snapshot.
+export type LabourKey = "employed" | "unemployed" | "inactive";
+export const LABOUR_KEYS: readonly LabourKey[] = ["employed", "unemployed", "inactive"];
+
+// Il nome di una serie di /lavoro, come lo dice la scheda.
+export function labourName(t: Translate, key: LabourKey): string {
+  switch (key) {
+    case "employed":
+      return t`Occupati`;
+    case "unemployed":
+      return t`Disoccupati`;
+    case "inactive":
+      return t`Inattivi`;
+    default:
+      return assertNever(key, "serie di /lavoro");
+  }
+}
+
+// /lavoro: la risposta è la serie scelta nella scheda (gli occupati alla prima resa), le altre due
+// di contorno. Nella nota la variazione in percentuale: +987 mila e −804 mila valgono +4,4% e
+// −39,1% di basi molto diverse (sempre positive, quindi la percentuale è lecita).
+export function labourFigures(
+  t: Translate,
+  locale: string,
+  snapshot: ComeVaSnapshot,
+  governmentId: string | null = null,
+  key: LabourKey = "employed"
+): ComeVaFigures {
   const words = comeVaWords(t, locale);
   const L = snapshot.labour,
     periods = L.quarters.map(quarterPeriod);
   const government = chosen(snapshot, governmentId);
   const span = governmentSpan(snapshot.governments, periods, government);
   if (!span) return { answer: null, readout: [] };
-  const figure = (key: "employed" | "unemployed" | "inactive", label: string): CardFigure => {
-    const base = must(L[key][span.base], `${key} al punto zero`),
-      delta = must(L[key][span.end], `${key} all'ultimo periodo`) - base;
-    const share = base > 0 ? `${words.percentDelta((delta / base) * 100)} · ` : "";
-    return { label, value: words.peopleDelta(delta), note: `${share}${t`calcolo del portale sui livelli di Eurostat`}` };
-  };
   const when = t`dal ${words.periodLabel(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
-  return {
-    answer: figure("employed", t`Occupati durante il ${words.governmentName(government)}, ${when}`),
-    readout: [figure("unemployed", t`Disoccupati`), figure("inactive", t`Inattivi`)]
+  const figure = (item: LabourKey): CardFigure => {
+    const base = must(L[item][span.base], `${item} al punto zero`),
+      delta = must(L[item][span.end], `${item} all'ultimo periodo`) - base;
+    return {
+      label: t`${labourName(t, item)}, ${words.governmentName(government)}, ${when}`,
+      value: words.peopleDelta(delta),
+      note: base > 0 ? t`${words.percentDelta((delta / base) * 100)} rispetto al ${words.periodLabel(must(periods[span.base], "punto zero"))}` : ""
+    };
   };
+  return { answer: figure(key), readout: LABOUR_KEYS.filter(item => item !== key).map(figure) };
+}
+
+// La didascalia della scheda di /lavoro (D38): chi è contato, la fonte, il calcolo del portale e
+// come si sceglie il governo (la prima scheda toccabile della pagina lo dice, guida 04).
+export function labourCaption(t: Translate, key: LabourKey): string {
+  const who =
+    key === "employed"
+      ? t`Occupati da 15 a 64 anni, dati Eurostat destagionalizzati.`
+      : key === "unemployed"
+        ? t`Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.`
+        : t`Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.`;
+  return `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
 }
 
 // /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie

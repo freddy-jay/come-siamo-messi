@@ -16,7 +16,17 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { growthCaption, growthFigures, growthLead, labourFigures, labourLead, taxCaption, taxFigures, taxLead } from "../src/site/come-va-model.ts";
+import {
+  growthCaption,
+  growthFigures,
+  growthLead,
+  labourCaption,
+  labourFigures,
+  labourLead,
+  taxCaption,
+  taxFigures,
+  taxLead
+} from "../src/site/come-va-model.ts";
 import { defaultCoinsFigures, euroJourneyLeadInput } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
@@ -174,8 +184,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...cardLeads("coins-per-goods", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.perGoods ?? null),
   // /lavoro, /crescita, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("labour-unemployed", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
-  ...cardLeads("labour-inactive", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[1] ?? null),
+  "labour-caption": ({ t }) => labourCaption(t, "employed"),
   // /crescita e /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
   ...lightCardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "growth-caption": ({ t, locale }) => growthCaption(t, locale, snapshot("come-va.json", isComeVaSnapshot)),

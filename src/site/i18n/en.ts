@@ -1,7 +1,6 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
-  "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
@@ -1045,7 +1044,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} paesi su 27 con dati nel {1}. Aggregati esclusi dalla classifica.": "{0} of 27 countries have data in {1}. Aggregates are excluded from the ranking.",
   Paese: "Country",
   "Tabella dei valori, scorre se non entra": "Table of values, scrolls if it does not fit",
-  migliaia: "thousands",
   "Nascondi {0} dal grafico": "Hide {0} from the chart",
   "Mostra {0} nel grafico": "Show {0} in the chart",
   "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
@@ -1283,7 +1281,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} (il terzo trimestre, da luglio a settembre)": "{0} (the third quarter, July to September)",
   "{0} (il quarto trimestre, da ottobre a dicembre)": "{0} (the fourth quarter, October to December)",
   "governo {0}": "{0} government",
-  "Evidenzia un governo": "Highlight a government",
   "Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.":
     "Each period is assigned to the government that was in office for most of its days; a government's starting point is the last period completed before it took office. The first figure may be inherited; external shocks, such as the 2020 pandemic, and the makeup of Parliament are not automatically attributed to the government.",
   "Governi:": "Governments:",
@@ -1292,12 +1289,6 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupati: "Unemployed",
   Inattivi: "Inactive",
   "Quante persone lavorano, cercano lavoro o non lo cercano?": "How many people work, look for work or do not look for it?",
-  "Come leggere le serie": "How to read the series",
-  "Quante persone": "How many people",
-  "Dall’inizio di ogni governo": "Since the start of each government",
-  "Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica":
-    "Employed, unemployed and inactive people in Italy, quarter by quarter, with the governments in office",
-  "primo dato disponibile": "first available figure",
   "dal {0} al {1}": "from {0} to {1}",
   "{0} in più": "up by {0}",
   "{0} in meno": "down by {0}",
@@ -1307,6 +1298,17 @@ export const EN: Readonly<Record<string, string>> = {
   "gli occupati sono {0}, i disoccupati {1} e gli inattivi {2}.": "employment is {0}, unemployment {1} and the inactive population {2}.",
   Trimestre: "Quarter",
   Governo: "Government",
+  "{0}, {1}, {2}": "{0}, {1}, {2}",
+  "Occupati da 15 a 64 anni, dati Eurostat destagionalizzati.": "Employed people aged 15 to 64, seasonally adjusted Eurostat data.",
+  "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.":
+    "Unemployed: people without work who are looking for it (aged 15 to 74), seasonally adjusted Eurostat data.",
+  "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.":
+    "Inactive: people without work who are not looking for it (aged 15 to 64), Eurostat data not seasonally adjusted.",
+  "Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.":
+    "Tap a band to choose the government; the change is a portal calculation.",
+  "Quale gruppo di persone": "Which group of people",
+  "{0} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.":
+    "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
   "Nella UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
     "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
   "Ogni linea parte da 100 al primo trimestre disponibile.": "Every line starts at 100 in the first available quarter.",
@@ -1546,20 +1548,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
     "A higher short-term share means more frequent refinancing, not necessarily a higher cost: the rate paid depends on market conditions at the time of issue.",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
-  "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
-  "Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo":
-    "Employed, unemployed and inactive people: how many more or fewer than in the last quarter before the government took office, government by government",
-  "Inattivi (non destagionalizzati)": "Inactive (not seasonally adjusted)",
-  "Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.":
-    "Three different scales: each panel fits its own numbers, so you see the movement and not the total. For the same reason, slopes cannot be compared from one panel to another.",
-  "Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.":
-    "Every government starts again from zero: the line says how many more or fewer people there are than in the last quarter before it took office. For the unemployed and the inactive, a line going down means fewer people in that situation.",
   "Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.":
     "The count starts from the first quarter available, not from the day the government took office.",
   "Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.":
     "Thousands of people, by quarter. The government of each quarter is the portal’s own attribution.",
-  "Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.":
-    "People more or fewer than in the last quarter before that quarter’s government took office, in thousands. The attribution and the differences are the portal’s own calculations.",
   "Il governo di ogni periodo è un’attribuzione del portale.": "The government of each period is the portal’s own attribution.",
   "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
 
@@ -2139,8 +2131,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
     'The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
   "Eurostat, indagine sulle forze di lavoro": "Eurostat, labour force survey",
-  "calcolo del portale sui livelli di Eurostat": "portal calculation on Eurostat levels",
-  "Occupati durante il {0}, {1}": "Employed under the {0}, {1}",
   "Eurostat, conti nazionali trimestrali": "Eurostat, quarterly national accounts",
   "UE-27, stesso calcolo": "EU-27, same calculation",
   "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",

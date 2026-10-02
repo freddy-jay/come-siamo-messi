@@ -2485,18 +2485,12 @@ dialog h3 { margin-top: 32px; }
    larghezza: la griglia centrata del palco condiviso li stringeva al centro. */
 .come-va-stage { min-height: 0; display: block; place-items: normal; }
 .come-va-stage > * { margin-inline: 0; }
-.come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 12px 20px; }
-.come-va-tools .field-box { min-width: 210px; }
-.come-va-chart { height: clamp(300px, 34vw, 380px); }
-.come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
+/* La scheda leggera (D38): il grafico è alto quanto il palco degli esploratori
+   (--chart-height-stage), la misura che la sagoma riserva prima dei dati, così la scheda vera
+   nasce dove stava la sagoma. */
+.come-va-chart { height: var(--chart-height-stage); }
 .come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
 .come-va-note:empty { display: none; }
-/* Le pastiglie dei paesi accese sono blu primario, il colore dei comandi: accese in nero sembravano
-   un'altra cosa rispetto al resto della scheda. Il pallino porta un anello chiaro, o l'azzurro
-   dell'Italia sparirebbe nel blu del fondo. */
-.come-va-card .europe-history-legend button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
-.come-va-card .europe-history-legend button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--on-primary); }
-.come-va-card .europe-history-details { margin: 8px 0 0; }
 /* La tabella dei valori scorre di lato sul telefono (D32): la prima colonna, il periodo, resta
    ferma, così ogni cifra si legge con la sua riga; finché c'è altro oltre il bordo destro
    (data-more, scritto da come-va.ts) le ultime colonne sfumano, e in fondo la sfumatura sparisce.
@@ -2507,11 +2501,10 @@ dialog h3 { margin-top: 32px; }
    tabella storica di /europa e /debito-pubblico (europe.ts). */
 .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
-/* La scheda leggera (D38) di /lavoro, /crescita e /pressione-fiscale: il grafico è alto quanto il
-   palco degli esploratori (--chart-height-stage), la misura che la sagoma riserva prima dei dati,
-   così la scheda vera nasce dove stava la sagoma. Nei dettagli i paesi da aggiungere stanno in fila
-   come su /europa, la legenda è il loro titolo. */
-.come-va-card.playground-light .come-va-chart { height: var(--chart-height-stage); }
+/* /lavoro: i tre gruppi di persone sono un comando a segmenti, uno per volta. /crescita e
+   /pressione-fiscale: nei dettagli un menu per aggiungere un paese e i paesi aggiunti come pulsanti
+   da togliere (non pillole piene: il blu pieno vuol dire «premuto», D17). */
+.come-va-series { justify-self: start; }
 .come-va-picker { display: grid; gap: 8px; justify-items: start; }
 .come-va-picker .field-box { width: min(100%, 320px); }
 .come-va-added { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2520,13 +2513,8 @@ dialog h3 { margin-top: 32px; }
 .come-va-picker .come-va-note { margin: 0; }
 .come-va-table { min-width: 0; }
 @media (max-width: 767px) {
-  .come-va-tools { flex-direction: column; align-items: stretch; }
-  .come-va-tools .view-switch { width: 100%; }
-  .come-va-tools .view-switch button { flex: 1; padding: 8px 8px; }
-  .come-va-tools .field-box { min-width: 0; }
-  .come-va-chart { height: 320px; }
-  /* Tre pannelli impilati: a 500px ognuno restava alto poco più di cento pixel. */
-  .come-va-chart.tall { height: 620px; }
+  .come-va-series { width: 100%; }
+  .come-va-series button { flex: 1; padding-inline: 8px; }
 }
 
 /* "Altre domande" in fondo a ogni pagina: le pagine dello stesso gruppo del menu, sopra
@@ -2869,19 +2857,10 @@ i.mix-financial { background: var(--accent); }
    più tenue della colonna Italia, che resta l'evidenza principale. */
 .europe-table tr.is-highlight > th[scope="row"], .europe-table tr.is-highlight > td:not(.is-italy) { background: var(--surface-soft); }
 
-/* Spazio riservato al posto della scheda mentre i dati Eurostat arrivano: prima il segnaposto
-   era una riga di testo e, a caricamento finito, tutto quello che sta sotto (link, altre
-   domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
-   Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
-   /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
-   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. Dentro c'è la sagoma
-   della scheda (domanda, risposta, grafico alla sua altezza, cifre di contorno): il riquadro non
-   ha più cornice né margini suoi, così la scheda vera nasce esattamente dove stava la sagoma. */
+/* Mentre i dati Eurostat arrivano, al posto della scheda c'è la sua sagoma leggera (domanda,
+   risposta, comando, palco alla sua altezza, didascalia, «Dettagli»): il riquadro non ha altezza
+   né cornice sue, così la scheda vera nasce esattamente dove stava la sagoma. */
 [data-come-va][aria-busy="true"] { display: block; }
-[data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
-@media (min-width: 768px) {
-  [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
-}
 
 /* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
    Prima nulla diceva che le colonne fossero fasce d’eta’ e le righe fasce di reddito: chi
