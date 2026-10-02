@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=251">
-    <link rel="stylesheet" href="/styles.css?v=251">
-    <script type="module" src="/app.js?v=251"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=254">
+    <link rel="stylesheet" href="/styles.css?v=254">
+    <script type="module" src="/app.js?v=254"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -54,6 +54,7 @@
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
     <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
     <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
     <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
     <link rel="modulepreload" href="/context.js" fetchpriority="low">
@@ -206,6 +207,7 @@
             <details class="page-detail europe-panel europe-history-panel"><summary>How has it changed over time?</summary></details>
           </div>
         </div>
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="debt"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 4 of 4 · How much debt do we have, and who holds it?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico" aria-current="step"><span class="budget-path-number">4</span> Debt</a></li></ol></nav><!-- percorso:fine -->
         <p class="next-chapter"><a href="/en/europa">And health, education, defence? Compare expenditure across Europe&nbsp;→</a></p>
       </section>
     </main>
