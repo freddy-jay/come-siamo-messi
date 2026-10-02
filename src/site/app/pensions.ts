@@ -690,7 +690,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
           ? t`persone che compiono ${age} anni: l’anno più alto della finestra è il ${peak.year}, con ${formatPersonCount(peak.value)}`
           : t`persone che compiono ${age} anni, non spesa pensionistica`
       ),
-    caption: t`Persone che compiono ${age} anni ogni anno (Eurostat); dopo il ${lastObserved} è una previsione. Non dice quante pensioni verranno pagate.`,
+    caption: t`Persone che compiono ${age} anni ogni anno (Eurostat); dopo il ${lastObserved} è una previsione.`,
     boundary: t`Questa scheda mostra quante persone compiono ${age} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate.`,
     method: `${t`Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.`} ${t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`}`,
     amounts: "count",

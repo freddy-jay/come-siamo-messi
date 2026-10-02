@@ -2019,8 +2019,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Persone che compiono {0} anni": "People turning {0}",
   "{0}, persone che compiono {1} anni": "{0}, people turning {1}",
   "previsione Eurostat, scenario base": "Eurostat projection, baseline scenario",
-  "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione. Non dice quante pensioni verranno pagate.":
-    "People turning {0} each year (Eurostat); after {1} it is a projection. It does not say how many pensions will be paid.",
+  "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione.": "People turning {0} each year (Eurostat); after {1} it is a projection.",
   "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year.",
   "{0}, spesa pensionistica totale": "{0}, total pension spending",
   "{0}, occupati per pensionato": "{0}, employed per pensioner",
