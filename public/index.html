@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
-    <link rel="stylesheet" href="/styles.css?v=258">
-    <script type="module" src="/app.js?v=258"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=261">
+    <link rel="stylesheet" href="/styles.css?v=261">
+    <script type="module" src="/app.js?v=261"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,7 +39,6 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
@@ -107,7 +106,6 @@
                nella prima schermata. -->
           <h1>Come siamo messi?</h1>
           <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
-          <p class="budget-path-entry"><a href="#conti">Il bilancio in 4 domande&nbsp;→</a></p>
           <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
                Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
           <div class="question-carousel" data-question-carousel>
@@ -163,6 +161,7 @@
             </article></div>
             <div class="question-dots" role="group" aria-label="Vai a una domanda" data-question-dots=""></div>
           </div>
+          <p class="budget-path-entry"><a href="#conti">Il bilancio in 4 domande&nbsp;→</a></p>
         </div>
       </section>
 

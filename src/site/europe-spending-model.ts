@@ -139,25 +139,27 @@ export function spendingLead(t: Translate, locale: string, comparison: SpendingC
     );
   };
   const many = (gap: number): boolean => comparison.rows.filter(row => row.gap === gap).length > 1;
+  // PIL si scioglie la prima volta che compare nella pagina (AGENTS.md, punto 4): è qui, nella prima
+  // cifra della frase d'apertura. La seconda cifra dice solo "punti".
   const more =
     top > 0
       ? many(top)
-        ? t`più della UE-27 soprattutto in ${side(top)} (${format.gap(top)}\u00a0punti percentuali di PIL ciascuna)`
-        : t`più della UE-27 soprattutto in ${side(top)} (${format.gap(top)}\u00a0punti percentuali di PIL)`
+        ? t`più della UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
+        : t`più della UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
       : "";
-  const less =
-    bottom < 0
-      ? many(bottom)
-        ? t`meno soprattutto in ${side(bottom)} (${format.gap(bottom)}\u00a0punti ciascuna)`
-        : t`meno soprattutto in ${side(bottom)} (${format.gap(bottom)}\u00a0punti)`
-      : "";
-  if (!more && !less) return null;
+  const lessAfterMore = many(bottom)
+    ? t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti ciascuna`
+    : t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti`;
+  const lessAlone = many(bottom)
+    ? t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
+    : t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)`;
+  if (!more && bottom >= 0) return null;
   // Senza la parte "più" il riferimento alla UE-27 va scritto nella parte "meno".
   const answer = more
-    ? less
-      ? t`Nel ${comparison.year} l’Italia spende ${more} e ${less}.`
+    ? bottom < 0
+      ? t`Nel ${comparison.year} l’Italia spende ${more}, e ${lessAfterMore}.`
       : t`Nel ${comparison.year} l’Italia spende ${more}.`
-    : t`Nel ${comparison.year} l’Italia spende rispetto alla UE-27 ${less}.`;
+    : t`Nel ${comparison.year} l’Italia spende rispetto alla UE-27 ${lessAlone}.`;
   return {
     answer,
     context: t`Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.`

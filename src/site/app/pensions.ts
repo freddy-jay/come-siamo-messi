@@ -24,18 +24,19 @@ import type {
 } from "../types.ts";
 import { categoryListStage, lightChartStage, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import {
-  billionsAxisLabel,
   changePercent,
   decimalFormatter,
   escapeHtml,
   formatBillions,
   formatCompactMoney,
   formatDate,
-  MONEY_FORMATTERS,
   formatPercent,
   formatPersonCount,
   formatPersonRound,
-  personAxisLabel
+  integerFormatter,
+  MONEY_FORMATTERS,
+  moneyAxis,
+  plainAxis
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
@@ -159,7 +160,7 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   if (!ctx.elements.pensionChart?.closest("details:not([open])"))
     renderEchartsTimeLine(ctx, ctx.elements.pensionChart, points, row.year, {
       formatValue: view.formatValue,
-      shortFormat: view.shortFormat,
+      axis: view.axis,
       zeroBased: view.zeroBased,
       money: view.money,
       share: view.share,
@@ -380,7 +381,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
         // 1990-2023 sembrava molto più ripida di quella della scheda "Politiche previdenziali",
         // e le due pendenze non erano confrontabili.
         zeroBased: true,
-        shortFormat: billionsAxisLabel,
+        axis: moneyAxis(points.map(point => point.value)),
         money: true,
         anatomy: true,
         annotation: note,
@@ -665,7 +666,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
         // quella vera: la serie cresce del 61%, non del 400%. Un conteggio di persone è una
         // quantità, non un tasso, quindi lo zero resta il riferimento.
         zeroBased: true,
-        shortFormat: personAxisLabel,
+        axis: plainAxis(t`mila persone`, 1_000, integerFormatter),
         breakLabel: t`da qui in poi previsione Eurostat`,
         anatomy: true,
         valueLabel: t`Persone che compiono ${age} anni`,

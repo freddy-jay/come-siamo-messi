@@ -10,7 +10,6 @@ import { changePercent, decimalFormatter, escapeHtml, escapeLabel, formatCompact
 import { siteTheme } from "../theme.ts";
 import {
   axisLine,
-  axisTicks,
   bandLabel,
   barRadius,
   barThickness,
@@ -18,19 +17,30 @@ import {
   chartLine,
   chartName,
   chartTooltip,
-  gridLines,
+  firstValueLabel,
+  labelAlign,
   noteAlign,
   type NoteMarks,
   noteMarks,
   noteSide,
+  pickedLabel,
   pointSize,
   type PointRole,
   selectedPoint,
   seriesBreak,
+  tickTextWidth,
   tileFill,
   tileSeam,
   textHalo,
-  tileRadius
+  tileRadius,
+  unitBox,
+  valueAxis,
+  type ValueAxisFormat,
+  seriesScale,
+  type AxisScale,
+  type LabelAlign,
+  yearAxisLabel,
+  yearLabels
 } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
@@ -42,7 +52,6 @@ import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
   EChartsItemTooltipParams,
-  EChartsLabel,
   EChartsLabelParams,
   EChartsLike,
   EChartsMarkArea,
@@ -79,7 +88,10 @@ export interface TimeLineOptions {
   readonly formatValue: (value: number) => string;
   readonly ariaTitle: string;
   readonly onSelectYear?: ((year: number) => void) | null | undefined;
-  readonly shortFormat?: ((value: number) => string) | undefined;
+  // L'asse dei valori: l'unità scritta una volta in cima («mld €»), le tacche come numeri nudi e la
+  // cifra scritta sulla linea (il primo valore, il punto scelto: «2024 · 350,4»), senza unità perché
+  // l'unità sta sull'asse. Si costruisce con le funzioni di app/format.ts (moneyAxis, plainAxis).
+  readonly axis: ValueAxisFormat;
   readonly zeroBased?: boolean | undefined;
   readonly dark?: boolean | undefined;
   readonly money?: boolean | undefined;
@@ -93,10 +105,8 @@ export interface TimeLineOptions {
   readonly anatomy?: boolean | undefined;
   // Perché un anno è un buco della serie, per il riquadro del confronto (facoltativo).
   readonly missingNote?: ((year: number) => string) | undefined;
-  // Nella scheda leggera (D38, quando il palco ha i suoi dettagli in ctx.cardDetails): l'etichetta
-  // scritta accanto al punto scelto («2024 · 350,4 mld €») e la colonna dei valori nella tabella dei
-  // dettagli, con il suo titolo. Senza, valgono formatValue e «Valore».
-  readonly pointLabel?: ((value: number) => string) | undefined;
+  // Nella scheda leggera (D38, quando il palco ha i suoi dettagli in ctx.cardDetails): la colonna dei
+  // valori nella tabella dei dettagli, con il suo titolo. Senza, valgono formatValue e «Valore».
   readonly tableFormat?: ((value: number) => string) | undefined;
   readonly valueLabel?: string | undefined;
   // La nota su un salto della serie (src/site/chart-notes.ts): al più una, accanto al punto del suo
@@ -120,6 +130,9 @@ export interface TimeLineOptions {
 export interface TimeLineReference {
   readonly name: string;
   readonly points: readonly TimeLinePoint[];
+  // Perché un anno della serie di contesto manca (AGENTS: un dato che manca si dice con il suo
+  // motivo): scritto accanto a «n.d.» nella tabella e nel tooltip.
+  readonly missingNote?: ((year: number) => string) | undefined;
 }
 
 // Quello che serve a compareSummary: le informazioni che cambiano il testo.
@@ -332,7 +345,9 @@ function valuesTable(
   const referenceCell = (year: number): string => {
     if (!reference) return "";
     const value = reference.points.find(point => point.year === year)?.value;
-    return `<td>${isFiniteValue(value) ? escapeHtml(format(value)) : t`n.d.`}</td>`;
+    if (isFiniteValue(value)) return `<td>${escapeHtml(format(value))}</td>`;
+    const reason = reference.missingNote?.(year) ?? "";
+    return `<td>${t`n.d.`}${reason ? ` <small>(${escapeHtml(reason)})</small>` : ""}</td>`;
   };
   const rows = [...points]
     .reverse()
@@ -357,7 +372,7 @@ export function renderEchartsTimeLine(
     formatValue,
     ariaTitle,
     onSelectYear = null,
-    shortFormat = formatValue,
+    axis,
     zeroBased = true,
     dark = false,
     money = false,
@@ -365,7 +380,6 @@ export function renderEchartsTimeLine(
     breakLabel = t`interruzione di serie`,
     anatomy = false,
     missingNote = null,
-    pointLabel = formatValue,
     tableFormat = formatValue,
     valueLabel = t`Valore`,
     annotation = null,
@@ -467,28 +481,6 @@ export function renderEchartsTimeLine(
   // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
   // qualcosa (un anno di previsione, un'interruzione di serie).
   const pointRole = (item: TimeLinePoint): PointRole => (item.year === selectedYear ? "selected" : tools && !item.projected && !item.flag ? "quiet" : "series");
-  const selectedMarker = (): readonly EChartsMarkPointItem[] => {
-    const index = points.findIndex(item => item.year === selectedYear);
-    const value = points[index]?.value;
-    if (index < 0 || !isFiniteValue(value)) return [];
-    // Nella scheda leggera il punto scelto porta scritti anno e valore (D38: le etichette sul grafico,
-    // la cifra toccata detta accanto al punto): sopra il punto, allineata verso l'interno vicino ai
-    // bordi, così non esce dalla tela.
-    const position = index / Math.max(1, points.length - 1);
-    const label: EChartsLabel = tools
-      ? {
-          show: true,
-          // Negli anni di previsione sopra il punto c'è il nome della fascia: l'etichetta va sotto.
-          position: points[index]?.projected ? "bottom" : "top",
-          distance: 8,
-          align: position > 0.66 ? "right" : position < 0.34 ? "left" : "center",
-          ...chartName(theme, true),
-          ...textHalo(theme),
-          formatter: () => `${points[index]?.year ?? ""} · ${pointLabel(value)}`
-        }
-      : { show: false };
-    return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
-  };
   // La nota sul salto: sui grafici con l'asse da zero il testo scende lungo un filo fino a metà del
   // valore, dentro l'area, perché sopra il punto c'è l'etichetta dell'anno scelto; altrimenti accanto.
   const notePosition = noteIndex / Math.max(1, points.length - 1);
@@ -503,6 +495,106 @@ export function renderEchartsTimeLine(
         )
       : null;
   const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];
+  // Il disegno stimato prima che ECharts lo disponga (la tela meno le tacche, i margini e gli anni):
+  // serve a scegliere la scala senza l'unità sopra la linea, a decidere quali anni scrivere (la regola
+  // degli 8px) e da che parte dei punti vanno le etichette.
+  const plotHeight = Math.max(0, container.clientHeight - theme.chart.inset.top - theme.chart.labelGap - theme.chart.fontSize - theme.chart.labelAbove / 2);
+  const widthFor = (axisScale: AxisScale): number =>
+    Math.max(
+      0,
+      container.clientWidth -
+        Math.max(tickTextWidth(theme, axis.tick(axisScale.min)), tickTextWidth(theme, axis.tick(axisScale.top))) -
+        theme.chart.labelGap -
+        theme.chart.inset.right -
+        endRoom
+    );
+  // La scala dell'asse dei valori, decisa da chart-theme.ts su tutti i valori disegnati (la serie,
+  // gli anni in euro come pubblicati, la serie di contesto): 3 o 4 righe, l'unità sopra la più alta.
+  const referenceValues = (reference?.points.map(item => item.value) ?? []).filter(isFiniteValue);
+  const series = points.map(item => (isFiniteValue(item.value) ? item.value : null));
+  const draft = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: container.clientWidth, height: plotHeight });
+  const scale = seriesScale(theme, series, referenceValues, zeroBased, axis, { width: widthFor(draft), height: plotHeight });
+  const plotWidth = widthFor(scale);
+  // Gli anni da scrivere si decidono sulla larghezza vera della tela, letta quando ECharts dispone
+  // l'asse: un grafico disegnato mentre era nascosto (il dettaglio della home) o poi ridimensionato
+  // rifà il conto, invece di restare con i soli primo e ultimo anno.
+  const yearCandidates = years.map((year, index) => ({ year, at: index / Math.max(1, years.length - 1) }));
+  let yearsWidth = -1;
+  let yearsShown: ReadonlySet<number> = new Set<number>();
+  const shownYear = (index: number): boolean => {
+    const width = Math.max(
+      0,
+      chart.getWidth() -
+        (Math.max(tickTextWidth(theme, axis.tick(scale.min)), tickTextWidth(theme, axis.tick(scale.top))) +
+          theme.chart.labelGap +
+          theme.chart.inset.right +
+          endRoom)
+    );
+    if (width !== yearsWidth) {
+      yearsWidth = width;
+      yearsShown = yearLabels(theme, yearCandidates, width);
+    }
+    return yearsShown.has(index);
+  };
+  // Dove cade un punto in pixel, dentro il disegno stimato.
+  const at = (index: number, value: number): readonly [number, number] => [
+    (index / Math.max(1, points.length - 1)) * plotWidth,
+    ((scale.max - value) / (scale.max - scale.min || 1)) * plotHeight
+  ];
+  // L'etichetta del punto scelto sta sopra il punto; va sotto negli anni di previsione (sopra c'è il
+  // nome della fascia), quando sopra coprirebbe il punto della nota sul salto (il 2020 del debito, più
+  // alto del 2025 scelto) e quando sopra passa la linea e sotto no (la povertà del 2025, scesa dopo un
+  // 2024 più alto), sempre che sotto resti posto prima degli anni.
+  const pickedBelow = (index: number, value: number, text: string, align: LabelAlign): boolean => {
+    if (points[index]?.projected === true) return true;
+    const [x, y] = at(index, value);
+    const width = tickTextWidth(theme, text);
+    const left = align === "right" ? x - width : align === "left" ? x : x - width / 2;
+    const reach = pointSize(theme, "selected");
+    const band = theme.chart.labelAbove + theme.chart.fontSize;
+    const inBox = (pointX: number): boolean => pointX > left - reach && pointX < left + width + reach;
+    if (notes && isFiniteValue(noteValue)) {
+      const [noteX, noteY] = at(noteIndex, noteValue);
+      if (inBox(noteX) && noteY > y - band && noteY < y) return true;
+    }
+    // Quanti punti delle linee (la serie e quella di contesto) cadono nel riquadro dell'etichetta, sopra
+    // e sotto il punto.
+    const near = (pointValue: number | null | undefined, other: number, above: boolean): boolean => {
+      if (!isFiniteValue(pointValue)) return false;
+      const [otherX, otherY] = at(other, pointValue);
+      return inBox(otherX) && (above ? otherY < y && otherY > y - band : otherY > y && otherY < y + band);
+    };
+    const crossing = (above: boolean): number =>
+      points.filter((item, other) => other !== index && near(item.value, other, above)).length +
+      years.filter((year, other) => near(referenceValue(year), other, above)).length;
+    const roomBelow = plotHeight - y > theme.chart.labelBelow + theme.chart.labelGap;
+    // Sopra il punto l'etichetta coprirebbe l'unità in cima all'asse (il primo anno scelto, in alto a
+    // sinistra: «mila €» e «2010 · 200,1» sulla stessa riga).
+    const unit = unitBox(theme, scale, axis, { width: plotWidth, height: plotHeight });
+    const onUnit = unit !== null && left < unit.right && y - band < unit.bottom && y > unit.top;
+    return roomBelow && (onUnit || (crossing(true) > 0 && crossing(false) === 0));
+  };
+  const selectedMarker = (): readonly EChartsMarkPointItem[] => {
+    const index = points.findIndex(item => item.year === selectedYear);
+    const value = points[index]?.value;
+    if (index < 0 || !isFiniteValue(value)) return [];
+    // Il punto scelto porta scritti anno e valore (D38: le etichette sul grafico, la cifra toccata detta
+    // accanto al punto), senza unità perché l'unità sta in cima all'asse: sopra il punto, allineata verso
+    // l'interno vicino ai bordi, così non esce dalla tela.
+    const text = `${points[index]?.year ?? ""} · ${axis.value(value)}`;
+    const align = labelAlign(index / Math.max(1, points.length - 1));
+    const label = pickedLabel(theme, text, align, pickedBelow(index, value, text, align), dark);
+    return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
+  };
+  // Il primo valore della serie scritto sulla linea, sotto il suo punto (che non si disegna); sopra,
+  // quando sotto non c'è posto prima degli anni. Non c'è quando il punto scelto è proprio quello.
+  const firstMarker = (): readonly EChartsMarkPointItem[] => {
+    const index = points.findIndex(item => isFiniteValue(item.value));
+    const value = points[index]?.value;
+    if (index < 0 || !isFiniteValue(value) || points[index]?.year === selectedYear) return [];
+    const above = plotHeight > 0 && plotHeight - at(index, value)[1] < theme.chart.labelBelow + theme.chart.labelGap;
+    return [{ coord: [index, value], symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, axis.value(value), dark, "left", above) }];
+  };
   const markAreas = (): EChartsMarkArea | undefined => {
     const ranges: (readonly [EChartsMarkAreaBound, EChartsMarkAreaBound])[] = [];
     if (firstProjected >= 0)
@@ -535,7 +627,7 @@ export function renderEchartsTimeLine(
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
         const shownReference = referenceValue(point.year);
         const referenceRow = reference
-          ? `<br>${escapeHtml(reference.name)}: ${shownReference === null ? t`dato non disponibile` : formatValue(shownReference)}`
+          ? `<br>${escapeHtml(reference.name)}: ${shownReference === null ? escapeHtml(reference.missingNote?.(point.year) ?? t`dato non disponibile`) : formatValue(shownReference)}`
           : "";
         const named = seriesName ? `${escapeHtml(seriesName)}: ` : "";
         return `${head.axisValue}: ${named}${formatValue(point.value)}${referenceRow}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;
@@ -547,17 +639,12 @@ export function renderEchartsTimeLine(
       boundaryGap: false,
       axisLine: axisLine(theme, dark),
       axisTick: { show: false },
-      axisLabel: axisTicks(theme, dark)
+      // Il primo anno, i decenni, l'ultimo (chart-theme.ts, yearLabels).
+      axisLabel: { ...yearAxisLabel(theme, dark), interval: (index: number): boolean => shownYear(index) }
     },
-    yAxis: {
-      type: "value",
-      // Con serie lontane dallo zero (tassi, quote sul PIL) l'asse si adatta ai dati;
-      // per gli importi di bilancio invece lo zero resta il riferimento.
-      min: zeroBased ? 0 : undefined,
-      scale: !zeroBased,
-      axisLabel: { ...axisTicks(theme, dark), formatter: (value: number): string => shortFormat(value) },
-      splitLine: gridLines(theme, dark)
-    },
+    // Con serie lontane dallo zero (tassi, quote sul PIL) l'asse si adatta ai dati; per gli importi
+    // di bilancio invece lo zero resta il riferimento (zeroBased, nella scala).
+    yAxis: valueAxis(theme, scale, { unit: axis.unit, tick: axis.tick, dark }),
     series: [
       {
         id: "timeline-covered",
@@ -588,7 +675,7 @@ export function renderEchartsTimeLine(
         // anni) ECharts dirada i simboli della linea (showAllSymbol "auto": ne restavano 7) e
         // quello dell'anno scelto spariva finché il lettore non toccava il grafico.
         // La nota prima del punto scelto: se cadono sullo stesso anno, il punto scelto sta sopra.
-        markPoint: { data: [...(notes?.points ?? []), ...selectedMarker()] }
+        markPoint: { data: [...firstMarker(), ...(notes?.points ?? []), ...selectedMarker()] }
       },
       {
         // Gli anni in euro come pubblicati quando la rivalutazione è accesa: tratteggiati, "non
@@ -902,8 +989,8 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
       show: axis,
       axisLine: { show: false },
       axisTick: { show: false },
-      // Solo il primo e l'ultimo: in mezzo, a 326px, le etichette si accavallerebbero.
-      axisLabel: { ...axisTicks(theme), interval: (index: number): boolean => index === 0 || index === last }
+      // Solo il primo e l'ultimo, allineati ai bordi: in mezzo, a 326px, le etichette si accavallerebbero.
+      axisLabel: { ...yearAxisLabel(theme), interval: (index: number): boolean => index === 0 || index === last }
     },
     yAxis: {
       type: "value",
@@ -1207,9 +1294,13 @@ export function categoryListStage(items: readonly CategoryBarItem[], options: Ca
   const rows = items
     .map(item => {
       const share = breakdownShare(item.value, total);
-      const figure = rowFigure ? rowFigure(item) : `${categoryShare(item, total)} · ${formatCompactMoney(item.value)}`;
+      // La quota in inchiostro, l'importo dopo il punto in grigio (.bar-row-figure small): si legge
+      // prima la quota, che è la risposta.
+      const figure = rowFigure
+        ? escapeHtml(rowFigure(item))
+        : `${escapeHtml(categoryShare(item, total))} <small>· ${escapeHtml(formatCompactMoney(item.value))}</small>`;
       const width = Math.max(0, Math.min(100, share));
-      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${escapeHtml(figure)}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${figure}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
     })
     .join("");
   return `<ul class="bar-rows" aria-label="${escapeHtml(ariaLabel)}">${rows}</ul>`;

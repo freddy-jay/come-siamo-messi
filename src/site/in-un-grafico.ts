@@ -12,7 +12,24 @@
 // schede disegnate stanno nella mappa creata da mountInsights.
 import { sharePage } from "./app/nav.ts";
 import { initChart, keepChartFitted } from "./chart-frame.ts";
-import { axisLine, axisTicks, barRadius, chartGrid, chartLine, chartName, chartTooltip, gridLines, markedPoint, pointSize, zeroLine } from "./chart-theme.ts";
+import {
+  axisLine,
+  barRadius,
+  chartGrid,
+  chartLine,
+  chartName,
+  chartTooltip,
+  firstValueLabel,
+  markedPoint,
+  pointSize,
+  seriesScale,
+  valueAxis,
+  type ValueAxisFormat,
+  valueScale,
+  yearAxisLabel,
+  yearLabels,
+  zeroLine
+} from "./chart-theme.ts";
 import { echartsFailed } from "./echarts.ts";
 import type { EChartsAxisTooltipParams, EChartsItemTooltipParams, EChartsMarkPointItem, EChartsSeries } from "./echarts.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
@@ -25,6 +42,7 @@ import {
   debtRankInsight,
   growthInsight,
   incomeInsight,
+  insightsLead,
   interestInsight,
   regionsInsight,
   wealthInsight,
@@ -119,19 +137,43 @@ function drawLines(node: HTMLElement, chart: Extract<InsightChart, { kind: "line
   const theme = siteTheme();
   const last = chart.categories.length - 1;
   const value = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const tick = numberFormat(locale, { maximumFractionDigits: 0 });
+  const tick = numberFormat(locale, { maximumFractionDigits: 1 });
+  // L'asse dei valori e gli anni da chart-theme.ts: 3 o 4 righe, l'unità una volta in cima, il primo
+  // anno, i decenni e l'ultimo.
+  const axis: ValueAxisFormat = { unit: chart.unit, tick: tickValue => tick.format(tickValue), value: point => value.format(point) };
+  const right = endLabelRoom(chart.lines);
+  const plot = {
+    width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
+    height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
+  };
+  const answer = chart.lines.find(line => line.role === "answer");
+  const scale = seriesScale(
+    theme,
+    answer ? answer.values : [],
+    chart.lines.flatMap(line => line.values.filter((point): point is number => point !== null)),
+    chart.zeroBased,
+    axis,
+    plot,
+    answer?.startLabel != null
+  );
+  const shownYears = yearLabels(
+    theme,
+    chart.axisLabels.map((label, index) => ({ year: Number(label), at: index / Math.max(1, last) })),
+    plot.width
+  );
   const several = chart.lines.length > 1;
   const colorOf = (line: InsightLine): string => (line.role === "answer" ? theme.primary : theme.aggregateGrey);
   // Il primo e l'ultimo punto della risposta: il fatto confronta questi due.
   const ends = (line: InsightLine): readonly EChartsMarkPointItem[] => {
     const first = line.values[0],
       final = line.values[last];
+    // Il primo valore scritto sotto il suo punto, come su ogni serie nel tempo (chart-theme.ts).
     const point = (index: number, at: number, label: string | null): EChartsMarkPointItem => ({
       coord: [index, at] as const,
       symbol: "circle",
       symbolSize: pointSize(theme, "series"),
       itemStyle: markedPoint(theme, colorOf(line)),
-      label: label === null ? { show: false } : { show: true, position: "top", distance: 6, formatter: label, ...chartName(theme, true) }
+      label: label === null ? { show: false } : firstValueLabel(theme, label)
     });
     return [...(first == null ? [] : [point(0, first, line.startLabel)]), ...(final == null ? [] : [point(last, final, null)])];
   };
@@ -157,7 +199,7 @@ function drawLines(node: HTMLElement, chart: Extract<InsightChart, { kind: "line
   instance.setOption(
     {
       animation: false,
-      grid: chartGrid(theme, { right: endLabelRoom(chart.lines), top: 28 }),
+      grid: chartGrid(theme, { right }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -179,18 +221,12 @@ function drawLines(node: HTMLElement, chart: Extract<InsightChart, { kind: "line
         axisLine: axisLine(theme),
         axisTick: { show: false },
         axisLabel: {
-          ...axisTicks(theme),
-          interval: (index: number) => index === 0 || index === last,
+          ...yearAxisLabel(theme),
+          interval: (index: number) => shownYears.has(index),
           formatter: (_value: string, index: number) => chart.axisLabels[index] ?? ""
         }
       },
-      yAxis: {
-        type: "value",
-        ...(chart.zeroBased ? { min: 0 } : { scale: true }),
-        splitNumber: 3,
-        axisLabel: { ...axisTicks(theme), formatter: (tickValue: number) => `${tick.format(tickValue)}${chart.suffix}` },
-        splitLine: gridLines(theme)
-      },
+      yAxis: valueAxis(theme, scale, { unit: axis.unit, tick: axis.tick }),
       series
     },
     { notMerge: true }
@@ -207,6 +243,9 @@ function drawColumns(node: HTMLElement, columns: readonly InsightColumn[], optio
   keepChartFitted(instance, node);
   const theme = siteTheme();
   const last = columns.length - 1;
+  // L'asse dei miliardi: 3 o 4 righe con lo zero, «mld €» una volta in cima.
+  const tick = numberFormat(options.locale, { maximumFractionDigits: 1 });
+  const scale = valueScale(Math.min(...columns.map(column => column.value)), Math.max(...columns.map(column => column.value)));
   instance.setOption(
     {
       animation: false,
@@ -219,7 +258,7 @@ function drawColumns(node: HTMLElement, columns: readonly InsightColumn[], optio
         }
       },
       xAxis: { type: "category", data: columns.map(column => column.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false } },
-      yAxis: { type: "value", splitNumber: 3, axisLabel: { ...axisTicks(theme) }, splitLine: gridLines(theme) },
+      yAxis: valueAxis(theme, scale, { unit: t`mld €`, tick: tickValue => tick.format(tickValue) }),
       series: [
         {
           type: "bar",
@@ -327,6 +366,9 @@ export function mountInsights(root: HTMLElement, start: InsightsStart, options: 
     renderCard(parts, insight, options);
     drawn.set(id, { parts, insight });
   };
+  const lead = document.querySelector('[data-lead="insights"]');
+  const leadText = insightsLead(t, locale, start.stateAccount);
+  if (lead && leadText !== null && lead.textContent !== leadText) lead.textContent = leadText;
   show("interest", interestInsight(t, locale, start.stateAccount));
   show("growth", growthInsight(t, locale, start.comeVa));
   show("debtRank", debtRankInsight(t, locale, start.europeDebt));

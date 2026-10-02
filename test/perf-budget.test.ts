@@ -46,7 +46,9 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // arriva con pensions.js, debt.js e come-va.js: i margini di /pensioni e di come-va.js salgono di 1 KB.
 // Dopo le unioni del 2 ottobre 2026 (percorso del bilancio #51, note sui grafici #53, disuguaglianza
 // #54, in un grafico #55): grafo di app.js 78,1 KB, en.js 60,8 KB; tetti al misurato più il 3%.
-const SHARED_JS_CEILING = 81 * KB;
+// «Grafici più puliti» (3 ottobre 2026): chart-theme.js prende scala, unità in cima, anni ed etichette
+// sulla linea per tutti i grafici (3,8 KB), charts.js le usa (10,1 KB): grafo di app.js 81,0 KB.
+const SHARED_JS_CEILING = 83 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   "/app/debt.js": 7 * KB,

@@ -79,6 +79,8 @@ export type InsightChart =
       // Il nome di ogni punto nel tooltip («T2 2026», «1° trimestre 2026») e l'unità dei valori.
       readonly pointLabels: readonly string[];
       readonly suffix: string;
+      // L'unità scritta una volta in cima all'asse dei valori («indice», «%»): le tacche sono nude.
+      readonly unit: string;
       readonly lines: readonly InsightLine[];
       // Un indice può adattare l'asse; una quota parte da zero (04, regole di codifica).
       readonly zeroBased: boolean;
@@ -320,6 +322,7 @@ export function growthInsight(t: Translate, locale: string, data: ComeVaSnapshot
       axisLabels: quarters.map(quarter => quarter.slice(0, 4)),
       pointLabels: quarters.map(quarter => quarterLabel(t, quarter)),
       suffix: "",
+      unit: t`indice`,
       lines: [
         { key: "EU27_2020", label: t`UE-27`, values: eu, role: "context", endLabel: t`UE-27 ${index(figures.eu)}`, startLabel: null },
         { key: "IT", label: t`Italia`, values: italy, role: "answer", endLabel: t`Italia ${index(figures.italy)}`, startLabel: null }
@@ -427,7 +430,7 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
   return {
     id: "debtRank",
     title: t`L’Italia ha ${position} dell’UE${tie}: ${article}${percentOne(locale, figures.value)} del PIL nel ${figures.year}`,
-    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.`,
+    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.`,
     ariaLabel: t`Debito pubblico in % del PIL nel ${figures.year}: ${bars.map(bar => `${bar.label} ${bar.figure}`).join(", ")}. La classifica intera è nei dettagli.`,
     chart: { kind: "bars", bars, scale: Math.max(...bars.map(bar => bar.value)) },
     method: [
@@ -537,8 +540,8 @@ export function incomeInsight(t: Translate, locale: string, data: IncomeSnapshot
       kind: "bars",
       scale: 100,
       bars: [
-        { key: "under", label: t`Fino a ${threshold}`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
-        { key: "over", label: t`Oltre ${threshold}`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
+        { key: "under", label: t`Fino alla soglia`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
+        { key: "over", label: t`Sopra la soglia`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
       ]
     },
     method: [
@@ -597,6 +600,7 @@ export function wealthInsight(t: Translate, locale: string, data: WealthSnapshot
       axisLabels: figures.points.map(point => String(point.year)),
       pointLabels: figures.points.map(point => wealthPeriodLabel(t, data.coverage, point.year)),
       suffix: "%",
+      unit: t`%`,
       lines: [
         {
           key: "d10",

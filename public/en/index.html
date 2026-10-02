@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
-    <link rel="stylesheet" href="/styles.css?v=258">
-    <script type="module" src="/app.js?v=258"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=261">
+    <link rel="stylesheet" href="/styles.css?v=261">
+    <script type="module" src="/app.js?v=261"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,7 +39,6 @@
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
@@ -108,7 +107,6 @@
                figure stay on the first screen. -->
           <h1>How are we doing?</h1>
           <p class="hero-lead">Italy&rsquo;s public accounts explained with official data: the State General Accounting Office, ISTAT, Eurostat, Banca d&rsquo;Italia, the Department of Finance and the Territorial Public Accounts.</p>
-          <p class="budget-path-entry"><a href="#conti">The budget in 4 questions&nbsp;→</a></p>
           <!-- The question carousel: one card per page, each with its answer in figures.
                app.js draws it (src/site/app/questions.ts) as soon as the home page loads. -->
           <div class="question-carousel" data-question-carousel>
@@ -164,6 +162,7 @@
             </article></div>
             <div class="question-dots" role="group" aria-label="Go to a question" data-question-dots=""></div>
           </div>
+          <p class="budget-path-entry"><a href="#conti">The budget in 4 questions&nbsp;→</a></p>
         </div>
       </section>
 

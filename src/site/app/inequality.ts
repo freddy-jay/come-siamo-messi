@@ -28,7 +28,7 @@ import {
 import type { InequalityPoint, InequalitySceneId, InequalitySnapshot, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { lightChartStage, mountStageTimeLine, type TimeLinePoint } from "./charts.ts";
-import { axisNumberFormatter, escapeHtml, formatDate } from "./format.ts";
+import { escapeHtml, formatDate, plainAxis } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { type PlaygroundScene, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
 
@@ -90,6 +90,14 @@ function breakSentence(points: readonly InequalityPoint[], who: string): string 
   return t`Eurostat segnala un’interruzione di serie per ${who} nel ${years.join(", ")}.`;
 }
 
+// Perché manca un anno dell'UE-27: prima del suo primo anno Eurostat non lo pubblica ancora (il
+// rischio di povertà dell'UE-27 parte dal 2013), dopo è un buco della serie.
+function unionMissingNote(points: readonly InequalityPoint[]): (year: number) => string {
+  const first = points[0]?.year ?? null;
+  return year =>
+    first !== null && year < first ? t`Eurostat non pubblica il dato UE-27 prima del ${first}` : t`Eurostat non pubblica il dato UE-27 per il ${year}`;
+}
+
 // I punti di una serie per il grafico. La nota «b» sul primo anno non si disegna: è l'inizio della
 // serie, non un salto dentro la linea (il metodo la spiega).
 function timePoints(points: readonly InequalityPoint[]): readonly TimeLinePoint[] {
@@ -141,15 +149,14 @@ function renderGiniScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, timePoints(italy), year, {
         formatValue: value => valueFormat.format(value),
-        shortFormat: value => axisNumberFormatter.format(value),
+        axis: plainAxis(t`indice`, 1, valueFormat),
         // Da zero: con l'asse adattivo uno spostamento di un punto riempirebbe l'altezza della tela e
         // sembrerebbe un crollo; l'indice va da 0 a 100.
         zeroBased: true,
         index: true,
         anatomy: true,
         seriesName: t`Italia`,
-        reference: { name: t`UE-27`, points: timePoints(data.gini.eu27) },
-        pointLabel: value => valueFormat.format(value),
+        reference: { name: t`UE-27`, points: timePoints(data.gini.eu27), missingNote: unionMissingNote(data.gini.eu27) },
         tableFormat: value => valueFormat.format(value),
         valueLabel: t`Italia`,
         ariaTitle: t`Indice di Gini del reddito in Italia e nell’UE-27 dal ${first.year} al ${last}`,
@@ -203,14 +210,13 @@ function renderPovertyScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, timePoints(italy), year, {
         formatValue: percent,
-        shortFormat: value => `${axisNumberFormatter.format(value)}%`,
+        axis: plainAxis(t`%`),
         // Una quota parte da zero, come tutte le quote del portale.
         zeroBased: true,
         share: true,
         anatomy: true,
         seriesName: t`Italia`,
-        reference: { name: t`UE-27`, points: timePoints(data.poverty.eu27) },
-        pointLabel: percent,
+        reference: { name: t`UE-27`, points: timePoints(data.poverty.eu27), missingNote: unionMissingNote(data.poverty.eu27) },
         tableFormat: percent,
         valueLabel: t`Italia`,
         ariaTitle: t`Persone a rischio di povertà in Italia e nell’UE-27 dal ${first.year} al ${last}, in percentuale della popolazione`,

@@ -25,15 +25,14 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
-    <link rel="stylesheet" href="/styles.css?v=258">
-    <script type="module" src="/app.js?v=258"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=261">
+    <link rel="stylesheet" href="/styles.css?v=261">
+    <script type="module" src="/app.js?v=261"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
@@ -106,7 +105,7 @@
           </div>
           <!-- La risposta è quella della prima scheda: la scrive npm run build:leads da europe.json
                (spendingLead, europe-spending-model.ts) e la pagina non la riscrive. -->
-          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale (+1,7 punti percentuali di PIL) e meno soprattutto in sanità e istruzione (−0,8 punti ciascuna).</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
+          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale, +1,7 punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce), e meno soprattutto in sanità e istruzione, −0,8 punti ciascuna.</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
         </div>
         <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il

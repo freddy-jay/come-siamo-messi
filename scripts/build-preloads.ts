@@ -25,14 +25,14 @@ export const PRELOADS_END = "<!-- precarichi:fine -->";
 const PUBLIC = new URL("../public/", import.meta.url);
 
 // I caratteri che il primo schermo usa davvero, misurati sulle pagine a 390 e 1280 px: Titillium
-// 400 (testo), 600 (gruppi del menu, etichette), 700 (titoli e cifre) e Roboto Mono 400 (anni e
-// assi). Solo il sottoinsieme latin: latin-ext serve a poche lettere e arriva da sé se serve.
+// 400 (testo e tacche degli assi), 600 (gruppi del menu, etichette), 700 (titoli e cifre). Roboto
+// Mono non c'è più: da ottobre 2026 anche gli anni e i numeri degli assi sono in Titillium, e il
+// monospaziato resta ai codici dei dataset, fuori dal primo schermo. Solo il sottoinsieme latin: latin-ext serve a poche lettere e arriva da sé se serve.
 // low: il precarico parte subito ma lascia la banda al foglio di stile (vedi preloadBlock).
 export const FONT_PRELOADS: readonly { readonly href: string; readonly low: boolean }[] = [
   { href: "/fonts/titillium-web-latin-400.woff2", low: false },
   { href: "/fonts/titillium-web-latin-700.woff2", low: false },
-  { href: "/fonts/titillium-web-latin-600.woff2", low: true },
-  { href: "/fonts/roboto-mono-latin-400.woff2", low: true }
+  { href: "/fonts/titillium-web-latin-600.woff2", low: true }
 ];
 
 export type PageLanguage = "it" | "en";

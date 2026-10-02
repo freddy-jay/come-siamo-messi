@@ -25,15 +25,14 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
-    <link rel="stylesheet" href="/styles.css?v=258">
-    <script type="module" src="/app.js?v=258"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=261">
+    <link rel="stylesheet" href="/styles.css?v=261">
+    <script type="module" src="/app.js?v=261"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/fonts/roboto-mono-latin-400.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
@@ -107,7 +106,7 @@
           </div>
           <!-- The answer is the first card's: npm run build:leads writes it from europe.json
                (spendingLead, europe-spending-model.ts) and the page does not rewrite it. -->
-          <p data-europe-lead><b data-lead="europe">In 2024, Italy spends more than the EU-27 above all on social protection (+1.7 percentage points of GDP) and less above all on healthcare and education (−0.8 points each).</b> <span data-lead="europe-context">Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.</span></p>
+          <p data-europe-lead><b data-lead="europe">In 2024, Italy spends more than the EU-27 above all on social protection, +1.7 percentage points of GDP (gross domestic product: the value of everything the country produces), and less above all on healthcare and education, −0.8 points each.</b> <span data-lead="europe-context">Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.</span></p>
         </div>
         <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il

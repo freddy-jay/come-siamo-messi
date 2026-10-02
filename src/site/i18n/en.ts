@@ -68,7 +68,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Dentro “{0}”, questa voce è distribuita tra le missioni dello Stato.": "Within “{0}”, this item is spread across the State’s budget missions.",
   "Dentro “{0}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.":
     "Within “{0}”, this item is spread across more specific revenue classifications.",
-  "{0}\u00a0mld": "{0}bn",
   "Andamento di {0}": "Trend of {0}",
   "Entrate finali": "Final revenue",
   "Spese finali": "Final spending",
@@ -1102,6 +1101,17 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
+  "€ su 100": "€ per 100",
+  "€ al litro": "€ per litre",
+  mln: "million",
+  mila: "thousand",
+  indice: "index",
+  "%": "%",
+  "mln €": "m €",
+  "mila €": "thousand €",
+  "€": "€",
+  "per pensionato": "per pensioner",
+  "mila persone": "thousand people",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
@@ -1362,7 +1372,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Residuo fiscale per territorio nel {0}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
     "Fiscal residual by territory in {0}, billions of euros. Residual = revenue minus spending, calculated by this portal.",
   "{0}: residuo fiscale dal {1} al {2}. I valori sono nella tabella.": "{0}: fiscal residual from {1} to {2}. The values are in the table.",
-  mld: "bn",
   "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
   "Scrivi il patrimonio netto della tua famiglia per vedere dove si colloca.": "Enter your household’s net wealth to see where it stands.",
@@ -1410,7 +1419,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
   "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
     "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is this wealth made of?»",
-  "{0}\u00a0mln\u00a0€": "€{0}m",
   "il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale":
     "the average wealth of the richest 10% compared with that of the less wealthy half: a division between two published averages, a portal calculation",
   "gruppo di riferimento": "reference group",
@@ -2053,12 +2061,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
     "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
   Scarto: "Gap",
-  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL ciascuna)":
-    "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP each)",
-  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL)": "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP)",
-  "meno soprattutto in {0} ({1}\u00a0punti ciascuna)": "less above all on {0} ({1}\u00a0points each)",
-  "meno soprattutto in {0} ({1}\u00a0punti)": "less above all on {0} ({1}\u00a0points)",
-  "Nel {0} l’Italia spende {1} e {2}.": "In {0}, Italy spends {1} and {2}.",
+  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
+  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
+  "meno soprattutto in {0}, {1}\u00a0punti ciascuna": "less above all on {0}, {1}\u00a0points each",
+  "meno soprattutto in {0}, {1}\u00a0punti": "less above all on {0}, {1}\u00a0points",
+  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "less above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
+  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "less above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
+  "Nel {0} l’Italia spende {1}, e {2}.": "In {0}, Italy spends {1}, and {2}.",
   "Nel {0} l’Italia spende {1}.": "In {0}, Italy spends {1}.",
   "Nel {0} l’Italia spende rispetto alla UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
   "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.":
@@ -2118,6 +2131,8 @@ export const EN: Readonly<Record<string, string>> = {
   "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), per l’Italia i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
     "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), for Italy incomes refer to the previous calendar year: {0} describes incomes in {1}.",
   "Eurostat segnala un’interruzione di serie per {0} nel {1}.": "Eurostat flags a break in series for {0} in {1}.",
+  "Eurostat non pubblica il dato UE-27 prima del {0}": "Eurostat does not publish the EU-27 figure before {0}",
+  "Eurostat non pubblica il dato UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
   "Eurostat non pubblica il dato dell’UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
   "stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
     "same year: population-weighted average of the national figures, as published by Eurostat",
@@ -2241,8 +2256,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} ({1}°)": "{0} (no. {1})",
   "UE-27 nel complesso": "EU-27 as a whole",
   "L’Italia ha {0} dell’UE{1}: {2}{3} del PIL nel {4}": "Italy has {0} in the EU{1}: {2}{3} of GDP in {4}",
-  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.":
-    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Higher only means more debt.",
+  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.":
+    "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Ranking: portal calculation; higher only means more debt.",
   "Debito pubblico in % del PIL nel {0}: {1}. La classifica intera è nei dettagli.":
     "Public debt as a % of GDP in {0}: {1}. The full ranking is in the details.",
   "Debito lordo consolidato delle amministrazioni pubbliche in rapporto al PIL, come lo pubblica Eurostat per la procedura sui disavanzi eccessivi, a fine anno.":
@@ -2266,8 +2281,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Persone per reddito complessivo dichiarato, anno d’imposta {0}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfettari.":
     "People by total declared income, tax year {0}. Shares: portal calculation on MEF data; flat-rate scheme income excluded.",
   "Anno d’imposta {0}: fino a {1} {2}, oltre {3} di chi ha dichiarato un reddito.": "Tax year {0}: up to {1} {2}, above {3} of those who declared an income.",
-  "Fino a {0}": "Up to {0}",
-  "Oltre {0}": "Above {0}",
+  "Fino alla soglia": "Up to the threshold",
+  "Sopra la soglia": "Above the threshold",
   "Reddito complessivo dichiarato ai fini IRPEF, con la cedolare secca; senza i redditi dei regimi forfetario e di vantaggio (quadro LM), come nei dati del MEF. Contano anche le dichiarazioni con reddito zero o negativo. Entro la soglia: {0} su {1}.":
     "Total income declared for IRPEF (personal income tax), including the flat tax on rents; without the income of the flat-rate and start-up schemes (section LM), as in the MEF data. Returns with zero or negative income count too. Within the threshold: {0} out of {1}.",
   "Il MEF non pubblica alcune celle con pochi contribuenti: la quota è calcolata sui due estremi possibili e arrotondata all’intero, che per tutti e due è lo stesso.":

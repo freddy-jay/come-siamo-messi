@@ -37,8 +37,10 @@ import {
   formatDate,
   formatPercent,
   MONEY_FORMATTERS,
+  moneyAxis,
   numberFormatter,
-  percentText
+  percentText,
+  plainAxis
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, revaluedValueNote, samePriceBasis, withRevaluedNote } from "./inflation.ts";
@@ -480,6 +482,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
+        axis: moneyAxis(points.map(point => point.value)),
         valueLabel: t`Patrimonio mediano`,
         money: true,
         anatomy: true,
@@ -1000,6 +1003,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
+        axis: moneyAxis(points.map(point => point.value)),
         money: true,
         anatomy: true,
         // Con la misura nel nome: le quattro viste vanno da 54 mila euro per famiglia a
@@ -1073,7 +1077,7 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
         formatValue: formatCompactMoney,
         // Senza un formato d'asse fisso le tacche sopra il milione leggono "3,0 mln €" e
         // quelle sotto "500.000 €": stessa colonna, due unità di misura.
-        shortFormat: value => t`${decimalFormatter.format(value / 1_000_000)}\u00a0mln\u00a0€`,
+        axis: moneyAxis(points.map(point => point.value)),
         money: true,
         anatomy: true,
         ariaTitle: t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`,
@@ -1322,7 +1326,7 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
         formatValue: percent,
         // Sull'asse le tacche sono multipli di cinque: il decimale ("35,0%") allargava la
         // colonna senza aggiungere niente, e la larghezza andava via al grafico.
-        shortFormat: value => (Number.isInteger(value) ? `${value}%` : percent(value)),
+        axis: plainAxis(t`%`),
         // È una quota: fra due anni la differenza si misura in punti, non in percentuale.
         share: true,
         zeroBased: true,
