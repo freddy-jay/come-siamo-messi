@@ -2187,7 +2187,6 @@ export const EN: Readonly<Record<string, string>> = {
   "più alto del dato dell’UE-27 ({0})": "higher than the EU-27 figure ({0})",
   "più basso del dato dell’UE-27 ({0})": "lower than the EU-27 figure ({0})",
   "uguale al dato dell’UE-27": "the same as the EU-27 figure",
-  "Nel {0} l’indice di Gini del reddito in Italia è {1}: {2}.": "In {0} Italy’s income Gini index is {1}: {2}.",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // /in-un-grafico: i conti pubblici, un fatto alla volta (insights-model.ts, in-un-grafico.ts).
   "In un grafico": "In one chart",
