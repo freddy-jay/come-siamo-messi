@@ -1172,7 +1172,10 @@ a.term-link { padding-block: 12px; }
 .value-switch-note { max-width: 960px; margin: -12px 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 /* Il link è in linea, quindi il bilanciamento del suo ruolo si chiede al paragrafo che lo contiene. */
 .next-chapter { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line); text-wrap: balance; }
-.next-chapter a { color: var(--primary); text-decoration: none; }
+/* Il link resta in linea, e il margine interno in alto e in basso allarga solo la zona che si tocca:
+   a un elemento in linea non sposta le righe. Ogni riga del link era alta 27px (31 da 768px), con
+   9px sopra e sotto arriva a 45 (49): il bersaglio da 44px di D14, senza cambiare l'aspetto. */
+.next-chapter a { padding-block: 9px; color: var(--primary); text-decoration: none; }
 .next-chapter a:hover { text-decoration: underline; }
 .driver-panel { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: 0 18px 55px var(--track-fill); }
 .driver-head { padding: 32px 32px 24px; display: flex; align-items: end; justify-content: space-between; gap: 32px; border-bottom: 1px solid var(--line); }
