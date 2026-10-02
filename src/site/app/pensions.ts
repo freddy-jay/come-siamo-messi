@@ -170,14 +170,12 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
         renderPensionMissionCard(ctx);
       }
     });
-  // Il riassunto per chi usa uno screen reader: senza la quota la frase non la inventa, dice
-  // che manca e tiene lo stanziamento, che invece è pubblicato.
-  must(ctx.elements.pensionSummary, "#pension-summary").textContent =
-    share === null
-      ? t`Politiche previdenziali: nel ${row.year} erano stanziati ${formatBillions(value)}; la quota sulle spese finali non è disponibile per quell’anno.`
-      : view.isShare
-        ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${baseline !== null && baselineShare !== null ? t`; era il ${view.formatValue(baselineShare)} nel ${baseline.row.year}` : ""}.`
-        : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
+  // Il riassunto per chi usa uno screen reader dice che cosa disegna il grafico e dove stanno le
+  // cifre, senza ripeterle: la cifra dell'anno è già nella risposta e sul grafico (D27, al più due
+  // volte per scheda), e il grafico la annuncia anche come valore del cursore.
+  must(ctx.elements.pensionSummary, "#pension-summary").textContent = view.isShare
+    ? t`Quota della voce “Politiche previdenziali” sulle spese finali dello Stato, anno per anno: la quota dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`
+    : t`Stanziamenti della voce “Politiche previdenziali” del bilancio dello Stato, anno per anno: la cifra dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`;
   // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
   // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
   // 331,9 mld di spesa davvero sostenuta. La frase lo dice in chiaro, senza ripetere le cifre
