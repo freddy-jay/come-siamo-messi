@@ -33,7 +33,7 @@ export function europeValueFormatter(t: Translate, locale: string): (value: numb
   const whole = numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
     tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return (value, unit) =>
-    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? " €" : "%") : t`Non disponibile`;
+    isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? "\u00a0€" : "%") : t`Non disponibile`;
 }
 
 // Il nome di un paese nella lingua della pagina (la Grecia è EL per Eurostat, GR per Intl).

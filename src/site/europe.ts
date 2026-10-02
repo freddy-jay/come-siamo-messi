@@ -163,12 +163,12 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   const valueFormat = europeValueFormatter(t, locale);
   const format = (value: number | null, unit: EuropeDisplayUnit = state.unit): string => valueFormat(value, unit);
   // Sugli assi bastano i numeri interi: i decimali restano nelle etichette e nelle tabelle.
-  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? " €" : "%");
+  const formatAxis = (value: number): string => whole.format(value) + (state.unit === "perCapita" ? "\u00a0€" : "%");
   const gap = (a: number | null, b: number | null, unit: EuropeDisplayUnit = state.unit): string => {
     if (!isFiniteNumber(a) || !isFiniteNumber(b)) return t`Non disponibile`;
     const decimals = unit === "perCapita" ? 0 : 1;
     const delta = Number((a - b).toFixed(decimals));
-    return (unit === "perCapita" ? signedWhole : signedTenths).format(delta) + (unit === "perCapita" ? t` €/abitante` : t` punti percentuali`);
+    return (unit === "perCapita" ? signedWhole : signedTenths).format(delta) + (unit === "perCapita" ? t`\u00a0€/abitante` : t`\u00a0punti percentuali`);
   };
   // Le sigle della fonte, una sola volta e in ordine: "pb" diventa "[b][p]" -> in tabella si legge
   // "[bp]" e la legenda sotto la tabella traduce ogni lettera.
