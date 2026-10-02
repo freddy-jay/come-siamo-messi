@@ -242,6 +242,17 @@ export interface EChartsGraphicText {
   readonly rotation?: number | undefined;
 }
 
+// Un pallino in pixel del riquadro: la chiave delle colonne del grafico a punti di /europa
+// («● Italia», «● UE-27»), nell'intestazione fuori dal disegno.
+export interface EChartsGraphicCircle {
+  readonly type: "circle";
+  readonly id?: string | undefined;
+  readonly silent?: boolean | undefined;
+  readonly z?: number | undefined;
+  readonly shape: { readonly cx: number; readonly cy: number; readonly r: number };
+  readonly style: { readonly fill: string };
+}
+
 // Una fascia disegnata sotto le serie, in pixel del riquadro: la riga dell'Italia nella
 // classifica di /europa, che deve prendere anche la colonna dei nomi, fuori dalla griglia.
 export interface EChartsGraphicRect {
@@ -402,7 +413,7 @@ export interface EChartsOption {
   readonly xAxis?: EChartsAxis | readonly EChartsAxis[] | undefined;
   readonly yAxis?: EChartsAxis | readonly EChartsAxis[] | undefined;
   readonly series?: readonly EChartsSeries[] | undefined;
-  readonly graphic?: readonly (EChartsGraphicText | EChartsGraphicRect)[] | undefined;
+  readonly graphic?: readonly (EChartsGraphicText | EChartsGraphicRect | EChartsGraphicCircle)[] | undefined;
 }
 
 // ---------------------------------------------------------------------------

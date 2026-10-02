@@ -136,6 +136,19 @@ export function textHalo(theme: Theme, color: string = theme.card): TextHalo {
   return { textBorderColor: color, textBorderWidth: HALO };
 }
 
+// Un testo libero di ECharts (graphic) nel carattere di un testo del grafico: graphic chiama il
+// colore riempimento. Serve alle scritte fuori dal disegno (le colonne dei valori di /europa).
+export interface GraphicFont {
+  readonly fill: string;
+  readonly fontFamily: string;
+  readonly fontSize: number;
+  readonly fontWeight: number;
+}
+
+export function graphicFont(font: ChartFont): GraphicFont {
+  return { fill: font.color, fontFamily: font.fontFamily, fontSize: font.fontSize, fontWeight: font.fontWeight };
+}
+
 // Lo stesso filo per un testo libero di ECharts (graphic), che lo chiama tratto.
 export interface GraphicHalo {
   readonly stroke: string;

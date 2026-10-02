@@ -2201,10 +2201,11 @@ dialog h3 { margin-top: 32px; }
    il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
 .europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
-/* Il grafico a punti della spesa per funzione: dieci righe (le voci COFOG, un insieme chiuso) da 32px,
-   nome sopra e punti sotto, più la fila delle tacche. L'altezza la decide qui il foglio di stile, non
-   europe-spending.js: la sagoma ha già la misura del grafico che arriva. */
-.europe-dots { height: calc(10 * 32px + 26px); width: 100%; }
+/* Il grafico a punti della spesa per funzione: la riga delle intestazioni (l'unità, la chiave delle due
+   colonne), dieci righe (le voci COFOG, un insieme chiuso) da --chart-dot-row, nome sopra e punti sotto,
+   più la riga dei numeri dell'asse. L'altezza la decide qui il foglio di stile con le stesse variabili
+   che legge europe-spending.js: la sagoma ha già la misura del grafico che arriva (344px). */
+.europe-dots { height: calc(var(--chart-dot-head) + 10 * var(--chart-dot-row) + var(--chart-dot-foot)); width: 100%; }
 .europe-spending-table th[scope="row"] { white-space: normal; }
 .europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
