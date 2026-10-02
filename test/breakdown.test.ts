@@ -164,7 +164,11 @@ void test("la risposta di una scomposizione del debito è la voce scelta, con la
 void test("il grafico a voci e le risposte delle schede usano lo stesso cento per cento", async () => {
   const read = async (path: string): Promise<string> => readFile(new URL(path, import.meta.url), "utf8");
   const charts = await read("../src/site/app/charts.ts");
-  assert.equal((charts.match(/breakdownTotal\(/g) ?? []).length, 2, "categoryBarStage e mountCategoryBars misurano le barre con breakdownTotal");
+  assert.equal(
+    (charts.match(/breakdownTotal\(/g) ?? []).length,
+    3,
+    "categoryBarStage, mountCategoryBars e categoryListStage (l'elenco della scheda leggera) misurano le barre con breakdownTotal"
+  );
   assert.match(await read("../src/site/app/debt.ts"), /pickBreakdown\(/, "le scomposizioni del debito scelgono la voce con pickBreakdown");
   assert.match(await read("../src/site/app/wealth.ts"), /pickBreakdown\(/, "la composizione della ricchezza sceglie la voce con pickBreakdown");
 });

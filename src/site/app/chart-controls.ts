@@ -17,6 +17,23 @@ interface YearControlOptions {
   readonly compare: CompareRange | null;
   readonly onSelect: ((year: number) => void) | null;
   readonly onCompare: ((range: CompareRange | null) => void) | null;
+  // Le tre pillole degli ultimi anni. La scheda leggera (D38) non le ha: l'anno si sceglie toccando
+  // il grafico, e l'unico comando degli anni è «Tutti gli anni ▾», dentro «Dettagli».
+  readonly chips?: boolean;
+}
+
+// Il posto dei comandi e delle cifre del grafico dentro i dettagli della scheda leggera: un blocco
+// prima del piede (metodo, fonte, Condividi), nato la prima volta che serve. «Tutti gli anni», il
+// confronto, la riga sul tratteggio e la tabella dei valori ci entrano nell'ordine in cui arrivano.
+export function detailsTools(body: HTMLElement): HTMLElement {
+  const existing = body.querySelector(":scope > .card-tools");
+  if (existing instanceof HTMLElement) return existing;
+  const tools = document.createElement("div");
+  tools.className = "card-tools";
+  const foot = body.querySelector(":scope > .playground-foot");
+  if (foot) foot.before(tools);
+  else body.append(tools);
+  return tools;
 }
 
 // Dove si apre l'elenco di tutti gli anni: sul telefono una finestra dal basso (<dialog>), sullo
@@ -37,16 +54,24 @@ export function createYearControls(container: HTMLElement): HTMLElement {
   return host;
 }
 
+// La stessa fila in fondo a un blocco: nei dettagli della scheda leggera (detailsTools).
+export function appendYearControls(tools: HTMLElement): HTMLElement {
+  const host = document.createElement("div");
+  host.className = "timeline-controls";
+  tools.append(host);
+  return host;
+}
+
 // Il markup si scrive solo quando cambia la serie degli anni: le schede si ridisegnano a ogni
 // movimento del puntatore sul grafico, e riscrivere qui porterebbe via il fuoco dal pulsante
 // appena premuto. A ogni giro cambiano solo aria-pressed, i campi del confronto e i gestori.
 export function mountYearControls(host: HTMLElement, options: YearControlOptions): void {
-  const { years, selected, compare, onSelect, onCompare } = options;
+  const { years, selected, compare, onSelect, onCompare, chips = true } = options;
   host.hidden = years.length < 2;
   if (host.hidden) return;
   const popoverSupported = "showPopover" in HTMLElement.prototype;
   const popoverOpen = (node: HTMLElement): boolean => popoverSupported && node.matches(":popover-open");
-  const signature = years.join(",");
+  const signature = `${chips ? "chips" : "menu"}:${years.join(",")}`;
   if (host.dataset["years"] !== signature) {
     const previous = host.querySelector("dialog");
     if (previous instanceof HTMLDialogElement && previous.open) previous.close();
@@ -64,7 +89,7 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     // (<dialog>, showModal), sullo schermo largo un riquadro sotto il pulsante (popover). Stanno
     // tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda.
     host.innerHTML = `<div class="recent-years" role="group" aria-label="${t`Anno`}">
-      ${years.slice(-3).map(yearButton).join("")}
+      ${chips ? years.slice(-3).map(yearButton).join("") : ""}
       <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
     </div>
     ${compareButton("compare-inline")}
@@ -207,7 +232,9 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   // L'anno scelto può stare fuori dagli ultimi tre (un link con ?anno=2020): allora è il pulsante
   // che apre l'elenco a mostrarlo, pieno come un anno scelto, invece di nessuna pillola premuta e
   // «Tutti gli anni» come se non ci fosse una scelta.
-  const chosenElsewhere = selected !== null && years.includes(selected) && !years.slice(-3).includes(selected);
+  // Senza pillole (scheda leggera) l'anno scelto lo dice già la risposta sopra il grafico: il pulsante
+  // resta «Tutti gli anni», e il nome per lo screen reader dice quale è scelto.
+  const chosenElsewhere = chips && selected !== null && years.includes(selected) && !years.slice(-3).includes(selected);
   mustBe(opener.querySelector("[data-all-years-label]"), HTMLElement, "etichetta di Tutti gli anni").textContent = chosenElsewhere
     ? String(selected)
     : t`Tutti gli anni`;

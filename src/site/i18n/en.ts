@@ -2207,6 +2207,13 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} about the public accounts that you meet on this site, each explained in two lines following the usage of an official source",
   "Qui trovi {0}: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo.":
     "Here are {0}: the glossary of the State General Accounting Department, Eurostat, ISTAT, the Banca d’Italia and the others listed at the bottom. For each word, the pages of this site where we use it.",
-  "aliquota {0}": "{0} rate"
+  "aliquota {0}": "{0} rate",
+  "come pubblicato": "as published",
+  previsione: "projection",
+  "Tutti i valori, dal più recente": "All values, latest first",
+  Valore: "Value",
+  "Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».":
+    "Arrow keys change the year, Shift and arrows compare two years; the values are in the table under “Details, method and source”.",
+  "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year."
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
 };
