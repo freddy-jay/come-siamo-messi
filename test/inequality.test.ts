@@ -136,9 +136,12 @@ void test("la frase d'apertura dice l'indice italiano e quello dell'UE-27 dello 
   const comparison = italy.value > union.value ? "più alto" : italy.value < union.value ? "più basso" : "uguale";
   const lead = inequalityLead(it, "it-IT", data);
   assert.ok(lead !== null);
-  assert.ok(lead.startsWith(`Nel ${year} l’indice di Gini del reddito in Italia è ${italian(italy.value)}: ${comparison}`), lead);
+  assert.ok(lead.startsWith(`Nel ${year} (redditi del ${year - 1}) l’indice di Gini dell’Italia è ${italian(italy.value)}: ${comparison}`), lead);
   if (comparison !== "uguale") assert.ok(lead.includes(`(${italian(union.value)})`));
-  assert.match(inequalityLead(en, "en-GB", data) ?? "", new RegExp(`^In ${year} Italy’s income Gini index is ${italy.value.toFixed(1).replace(".", "\\.")}`));
+  assert.match(
+    inequalityLead(en, "en-GB", data) ?? "",
+    new RegExp(`^In ${year} \\(${year - 1} incomes\\) Italy’s Gini index is ${italy.value.toFixed(1).replace(".", "\\.")}`)
+  );
   for (const [file, text] of [
     ["../public/disuguaglianza.html", lead],
     ["../public/en/disuguaglianza.html", inequalityLead(en, "en-GB", data)]
