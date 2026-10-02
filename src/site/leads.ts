@@ -24,6 +24,7 @@ import type {
   StateAccountSnapshot,
   Translate,
   WealthCoverage,
+  WealthSeriesRow,
   WealthSnapshot
 } from "./types.ts";
 
@@ -492,16 +493,35 @@ export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters
   return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
 }
 
-// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota pubblicata della fascia più alta sul
+// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
+// totali pubblicati dalla Banca d'Italia, scripts/sync-wealth.ts) sul
 // patrimonio di tutte le famiglie.
 export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {
   return { label: t`${wealthPeriodLabel(t, coverage, year)}, quota di tutta la ricchezza netta`, value: `${formatters.decimal.format(share)}%`, note: "" };
 }
 
 export function wealthTopCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
-  const year = data.series.filter(row => Number.isFinite(row.netWealth)).at(-1)?.year;
-  const share = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === year)?.shareOfNetWealth;
-  return year === undefined || share == null ? null : wealthTopFigure(t, formatters, data.coverage, share, year);
+  const row = data.series.filter(item => Number.isFinite(item.netWealth)).at(-1);
+  if (row === undefined) return null;
+  const computed = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === row.year)?.shareOfNetWealth ?? null;
+  const share = wealthGroupShare(row, "d10", computed);
+  return share === null ? null : wealthTopFigure(t, formatters, data.coverage, share, row.year);
+}
+
+// La quota di una fascia sul patrimonio di tutte le famiglie. La Banca d'Italia pubblica come tali solo
+// le quote della metà meno ricca e del 10% più ricco (DWA …NWA.B50.PT e …NWA.T10.PT, in wealth.json
+// bottom50Share e top10Share): per quelle fasce vale la cifra pubblicata. Le fasce in mezzo (dal 50 al
+// 90%) non hanno una quota pubblicata: computed è il calcolo di scripts/sync-wealth.ts, patrimonio della
+// fascia diviso patrimonio di tutte le famiglie, e la pagina lo dice.
+export function wealthGroupShare(row: WealthSeriesRow, key: string, computed: number | null): number | null {
+  if (key === "d10") return row.top10Share ?? computed;
+  if (key === "b50") return row.bottom50Share ?? computed;
+  return computed;
+}
+
+// Le fasce la cui quota è pubblicata come tale dalla fonte (wealthGroupShare).
+export function isPublishedWealthShare(key: string): boolean {
+  return key === "d10" || key === "b50";
 }
 
 // /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla

@@ -797,7 +797,6 @@ export const EN: Readonly<Record<string, string>> = {
   "attività meno debiti": "assets minus debts",
   "Le famiglie dalla prima alla 50ª su cento nella classifica del patrimonio": "Households ranked from 1st to 50th out of a hundred by wealth",
   "Le famiglie fra la {0}ª e la {1}ª posizione su cento": "Households between {0}th and {1}th position out of a hundred",
-  "{0}: in media {1} a famiglia.": "{0}: on average {1} per household.",
   "Nessun anno con la ripartizione per fasce completa in questi dati.": "No year with a complete breakdown by group in this data.",
   "Indice di Gini": "Gini index",
   "in media per famiglia": "on average per household",
@@ -1565,8 +1564,6 @@ export const EN: Readonly<Record<string, string>> = {
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
   "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
     "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
-  "Le quote pubblicate sono arrotondate a un decimale e sommano a {0}%: le mostriamo come sono, senza riportarle a 100%.":
-    "The published shares are rounded to one decimal and add up to {0}%: we show them as they are, without scaling them back to 100%.",
   // Il viaggio di un euro (/viaggio-di-un-euro)
   "I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "The data on the journey of a euro are not available right now. Try reloading the page.",
@@ -1960,6 +1957,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Nei costi dell’abitazione Eurostat conta anche la manutenzione, ma non la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al {0} e poi cambia strada più volte. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.":
     "In housing costs Eurostat also counts upkeep, but not the part of the instalment that repays the capital. The curve says only how many people spend over 40% of their income on housing, and it doesn’t fall steadily: in the chosen group it rises up to {0} and then changes direction several times. This data doesn’t show why (incomes, rents and mortgage rates move together), and it doesn’t mean buying a first home has become easier: the purchase price doesn’t come into it here. This scene uses Eurostat, not Banca d’Italia: the wealth of people who rent can’t be cross-checked against the deciles from the other questions on this page.",
   "Quanto possiede la famiglia di mezzo?": "How much does the middle household own?",
+  "quota pubblicata dalla Banca d’Italia": "share published by Banca d’Italia",
+  "quota calcolata dal portale sui totali della Banca d’Italia": "share calculated by the portal from Banca d’Italia totals",
+  "{0}: in media {1} a famiglia; {2}.": "{0}: on average {1} per household; {2}.",
+  "Le quote, arrotondate a un decimale, sommano a {0}%: le mostriamo così, senza riportarle a 100%.":
+    "The shares, rounded to one decimal, add up to {0}%: we show them as they are, without scaling them to 100%.",
+  "Ricchezza netta per fascia di famiglie nel {0}: quote della metà meno ricca e del 10% più ricco come le pubblica la Banca d’Italia, delle altre fasce calcolate dal portale sui totali pubblicati":
+    "Net wealth by household group in {0}: shares of the less wealthy half and the richest 10% as published by Banca d’Italia, those of the other groups calculated by the portal from published totals",
+  "Metà meno ricca e 10% più ricco: quote della Banca d’Italia. Fasce in mezzo: calcolo del portale sui suoi totali.":
+    "Less wealthy half and richest 10%: Banca d’Italia’s shares. Middle groups: portal calculation on its totals.",
   "Rincaro simulato delle case": "Simulated rise in home values",
   "{0}, {1}: guadagno con le case a +{2}%": "{0}, {1}: gain with homes up {2}%",
   "Simulazione del portale, in euro per famiglia media.": "Portal simulation, in euros per average household.",
@@ -1988,10 +1994,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The household halfway up the ranking (median): half own less, half more. Euros revalued to today by the portal, on Banca d’Italia data.",
   "La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato.":
     "The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value.",
-  "Ricchezza netta per fascia di famiglie nel {0}: quota di ogni fascia come la pubblica la Banca d’Italia":
-    "Net wealth by household group in {0}: each group’s share as published by Banca d’Italia",
-  "Quote come le pubblica la Banca d’Italia. La metà meno ricca raggruppa 50 famiglie su 100, le altre fasce 10 ciascuna.":
-    "Shares as published by Banca d’Italia. The less wealthy half groups 50 households in 100, the other groups 10 each.",
   "{0}, patrimonio della famiglia di mezzo": "{0}, wealth of the middle household",
   "{0}, quota di tutta la ricchezza netta": "{0}, share of all net wealth",
   "Chi possiede il debito?": "Who holds the debt?",

@@ -23,7 +23,7 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
+import { isPublishedWealthShare, wealthGroupShare, wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
 import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
@@ -840,15 +840,21 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   const factor = inflationFactor(ctx, year);
   const items: readonly WealthDistributionItem[] = data.groups.flatMap(group => {
     const groupRow = group.years.find(item => item.year === year);
-    if (groupRow?.shareOfNetWealth == null) return [];
+    // La quota pubblicata dove la fonte la pubblica (metà meno ricca, 10% più ricco), altrimenti il
+    // calcolo di sync-wealth.ts sui totali pubblicati (wealthGroupShare, leads.ts).
+    const share = groupRow ? wealthGroupShare(row, group.key, groupRow.shareOfNetWealth) : null;
+    if (!groupRow || share === null) return [];
     const who = wealthGroupWho(group);
+    const origin = isPublishedWealthShare(group.key)
+      ? t`quota pubblicata dalla Banca d’Italia`
+      : t`quota calcolata dal portale sui totali della Banca d’Italia`;
     return [
       {
         key: group.key,
         short: wealthGroupShort(group),
-        label: t`${who}: in media ${formatCompactMoney(groupRow.perHousehold.netWealth * factor)} a famiglia.`,
-        value: ((row.netWealth * groupRow.shareOfNetWealth) / 100) * factor,
-        share: groupRow.shareOfNetWealth
+        label: t`${who}: in media ${formatCompactMoney(groupRow.perHousehold.netWealth * factor)} a famiglia; ${origin}.`,
+        value: ((row.netWealth * share) / 100) * factor,
+        share
       }
     ];
   });
@@ -864,7 +870,8 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   );
   // La fascia che il lettore ha toccato: nessuna finché non ne tocca una.
   const picked = items.find(item => item.key === selection["slice"]) ?? null;
-  // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Le righe si
+  // Le quote (due pubblicate, quattro calcolate da scripts/sync-wealth.ts sui totali, tutte a un decimale)
+  // sommano a 99,9 o 100,1, non a 100. Le righe si
   // misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento la somma delle
   // sei fasce trasformerebbe il 60,6% della frase in un 60,7% sulla riga. La frase si accende solo
   // quando serve.
@@ -873,7 +880,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   const roundingNote =
     Math.abs(shareSum - 100) < 0.05
       ? ""
-      : ` ${t`Le quote pubblicate sono arrotondate a un decimale e sommano a ${decimalFormatter.format(shareSum)}%: le mostriamo come sono, senza riportarle a 100%.`}`;
+      : ` ${t`Le quote, arrotondate a un decimale, sommano a ${decimalFormatter.format(shareSum)}%: le mostriamo così, senza riportarle a 100%.`}`;
   // L'indice di Gini resta scritto, nel metodo: è la misura ufficiale di concentrazione, ma è un
   // numero da spiegare, e nella scheda basta la quota del 10% più ricco.
   const gini = optionalNumber(row.gini);
@@ -884,10 +891,10 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
   return {
     controls: "",
     year: yearRow,
-    // Le quote delle fasce sono quelle che la Banca d'Italia pubblica, non un calcolo del portale: la
-    // didascalia lo dice.
+    // Le quote della metà meno ricca e del 10% più ricco sono pubblicate dalla Banca d'Italia; quelle delle
+    // fasce in mezzo sono un calcolo del portale sui totali pubblicati: la didascalia lo dice.
     stage: categoryListStage(items, {
-      ariaLabel: t`Ricchezza netta per fascia di famiglie nel ${year}: quota di ogni fascia come la pubblica la Banca d’Italia`,
+      ariaLabel: t`Ricchezza netta per fascia di famiglie nel ${year}: quote della metà meno ricca e del 10% più ricco come le pubblica la Banca d’Italia, delle altre fasce calcolate dal portale sui totali pubblicati`,
       selected: picked?.key ?? null,
       base: nationalTotal
     }),
@@ -895,7 +902,7 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
       // La stessa funzione scrive la risposta nell'HTML per la prima resa (scripts/build-leads.ts).
       metricFigure(wealthTopFigure(t, MONEY_FORMATTERS, data.coverage, top.share, year)) +
       (picked === null ? "" : metric(t`${picked.short}, ${year}`, `${decimalFormatter.format(picked.share)}%`, withRevaluedNote(ctx, picked.label, year))),
-    caption: t`Quote come le pubblica la Banca d’Italia. La metà meno ricca raggruppa 50 famiglie su 100, le altre fasce 10 ciascuna.`,
+    caption: t`Metà meno ricca e 10% più ricco: quote della Banca d’Italia. Fasce in mezzo: calcolo del portale sui suoi totali.`,
     boundary: t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna.`,
     method:
       t`Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.` +
@@ -1130,7 +1137,7 @@ function hasScenarioTotals(row: WealthSeriesRow): row is WealthSeriesRowWithScen
 // Ladder" (AN 21/01): rincariamo solo le abitazioni sull'ultimo anno pubblicato e
 // ripartiamo di nuovo il totale. Niente Gini qui: dalle sei fasce non si può
 // ricalcolare l'indice ufficiale, quindi mostriamo solo quote e distanze.
-// Le fasce di un anno: ognuna vuole la quota pubblicata e il valore delle case, perché il
+// Le fasce di un anno: ognuna vuole la sua quota (calcolata da sync-wealth.ts sui totali pubblicati) e il valore delle case, perché il
 // rincaro riguarda proprio le case e una fascia senza quel dato entrerebbe nella somma
 // come se non ne avesse nemmeno una.
 function wealthScenarioBands(data: WealthSnapshot, row: WealthSeriesRowWithScenarioTotals): readonly WealthScenarioBand[] {
