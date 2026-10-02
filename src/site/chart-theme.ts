@@ -55,9 +55,6 @@ const TILE_SEAM = 1;
 // Lo spazio fra il punto di una nota sul grafico e il suo testo.
 const NOTE_GAP = 6;
 
-// La larghezza oltre la quale una nota accanto al punto va a capo, dove lo spazio è poco (wrap).
-const NOTE_WRAP = 120;
-
 // Oltre questo numero di punti, su un grafico più stretto di --chart-band-names, i punti dei paesi
 // scendono di un pixel: altrimenti a 390px si toccano.
 const DENSE_POINTS = 25;
@@ -274,9 +271,7 @@ export function markedPoint(theme: Theme, color: string): EChartsItemStyle {
 //   al filo verso il centro del grafico, così non esce dalla tela.
 export type NoteSide = "left" | "right";
 export type NoteAlign = "left" | "right" | "center";
-export type NotePlacement =
-  | { readonly kind: "side"; readonly side: NoteSide; readonly wrap?: boolean | undefined }
-  | { readonly kind: "below"; readonly at: number; readonly align: NoteAlign };
+export type NotePlacement = { readonly kind: "side"; readonly side: NoteSide } | { readonly kind: "below"; readonly at: number; readonly align: NoteAlign };
 
 export interface NoteMarks {
   readonly points: readonly EChartsMarkPointItem[];
@@ -292,7 +287,7 @@ export function noteMarks(theme: Theme, coord: readonly [number, number], color:
         points: [
           {
             ...point,
-            label: { ...label, position: placement.side, distance: NOTE_GAP, ...(placement.wrap === true ? { width: NOTE_WRAP, overflow: "break" } : {}) }
+            label: { ...label, position: placement.side, distance: NOTE_GAP }
           }
         ],
         leader: null
