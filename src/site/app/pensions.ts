@@ -801,6 +801,13 @@ export function createPensionsPlayground(ctx: AppContext): PlaygroundController 
       cards.forEach((card, index) => {
         if (sceneId === undefined || pensionScenes[index]?.id === sceneId) card.render();
       });
+      // Senza argomento è cambiato lo stato della pagina (rivalutazione, tema): si ridisegnano anche
+      // la frase d'apertura e la scheda del bilancio, che non sono scene. app.ts chiama solo questo,
+      // perché il modulo delle pensioni arriva con import() e app.ts non ne conosce le funzioni.
+      if (sceneId === undefined) {
+        renderPensionsIntro(ctx);
+        renderPensionMissionCard(ctx);
+      }
     },
     bind: () => {
       cards.forEach(card => {

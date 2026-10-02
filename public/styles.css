@@ -1490,6 +1490,7 @@ a.term-link { padding-block: 12px; }
 /* La testa della pagina porta l'unico «Come pubblicato / Rivalutato a oggi» (D38): sotto la frase
    d'apertura, nella sua colonna. */
 .opener-switch { grid-column: -2; justify-self: start; }
+.section-heading:has(> .opener-switch) { row-gap: 20px; }
 .section-heading:has(> .opener-switch) > div:first-child { grid-row: span 2; }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con

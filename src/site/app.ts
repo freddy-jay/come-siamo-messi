@@ -49,7 +49,6 @@ import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer, restorePensionLocation } from "./app/pensions.ts";
 import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 
@@ -90,12 +89,13 @@ const ctx = createAppContext(document);
 // schede con il commutatore «Come pubblicato / Rivalutato a oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Questi due nascono al caricamento, perché
-// bindEvents() li lega su ogni pagina. Quelli del debito e della ricchezza nascono con il loro
-// modulo, che arriva con import() solo su quelle due pagine (initializeDebt, initializeWealth):
-// gli altri li cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente.
+// pagine li ritrovano con playground(ctx, ...). Questo nasce al caricamento, perché
+// bindEvents() lo lega su ogni pagina. Quelli delle pensioni, del debito e della ricchezza nascono
+// con il loro modulo, che arriva con import() solo su quelle pagine (initializePensions,
+// initializeDebt, initializeWealth): gli altri li cercano con ctx.playgrounds.get, che sulle altre
+// pagine non trova niente. Le pensioni stavano sul percorso critico di ogni pagina, e la scheda
+// leggera condivisa (D38) non ci entrava più nel tetto di test/perf-budget.test.ts.
 ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
-ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
@@ -133,8 +133,9 @@ function repaintPage(context: AppContext): void {
     renderDriverPanel(context);
     renderExplorer(context);
   }
-  if (elements.pensionValue) renderPensionMissionCard(context);
-  if (elements.pensionsPlayground) renderPensionsExplorer(context);
+  // Senza argomento il pannello delle pensioni ridisegna anche la frase d'apertura e la scheda del
+  // bilancio in «Altre domande».
+  if (elements.pensionsPlayground) context.playgrounds.get("pensions")?.render();
   // Senza argomento render ridisegna tutte le schede della pagina. La frase d'apertura del debito
   // resta com'è: è «come pubblicato», non cambia con la rivalutazione né con il tema.
   if (elements.debtPlayground) context.playgrounds.get("debt")?.render();
@@ -320,7 +321,7 @@ function bindEvents(context: AppContext): void {
     });
   }
   playground(context, "analysis").bind();
-  playground(context, "pensions").bind();
+  context.playgrounds.get("pensions")?.bind();
   // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
   // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
   context.playgrounds.get("debt")?.bind();
@@ -490,13 +491,16 @@ async function initializePensions(context: AppContext): Promise<void> {
   const { state } = context;
   // La scheda degli occupati per pensionato ha un modulo suo, chiesto insieme ai dati: su ogni altra
   // pagina il suo codice non si scarica (page-start.ts lo precarica solo qui).
-  const [accounts, inflation, pensions, { renderWorkersScene }] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/pensions.json", isPensionsSnapshot),
-    import("./app/pensions-workers.ts")
-  ]);
+  const [accounts, inflation, pensions, { renderWorkersScene }, { createPensionsPlayground, pensionScenes, renderPensionsExplorer, restorePensionLocation }] =
+    await Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/pensions.json", isPensionsSnapshot),
+      import("./app/pensions-workers.ts"),
+      import("./app/pensions.ts")
+    ]);
   context.lazyScenes.set("pensionWorkers", renderWorkersScene);
+  context.playgrounds.set("pensions", createPensionsPlayground(context));
   state.accounts = accounts;
   state.inflation = inflation;
   state.pensions = pensions;
@@ -508,7 +512,6 @@ async function initializePensions(context: AppContext): Promise<void> {
   if (pensionScene) state.pensionSceneId = pensionScene.id;
   renderInflationNote(context);
   bindEvents(context);
-  renderPensionMissionCard(context);
   renderPensionsExplorer(context);
   // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
   // contiene se è chiuso.

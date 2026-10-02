@@ -412,7 +412,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (light) {
       boundary.textContent = [view.caption ?? view.boundary, touchHint ? t`Tocca il grafico per scegliere un anno.` : ""].filter(Boolean).join(" ");
       const method = must(els.method, "metodo della scheda leggera");
-      const paragraphs = [view.caption === undefined ? "" : view.boundary, view.method ?? ""].filter(Boolean);
+      // Un a capo nel metodo separa due paragrafi: un metodo lungo non è un muro di testo.
+      const paragraphs = [view.caption === undefined ? "" : view.boundary, ...(view.method ?? "").split("\n")].filter(Boolean);
       method.innerHTML = paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join("");
       method.hidden = !paragraphs.length;
       must(els.source, "fonte del pannello").innerHTML = view.source;

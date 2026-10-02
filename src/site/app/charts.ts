@@ -408,7 +408,8 @@ export function renderEchartsTimeLine(
     const label: EChartsLabel = tools
       ? {
           show: true,
-          position: "top",
+          // Negli anni di previsione sopra il punto c'è il nome della fascia: l'etichetta va sotto.
+          position: points[index]?.projected ? "bottom" : "top",
           distance: 8,
           align: position > 0.66 ? "right" : position < 0.34 ? "left" : "center",
           ...chartName(theme, true),

@@ -1,8 +1,8 @@
 // La scheda «Quante persone lavorano per ogni pensionato?» di /pensioni. Sta in un modulo suo,
-// caricato con import() solo su /pensioni (initializePensions in app.ts, page-start.ts): app.ts
-// carica app/pensions.ts su ogni pagina, e la scheda con il suo modello puro pesava sul percorso
-// critico di tutte, fino a far sforare il bilancio dei byte di /lavoro, /crescita e /pressione-fiscale
-// (test/perf-budget.test.ts). La scena arriva alla scheda dal contesto (ctx.lazyScenes).
+// caricato con import() solo su /pensioni (initializePensions in app.ts, page-start.ts), come dal
+// 2 ottobre 2026 anche app/pensions.ts: sul percorso critico di ogni pagina pesavano fino a far
+// sforare il bilancio dei byte (test/perf-budget.test.ts). La scena arriva alla scheda dal contesto
+// (ctx.lazyScenes), perché app/pensions.ts non importa questo modulo (lo importa lui).
 
 import type { AppContext } from "../context.ts";
 import { assertNever } from "../errors.ts";
@@ -12,7 +12,7 @@ import { lightChartStage, mountStageTimeLine } from "./charts.ts";
 import { axisNumberFormatter, escapeHtml, formatPersonCount, formatPersonRound } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { pensionsWorkersFigure, workersRatioFormat } from "../leads.ts";
-import { pensionSelection, renderPensionsExplorer } from "./pensions.ts";
+import { pensionSelection, pensionsReadNote, renderPensionsExplorer } from "./pensions.ts";
 import { metric, metricFigure, unavailableScene } from "./playground.ts";
 
 // Il rapporto fra due conteggi di persone: due decimali (workersRatioFormat in leads.ts, lo stesso
@@ -58,7 +58,7 @@ function workersSource(ctx: AppContext): string {
     const dataset = ctx.state.pensions?.source.datasets.find(item => item.id === id);
     return dataset ? ` · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a>` : "";
   };
-  return t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT. Occupati: indagine sulle forze di lavoro, lfsi_emp_a${link("employed")}. Pensionati: ESSPROS, spr_pns_ben${link("beneficiariesTotal")}.`;
+  return `${t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT. Occupati: indagine sulle forze di lavoro, lfsi_emp_a${link("employed")}. Pensionati: ESSPROS, spr_pns_ben${link("beneficiariesTotal")}.`}${pensionsReadNote(ctx)}`;
 }
 
 export function renderWorkersScene(ctx: AppContext): SceneView {
@@ -164,7 +164,7 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
       t`Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.`,
       ...breakSentences,
       t`Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi?».`
-    ].join(" "),
+    ].join("\n"),
     amounts: "count",
     source: workersSource(ctx)
   };
