@@ -158,6 +158,9 @@ export interface InterestFigures {
   readonly year: number;
   readonly interest: number;
   readonly debtMission: number;
+  // Il macroaggregato 7 «Oneri del debito pubblico» della spesa corrente: la cifra che la home mostra
+  // come «Interessi e oneri sul debito» (null se l'anno non lo pubblica).
+  readonly charges: number | null;
   readonly school: number;
   readonly university: number;
   readonly education: number;
@@ -172,7 +175,16 @@ export function interestFigures(data: StateAccountSnapshot): InterestFigures | n
   // Il fatto è «più che per scuola e università»: se un giorno non fosse più vero, la scheda non si
   // scrive (build-leads si ferma) invece di dire una cosa falsa.
   if (school <= 0 || university <= 0 || row.actual.interestSpending <= school + university) return null;
-  return { year: row.year, interest: row.actual.interestSpending, debtMission: missionTotal(row, "034"), school, university, education: school + university };
+  const charges = row.details.currentSpending.find(item => item.code === "7")?.value;
+  return {
+    year: row.year,
+    interest: row.actual.interestSpending,
+    debtMission: missionTotal(row, "034"),
+    charges: charges !== undefined && Number.isFinite(charges) ? charges : null,
+    school,
+    university,
+    education: school + university
+  };
 }
 
 function datasetOf(data: StateAccountSnapshot, role: string): InsightSourceLink | null {
@@ -212,7 +224,12 @@ export function interestInsight(t: Translate, locale: string, data: StateAccount
     method: [
       t`Interessi: la riga «Spese per Interessi» dei saldi del rendiconto, cioè tutti gli interessi che il bilancio dello Stato autorizza nell’anno. Dentro la sola missione 034 «Debito pubblico» sono ${amount(figures.debtMission)}.`,
       t`Scuola: missione 022 «Istruzione scolastica», ${amount(figures.school)}. Università: missione 023 «Istruzione universitaria e formazione post-universitaria», ${amount(figures.university)}. La somma delle due è un calcolo del portale.`,
-      t`Sono previsioni definitive di competenza: quanto il bilancio autorizza a spendere nell’anno, non quanto è stato pagato.`
+      t`Sono previsioni definitive di competenza: quanto il bilancio autorizza a spendere nell’anno, non quanto è stato pagato.`,
+      ...(figures.charges === null
+        ? []
+        : [
+            t`Nella home «Interessi e oneri sul debito» del ${figures.year} vale ${amount(figures.charges)}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per Interessi» dei saldi. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive del ${figures.year}.`
+          ])
     ],
     table: null,
     source: { label: t`BDAP, rendiconto dello Stato`, links: [saldi, missions], date: t`aggiornato il ${longDate(locale, updated)}` }
@@ -456,7 +473,7 @@ export function workersInsight(t: Translate, locale: string, data: PensionsSnaps
   return {
     id: "workers",
     title: t`Nel ${figures.year} c’erano ${ratio} occupati fra 15 e 64 anni per ogni pensionato`,
-    caption: t`Occupati da 15 a 64 anni e persone con almeno una pensione, ${figures.year}. Rapporto: calcolo del portale; chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.`,
+    caption: t`Occupati da 15 a 64 anni e persone con almeno una pensione, ${figures.year}. Rapporto: calcolo del portale sui valori non arrotondati.`,
     ariaLabel: t`Nel ${figures.year}: occupati da 15 a 64 anni ${people(figures.employed)}, pensionati ${people(figures.pensioners)}.`,
     chart: {
       kind: "bars",
@@ -468,7 +485,7 @@ export function workersInsight(t: Translate, locale: string, data: PensionsSnaps
     },
     method: [
       t`Occupati: media annua dell’indagine sulle forze di lavoro, persone da 15 a 64 anni. Pensionati: persone che ricevono almeno una pensione, contate una volta anche se ne hanno più d’una.`,
-      t`Il portale divide gli occupati per i pensionati dello stesso anno. La serie degli occupati va da 15 a 64 anni: chi lavora a 65 anni o più non è contato.`
+      t`Il portale divide gli occupati per i pensionati dello stesso anno. La serie degli occupati va da 15 a 64 anni: chi lavora a 65 anni o più non è contato, chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.`
     ],
     table: null,
     source: {
@@ -567,7 +584,8 @@ export function wealthInsight(t: Translate, locale: string, data: WealthSnapshot
   const partial = quarter !== null && quarter < 4;
   return {
     id: "wealth",
-    title: t`Il 10% più ricco delle famiglie ha ${article(figures.latest.share)}${percentOne(locale, figures.latest.share)} della ricchezza netta: nel ${figures.first.year} era ${article(figures.first.share)}${percentOne(locale, figures.first.share)}`,
+    // Il periodo sta nel titolo: l'ultimo anno può fermarsi prima del quarto trimestre (1° trimestre 2026).
+    title: t`Nel ${wealthPeriodLabel(t, data.coverage, figures.latest.year)} il 10% più ricco ha ${article(figures.latest.share)}${percentOne(locale, figures.latest.share)} della ricchezza netta; nel ${figures.first.year} ${article(figures.first.share)}${percentOne(locale, figures.first.share)}`,
     caption: partial
       ? t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia. Il ${figures.latest.year} si ferma al ${String(quarter)}° trimestre.`
       : t`Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia.`,
