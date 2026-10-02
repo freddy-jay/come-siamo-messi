@@ -15,11 +15,13 @@ import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
   ComeVaSnapshot,
+  DebtHoldersRow,
   DebtSnapshot,
   ExecutionSnapshot,
   IncomeBand,
   IncomeSnapshot,
   PensionsSnapshot,
+  StateAccountSnapshot,
   Translate,
   WealthCoverage,
   WealthSnapshot
@@ -448,9 +450,10 @@ export function debtProvisionalNote(t: Translate, flags: Readonly<Record<string,
   return keys.some(key => flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";
 }
 
-// La quota del debito sul PIL dell'anno scelto: la vista di partenza della prima scheda.
+// La quota del debito sul PIL dell'anno scelto: la risposta della prima scheda. Nella scheda leggera
+// (D38) l'etichetta dice anno e misura insieme; la nota resta solo per un dato provvisorio.
 export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year: number, share: number, provisional: string): CardFigure {
-  return { label: `${year}`, value: `${formatters.decimal.format(share)}%`, note: t`quota del debito pubblico sul PIL` + provisional };
+  return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
 }
 
 export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
@@ -458,25 +461,47 @@ export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: 
   return row === undefined ? null : debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]));
 }
 
-// /ricchezza: la quota di una fascia sul patrimonio di tutte le famiglie. Alla prima resa la fascia
-// è il 10% più ricco, la domanda del titolo.
+// /ricchezza: il nome corto della fascia più alta, che la Banca d'Italia pubblica come decile.
 export function wealthTopLabel(t: Translate): string {
   return t`10% più ricco`;
 }
 
-export function wealthShareFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, label: string, share: number, year: number): CardFigure {
-  const quarter = wealthPartialQuarter(t, coverage, year);
-  return {
-    label,
-    value: `${formatters.decimal.format(share)}%`,
-    note: quarter === null ? t`quota di tutta la ricchezza netta nel ${year}` : t`quota di tutta la ricchezza netta nel ${quarter} trimestre ${year}`
-  };
+// Il periodo di un anno della serie nell'etichetta di una risposta: l'anno, oppure il trimestre
+// quando l'anno più recente si ferma prima del quarto («1° trimestre 2026»).
+export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: number): string {
+  return year === coverage.latestYear && coverage.latestQuarter !== null && coverage.latestQuarter < 4
+    ? t`${coverage.latestQuarter}° trimestre ${year}`
+    : `${year}`;
 }
 
-export function wealthCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
+// /ricchezza, «Quanto possiede la famiglia di mezzo?»: il patrimonio mediano del periodo scelto, come
+// la Banca d'Italia lo pubblica. La nota resta solo con «Rivalutato a oggi», per dire in quali euro.
+export function wealthMedianFigure(
+  t: Translate,
+  formatters: MoneyFormatters,
+  coverage: WealthCoverage,
+  year: number,
+  value: number,
+  valueNote: string
+): CardFigure {
+  return { label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`, value: euroAmount(t, formatters, value), note: valueNote };
+}
+
+export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
+  const row = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth)).at(-1);
+  return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
+}
+
+// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota pubblicata della fascia più alta sul
+// patrimonio di tutte le famiglie.
+export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {
+  return { label: t`${wealthPeriodLabel(t, coverage, year)}, quota di tutta la ricchezza netta`, value: `${formatters.decimal.format(share)}%`, note: "" };
+}
+
+export function wealthTopCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
   const year = data.series.filter(row => Number.isFinite(row.netWealth)).at(-1)?.year;
   const share = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === year)?.shareOfNetWealth;
-  return year === undefined || share == null ? null : wealthShareFigure(t, formatters, data.coverage, wealthTopLabel(t), share, year);
+  return year === undefined || share == null ? null : wealthTopFigure(t, formatters, data.coverage, share, year);
 }
 
 // /previsto-e-speso: il pagato di sola competenza dell'ultimo anno, la stessa base di «rimasti sulla
@@ -494,4 +519,57 @@ export function executionCardFigure(t: Translate, formatters: MoneyFormatters, d
         ? t`spese finali, pagato di competenza`
         : t`su 100 euro autorizzati, ${formatters.decimal.format(unspentShare)} non sono stati pagati nell’anno: calcolo del portale`
   };
+}
+
+// /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello
+// Stato autorizza nell'anno scelto (previsione definitiva, BDAP), come pubblicata.
+export function debtInterestFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
+  return { label: t`${year}, spesa per interessi nel bilancio dello Stato`, value: billions(t, formatters, value), note: valueNote };
+}
+
+export function debtInterestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
+  const row = data.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
+  return row === undefined ? null : debtInterestFigure(t, formatters, row.year, row.actual.interestSpending, "");
+}
+
+// /debito-pubblico, «Chi possiede il debito?»: i sei detentori che Eurostat pubblica, con il nome corto
+// della riga. Li legge anche app/debt.ts, così la riga e la risposta scritta nell'HTML dicono lo stesso nome.
+export const DEBT_HOLDER_KEYS = ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"] as const;
+export type DebtHolderKey = (typeof DEBT_HOLDER_KEYS)[number];
+
+export function debtHolderShort(t: Translate, key: DebtHolderKey): string {
+  switch (key) {
+    case "centralBank":
+      return t`Banca d’Italia`;
+    case "otherBanks":
+      return t`Banche italiane`;
+    case "otherFinancial":
+      return t`Assicurazioni e fondi`;
+    case "householdsOther":
+      return t`Famiglie italiane`;
+    case "nonFinancialCorp":
+      return t`Imprese italiane`;
+    case "restOfWorld":
+      return t`Investitori esteri`;
+  }
+}
+
+// La risposta: il detentore più grande dell'anno e la sua quota sulla somma dei sei (calcolo del
+// portale, lo stesso cento per cento delle righe). Il nome sta nell'etichetta, minuscolo dopo l'anno.
+export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row: DebtHoldersRow): CardFigure {
+  const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
+  const largest = DEBT_HOLDER_KEYS.reduce<DebtHolderKey>((best, key) => (row[key] > row[best] ? key : best), "restOfWorld");
+  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia.
+  const name = debtHolderShort(t, largest);
+  const inSentence = largest === "centralBank" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
+  return {
+    label: t`${row.year}, ${inSentence}: il gruppo più grande`,
+    value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,
+    note: ""
+  };
+}
+
+export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
+  const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
+  return row === undefined ? null : debtHoldersFigure(t, formatters, row);
 }

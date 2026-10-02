@@ -170,18 +170,7 @@
             <h2>Da dove arrivano i soldi e dove finiscono?</h2>
             <p data-account-answer>Nel 2025 il bilancio dello Stato autorizzava 941,6&nbsp;mld&nbsp;€ di spese a fronte di 754,6&nbsp;mld&nbsp;€ di entrate previste.</p>
           </div>
-          <div class="sankey-toolbar">
-            <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
-            <div class="sankey-toolbar-actions">
-              <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
-              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
-                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-                <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-              </div>
-              <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
-              <button id="sankey-back" type="button" hidden>← Indietro</button>
-            </div>
-          </div>
+          <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
             <div class="inflation-note-copy">
@@ -193,7 +182,6 @@
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
           <div class="account-ledger" data-account-ledger></div>
-          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Apri il flusso completo</button>
           <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
@@ -208,6 +196,24 @@
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
           <p class="account-flow-note" data-account-flow-note></p>
+          <details class="card-details account-details" id="account-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="sankey-toolbar">
+                <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
+                <div class="sankey-toolbar-actions">
+                  <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
+                  <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                    <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                    <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+                  </div>
+                  <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
+                </div>
+              </div>
+              <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
+              <p class="account-interest-note" data-account-interest-note></p>
+            </div>
+          </details>
         </div>
 
         <div class="account-source-note">
@@ -217,19 +223,22 @@
       </section>
 
       <section class="trend-section" id="andamento">
-        <div class="history-panel">
-          <div class="history-copy">
-            <p class="eyebrow"><span></span> Approfondimento</p>
-            <h3>Un dato, tanti anni.</h3>
-            <p id="history-explanation"></p>
-            <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
-            <p class="history-summary-note" id="history-summary"></p>
+        <details class="page-detail" id="history-more">
+          <summary>Di più: la serie storica</summary>
+          <div class="history-panel">
+            <div class="history-copy">
+              <p class="eyebrow"><span></span> Approfondimento</p>
+              <h3>Un dato, tanti anni.</h3>
+              <p id="history-explanation"></p>
+              <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
+              <p class="history-summary-note" id="history-summary"></p>
+            </div>
+            <div class="history-visual">
+              <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
+            </div>
+            <div class="history-comparison" id="history-comparison"></div>
           </div>
-          <div class="history-visual">
-            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
-          </div>
-          <div class="history-comparison" id="history-comparison"></div>
-        </div>
+        </details>
       </section>
 
     </main>
