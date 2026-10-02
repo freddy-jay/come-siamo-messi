@@ -491,9 +491,8 @@ async function initializePensions(context: AppContext): Promise<void> {
   const { state } = context;
   // La scheda degli occupati per pensionato ha un modulo suo, chiesto insieme ai dati: su ogni altra
   // pagina il suo codice non si scarica (page-start.ts lo precarica solo qui).
-  const [accounts, inflation, pensions, { renderWorkersScene }, { createPensionsPlayground, pensionScenes, renderPensionsExplorer, restorePensionLocation }] =
+  const [inflation, pensions, { renderWorkersScene }, { createPensionsPlayground, pensionScenes, renderPensionsExplorer, restorePensionLocation }] =
     await Promise.all([
-      fetchJson("/data/state-account.json", isStateAccountSnapshot),
       fetchJson("/data/inflation.json", isInflationSnapshot),
       fetchJson("/data/pensions.json", isPensionsSnapshot),
       import("./app/pensions-workers.ts"),
@@ -501,12 +500,35 @@ async function initializePensions(context: AppContext): Promise<void> {
     ]);
   context.lazyScenes.set("pensionWorkers", renderWorkersScene);
   context.playgrounds.set("pensions", createPensionsPlayground(context));
-  state.accounts = accounts;
   state.inflation = inflation;
   state.pensions = pensions;
   state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  // Il conto dello Stato (state-account.json, il file più pesante del sito) qui serve solo dietro un
+  // dettaglio: la scheda del bilancio in «Altre domande», la missione 025 e il ritardo di Eurostat
+  // nei «Dettagli» delle schede. Non si chiede più all'avvio: arriva la prima volta che un dettaglio
+  // della pagina si apre (anche da un link). L'anno base della rivalutazione, che sulle altre pagine
+  // è l'ultimo anno del rendiconto, qui è l'ultimo anno dell'indice ISTAT, che oggi è lo stesso.
+  state.inflationBaseYear = Math.max(...Object.keys(inflation.index).map(Number).filter(Number.isFinite));
   rebuildDisplaySeries(context);
+  let accountsRequested = false;
+  const loadAccounts = (): void => {
+    if (accountsRequested) return;
+    accountsRequested = true;
+    fetchJson("/data/state-account.json", isStateAccountSnapshot)
+      .then(accounts => {
+        state.accounts = accounts;
+        rebuildDisplaySeries(context);
+        context.playgrounds.get("pensions")?.render();
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        must(context.elements.error, "#error-toast").hidden = false;
+      });
+  };
+  const pageDetails = [...document.querySelectorAll("#pensioni details")];
+  pageDetails.forEach(details => {
+    details.addEventListener("toggle", loadAccounts);
+  });
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
   const pensionScene = pensionScenes.find(item => item.id === requestedScene);
   if (pensionScene) state.pensionSceneId = pensionScene.id;
@@ -516,6 +538,7 @@ async function initializePensions(context: AppContext): Promise<void> {
   // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
   // contiene se è chiuso.
   restorePensionLocation();
+  if (pageDetails.some(details => details instanceof HTMLDetailsElement && details.open)) loadAccounts();
 }
 
 // Disegnate o fallite, le schede non sono più in attesa. Il primo disegno di ogni scheda toglie già

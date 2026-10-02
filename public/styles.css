@@ -1463,6 +1463,15 @@ a.term-link { padding-block: 12px; }
    una cosa sola. */
 .playground-light > .playground-head { padding-bottom: 4px; border-bottom: 0; }
 .playground-light > .playground-stage { min-height: 0; padding-block: 12px 0; }
+/* Fra il primo disegno della scheda (che toglie la sagoma del palco) e l'arrivo di ECharts, che si
+   scarica al primo grafico, la tela è vuota: sul telefono lento un riquadro bianco per secondi. Finché
+   la libreria non ci scrive dentro, la tela disegna la stessa sagoma del palco: tacche e griglia. */
+.playground-light .stage-echart:empty {
+  border-bottom: 2px solid var(--grid);
+  background:
+    repeating-linear-gradient(to bottom, var(--track-fill) 0 12px, transparent 12px 25%) left -6px / 32px 100% no-repeat,
+    repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%) 44px 0 / calc(100% - 44px) 100% no-repeat;
+}
 .card-caption { margin: 0; padding: 8px 24px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .card-caption:empty { display: none; }
 .card-details { border-top: 1px solid var(--line); background: var(--card); }
@@ -1494,16 +1503,15 @@ a.term-link { padding-block: 12px; }
 .section-heading:has(> .opener-switch) > div:first-child { grid-row: span 2; }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
-   nome, cifra e barra, e la riga è il pulsante. Le barre della risposta nel primario, le altre
-   grigie; la voce toccata è una scelta fra i dati, quindi --selected (D17). Altezze in righe fisse
+   nome, cifra e barra, e la riga è il pulsante. Prima del tocco tutte le barre nel
+   primario; la voce toccata è una scelta fra i dati, quindi --selected (D17). Altezze in righe fisse
    (20px di testo, 18px di barra), così la sagoma di attesa le sa contare. */
 .bar-rows { width: min(100%, 1020px); margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .bar-row { width: 100%; min-height: 44px; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
 .bar-row-name { font-weight: 700; }
 .bar-row-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bar-row-track { grid-column: 1 / -1; height: var(--chart-bar-compact); display: block; overflow: hidden; background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
-.bar-row-bar { height: 100%; display: block; background: var(--aggregate-grey); border-radius: 0 var(--radius) var(--radius) 0; }
-.bar-row-bar.is-answer { background: var(--primary); }
+.bar-row-bar { height: 100%; display: block; background: var(--primary); border-radius: 0 var(--radius) var(--radius) 0; }
 .bar-row[aria-pressed="true"] .bar-row-bar { background: var(--selected); }
 .bar-row[aria-pressed="true"] .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
 .bar-row:hover .bar-row-name { color: var(--primary); }

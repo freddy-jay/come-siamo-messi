@@ -2179,8 +2179,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.":
     "Euros of each year, as Eurostat (ESSPROS) publishes them: all pensions, not only those in the State budget.",
   "Tasse di tutti (fiscalità generale)": "Everyone’s taxes (general taxation)",
-  "Entrate della protezione sociale nel {0}: quota di ogni voce sul totale, calcolo del portale":
-    "Social protection revenue in {0}: share of each item in the total, a portal calculation",
   "Entrate totali": "Total revenue",
   "di tutta la protezione sociale, non solo pensioni": "of all social protection, not just pensions",
   "missione “Politiche previdenziali”: è dentro la voce “Tasse di tutti”, non un importo in più":
@@ -2206,6 +2204,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Quota della voce “Politiche previdenziali” sulle spese finali dello Stato, anno per anno: la quota dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.":
     "Share of the “Politiche previdenziali” item in the State’s final spending, year by year: the share for the chosen year is above the chart, every year’s in the table in the details.",
   "Stanziamenti della voce “Politiche previdenziali” del bilancio dello Stato, anno per anno: la cifra dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.":
-    "Appropriations for the “Politiche previdenziali” item of the State budget, year by year: the figure for the chosen year is above the chart, every year’s in the table in the details."
+    "Appropriations for the “Politiche previdenziali” item of the State budget, year by year: the figure for the chosen year is above the chart, every year’s in the table in the details.",
+  "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Tratteggio: cambio di serie Eurostat nel {0}.":
+    "Employed people aged 15 to 64 divided by pensioners: a portal calculation. Dashed line: Eurostat series break in {0}.",
+  "Entrate della protezione sociale nel {0}: quota sul totale (calcolo del portale) e importo di ogni voce":
+    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item"
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
 };

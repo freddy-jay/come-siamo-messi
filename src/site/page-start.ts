@@ -47,8 +47,10 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
     "pensions",
     {
       selector: "#pensions-playground",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/pensions.json"],
-      later: [],
+      data: ["/data/inflation.json", "/data/pensions.json"],
+      // Il conto dello Stato serve solo dietro un dettaglio (initializePensions lo chiede quando un
+      // dettaglio della pagina si apre): non si precarica.
+      later: ["/data/state-account.json"],
       // La scheda degli occupati per pensionato e, perché la importa, app/pensions.js con tutte le
       // schede della pagina: solo qui, non nel grafo di app.js.
       module: "/app/pensions-workers.js"
