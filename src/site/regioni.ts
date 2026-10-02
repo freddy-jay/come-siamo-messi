@@ -29,7 +29,6 @@ import {
   chartNumber,
   chartTooltip,
   gridLines,
-  markedPoint,
   pointSize,
   referenceLine,
   selectedPoint,
@@ -47,25 +46,24 @@ import {
   regionsLead,
   residual,
   residualChartLabels,
-  residualFigures,
+  residualAnswer,
+  residualCaption,
   residualLabel,
   residualTableRows
 } from "./regioni-model.ts";
-import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsMarkPoint, EChartsSeries } from "./echarts.ts";
+import type { EChartsGrid, EChartsInstance, EChartsLabel, EChartsSeries } from "./echarts.ts";
 import type { InflationSnapshot, StateSpendingRegionsSnapshot, TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
-// Gli insiemi chiusi della pagina: la vista della storia di una regione, la misura della spesa
-// dello Stato e i nomi dei menu. Sono scritti una volta sola e i comandi li ripescano, così un
-// valore fuori elenco non può entrare nello stato.
-const SHOW_MODES = ["residuo", "flussi"] as const;
-type ShowMode = (typeof SHOW_MODES)[number];
-
+// Gli insiemi chiusi della pagina: la misura della spesa dello Stato e i nomi dei menu. Sono
+// scritti una volta sola e i comandi li ripescano, così un valore fuori elenco non può entrare
+// nello stato. La storia di una regione disegna solo il residuo (D38): entrate e spese stanno nei
+// dettagli e in tabella.
 const STATE_MEASURES = ["perCapita", "total", "gdpShare"] as const;
 type StateMeasure = (typeof STATE_MEASURES)[number];
 
-// I menu a tendina: resta solo la regione. Gli anni si scelgono dalla fila degli anni del sito
-// (gli ultimi tre a un tocco e «Tutti gli anni ▾», chart-controls.ts), come su /pensioni; le scelte
-// da due o tre voci sono pillole e hanno i loro attributi (data-regions-show, data-regions-measure).
+// I menu a tendina: resta solo la regione. Gli anni si scelgono toccando la storia o da «Tutti gli
+// anni ▾» nei dettagli (chart-controls.ts); la misura della spesa dello Stato è una fila di pillole
+// con il suo attributo (data-regions-measure).
 const CONTROL_IDS = ["region"] as const;
 type ControlId = (typeof CONTROL_IDS)[number];
 
@@ -80,13 +78,6 @@ const CPT_UPDATE_2022_URL = "https://politichecoesione.governo.it/media/rprhmduv
 
 // Il valore arriva sempre da un <button> scritto qui sotto: se non è nell'insieme chiuso, il
 // markup e lo stato si sono disallineati e ci si ferma subito.
-function toShowMode(value: string | undefined): ShowMode {
-  return must(
-    SHOW_MODES.find(id => id === value),
-    `vista ${String(value)}`
-  );
-}
-
 function toStateMeasure(value: string | undefined): StateMeasure {
   return must(
     STATE_MEASURES.find(id => id === value),
@@ -159,11 +150,10 @@ export interface RegionsI18n {
 }
 
 // Le scelte della pagina: l'anno e la regione valgono per le due schede dei Conti Pubblici
-// Territoriali, la vista per la storia della regione, misura e anno per la spesa dello Stato.
+// Territoriali, misura e anno per la spesa dello Stato.
 interface RegionsState {
   year: number;
   region: string;
-  show: ShowMode;
   measure: StateMeasure;
   stateYear: number | null;
 }
@@ -185,20 +175,20 @@ interface StateSpendingRow {
   readonly value: number;
 }
 
-// I nodi di una scheda: la risposta, il palco con la riga sopra il grafico, il grafico e le note
-// sotto, le cifre di contorno, e nel piede la tabella, il metodo e la fonte.
+// I nodi di una scheda leggera (D38): la risposta, il grafico, la didascalia, e dentro l'unico
+// «Dettagli, metodo e fonte» le cifre di contorno, gli anni, le note, la tabella, il metodo e la fonte.
 interface RegionsCard {
   readonly article: HTMLElement;
   readonly answer: HTMLElement;
-  readonly hint: HTMLElement;
   readonly chart: HTMLElement;
-  readonly notes: HTMLElement;
+  readonly caption: HTMLElement;
+  readonly details: HTMLDetailsElement;
   readonly readout: HTMLElement;
+  readonly years: HTMLElement;
+  readonly notes: HTMLElement;
   readonly table: HTMLElement;
-  readonly boundary: HTMLElement;
   readonly method: HTMLElement;
   readonly source: HTMLElement;
-  readonly years: HTMLElement;
   readonly share: HTMLButtonElement;
 }
 
@@ -212,7 +202,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const state: RegionsState = {
     year: lastYear,
     region: "03",
-    show: "residuo",
     measure: "perCapita",
     stateYear: stateSpending?.years.at(-1) ?? null
   };
@@ -265,44 +254,44 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // tre scelte stanno in vista, e un menu le nasconde dietro un tocco in più.
   const pills = (label: string, attribute: string, options: readonly SelectOption[]): string =>
     `<div class="view-switch regions-switch" role="group" aria-label="${escapeHtml(label)}">${options.map(option => `<button type="button" ${attribute}="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.label)}</button>`).join("")}</div>`;
-  const tableDetails = `<details class="regions-table-details"><summary>${escapeHtml(t`Tutti i valori in tabella`)}</summary><div class="europe-table-scroll" data-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori, scorre se non entra`)}"></div></details>`;
-  // L'anatomia della scheda del sito (D26), come su /pensioni: la domanda e la risposta, la fila
-  // degli anni (gli ultimi tre a un tocco, «Tutti gli anni ▾» per gli altri), il grafico con sotto
-  // gli altri comandi (la regione, le pillole), le cifre di contorno e il piede: la tabella,
-  // «Metodo e limiti», la fonte e «Condividi» (D36).
-  const card = (id: string, labelledBy: string, head: string, controls: string): string =>
-    `<article class="analysis-playground playground-split" id="${id}" aria-labelledby="${labelledBy}">
-      <header class="playground-head"><div>${head}<div class="playground-answer" data-answer></div></div></header>
-      <div class="timeline-controls playground-years" data-years></div>
-      <div class="playground-stage regions-stage"><div class="regions-stage-inner"><p class="regions-hint" data-hint></p><div class="regions-chart" data-chart role="img"></div><div data-notes></div>${controls ? `<div class="regions-controls">${controls}</div>` : ""}</div></div>
-      <div class="playground-readout" data-readout></div>
-      <footer class="playground-foot"><p class="card-boundary" data-boundary></p>${tableDetails}<details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><div class="regions-method" data-method></div></details><p data-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+  // La scheda leggera (D38), come su /pensioni: la domanda e la risposta, al più una fila di comandi,
+  // il grafico, una riga di didascalia; nell'unico «Dettagli, metodo e fonte» le cifre di contorno,
+  // «Tutti gli anni ▾», le note, la tabella, il metodo, la fonte e Condividi.
+  const card = (id: string, head: string, controls: string): string =>
+    `<article class="analysis-playground playground-split playground-light" id="${id}" aria-labelledby="${id}-title">
+      <header class="playground-head"><div>${head}<div class="playground-answer" data-answer></div></div>${controls ? `<div class="playground-controls regions-controls">${controls}</div>` : ""}</header>
+      <div class="playground-stage regions-stage"><div class="regions-chart" data-chart role="img"></div></div>
+      <p class="card-caption" data-caption></p>
+      <details class="card-details" data-details><summary>${escapeHtml(t`Dettagli, metodo e fonte`)}</summary><div class="card-details-body">
+        <div class="playground-readout" data-readout></div>
+        <div class="timeline-controls playground-years" data-years></div>
+        <div class="regions-notes" data-notes></div>
+        <div class="europe-table-scroll" data-table tabindex="0" role="region" aria-label="${escapeHtml(t`Tabella dei valori, scorre se non entra`)}"></div>
+        <footer class="playground-foot"><div class="card-method-text regions-method" data-method></div><p data-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
+      </div></details>
     </article>`;
 
   // Tutto sta dentro un contenitore nuovo a ogni montaggio: al cambio di tema app.ts rimonta la
   // pagina sullo stesso [data-regions], e gli ascoltatori del montaggio di prima, appesi al
   // contenitore vecchio, escono dal DOM con lui. Appesi a root, restavano vivi e riscrivevano nei
   // menu nuovi le scelte di prima.
+  // Una scheda sola in vista, la classifica (D38); la storia di un territorio sta in «Di più»,
+  // chiuso, e si apre sul territorio toccato; la spesa dello Stato, che non si confronta con il
+  // residuo, sta in «Altre domande sulle regioni».
   const host = document.createElement("div");
   root.replaceChildren(host);
   host.innerHTML = `
-    ${card("regions-residual", "regioni-title", `<h2 class="visually-hidden">${escapeHtml(t`Il residuo fiscale, territorio per territorio`)}</h2>`, "")}
-    ${card(
+    ${card("regions-residual", `<h2 id="regions-residual-title">${escapeHtml(t`Quali territori versano più di quanto ricevono?`)}</h2>`, "")}
+    <details class="page-detail" id="regions-more" data-history-detail><summary>${escapeHtml(t`Di più: com’è cambiato ogni territorio dal ${firstYear}`)}</summary>${card(
       "regions-history",
-      "regions-history-title",
-      `<h2 id="regions-history-title" data-title></h2><p data-lead></p>`,
-      select(t`Regione`, "region", regionOptions) +
-        pills(t`Mostra`, "data-regions-show", [
-          { value: "residuo", label: t`Residuo` },
-          { value: "flussi", label: t`Entrate e spese` }
-        ])
-    )}
+      `<h2 id="regions-history-title" data-title></h2>`,
+      select(t`Territorio`, "region", regionOptions)
+    )}</details>
     ${
       stateSpending
-        ? `<details class="page-detail" id="regions-state" data-state-detail><summary id="regions-state-title">${escapeHtml(t`Quanto spende lo Stato in ogni regione?`)}</summary>${card(
+        ? `<details class="page-detail" id="regions-state" data-state-detail><summary>${escapeHtml(t`Altre domande sulle regioni`)}</summary>${card(
             "regions-state-card",
-            "regions-state-title",
-            `<p data-lead></p>`,
+            `<h2 id="regions-state-card-title">${escapeHtml(t`Quanto spende lo Stato in ogni regione?`)}</h2>`,
             pills(t`Misura`, "data-regions-measure", [
               { value: "perCapita", label: t`Per abitante` },
               { value: "total", label: t`In miliardi` },
@@ -319,21 +308,22 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     return {
       article,
       answer: el(article, "[data-answer]"),
-      hint: el(article, "[data-hint]"),
       chart: el(article, "[data-chart]"),
-      notes: el(article, "[data-notes]"),
+      caption: el(article, "[data-caption]"),
+      details: mustBe(article.querySelector("[data-details]"), HTMLDetailsElement, "[data-details]"),
       readout: el(article, "[data-readout]"),
+      years: el(article, "[data-years]"),
+      notes: el(article, "[data-notes]"),
       table: el(article, "[data-table]"),
-      boundary: el(article, "[data-boundary]"),
       method: el(article, "[data-method]"),
       source: el(article, "[data-source]"),
-      years: el(article, "[data-years]"),
       share: mustBe(article.querySelector("[data-share]"), HTMLButtonElement, "[data-share]")
     };
   };
   const residualCard = cardNodes("regions-residual");
   const historyCard = cardNodes("regions-history");
   const stateCard = stateSpending ? cardNodes("regions-state-card") : null;
+  const historyDetail = mustBe(host.querySelector("[data-history-detail]"), HTMLDetailsElement, "[data-history-detail]");
   const stateDetail = stateSpending ? mustBe(host.querySelector("[data-state-detail]"), HTMLDetailsElement, "[data-state-detail]") : null;
 
   // La pagina non aspetta la libreria dei grafici: risposta, cifre, note e tabelle si scrivono
@@ -341,24 +331,22 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // Finché non c'è, initChart restituisce null e i render lasciano stare il grafico; il riquadro
   // tiene già la sua altezza dal CSS, quindi la pagina non si muove quando il disegno arriva.
   const initChart = (target: RegionsCard): EChartsInstance | null => echartsLibrary()?.init(target.chart, null, { renderer: "svg" }) ?? null;
-  // Se la libreria non arriva (rete lenta, blocco del browser) il grafico sparisce e la tabella
-  // dei valori si apre da sola: la scheda resta leggibile.
+  // Se la libreria non arriva (rete lenta, blocco del browser) il grafico sparisce e i dettagli,
+  // con la tabella dei valori, si aprono da soli: la scheda resta leggibile.
   const withoutChart = (target: RegionsCard): void => {
     target.chart.hidden = true;
-    mustBe(target.article.querySelector(".regions-table-details"), HTMLDetailsElement, ".regions-table-details").open = true;
+    target.details.open = true;
   };
   let residualChart = initChart(residualCard);
-  let historyChart = initChart(historyCard);
-  // La spesa dello Stato sta in un dettaglio chiuso: il suo grafico nasce quando il lettore lo
-  // apre, perché dentro un <details> chiuso ECharts disegnerebbe una tela larga zero.
+  // La storia di un territorio e la spesa dello Stato stanno in dettagli chiusi: i loro grafici
+  // nascono quando il lettore li apre, perché dentro un <details> chiuso ECharts disegnerebbe una
+  // tela larga zero.
+  let historyChart: EChartsInstance | null = null;
   let stateChart: EChartsInstance | null = null;
 
-  // Pastiglia di colore accanto alla parola: il testo non indossa mai il colore del
-  // dato, una tinta pensata per una linea da 2,5px non regge il contrasto come testo.
-  const key = (color: string, text: string): string => `<span class="regions-key"><i style="background:${color}"></i>${escapeHtml(text)}</span>`;
   const metric = (item: ReadoutItem): string =>
     `<div><span>${escapeHtml(item.label)}</span><b>${escapeHtml(item.value)}</b>${item.note ? `<small>${escapeHtml(item.note)}</small>` : ""}</div>`;
-  // La prima cifra è la risposta della scheda, in cima; le altre stanno sotto il grafico.
+  // La prima cifra è la risposta della scheda, in cima; le altre stanno nei dettagli.
   const figures = (target: RegionsCard, answer: ReadoutItem, others: readonly ReadoutItem[]): void => {
     target.answer.innerHTML = metric(answer);
     target.readout.innerHTML = others.map(metric).join("");
@@ -366,9 +354,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const table = (caption: string, columns: readonly string[], rows: readonly (readonly string[])[]): string =>
     `<table class="europe-table"><caption>${escapeHtml(caption)}</caption><thead><tr>${columns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${rows.map(cells => `<tr>${cells.map((cell, index) => (index === 0 ? `<th scope="row">${cell}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
 
-  // Il limite visibile è uno, il più importante; perimetro, imprese pubbliche e percentuali stanno in
-  // «Metodo e limiti» (renderMethod).
-  const cptBoundary = t`Il residuo è un calcolo del portale: entrate meno spese dei Conti Pubblici Territoriali, che non pubblicano il residuo.`;
+  // Il limite visibile è nella didascalia; perimetro, imprese pubbliche e percentuali stanno nel
+  // metodo dei dettagli (renderMethod).
   const cptSource = `${escapeHtml(t`Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole ${new Intl.ListFormat(locale, { type: "conjunction" }).format(accounts.source.datasets.map(dataset => dataset.code))}, settore PA consolidato, milioni di euro dell’anno, serie dal ${firstYear} al ${lastYear}, acquisite il ${date(accounts.source.retrievedAt)}.`)} <b>${escapeHtml(t`Residuo = entrate meno spese: calcolo del portale.`)}</b> <a href="${escapeHtml(accounts.source.catalogUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t`Catalogo open CPT`)} ↗</a>`;
 
   // I valori sono in euro dell'anno: su ventiquattro anni l'inflazione è più grande
@@ -415,16 +402,17 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const width = widths.residual;
     const compact = compactAt(width);
     const theme = siteTheme();
-    // La risposta e le due estremità escono dalla stessa funzione che le scrive nell'HTML per la
-    // prima resa (residualFigures, con scripts/build-leads.ts).
-    const residualText = must(residualFigures(t, locale, accounts, year), "cifre della classifica per residuo");
-    figures(residualCard, residualText.answer, [residualText.highest, residualText.lowest]);
-    residualCard.hint.innerHTML = `${escapeHtml(t`Entrate meno spese, in miliardi di euro, nel ${year}.`)} ${key(theme.primary, t`versa più di quanto riceve`)} ${key(theme.negative, t`riceve più di quanto versa`)}`;
-    // Sotto il grafico, due note: che cosa succede toccando una regione, con l'avvertenza che gli
+    // La risposta e la didascalia escono dalle stesse funzioni che le scrivono nell'HTML per la
+    // prima resa (residualAnswer e residualCaption, con scripts/build-leads.ts). Le due estremità
+    // non hanno più una cifra loro (D38): sono scritte sulle barre.
+    figures(residualCard, must(residualAnswer(t, accounts, year), "risposta della classifica per residuo"), []);
+    const caption = residualCaption(t, year);
+    if (residualCard.caption.textContent !== caption) residualCard.caption.textContent = caption;
+    // Nei dettagli, due note: che cosa succede toccando una regione, con l'avvertenza che gli
     // importi sono totali, e come i CPT contano la spesa delle sedi centrali dello Stato, che è la
-    // prima domanda davanti al Lazio. La nota sul Lazio dice la regola della guida con la sua data
-    // e la sua conseguenza diretta, poi che cosa ha cambiato l'aggiornamento del 2022; non quanto
-    // pesa: quello la fonte non lo pubblica.
+    // prima domanda davanti al Lazio (la didascalia rimanda qui). La nota sul Lazio dice la regola
+    // della guida con la sua data e la sua conseguenza diretta, poi che cosa ha cambiato
+    // l'aggiornamento del 2022; non quanto pesa: quello la fonte non lo pubblica.
     residualCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${escapeHtml(t`Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.`)}</p>
       <p class="chart-note">${escapeHtml(t`Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafo 5.1`)}\u00a0↗</a> ${escapeHtml(t`Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato (la Spesa Statale Regionalizzata) e hanno rivisto i criteri per la parte che la Ragioneria non attribuisce a una regione.`)} <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)}\u00a0↗</a></p>`;
     residualCard.chart.className = "regions-chart tall";
@@ -442,7 +430,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         // Niente animazione, come in tutti i grafici del sito: le barre che crescevano per 300ms a
         // ogni cambio d'anno facevano leggere un movimento dove c'è solo un altro anno.
         animation: false,
-        grid: rankingGrid(compact),
+        // Niente asse dei valori (D38: le cifre sono scritte accanto a ogni barra, nella colonna di
+        // destra): restano la traccia di ogni riga e lo zero. Il fondo della griglia scende a 8px.
+        grid: { ...rankingGrid(compact), bottom: 8 },
         tooltip: {
           ...chartTooltip(theme, "item"),
           formatter: (params: RegionsItemParams) =>
@@ -450,13 +440,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         },
         xAxis: {
           type: "value",
-          splitNumber: compact ? 3 : 6,
-          axisLabel: {
-            ...axisTicks(theme),
-            hideOverlap: true,
-            formatter: (value: number) => number(value, 0, true)
-          },
-          splitLine: gridLines(theme),
+          axisLabel: { show: false },
+          splitLine: { show: false },
           axisLine: { show: false },
           axisTick: { show: false }
         },
@@ -515,7 +500,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       [t`Territorio`, t`Entrate`, t`Spese`, t`Residuo`],
       residualTableRows(accounts, year, locale).map(([name, revenue, spending, value]) => [escapeHtml(name), revenue, spending, value])
     );
-    residualCard.boundary.textContent = cptBoundary;
     residualCard.source.innerHTML = cptSource;
     mountYears(residualCard, years, state.year, chosen => {
       state.year = chosen;
@@ -531,19 +515,17 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const residuals = years.map((_, k) => billions(residual(region, k)));
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
-    const flows = state.show === "flussi";
     const theme = siteTheme();
     el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato dal ${firstYear}?`;
-    el(historyCard.article, "[data-lead]").textContent = inflationSentence();
     const value = residual(region, index);
-    // La risposta è il residuo, non le entrate che ne sono un addendo. Entrate e spese restano
-    // sotto il grafico, dove spiegano da dove esce il residuo.
+    // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
+    // spese, da cui esce il residuo, stanno nei dettagli.
     figures(
       historyCard,
       {
-        label: t`Residuo fiscale (calcolo del portale)`,
+        label: t`${year}, residuo fiscale: ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`,
         value: mld(value, true),
-        note: `${year} · ${value >= 0 ? t`versa più di quanto riceve` : t`riceve più di quanto versa`}`
+        note: ""
       },
       [
         {
@@ -558,16 +540,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     );
-    historyCard.hint.innerHTML = flows
-      ? `${escapeHtml(t`Entrate e spese pubbliche nella regione, anno per anno.`)} ${key(theme.primary, t`entrate`)} ${key(theme.accent, t`spese`)}`
-      : `${escapeHtml(t`Residuo fiscale anno per anno.`)} ${key(theme.primary, t`versa più di quanto riceve`)} ${key(theme.negative, t`riceve più di quanto versa`)}. ${escapeHtml(t`Il ${year} è evidenziato.`)}`;
-    historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(t`Scegli l’anno con i pulsanti degli anni o toccalo nel grafico: le cifre seguono.`)}</p>`;
-    historyCard.chart.setAttribute(
-      "aria-label",
-      flows
-        ? t`${region.name}: entrate e spese pubbliche dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
-        : t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`
-    );
+    historyCard.caption.textContent = t`Residuo anno per anno, miliardi di euro dell’anno, in blu sopra lo zero: calcolo del portale sui CPT. Tocca un anno per sceglierlo.`;
+    historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
+    historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
     // L'etichetta del punto attivo non deve mai finire sul segmento che entra nel punto:
     // sull'ultimo anno non c'è segmento a destra, prima si guarda l'anno precedente.
     const activeLabel = (data: readonly number[], formatter: string): EChartsLabel => ({
@@ -580,121 +555,66 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       // resta visibile solo il trattino, cioè il segno si legge rovesciato.
       ...textHalo(theme)
     });
-    const marker = (data: readonly number[], color: string, above: boolean): EChartsMarkPoint => ({
-      data: [
-        {
-          coord: [index, seriesValue(data, index)],
-          symbol: "circle",
-          symbolSize: pointSize(theme, "selected"),
-          itemStyle: markedPoint(theme, color),
-          label: { ...activeLabel(data, number(seriesValue(data, index), 1)), position: above ? "top" : "bottom" }
-        }
-      ]
-    });
-    const series: readonly EChartsSeries[] = flows
-      ? // Niente endLabel: ECharts non gestisce le collisioni fra etichette di fine linea di
-        // serie diverse e per quattro regioni (Piemonte, Bolzano, Marche, Umbria) le due
-        // finivano una dentro l'altra. Il numero sta sull'anno scelto, come nella vista Residuo.
-        [
-          {
-            name: t`Entrate`,
-            type: "line",
-            data: revenue,
-            symbol: "circle",
-            symbolSize: pointSize(theme, "series"),
-            showSymbol: false,
-            lineStyle: chartLine(theme, theme.primary),
-            itemStyle: { color: theme.primary },
-            emphasis: { focus: "none" },
-            markPoint: marker(revenue, theme.primary, seriesValue(revenue, index) >= seriesValue(spending, index))
-          },
-          {
-            name: t`Spese`,
-            type: "line",
-            data: spending,
-            symbol: "circle",
-            symbolSize: pointSize(theme, "series"),
-            showSymbol: false,
-            lineStyle: chartLine(theme, theme.accent),
-            itemStyle: { color: theme.accent },
-            emphasis: { focus: "none" },
-            markPoint: marker(spending, theme.accent, seriesValue(spending, index) > seriesValue(revenue, index))
-          }
-        ]
-      : // Blu sopra lo zero, rosso sotto: la classifica insegna quel codice colore una scheda
-        // prima, e qui una curva tutta negativa era blu. Il visualMap piecewise di ECharts va in
-        // errore in questa build, quindi il segno lo portano due aree mute ritagliate a zero e la
-        // linea resta il tratto neutro che porta punto e tooltip.
-        [
-          {
-            name: t`Residuo`,
-            type: "line",
-            data: residuals,
-            symbol: "circle",
-            symbolSize: pointSize(theme, "series"),
-            showSymbol: false,
-            cursor: "pointer",
-            z: 3,
-            lineStyle: chartLine(theme, theme.primary),
-            itemStyle: { color: theme.primary },
-            emphasis: { focus: "none" },
-            markPoint: {
-              data: [
-                {
-                  coord: [index, seriesValue(residuals, index)],
-                  symbol: "circle",
-                  symbolSize: pointSize(theme, "selected"),
-                  itemStyle: selectedPoint(theme),
-                  label: activeLabel(
-                    residuals,
-                    compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)}\u00a0${t`mld €`}`
-                  )
-                }
-              ]
-            },
-            markLine: zeroLine(theme, "y")
-          },
-          {
-            type: "line",
-            data: residuals.map(item => Math.max(item, 0)),
-            silent: true,
-            symbol: "none",
-            z: 1,
-            lineStyle: { opacity: 0 },
-            areaStyle: { color: theme.primaryFill, origin: 0 }
-          },
-          {
-            type: "line",
-            data: residuals.map(item => Math.min(item, 0)),
-            silent: true,
-            symbol: "none",
-            z: 1,
-            lineStyle: { opacity: 0 },
-            areaStyle: { color: theme.negativeFill, origin: 0 }
-          }
-        ];
+    const activeText = compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)}\u00a0${t`mld €`}`;
+    // Blu sopra lo zero, rosso sotto: la classifica insegna quel codice colore una scheda prima. Il
+    // visualMap piecewise di ECharts va in errore in questa build, quindi il segno lo portano due aree
+    // mute ritagliate a zero e la linea resta il tratto neutro che porta punto e tooltip.
+    const series: readonly EChartsSeries[] = [
+      {
+        name: t`Residuo`,
+        type: "line",
+        data: residuals,
+        symbol: "circle",
+        symbolSize: pointSize(theme, "series"),
+        showSymbol: false,
+        cursor: "pointer",
+        z: 3,
+        lineStyle: chartLine(theme, theme.primary),
+        itemStyle: { color: theme.primary },
+        emphasis: { focus: "none" },
+        markPoint: {
+          data: [
+            {
+              coord: [index, seriesValue(residuals, index)],
+              symbol: "circle",
+              symbolSize: pointSize(theme, "selected"),
+              itemStyle: selectedPoint(theme),
+              label: activeLabel(residuals, activeText)
+            }
+          ]
+        },
+        markLine: zeroLine(theme, "y")
+      },
+      {
+        type: "line",
+        data: residuals.map(item => Math.max(item, 0)),
+        silent: true,
+        symbol: "none",
+        z: 1,
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: theme.primaryFill, origin: 0 }
+      },
+      {
+        type: "line",
+        data: residuals.map(item => Math.min(item, 0)),
+        silent: true,
+        symbol: "none",
+        z: 1,
+        lineStyle: { opacity: 0 },
+        areaStyle: { color: theme.negativeFill, origin: 0 }
+      }
+    ];
     // Il margine destro si misura sull'etichetta del punto scelto quando cade sull'ultimo anno (sta
     // a destra del punto): con il margine fisso, a 820 e 1280px «+52,5 mld €» usciva di 3-5px dal
     // grafico e il «€» restava tagliato. La misura usa il carattere dell'etichetta (canvasFont).
-    const endLabels =
-      index !== last
-        ? []
-        : flows
-          ? [number(seriesValue(revenue, index), 1), number(seriesValue(spending, index), 1)]
-          : [compact ? number(seriesValue(residuals, index), 1, true) : `${number(seriesValue(residuals, index), 1, true)} ${t`mld €`}`];
     const ruler = document.createElement("canvas").getContext("2d");
     if (ruler) ruler.font = canvasFont(theme, true);
-    const endLabelWidth = ruler ? Math.max(0, ...endLabels.map(text => ruler.measureText(text).width)) : 0;
+    const endLabelWidth = index === last && ruler ? ruler.measureText(activeText).width : 0;
     const historyRight = Math.max(compact ? 48 : 74, Math.ceil(endLabelWidth + 8 + pointSize(theme, "selected") / 2 + 8));
     historyChart?.resize();
     historyChart?.setOption(
       {
         animation: false,
-        // Spazio a destra per l'etichetta del punto attivo quando cade sull'ultimo anno,
-        // in tutte e due le viste: prima la vista flussi ne prendeva 96px su 341 per le
-        // etichette di fine linea e la vista residuo appena 16, e il numero usciva dal bordo.
-        // Nessuna legenda dentro la tela: entrate e spese sono già nominate, con il loro colore,
-        // nella riga sopra il grafico, come le legende di tutto il sito.
         grid: chartGrid(theme, { right: historyRight, top: 32 }),
         tooltip: {
           ...chartTooltip(theme, "axis"),
@@ -721,9 +641,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         },
         yAxis: {
           type: "value",
-          scale: flows,
-          // L'unità sta sulle tacche ("60 mld"), come in ogni serie storica del sito (TimeLine):
-          // il nome dell'asse in cima era un'etichetta in più da cercare.
+          // L'unità sta sulle tacche ("60 mld"), come in ogni serie storica del sito (TimeLine).
           axisLabel: { ...axisTicks(theme), formatter: (item: number) => `${number(item, 0)}\u00a0${t`mld`}` },
           splitLine: gridLines(theme),
           axisLine: { show: false }
@@ -732,6 +650,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       },
       true
     );
+
     historyCard.table.innerHTML = table(
       t`${region.name}: entrate, spese e residuo per anno, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.`,
       [t`Anno`, t`Entrate`, t`Spese`, t`Residuo`],
@@ -745,7 +664,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         ];
       })
     );
-    historyCard.boundary.textContent = cptBoundary;
     historyCard.source.innerHTML = cptSource;
     mountYears(historyCard, years, state.year, chosen => {
       state.year = chosen;
@@ -776,8 +694,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const dataset = snapshot.source.datasets.find(item => item.year === year);
     const ascending = [...rows].reverse();
     const theme = siteTheme();
-    el(stateCard.article, "[data-lead]").textContent =
-      t`Spesa del bilancio dello Stato attribuita a ogni regione nel ${year}, come pubblicata da BDAP. Non è la spesa pubblica totale: mancano Regioni, Comuni e previdenza.`;
     const highestRow = must(rows[0], "regione con il valore più alto"),
       lowestRow = must(rows.at(-1), "regione con il valore più basso");
     figures(
@@ -788,15 +704,10 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         { label: t`Valore più basso`, value: `${format(lowestRow.value)}\u00a0${unit}`, note: lowestRow.name }
       ]
     );
-    // L'avvertenza sul perimetro sta sopra il grafico, dove guarda l'occhio: i due grafici a barre
+    // L'avvertenza sul perimetro è la didascalia, sotto il grafico (D38): i due grafici a barre
     // della pagina si somigliano abbastanza da invitare al confronto, e non si confrontano.
-    const warning = `<b class="regions-alert">${escapeHtml(t`Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale dei Conti Pubblici Territoriali su cui è calcolato il residuo: questo grafico non si confronta con la classifica e con la storia del residuo.`)}</b>`;
-    stateCard.hint.innerHTML =
-      measure === "total"
-        ? `${warning} ${escapeHtml(t`Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.`)}`
-        : italyValue === null
-          ? warning
-          : `${warning} ${escapeHtml(t`La linea grigia tratteggiata segna il valore Italia.`)}`;
+    stateCard.caption.textContent =
+      `${t`Solo il bilancio dello Stato, ${year}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.`} ${measure === "total" ? t`Le regioni grandi spendono di più perché hanno più abitanti.` : italyValue === null ? "" : t`Il tratteggio è il valore Italia.`}`.trim();
     stateCard.chart.className = "regions-chart tall";
     stateCard.chart.setAttribute("aria-label", t`Spesa dello Stato per regione nel ${year}, ${unit}. I valori sono nella tabella.`);
     // Il valore Italia entra nell'asse solo quando è disegnato: in miliardi è la somma di tutte le
@@ -883,7 +794,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       rows.map(row => [`${escapeHtml(row.name)} <small>${escapeHtml(row.official)}</small>`, format(row.value)])
     );
     // Il limite resta una frase visibile in testa al piede; il perimetro per esteso sta in «Metodo e limiti».
-    stateCard.boundary.textContent = t`Solo il bilancio dello Stato, non la spesa pubblica totale: questi valori non si sommano e non si confrontano con quelli del residuo.`;
     stateCard.method.innerHTML = `<p>${escapeHtml(t`Solo il bilancio dello Stato, quota attribuita alle regioni, al netto degli interessi sul debito: è quello che BDAP pubblica come Spesa Statale Regionalizzata. Perimetro diverso dai Conti Pubblici Territoriali su cui è calcolato il residuo: questi valori non si sommano e non si confrontano con quelli del residuo. Trentino-Alto Adige è pubblicato come una sola voce.`)}</p>`;
     mountYears(stateCard, snapshot.years, year, chosen => {
       state.stateYear = chosen;
@@ -917,7 +827,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         button.setAttribute("aria-pressed", String(on));
       });
     };
-    press("[data-regions-show]", button => button.dataset["regionsShow"] === state.show);
     press("[data-regions-measure]", button => button.dataset["regionsMeasure"] === state.measure);
   }
 
@@ -928,6 +837,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     syncControls();
     renderLead();
     renderResidual();
+    // La storia si scrive sempre (testi e tabella); il grafico c'è solo a dettaglio aperto.
     renderHistory();
     // La spesa dello Stato si disegna solo a dettaglio aperto: chiuso, il suo grafico non ha misure.
     if (stateDetail?.open) renderStateSpending();
@@ -947,6 +857,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       selected,
       compare: null,
       onCompare: null,
+      // D38: «Tutti gli anni ▾» è l'unico comando dell'anno, dentro i dettagli.
+      chips: false,
       onSelect: chosen => {
         choose(chosen);
         render();
@@ -981,12 +893,6 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   });
   host.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del clic sulla pagina regioni");
-    const show = target.closest("[data-regions-show]");
-    if (show) {
-      state.show = toShowMode(mustBe(show, HTMLElement, "[data-regions-show]").dataset["regionsShow"]);
-      render();
-      return;
-    }
     // Condividi porta nel link le scelte e la scheda da cui parte.
     const share = target.closest("[data-share]");
     if (share instanceof HTMLButtonElement) {
@@ -1001,7 +907,16 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
       syncUrl();
     }
   });
-  // Aperto il dettaglio, il grafico della spesa dello Stato nasce e si disegna.
+  // Aperto «Di più», il grafico della storia nasce e si disegna; lo stesso per la spesa dello Stato.
+  historyDetail.addEventListener("toggle", () => {
+    if (!historyDetail.open) return;
+    if (!historyChart) {
+      historyChart = initChart(historyCard);
+      if (historyChart) bindHistoryChart(historyChart);
+    }
+    widths.history = historyCard.chart.clientWidth;
+    renderHistory();
+  });
   if (stateDetail && stateCard) {
     stateDetail.addEventListener("toggle", () => {
       if (!stateDetail.open) return;
@@ -1012,11 +927,12 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     });
   }
 
-  // Toccare una regione nella classifica apre la sua storia nella scheda che segue, e la porta
-  // in vista: sul telefono è una schermata più in basso.
+  // Toccare una regione nella classifica apre «Di più» sulla sua storia e la porta in vista: sul
+  // telefono è una schermata più in basso.
   function openRegion(region: TerritorialRegion | undefined): void {
     if (!region) return;
     state.region = region.code;
+    historyDetail.open = true;
     render();
     syncUrl();
     historyCard.article.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -1061,7 +977,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   // finestra, perché la soglia è sul grafico. Al cambio di tema app.ts rimonta la pagina sullo
   // stesso riquadro e l'osservatore di prima resta attaccato: i suoi grafici sono usciti dal DOM, e
   // senza la guardia ridisegnerebbe lo stato di prima (l'anno e la regione scelti allora) dentro
-  // la pagina nuova.
+  // la pagina nuova. Un grafico dentro un dettaglio chiuso (larghezza 0) non decide niente.
   const layoutAt = (width: number): string => `${compactAt(width)}:${barThickness(siteTheme(), width)}`;
   const resize = new ResizeObserver(() => {
     if (!residualCard.chart.isConnected) return;
@@ -1070,23 +986,26 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     stateChart?.resize();
     const changed =
       layoutAt(residualCard.chart.clientWidth) !== layoutAt(widths.residual) ||
-      layoutAt(historyCard.chart.clientWidth) !== layoutAt(widths.history) ||
+      (historyDetail.open && layoutAt(historyCard.chart.clientWidth) !== layoutAt(widths.history)) ||
       (stateCard !== null && stateDetail?.open === true && layoutAt(stateCard.chart.clientWidth) !== layoutAt(widths.state));
     if (changed) render();
   });
   resize.observe(host);
 
   renderMethod();
-  // Un link con la misura della spesa dello Stato, o che punta alla sua scheda, la apre.
+  // Un link con la regione, o che punta alla sua storia, apre «Di più»; uno con la misura della spesa
+  // dello Stato, o che punta alla sua scheda, apre «Altre domande».
+  if (askedRegion !== null || window.location.hash === "#regions-history") historyDetail.open = true;
   if (stateDetail && (askedMeasure !== undefined || window.location.hash === "#regions-state-card")) stateDetail.open = true;
+  if (historyDetail.open) historyChart = initChart(historyCard);
   render();
   if (residualChart) bindResidualChart(residualChart);
   if (historyChart) bindHistoryChart(historyChart);
   // I grafici arrivano dopo le cifre: pronta la libreria, nascono nei loro riquadri e la pagina si
-  // ridisegna una volta (le cifre restano quelle, cambia solo il disegno). Se non arriva, le
-  // tabelle si aprono al posto dei grafici. Se nel frattempo la pagina è stata rimontata (cambio di
-  // tema) il contenitore è uscito dal DOM: ci pensa il montaggio nuovo.
-  if (!residualChart || !historyChart)
+  // ridisegna una volta (le cifre restano quelle, cambia solo il disegno). Se non arriva, i dettagli
+  // con le tabelle si aprono al posto dei grafici. Se nel frattempo la pagina è stata rimontata
+  // (cambio di tema) il contenitore è uscito dal DOM: ci pensa il montaggio nuovo.
+  if (!residualChart)
     void echartsReady().then(library => {
       if (!host.isConnected) return;
       if (!library) {
@@ -1096,15 +1015,18 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         return;
       }
       residualChart ??= initChart(residualCard);
-      historyChart ??= initChart(historyCard);
       if (residualChart) bindResidualChart(residualChart);
-      if (historyChart) bindHistoryChart(historyChart);
+      if (historyDetail.open && !historyChart) {
+        historyChart = initChart(historyCard);
+        if (historyChart) bindHistoryChart(historyChart);
+      }
       if (stateCard && stateDetail?.open === true) stateChart ??= initChart(stateCard);
       render();
     });
   // La scheda nominata dal link (#…) nasce qui, dopo il caricamento: il browser non l'ha trovata.
   const named = window.location.hash.length > 1 ? host.querySelector(`article#${CSS.escape(window.location.hash.slice(1))}`) : null;
   if (named) named.scrollIntoView({ block: "start" });
+
   return () => {
     resize.disconnect();
     residualChart?.dispose();

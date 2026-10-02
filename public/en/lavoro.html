@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=233">
-    <link rel="stylesheet" href="/styles.css?v=233">
-    <script type="module" src="/app.js?v=233"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=235">
+    <link rel="stylesheet" href="/styles.css?v=235">
+    <script type="module" src="/app.js?v=235"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -108,10 +108,11 @@
         <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
                (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
-          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How many people work, look for work or do not look for it?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Employed under the Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="labour-card-value">+1.1 million</b><small data-lead="labour-card-note">+4.8% · portal calculation on Eurostat levels</small></div></div></div></header>
-            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart tall is-loading" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="labour-unemployed-label">Unemployed</span><b data-lead="labour-unemployed-value">−560 thousand</b><small data-lead="labour-unemployed-note">−27.3% · portal calculation on Eurostat levels</small></div><div><span data-lead="labour-inactive-label">Inactive</span><b data-lead="labour-inactive-value">−822 thousand</b><small data-lead="labour-inactive-note">−6.4% · portal calculation on Eurostat levels</small></div></div>
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How many people work, look for work or do not look for it?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Employed, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="labour-card-value">+1.1 million</b><small data-lead="labour-card-note">+4.8% vs Q3 2022</small></div></div></div><div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="Which group of people"><button type="button" class="active" aria-pressed="true" disabled>Employed</button><button type="button" aria-pressed="false" disabled>Unemployed</button><button type="button" aria-pressed="false" disabled>Inactive</button></div></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="labour-caption">Employed people aged 15 to 64, seasonally adjusted Eurostat data. Tap a band to choose the government; the change is a portal calculation.</p>
+            <details class="card-details"><summary>Details, method and source</summary></details>
           </article>
         </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>

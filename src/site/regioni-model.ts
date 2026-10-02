@@ -101,27 +101,23 @@ export function regionsLead(
   };
 }
 
-// La risposta della prima scheda di /regioni (quanti territori versano più di quanto ricevono) e le
-// due cifre di contorno, per un anno. La fonte pubblica ventuno voci: diciannove regioni più Trento
-// e Bolzano; le regioni italiane sono venti, quindi la risposta dice "territori". Le usano la
-// pagina e scripts/build-leads.ts, che le scrive nell'HTML per la prima resa (l'ultimo anno).
-export function residualFigures(
-  t: Translate,
-  locale: string,
-  accounts: TerritorialAccountsSnapshot,
-  year: number
-): { readonly answer: CardFigure; readonly highest: CardFigure; readonly lowest: CardFigure } | null {
+// La risposta della scheda leggera di /regioni (D38): quanti territori versano più di quanto
+// ricevono, per un anno. La fonte pubblica ventuno voci: diciannove regioni più Trento e Bolzano; le
+// regioni italiane sono venti, quindi la risposta dice "territori". Le estremità della classifica
+// non hanno più una cifra loro: sono scritte sulle barre. La usano la pagina e
+// scripts/build-leads.ts, che la scrive nell'HTML per la prima resa (l'ultimo anno).
+export function residualAnswer(t: Translate, accounts: TerritorialAccountsSnapshot, year: number): CardFigure | null {
   const rows = rankByResidual(accounts, year);
-  const top = rows[0],
-    bottom = rows.at(-1);
-  if (top === undefined || bottom === undefined) return null;
+  if (!rows.length) return null;
   return {
-    answer: {
-      label: t`Territori che versano più di quanto ricevono`,
-      value: t`${rows.filter(row => row.residual > 0).length} su ${rows.length}`,
-      note: t`nel ${year}: 19 regioni più Trento e Bolzano`
-    },
-    highest: { label: t`Residuo più alto`, value: mldLabel(t, locale, top.residual, true), note: top.name },
-    lowest: { label: t`Residuo più basso`, value: mldLabel(t, locale, bottom.residual, true), note: bottom.name }
+    label: t`${year}: 19 regioni più Trento e Bolzano`,
+    value: t`${rows.filter(row => row.residual > 0).length} su ${rows.length}`,
+    note: ""
   };
+}
+
+// La riga sotto la classifica (D38): che cosa è disegnato, chi l'ha calcolato e il limite più
+// grande, il Lazio, che i dettagli spiegano per esteso.
+export function residualCaption(t: Translate, year: number): string {
+  return t`Entrate meno spese, miliardi di euro, ${year}: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.`;
 }

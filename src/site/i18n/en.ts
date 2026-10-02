@@ -1,7 +1,6 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
-  "Puoi anche toccare una fascia del grafico per evidenziare quel governo.": "You can also tap a band in the chart to highlight that government.",
   "Apri il dettaglio": "Open the detail",
   "Come si calcola": "How it is calculated",
   "I conti": "The accounts",
@@ -442,6 +441,15 @@ export const EN: Readonly<Record<string, string>> = {
   Entrate: "Revenue",
   Anno: "Year",
   Voce: "Item",
+  "{0}, {1}, {2}: dal valore più alto al più basso, non dal migliore al peggiore.":
+    "{0}, {1}, {2}: from the highest value to the lowest, not from best to worst.",
+  "Il tratteggio è la UE-27, Italia inclusa.": "The dashed line is the EU-27, Italy included.",
+  "Per abitante: calcolo del portale.": "Per inhabitant: portal calculation.",
+  "Nessun anno disponibile per questa selezione.": "No year available for this selection.",
+  "… un altro paese …": "… one more country …",
+  "… altri {0} paesi …": "… {0} more countries …",
+  "Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.": "Values as Eurostat publishes them today; the EU-27 is dashed.",
+  "I punti vuoti sono segnalati dalla fonte ({0}).": "Hollow points are flagged by the source ({0}).",
   Entrata: "Revenue item",
   "Tutte le spese finali": "All final spending",
   "Tutte le entrate finali": "All final revenue",
@@ -982,29 +990,10 @@ export const EN: Readonly<Record<string, string>> = {
   "bassa affidabilità": "low reliability",
   "Segnalazione Eurostat": "Eurostat flag",
   "Non disponibile": "Not available",
-  "\u00a0€/abitante": "\u00a0€/person",
-  "\u00a0punti percentuali": "\u00a0percentage points",
-  "Che cosa confrontiamo": "What to compare",
-  "Apri la classifica completa": "Open the full ranking",
-  "Tutti i valori in tabella": "All values in a table",
   "Come è cambiato nel tempo?": "How has it changed over time?",
-  "Gli stessi paesi della classifica, seguiti nel tempo.": "The same countries from the ranking, tracked over time.",
   "Fonte: Eurostat": "Source: Eurostat",
   "importo per abitante: calcolo del portale": "amount per person: calculated by this portal",
-  "Paesi nella serie storica": "Countries in the historical series",
-  "Paesi e aggregati nella serie storica": "Countries and aggregates in the historical series",
-  "Per il debito la % della spesa non si applica: si accumula negli anni, non è una spesa annuale.":
-    "The spending share does not apply to debt: it builds up over the years, it is not annual expenditure.",
-  "Per le pensioni la % della spesa non si applica: queste pensioni includono regimi pubblici e privati.":
-    "The spending share does not apply to pensions: these pensions include public and private schemes.",
-  "Per la spesa totale la % della spesa non si applica: sarebbe sempre 100% per ogni paese.":
-    "The spending share does not apply to total expenditure: it would always be 100% for every country.",
   "calcolo del portale": "calculated by this portal",
-  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: 1 paese non è mostrato.":
-    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: 1 country is not shown.",
-  "Con i primi della classifica restano sempre l’Italia, la Francia e la Germania, nella loro posizione reale: {0} paesi non sono mostrati.":
-    "Alongside the top of the ranking, Italy, France and Germany always stay, at their real rank: {0} countries are not shown.",
-  "Differenza Italia-UE27: {0}, calcolo del portale.": "Italy minus EU-27: {0}, calculated by this portal.",
   "posizione non disponibile": "rank not available",
   "del PIL": "of GDP",
   "della spesa pubblica totale": "of total public spending",
@@ -1014,42 +1003,24 @@ export const EN: Readonly<Record<string, string>> = {
   "Valori per abitante: calcolo del portale su dati Eurostat.": "Per-person values: calculated by this portal from Eurostat data.",
   "Posizione calcolata dal portale sui valori mostrati.": "Rank calculated by this portal from the values shown.",
   "= due o più paesi con lo stesso valore arrotondato.": "= two or more countries with the same rounded value.",
-  "Selezione tua: 1 linea nel grafico.": "Your selection: 1 line in the chart.",
-  "Selezione tua: {0} linee nel grafico.": "Your selection: {0} lines in the chart.",
   "Gli anni scendono dal più recente al più lontano; nel grafico qui sopra vanno da sinistra a destra.":
     "Years run from the most recent down to the earliest; in the chart above they run from left to right.",
   "n.d.: valore non pubblicato per quell’anno.": "n/a: no value published for that year.",
-  "i punti segnalati dalla fonte sono disegnati vuoti": "points flagged by the source are drawn hollow",
-  "Cambia voce e misura qui sotto: sanità, istruzione, difesa, pensioni.": "Change the indicator and the measure below: health, education, defence, pensions.",
-  "Aggiungi o rimuovi paesi": "Add or remove countries",
-  "Apri tutti i valori storici": "Open all historical values",
+  "Cambia voce qui sotto: sanità, istruzione, difesa, pensioni.": "Change the item below: health, education, defence, pensions.",
   "Nessun anno comune disponibile per questo confronto. Prova un’altra misura.": "No common year is available for this comparison. Try another measure.",
   "Anno aggiornato da {0} a {1}: è l’ultimo anno comune disponibile per questa selezione.":
     "Year changed from {0} to {1}: this is the latest common year available for this selection.",
   "Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.":
     "Measure changed to % of GDP: the share of total expenditure does not apply to this indicator.",
-  "Quanto pesa sull’economia del Paese. Fonte: Eurostat.": "Its size relative to the country’s economy. Source: Eurostat.",
-  "Su 100 euro di spesa pubblica, quanti vanno a questa voce. Fonte: Eurostat.":
-    "Out of every 100 euros of public spending, how much goes to this category. Source: Eurostat.",
-  "Euro nominali per abitante, senza correzione per il costo della vita. Fonte: Eurostat; calcolo del portale.":
-    "Nominal euros per person, without cost-of-living adjustment. Source: Eurostat; portal calculation.",
-  "Mostra solo 5 paesi": "Show only 5 countries",
   "Dove si colloca l’Italia?": "Where does Italy rank?",
-  "Dal valore più alto al più basso, non dal migliore al peggiore.": "From highest to lowest value, not from best to worst.",
   Italia: "Italy",
   "{0}ª su {1}": "Rank {0} of {1}",
   "a pari merito": "tied",
   "UE-27": "EU-27",
-  "Pensioni: regimi collettivi pubblici e privati (ESSPROS).": "Pensions: public and private collective schemes (ESSPROS).",
-  "Riferimento UE-27: {0}, Italia inclusa.": "EU-27 reference: {0}, including Italy.",
   "Dati non disponibili": "Data unavailable",
   "{0} paesi su 27 con dati nel {1}. Aggregati esclusi dalla classifica.": "{0} of 27 countries have data in {1}. Aggregates are excluded from the ranking.",
   Paese: "Country",
   "Tabella dei valori, scorre se non entra": "Table of values, scrolls if it does not fit",
-  migliaia: "thousands",
-  "Nascondi {0} dal grafico": "Hide {0} from the chart",
-  "Mostra {0} nel grafico": "Show {0} in the chart",
-  "Tutte le linee sono spente: tocca una pastiglia per riaccenderla.": "Every line is switched off: tap a chip to switch one back on.",
   "Puoi confrontare fino a {0} paesi oltre all’Italia: per aggiungerne un altro togline uno.":
     "You can compare up to {0} countries besides Italy: to add another one, remove one first.",
   "Ogni voce è anche un pulsante qui sotto, con il suo importo.": "Each item is also a button below, with its amount.",
@@ -1057,7 +1028,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote sul totale: calcolo del portale.": "Shares of the total: portal calculation.",
   "Quote come le pubblica la fonte: {0}.": "Shares as the source publishes them: {0}.",
   "Quote come le pubblica la fonte.": "Shares as the source publishes them.",
-  "Aggiungi un paese per vedere la serie storica.": "Add a country to see its history.",
   "Area euro": "Euro area",
   "{0} in {1}. I valori sono disponibili nelle tabelle.": "{0} in {1}. Values are available in the tables.",
   "Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Germania, Francia, Spagna e Paesi Bassi hanno una tinta loro, la stessa su ogni pagina del sito; gli altri paesi sono grigi e si riconoscono dal nome in fondo alla linea.":
@@ -1135,7 +1105,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.":
     "Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.",
   "Statistiche fiscali del Dipartimento delle Finanze": "Tax statistics from the Department of Finance",
-  "tra gli Stati UE con dati, dal valore più alto al più basso": "among EU countries with data, from highest to lowest",
   "il debito pubblico italiano": "Italy’s public debt",
   "la spesa per le pensioni in Italia": "Italy’s pension expenditure",
   "la spesa pubblica italiana": "Italy’s total public expenditure",
@@ -1198,30 +1167,31 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
-  "Il residuo è un calcolo del portale: entrate meno spese dei Conti Pubblici Territoriali, che non pubblicano il residuo.":
-    "The residual is calculated by this portal: revenue minus spending from the Territorial Public Accounts, which do not publish it.",
   "Fonte: Conti Pubblici Territoriali (CPT), Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione. Tavole {0}, settore PA consolidato, milioni di euro dell’anno, serie dal {1} al {2}, acquisite il {3}.":
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
   "Catalogo open CPT": "Open CPT catalogue",
   "Tocca una regione": "Tap a region",
+  "{0}: 19 regioni più Trento e Bolzano": "{0}: 19 regions plus Trento and Bolzano",
+  "Entrate meno spese, miliardi di euro, {0}: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.":
+    "Revenue minus spending, billion euros, {0}: in blue those who pay in more than they receive. Portal calculation on the CPT. Lazio also counts the spending of the ministries based in Rome: see Details.",
+  "Quali territori versano più di quanto ricevono?": "Which territories pay in more than they receive?",
+  "Di più: com’è cambiato ogni territorio dal {0}": "More: how each territory has changed since {0}",
+  "Altre domande sulle regioni": "Other questions about the regions",
+  "{0}, residuo fiscale: {1}": "{0}, fiscal residual: {1}",
+  "Residuo anno per anno, miliardi di euro dell’anno, in blu sopra lo zero: calcolo del portale sui CPT. Tocca un anno per sceglierlo.":
+    "Residual year by year, billion euros of each year, in blue above zero: portal calculation on the CPT. Tap a year to choose it.",
+  "Solo il bilancio dello Stato, {0}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo.":
+    "Only the State budget, {0}, as published by BDAP: not total public spending, so it cannot be compared with the residual.",
+  "Le regioni grandi spendono di più perché hanno più abitanti.": "Large regions spend more because they have more inhabitants.",
+  "Il tratteggio è il valore Italia.": "The dashed line is the value for Italy.",
   "per vedere com’è cambiata dal {0}.": "to see how it has changed since {0}.",
   Residuo: "Residual",
   "{0} su {1}": "{0} of {1}",
-  "Residuo più alto": "Highest residual",
-  "Residuo più basso": "Lowest residual",
-  "Il residuo fiscale, territorio per territorio": "The fiscal residual, territory by territory",
   "{0}: com’è cambiato dal {1}?": "{0}: how has it changed since {1}?",
-  Mostra: "Show",
-  "Entrate e spese": "Revenue and spending",
-  "Entrate e spese pubbliche nella regione, anno per anno.": "Public revenue and spending in the region, year by year.",
-  entrate: "revenue",
-  spese: "spending",
-  "Residuo fiscale anno per anno.": "Fiscal residual year by year.",
   "Entrate pubbliche nella regione": "Public revenue in the region",
   "{0}, settore PA consolidato": "{0}, consolidated general government",
   "Spese pubbliche nella regione": "Public spending in the region",
-  "Residuo fiscale (calcolo del portale)": "Fiscal residual (calculated by this portal)",
   "versa più di quanto riceve": "pays in more than it receives",
   "riceve più di quanto versa": "receives more than it pays in",
   "{0}: entrate, spese e residuo per anno, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
@@ -1229,11 +1199,7 @@ export const EN: Readonly<Record<string, string>> = {
   "€ per abitante": "€ per person",
   "% del PIL regionale": "% of regional GDP",
   "Quanto spende lo Stato in ogni regione?": "How much does the State spend in each region?",
-  "Spesa del bilancio dello Stato attribuita a ogni regione nel {0}, come pubblicata da BDAP. Non è la spesa pubblica totale: mancano Regioni, Comuni e previdenza.":
-    "State budget spending attributed to each region in {0}, as published by BDAP. It is not total public spending: regions, municipalities and social security are missing.",
   "Per abitante": "Per person",
-  "Totale in miliardi: le regioni grandi spendono di più perché hanno più abitanti.":
-    "Totals in billions: larger regions spend more because they have more residents.",
   "Spesa dello Stato per regione nel {0}, {1}. I valori sono nella tabella.": "State spending by region in {0}, {1}. The values are in the table.",
   "Valore più alto": "Highest value",
   "Valore più basso": "Lowest value",
@@ -1284,8 +1250,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} (il terzo trimestre, da luglio a settembre)": "{0} (the third quarter, July to September)",
   "{0} (il quarto trimestre, da ottobre a dicembre)": "{0} (the fourth quarter, October to December)",
   "governo {0}": "{0} government",
-  oggi: "today",
-  "Evidenzia un governo": "Highlight a government",
   "Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.":
     "Each period is assigned to the government that was in office for most of its days; a government's starting point is the last period completed before it took office. The first figure may be inherited; external shocks, such as the 2020 pandemic, and the makeup of Parliament are not automatically attributed to the government.",
   "Governi:": "Governments:",
@@ -1294,12 +1258,6 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupati: "Unemployed",
   Inattivi: "Inactive",
   "Quante persone lavorano, cercano lavoro o non lo cercano?": "How many people work, look for work or do not look for it?",
-  "Come leggere le serie": "How to read the series",
-  "Quante persone": "How many people",
-  "Dall’inizio di ogni governo": "Since the start of each government",
-  "Occupati, disoccupati e inattivi in Italia, trimestre per trimestre, con i governi in carica":
-    "Employed, unemployed and inactive people in Italy, quarter by quarter, with the governments in office",
-  "primo dato disponibile": "first available figure",
   "dal {0} al {1}": "from {0} to {1}",
   "{0} in più": "up by {0}",
   "{0} in meno": "down by {0}",
@@ -1309,18 +1267,53 @@ export const EN: Readonly<Record<string, string>> = {
   "gli occupati sono {0}, i disoccupati {1} e gli inattivi {2}.": "employment is {0}, unemployment {1} and the inactive population {2}.",
   Trimestre: "Quarter",
   Governo: "Government",
+  "{0}, {1}, {2}": "{0}, {1}, {2}",
+  "Occupati da 15 a 64 anni, dati Eurostat destagionalizzati.": "Employed people aged 15 to 64, seasonally adjusted Eurostat data.",
+  "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.":
+    "Unemployed: people without work who are looking for it (aged 15 to 74), seasonally adjusted Eurostat data.",
+  "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.":
+    "Inactive: people without work who are not looking for it (aged 15 to 64), Eurostat data not seasonally adjusted.",
+  "Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.":
+    "Tap a band to choose the government; the change is a portal calculation.",
+  "Quale gruppo di persone": "Which group of people",
+  "{0} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.":
+    "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
+  "Nella UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
+    "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
+  "Ogni linea parte da 100 al primo trimestre disponibile.": "Every line starts at 100 in the first available quarter.",
+  "Ogni linea parte da 100 all’inizio del governo scelto: {0} vuol dire {1}.": "Every line starts at 100 at the start of the chosen government: {0} means {1}.",
+  "Ogni linea parte da 100 all’inizio del governo scelto.": "Every line starts at 100 at the start of the chosen government.",
+  "Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.": "Index recalculated by the portal from Eurostat GDP at constant prices.",
+  "Il {0} italiano è nei dettagli.": "Italy’s {0} figure is in the details.",
+  "Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al {0}, ultimo anno con i dati di tutte e due.":
+    "Taxes and contributions as % of GDP (Eurostat); the difference in points is the portal’s. Italy and EU-27 up to {0}, the last year with data for both.",
+  "Italia, {0}, {1}": "Italy, {0}, {1}",
+  "UE-27, {0}": "EU-27, {0}",
+  "Dettagli, metodo e fonte": "Details, method and source",
+  "Aggiungi paesi": "Add countries",
+  "Scegli un paese": "Choose a country",
+  "Togli {0} dal grafico": "Remove {0} from the chart",
+  "La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano, in tabella, senza governo.":
+    "The portal’s chronology of governments starts in June 2001: earlier periods have no government in the table.",
+  "{0} Il grafico va dal {1} al {2}; i valori sono nella tabella dei dettagli.":
+    "{0} The chart runs from {1} to {2}; the values are in the table in the details.",
+  "Di quanto è cresciuto il PIL con questo governo?": "How much has GDP grown under this government?",
+  "Il grafico prende l’indice del PIL di Eurostat (a prezzi costanti, destagionalizzato, 2015 = 100) e lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto: così tutte le linee partono dallo stesso punto e la distanza da 100 è la crescita. In tabella i valori come li pubblica Eurostat.":
+    "The chart takes Eurostat’s GDP index (constant prices, seasonally adjusted, 2015 = 100) and the portal recalculates it so that every country equals 100 in the last full quarter before the chosen government took office: all lines start from the same point and the distance from 100 is the growth. The table shows the values as Eurostat publishes them.",
+  "PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.": "GDP at constant prices, index 2015 = 100, as published by Eurostat.",
+  "Di quanto è cambiata la pressione fiscale con questo governo?": "How much has the tax burden changed under this government?",
+  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia della UE-27 la calcola il portale.":
+    "This is the tax burden computed by Eurostat with the same rules for every country: the ISTAT figure may differ by a few tenths. The portal computes the difference in points between the last full year before the government took office and the last year with data for both Italy and the EU-27.",
   "è cresciuto {0}{1}": "grew by {0}{1}",
   "è calato {0}{1}": "fell by {0}{1}",
   "è rimasto fermo": "was flat",
   "è cresciuta {0}{1}": "grew by {0}{1}",
   "è calata {0}{1}": "fell by {0}{1}",
   "è rimasta ferma": "was flat",
-  "Quanto è cresciuto il PIL dal 2000?": "How much has GDP grown since 2000?",
   "Nello stesso periodo la media UE-27 {0}.": "Over the same period the EU-27 average {0}.",
   "La media UE-27, fino al {0}, {1}.": "The EU-27 average, up to {0}, {1}.",
   "{0}, con il {1},": "{0}, under the {1},",
   "il PIL italiano {0}.": "Italian GDP {0}.",
-  "Com’è cambiata la pressione fiscale dal 1995?": "How has the tax burden changed since 1995?",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
   "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
   "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",
@@ -1410,13 +1403,11 @@ export const EN: Readonly<Record<string, string>> = {
   "In cima {0}, con un residuo di {1}; in fondo {2}, con {3}.": "At the top, {0}, with a residual of {1}; at the bottom, {2}, with {3}.",
   "In cima {0}, con un residuo di {1}.": "At the top, {0}, with a residual of {1}.",
   "Residuo fiscale per territorio nel {0}. I valori sono nella tabella.": "Fiscal residual by territory in {0}. The values are in the table.",
-  "Territori che versano più di quanto ricevono": "Territories that pay in more than they receive",
   "In miliardi": "In billions",
   "Nel {0}, un territorio su {1} (19 regioni più Trento e Bolzano) ha versato più di quanto ha ricevuto.":
     "In {0}, one territory out of {1} (19 regions plus Trento and Bolzano) paid in more than it received.",
   "Nel {0}, {1} territori su {2} (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.":
     "In {0}, {1} territories out of {2} (19 regions plus Trento and Bolzano) paid in more than they received.",
-  "Entrate meno spese, in miliardi di euro, nel {0}.": "Revenue minus spending, in billions of euros, in {0}.",
   "Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.":
     "These are total amounts: territories with more inhabitants sit at the top and at the bottom partly for that reason.",
   "Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.":
@@ -1428,19 +1419,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Secondo la guida CPT del 2007, la spesa va alla regione in cui l’amministrazione lavora o investe (il posto di lavoro del personale, le opere), gli interessi sul debito dello Stato alla regione di chi ne detiene i titoli, le entrate alla regione in cui nasce la base su cui si pagano le imposte. La stessa guida avverte che con questi criteri la differenza fra entrate e spese non è un residuo fiscale in senso stretto: servirebbero correzioni, per esempio togliere gli interessi e ripartire per abitanti la spesa per difesa e sicurezza. Qui la differenza è calcolata sui dati come pubblicati, senza quelle correzioni. Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato.":
     "According to the 2007 CPT guide, spending goes to the region where the administration works or invests (where its staff work, where its works are built), interest on State debt to the region of those who hold the bonds, revenue to the region where the base on which taxes are paid arises. The same guide warns that with these criteria the gap between revenue and spending is not a fiscal residual in the strict sense: it would need corrections, for example leaving out interest and sharing defence and security spending by population. Here the gap is calculated on the data as published, without those corrections. Since 2022, for the ministries’ spending, the CPT start from the data of the State General Accounting Office (Ragioneria generale dello Stato).",
   "Guida CPT del 2007, paragrafi 5.1 e 5.3": "2007 CPT guide (Guida ai Conti Pubblici Territoriali), sections 5.1 and 5.3",
-  "nel {0}: 19 regioni più Trento e Bolzano": "in {0}: 19 regions plus Trento and Bolzano",
   "Residuo fiscale per territorio nel {0}, miliardi di euro. Residuo = entrate meno spese, calcolo del portale.":
     "Fiscal residual by territory in {0}, billions of euros. Residual = revenue minus spending, calculated by this portal.",
-  "Scegli l’anno con i pulsanti degli anni o toccalo nel grafico: le cifre seguono.":
-    "Pick the year with the year buttons or tap it on the chart: the figures follow.",
-  "Il {0} è evidenziato.": "{0} is highlighted.",
-  "{0}: entrate e spese pubbliche dal {1} al {2}. I valori sono nella tabella.":
-    "{0}: public revenue and spending from {1} to {2}. The values are in the table.",
   "{0}: residuo fiscale dal {1} al {2}. I valori sono nella tabella.": "{0}: fiscal residual from {1} to {2}. The values are in the table.",
   mld: "bn",
-  "Attenzione: qui c’è solo il bilancio dello Stato, non la spesa pubblica totale dei Conti Pubblici Territoriali su cui è calcolato il residuo: questo grafico non si confronta con la classifica e con la storia del residuo.":
-    "Careful: this is only the State budget, not the total public spending of the Territorial Public Accounts on which the residual is calculated: this chart cannot be compared with the residual ranking or with a region’s residual over time.",
-  "La linea grigia tratteggiata segna il valore Italia.": "The dashed grey line marks the Italy value.",
   "Milioni di euro dell’anno, senza correzione per l’inflazione; qui li mostriamo in miliardi con un decimale. Trento e Bolzano sono due territori separati, come nella fonte: le voci sono ventuno, cioè diciannove regioni più le due province autonome.":
     "Millions of euro of the year, with no correction for inflation; here we show them in billions with one decimal. Trento and Bolzano are two separate territories, as in the source: there are twenty-one entries, that is nineteen regions plus the two autonomous provinces.",
   "Quanto è lontana la cima": "How far away the top is",
@@ -1524,28 +1506,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
     "A higher short-term share means more frequent refinancing, not necessarily a higher cost: the rate paid depends on market conditions at the time of issue.",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
-  "Apri tutti i valori ({0} trimestri, dal {1})": "Open all values ({0} quarters, since {1})",
-  "Apri tutti i valori ({0} anni, dal {1})": "Open all values ({0} years, since {1})",
-  "Occupati, disoccupati e inattivi: persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento, governo per governo":
-    "Employed, unemployed and inactive people: how many more or fewer than in the last quarter before the government took office, government by government",
-  "Inattivi (non destagionalizzati)": "Inactive (not seasonally adjusted)",
-  "Tre scale diverse: ogni pannello si adatta ai propri numeri, così si vede il movimento e non il totale. Per lo stesso motivo le pendenze non si confrontano da un pannello all’altro.":
-    "Three different scales: each panel fits its own numbers, so you see the movement and not the total. For the same reason, slopes cannot be compared from one panel to another.",
-  "Ogni governo riparte da zero: la linea dice quante persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento. Per disoccupati e inattivi una linea che scende vuol dire meno persone in quella condizione.":
-    "Every government starts again from zero: the line says how many more or fewer people there are than in the last quarter before it took office. For the unemployed and the inactive, a line going down means fewer people in that situation.",
   "Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.":
     "The count starts from the first quarter available, not from the day the government took office.",
   "Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.":
     "Thousands of people, by quarter. The government of each quarter is the portal’s own attribution.",
-  "Persone in più o in meno rispetto all’ultimo trimestre prima dell’insediamento del governo di quel trimestre, in migliaia. Attribuzione e differenze sono calcoli del portale.":
-    "People more or fewer than in the last quarter before that quarter’s government took office, in thousands. The attribution and the differences are the portal’s own calculations.",
   "Il governo di ogni periodo è un’attribuzione del portale.": "The government of each period is the portal’s own attribution.",
-  "2015 = 100": "2015 = 100",
-  "PIL a prezzi costanti, indice 2015 = 100.": "GDP at constant prices, index 2015 = 100.",
-  "linea spenta nel grafico": "line switched off in the chart",
   "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
-  "{0} del {1} {2} del {3}": "from {0} in {1} to {2} in {3}",
-  "Nella UE-27 è passata {0} del {1} {2} del {3}.": "In the EU-27 it went from {0} in {1} to {2} in {3}.",
 
   // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
@@ -1611,12 +1577,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
   "Metodo e limiti": "Method and limits",
-  "Stesso anno e stessa definizione Eurostat per tutti i paesi; la posizione è calcolata dal portale sui valori mostrati.":
-    "Same year and same Eurostat definition for every country; the rank is calculated by this portal on the values shown.",
-  "Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).":
-    "Values as Eurostat publishes them today: hollow points are the ones the source flags (for example a provisional or estimated value).",
-  "Solo il bilancio dello Stato, non la spesa pubblica totale: questi valori non si sommano e non si confrontano con quelli del residuo.":
-    "Only the State budget, not total public spending: these values do not add up with, and do not compare with, those of the residual.",
   Condividi: "Share",
   "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
   "Fra il {0} e il {1} i beneficiari di pensioni di vecchiaia calano di {2} e quelli di invalidità crescono di {3} (calcolo del portale sui dati Eurostat).":
@@ -1885,10 +1845,6 @@ export const EN: Readonly<Record<string, string>> = {
   "contributi previdenziali": "social contributions",
   media: "average",
   PIL: "GDP",
-  "Il {0} (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.":
-    "{0} (gross domestic product: the value of everything a country produces in a year) is at constant prices, that is without the effect of inflation. Index: 2015 = 100, so above 100 the economy is larger than it was in 2015.",
-  "{0}: tutte le tasse e i contributi sociali incassati, divisi per il {1} (prodotto interno lordo: il valore di tutto ciò che il paese produce in un anno).":
-    "{0}: all taxes and social contributions collected, divided by {1} (gross domestic product: the value of everything the country produces in a year).",
   "Il bilancio dello Stato": "The State budget",
   "Le tasse": "Taxes",
   "Debito, prezzi e lavoro": "Debt, prices and jobs",
@@ -2127,31 +2083,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
     'The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
   "Eurostat, indagine sulle forze di lavoro": "Eurostat, labour force survey",
-  "calcolo del portale sui livelli di Eurostat": "portal calculation on Eurostat levels",
-  "Occupati durante il {0}, {1}": "Employed under the {0}, {1}",
-  "La percentuale accanto al governo è calcolata dal portale tra l’ultimo trimestre concluso prima dell’insediamento e l’ultimo trimestre attribuito al governo.":
-    "The percentage next to the government is computed by the portal between the last quarter completed before it took office and the last quarter assigned to the government.",
   "Eurostat, conti nazionali trimestrali": "Eurostat, quarterly national accounts",
-  "Italia, durante il {0}, {1}": "Italy, under the {0}, {1}",
-  "variazione del PIL: calcolo del portale sull’indice di Eurostat": "change in GDP: portal calculation on the Eurostat index",
   "UE-27, stesso calcolo": "EU-27, same calculation",
-  "I due valori accanto al governo sono l’ultimo anno concluso prima dell’insediamento e l’ultimo anno attribuito al governo; la differenza in punti la calcola il portale.":
-    "The two values next to the government are the last year completed before it took office and the last year assigned to the government; the portal computes the difference in points.",
   "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
-  "differenza calcolata dal portale": "difference computed by the portal",
-  "Italia, durante il {0}": "Italy, under the {0}",
   "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
   "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country.",
   "Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.":
     "These are Eurostat's quarterly series, not the monthly ISTAT figures in the news: totals may differ by a few tens of thousands.",
   "{0} (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.":
     "{0} (ages 15 to 64) and unemployed (ages 15 to 74) are seasonally adjusted: Eurostat removes the effect of the seasons. The inactive (ages 15 to 64) are not, because the seasonally adjusted series is not published.",
-  "La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano senza fascia e, in tabella, senza governo.":
-    "The portal’s list of governments starts in June 2001: earlier periods have no band and, in the table, no government.",
-  "L’indice del PIL è quello di Eurostat, a prezzi costanti e destagionalizzato, con il 2015 fissato a 100.":
-    "The GDP index is Eurostat’s, at constant prices and seasonally adjusted, with 2015 set to 100.",
-  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale.":
-    "This is the tax burden as Eurostat calculates it, with the same rules for every country: the ISTAT figure can differ by a few decimals.",
   "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
     "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
   "{0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale":

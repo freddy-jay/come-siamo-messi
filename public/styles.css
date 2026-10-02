@@ -371,7 +371,7 @@
   --ring-active: inset 0 -3px 0 var(--primary);         /* riga o colonna aperta */
   --inset-legend: inset 0 0 0 1px var(--axis-line);     /* contorno della pastiglia di legenda */
   /* Nessun --inset-chip: il contorno del pallino spento della legenda dei paesi
-     (.europe-history-legend button[aria-pressed="false"] i) resta letterale. Il suo colore viene da
+     (un tempo la legenda dei paesi, oggi il pallino della tabella storica) resta letterale. Il suo colore viene da
      --chip, scritto INLINE sul bottone da europe.ts e da come-va.ts; una
      custom property si risolve sull'elemento in cui è dichiarata, quindi var(--chip) dentro
      :root cercherebbe --chip su :root, non lo troverebbe, e i discendenti erediterebbero il
@@ -2090,24 +2090,25 @@ dialog h3 { margin-top: 32px; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
-/* Pagina Europa: l'intestazione usa lo stile delle altre pagine (section-heading); qui solo
-   controlli, blocco risposta e pannelli. Mobile first, una decisione visiva alla volta. */
+/* Pagina Europa (e confronto europeo dentro /debito-pubblico): la classifica è una scheda leggera
+   (D38, .analysis-playground.playground-light), la serie storica un dettaglio della pagina
+   (.page-detail) con dentro la sua scheda leggera. Qui solo quello che le schede del sito non hanno:
+   il palco delle barre, la scelta di anno e misura nei dettagli, le tabelle. .europe-panel resta il
+   segno delle due parti che Condividi e i link con #… nominano, senza stile suo. */
 [data-europe] { min-width: 0; }
-.europe-chart-hint { font-size: 14px; color: var(--muted); margin: 8px 0; }
-/* Le due schede affiancate ("Classifica" e "Come è cambiato nel tempo") sono le due metà della
-   stessa risposta: stesso corpo e stesso colore del titolo, così nessuna delle due sembra un
-   allegato dell'altra. I 10px sopra e sotto portano la riga a 44px di area toccabile e mettono il
-   testo alla stessa altezza del titolo di sinistra, centrato nei primi 44px della sua riga. */
-.europe-history-panel > summary { color: var(--ink); padding: 12px 0; min-height: 44px; cursor: pointer; }
-.europe-controls { max-width: 720px; margin: 16px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.europe-announcement { color: var(--muted); font-size: 14px; }
+.europe-panel { min-width: 0; }
+.europe-stage { min-height: 0; display: block; place-items: normal; }
+.europe-stage > * { margin-inline: 0; }
+.europe-controls { max-width: 720px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.europe-announcement { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .europe-announcement:empty { display: none; }
-.europe-panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-/* Cinque righe della classifica breve più i margini del grafico, come le misura europe.js
-   (righe × --chart-row + 55): la sagoma ha già l'altezza delle barre che arrivano. */
-.europe-bars { height: calc(5 * var(--chart-row) + 55px); width: 100%; }
+/* La classifica breve (cinque paesi) più una riga di buco «… altri N paesi …» e i margini del
+   grafico, come li misura europe.js (righe × --chart-row + 55): la sagoma ha già l'altezza delle
+   barre che arrivano con la voce di partenza, il debito. */
+.europe-bars { height: calc(6 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
-.europe-history-panel { margin-top: 16px; }
+.europe-details-output { display: grid; gap: 8px; min-width: 0; }
+.europe-details-output > p { margin: 0; }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .europe-table caption { text-align: left; color: var(--muted); padding-bottom: 8px; font-size: 14px; }
 .europe-table td, .europe-table th { padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: break-word; }
@@ -2119,104 +2120,34 @@ dialog h3 { margin-top: 32px; }
 .europe-table thead th { position: sticky; top: 0; z-index: 1; background: var(--card); }
 .europe-table th[scope="row"], .europe-table th:first-child { text-align: left; }
 /* La riga (o la colonna) dell'Italia nelle tabelle dei confronti fra paesi: azzurra come la sua
-   linea nei grafici. Quando in pagina ci sono altri paesi l'Italia si disegna nel Blu Italia
-   var(--italy-blue) del design system della PA, che coincide con il primario del sito, e la
-   tabella deve dire la stessa cosa del grafico: la riga dell'Italia ha lo sfondo azzurro chiaro.
-   Il testo resta nell'inchiostro, perché nel portale nessun numero prende il colore di una serie. */
+   linea nei grafici. Il testo resta nell'inchiostro, perché nel portale nessun numero prende il
+   colore di una serie. */
 .europe-table .is-italy { background: var(--row-italy); color: var(--ink); font-weight: 700; }
 .europe-flag { font-size: 12px; font-weight: 400; color: var(--muted); text-decoration: none; }
 .europe-table-scroll { max-width: 100%; max-height: 70vh; overflow: auto; overscroll-behavior: contain; }
-/* La classifica completa si legge tutta, senza un secondo scorrimento dentro la pagina: scorre solo
-   di lato, se sul telefono non entra. */
-[data-ranking] { max-width: 100%; overflow-x: auto; }
-.europe-table-scroll .europe-table, [data-ranking] .europe-table { width: auto; min-width: 100%; }
+.europe-table-scroll .europe-table { width: auto; min-width: 100%; }
 /* La didascalia di una tabella che scorre (scrollTable in chart-frame.ts) sta sopra il riquadro e va
    a capo con la scheda: dentro la tabella era larga quanto la tabella e a 390px veniva tagliata. */
 .scroll-table-caption { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.europe-history-details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
-@media (min-width: 992px) {
-  .europe-panel { padding: 24px; }
-}
-
-.europe-country-picker summary { cursor: pointer; padding: 12px 0; color: var(--primary); }
-/* Una pillola larga quanto il suo testo, come le altre: a tutta larghezza era lunga 1.165px. */
-.europe-expand { min-height: 46px; padding: 12px 24px; background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-pill); font: inherit; font-weight: 700; cursor: pointer; }
-/* I paesi sono pillole in colonne da 160px, tante quante ne entrano: due colonne fisse lasciavano
-   vuota metà del riquadro da 768px in su (a 1280 l'elenco era alto 840px, ora cinque righe). */
-.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
-.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 14px; line-height: 1.25; cursor: pointer; }
-.europe-country-picker label:has(input:checked) { border-color: var(--primary); }
-.europe-country-picker label:has(input:disabled) { color: var(--muted); cursor: default; }
-.europe-country-picker input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--primary); }
-
-/* La classifica è una scheda del sito (D26): la testa (.playground-head) porta la domanda e la
-   risposta, separata dal resto da un filo che va da bordo a bordo; il margine negativo annulla
-   quello del pannello. Il riquadro tinto con la riga laterale (il vecchio AnswerCard) non c'è più. */
-.europe-panel > .europe-head { margin: -16px -16px 16px; padding: 16px; align-items: start; }
-.europe-head > div { flex: 1; min-width: 0; }
-/* La risposta sta in colonna unica fino ai 992px: sul telefono due colonnine da 115px spezzavano
-   l'etichetta accanto al numero. Il numero è il protagonista, la posizione in classifica è un dato
-   di contorno. */
-.europe-answer { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 16px 0 0; }
-.europe-result-main > span, .europe-result-context > span { display: block; font-size: 14px; color: var(--muted); }
-/* Il numero grande è la risposta, primaria come ogni risposta del sito: qui il colore dice
-   "risposta", non "Italia". L'azzurro dell'Italia sta nelle linee, nelle barre e nelle pastiglie. */
-.europe-result-main > strong { display: block; color: var(--primary); font-family: var(--font-display); font-size: var(--type-answer); line-height: 1.1; margin: 8px 0; }
-.europe-result-context > strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin: 4px 0; }
-.europe-result-note { grid-column: 1 / -1; font-size: 14px; color: var(--muted); margin: 0; }
-/* Il trattino della frase è il campione della linea di riferimento nel grafico: stesso grigio
-   degli aggregati (AGGREGATE_COLOR in europe-model.js), altrimenti la frase promette una linea
-   blu che nel grafico non c'è più. */
-.europe-benchmark::before { content: ''; display: inline-block; width: 22px; margin-right: 8px; vertical-align: middle; border-top: 2px dashed var(--muted); }
-.europe-history-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-/* La pastiglia non cancella piu’ la serie: la accende e la spegne. Da spenta resta al suo
-   posto, attenuata e con il pallino vuoto, cosi’ il gesto si annulla dove e’ avvenuto. */
-.europe-history-legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--paper); color: var(--ink); cursor: pointer; font-size: 14px; }
-.europe-history-legend button[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
-.europe-history-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--chip, currentColor); }
-.europe-history-legend button[aria-pressed="false"] i { background: transparent; box-shadow: inset 0 0 0 2px var(--chip, currentColor); }
-.europe-country-picker fieldset p { grid-column: 1 / -1; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-[data-coverage]:empty, [data-missing]:empty, [data-flags]:empty, [data-history-empty]:empty { display: none; }
-[data-ranking-subject]:empty, [data-history-subject]:empty, [data-history-flags]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
-/* La classifica e la serie storica stanno una sotto l'altra a ogni larghezza, come le schede del
-   sito. Affiancate da 992px si allungavano alla stessa altezza: con la storia aperta (e le sue
-   tabelle) la classifica restava vuota per quasi metà della sua altezza (935px a 1280px). */
-@media (min-width: 992px) {
-  .europe-answer { grid-template-columns: 1fr 2fr; }
-  .europe-panel > .europe-head { margin: -24px -24px 24px; padding: 24px 24px 16px; }
-}
-
-/* --- pagina Europa (e riquadro europeo dentro /debito-pubblico): correzioni della critica --- */
-/* La nota sulla misura sta dentro il blocco dei controlli, a tutta larghezza sotto le tendine. */
-.europe-controls .europe-chart-hint { grid-column: 1 / -1; margin: 0; }
+[data-coverage]:empty, [data-missing]:empty, [data-history-empty]:empty { display: none; }
+[data-history-subject]:empty, [data-ranking-table-note]:empty, [data-history-table-note]:empty { display: none; }
 /* Le tre misure sono pillole del design system (.view-switch) su una riga sola, larghe quanto i
-   loro nomi e non quanto la colonna: sotto la voce e l'anno, prima della nota che dice perché
-   la quota sulla spesa a volte manca. */
+   loro nomi e non quanto la colonna, sotto l'anno. */
 .europe-unit-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-/* Il piede delle schede del confronto è quello di ogni scheda del sito (D36): «Metodo e limiti»,
-   la fonte, «Condividi», su una riga dove ci stanno. Qui la scheda ha già il suo margine interno. */
-.europe-panel > .playground-foot { margin-top: 16px; padding: 12px 0 0; border-top: 1px solid var(--line); background: transparent; }
 /* Intestazioni della tabella della classifica sopra la colonna che descrivono: il rango sta in
    <td> (a destra per la regola generale) sotto un "#" a sinistra, e "Paese" finiva a destra sopra
    nomi allineati a sinistra. La regola è su una classe propria perché .europe-table serve anche
    regioni.js e come-va.js, dove la seconda colonna è numerica. */
 .europe-ranking-table td:first-child, .europe-ranking-table thead th:nth-child(2) { text-align: left; }
-/* Tabella storica: la colonna Anno resta ferma mentre si scorre di lato (con molti paesi la
-   tabella è più larga del pannello), altrimenti a metà scorrimento non si sa più che riga si
-   sta leggendo. L'angolo in alto a sinistra deve stare sopra entrambe le direzioni. */
+/* Tabella storica: la colonna Anno resta ferma mentre si scorre di lato, e l'angolo in alto a
+   sinistra resta fermo in tutte e due le direzioni. */
 .europe-history-table th[scope="row"] { position: sticky; left: 0; background: var(--card); }
-/* L'angolo in alto a sinistra ("Anno") deve restare fermo in tutte e due le direzioni, altrimenti
-   scorrendo di lato sopra la colonna degli anni compare il nome di un paese. */
 .europe-history-table thead th:first-child { left: 0; z-index: 2; }
-/* L'annuncio per i lettori di schermo può essere solo testo nascosto: senza questo margine ridotto
-   il paragrafo vuoto lascerebbe uno stacco sopra il riquadro della risposta. */
-.europe-announcement { margin: 4px 0 0; }
 /* Il pallino colorato nell'intestazione ripete il colore della linea: dal grafico alla tabella il
    paese si ritrova con lo stesso segnale. Il testo resta nel colore del testo. */
 .europe-history-table thead i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; background: var(--chip, currentColor); }
 @media (max-width: 767px) {
-  /* Una tendina per riga: a due colonne il testo utile era 135px e 8 voci su 13 non ci stavano
-     ("Cultura, ricreazione e religione" ne misura 211). */
+  /* Una tendina per riga: a due colonne il testo utile era 135px. */
   .europe-controls { grid-template-columns: 1fr; }
   /* A 390px le tre pillole stanno su una riga con 10px di lato invece di 16. */
   .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
@@ -2444,29 +2375,19 @@ dialog h3 { margin-top: 32px; }
    first: il grafico a barre orizzontali tiene tutte le 21 righe leggibili a 390px. */
 [data-regions] { min-width: 0; }
 .regions-stage { min-height: 0; padding: 20px 12px; }
-.regions-stage-inner { width: min(100%, 1020px); }
-.regions-hint { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
 .regions-chart { width: 100%; height: 300px; }
 .regions-chart.tall { height: 600px; }
-/* Gli altri comandi di una scheda (la regione, le pillole Mostra e Misura) stanno sotto il grafico;
-   gli anni sono la fila degli anni del sito, sopra. Il menu si ferma a 280px: da solo, a tutta
-   scheda, era lungo 1.180px a 1280. */
+/* Il comando di una scheda (il territorio, le pillole della misura) sta in testa, sopra il grafico
+   (D38). Il menu si ferma a 280px: da solo, a tutta scheda, era lungo 1.180px a 1280. */
 .regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
 .regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-.regions-stage-inner > .regions-controls { margin-top: 16px; }
-/* La tabella sta nel piede della scheda, che è una griglia: senza min-width: 0 la colonna si
-   allargava quanto la tabella aperta (celle senza a capo) e il piede usciva dalla scheda, con il
-   metodo e la fonte tagliati a destra. Così la colonna resta larga quanto la scheda e la tabella
-   scorre dentro il suo riquadro. */
-.regions-table-details { min-width: 0; }
-/* Aperta, la tabella prende tutta la riga del piede e si allarga alla colonna del grafico: prima
-   restava larga quanto le sue celle, in metà scheda, con il resto bianco. */
-.playground-split > .playground-foot > .regions-table-details[open] { flex-basis: 100%; }
-.regions-table-details .europe-table { width: 100%; }
+/* La tabella sta nei dettagli: larga quanto la scheda, scorre dentro il suo riquadro; sotto il nome
+   riscritto di ogni regione, quello pubblicato da BDAP. */
+[data-regions] .europe-table { width: 100%; }
+[data-regions] .europe-table small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
-.regions-table-details summary { cursor: pointer; color: var(--primary); font-weight: 700; font-size: 14px; padding: 12px 0; }
-.regions-table-details small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+
 .regions-method { margin-top: 12px; }
 .regions-method p { margin: 0 0 12px; }
 .regions-method a { color: var(--primary); font-weight: 700; }
@@ -2485,18 +2406,12 @@ dialog h3 { margin-top: 32px; }
    larghezza: la griglia centrata del palco condiviso li stringeva al centro. */
 .come-va-stage { min-height: 0; display: block; place-items: normal; }
 .come-va-stage > * { margin-inline: 0; }
-.come-va-tools { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-start; gap: 12px 20px; }
-.come-va-tools .field-box { min-width: 210px; }
-.come-va-chart { height: clamp(300px, 34vw, 380px); }
-.come-va-chart.tall { height: clamp(470px, 52vw, 540px); }
+/* La scheda leggera (D38): il grafico è alto quanto il palco degli esploratori
+   (--chart-height-stage), la misura che la sagoma riserva prima dei dati, così la scheda vera
+   nasce dove stava la sagoma. */
+.come-va-chart { height: var(--chart-height-stage); }
 .come-va-note { margin: 8px 0 12px; color: var(--ink-secondary); font-size: 14px; }
 .come-va-note:empty { display: none; }
-/* Le pastiglie dei paesi accese sono blu primario, il colore dei comandi: accese in nero sembravano
-   un'altra cosa rispetto al resto della scheda. Il pallino porta un anello chiaro, o l'azzurro
-   dell'Italia sparirebbe nel blu del fondo. */
-.come-va-card .europe-history-legend button[aria-pressed="true"] { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
-.come-va-card .europe-history-legend button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--on-primary); }
-.come-va-card .europe-history-details { margin: 8px 0 0; }
 /* La tabella dei valori scorre di lato sul telefono (D32): la prima colonna, il periodo, resta
    ferma, così ogni cifra si legge con la sua riga; finché c'è altro oltre il bordo destro
    (data-more, scritto da come-va.ts) le ultime colonne sfumano, e in fondo la sfumatura sparisce.
@@ -2507,14 +2422,20 @@ dialog h3 { margin-top: 32px; }
    tabella storica di /europa e /debito-pubblico (europe.ts). */
 .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
+/* /lavoro: i tre gruppi di persone sono un comando a segmenti, uno per volta. /crescita e
+   /pressione-fiscale: nei dettagli un menu per aggiungere un paese e i paesi aggiunti come pulsanti
+   da togliere (non pillole piene: il blu pieno vuol dire «premuto», D17). */
+.come-va-series { justify-self: start; }
+.come-va-picker { display: grid; gap: 8px; justify-items: start; }
+.come-va-picker .field-box { width: min(100%, 320px); }
+.come-va-added { display: flex; flex-wrap: wrap; gap: 8px; }
+.come-va-added:empty { display: none; }
+.come-va-added button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; }
+.come-va-picker .come-va-note { margin: 0; }
+.come-va-table { min-width: 0; }
 @media (max-width: 767px) {
-  .come-va-tools { flex-direction: column; align-items: stretch; }
-  .come-va-tools .view-switch { width: 100%; }
-  .come-va-tools .view-switch button { flex: 1; padding: 8px 8px; }
-  .come-va-tools .field-box { min-width: 0; }
-  .come-va-chart { height: 320px; }
-  /* Tre pannelli impilati: a 500px ognuno restava alto poco più di cento pixel. */
-  .come-va-chart.tall { height: 620px; }
+  .come-va-series { width: 100%; }
+  .come-va-series button { flex: 1; padding-inline: 8px; }
 }
 
 /* "Altre domande" in fondo a ogni pagina: le pagine dello stesso gruppo del menu, sopra
@@ -2600,18 +2521,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground:not([aria-busy="true"]) :is(.skeleton-metric, .skeleton-switch) { display: none; }
 /* La fila degli anni ancora vuota tiene il posto della sua fila di pillole (bersaglio da 44px). */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
-/* Il confronto europeo non è una scheda condivisa: la sua sagoma (in europa.html e dentro
-   debito-pubblico.html) è la struttura che europe.js disegna, una riga di testo per riga, con la
-   risposta e le barre nel colore delle sagome. Su /europa la risposta è già scritta nell'HTML
-   (data-lead, npm run build:leads): resta come sarà, senza la sagoma sopra. */
-[data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) {
+/* La sagoma del confronto europeo (in europa.html e dentro debito-pubblico.html) è la scheda
+   leggera che europe.js disegna: le barre stanno nel colore delle sagome finché non arrivano. */
+[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) {
   border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-answer:not(:has([data-lead])), .europe-bars, .europe-history) { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
@@ -2741,7 +2660,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
 .hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
-.view-switch-note[hidden], .load-more[hidden], .europe-answer[hidden], .europe-visuals > .europe-panel[hidden] { display: none; }
+.view-switch-note[hidden], .load-more[hidden], .europe-panel[hidden] { display: none; }
 
 /* La pastiglia di copertura ora vive dentro una cella, per poterle premettere il nome
    della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
@@ -2777,21 +2696,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
    aggiunte in coda per non riscrivere quelle condivise. */
 
-/* Il testo non indossa mai il colore del dato: la tinta sta nella pastiglia, la parola
-   resta nel colore del testo. Il teal var(--accent) come testo dava 3,2:1, sotto il minimo AA. */
-.regions-hint .regions-key { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
-.regions-hint .regions-key i { width: 14px; height: 6px; border-radius: var(--radius); }
-/* L'avvertenza sul cambio di perimetro della spesa dello Stato è il testo più importante sopra
-   quel grafico: nell'inchiostro, non nel grigio della riga né nel primario, che la farebbe
-   leggere come una cifra in evidenza. */
-.regions-hint .regions-alert { color: var(--ink); }
+/* Ventuno righe: la classifica che si scorre per trovare la propria regione può arrivare a una
+   schermata (D38), con barre da 18px (--chart-bar-compact). Una riga è alta 24px sul telefono e 28px
+   da 576px, dove le barre tornano a 22px; i 16px sono i margini della griglia della classifica, che
+   non ha l'asse dei valori (le cifre sono scritte accanto a ogni barra). */
+.regions-chart.tall { height: calc(21 * 24px + 16px); }
 
-/* Ventuno righe con barre da 18px invece di 12 hanno bisogno di più altezza,
-   altrimenti le barre si toccano e la traccia di fondo non si distingue. */
-.regions-chart.tall { height: 760px; }
-
-@media (min-width: 992px) {
-  .regions-chart.tall { height: 860px; }
+@media (min-width: 576px) {
+  .regions-chart.tall { height: calc(21 * 28px + 16px); }
 }
 
 /* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
@@ -2857,20 +2769,10 @@ i.mix-financial { background: var(--accent); }
    più tenue della colonna Italia, che resta l'evidenza principale. */
 .europe-table tr.is-highlight > th[scope="row"], .europe-table tr.is-highlight > td:not(.is-italy) { background: var(--surface-soft); }
 
-/* Spazio riservato al posto della scheda mentre i dati Eurostat arrivano: prima il segnaposto
-   era una riga di testo e, a caricamento finito, tutto quello che sta sotto (link, altre
-   domande, piè di pagina) scivolava giù di intere schermate sotto il dito del lettore.
-   Le altezze stanno sotto a quelle vere della scheda caricata (misurate: 1390 e 1153 px su
-   /lavoro, 1167 e 998 su /crescita): meglio riservare un po' meno e far scendere il resto di
-   qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. Dentro c'è la sagoma
-   della scheda (domanda, risposta, grafico alla sua altezza, cifre di contorno): il riquadro non
-   ha più cornice né margini suoi, così la scheda vera nasce esattamente dove stava la sagoma. */
-[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; }
-[data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
-@media (min-width: 768px) {
-  [data-come-va][aria-busy="true"] { min-height: 900px; }
-  [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
-}
+/* Mentre i dati Eurostat arrivano, al posto della scheda c'è la sua sagoma leggera (domanda,
+   risposta, comando, palco alla sua altezza, didascalia, «Dettagli»): il riquadro non ha altezza
+   né cornice sue, così la scheda vera nasce esattamente dove stava la sagoma. */
+[data-come-va][aria-busy="true"] { display: block; }
 
 /* Tabella dei redditi: i due assi hanno un nome fuori dalla griglia, come in un grafico.
    Prima nulla diceva che le colonne fossero fasce d’eta’ e le righe fasce di reddito: chi
@@ -2938,8 +2840,6 @@ i.mix-financial { background: var(--accent); }
    griglia, rimetterebbe le scatoline che questa pagina ha appena tolto. */
 .income-method-grid > .supporting-details { margin: 0; padding: 0; border: 0; }
 @media (max-width: 767px) {
-  .europe-panel { padding: 12px 8px; }
-  .europe-panel > .europe-head { margin: -12px -8px 12px; padding: 12px 8px; }
   .playground-head { gap: 16px; }
 }
 
