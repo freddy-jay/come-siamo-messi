@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Ogni file della suite sta in un gruppo
         run: |
-          grouped="test/e2e/sito.e2e.ts test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts"
+          grouped="test/e2e/sito.e2e.ts test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/funzioni-nuove.e2e.ts test/e2e/nuove-pagine.e2e.ts"
           for file in test/e2e/*.e2e.ts; do
             case " $grouped " in *" $file "*) ;; *) echo "$file non sta in nessun gruppo di .github/workflows/e2e.yml"; exit 1;; esac
           done
@@ -37,9 +37,9 @@ jobs:
           - name: sito-formato-schede
             files: test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts
           - name: home-pes-deb-pen-lav-cre-prf
-            files: test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts
+            files: test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts
           - name: reg-eur-ric-tas-red-cat-voc-via
-            files: test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts
+            files: test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/nuove-pagine.e2e.ts
     name: e2e (${{ matrix.name }})
     steps:
       - uses: actions/checkout@v5

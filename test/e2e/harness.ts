@@ -91,7 +91,7 @@ function messageOf(error: unknown): string {
 
 // ─── Il registro delle pagine ────────────────────────────────────────────────────────────────
 
-export type PageCode = "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "CAT" | "VOC" | "VIA";
+export type PageCode = "HOME" | "PES" | "DEB" | "PEN" | "LAV" | "REG" | "EUR" | "CRE" | "PRF" | "TAS" | "RED" | "RIC" | "CAT" | "VOC" | "VIA" | "DIS" | "GRA";
 export type CheckPrefix = "SITO" | PageCode;
 // Il codice di un controllo, come in docs/comportamento-atteso.md: «SITO-07», «PEN-12».
 export type CheckId = `${CheckPrefix}-${number}`;
@@ -124,7 +124,9 @@ export const SITE_PAGES = [
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
-  { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" }
+  { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" },
+  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#inequality-intro-answer", ready: "#inequality-gini:not([aria-busy='true'])" },
+  { path: "/in-un-grafico", code: "GRA", inMenu: true, answer: '[data-lead="insights"]', ready: "#insight-interest:not([aria-busy='true'])" }
 ] as const satisfies readonly SitePage[];
 
 export type SitePath = (typeof SITE_PAGES)[number]["path"];

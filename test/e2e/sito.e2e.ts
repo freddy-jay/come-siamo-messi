@@ -1016,8 +1016,8 @@ for (const lang of ALL_LANGS) {
     async ({ open }) => {
       const prefix = lang === "en" ? "/en" : "";
       const expectedGroups = [
-        ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
-        ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza"],
+        ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro", "/in-un-grafico"],
+        ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/disuguaglianza"],
         ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
         // L'ancora della home in inglese è /en#conti, senza barra (trailingSlash: false, src/site/app/i18n.ts).
       ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
@@ -1036,7 +1036,7 @@ for (const lang of ALL_LANGS) {
           expectedGroups,
           `${entry.path}: le pagine del menu, per gruppo e in ordine`
         );
-        assert.equal(expectedMenu.length, 13);
+        assert.equal(expectedMenu.length, 15);
         const headerQuestions = await page.evaluate(() =>
           [...document.querySelectorAll("#primary-nav .nav-group-links a")].map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim())
         );

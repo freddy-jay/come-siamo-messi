@@ -33,7 +33,9 @@ import {
   valueSwitch
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
+import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import {
+  isEuropeWireSnapshot,
   isAnalysesSnapshot,
   isDebtSnapshot,
   isInflationSnapshot,
@@ -58,6 +60,7 @@ const analyses: AnalysesSnapshot = await readSnapshot("analyses", isAnalysesSnap
 const debt: DebtSnapshot = await readSnapshot("debt", isDebtSnapshot);
 const inflation: InflationSnapshot = await readSnapshot("inflation", isInflationSnapshot);
 const stateAccount: StateAccountSnapshot = await readSnapshot("state-account", isStateAccountSnapshot);
+const europe = decodeEuropeSnapshot(await readSnapshot("europe", isEuropeWireSnapshot));
 
 // ─── Come si scrivono i numeri (SITO-34, SITO-35) ────────────────────────────────────────────
 
@@ -1058,12 +1061,20 @@ function accountRow(year: number): StateAccountSnapshot["series"][number] {
   );
 }
 
-// La risposta del conto (D38), come la legge chi guarda: etichetta, cifra grande e nota di una riga sola.
-// Con factor diverso da 1 gli importi sono in euro di oggi e la nota aggiunge «importi rivalutati».
+// La risposta del conto (D38), come la legge chi guarda: etichetta, cifra grande e una riga sotto.
+// Le entrate previste sono uscite dalla riga (7d754339: stanno nel conto dei dettagli). Sotto la cifra,
+// sull'ultimo anno e «Come pubblicato», la spesa per abitante (b9dfd24d, HOME-43); con «Rivalutato a
+// oggi» «importi rivalutati a euro <anno>»; con un altro anno «Come pubblicato» niente.
 function accountSentence(year: number, factor = 1, revalued = false): string {
   const actual = accountRow(year).actual;
-  const note = `a fronte di ${billions(actual.finalRevenue * factor)} di entrate previste${revalued ? ` · importi rivalutati a euro ${LATEST_INFLATION_YEAR}` : ""}`;
-  return `${year}, spese autorizzate dal bilancio dello Stato ${billions(actual.finalSpending * factor)} ${note}`;
+  const head = `${year}, spese autorizzate dal bilancio dello Stato ${billions(actual.finalSpending * factor)}`;
+  if (revalued) return `${head} importi rivalutati a euro ${LATEST_INFLATION_YEAR}`;
+  if (year !== stateAccount.series.at(-1)?.year) return head;
+  const cell = europe.series.populationJanuary?.NR?.["IT"]?.[String(year)];
+  const population = cell?.value;
+  if (typeof population !== "number" || cell?.flag !== "") return head;
+  const perResident = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 }).format(Math.round(actual.finalSpending / population / 10) * 10);
+  return `${head} circa ${perResident}${NBSP}€ di spese autorizzate per abitante · calcolo del portale`;
 }
 
 const CAROUSEL_PAGES = ["/debito-pubblico", "/pensioni", "/lavoro", "/ricchezza", "/redditi"] as const;
@@ -1241,8 +1252,12 @@ check(
     const body = await html.text();
     // La risposta ha tre parti (etichetta, cifra, nota), ognuna con il suo data-lead: si leggono in ordine.
     const paragraph = must(/<p [^>]*data-account-answer[^>]*>(.*?)<\/p>/s.exec(body), "il testo di riserva nell'HTML")[1];
-    const parts = [...must(paragraph, "risposta").matchAll(/<(?:span|b|small)[^>]*>([^<]*)<\/(?:span|b|small)>/g)].map(match => must(match[1], "parte"));
-    assert.equal(parts.length, 3, "etichetta, cifra e nota");
+    // La nota del valore (<small data-account-value-note hidden>) è vuota nell'HTML: restano etichetta,
+    // cifra e la riga per abitante (b9dfd24d).
+    const parts = [...must(paragraph, "risposta").matchAll(/<(?:span|b|small)[^>]*>([^<]*)<\/(?:span|b|small)>/g)]
+      .map(match => must(match[1], "parte"))
+      .filter(part => part.trim() !== "");
+    assert.equal(parts.length, 3, "etichetta, cifra e riga per abitante");
     assert.equal(parts.join(" ").replaceAll("&nbsp;", NBSP), accountSentence(LATEST_ACCOUNT.year), "il testo di riserva è quello dello snapshot");
   }
 );

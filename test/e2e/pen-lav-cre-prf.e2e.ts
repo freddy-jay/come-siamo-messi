@@ -961,10 +961,12 @@ check(run, "PEN-27", "nessuna spiegazione del calo 2017-2019 oltre a quella che 
     note.includes("non ne spiega il motivo") || note.includes("Eurostat segnala un’interruzione di serie in quegli anni"),
     "la nota dice che il motivo non è dato"
   );
+  // «la parte dovuta ai prezzi» (MIO_NAC, 876fcb23 e seguenti) spiega la parte dell'aumento che viene dai
+  // prezzi, non una causa del calo: resta fuori dalla ricerca.
   const text = await allText(page.locator("main"));
   assert.ok(
-    !/riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a|per effetto d/i.test(text),
-    `una causa inventata: ${/.{30}(riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a|per effetto d).{30}/i.exec(text)?.[0] ?? ""}`
+    !/riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a(?!i prezzi)|per effetto d/i.test(text),
+    `una causa inventata: ${/.{30}(riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a(?!i prezzi)|per effetto d).{30}/i.exec(text)?.[0] ?? ""}`
   );
 });
 

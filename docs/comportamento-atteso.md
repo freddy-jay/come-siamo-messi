@@ -151,6 +151,17 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **SITO-80.** Sulle schede con la serie nel tempo, scegliere un anno sul grafico (freccia ← col fuoco sul grafico) → l'anno scelto cambia e la cifra della risposta passa a quell'anno: la risposta dice l'anno scelto [D38; D31].
 - **SITO-81.** Nelle schede a elenco (una riga per voce: nome, barra, «% · €»), toccare una riga → la riga è scelta (`aria-pressed="true"`) e «Dettagli» parla di quella voce [D38]. (selettore: `button[data-stage-key="slice"]`)
 
+### Il bilancio in 4 domande
+
+Dal 2 ottobre 2026 (PR #51) le pagine delle entrate, delle spese, di «Da finanziare» e del debito sono un percorso guidato: una striscia in fondo a ogni tappa (`nav.budget-path`, scritta nell'HTML da `scripts/build-budget-path.ts`) dice a che punto si è e porta alla tappa dopo. Nessuna pagina nuova e nessuna cifra nuova.
+
+- **SITO-82.** Aprire `/#conti` (la home), `/previsto-e-speso`, `/?detail=financingGap` e `/debito-pubblico`, in italiano e in inglese → in ogni pagina c'è la striscia «Il bilancio in 4 domande» («The budget in 4 questions»), con «Capitolo <n> di 4» e la domanda del capitolo, e le quattro tappe nell'ordine «1 Entrate», «2 Spese», «3 Da finanziare», «4 Debito» («Revenue», «Spending», «To be financed», «Debt») che puntano a `/#conti`, `/previsto-e-speso`, `/?detail=financingGap`, `/debito-pubblico` (in inglese sotto `/en`: `/en#conti`, `/en/previsto-e-speso`, `/en?detail=financingGap`, `/en/debito-pubblico`); solo la tappa della pagina ha `aria-current="step"`: 1 sulla home, 2 su `/previsto-e-speso`, 3 su `/?detail=financingGap` (anche se l'HTML dice 1, la pagina lo riscrive quando i dati arrivano), 4 su `/debito-pubblico` [#51]. (selettore: `nav.budget-path[data-budget-path]`, `.budget-path-steps a`)
+- **SITO-83.** Toccare «Continua: <domanda della tappa dopo> →» → il link punta alla tappa seguente e la pagina che si apre porta la striscia su quella tappa (1 → 2 → 3 → 4): da `/previsto-e-speso` a `/?detail=financingGap`, dove «Da finanziare» è aperto; da quella al debito; la tappa 4 non ha «Continua», è la fine. Toccare ognuna delle quattro tappe porta alla sua pagina, con la striscia sulla tappa toccata; in inglese si resta sotto `/en` [#51]. (selettore: `.budget-path .next-chapter a`)
+- **SITO-84.** Aprire la home → vicino alla testata c'è il rimando «Il bilancio in 4 domande →» che porta alla striscia nella sezione del conto (`#conti`); c'è solo sulla home [#51]. (selettore: `.budget-path-entry a`)
+- **SITO-85.** A 390, 820 e 1280 px → le quattro tappe e il «Continua» sono bersagli alti almeno 44 px; a 1280 px, dove la domanda sta su una riga, il «Continua» è alto circa 45 px (fra 44 e 50). A 390 px una domanda lunga va a capo e il link cresce, mai sotto 44 px [#51; AGENTS.md p.5].
+- **SITO-86.** Sulla home, a 390 px, toccare la riga «Da finanziare» dell'elenco completo (nei «Dettagli» del conto; l'elenco corto del telefono non la ha) → il dettaglio si apre, l'indirizzo scrive `?detail=financingGap` e la striscia passa al capitolo 3 («Continua» verso il debito); chiudere il dettaglio → la striscia torna al capitolo 1 [#51].
+- **SITO-87.** Con JavaScript spento → home, `/previsto-e-speso` e `/debito-pubblico` hanno già la striscia nell'HTML, con le quattro tappe, la tappa giusta e il «Continua» giusto (la home sul capitolo 1), così non si sposta niente quando il codice parte [#51; D33].
+
 ### Da non vedere mai
 
 - **SITO-63.** «NaN», «undefined», «null», «Infinity» o «[object Object]», come parole intere, in un testo visibile o in un suggerimento dei grafici [AGENTS.md p.3].
@@ -178,6 +189,9 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **HOME-05.** Registrare le richieste di rete all'apertura → la home chiede solo gli snapshot delle cinque schede del carosello, `state-account.json` e `inflation.json`; nessuna richiesta a `/data/analyses.json` [#37].
 - **HOME-06.** Contare le schede del carosello → cinque, una per pagina: /debito-pubblico, /pensioni, /lavoro, /ricchezza, /redditi [#37]. L'ordine è questo (da confermare). (selettore: `.question-slide[data-slide]`)
 - **HOME-07.** Guardare una scheda → la fonte, la domanda (`h2`), la cifra, la frase che la spiega, un piccolo grafico degli ultimi anni e «Apri la pagina»; niente ↗ (D36: ↗ solo per i collegamenti che escono dalla pagina) [main #22; #37]. (selettore: `[data-slide-value]`, `[data-slide-lead]`, `[data-slide-spark]`, `.question-slide-open`)
+- **HOME-43.** Sotto la cifra del conto, sull'ultimo anno e con «Come pubblicato» → una riga piccola «circa <n> € di spese autorizzate per abitante · calcolo del portale» («about €<n> of authorised spending per resident · a portal calculation»): le spese autorizzate dell'anno diviso i residenti in Italia al 1° gennaio dello stesso anno (Eurostat, `demo_pjan`, in `europe.json`), arrotondato alle decine di euro (con lo snapshot di oggi «circa 15.970 €»); i dettagli dicono i due ingressi e le date della fonte, e che la riga compare solo sull'ultimo anno e con «Come pubblicato»; la riga è già nell'HTML senza JavaScript [#53; AGENTS.md p.2]. (selettore: `[data-lead="account-per-head"]`, `[data-lead="account-per-head-method"]`)
+- **HOME-44.** Scegliere un altro anno in «Anno» (nei dettagli del conto) → la riga per abitante non si vede; tornare all'ultimo anno → si vede di nuovo, la stessa [#53].
+- **HOME-45.** Scegliere «Rivalutato a oggi» → la riga per abitante non si vede (direbbe una cifra di un'altra base); tornare a «Come pubblicato» → si vede di nuovo [#53].
 
 ### Controlli
 
@@ -277,6 +291,8 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **DEB-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo, niente `?scene=stock&misura=gdpShare`, e la pagina inglese resta in cima [integrazione 0faf054].
 - **DEB-20.** Nel riquadro europeo → una scheda leggera di classifica, senza il menu «Che cosa confrontiamo» e senza riquadro della risposta: anno e misura stanno in «Dettagli, metodo e fonte», dove la tabella è la classifica completa; la didascalia segue anno e misura; la serie storica, chiusa dietro «Com'è cambiato dal <primo anno>?», ha i suoi paesi; valgono EUR-06…EUR-14 [#40; D38; integrazione aaf06e26]. (selettore: `[data-europe="debt"]`)
 - **DEB-21.** Nel riquadro europeo guardare le pillole della misura → la pillola della quota sulla spesa non c'è, perché al debito non si applica; la nota che lo spiegava è tolta con D38 [#40; D38].
+- **DEB-26.** Scheda dello stock → sul grafico c'è una sola nota sul salto più ampio fra due anni consecutivi della quota sul PIL: «<anno>: <+n,n> punti in un anno» (con lo snapshot di oggi «2020: +20,5 punti in un anno»); l'anno e i punti sono la differenza delle due quote pubblicate in `debt.json`, arrotondata a un decimale; nessun'altra nota nella pagina; la didascalia dice «Nota sul grafico: calcolo del portale.» e il nome del grafico la ripete per esteso; la nota non dice una causa [#53; AGENTS.md p.3].
+- **DEB-27.** Scegliere «Rivalutato a oggi» nell'apertura → la nota sul salto resta, la stessa: la quota sul PIL è un rapporto e non cambia con la rivalutazione [#53].
 
 ### Da non vedere mai
 
@@ -317,6 +333,9 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **PEN-23.** Aprire `?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023` → «Rivalutato a oggi» scelto, il 2010 scelto, il confronto 2008 → 2023 evidenziato sul grafico, col suo pannello nei dettagli; la pagina resta in cima perché è la prima scheda [#35].
 - **PEN-24.** Premere «Condividi» su ogni scheda → SITO-58 e SITO-59 [#35; #36].
 - **PEN-25.** Nessuna scheda ha un commutatore «Come pubblicato / Rivalutato a oggi»: ce n'è uno solo, nell'apertura della pagina [D38]. (La riga «l'inflazione non le cambia» è «Ritirata con D38: il commutatore è uno per pagina e le schede non ne portano note».)
+- **PEN-31.** Scheda della spesa, «Come pubblicato» → sul grafico c'è una sola nota sul salto più ampio fra due anni consecutivi della serie, scritta accanto al punto: «<anno>: <+n,n> mld € in un anno» (con lo snapshot di oggi «2023: +22,6 mld € in un anno»); l'anno e la cifra sono quelli di `pensions.json` (differenza dei totali di due anni di fila, un decimale), e nessun'altra nota nella pagina; la didascalia dice «Nota sul grafico: calcolo del portale.» e il nome del grafico per lo screen reader ripete la nota per esteso; la nota non dice una causa [#53; AGENTS.md p.3]. (selettore: `#pensions-playground .card-caption`; il testo è l'etichetta di un punto del grafico)
+- **PEN-32.** Scheda della spesa, scegliere «Rivalutato a oggi» → la nota sul salto sparisce (la linea disegna altri valori, e un salto in euro come pubblicati non vale per quelli rivalutati): nessun punto con la nota sul grafico, nessuna «Nota sul grafico» nella didascalia né nel nome del grafico; tornare a «Come pubblicato» → la nota torna, la stessa [#53]. (selettore: `#value-mode-switch [data-value-mode]`)
+- **PEN-33.** Scheda della spesa, a lettura: la serie è in moneta nazionale (`MIO_NAC` in `pensions.json`, gli anni della lira già convertiti al cambio fisso), quindi senza i salti del cambio: la cifra di contorno «Dal 1990 al 2024» dice «+260,2 mld €» con lo snapshot di oggi, cioè l'ultimo totale meno il primo, in miliardi con un decimale (calcolo del portale); il metodo nei dettagli dice che gli anni della lira sono convertiti in euro al cambio fisso, come Eurostat li pubblica [#53]. (selettore: `#pensions-playground .playground-readout`, `.card-method-text`, dentro `details.card-details`)
 
 ### Da non vedere mai
 
@@ -343,6 +362,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **LAV-08.** Aprire «Dettagli, metodo e fonte» → la tabella scorre dentro il suo riquadro e la didascalia sta sopra, intera, anche a 390 px [#30].
 - **LAV-09.** Aprire «Dettagli, metodo e fonte» → il metodo delle variazioni detto calcolo del portale e la regola dei governi; nel piede «Fonte: Eurostat, indagine sulle forze di lavoro · lfsi_emp_q ↗ · une_rt_q ↗ · lfsq_igan ↗ · Governi: cronologia ufficiale ↗» [#37; CLAUDE.md; D38].
 - **LAV-10.** Leggere le cifre della risposta e della frase a 820 e 1280 px → «324 mila», «804 mila» e simili non vanno mai a capo fra cifra e unità [#35 c.1; #31].
+- **LAV-14.** Serie «Occupati» → sul grafico c'è una sola nota sul salto più ampio fra due trimestri consecutivi: «T<n> <anno>: <±n,n mln> in un trimestre» (con lo snapshot di oggi «T2 2020: −1,0 mln in un trimestre»); il trimestre e la cifra sono quelli di `come-va.json` (differenza degli occupati di due trimestri di fila, persone in migliaia, scritte in milioni con un decimale), e nessun'altra nota nella pagina; la didascalia dice che la nota sul grafico è un calcolo del portale e il nome del grafico la ripete per esteso; la nota non dice una causa; scegliendo i disoccupati o gli inattivi la nota non c'è [#53; AGENTS.md p.3].
 
 ### Da non vedere mai
 
@@ -391,6 +411,9 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **EUR-02.** Leggere la prima frase → la risposta in grassetto: «Nel <anno> il debito pubblico italiano vale il <p>% del prodotto interno lordo (PIL): il <posizione> valore più alto tra i 27 Stati UE (il più alto: <paese>).», col PIL sciolto la prima volta [#40]. (selettore: `[data-europe-lead]`)
 - **EUR-03.** Prima schermata a 390×844 → nessun comando fra il titolo e la risposta; nella scheda della classifica una sola fila di comandi («Voce») sopra le barre, poi la didascalia, poi «Dettagli, metodo e fonte» con «Anno» e la misura; nessun riquadro della risposta [D38] [#40].
 - **EUR-04.** In inglese a 390 px → la risposta sta nella prima schermata [#40].
+- **EUR-22.** Aprire la pagina → la prima scheda dopo la frase d'apertura è «Dove spendiamo più e meno degli altri?» («Where do we spend more and less than the others?»), `#europa-spesa`, prima della scheda della classifica e della serie storica; la sua risposta dice «<anno>, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)» e «<voce>: <+n,n> punti», la voce più lontana dalla UE-27 con lo scarto (Italia meno UE-27, un decimale, il meno vero), calcolati sull'ultimo anno in cui l'Italia e la UE-27 hanno tutte e dieci le voci: con lo snapshot di oggi 2024, «Protezione sociale: +1,7 punti»; in inglese «Social protection: +1.7 points» [#52]. (selettore: `[data-lead="europe-spending-card-value"]`)
+- **EUR-23.** Guardare il grafico della scheda → un grafico a punti con dieci righe, una per funzione di spesa pubblica (COFOG), dalla voce in cui l'Italia sta più sopra la UE-27 alla voce in cui sta più sotto (a pari scarto l'ordine dei codici COFOG); ogni riga ha il nome della voce, un punto blu per l'Italia, un punto grigio scuro per la UE-27 e un punto chiaro per ogni altro Stato che ha il dato; le posizioni sono le quote sul PIL di `europe.json`, l'asse parte da zero [#52]. (selettore: `[data-spending-chart]`)
+- **EUR-24.** Leggere le etichette del grafico → i valori dell'Italia e della UE-27 di ogni riga sono scritti sul grafico (un decimale e «%»), e nella prima riga portano il nome («Italia 21,3%», «UE-27 19,6%»), che fa da legenda: nessuna legenda a parte; a 390, 820 e 1280 px nessuna etichetta esce dal riquadro del grafico; nei «Dettagli, metodo e fonte» la tabella dà Italia, UE-27 e scarto delle dieci voci [#52; D38].
 
 ### Controlli
 
@@ -406,6 +429,7 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **EUR-14.** Aprire «Dettagli, metodo e fonte» della classifica → fonte esclusiva Eurostat, con i collegamenti alle tabelle usate [CLAUDE.md].
 - **EUR-15.** Fare una scelta e cambiare tema → la pagina si ridisegna e tiene le scelte del lettore, rilette dall'indirizzo [#40; D30].
 - **EUR-16.** Leggere le cifre → formato del sito, col meno vero [#40; rev. #24].
+- **EUR-25.** Aprire «Come è cambiato nel tempo?» → il grafico disegna tutti gli altri Stati come linee di contesto, grigie e sottili, senza punti (26 con lo snapshot di oggi: i 27 Stati meno l'Italia), e dà il nome solo al più alto e al più basso dell'ultimo anno; l'Italia è la linea blu più spessa e sta sopra le altre, la UE-27 è tratteggiata; nessuno Stato che il lettore non ha scelto ha una tinta propria [#52]. (selettore: `[data-history]`)
 
 ### Da non vedere mai
 
@@ -432,6 +456,8 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **CRE-08.** Nei dettagli scegliere un paese in «Aggiungi paesi» → entra nel grafico, in tabella e nell'indirizzo (`?paesi=`), con un pulsante «× » che lo toglie; oltre il massimo il menu offre solo gli aggregati e una nota dice perché (da confermare).
 - **CRE-09.** Aprire «Dettagli, metodo e fonte» → la tabella scorre nel suo riquadro, didascalia sopra e intera a 390 px [#30].
 - **CRE-10.** Aprire «Dettagli, metodo e fonte» → l'indice ricalcolato a 100 sul punto zero del governo è detto calcolo del portale sull'indice Eurostat; nel piede «Fonte: Eurostat, conti nazionali trimestrali · namq_10_gdp ↗» [#37; CLAUDE.md; D38]
+- **CRE-14.** Scegliere «Governo ▾» il Conte II (`?governo=conte-ii`) → sulla linea dell'Italia c'è una sola nota sul calo più forte fra due trimestri consecutivi del PIL: «T<n> <anno>: <−n,n%> in un trimestre» (con lo snapshot di oggi «T2 2020: −12,5% in un trimestre»); il trimestre e la percentuale sono calcolati su `come-va.json` (indice del PIL in volume, variazione sul trimestre prima, un decimale), e nessun'altra nota nella pagina; la didascalia dice «Nota sul grafico: calcolo del portale.» e il nome del grafico la ripete per esteso; la nota non dice una causa [#53; AGENTS.md p.3].
+- **CRE-15.** Scegliere un governo il cui grafico non contiene i due trimestri del calo (per esempio il Conte I) → nessuna nota sul grafico e nessuna «Nota sul grafico» nella didascalia: la nota c'è solo dove il punto c'è [#53].
 
 ### Da non vedere mai
 
@@ -658,6 +684,67 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **VIA-19.** «a tempo pieno» nella definizione dello stipendio medio [#30].
 - **VIA-20.** Cifre da quattro numeri senza il punto delle migliaia («1962 €») o separate da «€» su due righe [#30; integrazione 162603a].
 - **VIA-21.** L'indicazione ↔ del trascinamento sui grafici della pagina [#30].
+
+## Disuguaglianza (`/disuguaglianza`)
+
+Tre schede leggere sui dati Eurostat dell'indagine EU-SILC (per l'Italia la conduce l'ISTAT), nello snapshot `inequality.json`; il gruppo del menu è «Dove ti collochi?», accanto a Redditi e Ricchezza.
+
+### All'apertura
+
+- **DIS-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Quanto è diseguale l'Italia?» («How unequal is Italy?»), uguale alla domanda del menu, e sta già nell'HTML servito, prima di qualunque script [#54; NAV_LINKS].
+- **DIS-02.** Leggere la prima frase → in grassetto: «Nel <anno> l'indice di Gini del reddito in Italia è <n>: più alto (o più basso, o uguale) del dato dell'UE-27 (<m>).», con l'ultimo anno in cui esistono sia la serie dell'Italia sia quella dell'UE-27 e un decimale; la frase è già nell'HTML servito, scritta dallo snapshot, e a dati arrivati la pagina mostra la stessa, in italiano e in inglese [#54; D33; AGENTS.md p.1].
+- **DIS-03.** Guardare le schede → tre, in quest'ordine: «Come cambia la disuguaglianza dei redditi?» (`#inequality-gini`), «Quante persone sono a rischio di povertà?» (`#inequality-poverty`), «Dove sta l'Italia fra i 27 Stati UE?» (`#inequality-europe`); la pagina inglese ha le stesse tre, con gli stessi `id` e le domande tradotte, e nessuna parola italiana nel testo del lettore [#54; D38; versione inglese].
+- **DIS-04.** Leggere la cifra di risposta di ogni scheda → l'ultimo anno pubblicato: l'indice di Gini dell'Italia con un decimale («31,0»), la quota di persone a rischio di povertà con un decimale e «%» («18,6%»), la posizione dell'Italia fra gli Stati UE per indice di Gini («6ª su 27»; se un altro Stato ha la stessa cifra a un decimale, «a pari merito»); la cifra è già nell'HTML servito e dopo il caricamento resta la stessa, in italiano e in inglese [#54; D38; D33].
+- **DIS-05.** Leggere didascalia, dettagli e fonte di ogni scheda → la didascalia dice che cosa misura l'indice (0 se tutti hanno lo stesso reddito, 100 se uno solo ha tutto), che cosa vuol dire a rischio di povertà con la mediana spiegata fra parentesi, che «primo» è l'indice più alto e non il peggiore, e che le posizioni sono un calcolo del portale; in «Dettagli, metodo e fonte» la riga della fonte nomina Eurostat, l'indagine EU-SILC e l'ISTAT, dà il codice del dataset (`ilc_di12` per Gini e classifica, `ilc_li02` per la povertà), il collegamento alla serie su `ec.europa.eu` e la data di lettura; la differenza dall'UE-27 è dichiarata «calcolo del portale» [#54; AGENTS.md p.2 e p.3; D38].
+
+### Controlli
+
+- **DIS-06.** Aprire la scheda della classifica → la lista corta ha i primi tre Stati, l'Italia e l'ultimo, nell'ordine vero, ognuno con posizione, nome e indice a un decimale, e fra i salti una riga «… <n> Stati» che dice quanti ne mancano (la somma torna a 27); nei «Dettagli» la tabella ha tutti gli Stati con il dato, dal più alto al più basso, la riga dell'Italia evidenziata e, a pari cifra, la stessa posizione segnata con «=» [#54; D38; AGENTS.md p.3].
+- **DIS-07.** Scegliere un anno sul grafico dell'indice di Gini (freccia ← con il fuoco sul grafico) → la risposta passa a quell'anno, nei «Dettagli» la differenza dall'UE-27 è quella delle due cifre mostrate (per esempio «+1,8 punti»), e l'indirizzo diventa `?scene=gini&anno=<anno>` [#54; D31; D29].
+- **DIS-08.** Scegliere un anno in cui Eurostat non pubblica il dato dell'UE-27 (la povertà prima del 2013) → il valore dell'UE-27 è «n.d.» con il motivo, non zero, e nessuna differenza viene scritta [#54; AGENTS.md p.3; SITO-36].
+- **DIS-09.** Nei «Dettagli» della classifica premere «Tutti gli anni» e scegliere un anno → la posizione dell'Italia, la lista corta e la tabella passano a quell'anno, la risposta dice «a pari merito» negli anni in cui un altro Stato ha la stessa cifra, e l'indirizzo diventa `?scene=europe&anno=<anno>` [#54; D38].
+- **DIS-10.** Aprire `/disuguaglianza?scene=<scheda>&anno=<anno>` per ognuna delle tre schede → la pagina porta alla scheda giusta, in vista, con la risposta di quell'anno; stessa cosa in inglese [#54; D30].
+- **DIS-11.** Aprire la pagina con `?anno=` di un anno che la serie non ha → la scheda mostra l'ultimo anno pubblicato, senza errori in console [#54].
+- **DIS-12.** Scegliere un anno nella scheda della povertà e premere EN → il link porta solo `scene` e `anno`, la pagina inglese si apre su `/en/disuguaglianza?scene=poverty&anno=<anno>`, sulla stessa scheda e sullo stesso anno; IT riporta indietro con la stessa scelta [#54; SITO-19].
+- **DIS-13.** Nei «Dettagli» di una scheda premere «Condividi» → l'indirizzo copiato porta `scene` e `anno` della scelta; aprirlo riporta alla stessa scheda e allo stesso anno [#54; D30].
+- **DIS-14.** Guardare i grafici nel tempo → Italia in blu e UE-27 in grigio tratteggiato sullo stesso grafico, senza legenda, e l'asse parte da zero, perché l'indice e la quota non si leggano come un crollo [#54; D38; AGENTS.md p.3].
+- **DIS-15.** A 390 px, con i «Dettagli» aperti → le righe della classifica non tagliano né il nome né la cifra con la sua nota («provvisorio», «interruzione di serie») e la tabella resta dentro la scheda [AGENTS.md p.5; #54].
+- **DIS-16.** In fondo alla pagina → il rimando «Continua: quanto sono ricche le famiglie italiane…» porta a `/ricchezza` (a `/en/ricchezza` in inglese), una pagina che risponde [#54].
+
+### Da non vedere mai
+
+- **DIS-17.** Una cifra senza anno, o un indice di Gini del reddito presentato come quello del patrimonio: la pagina dice che sono due misure diverse [#54; AGENTS.md p.3].
+- **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [AGENTS.md p.3; #54].
+
+## In un grafico (`/in-un-grafico`)
+
+Sette fatti dei conti pubblici, uno per scheda leggera, ognuna con il rimando alla pagina che lo spiega per intero. Tre schede sono in vista; le altre quattro stanno dietro «Altri quattro fatti: pensionati, redditi, ricchezza e regioni», e i loro dati si scaricano solo quando il lettore lo apre. Il fatto è il titolo della scheda; il gruppo del menu è «Lo Stato».
+
+### All'apertura
+
+- **GRA-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Che cosa dicono i conti, in un grafico?» («What do the accounts say, in one chart?»), uguale alla domanda del menu, e sta già nell'HTML servito, prima di qualunque script [#55; NAV_LINKS].
+- **GRA-02.** Leggere la prima frase → in grassetto: «Per esempio che nel <anno> il bilancio dello Stato ha autorizzato più spesa per gli interessi sul debito (<a> mld €) che per scuola e università insieme (<b> mld €).», con le due cifre prese dal rendiconto (la riga «Spese per Interessi» e la somma delle missioni 022 e 023); la frase è già nell'HTML servito e dopo il caricamento resta la stessa, in italiano e in inglese [#55; D33; AGENTS.md p.1 e p.3].
+- **GRA-03.** Guardare le schede → sette, in quest'ordine: interessi (`insight-interest`), PIL (`insight-growth`), debito in classifica (`insight-debtRank`), e dietro «Altri quattro fatti» chiuso all'apertura: occupati per pensionato (`insight-workers`), redditi (`insight-income`), ricchezza (`insight-wealth`), regioni (`insight-regions`); la pagina inglese ha le stesse sette, con gli stessi `id` [#55; D38].
+- **GRA-04.** Leggere titolo e didascalia di ogni scheda → il titolo è il fatto con la sua cifra e il suo anno, preso dallo snapshot da cui viene (BDAP per gli interessi, Eurostat per PIL, debito e occupati, MEF Finanze per i redditi, Banca d'Italia per la ricchezza, CPT per le regioni); titolo e didascalia sono già nell'HTML servito, uguali a quelli di dopo il caricamento, in italiano e in inglese [#55; D33; D38].
+- **GRA-05.** Rifare a mano dagli snapshot la cifra di ogni titolo → coincide: interessi (`interestSpending` dell'ultimo anno), PIL (rapporto fra l'ultimo trimestre comune e il primo, e le etichette di fine linea 112,3 e 144,2 sono la stessa crescita più 100), posizione del debito (1 più gli Stati con un valore a un decimale più alto), occupati per pensionato, quota dei redditi sotto i 20.000 euro (la quota sotto più quella sopra fa 100), quota del 10% più ricco (`top10Share` pubblicata), territori con residuo positivo [#55; AGENTS.md p.2].
+
+### Controlli
+
+- **GRA-06.** Guardare il grafico di ogni scheda → mostra solo quel fatto: le barre hanno nome, cifra e larghezza proporzionale al valore (in primario la risposta, in grigio il contesto), i grafici a linee o a colonne sono disegnati con le serie del fatto, l'etichetta accessibile del grafico dice le cifre, e non c'è legenda [#55; D38].
+- **GRA-07.** Aprire «Dettagli, metodo e fonte» di una scheda → il metodo (un paragrafo per punto), la tabella dove c'è (la classifica intera del debito, le tappe del PIL, i valori della ricchezza, i territori), la riga «Fonte:» con il nome della fonte, i collegamenti ai dataset ufficiali (con il codice) e la data, e il pulsante «Condividi» [#55; D38; AGENTS.md p.2].
+- **GRA-08.** Leggere la didascalia delle schede con una cifra elaborata dal portale (interessi contro scuola e università, PIL, posizione del debito, occupati per pensionato, quota dei redditi, territori) → dice «calcolo del portale» o «sommate dal portale» («portal calculation», «added up by the portal»); la didascalia della ricchezza dice che la quota è «come la pubblica la Banca d'Italia» [#55; AGENTS.md p.2; SITO-38].
+- **GRA-09.** Premere «Apri la pagina» di ogni scheda → porta alla pagina che spiega il fatto, nella lingua della pagina: interessi a `/debito-pubblico#debt-interest`, PIL a `/crescita`, debito a `/europa`, occupati a `/pensioni`, redditi a `/redditi`, ricchezza a `/ricchezza`, regioni a `/regioni` (sotto `/en/` in inglese); ogni indirizzo risponde, e l'ancora esiste nella pagina d'arrivo [#55].
+- **GRA-10.** Aprire `/in-un-grafico#insight-<id>` per ognuna delle sette schede → la pagina porta alla scheda; se è una delle quattro dietro il dettaglio, «Altri quattro fatti» si apre da solo, i dati arrivano e la scheda è in vista; se è una delle prime tre il dettaglio resta chiuso; stessa cosa in inglese [#55].
+- **GRA-11.** Aprire la pagina senza toccare il dettaglio → `pensions.json`, `income.json`, `wealth.json` e `territorial-accounts.json` non vengono scaricati; premendo «Altri quattro fatti» arrivano e le quattro schede si riempiono [#55].
+- **GRA-12.** Premere «Condividi» nei «Dettagli» di una scheda → l'indirizzo copiato è quello della pagina con l'ancora della scheda; aprirlo porta a quella scheda [#55; D30].
+- **GRA-13.** Aprire la pagina con l'ancora di una scheda e premere EN (o IT) → la pagina dell'altra lingua tiene l'ancora e porta alla stessa scheda [#55; SITO-19].
+- **GRA-14.** A 390 px → ogni «Apri la pagina →» è alto almeno 44 px, e le barre non tagliano il nome né la cifra [AGENTS.md p.5; #55].
+- **GRA-15.** In fondo alla pagina → il rimando «Continua: da dove arrivano i soldi dello Stato e dove finiscono» porta alla home sull'ancora `#conti` (a `/en#conti` in inglese), e la pagina risponde [#55].
+
+### Da non vedere mai
+
+- **GRA-16.** Un titolo con una cifra che lo snapshot non ha, o una scheda che dice «ha speso» al posto di «spese autorizzate» per il rendiconto [CLAUDE.md; AGENTS.md p.3; #55].
+- **GRA-17.** Le quattro schede dietro il dettaglio già aperte o già scaricate all'arrivo [#55].
 
 ## Riepilogo per la suite
 
