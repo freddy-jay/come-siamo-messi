@@ -414,7 +414,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       const budgetRow = ctx.state.displaySeries.find(item => item.year === selected.year);
       const budgetAmount = budgetRow === undefined ? null : missionValue(budgetRow, "025");
       if (budgetRow === undefined || budgetAmount === null || !budgetAmount || !(selected.value > 0)) return "";
-      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sui ${formatBillions(selected.value)} spesi nel ${selected.year} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
+      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sulla spesa del ${selected.year} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
     })()}${pensionLagNote(ctx, latest.year)}${((): string => {
       // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
       // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
