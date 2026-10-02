@@ -413,9 +413,10 @@ export function labourCaption(t: Translate, key: LabourKey): string {
         ? t`Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.`
         : t`Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.`;
   // Sugli occupati il grafico porta anche la nota sul salto più ampio (chart-notes.ts): la riga dice
-  // che anche quella è un calcolo del portale.
+  // che anche quella è un calcolo del portale, in due righe a 390px (la scheda resta sotto i 660px);
+  // «destagionalizzati» sta nel metodo dei dettagli.
   return key === "employed"
-    ? `${who} ${t`Tocca una fascia per scegliere il governo; variazione e nota sul grafico sono calcoli del portale.`}`
+    ? t`Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.`
     : `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
 }
 
