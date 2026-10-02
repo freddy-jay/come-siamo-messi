@@ -13,6 +13,8 @@ import {
   latestCommonYear,
   povertyCardFigure,
   rankCardFigure,
+  rankFigure,
+  rankOrdinal,
   rankingCaption,
   shortRanking,
   signedPoints,
@@ -85,12 +87,15 @@ void test("la posizione dell'Italia è 1 più gli Stati con un indice mostrato p
   const ranking = giniRanking(data, year);
   assert.equal(ranking.rows.length, values.length);
   assert.equal(ranking.rows.find(row => row.geo === "IT")?.rank, expected);
-  assert.deepEqual(rankCardFigure(it, data), {
+  assert.deepEqual(rankCardFigure(it, "it-IT", data), {
     label: `${year}, posizione dell’Italia per indice di Gini`,
     value: `${expected}ª su ${values.length}`,
     note: ""
   });
-  assert.equal(rankCardFigure(en, data)?.value, `Rank ${expected} of ${values.length}`);
+  assert.equal(
+    rankCardFigure(en, "en-GB", data)?.value,
+    `${expected}${expected === 1 ? "st" : expected === 2 ? "nd" : expected === 3 ? "rd" : "th"} of ${values.length}`
+  );
   // Dal più alto al più basso, e chi ha la stessa cifra ha la stessa posizione.
   ranking.rows.forEach((row, index) => {
     const previous = ranking.rows[index - 1];
@@ -147,4 +152,25 @@ void test("la didascalia della classifica dice che primo non vuol dire peggiore 
   const caption = rankingCaption(it, 2025);
   assert.match(caption, /non il peggiore/);
   assert.match(caption, /calcolo del portale/);
+});
+
+void test("a pari merito la risposta lo dice: nel 2023 Italia e Spagna hanno lo stesso indice", async () => {
+  const data = await snapshot();
+  const ranking = giniRanking(data, 2023);
+  const italy = ranking.rows.find(row => row.geo === "IT");
+  const spain = ranking.rows.find(row => row.geo === "ES");
+  assert.ok(italy && spain);
+  assert.equal(Math.round(italy.value * 10), Math.round(spain.value * 10), "Italia e Spagna 2023 con la stessa cifra");
+  assert.equal(italy.rank, spain.rank);
+  assert.ok(italy.tied);
+  assert.equal(rankFigure(it, "it-IT", ranking).value, `${italy.rank}ª su ${ranking.rows.length}, a pari merito`);
+  assert.equal(rankFigure(en, "en-GB", ranking).value, `${rankOrdinal("en-GB", italy.rank)} of ${ranking.rows.length}, tied`);
+});
+
+void test("l'ordinale della posizione segue la lingua", () => {
+  assert.equal(rankOrdinal("it-IT", 8), "8ª");
+  assert.deepEqual(
+    [1, 2, 3, 4, 8, 11, 12, 13, 21, 22, 23].map(rank => rankOrdinal("en-GB", rank)),
+    ["1st", "2nd", "3rd", "4th", "8th", "11th", "12th", "13th", "21st", "22nd", "23rd"]
+  );
 });

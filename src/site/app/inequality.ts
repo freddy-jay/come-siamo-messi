@@ -69,11 +69,18 @@ function inequalitySource(ctx: AppContext, id: "gini" | "poverty"): string {
   return `${t`Fonte: Eurostat, indagine EU-SILC sul reddito e le condizioni di vita (per l’Italia la conduce ISTAT), ${code}`}${link}${updated}${read}`;
 }
 
-// La frase sull'anno dell'indagine, uguale nelle tre schede: Eurostat, scheda di metadati EU-SILC
+// La frase sull'anno dell'indagine, detta per l'Italia: Eurostat, scheda di metadati EU-SILC
 // (ilc_sieusilc, punto 5 «Reference Period»): «For all countries, the reference period for income
-// variables in EU-SILC is the previous calendar year».
+// variables in EU-SILC is the previous calendar year. Until 2019, Ireland collected income
+// information for the 12-month period immediately preceding the sample household’s interview date».
+// L'eccezione irlandese la dice la classifica dei 27 Stati (irelandNote).
 function incomeYearNote(year: number): string {
-  return t`L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), i redditi si riferiscono all’anno solare precedente: il ${year} descrive i redditi del ${year - 1}.`;
+  return t`L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), per l’Italia i redditi si riferiscono all’anno solare precedente: il ${year} descrive i redditi del ${year - 1}.`;
+}
+
+// Gli altri Stati della classifica: lo stesso, tranne l'Irlanda fino al 2019 (stessa scheda, punto 5).
+function irelandNote(): string {
+  return t`Vale lo stesso per gli altri Stati, tranne l’Irlanda fino al 2019, che raccoglieva i redditi dei 12 mesi prima dell’intervista (stessa scheda, punto 5).`;
 }
 
 // Le interruzioni di serie segnalate da Eurostat in una serie, dette in una frase (vuota se non ce ne sono).
@@ -291,7 +298,7 @@ function renderEuropeScene(ctx: AppContext): SceneView {
     stage: rankingStage(data, year),
     year: { key: "year", selected: year, years },
     readout:
-      metricFigure(rankFigure(t, ranking)) +
+      metricFigure(rankFigure(t, LOCALE_TAG, ranking)) +
       metric(
         t`UE-27`,
         union === null ? null : valueFormat.format(union.value),
@@ -304,6 +311,7 @@ function renderEuropeScene(ctx: AppContext): SceneView {
       t`Le posizioni sono un calcolo del portale sugli indici di Gini pubblicati da Eurostat per i 27 Stati dell’Unione nello stesso anno, dal più alto al più basso. Due Stati con la stessa cifra a un decimale hanno la stessa posizione, segnata con «=».`,
       t`La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.`,
       incomeYearNote(year),
+      irelandNote(),
       flagged.length
         ? t`Le note di Eurostat accanto alle cifre: ${flagged.map(row => `${stateName(LOCALE_TAG, row.geo)} (${flagWords(row.flag)})`).join(", ")}.`
         : "",

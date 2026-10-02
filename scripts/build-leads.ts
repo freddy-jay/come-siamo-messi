@@ -254,7 +254,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   inequality: ({ t, locale }) => inequalityLead(t, locale, snapshot("inequality.json", isInequalitySnapshot)),
   ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
   ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
-  ...lightCardLeads("inequality-europe-card", ({ t }) => rankCardFigure(t, snapshot("inequality.json", isInequalitySnapshot))),
+  ...lightCardLeads("inequality-europe-card", ({ t, locale }) => rankCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
   "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot))
 };
 

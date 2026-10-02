@@ -137,20 +137,37 @@ export function povertyCardFigure(t: Translate, locale: string, data: Inequality
   return latest === undefined ? null : povertyFigure(t, inequalityFormat(locale), latest.year, latest.value);
 }
 
+// Il numero ordinale della posizione: «6ª» in italiano (la posizione), «6th» in inglese, con il
+// suffisso scelto dalle regole ordinali della lingua (1st, 2nd, 3rd, 11th, 22nd).
+export function rankOrdinal(locale: string, rank: number): string {
+  if (locale.startsWith("it")) return `${rank}ª`;
+  const rule = new Intl.PluralRules(locale, { type: "ordinal" }).select(rank);
+  const suffix = rule === "one" ? "st" : rule === "two" ? "nd" : rule === "few" ? "rd" : "th";
+  return `${rank}${suffix}`;
+}
+
 // Scheda 3, «Dove sta l'Italia fra i 27 Stati UE?»: la posizione dell'Italia nell'anno scelto,
-// calcolo del portale sui valori Eurostat. null quando l'Italia quell'anno non ha il dato.
-export function rankFigure(t: Translate, ranking: InequalityRanking): CardFigure {
+// calcolo del portale sui valori Eurostat. null quando l'Italia quell'anno non ha il dato. Con un
+// altro Stato alla stessa cifra la risposta lo dice («8ª su 27, a pari merito»): nel 2023 Italia e
+// Spagna hanno tutte e due 31,5.
+export function rankFigure(t: Translate, locale: string, ranking: InequalityRanking): CardFigure {
   const italy = ranking.rows.find(row => row.geo === ITALY);
+  const count = ranking.rows.length;
   return {
     label: t`${ranking.year}, posizione dell’Italia per indice di Gini`,
-    value: italy === undefined ? t`n.d.` : t`${italy.rank}ª su ${ranking.rows.length}`,
+    value:
+      italy === undefined
+        ? t`n.d.`
+        : italy.tied
+          ? t`${rankOrdinal(locale, italy.rank)} su ${count}, a pari merito`
+          : t`${rankOrdinal(locale, italy.rank)} su ${count}`,
     note: italy === undefined ? t`Eurostat non pubblica questo dato per il ${ranking.year}.` : ""
   };
 }
 
-export function rankCardFigure(t: Translate, data: InequalitySnapshot): CardFigure | null {
+export function rankCardFigure(t: Translate, locale: string, data: InequalitySnapshot): CardFigure | null {
   const year = rankingYears(data).at(-1);
-  return year === undefined ? null : rankFigure(t, giniRanking(data, year));
+  return year === undefined ? null : rankFigure(t, locale, giniRanking(data, year));
 }
 
 // La didascalia della classifica: che cosa vuol dire primo, e chi ha fatto le posizioni.

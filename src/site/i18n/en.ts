@@ -2049,8 +2049,11 @@ export const EN: Readonly<Record<string, string>> = {
   "aggiornata da Eurostat il {0}": "updated by Eurostat on {0}",
   "Fonte: Eurostat, indagine EU-SILC sul reddito e le condizioni di vita (per l’Italia la conduce ISTAT), {0}":
     "Source: Eurostat, EU-SILC survey on income and living conditions (carried out in Italy by ISTAT), {0}",
-  "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
-    "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), incomes refer to the previous calendar year: {0} describes incomes in {1}.",
+  "Vale lo stesso per gli altri Stati, tranne l’Irlanda fino al 2019, che raccoglieva i redditi dei 12 mesi prima dell’intervista (stessa scheda, punto 5).":
+    "The same applies to the other countries, except Ireland until 2019, which collected incomes for the 12 months before the interview (same metadata, section 5).",
+  "{0} su {1}, a pari merito": "{0} of {1}, tied",
+  "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), per l’Italia i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
+    "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), for Italy incomes refer to the previous calendar year: {0} describes incomes in {1}.",
   "Eurostat segnala un’interruzione di serie per {0} nel {1}.": "Eurostat flags a break in series for {0} in {1}.",
   "Eurostat non pubblica il dato dell’UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
   "stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":

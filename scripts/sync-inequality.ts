@@ -17,15 +17,18 @@ const API_PATH = new URL(API).pathname;
 const OUTPUT = fileURLToPath(new URL("../public/data/inequality.json", import.meta.url));
 export const EU27 = "EU27_2020";
 
-// Il tasso di rischio di povertà: ilc_li02 unisce l'indagine ECHP (1995-2001) e EU-SILC (dal 2004,
-// anno che Eurostat segnala come interruzione di serie). Il portale tiene solo EU-SILC, la stessa
-// indagine dell'indice di Gini: i due pezzi non si confrontano e fra il 2001 e il 2004 c'è un buco.
+// Il tasso di rischio di povertà: la serie B_60 di ilc_li02 per l'Italia porta sia gli anni
+// dell'indagine ECHP (1995-2001) sia quelli di EU-SILC (dal 2004, anno che Eurostat segnala come
+// interruzione di serie). POVERTY_FIRST_YEAR taglia gli anni ECHP: il portale tiene solo EU-SILC,
+// la stessa indagine dell'indice di Gini, perché i due pezzi non si confrontano e fra il 2001 e il
+// 2004 c'è un buco.
 export const POVERTY_FIRST_YEAR = 2004;
 
 // Le due serie, con la chiave SDMX verificata sul catalogo Eurostat il 2 ottobre 2026:
 // ilc_di12 freq.age.statinfo.geo (vuoto = tutti i paesi, filtrati qui sotto sui 27 e l'UE-27);
 // ilc_li02 freq.statinfo.unit.rskpovth.sex.age.geo, con B_60 = sotto il 60% della mediana del
-// reddito disponibile equivalente (A_60, «sopra», nel catalogo porta invece la vecchia serie ECHP).
+// reddito disponibile equivalente. Anche B_60 porta gli anni ECHP dell'Italia, tagliati da
+// POVERTY_FIRST_YEAR qui sopra; A_60, «sopra», nel catalogo porta solo la vecchia serie ECHP.
 export const SOURCE_DATASETS = [
   {
     id: "gini",
