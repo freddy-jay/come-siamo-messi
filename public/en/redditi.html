@@ -85,7 +85,6 @@
       <section class="income-overview" aria-labelledby="distribution-title">
         <h2 id="distribution-title">How much does each age declare?</h2>
         <p class="income-reading">Each age column totals <strong>100%</strong> of 2024 taxpayers. Income in <strong>thousands of euros</strong>.</p>
-        <div class="income-grid-legend"><span class="income-key">In each column: from the smallest band <i aria-hidden="true"></i> to the largest one</span></div>
         <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
         <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Age group</span><select id="income-distribution-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
         <div class="income-axes">
@@ -100,16 +99,14 @@
 
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Your comparison</p><h2 id="personal-title">Where does your income fit?</h2></div><p>Compare with all taxpayers<br>or with your age group.</p></div>
-        <!-- The note on which figure to use comes before the form: if it came after the
-             button, the reader has already compared the wrong number. -->
-        <p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p>
         <form id="income-form" class="income-form">
           <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
           <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
         </form>
+        <details class="income-help-details"><summary>Which income should you use? Details</summary><p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p></details>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
-        <div id="income-result" aria-live="polite"><p class="income-empty">Enter an amount to see how many people report less, how many report more, and how many are in the same income band.</p></div>
+        <div id="income-result" aria-live="polite"><p class="income-empty">Enter an amount to see how many taxpayers out of 10 report less than you.</p></div>
       </section>
 
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">

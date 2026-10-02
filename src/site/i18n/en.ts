@@ -1131,6 +1131,20 @@ export const EN: Readonly<Record<string, string>> = {
     "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
   Redditi: "Income",
   "Quanto dichiarano gli italiani, e tu dove ti collochi?": "How much do Italians declare, and where do you stand?",
+  "Nei dati MEF sei nella classe «{0}» (euro), con {1} contribuenti. Il confronto comprende {2} contribuenti.":
+    "In the MEF data you are in the «{0}» band (euros), with {1} taxpayers. The comparison covers {2} taxpayers.",
+  "La fascia è l’intervallo possibile, non una posizione esatta: calcolo del portale sui dati MEF, anno d’imposta {0}.":
+    "The band is the possible range, not an exact position: portal calculation on MEF data, tax year {0}.",
+  "Fra {0} e {1} su 10": "Between {0} and {1} in 10",
+  "dei {0} dichiarano meno di te": "of {0} report less than you",
+  "Circa {0} su 10": "About {0} in 10",
+  "Circa 1 su 10": "About 1 in 10",
+  "i {0} dichiarano meno di te": "of {0} report less than you",
+  "Quasi tutti": "Almost all",
+  "dei {0} dichiara meno di te": "of {0} report less than you",
+  "Quasi nessuno": "Almost none",
+  "contribuenti italiani": "Italian taxpayers",
+  "contribuenti di {0}": "taxpayers ({0})",
   "Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.":
     "Income bands by age group from the tax returns collected by the MEF, with your own comparison.",
   "Quanto sono ricche le famiglie italiane?": "How wealthy are Italian households?",
@@ -1179,20 +1193,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Inserisci un reddito in cifre. Vanno bene anche zero e importi negativi.": "Enter an income as a number. Zero and negative amounts are fine too.",
   "dei contribuenti di {0} dichiara meno di te": "of taxpayers ({0}) declare less than you",
   "dei contribuenti italiani dichiara meno di te": "of Italian taxpayers declare less than you",
-  "Nei dati MEF sei nella classe «{0}» (euro). Il confronto comprende {1} contribuenti.":
-    "In the MEF data you fall in the «{0}» band (euros). The comparison covers {1} taxpayers.",
   "0% dichiara meno": "0% declare less",
   "100% dichiara meno": "100% declare less",
   "La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.":
     "The highlighted band is the possible range: within your band we do not know who is above and who is below, and cells not published by the source widen it.",
   metà: "half",
-  "Posizione sulla barra: calcolo del portale sui dati MEF, anno d’imposta {0}.": "Position on the bar: a portal calculation on MEF data, {0} tax year.",
   "Non siamo riusciti a caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.":
     "We could not load the MEF data for this page. Reload the page to try again, or download the original files from the Department of Finance.",
   "Fonte e metodo ↓": "Source and method ↓",
   "Cifre dell’ultimo aggiornamento pubblicato: lo snapshot non è stato caricato.": "Figures from the last published update: the snapshot did not load.",
-  "dichiara più di te": "declare more than you",
-  "contribuenti nella tua stessa classe": "taxpayers in your own band",
   "E rispetto a tutta Italia?": "Compared with all of Italy?",
   "dei {0} contribuenti di tutte le età dichiara meno di te.": "of the {0} taxpayers of all ages declare less than you.",
   Regioni: "Regions",

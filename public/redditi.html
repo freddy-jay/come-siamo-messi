@@ -84,7 +84,6 @@
       <section class="income-overview" aria-labelledby="distribution-title">
         <h2 id="distribution-title">Quanto dichiara ogni fascia d’età?</h2>
         <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong> dei contribuenti 2024. Redditi in <strong>migliaia di euro</strong>.</p>
-        <div class="income-grid-legend"><span class="income-key">In ogni colonna: dalla fascia meno numerosa <i aria-hidden="true"></i> alla più numerosa</span></div>
         <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
         <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Fascia d’età</span><select id="income-distribution-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
         <div class="income-axes">
@@ -99,16 +98,14 @@
 
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Il tuo confronto</p><h2 id="personal-title">E il tuo reddito, dove si colloca?</h2></div><p>Confronta con tutti i contribuenti<br>o con la tua fascia d’età.</p></div>
-        <!-- La nota su quale cifra usare sta prima del modulo: se arriva dopo il pulsante,
-             il lettore ha già confrontato il numero sbagliato quando legge come farlo giusto. -->
-        <p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p>
         <form id="income-form" class="income-form">
           <label for="income-amount" class="field-box"><span>Reddito complessivo annuo dichiarato</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/anno</b></div></label>
           <label for="income-age" class="field-box"><span>Con chi vuoi confrontarti?</span><select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Confronta →</button>
         </form>
+        <details class="income-help-details"><summary>Quale reddito usare? Dettagli</summary><p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p></details>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
-        <div id="income-result" aria-live="polite"><p class="income-empty">Inserisci un importo per vedere quante persone dichiarano meno, quante di più e quante si trovano nella tua stessa fascia.</p></div>
+        <div id="income-result" aria-live="polite"><p class="income-empty">Inserisci un importo per vedere quanti contribuenti su 10 dichiarano meno di te.</p></div>
       </section>
 
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">
