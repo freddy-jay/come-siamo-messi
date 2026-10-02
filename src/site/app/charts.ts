@@ -110,6 +110,9 @@ export interface TimeLineOptions {
 export interface TimeLineReference {
   readonly name: string;
   readonly points: readonly TimeLinePoint[];
+  // Perché un anno della serie di contesto manca (AGENTS: un dato che manca si dice con il suo
+  // motivo): scritto accanto a «n.d.» nella tabella e nel tooltip.
+  readonly missingNote?: ((year: number) => string) | undefined;
 }
 
 // Quello che serve a compareSummary: le informazioni che cambiano il testo.
@@ -322,7 +325,9 @@ function valuesTable(
   const referenceCell = (year: number): string => {
     if (!reference) return "";
     const value = reference.points.find(point => point.year === year)?.value;
-    return `<td>${isFiniteValue(value) ? escapeHtml(format(value)) : t`n.d.`}</td>`;
+    if (isFiniteValue(value)) return `<td>${escapeHtml(format(value))}</td>`;
+    const reason = reference.missingNote?.(year) ?? "";
+    return `<td>${t`n.d.`}${reason ? ` <small>(${escapeHtml(reason)})</small>` : ""}</td>`;
   };
   const rows = [...points]
     .reverse()
@@ -504,7 +509,7 @@ export function renderEchartsTimeLine(
         if (!point || !isFiniteValue(point.value)) return t`${head.axisValue}: dato non disponibile`;
         const shownReference = referenceValue(point.year);
         const referenceRow = reference
-          ? `<br>${escapeHtml(reference.name)}: ${shownReference === null ? t`dato non disponibile` : formatValue(shownReference)}`
+          ? `<br>${escapeHtml(reference.name)}: ${shownReference === null ? escapeHtml(reference.missingNote?.(point.year) ?? t`dato non disponibile`) : formatValue(shownReference)}`
           : "";
         const named = seriesName ? `${escapeHtml(seriesName)}: ` : "";
         return `${head.axisValue}: ${named}${formatValue(point.value)}${referenceRow}${uncovered(point.year) ? `<br>${uncoveredNote}` : ""}${point.projected ? `<br>${t`previsione, non dato osservato`}` : ""}${point.flag ? `<br>${breakLabel}` : ""}`;

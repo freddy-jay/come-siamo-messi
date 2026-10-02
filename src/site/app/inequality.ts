@@ -90,6 +90,14 @@ function breakSentence(points: readonly InequalityPoint[], who: string): string 
   return t`Eurostat segnala un’interruzione di serie per ${who} nel ${years.join(", ")}.`;
 }
 
+// Perché manca un anno dell'UE-27: prima del suo primo anno Eurostat non lo pubblica ancora (il
+// rischio di povertà dell'UE-27 parte dal 2013), dopo è un buco della serie.
+function unionMissingNote(points: readonly InequalityPoint[]): (year: number) => string {
+  const first = points[0]?.year ?? null;
+  return year =>
+    first !== null && year < first ? t`Eurostat non pubblica il dato UE-27 prima del ${first}` : t`Eurostat non pubblica il dato UE-27 per il ${year}`;
+}
+
 // I punti di una serie per il grafico. La nota «b» sul primo anno non si disegna: è l'inizio della
 // serie, non un salto dentro la linea (il metodo la spiega).
 function timePoints(points: readonly InequalityPoint[]): readonly TimeLinePoint[] {
@@ -148,7 +156,7 @@ function renderGiniScene(ctx: AppContext): SceneView {
         index: true,
         anatomy: true,
         seriesName: t`Italia`,
-        reference: { name: t`UE-27`, points: timePoints(data.gini.eu27) },
+        reference: { name: t`UE-27`, points: timePoints(data.gini.eu27), missingNote: unionMissingNote(data.gini.eu27) },
         pointLabel: value => valueFormat.format(value),
         tableFormat: value => valueFormat.format(value),
         valueLabel: t`Italia`,
@@ -209,7 +217,7 @@ function renderPovertyScene(ctx: AppContext): SceneView {
         share: true,
         anatomy: true,
         seriesName: t`Italia`,
-        reference: { name: t`UE-27`, points: timePoints(data.poverty.eu27) },
+        reference: { name: t`UE-27`, points: timePoints(data.poverty.eu27), missingNote: unionMissingNote(data.poverty.eu27) },
         pointLabel: percent,
         tableFormat: percent,
         valueLabel: t`Italia`,

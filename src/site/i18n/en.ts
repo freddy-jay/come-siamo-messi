@@ -2055,6 +2055,8 @@ export const EN: Readonly<Record<string, string>> = {
   "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), per l’Italia i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
     "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), for Italy incomes refer to the previous calendar year: {0} describes incomes in {1}.",
   "Eurostat segnala un’interruzione di serie per {0} nel {1}.": "Eurostat flags a break in series for {0} in {1}.",
+  "Eurostat non pubblica il dato UE-27 prima del {0}": "Eurostat does not publish the EU-27 figure before {0}",
+  "Eurostat non pubblica il dato UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
   "Eurostat non pubblica il dato dell’UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
   "stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
     "same year: population-weighted average of the national figures, as published by Eurostat",
