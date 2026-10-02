@@ -1356,13 +1356,20 @@ export function renderAccounts(ctx: AppContext): void {
   // Il carosello tiene già il suo posto prima di riempirsi, quindi l'arrivo non si sposta dopo.
   // Il dettaglio si apre solo quando il conto si disegna, cioè dopo l'arrivo della libreria dei
   // grafici (renderSankey aspetta echartsReady anche sul telefono): se a questo punto è ancora chiuso,
-  // lo scorrimento aspetta la stessa promessa, che risolve dopo il disegno chiesto prima.
+  // lo scorrimento aspetta la stessa promessa, che risolve dopo il disegno chiesto prima. E aspetta
+  // anche due fotogrammi: la voce che si apre sotto lo schermo e lo scorrimento nello stesso
+  // fotogramma contavano come spostamento della pagina (0,57 a 390px, misurato), separati no.
   if (isAccountDetailId(requestedDetail)) {
     const detail = must(elements.sankeyDetail, "#sankey-detail");
     const scrollToDetail = (): void => {
       if (!detail.hidden) detail.scrollIntoView({ block: "start", behavior: "instant" });
     };
-    if (detail.hidden) void echartsReady().then(scrollToDetail);
+    if (detail.hidden)
+      void echartsReady().then(() =>
+        requestAnimationFrame(() => {
+          requestAnimationFrame(scrollToDetail);
+        })
+      );
     else scrollToDetail();
   }
 }
