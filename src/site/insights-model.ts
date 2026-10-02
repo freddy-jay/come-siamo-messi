@@ -427,7 +427,7 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
   return {
     id: "debtRank",
     title: t`L’Italia ha ${position} dell’UE${tie}: ${article}${percentOne(locale, figures.value)} del PIL nel ${figures.year}`,
-    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Più alto vuol dire solo più debito.`,
+    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.`,
     ariaLabel: t`Debito pubblico in % del PIL nel ${figures.year}: ${bars.map(bar => `${bar.label} ${bar.figure}`).join(", ")}. La classifica intera è nei dettagli.`,
     chart: { kind: "bars", bars, scale: Math.max(...bars.map(bar => bar.value)) },
     method: [
@@ -537,8 +537,8 @@ export function incomeInsight(t: Translate, locale: string, data: IncomeSnapshot
       kind: "bars",
       scale: 100,
       bars: [
-        { key: "under", label: t`Fino a ${threshold}`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
-        { key: "over", label: t`Oltre ${threshold}`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
+        { key: "under", label: t`Fino alla soglia`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
+        { key: "over", label: t`Sopra la soglia`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
       ]
     },
     method: [

@@ -25,6 +25,7 @@ import {
   debtRankInsight,
   growthInsight,
   incomeInsight,
+  insightsLead,
   interestInsight,
   regionsInsight,
   wealthInsight,
@@ -207,6 +208,7 @@ function drawColumns(node: HTMLElement, columns: readonly InsightColumn[], optio
   keepChartFitted(instance, node);
   const theme = siteTheme();
   const last = columns.length - 1;
+  const tick = numberFormat(options.locale, { maximumFractionDigits: 0 });
   instance.setOption(
     {
       animation: false,
@@ -219,7 +221,13 @@ function drawColumns(node: HTMLElement, columns: readonly InsightColumn[], optio
         }
       },
       xAxis: { type: "category", data: columns.map(column => column.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { show: false } },
-      yAxis: { type: "value", splitNumber: 3, axisLabel: { ...axisTicks(theme) }, splitLine: gridLines(theme) },
+      // Le tacche passano da numberFormat, che scrive il meno vero (−20, non -20).
+      yAxis: {
+        type: "value",
+        splitNumber: 3,
+        axisLabel: { ...axisTicks(theme), formatter: (tickValue: number) => tick.format(tickValue) },
+        splitLine: gridLines(theme)
+      },
       series: [
         {
           type: "bar",
@@ -327,6 +335,9 @@ export function mountInsights(root: HTMLElement, start: InsightsStart, options: 
     renderCard(parts, insight, options);
     drawn.set(id, { parts, insight });
   };
+  const lead = document.querySelector('[data-lead="insights"]');
+  const leadText = insightsLead(t, locale, start.stateAccount);
+  if (lead && leadText !== null && lead.textContent !== leadText) lead.textContent = leadText;
   show("interest", interestInsight(t, locale, start.stateAccount));
   show("growth", growthInsight(t, locale, start.comeVa));
   show("debtRank", debtRankInsight(t, locale, start.europeDebt));
