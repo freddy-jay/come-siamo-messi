@@ -291,7 +291,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
       </div>
       ${flagNote || missingNote ? `<p class="europe-spending-note">${escapeHtml([flagNote, missingNote].filter(Boolean).join(" "))}</p>` : ""}
       <footer class="playground-foot"><div class="card-method-text">
-        <p>${escapeHtml(t`Le quote sono la spesa totale delle amministrazioni pubbliche (Stato, enti locali, previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il ${data.year}, l’ultimo con tutte le voci per l’Italia e la UE-27.`)}</p>
+        <p>${escapeHtml(t`Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il ${data.year}, l’ultimo con tutte le voci per l’Italia e la UE-27.`)}</p>
         <p>${escapeHtml(t`Lo scarto è la quota dell’Italia meno quella della UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.`)}</p>
         <p>${escapeHtml(t`La UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.`)}</p>
         <p>${escapeHtml(t`Protezione sociale comprende le pensioni; servizi pubblici generali comprende anche gli interessi sul debito. Le categorie COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>

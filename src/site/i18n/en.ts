@@ -2058,8 +2058,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
     "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
   Scarto: "Gap",
-  "Le quote sono la spesa totale delle amministrazioni pubbliche (Stato, enti locali, previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e la UE-27.":
-    "The shares are total general government spending (central government, local government, social security) by COFOG function, as a percentage of gross domestic product, as published by Eurostat. Same year for every country: {0}, the latest with every item for Italy and the EU-27.",
+  "I punti vuoti sono dati provvisori.": "Hollow dots are provisional data.",
+  "I punti vuoti sono segnalati dalla fonte.": "Hollow dots are flagged by the source.",
+  "Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e la UE-27.":
+    "The shares are total general government spending (central, state/regional and local government, social security funds) by COFOG function, as a percentage of gross domestic product, as published by Eurostat. Same year for every country: {0}, the latest with every item for Italy and the EU-27.",
   "Lo scarto è la quota dell’Italia meno quella della UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.":
     "The gap is Italy’s share minus the EU-27’s, in percentage points of GDP: a portal calculation on the published figures, with one decimal. The order of the items is also the portal’s and follows the gap.",
   "La UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.":

@@ -146,5 +146,18 @@ export function spendingCardFigure(t: Translate, locale: string, comparison: Spe
 
 // La riga sotto il grafico (D38): che cosa è disegnato, l'anno, chi ha messo in fila le voci.
 export function spendingCaption(t: Translate, comparison: SpendingComparison): string {
-  return t`Spesa pubblica in % del PIL nel ${comparison.year}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale.`;
+  // I punti vuoti si spiegano solo se ci sono: con i dati di oggi sono tutti provvisori (sigla «p»);
+  // una sigla diversa (stimato, interruzione di serie) ha la sua frase, perché "provvisori" sarebbe falso.
+  const flags = new Set(comparison.rows.flatMap(row => [row.italy, row.aggregate, ...row.others]).flatMap(dot => [...new Set(dot.flag.replaceAll(" ", ""))]));
+  const hollow = !flags.size
+    ? ""
+    : [...flags].every(flag => flag === "p")
+      ? t`I punti vuoti sono dati provvisori.`
+      : t`I punti vuoti sono segnalati dalla fonte.`;
+  return [
+    t`Spesa pubblica in % del PIL nel ${comparison.year}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale.`,
+    hollow
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
