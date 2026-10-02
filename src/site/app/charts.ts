@@ -992,8 +992,10 @@ export function mountCategoryBars(
   if (node === null) return;
   const library = echartsLibrary();
   if (!library) {
+    // Con le stesse opzioni: senza la base pubblicata le quote si rifacevano sul loro totale
+    // (100,1 su /ricchezza) e la barra diceva 60,3% mentre la risposta diceva 60,4% (D29).
     drawWhenEchartsArrives(node, () => {
-      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey);
+      mountCategoryBars(ctx, stage, items, selectedKey, onSelectKey, options);
     });
     return;
   }
