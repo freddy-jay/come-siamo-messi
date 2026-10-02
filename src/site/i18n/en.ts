@@ -625,15 +625,6 @@ export const EN: Readonly<Record<string, string>> = {
   'Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="{0}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
     'Source: Eurostat, data transmitted by Italy via ISTAT · <a href="{0}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT.": "Source: Eurostat, data transmitted by Italy via ISTAT.",
-  "Quanto spendiamo": "How much we spend",
-  "Quanto spende l’Italia in pensioni?": "How much does Italy spend on pensions?",
-  "La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.":
-    "The total pension spending recorded by Eurostat, not just the share shown in the State budget.",
-  "Come si finanzia": "How it’s funded",
-  "Da dove arrivano i soldi delle pensioni?": "Where does the money for pensions come from?",
-  "Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni.":
-    "Contributions from workers and employers, general taxation and other revenue: the funding is shared across all social protection, not just pensions.",
-  "Chi le riceve": "Who receives them",
   "Chi lavora": "Who works",
   "Quante persone lavorano per ogni pensionato?": "How many people work for each pensioner?",
   "Occupati: chi ha un lavoro, da 15 a 64 anni, in media nell’anno. Pensionati: le persone che al 31 dicembre ricevono almeno una pensione, di qualunque età; chi ne riceve due conta una volta.":
@@ -655,8 +646,6 @@ export const EN: Readonly<Record<string, string>> = {
   "interruzione di serie {0}, segnalata da Eurostat": "series break {0}, flagged by Eurostat",
   "Occupati per ogni pensionato dal {0} al {1}, calcolo del portale": "Employed people per pensioner from {0} to {1}, a portal calculation",
   "{0} occupati per ogni pensionato": "{0} employed people per pensioner",
-  "occupati per ogni pensionato": "employed people per pensioner",
-  "occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati": "employed people per pensioner · portal calculation: employed ÷ pensioners",
   "da 15 a 64 anni, media del {0}: {1}": "aged 15 to 64, average for {0}: {1}",
   Pensionati: "Pensioners",
   "persone con almeno una pensione al 31 dicembre, contate una volta: {0}": "people with at least one pension on 31 December, each counted once: {0}",
@@ -666,45 +655,28 @@ export const EN: Readonly<Record<string, string>> = {
     "The two series come from two different sources: the employed from the Labour Force Survey, which interviews households living in Italy; the pensioners from the European statistics on social protection (ESSPROS). Someone who works and already receives a pension is in both counts; employed people over 64 are not counted.",
   "Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.":
     "According to Eurostat’s ESSPROS metadata (spr_esms, point 3.6), the data also include benefits paid to people who do not live in Italy; the employed, by contrast, are only people who live in Italy.",
-  "Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.":
-    "In the card “How many beneficiaries, by type of pension?” the same person counts in every type of pension they receive: they are two different counts, and the two numbers do not match.",
   "Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato.":
     "The ratio is a portal calculation between two counts of people: it does not say how much each employed person pays.",
-  "Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».":
-    "Pensions are paid for with contributions and with general taxation, as the card “Where does the money for pensions come from?” shows.",
-  "Chi si avvicina": "Who’s approaching",
   "Quante persone si avvicinano alla pensione?": "How many people are approaching retirement?",
   "Eurostat pubblica questi dati con un ritardo di {0} {1} rispetto al conto dello Stato: il {2} è l’anno più recente disponibile.":
     "Eurostat publishes this data with a lag of {0} {1} behind the State account: {2} is the most recent year available.",
   "Il {0} è l’anno più recente pubblicato da Eurostat.": "{0} is the most recent year published by Eurostat.",
-  'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
-    'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
   "Spesa pensionistica dal {0} al {1}": "Pension spending from {0} to {1}",
-  "spesa pensionistica totale (ESSPROS)": "total pension spending (ESSPROS)",
   "Quota vecchiaia": "Old-age share",
   "Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.":
     "Includes all Italian pension benefits recorded by Eurostat (INPS and other bodies), not just the share shown in the State budget.",
   Contributi: "Contributions",
   "Contributi obbligatori versati da lavoratori e datori di lavoro, calcolati sul reddito da lavoro: finanziano tutta la protezione sociale, non solo le pensioni":
     "Mandatory contributions paid by workers and employers, calculated on employment income: they fund all social protection, not just pensions",
-  "Fiscalità generale": "General taxation",
   "Fondi trasferiti dalle amministrazioni pubbliche, finanziati dalle imposte generali (IRPEF, IVA e altre), non da un contributo specifico legato al lavoro":
     "Funds transferred by public bodies, financed by general taxes (IRPEF, VAT and others), not by a specific contribution linked to employment",
   Altro: "Other",
   "Rendimenti da investimenti e altre entrate minori dei sistemi di protezione sociale":
     "Returns on investments and other minor revenue of social protection schemes",
-  "entrate totali della protezione sociale, non solo pensioni": "total social protection revenue, not just pensions",
   "Bilancio dello Stato": "State budget",
-  "missione “Politiche previdenziali”: è dentro la voce “Fiscalità generale”, non un importo in più":
-    "the “Pension policy” mission: it sits inside the “General taxation” item, not on top of it",
   "Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione.":
     "The revenue shown covers the whole of social protection (pensions, healthcare, unemployment, family…), not just pensions: the funding is shared and can’t be traced benefit by benefit.",
-  "La voce “Fiscalità generale” comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
-    "The “General taxation” item includes the “Pension policy” mission of the State budget, but it’s broader: the mission is a single State spending item, while general taxation is everything public bodies transfer to the social protection system.",
-  "Beneficiari di pensione dal {0} al {1}": "Pension recipients from {0} to {1}",
-  "Di cui vecchiaia": "Of which old age",
-  "Persone di 65 anni": "People aged 65",
   Età: "Age",
   "65 anni": "65 years old",
   "66 anni": "66 years old",
@@ -1367,16 +1339,11 @@ export const EN: Readonly<Record<string, string>> = {
     "The {0} appropriation is spending the budget authorises, not spending already made.",
   "Lo stanziamento del {0} è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.":
     "The {0} appropriation is spending the budget authorises, not spending already made. The share of final spending is not available for that year.",
-  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} alla quota del {2} qui sopra: le due letture si scelgono sotto il grafico.":
-    "In euros the item keeps rising; as a share of final spending it goes from {0}% in {1} to the {2} share shown above: you pick either reading below the chart.",
   "Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.":
     "This chart measures only the “Pension policy” line item in the State budget, not the cost of the whole pension system: that is in the first card, at the top of the page.",
   'Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">apri il dataset ↗</a>':
     'Source: BDAP, State budget, mission 025 “Politiche previdenziali” · <a href="{0}" target="_blank" rel="noreferrer">open the dataset ↗</a>',
   "Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.": "Source: BDAP, State budget, mission 025 “Politiche previdenziali”.",
-  "Quanti beneficiari, per tipo di pensione?": "How many beneficiaries, by type of pension?",
-  "Quanti beneficiari, sommando vecchiaia, superstiti e invalidità: chi riceve due pensioni conta due volte. Accanto, quante persone compiono 65 anni ogni anno: è un flusso annuale, non la popolazione già in pensione.":
-    "How many beneficiaries, adding up old age, survivors and disability: someone who receives two pensions is counted twice. Alongside, how many people turn 65 each year: that is a yearly flow, not the population already retired.",
   "Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.":
     "How many people turn the selected age each year, today and over the next decade, according to Eurostat population projections. It is an indication of who is approaching retirement, not the number of pensions that will actually be paid out.",
   "calcolo del portale sul totale ESSPROS: superstiti {0}%, invalidità {1}%, altre prestazioni pensionistiche {2}%":
@@ -1386,20 +1353,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the {3} spent in {4} according to Eurostat. The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
   "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
     "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
-  "Entrate della protezione sociale nel {0}, {1} in tutto": "Social protection receipts in {0}, {1} in total",
-  "pensioni per vecchiaia, superstiti e invalidità: {0} in tutto, somma calcolata dal portale":
-    "old age, survivors and disability pensions: {0} in total, a sum calculated by the portal",
-  "la componente più numerosa: {0} prestazioni": "the largest component: {0} benefits",
-  "quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo":
-    "how many turn that age in a year: it is a yearly flow, it does not match the beneficiaries, people can retire earlier or later",
-  "I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi.":
-    "Beneficiaries are counted by type of benefit, not by person: someone who receives more than one pension (for example old age and survivors together) can appear in more than one count.",
-  "Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva.":
-    "The comparison with the people who turn 65 in a year is illustrative only: the actual retirement age varies with each contribution history.",
-  "La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.":
-    "The line is the sum, calculated by the portal, of the three Eurostat series for old age, survivors and disability: the link opens the first one.",
-  "persone che compiono {0} anni · previsione Eurostat, scenario base": "people turning {0} · Eurostat projection, baseline scenario",
-  "persone che compiono {0} anni · dato osservato": "people turning {0} · observed data",
   "persone che compiono {0} anni: l’anno più alto della finestra è il {1}, con {2}": "people turning {0}: the highest year in this window is {1}, with {2}",
   "persone che compiono {0} anni, non spesa pensionistica": "people turning {0}, not pension spending",
   "passa da sopra zero a sotto zero": "moves from above zero to below zero",
@@ -1668,8 +1621,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
   "Fra il {0} e il {1} i beneficiari di pensioni di vecchiaia calano di {2} e quelli di invalidità crescono di {3} (calcolo del portale sui dati Eurostat).":
     "Between {0} and {1}, old-age pension beneficiaries fall by {2} and disability pension beneficiaries rise by {3} (calculated by this site from Eurostat data).",
-  "Eurostat segnala un’interruzione di serie in quegli anni: la linea tratteggiata la mostra.":
-    "Eurostat flags a break in the series in those years: the dashed line marks it.",
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
   "{0}, {1}": "{0}, {1}",
@@ -2214,6 +2165,48 @@ export const EN: Readonly<Record<string, string>> = {
   Valore: "Value",
   "Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».":
     "Arrow keys change the year, Shift and arrows compare two years; the values are in the table under “Details, method and source”.",
-  "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year."
+  "Occupati per pensionato": "Employed per pensioner",
+  "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Non dice quanto paga ciascun occupato.":
+    "Employed people aged 15 to 64 divided by pensioners: a portal calculation. It does not say how much each worker pays.",
+  "Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi?».":
+    "Pensions are paid with contributions and general taxation, as the card “Where does the money come from?” shows.",
+  "Quota sulle spese finali": "Share of final spending",
+  Stanziato: "Appropriated",
+  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} alla quota del {2}: le due letture si scelgono sopra il grafico.":
+    "In euros the item rises; as a share of final spending it goes from {0}% in {1} to the {2} share: you choose between the two readings above the chart.",
+  "Quanto spendiamo per le pensioni?": "How much do we spend on pensions?",
+  "Da dove arrivano i soldi?": "Where does the money come from?",
+  'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>{2}':
+    'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>{2}',
+  "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.{1}": "Source: {0}, data transmitted by Italy via ISTAT.{1}",
+  "dati letti il {0}": "data read on {0}",
+  "Spesa pensionistica": "Pension spending",
+  "Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.":
+    "Euros revalued to today by the portal, on Eurostat (ESSPROS) data: all pensions, not only those in the State budget.",
+  "Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.":
+    "Euros of each year, as Eurostat (ESSPROS) publishes them: all pensions, not only those in the State budget.",
+  "Tasse di tutti (fiscalità generale)": "Everyone’s taxes (general taxation)",
+  "Entrate della protezione sociale nel {0}: quota di ogni voce sul totale, calcolo del portale":
+    "Social protection revenue in {0}: share of each item in the total, a portal calculation",
+  "Entrate totali": "Total revenue",
+  "di tutta la protezione sociale, non solo pensioni": "of all social protection, not just pensions",
+  "missione “Politiche previdenziali”: è dentro la voce “Tasse di tutti”, non un importo in più":
+    "mission “Politiche previdenziali”: it is inside “Everyone’s taxes”, not an extra amount",
+  "Sono le entrate di tutta la protezione sociale (pensioni, sanità, famiglia…), non solo delle pensioni. Quote: calcolo del portale.":
+    "This is the revenue of all social protection (pensions, health, family…), not only of pensions. Shares: a portal calculation.",
+  "La voce “Tasse di tutti” (la fiscalità generale) comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.":
+    "“Everyone’s taxes” (general taxation) includes the “Politiche previdenziali” mission of the State budget, but is broader: the mission is a single item of State spending, general taxation is everything the public administrations transfer to the social protection system.",
+  "Eurostat segnala un’interruzione di serie in quegli anni.": "Eurostat flags a break in the series in those years.",
+  "Persone che compiono {0} anni": "People turning {0}",
+  "{0}, persone che compiono {1} anni": "{0}, people turning {1}",
+  "previsione Eurostat, scenario base": "Eurostat projection, baseline scenario",
+  "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione. Non dice quante pensioni verranno pagate.":
+    "People turning {0} each year (Eurostat); after {1} it is a projection. It does not say how many pensions will be paid.",
+  "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year.",
+  "{0}, spesa pensionistica totale": "{0}, total pension spending",
+  "{0}, occupati per pensionato": "{0}, employed per pensioner",
+  "{0}, entrate della protezione sociale": "{0}, social protection revenue",
+  "Metà dai contributi, metà dalle tasse di tutti": "Half from contributions, half from everyone’s taxes",
+  "{0}% dai contributi, {1}% dalle tasse di tutti": "{0}% from contributions, {1}% from everyone’s taxes"
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
 };

@@ -1433,13 +1433,15 @@ a.term-link { padding-block: 12px; }
    stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
    scheda, 80px a sinistra del grafico. */
 @media (min-width: 768px) {
-  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
+  .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-euro, .playground-foot, .card-caption),
+  .playground-split > .card-details > :is(summary, .card-details-body) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
   .playground-split > .playground-readout > div { padding-inline: 0; }
 }
 /* Sul telefono lo stesso bordo per tutti: il palco e il piede avevano 8 e 20px, la risposta e le
    cifre 16, e la riga sotto le barre e la fila degli anni stavano 8px più a sinistra del resto. */
 @media (max-width: 767px) {
-  .playground-split > :is(.playground-stage, .playground-foot) { padding-inline: 16px; }
+  .playground-split > :is(.playground-stage, .playground-foot, .card-caption),
+  .playground-split > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
 }
 /* Il suggerimento, il commutatore euro/quota e le note del palco partono dal bordo della colonna,
    come la fila degli anni: centrati, il suggerimento sembrava una didascalia del grafico. */
@@ -1451,6 +1453,59 @@ a.term-link { padding-block: 12px; }
 .page-detail { margin-top: 24px; border-top: 1px solid var(--line); }
 .page-detail > summary { min-height: 44px; padding: 16px 0; color: var(--ink); cursor: pointer; }
 .page-detail[open] > summary { margin-bottom: 16px; }
+
+/* ---------------------------------------------------------------- la scheda leggera (D38)
+   «Un grafico, un messaggio»: la domanda, la risposta, il grafico da solo, una riga di didascalia e
+   un solo «Dettagli, metodo e fonte» con tutto il resto (cifre di contorno, «Tutti gli anni», il
+   confronto, la tabella dei valori, il metodo, la fonte, Condividi). Le parti le scrive la pagina
+   (public/pensioni.html), le riempiono app/playground.ts e app/charts.ts quando la scheda è
+   dichiarata leggera (light: true). La testa non ha più il filo sotto: risposta e grafico sono
+   una cosa sola. */
+.playground-light > .playground-head { padding-bottom: 4px; border-bottom: 0; }
+.playground-light > .playground-stage { min-height: 0; padding-block: 12px 0; }
+.card-caption { margin: 0; padding: 8px 24px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.card-caption:empty { display: none; }
+.card-details { border-top: 1px solid var(--line); background: var(--card); }
+.card-details > summary { padding-inline: 24px; }
+.card-details-body { min-width: 0; padding: 0 24px 20px; display: grid; gap: 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.card-details-body > .playground-readout { padding: 0; gap: 12px; border-top: 0; }
+.card-details-body > .playground-readout > div { min-height: 0; padding: 0; }
+.card-details-body > .playground-foot { padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; background: transparent; }
+.card-details-body a { overflow-wrap: anywhere; }
+.card-method-text { max-width: var(--measure); }
+.card-method-text[hidden] { display: none; }
+.card-method-text > p { margin: 0 0 8px; }
+.card-method-text > p:last-child { margin-bottom: 0; }
+.card-tools { min-width: 0; display: grid; gap: 12px; }
+.card-tools:empty { display: none; }
+.card-tools > :is(.timeline-controls, .timeline-price-coverage, .timeline-compare) { margin: 0; padding: 0; }
+/* La tabella dei valori: anno e valore, dal più recente, in una scatola che scorre dentro di sé. */
+.card-table { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); overscroll-behavior: contain; }
+.card-table table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.card-table caption { padding: 8px 12px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
+.card-table th, .card-table td { padding: 6px 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 400; }
+.card-table thead th { position: sticky; top: 0; background: var(--card); font-weight: 700; }
+.card-table :is(td, thead th:last-child) { text-align: right; }
+.card-table td small { color: var(--muted); }
+/* La testa della pagina porta l'unico «Come pubblicato / Rivalutato a oggi» (D38): sotto la frase
+   d'apertura, nella sua colonna. */
+.opener-switch { grid-column: -2; justify-self: start; }
+.section-heading:has(> .opener-switch) > div:first-child { grid-row: span 2; }
+
+/* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
+   nome, cifra e barra, e la riga è il pulsante. Le barre della risposta nel primario, le altre
+   grigie; la voce toccata è una scelta fra i dati, quindi --selected (D17). Altezze in righe fisse
+   (20px di testo, 18px di barra), così la sagoma di attesa le sa contare. */
+.bar-rows { width: min(100%, 1020px); margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.bar-row { width: 100%; min-height: 44px; padding: 8px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.bar-row-name { font-weight: 700; }
+.bar-row-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-row-track { grid-column: 1 / -1; height: var(--chart-bar-compact); display: block; overflow: hidden; background: var(--track-fill); border-radius: 0 var(--radius) var(--radius) 0; }
+.bar-row-bar { height: 100%; display: block; background: var(--aggregate-grey); border-radius: 0 var(--radius) var(--radius) 0; }
+.bar-row-bar.is-answer { background: var(--primary); }
+.bar-row[aria-pressed="true"] .bar-row-bar { background: var(--selected); }
+.bar-row[aria-pressed="true"] .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
+.bar-row:hover .bar-row-name { color: var(--primary); }
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
 .flow-steps { width: min(100%, 1020px); display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
@@ -2631,6 +2686,25 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   }
 }
 
+/* La sagoma della scheda leggera (D38): il palco è il grafico da solo, alto quanto il grafico più il
+   suo margine sopra; l'elenco per voci (data-skeleton="list") è alto quanto le sue righe da 60px
+   (8 + 20 di testo + 6 + 18 di barra + 8) più 4px fra una riga e l'altra. Didascalia, risposta e
+   sommario dei dettagli sono già scritti nell'HTML, quindi non hanno sagoma. Stanno dopo le altre
+   sagome perché le sostituiscono, a ogni larghezza. */
+.playground-light[data-skeleton][aria-busy="true"] > .playground-stage { min-height: calc(var(--chart-height-stage) + 12px); }
+.playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage { min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); }
+.playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 12px; width: min(100%, 1020px); }
+.playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage:empty::before {
+  height: calc(var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); border-bottom: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 34px, var(--track-fill) 34px 52px, transparent 52px 64px);
+}
+@media (min-width: 768px) {
+  .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { width: min(calc(100% - 48px), 1020px); }
+}
+@media (max-width: 767px) {
+  .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { width: calc(100% - 32px); }
+}
+
 /* Pagina Catalogo (/catalogo, /en/catalogo): regole aggiunte dalla revisione di design. */
 
 /* Il tema è il campo su cui agiscono la tendina "Tema MEF" e le tessere in cima, ma sulla
@@ -2846,7 +2920,7 @@ i.mix-financial { background: var(--accent); }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.supporting-details > summary, .tax-receipt-more > summary, .catalog-filters > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+.supporting-details > summary, .tax-receipt-more > summary, .catalog-filters > summary, .card-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
 /* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
    di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
 .supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }

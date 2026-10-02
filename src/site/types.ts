@@ -53,7 +53,7 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "workers" | "pensioners" | "retirement";
+export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
 
 export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
