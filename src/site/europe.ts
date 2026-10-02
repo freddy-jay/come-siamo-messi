@@ -359,6 +359,16 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       if (skipped > 0) drawn.push(skipped);
       drawn.push(row);
     });
+    // E la fine della classifica: senza l'ultimo paese, l'ultimo disegnato (la Germania all'11º
+    // posto) sembrava il valore più basso e sedici paesi sparivano. Un buco, poi l'ultima riga, così
+    // si vede tutto il ventaglio dei valori.
+    const lastShown = ranks.rows.findIndex(item => item.geo === featured.at(-1)?.geo);
+    const lastRow = ranks.rows.at(-1);
+    if (lastRow && lastShown >= 0 && lastShown < ranks.rows.length - 1) {
+      const skippedAtEnd = ranks.rows.length - 2 - lastShown;
+      if (skippedAtEnd > 0) drawn.push(skippedAtEnd);
+      drawn.push(lastRow);
+    }
     const historyGeos = state.historyGeos ?? ["IT", state.aggregate];
     historyColors = fixedCountryColors(historyGeos, siteTheme().countryColors, siteTheme().aggregateGrey);
     const italy = observation(snapshot, state.metric, state.unit, "IT", year);
@@ -419,10 +429,14 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     const historyYearsList = historyYears(snapshot, state.metric, state.unit, historyGeos);
     el("[data-history-empty]").textContent = historyYearsList.length ? "" : t`Nessun anno disponibile per questa selezione.`;
     el("[data-history]").hidden = !historyYearsList.length;
-    // Il titolo della scheda storica dice che cosa disegna e in quale misura.
+    // Il titolo della scheda storica è una domanda (D38); che cosa disegna, in quale misura e su
+    // quali anni lo dice la didascalia.
+    const historySubject = historyYearsList.length
+      ? `${metricNames[state.metric]}, ${units[state.unit]}, ${must(historyYearsList[0], "primo anno della serie storica")}-${must(historyYearsList.at(-1), "ultimo anno della serie storica")}.`
+      : `${metricNames[state.metric]}.`;
     el("[data-history-subject]").textContent = historyYearsList.length
-      ? `${metricNames[state.metric]}, ${units[state.unit]}, ${must(historyYearsList[0], "primo anno della serie storica")}-${must(historyYearsList.at(-1), "ultimo anno della serie storica")}`
-      : metricNames[state.metric];
+      ? t`Com’è cambiato dal ${must(historyYearsList[0], "primo anno della serie storica")}?`
+      : t`Com’è cambiato nel tempo?`;
     const historyCells: EuropeObservation[] = [];
     historyTableBox.innerHTML = `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
       ...historyYearsList
@@ -462,7 +476,11 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // Stile di tooltip, testi, assi, spessori e punti: tutto da chart-theme.ts.
     const theme = siteTheme();
     const barsNode = el("[data-bars]");
-    const barsHeight = drawn.length * theme.chart.row + 55;
+    // Fino a otto righe (la voce di partenza) ognuna è alta --chart-row; con più buchi (l'Italia a
+    // metà classifica) le righe si stringono e il grafico resta alto otto righe, così la scheda sta
+    // in 0,8 schermate con ogni voce.
+    const rowHeight = Math.min(theme.chart.row, (8 * theme.chart.row) / Math.max(drawn.length, 1));
+    const barsHeight = Math.round(drawn.length * rowHeight + 55);
     barsNode.style.height = `${barsHeight}px`;
     bars?.resize();
     const barSize = barThickness(theme, barsNode.clientWidth);
@@ -491,7 +509,12 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
             return row ? `${escapeHtml(label(row.geo))}: ${showCell(row)}` : "";
           }
         },
-        xAxis: { type: "value", min: Math.min(0, ...featured.map(row => row.value)), axisLabel: { show: false }, splitLine: { show: false } },
+        xAxis: {
+          type: "value",
+          min: Math.min(0, ...drawn.flatMap(row => (typeof row === "number" ? [] : [row.value]))),
+          axisLabel: { show: false },
+          splitLine: { show: false }
+        },
         // Posizione e nome sono due blocchi a larghezza fissa; la riga di buco è scritta in grigio,
         // a tutta larghezza.
         yAxis: {
@@ -622,6 +645,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     };
     // La didascalia della serie storica: che cosa sono i punti vuoti, quando ci sono.
     el("[data-history-caption]").textContent = [
+      historySubject,
       t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
       shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
     ]

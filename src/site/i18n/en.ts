@@ -419,9 +419,10 @@ export const EN: Readonly<Record<string, string>> = {
   Entrate: "Revenue",
   Anno: "Year",
   Voce: "Item",
+  "Com’è cambiato dal {0}?": "How has it changed since {0}?",
+  "Com’è cambiato nel tempo?": "How has it changed over time?",
   "{0}, {1}, {2}: dal valore più alto al più basso, non dal migliore al peggiore.":
     "{0}, {1}, {2}: from the highest value to the lowest, not from best to worst.",
-  "Il tratteggio è la UE-27, Italia inclusa.": "The dashed line is the EU-27, Italy included.",
   "Per abitante: calcolo del portale.": "Per inhabitant: portal calculation.",
   "Nessun anno disponibile per questa selezione.": "No year available for this selection.",
   "… un altro paese …": "… one more country …",
