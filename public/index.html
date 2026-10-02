@@ -168,7 +168,7 @@
                con i numeri dello snapshot: app.js lo riscrive per l'anno e la lettura scelti. -->
           <div class="account-head">
             <h2>Da dove arrivano i soldi e dove finiscono?</h2>
-            <p data-account-answer>Nel 2025 il bilancio dello Stato autorizzava 941,6&nbsp;mld&nbsp;€ di spese a fronte di 754,6&nbsp;mld&nbsp;€ di entrate previste.</p>
+            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spese autorizzate dal bilancio dello Stato</span><b data-lead="account-card-value">941,6 mld €</b><small data-lead="account-card-note">a fronte di 754,6 mld € di entrate previste</small></p>
           </div>
           <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
@@ -212,14 +212,14 @@
               </div>
               <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
               <p class="account-interest-note" data-account-interest-note></p>
+              <div class="account-source-note">
+                <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
+                <div id="account-source-links"></div>
+              </div>
             </div>
           </details>
         </div>
 
-        <div class="account-source-note">
-          <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
-          <div id="account-source-links"></div>
-        </div>
       </section>
 
       <section class="trend-section" id="andamento">

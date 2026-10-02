@@ -29,6 +29,7 @@ import {
 } from "../src/site/come-va-model.ts";
 import { defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
+  accountLatestCardFigure,
   type CardFigure,
   catalogCounts,
   catalogLead,
@@ -182,6 +183,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
+  // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
+  ...cardLeads("account-card", ({ t, locale }) => accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>

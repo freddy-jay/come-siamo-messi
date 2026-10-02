@@ -7,6 +7,7 @@ import { interestGapNote, missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { assertNever, must, mustBe } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
+import { accountCardFigure } from "../leads.ts";
 import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
@@ -21,6 +22,7 @@ import {
   formatBillions,
   formatCompactMoney,
   formatPercent,
+  MONEY_FORMATTERS,
   numberArticle,
   shortLabel,
   tidyLabel
@@ -329,30 +331,30 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
     }
   ];
   const items: LedgerRow[] = [];
-  // La riga stessa è il pulsante (D38). withShare: nell'elenco completo dei dettagli la riga dice anche
-  // la quota sul totale del conto; nell'elenco in vista solo gli euro.
-  const rowMarkup = (item: LedgerRow, tail: boolean, withShare: boolean): string => {
+  // La riga stessa è il pulsante (D38), con «% · €»: la quota sul totale del conto e gli euro.
+  const rowMarkup = (item: LedgerRow, tail: boolean): string => {
     const index = items.push(item) - 1;
     const share = shareOf(item.value, total);
-    const shareText = withShare && share !== null ? ` · ${decimalFormatter.format(share)}%` : "";
+    const figure = share === null ? formatBillions(item.value) : `${decimalFormatter.format(share)}% · ${formatBillions(item.value)}`;
     // Una sola tinta per tutte le barre (il primario del sito), rossa solo per la parte
     // non coperta: le tinte chiare del sankey non arrivavano a 3:1 su un segno alto 6 px.
-    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(formatBillions(item.value))}${escapeHtml(shareText)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span></button>`;
+    return `<button type="button" data-ledger-row="${index}" data-account-id="${escapeHtml(item.id)}" data-child-code="${escapeHtml(item.childCode ?? "")}" aria-controls="sankey-detail"><span>${escapeHtml(item.label)} <b>${escapeHtml(figure)}</b></span><span class="account-ledger-bar${tail ? (item.id === "surplus" ? " surplus" : " uncovered") : ""}" aria-hidden="true"><i style="width:${share ?? 0}%"></i></span></button>`;
   };
-  // In vista (D38): l'invito, le quattro voci di spesa più grandi in un elenco solo, e una riga sola per
-  // entrate e «Da finanziare». Le cifre totali le dice la frase in cima alla scheda.
+  // In vista (D38): le quattro voci di spesa più grandi in un elenco solo, una riga sola per entrate e
+  // «Da finanziare», l'invito a toccare. Il totale delle spese è la risposta in cima alla scheda.
   const coverage = shareOf(values.finalRevenue, values.finalSpending);
   const coverLine =
     gap > 0
       ? t`Le entrate previste coprono ${coverage === null ? t`una parte` : `${numberArticle(coverage)}${decimalFormatter.format(coverage)}%`} delle spese autorizzate: restano ${escapeHtml(formatBillions(gap))} “${glossaryLink("saldo-netto-da-finanziare", t`da finanziare`, LOCALE_TAG)}”.`
       : escapeHtml(t`Le entrate previste superano le spese autorizzate: l’avanzo è di ${formatBillions(surplus)}.`);
+  // L'invito a toccare viene dopo l'elenco, non prima: le righe si leggono per prime.
   ledger.innerHTML =
-    `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce di spesa per vedere che cosa c’è dentro.`)}</p>` +
     spending
       .slice(0, LEDGER_VISIBLE_SPENDING)
-      .map(item => rowMarkup(item, false, false))
+      .map(item => rowMarkup(item, false))
       .join("") +
-    `<p class="account-ledger-cover">${coverLine}</p>`;
+    `<p class="account-ledger-cover">${coverLine}</p>` +
+    `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce di spesa per vedere che cosa c’è dentro.`)}</p>`;
   // Nei dettagli l'elenco completo: le due colonne con i loro nomi e la variazione sull'anno prima, le
   // tre righe delle entrate e tutte le voci di spesa, senza un altro «apri».
   full.innerHTML =
@@ -368,7 +370,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
           groupIndex === 0
             ? `<p class="account-ledger-base">${escapeHtml(t`Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.`)}</p>`
             : "";
-        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false, true)).join("")}${group.tail.map(item => rowMarkup(item, true, true)).join("")}</section>`;
+        return `<section class="account-ledger-group"><h3>${escapeHtml(group.label)} <strong>${escapeHtml(formatBillions(group.value))}</strong></h3><p class="account-ledger-change">${escapeHtml(change)}</p>${base}${group.items.map(item => rowMarkup(item, false)).join("")}${group.tail.map(item => rowMarkup(item, true)).join("")}</section>`;
       })
       .join("") +
     // Le due glosse portano al vocabolario, come la stessa frase sotto il diagramma su schermo largo.
@@ -394,17 +396,26 @@ function balanceNote(values: AccountAmounts): string {
     : escapeHtml(t`Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.`);
 }
 
-// La risposta del conto, prima dell'anno e della rivalutazione: quanto il bilancio autorizzava
-// a spendere e quanto prevedeva di incassare nell'anno scelto. Sono previsioni definitive di
-// competenza, non pagamenti né incassi: la frase dice «autorizzava» e «previste». Con
-// "Rivalutato a oggi" le cifre sono rivalutate, e la frase lo dice.
+// La risposta del conto (D38): la cifra delle spese autorizzate nell'anno scelto, con le entrate
+// previste nella nota. Sono previsioni definitive di competenza, non pagamenti né incassi: l'etichetta
+// dice «autorizzate» e la nota «previste». Con «Rivalutato a oggi» le cifre sono rivalutate, e la nota
+// lo dice. La stessa funzione la scrive nell'HTML per la prima resa (scripts/build-leads.ts); qui si
+// riscrive solo se cambia, così alla prima resa non si muove niente.
 function renderAccountAnswer(ctx: AppContext, selected: StateAccountRow): void {
   const node = document.querySelector("[data-account-answer]");
   if (!node) return;
   const values = selected.actual;
-  const revalued =
-    ctx.state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? ` ${t`Importi rivalutati a euro ${ctx.state.inflationBaseYear}.`}` : "";
-  node.textContent = `${t`Nel ${selected.year} il bilancio dello Stato autorizzava ${formatBillions(values.finalSpending)} di spese a fronte di ${formatBillions(values.finalRevenue)} di entrate previste.`}${revalued}`;
+  const revalued = ctx.state.valueMode === "real" && realFactor(ctx, selected.year) !== null ? t`importi rivalutati a euro ${ctx.state.inflationBaseYear}` : "";
+  const figure = accountCardFigure(t, MONEY_FORMATTERS, selected.year, values.finalSpending, values.finalRevenue, revalued);
+  const parts: readonly (readonly [string, string])[] = [
+    ["account-card-label", figure.label],
+    ["account-card-value", figure.value],
+    ["account-card-note", figure.note]
+  ];
+  for (const [name, text] of parts) {
+    const part = node.querySelector(`[data-lead="${name}"]`);
+    if (part && part.textContent !== text) part.textContent = text;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1322,7 +1333,7 @@ export function renderAccounts(ctx: AppContext): void {
   // sotto in piccolo, e l'elenco si apre solo a chi lo chiede. L'indirizzo è la risposta
   // JSON dell'API CKAN, non una pagina: la riga piccola lo dice.
   must(elements.accountSourceLinks, "#account-source-links").innerHTML =
-    `<details class="account-sources"><summary>${t`Le fonti di questa scheda`}</summary><ul>${accounts.source.datasets.map(source => `<li><a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} ↗</a><small>${t`scheda del dataset in formato JSON`} · ${escapeHtml(source.code)}</small></li>`).join("")}</ul></details>`;
+    `<div class="account-sources"><p>${t`Le fonti di questa scheda`}</p><ul>${accounts.source.datasets.map(source => `<li><a href="${escapeHtml(source.apiUrl)}" target="_blank" rel="noreferrer">${sourceLabels[source.role] ?? t`Fonte`} ↗</a><small>${t`scheda del dataset in formato JSON`} · ${escapeHtml(source.code)}</small></li>`).join("")}</ul></div>`;
   renderInflationNote(ctx);
   renderSankey(ctx);
   renderHistory(ctx);

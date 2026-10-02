@@ -257,8 +257,8 @@ function debtSliceAnswer(ctx: AppContext, pick: BreakdownPick<DebtBarItem>, row:
 }
 
 // L'elenco per voci di una scomposizione (categoryListStage): una riga per voce con nome, barra e
-// «% · €», la voce più grande nel primario. La riga toccata (?voce=) non ha un valore di partenza:
-// finché il lettore non ne tocca una nessuna riga è premuta, e i dettagli non hanno la sua spiegazione.
+// «% · €», tutte dello stesso colore. La riga toccata (?voce=) non ha un valore di partenza: finché il
+// lettore non ne tocca una nessuna riga è premuta, e i dettagli non hanno la sua spiegazione.
 interface DebtList {
   readonly stage: string;
   readonly largest: BreakdownPick<DebtBarItem>;
@@ -275,7 +275,7 @@ function debtList(ctx: AppContext, items: readonly DebtBarItem[], selection: Sce
   const picked = items.find(item => item.key === selection["slice"]) ?? null;
   const pickedShare = picked === null ? null : pickBreakdown(items, picked.key, picked).share;
   return {
-    stage: categoryListStage(items, { ariaLabel, selected: picked?.key ?? null, highlight: [top.key] }),
+    stage: categoryListStage(items, { ariaLabel, selected: picked?.key ?? null }),
     largest,
     picked,
     detail:

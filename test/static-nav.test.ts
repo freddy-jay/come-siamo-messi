@@ -106,7 +106,11 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
     const html = await readFile(new URL(file, import.meta.url), "utf8");
     const head = must(/<div class="account-head">([\s\S]*?)<\/div>/.exec(html)?.[1], `${file}: .account-head nel conto`);
     assert.equal(/<h2>([^<]*)<\/h2>/.exec(head)?.[1], expected, `${file}: il titolo del conto è la domanda del menu`);
-    assert.match(head, /<p data-account-answer>[^<]*\d/, `${file}: sotto la domanda la risposta con le cifre, che app.js riscrive`);
+    assert.match(
+      head,
+      /<p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">[^<]*\d[^<]*<\/span><b data-lead="account-card-value">[^<]*\d/,
+      `${file}: sotto la domanda la risposta con la cifra (scripts/build-leads.ts), che app.js riscrive`
+    );
     assert.ok(html.indexOf('class="account-head"') < html.indexOf('id="account-year"'), `${file}: la risposta viene prima dell'anno e della rivalutazione`);
   }
 });
