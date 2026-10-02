@@ -1791,9 +1791,12 @@ i.mix-financial { background: var(--stack-3); }
 .section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: start; }
 .section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
-   (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */
-.section-heading > p b { color: var(--ink); }
-.theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
+   (/debito-pubblico): in grassetto e nell'inchiostro, il resto della frase resta attenuato.
+   line-height: 1 lascia l'altezza delle righe alla frase intorno: col carattere di ripiego il
+   grassetto alzava ogni sua riga di quasi un pixel, e quando arrivava Titillium la frase si
+   accorciava e spostava la pagina (4px su /europa a 1280, con una risposta di sei righe). Con i
+   caratteri caricati la resa non cambia. */
+.section-heading > p b { color: var(--ink); line-height: 1; }.theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
 .theme-pill:hover { background: var(--surface-soft); }
