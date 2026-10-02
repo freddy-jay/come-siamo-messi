@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=229">
-    <link rel="stylesheet" href="/styles.css?v=229">
-    <script type="module" src="/app.js?v=229"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -105,7 +105,7 @@
 
         <article class="analysis-playground playground-split" id="pensions-playground" data-skeleton aria-labelledby="pensioni-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-card-label">2024</span><b data-lead="pensions-card-value">350,4 mld €</b><small data-lead="pensions-card-note">spesa pensionistica totale (ESSPROS) · euro come pubblicati dalla fonte, senza rivalutazione</small></div></div></div>
+            <div><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-card-label">2024</span><b data-lead="pensions-card-value">350,4 mld €</b><small data-lead="pensions-card-note">spesa pensionistica totale (ESSPROS)</small></div></div></div>
             <div class="playground-controls" id="pensions-playground-controls"></div>
           </header>
           <div class="playground-stage" id="pensions-playground-stage"></div>
@@ -161,7 +161,7 @@
             </div>
             <div class="playground-readout" id="pension-readout"></div>
             <div class="playground-euro" id="pension-euro"></div>
-            <footer class="playground-foot"><p class="card-boundary" id="pension-story">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p>Previsioni definitive di competenza della missione 025 “Politiche previdenziali” nel rendiconto dello Stato, dal 2008: spesa che il bilancio autorizza, non spesa pagata. La quota è il rapporto con le spese finali autorizzate dello stesso anno, calcolato dal portale; “Rivalutato a oggi” usa l’indice ISTAT dei prezzi al consumo.</p></details><p id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Condividi</button></footer>
+            <footer class="playground-foot"><p class="card-boundary" id="pension-story">Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.</p><details class="supporting-details card-method"><summary>Metodo e limiti</summary><p>Previsioni definitive di competenza della missione 025 “Politiche previdenziali” nel rendiconto dello Stato, dal 2008: spesa che il bilancio autorizza, non spesa pagata. La quota è il rapporto con le spese finali autorizzate dello stesso anno, calcolato dal portale; “Rivalutato a oggi” usa l’indice ISTAT dei prezzi al consumo.</p><p data-pension-real-change hidden></p></details><p id="pension-source">Fonte: BDAP, bilancio dello Stato, missione 025 “Politiche previdenziali”.</p><button type="button" class="playground-share" data-share-card="pension-budget">Condividi</button></footer>
           </article>
         </details>
 

@@ -119,11 +119,14 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
   "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot)),
-  // /lavoro, /crescita, /pressione-fiscale: la risposta in grassetto e il confronto UE-27 dopo,
-  // per il governo in carica (l'ultimo della cronologia).
+  // /lavoro, /crescita, /pressione-fiscale: il governo e il periodo in tondo, la risposta in
+  // grassetto e il confronto UE-27 dopo, per il governo in carica (l'ultimo della cronologia).
+  "labour-intro": ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   labour: ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
+  "growth-intro": ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   growth: ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "growth-more": ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
+  "tax-intro": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
   // Il carosello della home: cifra e frase di ogni scheda.

@@ -382,12 +382,16 @@ export function publishedEuroNote(t: Translate): string {
 
 // /pensioni: la spesa ESSPROS dell'anno scelto.
 export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
-  return { label: `${year}`, value: compactMoney(t, formatters, value), note: `${t`spesa pensionistica totale (ESSPROS)`} · ${valueNote}` };
+  return {
+    label: `${year}`,
+    value: compactMoney(t, formatters, value),
+    note: [t`spesa pensionistica totale (ESSPROS)`, valueNote].filter(Boolean).join(" · ")
+  };
 }
 
 export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
   const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
-  return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, publishedEuroNote(t));
+  return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, "");
 }
 
 // /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).

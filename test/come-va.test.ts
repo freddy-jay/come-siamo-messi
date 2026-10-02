@@ -238,7 +238,12 @@ void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda de
         `${file}: l'occhiello è il trattino con «fonte · ambito», sopra la domanda`
       );
       assert.equal((html.match(/class="eyebrow"/g) ?? []).length, 1, `${file}: un occhiello solo, nell'apertura`);
-      assert.match(html, /<p data-come-va-lead><b data-lead="[a-z]+">/, `${file}: la risposta in testa è in grassetto, scritta nell'HTML da build-leads`);
+      // D9: in grassetto solo la risposta; il governo e il periodo stanno prima, in tondo.
+      assert.match(
+        html,
+        /<p data-come-va-lead><span data-lead="[a-z]+-intro">[^<]+<\/span> <b data-lead="[a-z]+">[^<]+<\/b>/,
+        `${file}: in testa il governo e il periodo in tondo, poi la risposta in grassetto, scritte nell'HTML da build-leads`
+      );
     }
     assert.ok(!module.includes(`class="analysis-number"`), "src/site/come-va.ts: nessun occhiello dentro la scheda");
     assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);

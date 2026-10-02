@@ -697,7 +697,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     part(root, "[data-receipt]").innerHTML = `
       <table class="journey-receipt">
         <caption>${t`Lo scontrino del tuo euro: ${caseName(caseId).toLowerCase()}, ${year}, euro l’anno`}</caption>
-        <thead><tr><th scope="col">${t`Voce`}</th><th scope="col">${t`Euro l’anno`}</th><th scope="col">${t`Su 100 €`}</th></tr></thead>
+        <thead><tr><th scope="col">${t`Voce`}</th><th scope="col">${t`Euro l’anno`}</th><th scope="col">${t`Su 100\u00a0€`}</th></tr></thead>
         <tbody>${rows.join("")}</tbody>
       </table>
       ${notes.map(note => `<p class="journey-receipt-note">${escapeHtml(note)}</p>`).join("")}`;
@@ -746,7 +746,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const hasTransfers = comparison.transfers >= 0.005;
     const withheldName = hasTransfers ? t`Contributi e imposte, al netto dei trasferimenti` : t`Contributi e imposte`;
     part(root, "[data-carts-answer]").innerHTML = answerBlock(
-      t`${caseName(caseId)}, ${year}: euro nel carrello su 100 € di costo del lavoro`,
+      t`${caseName(caseId)}, ${year}: euro nel carrello su 100\u00a0€ di costo del lavoro`,
       t`da ${tenths(emptiest.goods)} a ${tenthsEuro(fullest.goods)}`,
       t`Dipende da che cosa compri: il meno con ${basketName(emptiest.basket).toLowerCase()}, il più con ${basketName(fullest.basket).toLowerCase()}.`
     );
@@ -778,7 +778,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     part(root, "[data-carts]").innerHTML = `
       <p class="journey-carts-key" aria-hidden="true"><span class="is-goods"><i></i>${t`Nel carrello`}</span><span class="is-consumption"><i></i>${t`IVA e accise`}</span><span class="is-withheld"><i></i>${escapeHtml(withheldName)}</span></p>
       <div class="journey-carts-scale" aria-hidden="true"><span>${euros(0)}</span><span>${euros(50)}</span><span>${euros(100)}</span></div>
-      <ul class="journey-carts-rows" aria-label="${t`Euro che arrivano nel carrello su 100 € di costo del lavoro`}">${rows.join("")}</ul>`;
+      <ul class="journey-carts-rows" aria-label="${t`Euro che arrivano nel carrello su 100\u00a0€ di costo del lavoro`}">${rows.join("")}</ul>`;
     // Che cosa è calcolo resta scritto sotto la figura; il metodo per intero sta dietro l'«apri».
     // Il rimando al litro c'è quando c'è il carrello della benzina.
     const hasFuel = carts.some(cart => cart.basket === "fuel");
@@ -787,7 +787,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     }`;
     part(root, "[data-carts-method]").textContent =
       t`La spesa media usa la stima di IVA e accise del portale, il ${percent(average.taxShare)} della spesa nel ${year}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge.`;
-    const columns = [t`Tasse sul prezzo`, t`Nel carrello`, t`IVA e accise`, t`Lavoro per 1 €`] as const;
+    const columns = [t`Tasse sul prezzo`, t`Nel carrello`, t`IVA e accise`, t`Lavoro per 1\u00a0€`] as const;
     const tableRows = [
       ...carts.map(
         cart =>
@@ -805,7 +805,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     fillScrollTable(
       part(root, "[data-carts-caption]"),
       part(root, "[data-carts-table]"),
-      t`Su 100 € di costo del lavoro: ${caseName(caseId).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
+      t`Su 100\u00a0€ di costo del lavoro: ${caseName(caseId).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
       `<tr><th scope="col">${t`Carrello`}</th>${columns.map(name => `<th scope="col">${name}</th>`).join("")}</tr>`,
       tableRows.join("")
     );
@@ -978,7 +978,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       first === null || end === null
         ? ""
         : answerBlock(
-            t`${caseName(caseId)}, ${endYear}: euro nel carrello su 100 € di costo del lavoro`,
+            t`${caseName(caseId)}, ${endYear}: euro nel carrello su 100\u00a0€ di costo del lavoro`,
             tenthsEuro(end),
             t`Nel ${firstYear} erano ${tenthsEuro(first)}.`
           );
@@ -1000,13 +1000,13 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
         : readoutItem(
             t`Fra stipendio basso e stipendio alto, ${endYear}`,
             tenthsEuro(gapEnd),
-            t`di distanza su 100 €; nel ${firstYear} erano ${tenthsEuro(gapFirst)}`
+            t`di distanza su 100\u00a0€; nel ${firstYear} erano ${tenthsEuro(gapFirst)}`
           ),
       broken
         ? readoutItem(
             t`Con il nuovo calcolo di Eurostat, ${year}`,
             tenthsEuro(last),
-            t`nel carrello su 100 €: non si confronta con gli anni prima del ${firstBreak}`
+            t`nel carrello su 100\u00a0€: non si confronta con gli anni prima del ${firstBreak}`
           )
         : ""
     ].join("");

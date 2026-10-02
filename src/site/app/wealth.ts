@@ -40,8 +40,8 @@ import {
   percentText
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
-import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis, withRevaluedNote } from "./inflation.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 // L'ordine è quello della pagina: la prima scena è la prima scheda (#wealth-playground, com'era il
@@ -526,7 +526,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       : metric(
           t`Dal ${first.year} al ${selected.year}`,
           formatCompactMoney(selected.value - first.value, { signed: true }),
-          t`${formatPercent(changePercent(selected.value, first.value))}, calcolo del portale · ${euroValueModeNote(ctx, selected.year)}`
+          withRevaluedNote(ctx, t`${formatPercent(changePercent(selected.value, first.value))}, calcolo del portale`, selected.year)
         );
   // Il rapporto fra media e mediana esce solo se la fonte pubblica entrambe: con una delle due
   // mancante la frase non si scrive, invece di dividere per un valore inventato.
@@ -561,8 +561,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
         }
       });
     },
-    readout:
-      metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), `${measure.note} · ${euroValueModeNote(ctx, selected.year)}`) + change,
+    readout: metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), withRevaluedNote(ctx, measure.note, selected.year)) + change,
     boundary: t`Case e immobili sono contati a valore di mercato: quando i loro prezzi salgono, il patrimonio sale anche senza nuovi risparmi.`,
     method: `${t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.`} ${t`Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
     amounts: "euro",
@@ -843,8 +842,12 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
         t`${selected.short}, ${row.year}`,
         `${decimalFormatter.format(pick.share)}%`,
         group
-          ? t`delle attività medie di una famiglia della fascia: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)} · ${euroValueModeNote(ctx, row.year)}`
-          : t`delle attività delle famiglie: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)} · ${euroValueModeNote(ctx, row.year)}`
+          ? withRevaluedNote(
+              ctx,
+              t`delle attività medie di una famiglia della fascia: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)}`,
+              row.year
+            )
+          : withRevaluedNote(ctx, t`delle attività delle famiglie: ${formatCompactMoney(selected.value)} su ${formatCompactMoney(shown)}`, row.year)
       ) +
       (group
         ? metric(t`Patrimonio netto`, formatCompactMoney(scaledAmount(netWealth, factor)), t`attività meno debiti, in media per famiglia della fascia`)
@@ -1070,7 +1073,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(`${selected.year}`, formatCompactMoney(selected.value), `${view.note} · ${euroValueModeNote(ctx, selected.year)}`) +
+      metric(`${selected.year}`, formatCompactMoney(selected.value), withRevaluedNote(ctx, view.note, selected.year)) +
       (bandInvestments !== null
         ? metric(
             t`In titoli, fondi e polizze`,
@@ -1148,7 +1151,7 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
       metric(
         `${selected.year}`,
         formatCompactMoney(selected.value),
-        t`distanza fra il patrimonio medio delle due fasce · ${euroValueModeNote(ctx, selected.year)}`
+        withRevaluedNote(ctx, t`distanza fra il patrimonio medio delle due fasce`, selected.year)
       ) +
       metric(
         t`In proporzione`,
@@ -1319,7 +1322,7 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
       metric(
         t`${selected.short}, ${row.year}`,
         `+${formatCompactMoney(selected.gain)}`,
-        t`guadagno della famiglia media della fascia · ${euroValueModeNote(ctx, row.year)}`
+        withRevaluedNote(ctx, t`guadagno della famiglia media della fascia`, row.year)
       ) +
       // "po’" con l'apostrofo tipografico: tidyLabel rimette gli accenti alle etichette BDAP
       // scritte "Competitivita'", e con l'apostrofo dritto trasformava "un po'" in "un pò".
@@ -1597,10 +1600,10 @@ export function restoreWealthLocation(): void {
   });
   const target = id === null ? null : document.getElementById(id);
   if (!target) return;
+  // La scheda resta agganciata in cima finché le schede sopra di lei finiscono di crescere
+  // (holdCardInView): con un solo scorrimento, a 390px i conti si fermavano a 492px dal bordo.
   const scroll = (): void => {
-    requestAnimationFrame(() => {
-      target.scrollIntoView({ block: "start" });
-    });
+    holdCardInView(target);
   };
   // Il dettaglio disegna le sue schede quando si apre (l'ascoltatore di bind, registrato prima):
   // si scorre dopo, quando le schede che stanno sopra quella chiesta hanno già la loro altezza.

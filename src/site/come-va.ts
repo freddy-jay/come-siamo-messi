@@ -266,10 +266,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   };
   const { one, whole, tick, sign, people, peopleDelta, axisPeople, percent, periodLabel, governmentName } = comeVaWords(t, locale);
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
-  const leadAnswer = document.querySelector("[data-come-va-lead] [data-lead]:not([data-lead$='-more'])");
+  // Tre pezzi: il governo e il periodo (-intro), la risposta in grassetto, il confronto (-more).
+  const leadIntro = document.querySelector("[data-come-va-lead] [data-lead$='-intro']");
+  const leadAnswer = document.querySelector("[data-come-va-lead] b[data-lead]");
   const leadMore = document.querySelector("[data-come-va-lead] [data-lead$='-more']");
   const writeLead = (lead: Lead | null): void => {
     if (!lead) return;
+    if (leadIntro && leadIntro.textContent !== lead.intro) leadIntro.textContent = lead.intro;
     if (leadAnswer && leadAnswer.textContent !== lead.answer) leadAnswer.textContent = lead.answer;
     if (leadMore && leadMore.textContent !== lead.more) leadMore.textContent = lead.more;
   };
@@ -899,7 +902,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         <div class="europe-history-legend" data-legend></div>
         ${shared.hint}
         <div class="come-va-tools">${shared.select("paesi")}</div>
-        <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}>${escapeHtml(geoLabel(geo))}</label>`).join("")}</fieldset></details>
+        <details class="europe-country-picker"><summary>${t`Aggiungi o rimuovi paesi`}</summary><p class="come-va-note" data-picker-note hidden></p><fieldset data-picker><legend class="visually-hidden">${t`Paesi nella serie storica`}</legend>${[...AGGREGATES, ...countries].map(geo => `<label><input type="checkbox" data-geo="${geo}" ${geos.includes(geo) ? "checked" : ""}><span>${escapeHtml(geoLabel(geo))}</span></label>`).join("")}</fieldset></details>
         <details class="europe-history-details"><summary>${annual ? t`Apri tutti i valori (${periods.length} anni, dal ${must(periods[0], "primo periodo").year})` : t`Apri tutti i valori (${periods.length} trimestri, dal ${must(periods[0], "primo periodo").year})`}</summary><p class="scroll-table-caption" aria-hidden="true" data-table-caption></p>${shared.table}<p class="come-va-note" data-table-note></p></details>
       </div>
       <div class="playground-readout" data-values></div>

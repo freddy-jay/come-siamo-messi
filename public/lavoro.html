@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=229">
-    <link rel="stylesheet" href="/styles.css?v=229">
-    <script type="module" src="/app.js?v=229"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -103,7 +103,7 @@
             <h1>Come cambia il lavoro in Italia?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><b data-lead="labour">Con il governo Meloni, dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, gli occupati sono 1,1 mln in più, i disoccupati 560 mila in meno e gli inattivi 822 mila in meno.</b></p>
+          <p data-come-va-lead><span data-lead="labour-intro">Con il governo Meloni, dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026,</span> <b data-lead="labour">gli occupati sono 1,1 mln in più, i disoccupati 560 mila in meno e gli inattivi 822 mila in meno.</b></p>
         </div>
         <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads

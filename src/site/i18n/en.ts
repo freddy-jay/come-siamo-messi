@@ -281,7 +281,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. Health run directly by the State is worth {0}% and in the list it sits inside “All other items”: it is small for that reason, not because health costs little.",
   "<b>Come leggerlo.</b> La stima dell’IRPEF usa gli {0} in vigore dal {1} ({2}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
     "<b>How to read it.</b> The IRPEF estimate uses the {0} in force from {1} ({2}), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
-  "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820 €, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
+  "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820\u00a0€, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
     "The “average income” on the button is the average total income declared for IRPEF: €25,820, MEF statistics on the 2025 tax returns (2024 incomes).",
   "Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
     "The receipt splits your IRPEF in the proportions of spending in the {0} final accounts: the proportions are the MEF’s, the split is a portal calculation, with the lines rounded to the euro so that they add up to the total. It is an illustrative exercise, because IRPEF funds the budget together with all the other revenue and with borrowing. Item names are rewritten in plain Italian: the official name used in the final accounts appears when you open the line.",
@@ -902,7 +902,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Nessun anno con le medie di entrambe le fasce in questi dati.": "No year in this data has averages for both groups.",
   "Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal {0} al {1}":
     "Gap between the average wealth of the richest 10% and that of the less wealthy half, from {0} to {1}",
-  "distanza fra il patrimonio medio delle due fasce · {0}": "gap between the average wealth of the two groups · {0}",
+  "distanza fra il patrimonio medio delle due fasce": "gap between the average wealth of the two groups",
   "In proporzione": "In proportion",
   "la misura ufficiale di concentrazione nello stesso anno": "the official measure of concentration in the same year",
   "Rincaro simulato": "Simulated price rise",
@@ -931,7 +931,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} con costi della casa oltre il 40% del reddito disponibile": "{0} with housing costs over 40% of disposable income",
   "Il divario": "The gap",
   "Fonte: Eurostat, EU-SILC, dati trasmessi dall’Italia tramite ISTAT": "Source: Eurostat, EU-SILC, data transmitted by Italy via ISTAT",
-  "100 €": "€100",
+  "100\u00a0€": "€100",
   "prezzo di riferimento": "reference price",
   "≈ {0}\u00a0€": "≈ €{0}",
   "stesso potere d’acquisto": "same purchasing power",
@@ -1010,8 +1010,8 @@ export const EN: Readonly<Record<string, string>> = {
   "bassa affidabilità": "low reliability",
   "Segnalazione Eurostat": "Eurostat flag",
   "Non disponibile": "Not available",
-  " €/abitante": " €/person",
-  " punti percentuali": " percentage points",
+  "\u00a0€/abitante": "\u00a0€/person",
+  "\u00a0punti percentuali": "\u00a0percentage points",
   "Che cosa confrontiamo": "What to compare",
   "Apri la classifica completa": "Open the full ranking",
   "Tutti i valori in tabella": "All values in a table",
@@ -1333,8 +1333,8 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} in meno": "down by {0}",
   "rimasti fermi": "unchanged",
   fermi: "unchanged",
-  "Con il {0}, {1}, gli occupati sono {2}, i disoccupati {3} e gli inattivi {4}.":
-    "Under the {0}, {1}, employment is {2}, unemployment {3} and the inactive population {4}.",
+  "Con il {0}, {1},": "Under the {0}, {1},",
+  "gli occupati sono {0}, i disoccupati {1} e gli inattivi {2}.": "employment is {0}, unemployment {1} and the inactive population {2}.",
   Trimestre: "Quarter",
   Governo: "Government",
   "è cresciuto {0}{1}": "grew by {0}{1}",
@@ -1346,16 +1346,20 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto è cresciuto il PIL dal 2000?": "How much has GDP grown since 2000?",
   "Nello stesso periodo la media UE-27 {0}.": "Over the same period the EU-27 average {0}.",
   "La media UE-27, fino al {0}, {1}.": "The EU-27 average, up to {0}, {1}.",
-  "{0}, con il {1}, il PIL italiano {2}.": "{0}, under the {1}, Italian GDP {2}.",
+  "{0}, con il {1},": "{0}, under the {1},",
+  "il PIL italiano {0}.": "Italian GDP {0}.",
   "Com’è cambiata la pressione fiscale dal 1995?": "How has the tax burden changed since 1995?",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
   "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
   "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",
   invariata: "unchanged",
-  "Con il {0} la pressione fiscale è passata {1} del {2} {3} del {4}: {5}.": "Under the {0} the tax burden went from {1} in {2} to {3} in {4}: {5}.",
+  "Con il {0} la pressione fiscale è passata {1} del {2}": "Under the {0} the tax burden went from {1} in {2}",
+  "{0} del {1}: {2}.": "to {0} in {1}: {2}.",
   "Altre domande": "Other questions",
   "già rivalutati a oggi, corretti per l’inflazione": "already in today’s euros, adjusted for inflation",
-  "euro come pubblicati: rivalutati a oggi sono {0} ({1})": "euros as published: in today’s euros that is {0} ({1})",
+  "al netto dell’inflazione {0}": "{0} after inflation",
+  "In euro come pubblicati, dal {0} al {1}: {2}. Rivalutati a oggi con l’indice ISTAT dei prezzi al consumo gli euro del {3} valgono di più, e la variazione al netto dell’inflazione è {4} ({5}). Calcolo del portale.":
+    "In euros as published, from {0} to {1}: {2}. Revalued to today with the ISTAT consumer price index, the euros of {3} are worth more, and the change after inflation is {4} ({5}). Calculated by the portal.",
   "{0}, stanziato nel bilancio dello Stato": "{0}, appropriated in the State budget",
   "delle spese finali autorizzate · {0}": "of authorised final spending · {0}",
   "{0}% delle spese finali autorizzate": "{0}% of authorised final spending",
@@ -1432,7 +1436,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Scegli un anno sul grafico, oppure trascina da un anno all’altro per confrontarli.":
     "Pick a year on the chart, or drag from one year to another to compare them.",
   "nessuna differenza": "no difference",
-  "scarto di {0}, sotto la soglia di 50 milioni che usiamo noi": "a gap of {0}, below the 50 million threshold we use",
+  "scarto di {0}, sotto la soglia di 50\u00a0milioni che usiamo noi": "a gap of {0}, below the 50\u00a0million threshold we use",
   "rendiconto MEF · in euro {0}": "MEF final accounts · in {0}\u00a0euros",
   "rendiconto MEF, competenza": "MEF final accounts, accruals",
   "sotto zero": "below zero",
@@ -1559,7 +1563,7 @@ export const EN: Readonly<Record<string, string>> = {
   "stesso anno, quota del debito sul PIL": "same year, debt as a share of GDP",
   "{0}{1}\u00a0punti percentuali": "{0}{1}\u00a0percentage points",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
-  "variazione dello stock (calcolo del portale), {0}": "change in the stock (calculated by this site), {0}",
+  "variazione dello stock, calcolo del portale": "change in the stock, calculated by this site",
   "anno pubblicato": "published year",
   "anni pubblicati": "published years",
   "somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri":
@@ -1669,7 +1673,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
   "{0}, {1}": "{0}, {1}",
-  "{0} su {1} · {2}": "{0} out of {1} · {2}",
   "Misura del grafico": "Chart measure",
   "La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.":
     "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
@@ -1679,11 +1682,11 @@ export const EN: Readonly<Record<string, string>> = {
   "la famiglia di mezzo": "the household in the middle",
   Mediana: "Median",
   Media: "Average",
-  "{0}, calcolo del portale · {1}": "{0}, calculated by this site · {1}",
+  "{0}, calcolo del portale": "{0}, calculated by this site",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
     "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
-  "delle attività medie di una famiglia della fascia: {0} su {1} · {2}": "of the average assets of a household in the group: {0} out of {1} · {2}",
-  "delle attività delle famiglie: {0} su {1} · {2}": "of household assets: {0} out of {1} · {2}",
+  "delle attività medie di una famiglia della fascia: {0} su {1}": "of the average assets of a household in the group: {0} out of {1}",
+  "delle attività delle famiglie: {0} su {1}": "of household assets: {0} out of {1}",
   "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
   "Per il {0} la ripartizione per fasce è incompleta: non ricalcoliamo le quote sulle sole fasce disponibili.":
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
@@ -1752,7 +1755,7 @@ export const EN: Readonly<Record<string, string>> = {
   "contributi e imposte sul reddito, prima ancora dello stipendio netto": "social contributions and income tax, before net pay is even paid",
   "Per mettere 1 euro nel carrello": "To put 1 euro in the cart",
   "è quanto deve costare il lavoro": "is what the work has to cost",
-  "{0}, {1}: euro nel carrello su 100 € di costo del lavoro": "{0}, {1}: euros in the cart per 100 € of labour cost",
+  "{0}, {1}: euro nel carrello su 100\u00a0€ di costo del lavoro": "{0}, {1}: euros in the cart per 100\u00a0€ of labour cost",
   "Dipende da che cosa compri: il meno con {0}, il più con {1}.": "It depends on what you buy: the least with {0}, the most with {1}.",
   "gli stessi in ogni carrello: cambia solo quanto si prendono IVA e accise": "the same in every cart: only what VAT and excise take changes",
   "Benzina, {0}: tasse in un litro": "Petrol, {0}: taxes in a litre",
@@ -1762,9 +1765,9 @@ export const EN: Readonly<Record<string, string>> = {
   "di cui {0} di tasse": "of which {0} in taxes",
   "Nel {0} erano {1}.": "In {0} it was {1}.",
   "Fra stipendio basso e stipendio alto, {0}": "Between the low and the high wage, {0}",
-  "di distanza su 100 €; nel {0} erano {1}": "apart per 100 €; in {0} it was {1}",
+  "di distanza su 100\u00a0€; nel {0} erano {1}": "apart per 100\u00a0€; in {0} it was {1}",
   "Con il nuovo calcolo di Eurostat, {0}": "With Eurostat’s new calculation, {0}",
-  "nel carrello su 100 €: non si confronta con gli anni prima del {0}": "in the cart per 100 €: not comparable with the years before {0}",
+  "nel carrello su 100\u00a0€: non si confronta con gli anni prima del {0}": "in the cart per 100\u00a0€: not comparable with the years before {0}",
   "In BTP decennali, {0}, tolte le tasse": "In ten-year BTPs, {0}, after tax",
   "partendo dai 1.000 euro messi da parte nel {0}": "starting from the 1,000 euros put aside in {0}",
   "Tasse sugli interessi": "Tax on interest",
@@ -1810,7 +1813,7 @@ export const EN: Readonly<Record<string, string>> = {
     "VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
   "Lo scontrino del tuo euro: {0}, {1}, euro l’anno": "Your euro's receipt: {0}, {1}, euros a year",
   "Euro l’anno": "Euros a year",
-  "Su 100 €": "Per €100",
+  "Su 100\u00a0€": "Per €100",
   "Il giorno di liberazione": "Tax freedom day",
   "Dal 1° gennaio al {0} per contributi e tasse, poi per te": "From 1 January to {0} for contributions and taxes, then for you",
   "Contributi e tasse": "Contributions and taxes",
@@ -1873,11 +1876,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Contributi e imposte, al netto dei trasferimenti": "Contributions and taxes, net of transfers",
   "Contributi e imposte": "Contributions and taxes",
   "Per il {0} il dato non c’è.": "There is no figure for {0}.",
-  "Euro che arrivano nel carrello su 100 € di costo del lavoro": "Euros that reach the cart out of €100 of labour cost",
-  "Su 100 € di costo del lavoro: {0}, {1}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.":
+  "Euro che arrivano nel carrello su 100\u00a0€ di costo del lavoro": "Euros that reach the cart out of €100 of labour cost",
+  "Su 100\u00a0€ di costo del lavoro: {0}, {1}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.":
     "Out of €100 of labour cost: {0}, {1}. Portal calculation on Eurostat and European Commission Oil Bulletin data.",
   Carrello: "Cart",
-  "Lavoro per 1 €": "Work per €1",
+  "Lavoro per 1\u00a0€": "Work per €1",
   "Ogni moneta è un euro di quello che il tuo lavoro costa a chi ti paga: lo stipendio lordo più i contributi che versa lui.":
     "Each coin is one euro of what your work costs whoever pays you: the gross wage plus the social contributions the employer pays on top.",
   "Prezzo con e senza tasse: Bollettino petrolifero. Accisa e IVA le divide il portale, con l’aliquota IVA di legge.":
@@ -2046,7 +2049,7 @@ export const EN: Readonly<Record<string, string>> = {
   "n.d.: il rendiconto non riporta entrate accertate per il {0}.": "n/a: the final accounts report no assessed revenue for {0}.",
   "versati in Tesoreria nel {0} ogni {1} di entrate accertate.": "transferred to the Treasury in {0} for every {1} of assessed revenue.",
   "{0} · {1}": "{0} · {1}",
-  "Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.":
+  "Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100\u00a0€ è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.":
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
   "non raggiunto": "not reached",
@@ -2072,7 +2075,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Without counting interest the State account would be in surplus; it is interest that takes it to {0} in {1}.",
   "Interessi in quota sulle spese finali dello Stato, dal {0} al {1}": "Interest as a share of the State's final spending, {0} to {1}",
   "Spesa per interessi del conto dello Stato, dal {0} al {1}": "Interest spending in the State account, {0} to {1}",
-  "in gergo: saldo primario · {0}": "in jargon: primary balance · {0}",
+  "in gergo: saldo primario": "in jargon: primary balance",
+  "stesso anno": "same year",
   "Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.":
     "These are final budget forecasts: the spending the State authorises for the year, not what has already been paid.",
   "Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.":
@@ -2091,7 +2095,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Guadagno in euro della famiglia media di ogni fascia: {0}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.":
     "Gain in euros for the average household of each group: {0}. Each group is also a button below, with the gain as a percentage of the wealth it already has.",
   "Quanto guadagnerebbe la famiglia media di ogni fascia nel {0}": "How much the average household of each group would gain in {0}",
-  "guadagno della famiglia media della fascia · {0}": "gain for the average household of the group · {0}",
+  "guadagno della famiglia media della fascia": "gain for the average household of the group",
   primo: "first",
   secondo: "second",
   terzo: "third",

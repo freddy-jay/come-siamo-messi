@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=229">
-    <link rel="stylesheet" href="/styles.css?v=229">
-    <script type="module" src="/app.js?v=229"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
+    <link rel="stylesheet" href="/styles.css?v=232">
+    <script type="module" src="/app.js?v=232"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -103,7 +103,7 @@
             <h1>Quanto pesano tasse e contributi sul PIL?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><b data-lead="tax">Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022 al 43,1% del 2025: 1,4 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27 è passata dal 40,4% del 2022 al 40,2% del 2024.</span></p>
+          <p data-come-va-lead><span data-lead="tax-intro">Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022</span> <b data-lead="tax">al 43,1% del 2025: 1,4 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27 è passata dal 40,4% del 2022 al 40,2% del 2024.</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads

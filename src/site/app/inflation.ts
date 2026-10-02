@@ -63,6 +63,19 @@ export function euroValueModeNote(ctx: AppContext, year?: number): string {
   return ctx.state.valueMode === "real" ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione` : publishedEuroNote(t);
 }
 
+// La stessa nota solo quando serve: con «Come pubblicato», che è la partenza, la dice una volta il
+// commutatore della pagina (D36), e ripeterla sotto ogni cifra in euro era rumore. Con «Rivalutato
+// a oggi» resta accanto alla cifra, perché lì il numero non è più quello della fonte.
+export function revaluedValueNote(ctx: AppContext, year?: number): string {
+  return ctx.state.valueMode === "real" ? euroValueModeNote(ctx, year) : "";
+}
+
+// La riga sotto una cifra in euro con la nota attaccata dopo « · » solo quando c'è.
+export function withRevaluedNote(ctx: AppContext, text: string, year?: number): string {
+  const note = revaluedValueNote(ctx, year);
+  return note ? `${text} · ${note}` : text;
+}
+
 // Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.
 // nominal è il valore dello snapshot, non quello già rivalutato (rivalutarlo due volte è l'errore
 // da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.

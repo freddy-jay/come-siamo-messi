@@ -540,7 +540,7 @@ export function renderSankey(ctx: AppContext): void {
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
     container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
     chart.resize();
-    // Il nome della voce in Titillium, la cifra sotto in Roboto Mono, come in tutti i grafici:
+    // Il nome della voce in Titillium 700, la cifra sotto in Titillium 600 come le colonne di valori:
     // prima tutte e due le righe finivano nel carattere di ripiego del browser.
     const nodeLabel = (side: SankeySide): EChartsLabel => ({
       position: side === "source" ? "left" : "right",
@@ -1164,7 +1164,7 @@ export function renderHistory(ctx: AppContext): void {
     budgetDelta === null
       ? t`dato non disponibile`
       : budgetTiny
-        ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50 milioni che usiamo noi`
+        ? t`scarto di ${formatCompactMoney(Math.abs(budgetDelta))}, sotto la soglia di 50\u00a0milioni che usiamo noi`
         : t`previsione definitiva meno legge di bilancio`;
   const publishedNote = state.valueMode === "real" ? t`rendiconto MEF · in euro ${state.inflationBaseYear}` : t`rendiconto MEF, competenza`;
   // Un valore sotto zero (il saldo netto, il saldo primario, il risparmio pubblico di molti anni)

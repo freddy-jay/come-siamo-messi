@@ -390,7 +390,11 @@
   --font-display: var(--font-sans); /* il sistema ha un carattere solo: alias, così le 56
                                        dichiarazioni esistenti non si toccano */
   --font-mono: "Roboto Mono", ui-monospace, Consolas, monospace; /* --it-font-mono, --it-data-font:
-                                       importi, percentuali, anni, assi e etichette dei grafici */
+                                       solo le tacche degli assi (e le scale che fanno da asse) e i
+                                       codici dei dataset. Le colonne di valori e gli scontrini
+                                       sono in Titillium con tabular-nums: in Roboto Mono la
+                                       virgola prende una casella intera e «+52,5» si legge
+                                       «+52 , 5» */
 
   /* ---------------------------------------------------------------- tipografia
      Il sistema definisce il tracking in pixel assoluti, non in em: in em un titolo che cresce con
@@ -824,6 +828,13 @@ a:active { color: var(--primary-active); }
    pezzi non si disegnano. */
 .site-header nav { display: flex; gap: 6px; }
 .site-header nav a { color: var(--ink); font-size: 16px; font-weight: 600; text-decoration: none; }
+/* Il menu statico dell'HTML (tredici link diretti in <nav>, per chi non esegue JavaScript e per il
+   primo disegno, prima che app.js scriva i gruppi): a 1280 andava a capo dentro quasi ogni voce,
+   marchio compreso. Ogni voce resta su una riga; a 14px tutte e tredici stanno nella barra da
+   1280px in su, sotto il menu scorre di lato nel suo riquadro invece di andare a capo. */
+.brand { flex-shrink: 0; white-space: nowrap; }
+.site-header nav:has(> a) { min-width: 0; margin-left: 24px; overflow-x: auto; scrollbar-width: none; }
+.site-header nav > a { display: inline-flex; min-height: 44px; align-items: center; flex-shrink: 0; white-space: nowrap; font-size: 14px; }
 .nav-group { position: relative; }
 .nav-group-toggle { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 9px 13px; white-space: nowrap; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .nav-group-toggle:hover, .nav-group-toggle[aria-expanded="true"] { color: var(--ink); background: var(--card); }
@@ -1004,6 +1015,16 @@ html.nav-locked { overflow: hidden; }
 .question-slide-spark[hidden] { display: none; }
 /* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
 .question-slide-actions { grid-row: 6; display: flex; align-items: center; gap: 8px; }
+/* Tutta la scheda apre la pagina: il velo di «Apri la pagina» la copre per intero, così resta un
+   link solo e una sola tappa del fuoco per scheda. La scheda porta un grafico, quindi al passaggio
+   si solleva ma non si inclina (D8). */
+.question-slide { position: relative; }
+.question-slide-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+@media (hover: hover) {
+  .question-slide:has(.question-slide-open:hover) { transform: translateY(-3px); border-color: var(--line-strong); }
+}
+/* La regola generale a:hover scuriva la parola sul fondo blu fino a farla sparire. */
+.question-slide-open:hover { color: var(--on-primary); }
 .question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
@@ -1126,6 +1147,10 @@ html.nav-locked { overflow: hidden; }
 /* Le glosse che portano al vocabolario sono parole del testo: non prendono il grassetto e
    l'allineamento dei collegamenti che chiudono la nota (Previsto e speso, le fonti). */
 .account-source-note a.term-link { display: inline; font-weight: inherit; text-align: inherit; }
+/* Le glosse dentro una frase si toccano su 44px di altezza (D14) senza cambiare l'interlinea: il
+   riempimento verticale di un elemento in linea allarga la sua scatola, e quindi il bersaglio del
+   dito, ma non l'altezza della riga. Erano alte 21px nelle note di /previsto-e-speso. */
+a.term-link { padding-block: 12px; }
 .analysis-section { padding-top: 20px; background: var(--paper); }
 .analysis-section .section-heading { margin-bottom: 40px; }
 .analysis-toolbar { margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
@@ -1195,7 +1220,7 @@ html.nav-locked { overflow: hidden; }
 .timeline-compare[hidden] { display: none; }
 .timeline-compare > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-width: 0; }
 .timeline-compare b { font-family: var(--font-display); font-size: 14px; letter-spacing: var(--tracking-short); }
-.timeline-compare span { font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--primary); }
+.timeline-compare span { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--primary); }
 .timeline-compare small { flex-basis: 100%; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .timeline-compare button { flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--muted); background: var(--card); font-size: 16px; line-height: 1; cursor: pointer; }
 .timeline-compare button:hover { color: var(--ink); }
@@ -1311,7 +1336,7 @@ html.nav-locked { overflow: hidden; }
 
 /* ---------------------------------------------------------------- l'anatomia delle schede
    I comandi che le schede con grafico condividono: la fila degli anni con «Confronta due anni»
-   sotto la tela, la riga che spiega il tratteggio sopra, il commutatore «Come pubblicato / Rivalutato a oggi», la nota
+   sopra la tela, la riga che spiega il tratteggio sopra, il commutatore «Come pubblicato / Rivalutato a oggi», la nota
    con la cifra come pubblicata, «Metodo e limiti» e «Condividi» nel piede. Li disegnano
    src/site/app/charts.ts, chart-controls.ts e playground.ts quando la pagina chiede l'anatomia
    (oggi /pensioni). Forme del sito: una parola si preme su una pillola, un segno solo su un
@@ -1327,6 +1352,15 @@ html.nav-locked { overflow: hidden; }
 .year-chip:hover, .timeline-action:hover { border-color: var(--primary); }
 .year-chip[aria-pressed="true"], .timeline-action[data-chosen] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .year-chip:disabled, .timeline-action:disabled { color: var(--muted); cursor: default; }
+/* «Confronta due anni» in fila da 768px; sotto, dentro l'elenco di tutti gli anni, perché in fila
+   andava a capo da solo. */
+.year-picker-compare { margin-top: 12px; }
+@media (max-width: 767px) {
+  .timeline-controls .compare-inline { display: none; }
+}
+@media (min-width: 768px) {
+  .timeline-controls .year-picker-compare { display: none; }
+}
 .compare-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .compare-fields .field-box { min-width: 120px; }
 /* Tutti gli anni: sullo schermo largo un riquadro sotto il pulsante, sul telefono una finestra che
@@ -1391,6 +1425,9 @@ html.nav-locked { overflow: hidden; }
 :is(.playground-split, .europe-panel) > .playground-foot > .card-boundary { flex: 1 1 100%; margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* «apri la serie ↗» non si spezza: la freccia da sola a capo non dice più che cosa apre. */
 .playground-split > .playground-foot a { white-space: nowrap; }
+/* Dentro «Metodo e limiti» i link sono titoli di documenti, lunghi: vanno a capo. Con la regola qui
+   sopra, a 390px in inglese i titoli delle guide CPT su /regioni allargavano la scheda a 464px. */
+.playground-split > .playground-foot .card-method a { white-space: normal; overflow-wrap: anywhere; }
 /* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
    così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
    stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
@@ -1541,7 +1578,7 @@ i.mix-financial { background: var(--stack-3); }
    tratteggiata compare al passaggio e col fuoco da tastiera. */
 .tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
 .tax-receipt li > button:hover span, .tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
-.tax-receipt li b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.tax-receipt li b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tax-receipt li small { min-width: 48px; color: var(--muted); font-size: 12px; text-align: right; }
 /* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
    agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
@@ -1554,6 +1591,13 @@ i.mix-financial { background: var(--stack-3); }
    così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
    di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
 .tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+/* Il primo caricamento ha la sagoma condivisa (lo stesso grigio che scorre delle altre schede)
+   al posto della frase: il titolo, la cifra, quattro righe dello scontrino. La frase resta per
+   chi usa uno screen reader; l'altezza minima è quella di .tax-receipt-empty. */
+.tax-receipt-loading { gap: 16px; }
+.tax-receipt-loading i { display: block; width: 100%; height: 60px; }
+.tax-receipt-loading i:first-of-type { width: 75%; height: 48px; }
+.tax-receipt-loading i:nth-of-type(2) { width: 45%; height: 56px; }
 .tax-line-detail { margin: 2px 8px 12px; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); }
 .tax-line-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.55; }
 .tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: 12px !important; font-style: italic; }
@@ -1561,7 +1605,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-line-sub { margin: 8px 0 0; padding: 0; list-style: none; }
 .tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .tax-line-sub span { color: var(--muted); font-size: 14px; }
-.tax-line-sub b { font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.tax-line-sub b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tax-contrib { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .tax-contrib:empty { display: none; }
 .tax-contrib .eyebrow { margin-bottom: 8px; }
@@ -1969,7 +2013,10 @@ dialog h3 { margin-top: 32px; }
   .dataset-grid { grid-template-columns: 1fr; }
   .atlas-grid { grid-template-columns: 1fr; }
   .atlas-card dl div { grid-template-columns: 1fr; gap: 4px; }
-  .result-actions { align-items: flex-end; flex-direction: column; }
+  /* Sul telefono il conteggio sta in cima, sopra i comandi, così è la prima riga che porta alle
+     schede; i comandi vanno nella riga sotto. */
+  .results-line { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .result-actions { width: 100%; justify-content: space-between; }
   .dataset-card { min-height: 340px; }
   .connection-board { grid-template-columns: 1fr; }
   .connection-card.featured { grid-column: span 1; }
@@ -2038,9 +2085,13 @@ dialog h3 { margin-top: 32px; }
 .europe-country-picker summary { cursor: pointer; padding: 12px 0; color: var(--primary); }
 /* Una pillola larga quanto il suo testo, come le altre: a tutta larghezza era lunga 1.165px. */
 .europe-expand { min-height: 46px; padding: 12px 24px; background: transparent; color: var(--primary); border: 1px solid var(--primary); border-radius: var(--radius-pill); font: inherit; font-weight: 700; cursor: pointer; }
-.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
-.europe-country-picker input { width: 20px; height: 20px; accent-color: var(--primary); }
+/* I paesi sono pillole in colonne da 160px, tante quante ne entrano: due colonne fisse lasciavano
+   vuota metà del riquadro da 768px in su (a 1280 l'elenco era alto 840px, ora cinque righe). */
+.europe-country-picker fieldset { border: 0; padding: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.europe-country-picker label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 10px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 14px; line-height: 1.25; cursor: pointer; }
+.europe-country-picker label:has(input:checked) { border-color: var(--primary); }
+.europe-country-picker label:has(input:disabled) { color: var(--muted); cursor: default; }
+.europe-country-picker input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--primary); }
 
 /* La classifica è una scheda del sito (D26): la testa (.playground-head) porta la domanda e la
    risposta, separata dal resto da un filo che va da bordo a bordo; il margine negativo annulla
@@ -2396,7 +2447,9 @@ dialog h3 { margin-top: 32px; }
    La maschera usa solo l'opacità del colore. */
 .come-va-card .europe-table th[scope="row"], .come-va-card .europe-table thead th:first-child { position: sticky; left: 0; background: var(--card); }
 .come-va-card .europe-table thead th:first-child { z-index: 2; }
-.come-va-card .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
+/* Vale per ogni tabella che lo dichiara: le schede di /lavoro, /crescita, /pressione-fiscale e la
+   tabella storica di /europa e /debito-pubblico (europe.ts). */
+.europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
 @media (max-width: 767px) {
   .come-va-tools { flex-direction: column; align-items: stretch; }
@@ -2437,7 +2490,7 @@ dialog h3 { margin-top: 32px; }
 
 /* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
    mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
 .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
@@ -2447,7 +2500,7 @@ dialog h3 { margin-top: 32px; }
 .value-skeleton { min-height: 62px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"], .tax-receipt-loading i,
   .analysis-playground[data-skeleton][aria-busy="true"] :is(.playground-answer:empty, .skeleton-metric, .skeleton-switch) { animation: none; }
 }
 
@@ -2885,7 +2938,7 @@ i.mix-financial { background: var(--accent); }
 .journey-coin-key { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
 .journey-coin-key li { display: grid; grid-template-columns: 12px 2.5ch minmax(0, 1fr); align-items: center; gap: 8px; color: var(--ink); font-size: 16px; line-height: 1.3; }
 .journey-coin-key .journey-swatch { margin-right: 0; }
-.journey-coin-key b { font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.journey-coin-key b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .journey-coin-key li[data-step="goods"] { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
 .journey-coin-key li[data-step="goods"] b { color: var(--primary-strong); font-weight: 700; }
 /* La scoperta della scheda, la frase che cambia il modo di guardare il numero: il riquadro con
@@ -2897,7 +2950,7 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt th, .journey-receipt td { padding: 6px 4px; border-bottom: 1px solid var(--line-soft); text-align: right; white-space: nowrap; }
 .journey-receipt th[scope="row"], .journey-receipt thead th:first-child { padding-left: 0; font-weight: 400; text-align: left; white-space: normal; }
 .journey-receipt thead th { color: var(--muted); font-size: 12px; font-weight: 700; }
-.journey-receipt td { font-family: var(--font-mono); }
+.journey-receipt td { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
 .journey-receipt td:last-child { color: var(--muted); }
 .journey-receipt tr:is(.is-total, .is-sum) th[scope="row"] { font-weight: 700; }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
@@ -2954,7 +3007,7 @@ i.mix-financial { background: var(--accent); }
 .journey-litre-parts { margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; list-style: none; }
 .journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
 .journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
-.journey-litre-parts b { font-family: var(--font-mono); font-weight: 500; }
+.journey-litre-parts b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* Cinque carrelli: la stessa busta paga spesa in cinque modi, sulla stessa scala di 100 euro di
    costo del lavoro. Il pieno è quello che arriva nel carrello (--journey-goods, come le monete), il
@@ -2975,7 +3028,7 @@ i.mix-financial { background: var(--accent); }
 .journey-cart { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name value" "bar bar"; align-items: baseline; gap: 4px 8px; }
 .journey-cart-name { grid-area: name; margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 .journey-cart-name small { color: var(--muted); font-size: 14px; }
-.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.journey-cart-value { grid-area: value; color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .journey-cart-bar, .journey-cart-missing { grid-area: bar; }
 .journey-cart-bar { height: 22px; display: flex; gap: 2px; }
 .journey-cart-bar span { flex-basis: 0; min-width: 2px; }
@@ -3108,7 +3161,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-example { max-width: 760px; margin-top: 16px; padding: 20px; border-radius: var(--radius); background: var(--surface-soft); }
 .vocabulary-example-status { margin: 0; color: var(--ink-secondary); font-size: 14px; }
 .vocabulary-range { margin-bottom: 12px; display: grid; gap: 4px; color: var(--ink-secondary); font-size: 14px; font-weight: 600; }
-.vocabulary-range b { color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-range b { color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 .vocabulary-range input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .vocabulary-range input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 .vocabulary-answer { margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; }
@@ -3117,7 +3170,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-bars { margin-bottom: 16px; display: grid; gap: 12px; }
 .vocabulary-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label value" "track track"; gap: 4px 12px; align-items: baseline; font-size: 14px; }
 .vocabulary-bar > span:first-child { grid-area: label; color: var(--ink-secondary); font-weight: 700; }
-.vocabulary-bar > b { grid-area: value; color: var(--ink); font-family: var(--font-mono); font-weight: 500; }
+.vocabulary-bar > b { grid-area: value; color: var(--ink); font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 .vocabulary-bar-track { grid-area: track; height: 14px; display: block; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-track); }
 /* La barra di cui parla la risposta prende il gradino più forte della scala dei blu (lo stesso
    colore della cifra grande, in tutti e due i temi); quella di confronto il gradino tenue. */
@@ -3139,7 +3192,7 @@ i.mix-financial { background: var(--accent); }
 .vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
 .vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
-.vocabulary-irpef-lines b { font-family: var(--font-mono); font-weight: 500; text-align: right; white-space: nowrap; }
+.vocabulary-irpef-lines b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
 .vocabulary-irpef-lines li.is-empty { color: var(--muted); }
 .vocabulary-method { margin-top: 56px; padding-top: 32px; border-top: 1px solid var(--line); }
 /* Il filo sopra la nota arriva fino in fondo come quelli dei gruppi; il testo resta stretto. */

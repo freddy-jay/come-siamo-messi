@@ -885,6 +885,6 @@ export function collectionExample(t: Translate, locale: string, snapshot: Analys
         valueText: String(year)
       };
     },
-    note: `${escapeHtml(t`Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100 € è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.`)} <a href="${localHref("/previsto-e-speso")}">${escapeHtml(t`Il percorso voce per voce è in «Previsto e speso»`)} →</a>`
+    note: `${escapeHtml(t`Entrate finali del rendiconto dello Stato (BDAP, Ragioneria Generale dello Stato), senza i nuovi prestiti, come nel resto del sito. La divisione per 100\u00a0€ è un calcolo del portale. Quello che non è stato riscosso non coincide con l’evasione: contano i tempi e le regole di contabilità.`)} <a href="${localHref("/previsto-e-speso")}">${escapeHtml(t`Il percorso voce per voce è in «Previsto e speso»`)} →</a>`
   };
 }

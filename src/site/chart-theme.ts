@@ -21,8 +21,8 @@ import type { EChartsGrid, EChartsItemStyle, EChartsLabel, EChartsLineStyle, ECh
 
 // I pesi dentro i grafici. Titillium ha 400, 600 e 700; Roboto Mono solo 400 e 500: un peso
 // diverso il browser lo simulerebbe ingrossando le lettere (era successo con l'800 dei nomi dei
-// governi su /lavoro).
-const WEIGHT = { name: 600, strong: 700, number: 400, column: 500 } as const;
+// governi su /lavoro). Le colonne di valori sono in Titillium, quindi 600.
+const WEIGHT = { name: 600, strong: 700, number: 400, column: 600 } as const;
 
 // Il filo del fondo intorno a un testo che sta sopra le linee: il nome di un governo sopra la sua
 // fascia, il numero accanto al punto scelto. Senza, una linea passa dentro le cifre.
@@ -65,10 +65,14 @@ export function chartName(theme: Theme, strong = false, color: string = theme.in
   return { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: strong ? WEIGHT.strong : WEIGHT.name };
 }
 
-// I numeri che si incolonnano in Roboto Mono: 400 sulle tacche degli assi, 500 nelle colonne di
-// valori accanto alle barre e nella cifra sotto un nome.
+// I numeri: Roboto Mono 400 sulle tacche degli assi; Titillium 600 nelle colonne di valori accanto
+// alle barre e nella cifra sotto un nome. In Roboto Mono la virgola prende una casella intera come
+// una cifra, e «+52,5» si leggeva «+52 , 5»; le cifre di Titillium hanno già tutte la stessa
+// larghezza (6,72px a 12px), quindi la colonna resta allineata e la virgola resta stretta.
 export function chartNumber(theme: Theme, column = false, color: string = column ? theme.ink : theme.axisText): ChartFont {
-  return { color, fontFamily: theme.fontMono, fontSize: theme.chart.fontSize, fontWeight: column ? WEIGHT.column : WEIGHT.number };
+  return column
+    ? { color, fontFamily: theme.fontSans, fontSize: theme.chart.fontSize, fontWeight: WEIGHT.column }
+    : { color, fontFamily: theme.fontMono, fontSize: theme.chart.fontSize, fontWeight: WEIGHT.number };
 }
 
 // Lo stesso testo scritto come il `font` di una tela o di un testo libero di ECharts: serve dove la
