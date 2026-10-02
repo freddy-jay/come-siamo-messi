@@ -23,10 +23,10 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { wealthLead, wealthShareFigure, wealthTopLabel } from "../leads.ts";
+import { wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
 import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
-import { type CategoryBarFigures, type CategoryBarItem, categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine } from "./charts.ts";
+import { type CategoryBarItem, categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
 import {
   changePercent,
   countLabel,
@@ -34,63 +34,28 @@ import {
   escapeHtml,
   escapeLabel,
   formatCompactMoney,
+  formatDate,
   formatPercent,
   MONEY_FORMATTERS,
   numberFormatter,
   percentText
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
-import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis, withRevaluedNote } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { euroValueModeNote, inflationFactor, realFactor, revaluedValueNote, samePriceBasis, withRevaluedNote } from "./inflation.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 // L'ordine è quello della pagina: la prima scena è la prima scheda (#wealth-playground, com'era il
-// pannello unico), e un link senza ?scene= riapre quella.
+// pannello unico), e un link senza ?scene= riapre quella. Le schede leggere (D38) non hanno occhiello
+// sotto il titolo: quello che diceva sta nella didascalia e nei dettagli. Il titolo è anche nell'HTML.
 export const wealthScenes = [
-  {
-    id: "distribuzione",
-    short: t`Chi ha quanto`,
-    title: t`Come è divisa tra le famiglie?`,
-    lead: t`La ricchezza ripartita per fasce: quanto possiede la metà meno ricca e quanto il 10% più ricco.`
-  },
-  {
-    id: "composizione",
-    short: t`Com’è fatta`,
-    title: t`Com’è fatta questa ricchezza?`,
-    lead: t`Case, conti, titoli, imprese: di che cosa è composto il patrimonio delle famiglie, e quanto pesano i debiti.`
-  },
-  {
-    id: "quanto",
-    short: t`Quanta ricchezza`,
-    title: t`Com’è cambiata nel tempo?`,
-    // Le due glosse restano in linea e portano al vocabolario, dove c'è l'esempio con i numeri: «la
-    // famiglia di mezzo» è la mediana.
-    leadMarkup: t`Il patrimonio netto (tutto quello che le famiglie possiedono, meno i debiti) anno per anno: ${glossaryLink("mediana", t`la famiglia di mezzo`, LOCALE_TAG)}, la ${glossaryLink("media", t`media`, LOCALE_TAG)} o il totale nazionale.`
-  },
-  {
-    id: "distanza",
-    short: t`Quanto è lontana la cima`,
-    title: t`Quanto è lontana la cima?`,
-    lead: t`La distanza in euro fra una famiglia media del 10% più ricco e una della metà meno ricca, anno per anno: un altro modo, oltre all’indice di Gini, di leggere la stessa disuguaglianza.`
-  },
-  {
-    id: "scenario",
-    short: t`E se le case…`,
-    title: t`E se le case valessero di più?`,
-    lead: t`Una simulazione del portale: se tutte le case valessero il 10, 20 o 30% in più, quanto guadagnerebbe la famiglia media di ogni fascia, e chi ci guadagnerebbe davvero?`
-  },
-  {
-    id: "gradino",
-    short: t`Chi fatica con la casa`,
-    title: t`Chi fatica a pagare la casa?`,
-    lead: t`Comprare casa è il primo gradino della scala della ricchezza. Eurostat conta chi spende più del 40% del reddito per l’abitazione: in affitto capita molto più spesso che in una casa di proprietà.`
-  },
-  {
-    id: "conti",
-    short: t`Conti e depositi`,
-    title: t`Quanto c’è su conti e depositi?`,
-    lead: t`I soldi che le famiglie tengono liquidi: quanti sono in tutto, quanti in media a famiglia, e come sono distribuiti.`
-  }
+  { id: "quanto", title: t`Quanto possiede la famiglia di mezzo?` },
+  { id: "distribuzione", title: t`Quanto ne ha il 10% più ricco?` },
+  { id: "composizione", title: t`Com’è fatta questa ricchezza?` },
+  { id: "distanza", title: t`Quanto è lontana la cima?` },
+  { id: "scenario", title: t`E se le case valessero di più?` },
+  { id: "gradino", title: t`Chi fatica a pagare la casa?` },
+  { id: "conti", title: t`Quanto c’è su conti e depositi?` }
 ] as const satisfies readonly PlaygroundScene<WealthSceneId>[];
 
 // Lo snapshot della Banca d'Italia. Le scene non vengono disegnate senza (lo controlla la
@@ -129,7 +94,9 @@ function optionalNumber(value: number | null): number | null {
 function wealthSource(ctx: AppContext): string {
   const source = wealthData(ctx).source;
   const link = source.fileUrl ? ` · <a href="${escapeHtml(source.fileUrl)}" target="_blank" rel="noreferrer">${t`apri i dati`} ↗</a>` : "";
-  return `${t`Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)`}${link}`;
+  // La riga della fonte dice anche la sigla della serie e il giorno in cui il portale l'ha letta (D38).
+  const read = source.retrievedAt ? ` · ${escapeHtml(t`dati letti il ${formatDate(source.retrievedAt)}`)}` : "";
+  return `${t`Fonte: Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie (statistiche sperimentali)`} · DWA${link}${read}`;
 }
 
 // Le fasce della classifica come le pubblica la fonte: la metà meno ricca in un
@@ -455,55 +422,24 @@ function hasTotalAssets(row: WealthSeriesRow): row is WealthSeriesRowWithAssets 
   return Number.isFinite(row.totalAssets);
 }
 
-// Le tre misure della serie nel tempo: i valori che l'interruttore sotto il grafico scrive nella
-// scelta, e i soli che ?misura= può avere in «Com'è cambiata nel tempo?».
-const WEALTH_TOTAL_MEASURES = ["median", "mean", "total"] as const;
-type WealthTotalMeasureId = (typeof WEALTH_TOTAL_MEASURES)[number];
+// Il valore di una riga in ognuna delle tre misure della serie nel tempo: la mediana disegnata dalla
+// prima scheda, la media e il totale nei suoi dettagli. wealthUrlValues accetta da un link solo gli
+// anni in cui la mediana c'è.
+const WEALTH_TOTAL_VALUE = {
+  median: (row: WealthSeriesRow): number | null => row.medianWealth,
+  mean: (row: WealthSeriesRow): number | null => row.perHousehold.netWealth,
+  total: (row: WealthSeriesRow): number | null => row.netWealth
+} as const;
 
-// Il valore di una riga in ogni misura: lo leggono la scena e wealthUrlValues, che da un link
-// accetta solo gli anni in cui la misura c'è.
-const WEALTH_TOTAL_VALUE: Readonly<Record<WealthTotalMeasureId, (row: WealthSeriesRow) => number | null>> = {
-  median: row => row.medianWealth,
-  mean: row => row.perHousehold.netWealth,
-  total: row => row.netWealth
-};
-
-// Una misura della serie nel tempo: label è il nome per esteso sopra la cifra, short la voce
-// dell'interruttore sotto il grafico, note la glossa sotto la cifra.
-interface WealthTotalMeasure {
-  readonly label: string;
-  readonly short: string;
-  readonly note: string;
-  readonly value: (row: WealthSeriesRow) => number | null;
-}
-
-function isWealthTotalMeasureId(value: string | number | null): value is WealthTotalMeasureId {
-  return WEALTH_TOTAL_MEASURES.some(item => item === value);
-}
-
+// «Quanto possiede la famiglia di mezzo?» (D38): una linea sola, il patrimonio mediano, la risposta
+// della frase d'apertura seguita nel tempo. La media per famiglia e il totale nazionale dello stesso
+// anno stanno nei dettagli: l'interruttore «Mediana / Media / Totale» sotto il grafico non c'è più
+// (?misura= dei link vecchi si ignora, la scheda apre sulla mediana).
 function renderWealthTotalScene(ctx: AppContext): SceneView {
   const data = wealthData(ctx);
   const selection = wealthSelection(ctx, "quanto");
-  const measures: Readonly<Record<WealthTotalMeasureId, WealthTotalMeasure>> = {
-    median: {
-      label: t`Mediana per famiglia`,
-      short: t`Mediana`,
-      note: t`metà delle famiglie possiede meno, metà possiede di più`,
-      value: WEALTH_TOTAL_VALUE.median
-    },
-    mean: {
-      label: t`Media per famiglia`,
-      short: t`Media`,
-      note: t`il totale nazionale diviso per il numero di famiglie`,
-      value: WEALTH_TOTAL_VALUE.mean
-    },
-    total: { label: t`Totale nazionale`, short: t`Totale`, note: t`il patrimonio netto di tutte le famiglie messe insieme`, value: WEALTH_TOTAL_VALUE.total }
-  };
-  const requested = chosen(selection, "measure");
-  const measureId: WealthTotalMeasureId = isWealthTotalMeasureId(requested) ? requested : "median";
-  const measure = measures[measureId];
   const points: readonly WealthTimePoint[] = data.series
-    .map(row => ({ year: row.year, value: measure.value(row) }))
+    .map(row => ({ year: row.year, value: WEALTH_TOTAL_VALUE.median(row) }))
     .filter(hasFiniteValue)
     .map(item => ({ year: item.year, value: item.value * inflationFactor(ctx, item.year) }));
   if (!points.length) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, wealthSource(ctx));
@@ -514,8 +450,8 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     data.series.find(item => item.year === selected.year),
     `riga della serie per il ${selected.year}`
   );
-  // La domanda della scheda è com'è cambiata: la variazione dal primo anno con la stessa base di
-  // prezzo sta sotto la risposta, detta come calcolo del portale.
+  const factor = inflationFactor(ctx, selected.year);
+  // La variazione dal primo anno con la stessa base di prezzo, detta come calcolo del portale.
   const first = must(
     points.find(item => samePriceBasis(ctx, item.year, selected.year)),
     "primo anno con la stessa base di prezzo"
@@ -528,44 +464,56 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
           formatCompactMoney(selected.value - first.value, { signed: true }),
           withRevaluedNote(ctx, t`${formatPercent(changePercent(selected.value, first.value))}, calcolo del portale`, selected.year)
         );
+  const mean = WEALTH_TOTAL_VALUE.mean(row);
+  const total = WEALTH_TOTAL_VALUE.total(row);
   // Il rapporto fra media e mediana esce solo se la fonte pubblica entrambe: con una delle due
   // mancante la frase non si scrive, invece di dividere per un valore inventato.
-  const meanPerHousehold = row.perHousehold.netWealth;
-  const meanOverMedian = meanPerHousehold !== null && row.medianWealth ? meanPerHousehold / row.medianWealth : null;
+  const meanOverMedian = mean !== null && row.medianWealth ? mean / row.medianWealth : null;
   const ratioNote =
     meanOverMedian === null
       ? ""
       : ` ${t`Nel ${selected.year} la media è ${decimalFormatter.format(meanOverMedian)} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.`}`;
+  const ariaTitle = t`Patrimonio della famiglia di mezzo (mediana) dal ${firstPoint.year} al ${latestPoint.year}`;
   return {
     controls: "",
-    // La misura si sceglie sotto il grafico, con le tre voci in vista: il grafico viene prima.
-    stage:
-      echartsStage(t`Patrimonio netto delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`, true) +
-      stageSwitch(
-        "measure",
-        t`Misura del grafico`,
-        Object.entries(measures).map(([value, item]) => ({ value, label: item.short })),
-        measureId
-      ),
+    stage: lightChartStage(ariaTitle),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
+        valueLabel: t`Patrimonio mediano`,
         money: true,
         anatomy: true,
-        // Stesso testo dello stage, misura compresa: senza, lo screen reader sentiva lo stesso
-        // nome per una serie in euro per famiglia e per una in miliardi nazionali.
-        ariaTitle: t`Patrimonio netto delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${measure.label.toLocaleLowerCase(LANG)})`,
+        ariaTitle,
         onSelectYear: year => {
           selection["focus"] = String(year);
           renderWealthExplorer(ctx, "quanto");
         }
       });
     },
-    readout: metric(`${measure.label}, ${selected.year}`, formatCompactMoney(selected.value), withRevaluedNote(ctx, measure.note, selected.year)) + change,
+    // La cifra grande segue l'anno scelto: la stessa funzione la scrive nell'HTML (scripts/build-leads.ts).
+    readout:
+      metricFigure(wealthMedianFigure(t, MONEY_FORMATTERS, data.coverage, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
+      metric(
+        t`Media per famiglia, ${selected.year}`,
+        mean === null ? null : formatCompactMoney(mean * factor),
+        withRevaluedNote(ctx, t`il totale nazionale diviso per il numero di famiglie`, selected.year)
+      ) +
+      metric(
+        t`Tutte le famiglie, ${selected.year}`,
+        total === null ? null : formatCompactMoney(total * factor),
+        withRevaluedNote(ctx, t`il patrimonio netto di tutte le famiglie messe insieme`, selected.year)
+      ) +
+      change +
+      // La mediana porta al vocabolario, dove c'è l'esempio con i numeri.
+      `<p>${glossaryLink("mediana", t`Mediana e media: l’esempio con i numeri nel vocabolario`, LOCALE_TAG)}</p>`,
+    caption:
+      ctx.state.valueMode === "real"
+        ? t`La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro rivalutati a oggi dal portale, su dati Banca d’Italia.`
+        : t`La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato.`,
     boundary: t`Case e immobili sono contati a valore di mercato: quando i loro prezzi salgono, il patrimonio sale anche senza nuovi risparmi.`,
     method: `${t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.`} ${t`Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
     amounts: "euro",
-    money: { year: selected.year, nominalValue: measure.value(row) },
+    money: { year: selected.year, nominalValue: row.medianWealth },
     source: wealthSource(ctx)
   };
 }
@@ -821,20 +769,14 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   return {
     controls: bandControl,
     year: yearRow,
-    stage: categoryBarStage(
-      items,
-      selected,
-      group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`
-    ),
-    mount: stage => {
-      mountCategoryBars(ctx, stage, items, selected.key, key => {
-        selection["slice"] = key;
-        renderWealthExplorer(ctx, "composizione");
-        // Il tocco su una barra è una scelta come quello sui pulsanti sotto: va nell'URL subito. Il
-        // tocco ha già reso questa la scheda dell'URL (pointerdown in mountPlayground).
-        document.dispatchEvent(new Event("capturepagestate"));
-      });
-    },
+    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, la riga è il pulsante; la voce
+    // della risposta (le case all'apertura) nel primario.
+    stage: categoryListStage(items, {
+      ariaLabel: group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`,
+      // Premuta solo la voce toccata dal lettore: quella di partenza è la risposta, nel primario.
+      selected: selection["slice"] === undefined ? null : selected.key,
+      highlight: [selected.key]
+    }),
     // La cifra grande è la voce scelta (le case, all'apertura), non il totale delle attività: il
     // tocco su una barra la cambia. Sotto, il patrimonio netto con i debiti già tolti.
     readout:
@@ -876,6 +818,9 @@ interface WealthDistributionItem extends CategoryBarItem {
   readonly share: number;
 }
 
+// «Quanto ne ha il 10% più ricco?» (D38): un elenco solo, una riga per fascia con nome, barra e
+// «% · €». La risposta è la quota del 10% più ricco e non cambia toccando una riga: la riga toccata
+// dice la sua media per famiglia dentro «Dettagli». «Il 5% più ricco» non c'è più.
 function renderWealthDistributionScene(ctx: AppContext): SceneView {
   const data = wealthData(ctx);
   const rows = data.series.filter(hasNetWealth);
@@ -914,21 +859,20 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     items.find(item => item.key === "d10"),
     "fascia del 10% più ricco"
   );
-  // Senza una scelta del lettore la cifra grande è il 10% più ricco: la domanda del titolo.
-  const selected = items.find(item => item.key === selection["slice"]) ?? top;
-  // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Barre e
-  // pulsanti si misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento
-  // la somma delle sei fasce trasformerebbe il 60,6% della frase in cima in un 60,7% sulla barra.
-  // Se un anno sommasse a 100 la frase non servirebbe, quindi si accende solo quando serve.
+  // La fascia che il lettore ha toccato: nessuna finché non ne tocca una.
+  const picked = items.find(item => item.key === selection["slice"]) ?? null;
+  // Le quote pubblicate sono arrotondate a un decimale e sommano a 99,9, non a 100. Le righe si
+  // misurano sul patrimonio di tutte le famiglie, come la risposta: riportare a cento la somma delle
+  // sei fasce trasformerebbe il 60,6% della frase in un 60,7% sulla riga. La frase si accende solo
+  // quando serve.
   const nationalTotal = row.netWealth * factor;
   const shareSum = items.reduce((sum, item) => sum + item.share, 0);
   const roundingNote =
     Math.abs(shareSum - 100) < 0.05
       ? ""
       : ` ${t`Le quote pubblicate sono arrotondate a un decimale e sommano a ${decimalFormatter.format(shareSum)}%: le mostriamo come sono, senza riportarle a 100%.`}`;
-  const top5Share = optionalNumber(row.top5Share);
-  // L'indice di Gini resta scritto, nel metodo: è la misura ufficiale di concentrazione, ma è
-  // un numero da spiegare, e in cima alla pagina basta la quota del 10% più ricco.
+  // L'indice di Gini resta scritto, nel metodo: è la misura ufficiale di concentrazione, ma è un
+  // numero da spiegare, e nella scheda basta la quota del 10% più ricco.
   const gini = optionalNumber(row.gini);
   const giniNote =
     gini === null
@@ -938,32 +882,18 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     controls: "",
     year: yearRow,
     // Le quote delle fasce sono quelle che la Banca d'Italia pubblica, non un calcolo del portale: la
-    // riga sotto le barre lo dice.
-    stage: categoryBarStage(items, selected, t`Ricchezza netta per fascia di famiglie`, { base: nationalTotal, sharesFrom: "source" }),
-    mount: stage => {
-      mountCategoryBars(
-        ctx,
-        stage,
-        items,
-        selected.key,
-        key => {
-          selection["slice"] = key;
-          renderWealthExplorer(ctx, "distribuzione");
-          // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
-          document.dispatchEvent(new Event("capturepagestate"));
-        },
-        { base: nationalTotal }
-      );
-    },
-    // La cifra grande è la fascia scelta, il 10% più ricco all'apertura: la domanda del titolo.
+    // didascalia lo dice.
+    stage: categoryListStage(items, {
+      ariaLabel: t`Ricchezza netta per fascia di famiglie nel ${year}: quota di ogni fascia come la pubblica la Banca d’Italia`,
+      selected: picked?.key ?? null,
+      highlight: ["d10"],
+      base: nationalTotal
+    }),
     readout:
-      // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
-      metricFigure(wealthShareFigure(t, MONEY_FORMATTERS, data.coverage, selected.short, selected.share, year)) +
-      metric(
-        t`Il 5% più ricco`,
-        top5Share === null ? t`n.d.` : `${decimalFormatter.format(top5Share)}%`,
-        t`cinque famiglie su cento, cioè la metà di sopra del 10% più ricco: da sole hanno quasi tutta la quota della sua barra, qui sopra`
-      ),
+      // La stessa funzione scrive la risposta nell'HTML per la prima resa (scripts/build-leads.ts).
+      metricFigure(wealthTopFigure(t, MONEY_FORMATTERS, data.coverage, top.share, year)) +
+      (picked === null ? "" : metric(t`${picked.short}, ${year}`, `${decimalFormatter.format(picked.share)}%`, withRevaluedNote(ctx, picked.label, year))),
+    caption: t`Quote come le pubblica la Banca d’Italia. La metà meno ricca raggruppa 50 famiglie su 100, le altre fasce 10 ciascuna.`,
     boundary: t`Le fasce non contengono lo stesso numero di famiglie: la metà meno ricca ne raggruppa cinquanta su cento, le altre dieci ciascuna.`,
     method:
       t`Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.${roundingNote} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.` +
@@ -1057,7 +987,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
       WEALTH_DEPOSIT_VIEWS.map(item => ({ value: item.key, label: item.label })),
       view.key
     ),
-    stage: echartsStage(t`Conti e depositi delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`, true),
+    stage: lightChartStage(t`Conti e depositi delle famiglie dal ${firstPoint.year} al ${latestPoint.year} (${view.label.toLocaleLowerCase(LANG)})`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
@@ -1128,10 +1058,7 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
   const ratio = bottomRow.perHousehold.netWealth > 0 ? topRow.perHousehold.netWealth / bottomRow.perHousehold.netWealth : null;
   return {
     controls: "",
-    stage: echartsStage(
-      t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`,
-      true
-    ),
+    stage: lightChartStage(t`Distanza fra il patrimonio medio del 10% più ricco e quello della metà meno ricca, dal ${firstPoint.year} al ${latestPoint.year}`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: formatCompactMoney,
@@ -1276,20 +1203,14 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
     items.find(item => item.key === selected.key),
     "fascia scelta"
   );
-  // Ogni cifra un posto solo: il guadagno in euro sulla barra (e, per la fascia scelta, nella
-  // risposta), quanto vale sul patrimonio che la fascia ha già nel suo pulsante, il fondo scala
-  // nella riga sotto le barre. Prima la scena aveva barre sue, sottili, e la stessa cifra stava
-  // due volte (sulla barra e nelle cifre sotto).
+  // Un elenco solo (D38): una riga per fascia con il nome, la barra e la cifra, il guadagno in euro e
+  // quanto vale sul patrimonio che la famiglia media della fascia ha già. Le barre stanno sulla stessa
+  // scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%. La fascia toccata
+  // diventa la risposta.
   const relGainOf = (item: CategoryBarItem): number | null => gains.find(band => band.key === item.key)?.relGain ?? null;
-  const figures: CategoryBarFigures = {
-    bar: item => `+${formatCompactMoney(item.value)}`,
-    button: item => {
-      const relGain = relGainOf(item);
-      return relGain === null ? t`n.d. sul patrimonio che ha già` : t`+${decimalFormatter.format(relGain)}% sul patrimonio che ha già`;
-    },
-    note: t`Sulle barre il guadagno in euro, sulla stessa scala con le case a +10, +20 o +30%: il fondo è il guadagno più alto a +30%, ${formatCompactMoney(fullScaleGain)}. Nei pulsanti, quanto vale sul patrimonio netto che la famiglia media della fascia ha già. Calcoli del portale.`,
-    aria: values =>
-      t`Guadagno in euro della famiglia media di ogni fascia: ${values}. Ogni fascia è anche un pulsante qui sotto, con il guadagno in percentuale del patrimonio che ha già.`
+  const rowFigure = (item: CategoryBarItem): string => {
+    const relGain = relGainOf(item);
+    return relGain === null ? `+${formatCompactMoney(item.value)}` : t`+${formatCompactMoney(item.value)} · +${decimalFormatter.format(relGain)}%`;
   };
   return {
     controls: controlSelect(
@@ -1302,22 +1223,13 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
       ],
       String(pct)
     ),
-    stage: categoryBarStage(items, selectedItem, t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}`, { base: fullScaleGain, figures }),
-    mount: stage => {
-      mountCategoryBars(
-        ctx,
-        stage,
-        items,
-        selectedItem.key,
-        key => {
-          selection["slice"] = key;
-          renderWealthExplorer(ctx, "scenario");
-          // Il tocco su una barra va nell'URL subito, come i pulsanti sotto.
-          document.dispatchEvent(new Event("capturepagestate"));
-        },
-        { base: fullScaleGain, figures }
-      );
-    },
+    stage: categoryListStage(items, {
+      ariaLabel: t`Quanto guadagnerebbe la famiglia media di ogni fascia nel ${row.year}, con le case a +${pct}%: guadagno in euro e in percentuale del patrimonio che ha già`,
+      selected: selection["slice"] === undefined ? null : selectedItem.key,
+      highlight: [selectedItem.key],
+      base: fullScaleGain,
+      figure: rowFigure
+    }),
     readout:
       metric(
         t`${selected.short}, ${row.year}`,
@@ -1331,6 +1243,7 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
         `${decimalFormatter.format(topBand.share)}% → ${decimalFormatter.format(topBand.newShare)}%`,
         t`la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce`
       ),
+    caption: t`Simulazione del portale: per ogni fascia il guadagno in euro e quanto vale sul patrimonio che ha già. Barre sulla scala del rincaro a +30%.`,
     boundary: t`Si muove solo il valore delle case: affitti, mutui, altri prezzi e comportamenti restano quelli dell’ultimo anno.`,
     method: t`È una simulazione del portale, non un dato pubblicato, fatta sull’ultimo anno disponibile. Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.`,
     amounts: "euro",
@@ -1392,7 +1305,7 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
       WEALTH_LADDER_TENURES.map(item => ({ value: item.id, label: item.label })),
       tenure.id
     ),
-    stage: echartsStage(t`Quota di persone con costi della casa oltre il 40% del reddito, dal ${first.year} al ${latestPoint.year}: ${tenure.label}`, true),
+    stage: lightChartStage(t`Quota di persone con costi della casa oltre il 40% del reddito, dal ${first.year} al ${latestPoint.year}: ${tenure.label}`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: percent,
@@ -1439,7 +1352,7 @@ function renderWealthLadderScene(ctx: AppContext): SceneView {
 // L'id della scheda di una scena nella pagina: la prima è #wealth-playground, com'era il pannello
 // unico, così i link vecchi a quell'ancora portano alla prima scheda.
 function wealthSectionId(scene: WealthSceneId): string {
-  return scene === "distribuzione" ? "wealth-playground" : `wealth-${scene}`;
+  return scene === "quanto" ? "wealth-playground" : `wealth-${scene}`;
 }
 
 // Gli anni come li scrive l'URL.
@@ -1461,11 +1374,8 @@ function wealthUrlValues(ctx: AppContext, sceneId: WealthSceneId, restored: Scen
       return { year: wealthUrlYears(data.series.filter(hasNetWealth)), slice: groupKeys };
     case "composizione":
       return { year: wealthUrlYears(data.series.filter(hasTotalAssets)), band: ["all", "confronto", ...groupKeys], slice: WEALTH_COMPOSITION_KEYS };
-    case "quanto": {
-      const requested = restored["measure"] ?? null;
-      const measure = isWealthTotalMeasureId(requested) ? requested : "median";
-      return { measure: WEALTH_TOTAL_MEASURES, focus: wealthUrlYears(data.series.filter(row => Number.isFinite(WEALTH_TOTAL_VALUE[measure](row)))) };
-    }
+    case "quanto":
+      return { focus: wealthUrlYears(data.series.filter(row => Number.isFinite(WEALTH_TOTAL_VALUE.median(row)))) };
     case "distanza": {
       const top = findWealthGroup(data, "d10");
       const bottom = findWealthGroup(data, "b50");
@@ -1488,15 +1398,17 @@ function wealthUrlValues(ctx: AppContext, sceneId: WealthSceneId, restored: Scen
   }
 }
 
-// Sette schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello solo:
-// due in vista (con «Dove ti collochi?» in mezzo) e cinque nel dettaglio in fondo. Il mazzo resta
-// dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli di Condividi dice a quale
-// scheda appartengono ?anno=, ?voce= e le altre scelte. Come per debito e pensioni, il pannello
-// nasce con il contesto in mano: niente controller costruito all'import.
+// Sette schede fisse, una per scena, tutte leggere (D38): due in vista (con «Dove ti collochi?» in
+// mezzo) e cinque in «Altre domande sulla ricchezza», in fondo. La prima dice nella didascalia come si
+// sceglie un anno. Il mazzo resta dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in
+// quelli di Condividi dice a quale scheda appartengono ?anno=, ?voce= e le altre scelte. Come per
+// debito e pensioni, il pannello nasce con il contesto in mano: niente controller costruito all'import.
 export function createWealthPlayground(ctx: AppContext): PlaygroundController {
   const cards = wealthScenes.map(scene =>
     mountPlayground<WealthSceneId>(ctx, {
       anatomy: true,
+      light: true,
+      touchHint: scene.id === "quanto",
       fixedScene: scene.id,
       chartStateKey: `ricchezza.${scene.id}`,
       deck: {
@@ -1511,7 +1423,7 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
       sceneUrlKeys: {
         distribuzione: { year: "anno", slice: "voce" },
         composizione: { year: "anno", band: "fascia", slice: "voce" },
-        quanto: { focus: "anno", measure: "misura" },
+        quanto: { focus: "anno" },
         distanza: { focus: "anno" },
         scenario: { pct: "rincaro", slice: "voce" },
         gradino: { focus: "anno", tenure: "abitazione" },
@@ -1528,22 +1440,24 @@ export function createWealthPlayground(ctx: AppContext): PlaygroundController {
         gradino: () => renderWealthLadderScene(ctx),
         conti: () => renderWealthDepositsScene(ctx)
       },
-      // La prima scheda non ha titolo né occhiello suoi: la sua domanda è il titolo della pagina,
-      // e la risposta la frase sotto. Nessuna scheda porta l'occhiello «Analisi interattiva».
+      // Ogni scheda ha la sua domanda e nessun occhiello (D38); niente commutatore degli euro nella
+      // scheda: sta in testa alla pagina. La didascalia è il nodo -boundary, sotto il grafico.
       elementsFor: () => {
         const prefix = wealthSectionId(scene.id);
+        const details = document.getElementById(`${prefix}-details`);
         return {
           deck: null,
           number: null,
           title: document.getElementById(`${prefix}-title`),
-          lead: document.getElementById(`${prefix}-lead`),
+          lead: null,
           controls: document.getElementById(`${prefix}-controls`),
           stage: document.getElementById(`${prefix}-stage`),
           readout: document.getElementById(`${prefix}-readout`),
           boundary: document.getElementById(`${prefix}-boundary`),
           source: document.getElementById(`${prefix}-source`),
           playground: document.getElementById(prefix),
-          euro: document.getElementById(`${prefix}-euro`)
+          details: details instanceof HTMLDetailsElement ? details : null,
+          method: document.getElementById(`${prefix}-method`)
         };
       },
       guard: () => !!(ctx.state.wealth && ctx.state.households),
@@ -1595,7 +1509,7 @@ export function restoreWealthLocation(): void {
   const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
     sceneParam: "scene",
     cards: Object.fromEntries(wealthScenes.map(scene => [scene.id, wealthSectionId(scene.id)])),
-    firstCard: wealthSectionId("distribuzione"),
+    firstCard: wealthSectionId("quanto"),
     sceneAnchors: ["wealth-playground", "wealth-playground-stage", "ricchezza-esplora"]
   });
   const target = id === null ? null : document.getElementById(id);

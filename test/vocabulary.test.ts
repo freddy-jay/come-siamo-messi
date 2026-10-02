@@ -151,7 +151,6 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     ["app/wealth.ts", "mediana"],
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
-    ["come-va.ts", "pressione-fiscale"],
     ["app/tax-receipt.ts", "scaglione"]
   ];
   for (const [file, id] of modules) {
@@ -165,7 +164,11 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     // nota «Come vengono rivalutati gli euro», che #35 e #39 hanno tolto (le schede hanno
     // l'interruttore «In euro di oggi»). Sulle tre pagine non resta un testo che nomini la
     // rivalutazione: la glossa va ridata nell'anatomia delle schede, o la promessa va tolta.
-    ["regioni.html", "residuo-fiscale"]
+    ["regioni.html", "residuo-fiscale"],
+    // Con la scheda leggera (D38) le glosse del PIL e della pressione fiscale non le scrive più
+    // come-va.ts sotto il titolo della scheda: stanno, in una riga, nell'apertura della pagina.
+    ["crescita.html", "pil"],
+    ["pressione-fiscale.html", "pressione-fiscale"]
   ];
   for (const [page, id] of pages) {
     assert.ok((await readText(`public/${page}`)).includes(`href="/vocabolario#${id}"`), `public/${page}: manca il collegamento a #${id}`);

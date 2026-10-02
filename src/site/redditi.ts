@@ -45,7 +45,8 @@ interface FormNode extends HTMLElement {
 }
 
 interface ValueNode extends ControlNode {
-  readonly value: string;
+  // Scrivibile: il confronto porta la tabella sulla fascia d’età scelta dal lettore.
+  value: string;
 }
 
 interface AmountNode extends ValueNode {
@@ -194,6 +195,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   }
 
   let openRow: number | null = null;
+  // La classe MEF del lettore, dopo il confronto: la sua fascia si vede segnata nella tabella, e sul
+  // telefono la tabella mostra la fascia d'età con cui si è confrontato.
+  let yours: number | null = null;
   const compactBand = (row: BandRow): string => {
     const first = must(data.bands[must(row.indices[0], "prima classe della fascia")], "classe di reddito della fascia");
     const last = must(data.bands[must(row.indices.at(-1), "ultima classe della fascia")], "classe di reddito della fascia");
@@ -315,7 +319,9 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
             t`Le percentuali dettagliate conservano i decimali; un intervallo segnala celle non pubblicate dalla fonte. Nelle fasce positive il limite inferiore è escluso, quello superiore incluso.` +
             "</p></div>";
           return (
-            '<tr class="income-data-row"><th scope="row"><button type="button" class="income-band-button" ' +
+            '<tr class="income-data-row' +
+            (yours !== null && row.indices.includes(yours) ? " is-yours" : "") +
+            '"><th scope="row"><button type="button" class="income-band-button" ' +
             toggleAttributes(i) +
             ' aria-label="' +
             escapeHtml(t`Dettagli: ${row.label}`) +
@@ -384,6 +390,10 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     if (!valid) {
       error.textContent = t`Inserisci un reddito in cifre. Vanno bene anche zero e importi negativi.`;
       resultRoot.replaceChildren();
+      if (yours !== null) {
+        yours = null;
+        renderTable();
+      }
       return;
     }
     const group = data.groups.find(group => group.key === age.value);
@@ -393,18 +403,47 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     const low = (comparison.below[0] / comparison.total) * 100;
     const high = (comparison.below[1] / comparison.total) * 100;
     const band = must(data.bands[comparison.index], "classe di reddito del confronto");
-    // Il numero grande apre la frase, senza articolo: "il 69%" ma "l'81%" non si può decidere a priori.
+    // La tabella qui sotto segna la fascia del lettore e, sul telefono, mostra la sua fascia d'età.
+    if (yours !== comparison.index || distributionCohort !== age.value) {
+      yours = comparison.index;
+      if (cohortKeys.includes(age.value)) {
+        distributionCohort = age.value;
+        distributionAge.value = age.value;
+      }
+      renderTable();
+    }
+    // La risposta in decimi (D38): «Fra 7 e 8 su 10», senza decimali e senza il complemento. Gli
+    // estremi dell'intervallo si arrotondano al decimo più vicino; l'intervallo esatto, con i
+    // decimali, sta nei dettagli.
+    const lowTenth = Math.round(low / 10);
+    const highTenth = Math.round(high / 10);
+    const people = group ? t`contribuenti di ${label}` : t`contribuenti italiani`;
+    const [figure, rest] =
+      lowTenth === highTenth
+        ? lowTenth === 0
+          ? [t`Quasi nessuno`, t`dei ${people} dichiara meno di te`]
+          : lowTenth === 10
+            ? [t`Quasi tutti`, t`i ${people} dichiarano meno di te`]
+            : lowTenth === 1
+              ? [t`Circa 1 su 10`, t`dei ${people} dichiara meno di te`]
+              : [t`Circa ${lowTenth} su 10`, t`dei ${people} dichiarano meno di te`]
+        : [t`Fra ${lowTenth} e ${highTenth} su 10`, t`dei ${people} dichiarano meno di te`];
     const who = group ? t`dei contribuenti di ${label} dichiara meno di te` : t`dei contribuenti italiani dichiara meno di te`;
+    // I dettagli restano aperti se il lettore li aveva aperti: l'attributo open sta nel markup.
+    const resultOpen = /<details class="card-details"[^>]*\sopen/.test(resultRoot.innerHTML);
     resultRoot.innerHTML = `<article class="income-result-card">
       <p class="eyebrow">${escapeHtml(money(value))} · ${escapeHtml(label)}</p>
-      <h3><strong>${escapeHtml(percentRange(comparison.below, comparison.total))}</strong><span>${escapeHtml(who)}</span></h3>
-      <p>${escapeHtml(t`Nei dati MEF sei nella classe «${band.label}» (euro). Il confronto comprende ${integer.format(comparison.total)} contribuenti.`)}</p>
+      <h3><strong>${escapeHtml(figure)}</strong><span>${escapeHtml(rest)}</span></h3>
       <div class="income-rank" aria-hidden="true"><span class="income-rank-half"></span><span class="income-rank-band" style="left:clamp(0%, ${low}%, calc(100% - 8px));width:${high - low}%"></span></div>
       <div class="income-rank-axis" aria-hidden="true"><span>${escapeHtml(t`0% dichiara meno`)}</span><span class="income-rank-mid">${escapeHtml(t`metà`)}</span><span>${escapeHtml(t`100% dichiara meno`)}</span></div>
-      <p class="income-rank-source">${escapeHtml(t`Posizione sulla barra: calcolo del portale sui dati MEF, anno d’imposta ${data.taxYear}.`)}</p>
-      <p>${escapeHtml(t`La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.`)}</p>
-      <div class="income-result-metrics"><div><strong>${escapeHtml(percentRange(comparison.above, comparison.total))}</strong><span>${escapeHtml(t`dichiara più di te`)}</span></div><div><strong>${escapeHtml(numberRange(comparison.sameBand))}</strong><span>${escapeHtml(t`contribuenti nella tua stessa classe`)}</span></div></div>
-      </article>${group ? `<p class="income-national"><strong>${escapeHtml(t`E rispetto a tutta Italia?`)}</strong> <strong>${escapeHtml(percentRange(national.below, national.total))}</strong> ${escapeHtml(t`dei ${integer.format(data.total)} contribuenti di tutte le età dichiara meno di te.`)}</p>` : ""}`;
+      <p class="income-rank-source">${escapeHtml(t`Sei nella classe MEF «${band.label}» (euro). La fascia è l’intervallo possibile: calcolo del portale sui dati MEF ${data.taxYear}.`)}</p>
+      <details class="card-details"${resultOpen ? " open" : ""}><summary>${escapeHtml(t`Dettagli, metodo e fonte`)}</summary><div class="card-details-body">
+        <p><strong>${escapeHtml(percentRange(comparison.below, comparison.total))}</strong> ${escapeHtml(who)}.</p>
+        <p>${escapeHtml(t`Nella tua classe MEF ci sono ${numberRange(comparison.sameBand)} contribuenti; il confronto ne comprende ${integer.format(comparison.total)}.`)}</p>
+        <p>${escapeHtml(t`La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.`)}</p>
+        ${group ? `<p><strong>${escapeHtml(t`E rispetto a tutta Italia?`)}</strong> <strong>${escapeHtml(percentRange(national.below, national.total))}</strong> ${escapeHtml(t`dei ${integer.format(data.total)} contribuenti di tutte le età dichiara meno di te.`)}</p>` : ""}
+      </div></details>
+      </article>`;
   }
 
   renderLead();

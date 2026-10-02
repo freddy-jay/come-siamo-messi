@@ -173,11 +173,11 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 });
 
 // La pagina apre con la domanda del menu e la risposta (lo stock in euro e in % del PIL, scritta
-// dal codice), poi lo stock nel tempo, gli interessi e chi possiede il debito in tre schede sempre
-// aperte; la forma e la durata del debito restano raggiungibili in due dettagli, e il confronto
-// europeo sta sotto. Niente mazzo, niente comando in cima, niente righe di ancore sotto la prima
+// dal codice) e l'unico «Come pubblicato / Rivalutato a oggi» sotto la frase (D38). Poi tre schede
+// leggere: quanto è grande il debito, gli interessi, chi lo possiede; la forma e la durata stanno in
+// «Altre domande sul debito», e il confronto europeo sotto. Niente mazzo né ancore sotto la prima
 // scheda: sarebbero un secondo modo di navigare la pagina.
-void test("la pagina del debito apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
+void test("la pagina del debito apre con la risposta, tre schede leggere e le altre domande in un dettaglio", async () => {
   for (const page of ["../public/debito-pubblico.html", "../public/en/debito-pubblico.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.match(html, /id="debito"/);
@@ -185,42 +185,40 @@ void test("la pagina del debito apre con la risposta e tiene schede e dettagli r
     // con la cifra: test/leads.test.ts controlla che dica quello che dice debt.json.
     assert.match(html, /<b id="debito-intro-answer" data-lead="debt">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta con la cifra già nell'HTML`);
     assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi la prima volta`);
-    assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
+    assert.equal((html.match(/id="value-mode-switch"/g) ?? []).length, 1, `${page}: un solo interruttore degli euro, in testa alla pagina`);
+    assert.match(html, /<div class="view-switch value-switch opener-switch" id="value-mode-switch"/, `${page}: l’interruttore sotto la frase d’apertura`);
     assert.doesNotMatch(html, /id="debt-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    // Gli interessi sono una scheda come le altre: stessa anatomia, interruttore «In euro di oggi»
-    // compreso (#debt-interest-euro). Prima avevano uno stile loro e ripetevano le cifre della testa.
-    assert.doesNotMatch(html, /id="interest-chart"|class="analysis-card" id="debt-interest"/, `${page}: gli interessi non hanno più una scheda a parte`);
+    assert.doesNotMatch(html, /id="debt-[a-z]+-euro"/, `${page}: nessun interruttore degli euro dentro le schede`);
     for (const id of ["debt-playground", "debt-interest", "debt-holders", "debt-instruments", "debt-maturity"]) {
-      for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
+      assert.match(
+        html,
+        new RegExp(`<article class="analysis-playground playground-split playground-light" id="${id}"`),
+        `${page}: #${id} è una scheda leggera`
+      );
+      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
         assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
     }
-    const order = [
-      "debito-intro-answer",
-      "debt-playground",
-      "debt-interest",
-      "debt-holders",
-      "debt-instruments-detail",
-      "debt-maturity-detail",
-      "confronto-europeo"
-    ].map(id => html.indexOf(`id="${id}"`));
+    // Le tre schede in vista hanno la risposta già nell'HTML (D33).
+    for (const name of ["debt-card", "debt-interest-card", "debt-holders-card"])
+      assert.match(html, new RegExp(`data-lead="${name}-value">[^<]*\\d`), `${page}: la risposta di ${name} già nell'HTML`);
+    const order = ["debito-intro-answer", "debt-playground", "debt-interest", "debt-holders", "debt-more", "confronto-europeo"].map(id =>
+      html.indexOf(`id="${id}"`)
+    );
     assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: risposta, stock, interessi, detentori, i due dettagli, poi il confronto europeo`
+      `${page}: risposta, stock, interessi, detentori, le altre domande, poi il confronto europeo`
     );
-    // Forma e durata stanno nei dettagli chiusi; stock, interessi e detentori restano aperti.
-    for (const id of ["debt-instruments", "debt-maturity"])
-      assert.match(
-        html,
-        new RegExp(`<details class="page-detail" id="${id}-detail">\\s*<summary>[^<]+</summary>\\s*<article[^>]*id="${id}"`),
-        `${page}: #${id} dentro il suo dettaglio`
-      );
-    assert.doesNotMatch(
-      html,
-      /<details[^>]*>\s*<summary>[^<]*<\/summary>\s*<article[^>]*id="debt-(?:playground|holders)"/,
-      `${page}: stock e detentori non stanno in un dettaglio`
-    );
+    assert.equal((html.match(/<details class="page-detail"/g) ?? []).length, 1, `${page}: le altre domande stanno in un dettaglio solo`);
+    const moreStart = html.indexOf('<details class="page-detail" id="debt-more">');
+    const moreEnd = html.indexOf("</details>\n", html.indexOf('id="debt-maturity-details"') + 1);
+    for (const id of ["debt-instruments", "debt-maturity"]) {
+      const at = html.indexOf(`id="${id}"`);
+      assert.ok(at > moreStart && at < html.indexOf('id="confronto-europeo"'), `${page}: #${id} sta nelle altre domande`);
+    }
+    assert.ok(moreEnd > moreStart, `${page}: il dettaglio delle altre domande si chiude`);
+    assert.equal((html.slice(0, moreStart).match(/<article\b/g) ?? []).length, 3, `${page}: tre schede in vista, non di più`);
   }
 });
 

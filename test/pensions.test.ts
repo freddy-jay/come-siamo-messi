@@ -305,11 +305,11 @@ void test("occupati e pensionati nello snapshot sono persone, anno per anno, con
   }
 });
 
-// La pagina apre con la domanda del menu e la frase-risposta, poi la spesa complessiva, chi la
-// paga, quanti occupati ci sono per ogni pensionato e chi la riceve in quattro schede sempre
-// aperte; la missione del bilancio e le previsioni di popolazione restano raggiungibili in due
-// dettagli. Niente mazzo né righe di ancore sotto la prima scheda: sarebbero un secondo modo di
-// navigare la pagina.
+// La pagina apre con la domanda del menu, la frase-risposta e l'unico «Come pubblicato / Rivalutato a
+// oggi» (D38), poi tre schede leggere sempre aperte: la spesa complessiva, quanti occupati ci sono per
+// ogni pensionato, da dove arrivano i soldi. La missione del bilancio e le previsioni di popolazione
+// restano raggiungibili in «Altre domande sulle pensioni». Niente mazzo né righe di ancore sotto la
+// prima scheda: sarebbero un secondo modo di navigare la pagina.
 void test("la pagina delle pensioni apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
@@ -318,27 +318,37 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
     // sync (test/leads.test.ts controlla che sia quella dello snapshot), e il codice la riscrive uguale.
     assert.match(html, /<b id="pensioni-intro-answer" data-lead="pensions">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
     assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
-    assert.doesNotMatch(html, /id="value-mode-switch"/, `${page}: il comando in cima alla pagina è l’interruttore dentro le schede`);
+    // D38: il commutatore degli euro sta una volta sola, nella testa della pagina, e nessuna scheda ha
+    // il suo.
+    assert.equal(html.split('id="value-mode-switch"').length - 1, 1, `${page}: un solo «Come pubblicato / Rivalutato a oggi», in testa`);
+    assert.doesNotMatch(html, /id="[a-z-]+-euro"/, `${page}: nessuna scheda ha il suo commutatore degli euro`);
     assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    for (const id of ["pensions-playground", "pensions-funding", "pensions-workers", "pensions-pensioners", "pensions-retirement"]) {
-      for (const part of ["stage", "readout", "controls", "boundary", "source", "euro"])
+    for (const id of ["pensions-playground", "pensions-funding", "pensions-workers", "pensions-retirement"]) {
+      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
         assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
     }
+    // Ogni scheda ha un solo dettaglio da aprire: «Dettagli, metodo e fonte» (D38).
+    for (const card of html.split('<article class="analysis-playground').slice(1)) {
+      const body = card.slice(0, card.indexOf("</article>"));
+      assert.equal(body.split("<details").length - 1, 1, `${page}: una scheda, un solo dettaglio`);
+      assert.match(body, /<details class="card-details"/, `${page}: il dettaglio della scheda è «Dettagli, metodo e fonte»`);
+    }
+    assert.doesNotMatch(html, /pensions-pensioners/, `${page}: la scheda dei beneficiari non c'è più (D38)`);
     assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto costano le pensioni nel bilancio dello Stato?» deve vivere qui, non più su Analisi");
-    assert.match(html, /id="pension-euro"/);
     const order = [
       "pensioni-intro-answer",
+      "value-mode-switch",
       "pensions-playground",
-      "pensions-funding",
       "pensions-workers",
-      "pensions-pensioners",
-      "pension-state-detail",
-      "pension-projections"
+      "pensions-funding",
+      "pension-more",
+      "pension-budget",
+      "pensions-retirement"
     ].map(id => html.indexOf(`id="${id}"`));
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: risposta, spesa, finanziamento, occupati per pensionato, beneficiari, poi i due dettagli`
+      `${page}: risposta, commutatore, spesa, occupati per pensionato, finanziamento, poi «Altre domande» con bilancio e previsioni`
     );
     assert.ok(!order.includes(-1));
   }
@@ -352,8 +362,8 @@ void test("le scene delle pensioni non scrivono i valori di partenza nella scelt
   const files = ["../src/site/app/pensions.ts", "../src/site/app/pensions-workers.ts"];
   const source = (await Promise.all(files.map(path => readFile(new URL(path, import.meta.url), "utf8")))).join("\n");
   const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
-  // Cinque scene: spesa, finanziamento, occupati per pensionato, beneficiari, chi si avvicina.
-  assert.equal(calls.length, 5, "una chiamata per scena");
+  // Quattro scene: spesa, finanziamento, occupati per pensionato, chi si avvicina.
+  assert.equal(calls.length, 4, "una chiamata per scena");
   for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
   assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
 });

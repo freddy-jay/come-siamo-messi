@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -49,7 +49,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -106,82 +105,107 @@
             <h1 id="debito-title">How much debt do we have, and who holds it?</h1>
           </div>
           <p><b id="debito-intro-answer" data-lead="debt">At the end of 2025 Italy’s public debt is worth €3,095.9bn, 137.1% of GDP.</b> GDP (gross domestic product) is the value of everything Italy produces in a year.</p>
+          <div class="view-switch value-switch opener-switch" id="value-mode-switch" role="group" aria-label="The euro figures on this page: as published or in today’s euros">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          </div>
         </div>
 
-        <article class="analysis-playground playground-split" id="debt-playground" data-skeleton="units" aria-labelledby="debito-title" aria-busy="true">
+        <article class="analysis-playground playground-split playground-light" id="debt-playground" data-skeleton aria-labelledby="debt-playground-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer><div><span data-lead="debt-card-label">2025</span><b data-lead="debt-card-value">137.1%</b><small data-lead="debt-card-note">public debt as a share of GDP</small></div></div></div>
+            <div><h2 id="debt-playground-title">How big is the debt?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-card-label">2025, debt as a % of GDP</span><b data-lead="debt-card-value">137.1%</b></div></div></div>
             <div class="playground-controls" id="debt-playground-controls"></div>
           </header>
-          <div class="playground-stage" id="debt-playground-stage"><p class="playground-loading">Loading the Eurostat debt data…</p></div>
-          <div class="playground-readout" id="debt-playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-          <div class="playground-euro" id="debt-playground-euro"></div>
-          <footer class="playground-foot"><p id="debt-playground-boundary"></p><p id="debt-playground-source"></p></footer>
+          <div class="playground-stage" id="debt-playground-stage"></div>
+          <p class="card-caption" id="debt-playground-boundary">Debt of the whole public sector at year end, as a % of GDP (Eurostat): it is the accumulated total, not one year’s borrowing. Tap the chart to pick a year.</p>
+          <details class="card-details" id="debt-playground-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="debt-playground-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="debt-playground-method"></div><p id="debt-playground-source"></p></footer>
+            </div>
+          </details>
         </article>
 
-        <article class="analysis-playground playground-split" id="debt-interest" data-skeleton="units" aria-labelledby="debt-interest-title" aria-busy="true">
+        <article class="analysis-playground playground-split playground-light" id="debt-interest" data-skeleton aria-labelledby="debt-interest-title" aria-busy="true">
           <header class="playground-head">
-            <div><h2 id="debt-interest-title">How much does interest cost us?</h2><p id="debt-interest-lead">How much the State budgets for interest on the debt, year by year: in euros or as a share of final spending.</p><div class="playground-answer" data-playground-answer></div></div>
+            <div><h2 id="debt-interest-title">How much does interest cost us?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-interest-card-label">2025, interest spending in the State budget</span><b data-lead="debt-interest-card-value">€104.8bn</b></div></div></div>
             <div class="playground-controls" id="debt-interest-controls"></div>
           </header>
           <div class="playground-stage" id="debt-interest-stage"></div>
-          <div class="playground-readout" id="debt-interest-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-          <div class="playground-euro" id="debt-interest-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-          <footer class="playground-foot"><p id="debt-interest-boundary"></p><p id="debt-interest-source"></p></footer>
+          <p class="card-caption" id="debt-interest-boundary">Interest the State budget authorises each year (BDAP): final appropriation, not payments. Central government only.</p>
+          <details class="card-details" id="debt-interest-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="debt-interest-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="debt-interest-method"></div><p id="debt-interest-source"></p></footer>
+            </div>
+          </details>
         </article>
 
-        <article class="analysis-playground playground-split" id="debt-holders" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="debt-holders-title" aria-busy="true">
+        <article class="analysis-playground playground-split playground-light" id="debt-holders" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="debt-holders-title" aria-busy="true">
           <header class="playground-head">
-            <div><h2 id="debt-holders-title">Who holds Italy’s public debt?</h2><p id="debt-holders-lead">Banca d’Italia, Italian banks and insurers, households, foreign investors: who holds the bonds.</p><div class="playground-answer" data-playground-answer></div></div>
+            <div><h2 id="debt-holders-title">Who holds the debt?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-holders-card-label">2025, foreign investors: the largest group</span><b data-lead="debt-holders-card-value">34.3%</b></div></div></div>
             <div class="playground-controls" id="debt-holders-controls"></div>
           </header>
-          <div class="timeline-controls playground-years"></div>
           <div class="playground-stage" id="debt-holders-stage"></div>
-          <div class="playground-readout" id="debt-holders-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-          <div class="playground-euro" id="debt-holders-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-          <footer class="playground-foot"><p id="debt-holders-boundary"></p><p id="debt-holders-source"></p></footer>
+          <p class="card-caption" id="debt-holders-boundary">Shares of total debt at year end: portal calculation. 2025 figures are provisional.</p>
+          <details class="card-details" id="debt-holders-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="debt-holders-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="debt-holders-method"></div><p id="debt-holders-source"></p></footer>
+            </div>
+          </details>
         </article>
 
-        <details class="page-detail" id="debt-instruments-detail">
-          <summary>What form the debt is in: bonds, loans, deposits</summary>
-          <article class="analysis-playground playground-split" id="debt-instruments" data-skeleton="bars" data-skeleton-bars="3" aria-labelledby="debt-instruments-title" aria-busy="true">
+        <details class="page-detail" id="debt-more">
+          <summary>More questions about the debt</summary>
+          <article class="analysis-playground playground-split playground-light" id="debt-instruments" aria-labelledby="debt-instruments-title">
             <header class="playground-head">
-              <div><h2 id="debt-instruments-title">What form is the debt in?</h2><p id="debt-instruments-lead">Government bonds, loans, currency and deposits: the breakdown by financial instrument.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="debt-instruments-title">What form does the debt take?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="debt-instruments-controls"></div>
             </header>
-            <div class="timeline-controls playground-years"></div>
             <div class="playground-stage" id="debt-instruments-stage"></div>
-            <div class="playground-readout" id="debt-instruments-readout"></div>
-            <div class="playground-euro" id="debt-instruments-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="debt-instruments-boundary"></p><p id="debt-instruments-source"></p></footer>
+            <p class="card-caption" id="debt-instruments-boundary">Shares of total debt at year end: portal calculation on Eurostat data, published since 2020.</p>
+            <details class="card-details" id="debt-instruments-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="debt-instruments-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="debt-instruments-method"></div><p id="debt-instruments-source"></p></footer>
+              </div>
+            </details>
           </article>
-        </details>
 
-        <details class="page-detail" id="debt-maturity-detail">
-          <summary>How long the debt was issued for</summary>
-          <article class="analysis-playground playground-split" id="debt-maturity" data-skeleton="bars" data-skeleton-bars="5" aria-labelledby="debt-maturity-title" aria-busy="true">
+          <article class="analysis-playground playground-split playground-light" id="debt-maturity" aria-labelledby="debt-maturity-title">
             <header class="playground-head">
-              <div><h2 id="debt-maturity-title">With what maturity is the debt issued?</h2><p id="debt-maturity-lead">The distribution by original maturity: the term the debt was issued with, not how long is left until repayment.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="debt-maturity-title">At what maturity is the debt issued?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="debt-maturity-controls"></div>
             </header>
-            <div class="timeline-controls playground-years"></div>
             <div class="playground-stage" id="debt-maturity-stage"></div>
-            <div class="playground-readout" id="debt-maturity-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="debt-maturity-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="debt-maturity-boundary"></p><p id="debt-maturity-source"></p></footer>
+            <p class="card-caption" id="debt-maturity-boundary">The term the debt was issued for, not the time left to repayment. Shares: portal calculation on Eurostat data.</p>
+            <details class="card-details" id="debt-maturity-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="debt-maturity-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="debt-maturity-method"></div><p id="debt-maturity-source"></p></footer>
+              </div>
+            </details>
           </article>
         </details>
         <p class="next-chapter"><a href="#confronto-europeo">First: how we compare with the other EU countries&nbsp;↓</a></p>
       </section>
 
       <section class="analysis-section" id="confronto-europeo">
-        <div class="section-heading"><div><p class="eyebrow"><span></span>Eurostat · Europe</p><h2>Are we really the most indebted in Europe?</h2></div><p>The highest values among the 27 EU countries and Italy’s rank. Choose a percentage of GDP or euros per person, then explore the full ranking.</p></div>
+        <div class="section-heading"><div><p class="eyebrow"><span></span>Eurostat · Europe</p><h2>Are we really the most indebted in Europe?</h2></div><p>The EU countries in a row, from the highest debt to the lowest, as a % of GDP.</p></div>
         <div id="europe-comparison" data-europe="debt" data-europe-debt aria-busy="true">
           <p class="visually-hidden">Loading official Eurostat data…</p>
-          <!-- Sagome: la risposta e la classifica come le disegna europe.js, una riga di testo per riga, e le
-               barre alla loro altezza di cinque righe; il primo disegno le sostituisce senza spostare lo schermo. -->
+          <!-- Skeleton: the light card as europe.js draws it (question, control, bars at their height,
+               caption written by npm run build:leads, details) and the closed history; the first drawing
+               replaces it without moving the screen. -->
           <div aria-hidden="true" inert>
-            <div class="europe-visuals"><section class="europe-panel europe-ranking"><header class="playground-head europe-head"><div><h2>&nbsp;</h2><div class="europe-answer"><div class="europe-result-main"><span>&nbsp;</span><strong>&nbsp;</strong><span>&nbsp;</span></div><div class="europe-result-context"><strong>&nbsp;</strong><span>&nbsp;</span></div><p class="europe-result-note">&nbsp;</p></div></div></header><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><p class="europe-chart-hint">&nbsp;</p><div class="europe-bars"></div></section><details class="europe-panel europe-history-panel" open><summary>&nbsp;</summary><p class="europe-chart-hint">&nbsp;</p><div class="europe-history"></div></details></div>
+            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Where does Italy stand?</h2></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Public debt, % of GDP, 2025: from the highest value to the lowest, not from best to worst. The dashed line is the EU-27, Italy included.</p><details class="card-details"><summary>Details, method and source</summary></details></article>
+            <details class="page-detail europe-panel europe-history-panel"><summary>How has it changed over time?</summary></details>
           </div>
         </div>
         <p class="next-chapter"><a href="/en/europa">And health, education, defence? Compare expenditure across Europe&nbsp;→</a></p>

@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -48,7 +48,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -104,22 +103,30 @@
           </div>
           <!-- Fallback text with the snapshot figures: app.js replaces it once wealth.json arrives. -->
           <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">In the first quarter of 2026 the Italian household in the middle owns €178,262 in home, accounts and securities, after debts.</b> <span id="ricchezza-intro-context">This is the median wealth (half of households have less, half have more).</span></p>
+          <div class="view-switch value-switch opener-switch" id="value-mode-switch" role="group" aria-label="The euro figures on this page: as published or in today’s euros">
+            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
+            <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
+          </div>
         </div>
 
-        <article class="analysis-playground playground-split" id="wealth-playground" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="ricchezza-title" aria-busy="true">
+        <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
           <header class="playground-head">
-            <div><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-card-label">Richest 10%</span><b data-lead="wealth-card-value">60.4%</b><small data-lead="wealth-card-note">share of all net wealth in the first quarter of 2026</small></div></div></div>
+            <div><h2 id="wealth-playground-title">How much does the middle household own?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Q1 2026, wealth of the middle household</span><b data-lead="wealth-median-card-value">€178,262</b></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
-          <div class="timeline-controls playground-years"></div>
           <div class="playground-stage" id="wealth-playground-stage"></div>
-          <div class="playground-readout" id="wealth-playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-          <div class="playground-euro" id="wealth-playground-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-          <footer class="playground-foot"><p id="wealth-playground-boundary"></p><p id="wealth-playground-source"></p></footer>
+          <p class="card-caption" id="wealth-playground-boundary">The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value. Tap the chart to pick a year.</p>
+          <details class="card-details" id="wealth-playground-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="wealth-playground-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="wealth-playground-method"></div><p id="wealth-playground-source"></p></footer>
+            </div>
+          </details>
         </article>
 
         <article class="analysis-card analysis-card-dark" id="wealth-locator" aria-labelledby="wealth-locator-title">
-          <h2 id="wealth-locator-title">Where does your household sit in the ranking?</h2>
+          <h2 id="wealth-locator-title">Where do you stand?</h2>
           <div class="wealth-locator">
             <form class="wealth-inputs" id="wealth-form" novalidate>
               <label for="wealth-amount" class="field-box">
@@ -140,69 +147,102 @@
           </div>
         </article>
 
-        <article class="analysis-playground playground-split" id="wealth-composizione" data-skeleton="bars" data-skeleton-bars="7" aria-labelledby="wealth-composizione-title" aria-busy="true">
+        <article class="analysis-playground playground-split playground-light" id="wealth-distribuzione" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
           <header class="playground-head">
-            <div><h2 id="wealth-composizione-title">What is this wealth made of?</h2><p id="wealth-composizione-lead">Homes, accounts, bonds and shares, businesses: what household wealth is made up of, and how much debts weigh on it.</p><div class="playground-answer" data-playground-answer></div></div>
-            <div class="playground-controls" id="wealth-composizione-controls"></div>
+            <div><h2 id="wealth-distribuzione-title">How much do the richest 10% hold?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">Q1 2026, share of all net wealth</span><b data-lead="wealth-top-card-value">60.4%</b></div></div></div>
+            <div class="playground-controls" id="wealth-distribuzione-controls"></div>
           </header>
-          <div class="timeline-controls playground-years"></div>
-          <div class="playground-stage" id="wealth-composizione-stage"></div>
-          <div class="playground-readout" id="wealth-composizione-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-          <div class="playground-euro" id="wealth-composizione-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-          <footer class="playground-foot"><p id="wealth-composizione-boundary"></p><p id="wealth-composizione-source"></p></footer>
+          <div class="playground-stage" id="wealth-distribuzione-stage"></div>
+          <p class="card-caption" id="wealth-distribuzione-boundary">Shares as published by Banca d’Italia. The less wealthy half groups 50 households in 100, the other groups 10 each.</p>
+          <details class="card-details" id="wealth-distribuzione-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="wealth-distribuzione-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="wealth-distribuzione-method"></div><p id="wealth-distribuzione-source"></p></footer>
+            </div>
+          </details>
         </article>
 
         <details class="page-detail" id="wealth-more">
-          <summary>5 more questions about wealth</summary>
-          <article class="analysis-playground playground-split" id="wealth-quanto" data-skeleton="units" aria-labelledby="wealth-quanto-title" aria-busy="true">
+          <summary>More questions about wealth</summary>
+          <article class="analysis-playground playground-split playground-light" id="wealth-composizione" aria-labelledby="wealth-composizione-title">
             <header class="playground-head">
-              <div><h2 id="wealth-quanto-title">How has it changed over time?</h2><p id="wealth-quanto-lead">Net wealth (everything households own, minus debts) year by year: the household in the middle, the average or the national total.</p><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-quanto-controls"></div>
+              <div><h2 id="wealth-composizione-title">What is this wealth made of?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <div class="playground-controls" id="wealth-composizione-controls"></div>
             </header>
-            <div class="playground-stage" id="wealth-quanto-stage"></div>
-            <div class="playground-readout" id="wealth-quanto-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="wealth-quanto-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="wealth-quanto-boundary"></p><p id="wealth-quanto-source"></p></footer>
+            <div class="playground-stage" id="wealth-composizione-stage"></div>
+            <p class="card-caption" id="wealth-composizione-boundary"></p>
+            <details class="card-details" id="wealth-composizione-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="wealth-composizione-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="wealth-composizione-method"></div><p id="wealth-composizione-source"></p></footer>
+              </div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-distanza" data-skeleton aria-labelledby="wealth-distanza-title" aria-busy="true">
+
+          <article class="analysis-playground playground-split playground-light" id="wealth-distanza" aria-labelledby="wealth-distanza-title">
             <header class="playground-head">
-              <div><h2 id="wealth-distanza-title">How far away is the top?</h2><p id="wealth-distanza-lead">The gap in euros between an average household in the richest 10% and one in the less wealthy half, year by year: another way, besides the Gini index, of reading the same inequality.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-distanza-title">How far away is the top?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-distanza-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-distanza-stage"></div>
-            <div class="playground-readout" id="wealth-distanza-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="wealth-distanza-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="wealth-distanza-boundary"></p><p id="wealth-distanza-source"></p></footer>
+            <p class="card-caption" id="wealth-distanza-boundary"></p>
+            <details class="card-details" id="wealth-distanza-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="wealth-distanza-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="wealth-distanza-method"></div><p id="wealth-distanza-source"></p></footer>
+              </div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-scenario" data-skeleton="bars" data-skeleton-bars="6" aria-labelledby="wealth-scenario-title" aria-busy="true">
+
+          <article class="analysis-playground playground-split playground-light" id="wealth-scenario" aria-labelledby="wealth-scenario-title">
             <header class="playground-head">
-              <div><h2 id="wealth-scenario-title">What if homes were worth more?</h2><p id="wealth-scenario-lead">A portal simulation: if all homes were worth 10, 20 or 30% more, how much would the average household in each group gain, and who would really benefit?</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-scenario-title">What if homes were worth more?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-scenario-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-scenario-stage"></div>
-            <div class="playground-readout" id="wealth-scenario-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="wealth-scenario-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="wealth-scenario-boundary"></p><p id="wealth-scenario-source"></p></footer>
+            <p class="card-caption" id="wealth-scenario-boundary"></p>
+            <details class="card-details" id="wealth-scenario-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="wealth-scenario-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="wealth-scenario-method"></div><p id="wealth-scenario-source"></p></footer>
+              </div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-gradino" data-skeleton aria-labelledby="wealth-gradino-title" aria-busy="true">
+
+          <article class="analysis-playground playground-split playground-light" id="wealth-gradino" aria-labelledby="wealth-gradino-title">
             <header class="playground-head">
-              <div><h2 id="wealth-gradino-title">Who struggles to pay for housing?</h2><p id="wealth-gradino-lead">Buying a home is the first rung on the wealth ladder. Eurostat counts who spends more than 40% of their income on housing: it happens far more often in rented homes than in owned ones.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-gradino-title">Who struggles to pay for housing?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-gradino-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-gradino-stage"></div>
-            <div class="playground-readout" id="wealth-gradino-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="wealth-gradino-euro"></div>
-            <footer class="playground-foot"><p id="wealth-gradino-boundary"></p><p id="wealth-gradino-source"></p></footer>
+            <p class="card-caption" id="wealth-gradino-boundary"></p>
+            <details class="card-details" id="wealth-gradino-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="wealth-gradino-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="wealth-gradino-method"></div><p id="wealth-gradino-source"></p></footer>
+              </div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split" id="wealth-conti" data-skeleton aria-labelledby="wealth-conti-title" aria-busy="true">
+
+          <article class="analysis-playground playground-split playground-light" id="wealth-conti" aria-labelledby="wealth-conti-title">
             <header class="playground-head">
-              <div><h2 id="wealth-conti-title">How much is held in accounts and deposits?</h2><p id="wealth-conti-lead">The money households keep as cash: how much there is in total, how much on average per household, and how it is distributed.</p><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-conti-title">How much is held in accounts and deposits?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-conti-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-conti-stage"></div>
-            <div class="playground-readout" id="wealth-conti-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <div class="playground-euro" id="wealth-conti-euro"><div class="skeleton-switch" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><p id="wealth-conti-boundary"></p><p id="wealth-conti-source"></p></footer>
+            <p class="card-caption" id="wealth-conti-boundary"></p>
+            <details class="card-details" id="wealth-conti-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body">
+                <div class="playground-readout" id="wealth-conti-readout"></div>
+                <footer class="playground-foot"><div class="card-method-text" id="wealth-conti-method"></div><p id="wealth-conti-source"></p></footer>
+              </div>
+            </details>
           </article>
         </details>
         <p class="next-chapter"><a href="/en/debito-pubblico">Next: and how big is the public debt?&nbsp;→</a></p>

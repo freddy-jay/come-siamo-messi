@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="What every euro you spend really costs: from labour cost to the shopping cart, through social contributions, income tax, VAT and excise, for four typical profiles from 2002 to today. Eurostat and European Commission data.">
+    <meta name="description" content="Of 100 euros that your work costs your employer, how many reach the shopping cart: social contributions, income tax, VAT and excise, and a litre of petrol broken down. Eurostat and European Commission data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
@@ -13,23 +13,22 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="How much does every euro we spend really cost us? The journey of a euro · Come siamo messi?">
-    <meta property="og:description" content="What every euro you spend really costs: from labour cost to the shopping cart, through social contributions, income tax, VAT and excise, for four typical profiles from 2002 to today. Eurostat and European Commission data.">
+    <meta property="og:title" content="Of 100 euros of your work, how many reach the shopping cart? The journey of a euro · Come siamo messi?">
+    <meta property="og:description" content="Of 100 euros that your work costs your employer, how many reach the shopping cart: social contributions, income tax, VAT and excise, and a litre of petrol broken down. Eurostat and European Commission data.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>How much does every euro we spend really cost us? The journey of a euro · Come siamo messi?</title>
+    <title>Of 100 euros of your work, how many reach the shopping cart? The journey of a euro · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -45,7 +44,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -100,43 +98,48 @@
       <section class="analysis-section come-va-page journey-page" id="viaggio-di-un-euro">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · European Commission · ISTAT</p>
-            <h1>How much does every euro we spend really cost us?</h1>
+            <p class="eyebrow"><span></span> Eurostat · European Commission</p>
+            <h1>Of 100 euros of your work, how many reach the shopping cart?</h1>
           </div>
           <!-- scripts/build-leads.ts writes the sentence from the snapshot (npm run build:leads); app.js rewrites it only if the snapshot that arrives says something else. -->
-          <p data-euro-lead><b data-lead="euro-journey">Of every 100 euros that the work of someone on the average wage costs, 45 reach the shopping cart.</b> <span data-lead="euro-journey-detail">The other 55 go to social contributions, income tax, VAT and excise. The average wage is €40,056 gross a year in 2025: the average of people working in industry and services.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">The other 55 leave in four stops.</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
-          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-coins">
-            <header class="playground-head"><div><h2 id="journey-skeleton-coins">Where do 100 euros of your work end up?</h2><p>Each coin is one euro of what your work costs whoever pays you: the gross wage plus the social contributions the employer pays on top.</p><div class="playground-answer"><div><span data-lead="coins-card-label">Average wage, 2025: coins that reach the shopping cart</span><b data-lead="coins-card-value">45 out of 100</b><small data-lead="coins-card-note">The other 55 go to social contributions, income tax, VAT and excise.</small></div></div></div></header>
-            <div class="playground-stage"><div class="skeleton-block is-chips" aria-hidden="true"></div><div class="skeleton-block is-coins" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="coins-before-label">Before the payslip</span><b data-lead="coins-before-value">47 coins</b><small data-lead="coins-before-note">social contributions and income tax, before net pay is even paid</small></div><div><span data-lead="coins-per-goods-label">To put 1 euro in the cart</span><b data-lead="coins-per-goods-value">2.25 €</b><small data-lead="coins-per-goods-note">is what the work has to cost</small></div></div>
-            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
+            <header class="playground-head"><div><h2 id="journey-coins-title">The journey of 100 euros</h2><div class="playground-answer"><div><span data-lead="coins-card-label">Average wage, 2025: euros out of 100 of labour cost</span><b data-lead="coins-card-value">45 out of 100</b></div></div></div></header>
+            <div class="playground-stage"><ol class="journey-steps" aria-label="The stops of 100 euros of labour cost: one dot per euro">
+              <li class="journey-step" data-step="employer"><span class="journey-step-name">Employer contributions</span><b class="journey-step-count" data-lead="coins-step-employer">−24</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-employer">●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
+              <li class="journey-step" data-step="employee"><span class="journey-step-name">Your contributions</span><b class="journey-step-count" data-lead="coins-step-employee">−7</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-employee">●●●●●●●</span></li>
+              <li class="journey-step" data-step="incomeTax"><span class="journey-step-name">Income tax</span><b class="journey-step-count" data-lead="coins-step-incomeTax">−16</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-incomeTax">●●●●●●●●●●●●●●●●</span></li>
+              <li class="journey-step" data-step="consumption"><span class="journey-step-name">VAT and excise</span><b class="journey-step-count" data-lead="coins-step-consumption">−8</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-consumption">●●●●●●●●</span></li>
+              <li class="journey-step" data-step="goods"><span class="journey-step-name">In the cart</span><b class="journey-step-count" data-lead="coins-step-goods">45</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-goods">●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
+            </ol></div>
+            <p class="card-caption"><span data-lead="coins-range">Low wage 52 · high 39 out of 100.</span> Each dot is one euro; portal calculation on Eurostat data.</p>
+            <details class="card-details" id="journey-coins-details"><summary>Details, method and source</summary><div class="card-details-body" data-coins-details></div></details>
           </article>
-          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-carts">
-            <header class="playground-head"><div><h2 id="journey-skeleton-carts">Out of 100 euros of your work, how much ends up in the cart?</h2><div class="playground-answer"></div></div></header>
-            <div class="playground-stage"><div class="skeleton-block is-carts" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">
+            <header class="playground-head"><div><h2 id="journey-carts-title">It depends on what you buy</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Average wage, 2025: euros in the cart out of 100</span><b data-lead="carts-card-value">From 50.5 € with bread and milk to 21.3 € with petrol</b></div></div></div></header>
+            <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euros in the cart out of 100 euros of labour cost, by kind of spending" data-carts>
+              <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Bread and milk</span><span class="bar-row-figure" data-lead="carts-food">50.5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
+              <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bars and restaurants</span><span class="bar-row-figure" data-lead="carts-bar">47.7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
+              <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Average spending</span><span class="bar-row-figure" data-lead="carts-average">44.5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
+              <li class="bar-row journey-cart-row" data-basket="goods"><span class="bar-row-name">Clothes and phone</span><span class="bar-row-figure" data-lead="carts-goods">43.1 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:82.1%"></span></span></li>
+              <li class="bar-row journey-cart-row" data-basket="fuel"><span class="bar-row-name">Petrol</span><span class="bar-row-figure" data-lead="carts-fuel">21.3 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:40.6%"></span></span></li>
+            </ul></div>
+            <p class="card-caption">Blue is the cart, grey is VAT and excise: portal calculation. Contributions and taxes (<span data-lead="carts-withheld">47.5 €</span>), the same for all, are not drawn.</p>
+            <details class="card-details" id="journey-carts-details"><summary>Details, method and source</summary><div class="card-details-body" data-carts-details></div></details>
           </article>
-          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-fuel">
-            <header class="playground-head"><div><h2 id="journey-skeleton-fuel">How much tax is in a litre of petrol?</h2><div class="playground-answer"></div></div></header>
-            <div class="playground-stage"><div class="skeleton-block is-litre" aria-hidden="true"></div><div class="skeleton-block is-aha" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
+          <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
+            <header class="playground-head"><div><h2 id="journey-fuel-title">In a litre of petrol</h2><div class="playground-answer"><div><span data-lead="litre-card-label">Petrol, 2025, yearly average</span><b data-lead="litre-card-value">1.03 € of taxes out of 1.73 €</b></div></div></div></header>
+            <div class="playground-stage"><div class="journey-litre-split">
+              <p class="journey-litre-label"><span>Product and distribution</span><b data-lead="litre-product">0.70 €</b></p>
+              <p class="journey-litre-label is-taxes"><span>Excise and VAT</span><b data-lead="litre-taxes">1.03 €</b></p>
+              <div class="journey-litre-track" aria-hidden="true"><span class="journey-litre-taxes" data-litre-taxes style="width:59.5%"></span></div>
+            </div></div>
+            <p class="card-caption">Prices with and without taxes: the European Commission’s Weekly Oil Bulletin. The split between excise and VAT is the portal’s.</p>
+            <details class="card-details" id="journey-fuel-details"><summary>Details, method and source</summary><div class="card-details-body" data-fuel-details></div></details>
           </article>
-          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-history">
-            <header class="playground-head"><div><h2 id="journey-skeleton-history">Has anything changed since 2002?</h2><div class="playground-answer"></div></div></header>
-            <div class="playground-stage"><div class="skeleton-block journey-chart" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
-          </article>
-          <article class="analysis-playground playground-split" data-skeleton aria-busy="true" aria-labelledby="journey-skeleton-savings">
-            <header class="playground-head"><div><h2 id="journey-skeleton-savings">What became of 1,000 euros from 2002?</h2><div class="playground-answer"></div></div></header>
-            <div class="playground-stage"><div class="skeleton-block is-aha" aria-hidden="true"></div><div class="skeleton-block is-summary" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div><div class="skeleton-metric" aria-hidden="true"></div></div>
-            <footer class="playground-foot"><div class="skeleton-block is-foot" aria-hidden="true"></div></footer>
-          </article>
+          <details class="page-detail" id="journey-laws-more"><summary>Statutory rates and the page’s data</summary><div data-laws></div></details>
         </div>
         <noscript><p>Turn on JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/en/le-mie-tasse">Next: the taxes you pay, where do they go? Your tax receipt&nbsp;→</a></p>
@@ -144,7 +147,7 @@
     </main>
 
     <footer data-footer>
-      <p>Earnings, tax wedge, VAT and excise revenue, household consumption and BTP yields: Eurostat. Petrol prices with and without taxes: European Commission Weekly Oil Bulletin. Inflation: ISTAT. Legal rates curated by hand, each linked to the official text; shares, tax freedom day and the savings scenario are the portal's own calculations, labelled as such.</p>
+      <p>Earnings, tax wedge, VAT and excise revenue and household consumption: Eurostat. Petrol prices with and without taxes: European Commission Weekly Oil Bulletin. VAT rates curated by hand, each linked to the official text; shares and the tax freedom day are the portal's own calculations, labelled as such.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>

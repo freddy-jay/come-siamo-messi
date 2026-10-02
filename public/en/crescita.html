@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -104,15 +103,16 @@
             <h1>Are we growing as much as other countries?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="growth-intro">From Q3 2022 (the third quarter, July to September) to Q2 2026, under the Meloni government,</span> <b data-lead="growth">Italian GDP grew by 2.6%.</b> <span data-lead="growth-more">Over the same period the EU-27 average grew by 4.0%.</span></p>
+          <p data-come-va-lead><span data-lead="growth-intro">From Q3 2022 (the third quarter, July to September) to Q2 2026, under the Meloni government,</span> <b data-lead="growth">Italian GDP grew by 2.6%.</b> <span data-lead="growth-more">Over the same period the EU-27 average grew by 4.0%.</span> <span><a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product) is the value of everything a country produces.</span></p>
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
                (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
-          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has GDP grown since 2000?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italy, under the Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="growth-card-value">+2.6%</b><small data-lead="growth-card-note">change in GDP: portal calculation on the Eurostat index</small></div></div><p><a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything a country produces in a year) is at constant prices, that is without the effect of inflation. Index: 2015 = 100, so above 100 the economy is larger than it was in 2015.</p></div></header>
-            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart is-loading" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="growth-eu-label">EU-27, same calculation</span><b data-lead="growth-eu-value">+4.0%</b><small data-lead="growth-eu-note">from Q3 2022 to Q2 2026</small></div></div>
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has GDP grown under this government?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italy, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="growth-card-value">+2.6%</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="growth-caption">Every line starts at 100 at the start of the chosen government: 102.6 means +2.6%. Index recalculated by the portal from Eurostat GDP at constant prices.</p>
+            <details class="card-details"><summary>Details, method and source</summary></details>
           </article>
         </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>

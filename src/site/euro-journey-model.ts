@@ -418,16 +418,25 @@ export function savingsPath(
   return points;
 }
 
-// I tre numeri della frase d'apertura (euroJourneyLead in leads.ts): per lo stipendio medio e la
-// spesa media, nell'ultimo anno pubblicato, il lordo e le monete che arrivano nel carrello. null
-// se l'anno manca.
-export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly year: number; readonly gross: number; readonly goods: number } | null {
-  const year = snapshot.coverage.latestYear;
-  const latest = journey(snapshot, "average", "average", year);
-  return latest === null ? null : { year, gross: latest.gross, goods: allocateCoins(latest).counts.goods };
+// ---------------------------------------------------------------------------
+// Le cifre delle tre schede, alla prima resa e nel browser
+// ---------------------------------------------------------------------------
+// La pagina segue i tre single (stipendio basso, medio, alto): il loro netto è fatto solo di
+// stipendio, quindi le cento monete del costo del lavoro raccontano tutto il viaggio. La famiglia
+// con due figli resta nello snapshot ma non nella pagina: gli assegni per i figli non vengono dal
+// costo del lavoro, e le sue monete dicevano 44 su 100 (l'IVA pagata con gli assegni contata sulle
+// cento, la merce comprata con gli assegni fuori) mentre la serie storica e i carrelli, con gli
+// assegni, dicevano 56,2. Due domande diverse sotto lo stesso nome.
+export const PAGE_CASE_IDS = ["low", "average", "high"] as const satisfies readonly EuroJourneyCaseId[];
+
+// Il numero della frase d'apertura (euroJourneyLead in leads.ts): per lo stipendio medio e la spesa
+// media, nell'ultimo anno pubblicato, le monete che arrivano nel carrello. null se l'anno manca.
+export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly goods: number } | null {
+  const latest = journey(snapshot, "average", "average", snapshot.coverage.latestYear);
+  return latest === null ? null : { goods: allocateCoins(latest).counts.goods };
 }
 
-// Il nome di un profilo, come lo dicono le pillole e la risposta della scheda delle monete.
+// Il nome di un profilo, come lo dicono la risposta e la serie storica.
 export function journeyCaseName(t: Translate, id: EuroJourneyCaseId): string {
   switch (id) {
     case "low":
@@ -443,33 +452,152 @@ export function journeyCaseName(t: Translate, id: EuroJourneyCaseId): string {
   }
 }
 
-// La risposta della scheda delle monete (quante delle cento arrivano nel carrello) e le due cifre
-// di contorno, per un profilo e un anno. Le usano la pagina e scripts/build-leads.ts, che le scrive
-// nell'HTML per la prima resa: lo stipendio medio, l'ultimo anno, la spesa media.
-export function coinsFigures(
-  t: Translate,
-  locale: string,
-  caseId: EuroJourneyCaseId,
-  year: number,
-  value: Journey
-): { readonly answer: CardFigure; readonly before: CardFigure; readonly perGoods: CardFigure } {
+// Il nome di un carrello, e lo stesso carrello dentro una frase («con la benzina»).
+export function journeyBasketName(t: Translate, id: BasketId): string {
+  switch (id) {
+    case "average":
+      return t`Spesa media`;
+    case "fuel":
+      return t`Benzina`;
+    case "food":
+      return t`Pane e latte`;
+    case "bar":
+      return t`Bar e ristorante`;
+    case "goods":
+      return t`Vestiti e telefono`;
+    default:
+      return assertNever(id, "journeyBasketName");
+  }
+}
+
+function basketPhrase(t: Translate, id: BasketId): string {
+  switch (id) {
+    case "average":
+      return t`con la spesa media`;
+    case "fuel":
+      return t`con la benzina`;
+    case "food":
+      return t`con pane e latte`;
+    case "bar":
+      return t`al bar e al ristorante`;
+    case "goods":
+      return t`con vestiti e telefono`;
+    default:
+      return assertNever(id, "basketPhrase");
+  }
+}
+
+// Una tappa del viaggio come la scrive la scheda: quante monete (con il meno vero per le uscite) e
+// le monete stesse, un pallino per euro. I pallini sono testo: così li scrive anche
+// scripts/build-leads.ts nell'HTML, e la scheda è già intera alla prima resa.
+export interface CoinStepFigure {
+  readonly count: string;
+  readonly dots: string;
+}
+
+export const COIN_DOT = "●";
+
+export interface CoinsFigures {
+  readonly answer: CardFigure;
+  readonly steps: Readonly<Record<StepId, CoinStepFigure>>;
+  readonly before: CardFigure;
+  readonly perGoods: CardFigure;
+}
+
+export function coinsFigures(t: Translate, locale: string, caseId: EuroJourneyCaseId, year: number, value: Journey): CoinsFigures {
   const { counts } = allocateCoins(value);
   const before = counts.employer + counts.employee + counts.incomeTax;
   const cents = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value.labourPerGoods);
+  const step = (id: StepId): CoinStepFigure => ({
+    count: id === "goods" ? String(counts[id]) : `−${counts[id]}`,
+    dots: COIN_DOT.repeat(counts[id])
+  });
   return {
-    answer: {
-      label: t`${journeyCaseName(t, caseId)}, ${year}: monete che arrivano nel carrello`,
-      value: t`${counts.goods} su 100`,
-      note: t`Le altre ${100 - counts.goods} vanno in contributi, imposte sul reddito, IVA e accise.`
+    answer: { label: t`${journeyCaseName(t, caseId)}, ${year}: euro su 100 di costo del lavoro`, value: t`${counts.goods} su 100`, note: "" },
+    steps: { employer: step("employer"), employee: step("employee"), incomeTax: step("incomeTax"), consumption: step("consumption"), goods: step("goods") },
+    before: {
+      label: t`Prima della busta paga`,
+      value: t`${before}\u00a0euro su 100`,
+      note: t`contributi e imposte sul reddito, prima ancora dello stipendio netto`
     },
-    before: { label: t`Prima della busta paga`, value: t`${before} monete`, note: t`contributi e imposte sul reddito, prima ancora dello stipendio netto` },
     perGoods: { label: t`Per mettere 1 euro nel carrello`, value: `${cents}\u00a0€`, note: t`è quanto deve costare il lavoro` }
   };
 }
 
-// La scheda delle monete alla prima resa.
-export function defaultCoinsFigures(t: Translate, locale: string, snapshot: EuroJourneySnapshot): ReturnType<typeof coinsFigures> | null {
+// La riga sotto le monete: gli altri due single, sulla stessa scala.
+export function coinsRange(t: Translate, snapshot: EuroJourneySnapshot, year: number): string | null {
+  const low = journey(snapshot, "low", "average", year);
+  const high = journey(snapshot, "high", "average", year);
+  if (low === null || high === null) return null;
+  return t`Stipendio basso ${allocateCoins(low).counts.goods} · alto ${allocateCoins(high).counts.goods} su 100.`;
+}
+
+// I carrelli: la risposta (dal più pieno al meno pieno), la cifra di ogni carrello e la parte
+// uguale per tutti (contributi e imposte al netto dei trasferimenti), su 100 euro di lavoro.
+export interface CartsFigures {
+  readonly answer: CardFigure;
+  readonly values: Readonly<Partial<Record<BasketId, string>>>;
+  readonly withheld: string;
+}
+
+export function cartsFigures(t: Translate, locale: string, snapshot: EuroJourneySnapshot, caseId: EuroJourneyCaseId, year: number): CartsFigures | null {
+  const comparison = basketComparison(snapshot, caseId, year);
+  const fullest = comparison.carts[0];
+  const emptiest = comparison.carts.at(-1);
+  if (fullest === undefined || emptiest === undefined) return null;
+  const tenths = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const euro = (value: number): string => `${tenths.format(value)}\u00a0€`;
+  const values: Partial<Record<BasketId, string>> = {};
+  for (const cart of comparison.carts) values[cart.basket] = euro(cart.goods);
+  return {
+    answer: {
+      label: t`${journeyCaseName(t, caseId)}, ${year}: euro nel carrello su 100`,
+      value: t`Da ${euro(fullest.goods)} ${basketPhrase(t, fullest.basket)} a ${euro(emptiest.goods)} ${basketPhrase(t, emptiest.basket)}`,
+      note: ""
+    },
+    values,
+    withheld: euro(comparison.withheld)
+  };
+}
+
+// Il litro di benzina: la risposta e le due parti del prezzo.
+export interface LitreFigures {
+  readonly answer: CardFigure;
+  readonly product: string;
+  readonly taxes: string;
+}
+
+export function litreFigures(t: Translate, locale: string, year: number, litre: LitreBreakdown): LitreFigures {
+  const cents = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const euro = (value: number): string => `${cents.format(value)}\u00a0€`;
+  return {
+    answer: { label: t`Benzina, ${year}, media dell’anno`, value: t`${euro(litre.taxes)} di tasse su ${euro(litre.price)}`, note: "" },
+    product: euro(litre.product),
+    taxes: euro(litre.taxes)
+  };
+}
+
+// Il litro dell'ultimo anno completo del Bollettino, con l'IVA ordinaria media di quell'anno.
+export function latestLitre(snapshot: EuroJourneySnapshot): { readonly year: number; readonly litre: LitreBreakdown } | null {
+  const row = snapshot.fuel.years.at(-1);
+  return row === undefined ? null : { year: row.year, litre: litreBreakdown(row.petrol, averageRateInYear(snapshot.rates.vatStandard, row.year)) };
+}
+
+// Le cifre delle tre schede alla prima resa: lo stipendio medio, l'ultimo anno, la spesa media.
+// Le usano la pagina e scripts/build-leads.ts, che le scrive nell'HTML.
+export interface JourneyFirstFigures {
+  readonly coins: CoinsFigures;
+  readonly range: string;
+  readonly carts: CartsFigures;
+  readonly litre: LitreFigures;
+}
+
+export function defaultJourneyFigures(t: Translate, locale: string, snapshot: EuroJourneySnapshot): JourneyFirstFigures | null {
   const year = snapshot.coverage.latestYear;
   const value = journey(snapshot, "average", "average", year);
-  return value === null ? null : coinsFigures(t, locale, "average", year, value);
+  const range = coinsRange(t, snapshot, year);
+  const carts = cartsFigures(t, locale, snapshot, "average", year);
+  const fuel = latestLitre(snapshot);
+  if (value === null || range === null || carts === null || fuel === null) return null;
+  return { coins: coinsFigures(t, locale, "average", year, value), range, carts, litre: litreFigures(t, locale, fuel.year, fuel.litre) };
 }

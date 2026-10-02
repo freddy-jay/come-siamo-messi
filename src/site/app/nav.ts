@@ -131,7 +131,7 @@ export const NAV_LINKS = [
     href: "/viaggio-di-un-euro",
     group: "tu",
     label: t`Il viaggio di un euro`,
-    question: t`Quanto ci costa ogni euro che spendiamo?`,
+    question: t`Di 100 euro del tuo lavoro, quanti arrivano nel carrello?`,
     blurb: t`Dal costo del lavoro al carrello: contributi, imposte, IVA e accise su ogni euro, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
   },
   {

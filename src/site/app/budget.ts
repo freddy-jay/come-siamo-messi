@@ -172,6 +172,18 @@ export function missionBreakdown(row: StateAccountRow, missionCode: string): Mis
   return [...parts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
 }
 
+// Due cifre degli interessi dello stesso bilancio dello Stato, tutte e due previsioni definitive:
+// la home mostra la voce «Oneri del debito pubblico» della spesa corrente (macroaggregato 7 del
+// rendiconto, «Interessi e oneri sul debito»), /debito-pubblico la riga «Spese per interessi» del
+// dataset dei saldi. Le due tabelle classificano le voci in modo diverso e non coincidono: la frase lo
+// dice con le due cifre, nei dettagli di tutte e due le schede, così nessuno vede due numeri per la
+// stessa cosa senza spiegazione. null se l'anno non ha il macroaggregato.
+export function interestGapNote(row: StateAccountRow, format: (value: number) => string): string | null {
+  const charges = row.details.currentSpending.find(item => item.code === "7")?.value;
+  if (charges === undefined || !Number.isFinite(charges)) return null;
+  return t`Nel ${row.year} «Interessi e oneri sul debito» (la voce «Oneri del debito pubblico» della spesa corrente, nella home) vale ${format(charges)}; la riga «Spese per interessi» dei saldi del bilancio, in Debito pubblico, ${format(row.actual.interestSpending)}. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`;
+}
+
 export function missionValue(row: StateAccountRow, missionCode: string): number {
   return SPENDING_GROUPS.reduce(
     (total: number, group) =>

@@ -16,14 +16,26 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { growthFigures, growthLead, labourFigures, labourLead, taxFigures, taxLead } from "../src/site/come-va-model.ts";
-import { defaultCoinsFigures, euroJourneyLeadInput } from "../src/site/euro-journey-model.ts";
+import {
+  growthCaption,
+  growthFigures,
+  growthLead,
+  labourCaption,
+  labourFigures,
+  labourLead,
+  taxCaption,
+  taxFigures,
+  taxLead
+} from "../src/site/come-va-model.ts";
+import { defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
   catalogCounts,
   catalogLead,
   debtCardAnswer,
   debtCardFigure,
+  debtHoldersCardFigure,
+  debtInterestCardFigure,
   debtLead,
   type EuroJourneyLead,
   euroJourneyLead,
@@ -36,11 +48,15 @@ import {
   moneyFormatters,
   pensionsCardAnswer,
   pensionsCardFigure,
+  pensionsFundingCardFigure,
   pensionsLead,
+  revenueCardFigure,
   taxesLead,
+  taxReceiptFigure,
   translator,
   wealthCardAnswer,
-  wealthCardFigure,
+  wealthMedianCardFigure,
+  wealthTopCardFigure,
   wealthLead
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
@@ -55,12 +71,14 @@ import {
   isExecutionSnapshot,
   isIncomeSnapshot,
   isPensionsSnapshot,
+  isStateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { defaultEuropeChoice, europeAnswer, europeLead } from "../src/site/europe-lead.ts";
-import { regionsLead, residualFigures } from "../src/site/regioni-model.ts";
+import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
+import { defaultEuropeChoice, europeLead, europeRankingCaption } from "../src/site/europe-lead.ts";
+import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -74,9 +92,14 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
 }
 
 // La frase del viaggio di un euro: i numeri dal modello, il testo da leads.ts.
-function journeyLead(t: Translate, locale: string): EuroJourneyLead | null {
+function journeyLead(t: Translate): EuroJourneyLead | null {
   const input = euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot));
-  return input === null ? null : euroJourneyLead(t, moneyFormatters(locale), input);
+  return input === null ? null : euroJourneyLead(t, input);
+}
+
+// Le tre schede del viaggio, intere alla prima resa: risposte, monete, carrelli e litro.
+function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFirstFigures | null {
+  return defaultJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
 }
 
 interface LeadContext {
@@ -94,6 +117,16 @@ function cardLeads(name: string, figure: (context: LeadContext) => CardFigure | 
     [`${name}-label`]: context => figure(context)?.label ?? null,
     [`${name}-value`]: context => figure(context)?.value ?? null,
     [`${name}-note`]: context => figure(context)?.note ?? null
+  };
+}
+
+// La risposta di una scheda leggera (D38): etichetta e cifra. La nota alla prima resa è vuota (c'è
+// solo con «Rivalutato a oggi», che arriva da un gesto del lettore), quindi nell'HTML non c'è: un
+// <small> vuoto terrebbe 4px di spazio che la scheda poi toglie.
+function lightCardLeads(name: string, figure: (context: LeadContext) => CardFigure | null): Readonly<Record<string, Lead>> {
+  return {
+    [`${name}-label`]: context => figure(context)?.label ?? null,
+    [`${name}-value`]: context => figure(context)?.value ?? null
   };
 }
 
@@ -140,36 +173,75 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
   "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
   "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null,
-  "euro-journey": ({ t, locale }) => journeyLead(t, locale)?.answer ?? null,
-  "euro-journey-detail": ({ t, locale }) => journeyLead(t, locale)?.detail ?? null,
+  "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
+  "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
-  ...cardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
-  ...cardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
-  ...cardLeads("wealth-card", ({ t, locale }) => wealthCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
-  ...cardLeads("execution-card", ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
+  ...lightCardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
+  // /pensioni: le risposte delle altre due schede leggere, così nessuna scheda aspetta il JSON.
+  ...lightCardLeads("pensions-workers-card", ({ t, locale }) => pensionsWorkersCardFigure(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
+  ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
+    pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
+  ),
+  // /debito-pubblico: le risposte delle tre schede leggere (D38).
+  ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
+  ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
+    debtInterestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
+  ),
+  ...lightCardLeads("debt-holders-card", ({ t, locale }) => debtHoldersCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
+  // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
+  ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
+  ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
+  // /previsto-e-speso: le due schede leggere, risposta e percorso di due tappe.
+  ...lightCardLeads(
+    "execution-card",
+    ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  ),
+  "execution-from": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
+  "execution-to": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
+  ...lightCardLeads(
+    "revenue-card",
+    ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  ),
+  "revenue-from": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
+  "revenue-to": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
-  ...cardLeads("regions-card", context => regionsFiguresFor(context)?.answer ?? null),
-  ...cardLeads("regions-high", context => regionsFiguresFor(context)?.highest ?? null),
-  ...cardLeads("regions-low", context => regionsFiguresFor(context)?.lowest ?? null),
-  // /viaggio-di-un-euro: la scheda delle monete, dentro la sua sagoma.
-  ...cardLeads("coins-card", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.answer ?? null),
-  ...cardLeads("coins-before", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.before ?? null),
-  ...cardLeads("coins-per-goods", ({ t, locale }) => defaultCoinsFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot))?.perGoods ?? null),
+  ...lightCardLeads("regions-card", regionsAnswerFor),
+  "regions-caption": regionsCaptionFor,
+  // /le-mie-tasse: la testa dello scontrino per il reddito di partenza, sull'ultimo rendiconto.
+  ...cardLeads("tax-receipt", ({ t, locale }) => {
+    const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;
+    return year === undefined ? null : taxReceiptFigure(t, locale, year);
+  }),
+  // /viaggio-di-un-euro: le tre schede leggere intere, monete e carrelli compresi (i pallini sono testo).
+  ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
+  ...Object.fromEntries(
+    (["employer", "employee", "incomeTax", "consumption", "goods"] as const).flatMap(step => [
+      [`coins-step-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].count ?? null],
+      [`coins-dots-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].dots ?? null]
+    ])
+  ),
+  "coins-range": context => journeyFigures(context)?.range ?? null,
+  ...lightCardLeads("carts-card", context => journeyFigures(context)?.carts.answer ?? null),
+  ...Object.fromEntries(
+    (["food", "bar", "average", "goods", "fuel"] as const).map(basket => [
+      `carts-${basket}`,
+      (context: LeadContext) => journeyFigures(context)?.carts.values[basket] ?? null
+    ])
+  ),
+  "carts-withheld": context => journeyFigures(context)?.carts.withheld ?? null,
+  ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
+  "litre-product": context => journeyFigures(context)?.litre.product ?? null,
+  "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
   // /lavoro, /crescita, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("labour-unemployed", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
-  ...cardLeads("labour-inactive", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[1] ?? null),
-  ...cardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("growth-eu", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
-  ...cardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("tax-eu", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
-  // /europa: il riquadro della risposta, dentro la sagoma del confronto.
-  "europe-answer-heading": context => europeAnswerFor(context)?.heading ?? null,
-  "europe-answer-value": context => europeAnswerFor(context)?.value ?? null,
-  "europe-answer-unit": context => europeAnswerFor(context)?.unit ?? null,
-  "europe-answer-rank": context => europeAnswerFor(context)?.rank ?? null,
-  "europe-answer-rank-note": context => europeAnswerFor(context)?.rankNote ?? null,
-  "europe-answer-note": context => europeAnswerFor(context)?.note ?? null
+  "labour-caption": ({ t }) => labourCaption(t, "employed"),
+  // /crescita e /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
+  ...lightCardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
+  "growth-caption": ({ t, locale }) => growthCaption(t, locale, snapshot("come-va.json", isComeVaSnapshot)),
+  ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
+  "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
+  // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
+  "europe-caption": ({ t }) => europeCaptionFor(t)
 };
 
 function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
@@ -178,10 +250,15 @@ function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regions
   return year === undefined ? null : regionsLead(t, locale, accounts, year);
 }
 
-function regionsFiguresFor({ t, locale }: LeadContext): ReturnType<typeof residualFigures> {
+function regionsAnswerFor({ t }: LeadContext): CardFigure | null {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
   const year = accounts.years.at(-1);
-  return year === undefined ? null : residualFigures(t, locale, accounts, year);
+  return year === undefined ? null : residualAnswer(t, accounts, year);
+}
+
+function regionsCaptionFor({ t }: LeadContext): string | null {
+  const year = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot).years.at(-1);
+  return year === undefined ? null : residualCaption(t, year);
 }
 
 function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLead> {
@@ -190,10 +267,9 @@ function europeLeadFor(t: Translate, locale: string): ReturnType<typeof europeLe
   return choice === null ? null : europeLead(t, locale, data, choice);
 }
 
-function europeAnswerFor({ t, locale }: LeadContext): ReturnType<typeof europeAnswer> | null {
-  const data = decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot));
-  const choice = defaultEuropeChoice(data);
-  return choice === null ? null : europeAnswer(t, locale, data, choice);
+function europeCaptionFor(t: Translate): string | null {
+  const choice = defaultEuropeChoice(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
+  return choice === null ? null : europeRankingCaption(t, choice);
 }
 
 export function leadContext(lang: PageLanguage): LeadContext {

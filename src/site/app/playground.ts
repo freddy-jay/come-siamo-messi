@@ -18,7 +18,7 @@ import type {
   UnitMode
 } from "../types.ts";
 import { echartsLibrary, mountEuroSwitch, scrollChartToLatest } from "./charts.ts";
-import { mountYearControls } from "./chart-controls.ts";
+import { detailsTools, mountYearControls } from "./chart-controls.ts";
 import { acceptSceneUrl, readSceneUrl, writeCardUrl, type SceneUrlKeys, type SceneUrlValues } from "./chart-state.ts";
 import { escapeHtml, escapeLabel, formatCompactMoney } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -68,6 +68,10 @@ export interface PlaygroundElements {
   // Il posto del commutatore «Come pubblicato / Rivalutato a oggi», sotto la riga di lettura: ce l'hanno solo le
   // schede con l'anatomia nuova (oggi /pensioni).
   readonly euro?: HTMLElement | null;
+  // La scheda leggera (D38): il suo unico «Dettagli, metodo e fonte» e il paragrafo del metodo che
+  // ci sta dentro. Le schede di prima non li hanno.
+  readonly details?: HTMLDetailsElement | null;
+  readonly method?: HTMLElement | null;
 }
 
 // Il mazzo di schede c'è solo dove le scene sono più d'una: attributo dei pulsanti,
@@ -86,6 +90,15 @@ export interface PlaygroundOptions<SceneId extends string> {
   // riapre la stessa lettura. Oggi la chiede /pensioni; le altre pagine la prendono quando
   // passano all'anatomia nuova, e fino ad allora restano come sono.
   readonly anatomy?: boolean;
+  // La scheda leggera di D38 («un grafico, un messaggio»), sopra l'anatomia: domanda, risposta,
+  // grafico, una riga di didascalia, e tutto il resto (cifre di contorno, «Tutti gli anni», confronto,
+  // tabella, metodo, fonte, Condividi) dentro un solo «Dettagli, metodo e fonte». Niente commutatore
+  // degli euro nella scheda: sta una volta sola, in testa alla pagina. La chiede la pagina per ogni
+  // scheda, insieme al markup della scheda leggera (vedi public/pensioni.html).
+  readonly light?: boolean;
+  // Nella prima scheda della pagina con un grafico da toccare la didascalia dice anche come si
+  // sceglie un anno; nelle altre no (il suggerimento non si ripete sopra ogni grafico).
+  readonly touchHint?: boolean;
   // Una scheda che mostra sempre la stessa scena: le pagine a schede fisse (una scena per
   // scheda) invece del mazzo che cambia la scena di un pannello solo. Il mazzo resta dichiarato
   // perché ?scene= nei link vecchi deve ancora portare alla scheda giusta.
@@ -137,6 +150,16 @@ function cssEscape(value: string): string {
   return api?.escape ? api.escape(value) : value;
 }
 
+// Il corpo del «Dettagli, metodo e fonte» di una scheda leggera: il blocco subito dopo il sommario.
+// Una scheda dichiarata leggera senza quel blocco è markup cambiato sotto al codice.
+function detailsBodyOf(details: HTMLDetailsElement | null): HTMLElement {
+  return mustBe(
+    must(details, "«Dettagli, metodo e fonte» della scheda leggera").querySelector(":scope > .card-details-body"),
+    HTMLElement,
+    ".card-details-body"
+  );
+}
+
 // Fabbrica condivisa da analisi/pensioni/debito/ricchezza: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
@@ -155,6 +178,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     guard,
     onControlChange,
     anatomy = false,
+    light = false,
+    touchHint = false,
     fixedScene,
     chartStateKey,
     sceneUrlKeys,
@@ -261,6 +286,10 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stage.dataset["scene"] = sceneId;
       if (chartStateKey) stage.dataset["chartStateKey"] = chartStateKey;
     }
+    // Nella scheda leggera tutto quello che sta intorno al grafico va nei dettagli: il corpo dei
+    // dettagli si registra sul palco prima che la scena monti il grafico, che lo cerca lì.
+    const detailsBody = light ? detailsBodyOf(els.details ?? null) : null;
+    if (detailsBody) ctx.cardDetails.set(stage, detailsBody);
     const deckNode = els.deck;
     if (deckNode) {
       const attr = must(deck, "opzioni del mazzo di schede").attr;
@@ -315,11 +344,13 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // sta prima del palco, subito sotto la risposta che cambia, perché qui l'anno si sceglie prima
     // di guardare la barra. Nasce la prima volta che una scena la chiede e si nasconde quando la
     // scena no. Da 992px la scheda a due colonne la mette nella colonna della risposta.
-    let yearHost = stage.parentElement?.querySelector(":scope > .playground-years") ?? null;
+    // Nella scheda leggera la fila degli anni sta nei dettagli, ridotta a «Tutti gli anni ▾».
+    let yearHost = (detailsBody ? detailsTools(detailsBody) : stage.parentElement)?.querySelector(":scope > .playground-years") ?? null;
     if (!yearHost && view.year) {
       yearHost = document.createElement("div");
       yearHost.className = "timeline-controls playground-years";
-      stage.before(yearHost);
+      if (detailsBody) detailsTools(detailsBody).append(yearHost);
+      else stage.before(yearHost);
     }
     if (yearHost instanceof HTMLElement) {
       const year = view.year;
@@ -330,6 +361,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
           selected: year.selected,
           compare: null,
           onCompare: null,
+          chips: !light,
           onSelect: selected => {
             updateControl(year.key, String(selected));
           }
@@ -354,11 +386,14 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     if (readout.firstElementChild) answer.append(readout.firstElementChild);
     // Con l'interruttore acceso, sotto la cifra rivalutata c'è quella come la fonte l'ha
     // pubblicata: la risposta dice in quali euro è, accanto al numero e non solo nel metodo.
+    // Nella scheda leggera la risposta tiene una nota sola (quella che dice in quali euro è): la cifra
+    // come pubblicata apre i dettagli, prima delle cifre di contorno.
     if (view.money && ctx.state.valueMode === "real") {
       const note = document.createElement("p");
       note.className = "amount-disclosure";
       note.textContent = amountDisclosure(ctx, view.money.year, view.money.nominalValue, formatCompactMoney, view.money.derived);
-      answer.append(note);
+      if (light) readout.prepend(note);
+      else answer.append(note);
     }
     // L'interruttore legge lo stato della pagina e lo cambia per tutte le schede in euro. Chi lo
     // accende non tocca qui lo stato: manda l'evento, e app.ts ridisegna da un punto solo, lo
@@ -371,6 +406,20 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       }
     });
     const boundary = must(els.boundary, "confini del pannello");
+    // La scheda leggera: sotto il grafico una riga sola (la didascalia, e nella prima scheda della
+    // pagina come si sceglie un anno); il limite per esteso e il metodo stanno nei dettagli, in un
+    // paragrafo e non in un altro dettaglio da aprire (D38: un solo «Dettagli» per scheda).
+    if (light) {
+      boundary.textContent = [view.caption ?? view.boundary, touchHint ? t`Tocca il grafico per scegliere un anno.` : ""].filter(Boolean).join(" ");
+      const method = must(els.method, "metodo della scheda leggera");
+      // Un a capo nel metodo separa due paragrafi: un metodo lungo non è un muro di testo.
+      const paragraphs = [view.caption === undefined ? "" : view.boundary, ...(view.method ?? "").split("\n")].filter(Boolean);
+      method.innerHTML = paragraphs.map(text => `<p>${escapeHtml(text)}</p>`).join("");
+      method.hidden = !paragraphs.length;
+      must(els.source, "fonte del pannello").innerHTML = view.source;
+      els.playground?.removeAttribute("aria-busy");
+      return;
+    }
     boundary.textContent = view.boundary;
     // Il limite della cifra resta una frase visibile in testa al piede, mai piegata (D36): è
     // l'onestà della scheda. I dettagli del metodo (view.method) si aprono a richiesta in «Metodo e
@@ -463,6 +512,12 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       // azzerava l'anno scelto dal menu di «Conti e depositi» ma non dall'interruttore di «Com'è
       // cambiata nel tempo?».
       updateControl(must(target.dataset["stageKey"], "data-stage-key"), must(target.dataset["stageValue"], "data-stage-value"));
+      // Una riga dell'elenco per voci (categoryListStage) dice il suo dettaglio dentro «Dettagli»:
+      // toccarla apre i dettagli, dove il dettaglio della voce scelta sta in cima.
+      if (light && target.hasAttribute("data-stage-detail")) {
+        const details = elementsFor().details;
+        if (details) details.open = true;
+      }
     };
     stage.addEventListener("click", selectStageTarget);
     stage.addEventListener("keydown", selectStageTarget);

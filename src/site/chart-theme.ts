@@ -203,8 +203,10 @@ export function chartLine(theme: Theme, color: string, role: LineRole = "series"
 
 // Quattro misure di punto: il punto di una serie, il punto scelto (o quello da guardare, come
 // l'ultimo anno di una scheda), i punti dell'Italia e quelli degli altri paesi. Sui grafici densi
-// i punti dei paesi scendono di un pixel.
-export type PointRole = "series" | "selected" | "focus" | "peer";
+// i punti dei paesi scendono di un pixel. "quiet" è un punto qualunque della linea nella scheda
+// leggera (D38): non si disegna, si disegnano solo il punto scelto e quelli che dicono qualcosa
+// (previsione, interruzione).
+export type PointRole = "series" | "selected" | "focus" | "peer" | "quiet";
 
 export function pointSize(theme: Theme, role: PointRole, dense = false): number {
   const shrink = dense ? 1 : 0;
@@ -217,6 +219,8 @@ export function pointSize(theme: Theme, role: PointRole, dense = false): number 
       return theme.chart.pointFocus - shrink;
     case "peer":
       return theme.chart.pointPeer - shrink;
+    case "quiet":
+      return 0;
     default:
       return assertNever(role, "misura di un punto");
   }

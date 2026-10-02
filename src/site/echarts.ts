@@ -76,6 +76,7 @@ export interface EChartsRichStyle {
 export interface EChartsLabel {
   readonly show?: boolean | undefined;
   readonly position?: string | undefined;
+  readonly align?: string | undefined;
   readonly distance?: number | undefined;
   readonly color?: string | undefined;
   readonly fontSize?: number | undefined;

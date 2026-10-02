@@ -1,25 +1,23 @@
 // La scheda «Quante persone lavorano per ogni pensionato?» di /pensioni. Sta in un modulo suo,
-// caricato con import() solo su /pensioni (initializePensions in app.ts, page-start.ts): app.ts
-// carica app/pensions.ts su ogni pagina, e la scheda con il suo modello puro pesava sul percorso
-// critico di tutte, fino a far sforare il bilancio dei byte di /lavoro, /crescita e /pressione-fiscale
-// (test/perf-budget.test.ts). La scena arriva alla scheda dal contesto (ctx.lazyScenes).
+// caricato con import() solo su /pensioni (initializePensions in app.ts, page-start.ts), come dal
+// 2 ottobre 2026 anche app/pensions.ts: sul percorso critico di ogni pagina pesavano fino a far
+// sforare il bilancio dei byte (test/perf-budget.test.ts). La scena arriva alla scheda dal contesto
+// (ctx.lazyScenes), perché app/pensions.ts non importa questo modulo (lo importa lui).
 
 import type { AppContext } from "../context.ts";
 import { assertNever } from "../errors.ts";
 import { type WorkersColumn, workersBreaks, workersMissingNote, workersRatio } from "../pensions-model.ts";
 import type { SceneView } from "../types.ts";
-import { echartsStage, mountStageTimeLine } from "./charts.ts";
+import { lightChartStage, mountStageTimeLine } from "./charts.ts";
 import { axisNumberFormatter, escapeHtml, formatPersonCount, formatPersonRound } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
-import { pensionSelection, renderPensionsExplorer } from "./pensions.ts";
-import { metric, unavailableScene } from "./playground.ts";
-import { numberFormat } from "../text.ts";
+import { pensionsWorkersFigure, workersRatioFormat } from "../leads.ts";
+import { pensionSelection, pensionsReadNote, renderPensionsExplorer } from "./pensions.ts";
+import { metric, metricFigure, unavailableScene } from "./playground.ts";
 
-// Il rapporto fra due conteggi di persone: due decimali. Da un anno all'altro cambia di qualche
-// centesimo, e con un decimale solo due anni diversi si leggerebbero uguali mentre la linea si muove
-// (1,43 e 1,39 diventerebbero tutti e due 1,4), e un aumento di 0,13 si leggerebbe 0,2. Sta qui e
-// non in format.ts perché lo usa solo questa scheda, che si carica solo su /pensioni.
-const ratioFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Il rapporto fra due conteggi di persone: due decimali (workersRatioFormat in leads.ts, lo stesso
+// che scrive la risposta nell'HTML alla prima resa).
+const ratioFormatter = workersRatioFormat(LOCALE_TAG);
 
 // Un anno del rapporto fra occupati e pensionati. value è il rapporto, calcolato dal portale, ed è
 // null quando una delle due serie quell'anno non è pubblicata: il grafico lascia il buco e la
@@ -60,7 +58,7 @@ function workersSource(ctx: AppContext): string {
     const dataset = ctx.state.pensions?.source.datasets.find(item => item.id === id);
     return dataset ? ` · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">${t`apri la serie`} ↗</a>` : "";
   };
-  return t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT. Occupati: indagine sulle forze di lavoro, lfsi_emp_a${link("employed")}. Pensionati: ESSPROS, spr_pns_ben${link("beneficiariesTotal")}.`;
+  return `${t`Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT. Occupati: indagine sulle forze di lavoro, lfsi_emp_a${link("employed")}. Pensionati: ESSPROS, spr_pns_ben${link("beneficiariesTotal")}.`}${pensionsReadNote(ctx)}`;
 }
 
 export function renderWorkersScene(ctx: AppContext): SceneView {
@@ -114,7 +112,7 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
       : t`interruzione di serie segnalata da Eurostat`;
   return {
     controls: "",
-    stage: echartsStage(t`Occupati per ogni pensionato dal ${firstComputed.year} al ${latestComputed.year}, calcolo del portale`, true),
+    stage: lightChartStage(t`Occupati per ogni pensionato dal ${firstComputed.year} al ${latestComputed.year}, calcolo del portale`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: value => t`${ratioFormatter.format(value)} occupati per ogni pensionato`,
@@ -124,6 +122,9 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
         zeroBased: true,
         breakLabel,
         anatomy: true,
+        pointLabel: value => ratioFormatter.format(value),
+        tableFormat: value => ratioFormatter.format(value),
+        valueLabel: t`Occupati per pensionato`,
         // «Confronta due anni» con un anno senza rapporto (prima del 2009, il 2025): il riquadro dice
         // quale serie manca, invece di restare vuoto sotto la fascia del confronto.
         missingNote: year => workersMissingNote(t, rows, year),
@@ -135,13 +136,8 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
       });
     },
     readout:
-      metric(
-        `${selected.year}`,
-        selected.value === null ? null : ratioFormatter.format(selected.value),
-        selected.value === null
-          ? `${t`occupati per ogni pensionato`} · ${workersMissingNote(t, rows, selected.year)}`
-          : t`occupati per ogni pensionato · calcolo del portale: occupati ÷ pensionati`
-      ) +
+      // La risposta: la stessa funzione la scrive nell'HTML alla prima resa (scripts/build-leads.ts).
+      metricFigure(pensionsWorkersFigure(t, ratioFormatter, selected.year, selected.value, workersMissingNote(t, rows, selected.year))) +
       metric(
         t`Occupati`,
         selected.employed === null ? null : formatPersonRound(selected.employed),
@@ -157,17 +153,18 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
     // Il limite della cifra, visibile nel piede: è un rapporto fra due conteggi di persone, non un
     // conto di chi paga. Tutto il resto (copertura, rilevazioni, residenza, interruzioni) sta in
     // «Metodo e limiti».
+    caption: t`Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Non dice quanto paga ciascun occupato.`,
     boundary: t`Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato.`,
     method: [
+      t`Occupati: chi ha un lavoro, da 15 a 64 anni, in media nell’anno. Pensionati: le persone che al 31 dicembre ricevono almeno una pensione, di qualunque età; chi ne riceve due conta una volta.`,
       t`Il rapporto è un calcolo del portale: gli occupati divisi per i pensionati dello stesso anno. Il portale non stima gli anni in cui una delle due serie manca e non prolunga la linea nel futuro: gli occupati da 15 a 64 anni sono pubblicati dal ${firstEmployed ?? firstComputed.year}, i pensionati fino al ${lastPensioners ?? latestComputed.year}.`,
       t`Le due serie vengono da due rilevazioni diverse: gli occupati dall’indagine sulle forze di lavoro, che intervista le famiglie che vivono in Italia; i pensionati dalle statistiche europee sulla protezione sociale (ESSPROS). Chi lavora e riceve già una pensione è in tutti e due i conteggi; gli occupati con più di 64 anni non sono contati.`,
       // La scheda di metadati ESSPROS di Eurostat (spr_esms, 3.6 «Statistical population»): «Benefits
       // paid to non-residents are included in ESSPROS data». Si cita, non se ne stima il peso.
       t`Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.`,
       ...breakSentences,
-      t`Nella scheda «Quanti beneficiari, per tipo di pensione?» la stessa persona conta in ogni tipo di pensione che riceve: sono due conteggi diversi, e i due numeri non coincidono.`,
-      t`Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi delle pensioni?».`
-    ].join(" "),
+      t`Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi?».`
+    ].join("\n"),
     amounts: "count",
     source: workersSource(ctx)
   };

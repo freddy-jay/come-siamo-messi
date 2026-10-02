@@ -22,9 +22,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -83,10 +82,20 @@
         <div class="income-intro-links"><a href="#fonti-redditi">Source and method ↓</a><a class="income-personal-link" href="#personal-title">Where do you stand? ↓</a></div>
       </section>
 
+      <section class="income-personal" aria-labelledby="personal-title">
+        <div class="income-section-head"><div><p class="eyebrow">Your comparison</p><h2 id="personal-title">Where does your income fit?</h2></div><p>Compare with all taxpayers<br>or with your age group.</p></div>
+        <form id="income-form" class="income-form">
+          <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
+          <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
+          <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
+        </form>
+        <details class="income-help-details"><summary>Which income should you use? Details</summary><p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p></details>
+        <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
+        <div id="income-result" aria-live="polite"><p class="income-empty">Enter an amount to see how many taxpayers out of 10 report less than you.</p></div>
+      </section>
+
       <section class="income-overview" aria-labelledby="distribution-title">
         <h2 id="distribution-title">How much does each age declare?</h2>
-        <p class="income-reading">Each age column totals <strong>100%</strong> of 2024 taxpayers. Income in <strong>thousands of euros</strong>.</p>
-        <div class="income-grid-legend"><span class="income-key">In each column: from the smallest band <i aria-hidden="true"></i> to the largest one</span></div>
         <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
         <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Age group</span><select id="income-distribution-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
         <div class="income-axes">
@@ -94,23 +103,11 @@
           <p class="income-axis-y" aria-hidden="true">Income<small>thousand €</small></p>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Income distribution by age" aria-busy="true"><p>Loading MEF data…</p></div>
         </div>
-        <p class="income-tap-hint">Tap or click an income band for detailed figures.</p>
-        <p class="income-source-note"><span class="income-mobile-only">Rounded % · * range · </span>Source: MEF, Department of Finance, 2024 tax year (2025 returns). The source publishes 34 income bands: the percentages and the grouping into 9 bands are portal calculations.</p>
-        <div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Show all 34 MEF bands</button><a href="#personal-title">Your comparison ↓</a></div>
-      </section>
-
-      <section class="income-personal" aria-labelledby="personal-title">
-        <div class="income-section-head"><div><p class="eyebrow">Your comparison</p><h2 id="personal-title">Where does your income fit?</h2></div><p>Compare with all taxpayers<br>or with your age group.</p></div>
-        <!-- The note on which figure to use comes before the form: if it came after the
-             button, the reader has already compared the wrong number. -->
-        <p id="income-help" class="income-note">Use total 2024 income before IRPEF, <strong>including rental income taxed under cedolare secca</strong> (the flat tax on rental income). The MEF measure excludes income reported in quadro LM (forfetario and regime di vantaggio). Gross salary, take-home pay, business revenue and wealth are different measures.</p>
-        <form id="income-form" class="income-form">
-          <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
-          <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
-          <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
-        </form>
-        <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
-        <div id="income-result" aria-live="polite"><p class="income-empty">Enter an amount to see how many people report less, how many report more, and how many are in the same income band.</p></div>
+        <p class="card-caption income-reading">Each age column is 100% of 2024 taxpayers; income in thousands of euros, * = range. Tap a band.</p>
+        <details class="card-details income-overview-details">
+          <summary>Details, method and source</summary>
+          <div class="card-details-body"><p class="income-source-note">Source: MEF, Department of Finance, 2024 tax year (2025 returns). The source publishes 34 income bands with their official names: the percentages and the grouping into 9 bands are portal calculations. The table’s percentages are rounded.</p><div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Show all 34 MEF bands</button></div></div>
+        </details>
       </section>
 
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">

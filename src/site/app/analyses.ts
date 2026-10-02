@@ -854,9 +854,14 @@ function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSe
 }
 
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
+  // «Voce per voce» di /previsto-e-speso è una scheda leggera (D38): la riconosce il suo unico
+  // «Dettagli, metodo e fonte» nel markup. /analisi (non pubblicata) resta la scheda di prima.
+  const lightDetails = document.getElementById("voce-per-voce-details");
+  const light = lightDetails instanceof HTMLDetailsElement;
   return mountPlayground<ExplorerId>(ctx, {
     // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL, come /pensioni.
     anatomy: true,
+    light,
     deck: {
       attr: "explorer-id",
       urlParam: "analysis",
@@ -886,13 +891,15 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       deck: ctx.elements.analysisDeck,
       number: ctx.elements.playgroundNumber,
       title: ctx.elements.playgroundTitle,
-      lead: ctx.elements.playgroundLead,
+      lead: light ? null : ctx.elements.playgroundLead,
       controls: ctx.elements.playgroundControls,
       stage: ctx.elements.playgroundStage,
       readout: ctx.elements.playgroundReadout,
       boundary: ctx.elements.playgroundBoundary,
       source: ctx.elements.playgroundSource,
-      playground: ctx.elements.analysisPlayground
+      playground: ctx.elements.analysisPlayground,
+      details: light ? lightDetails : null,
+      method: light ? document.getElementById("playground-method") : null
     }),
     // «Voce per voce» chiede solo il rendiconto (execution.json su /previsto-e-speso); le altre
     // scene di /analisi anche le famiglie.

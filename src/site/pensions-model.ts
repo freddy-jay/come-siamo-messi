@@ -3,7 +3,8 @@
 // segnalate da Eurostat. Niente DOM: lo usa la pagina (app/pensions.ts) e lo leggono i test in Node,
 // come europe-model.ts e income-model.ts. Le frasi prendono t da chi chiama, come in come-va.ts.
 import { assertNever } from "./errors.ts";
-import type { PensionWorkersRow, Translate } from "./types.ts";
+import { type CardFigure, pensionsWorkersFigure, workersRatioFormat } from "./leads.ts";
+import type { PensionsSnapshot, PensionWorkersRow, Translate } from "./types.ts";
 
 // Le due colonne della riga: gli occupati e i pensionati.
 export type WorkersColumn = "employed" | "pensioners";
@@ -72,4 +73,14 @@ export function workersMissingNote(t: Translate, rows: readonly PensionWorkersRo
   if (only === undefined) return "";
   const what = missing.length > 1 ? t`il dato di tutte e due le serie` : missingSeries(t, only);
   return t`Per il ${year} il rapporto non si calcola: manca ${what}.`;
+}
+
+// La risposta della scheda alla prima resa: l'ultimo anno con tutte e due le serie. La scrive
+// scripts/build-leads.ts nell'HTML, e la scheda la riscrive uguale con pensionsWorkersFigure.
+export function pensionsWorkersCardFigure(t: Translate, locale: string, data: PensionsSnapshot): CardFigure | null {
+  const latest = data.workersAndPensioners
+    .map(row => ({ year: row.year, value: workersRatio(row) }))
+    .filter(point => point.value !== null)
+    .at(-1);
+  return latest === undefined ? null : pensionsWorkersFigure(t, workersRatioFormat(locale), latest.year, latest.value, "");
 }

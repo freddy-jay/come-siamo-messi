@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=232">
-    <link rel="stylesheet" href="/styles.css?v=232">
-    <script type="module" src="/app.js?v=232"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=239">
+    <link rel="stylesheet" href="/styles.css?v=239">
+    <script type="module" src="/app.js?v=239"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,6 @@
     <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/pensions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
     <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
@@ -103,15 +102,16 @@
             <h1>Cresciamo quanto<br>gli altri?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><span data-lead="growth-intro">Dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, con il governo Meloni,</span> <b data-lead="growth">il PIL italiano è cresciuto del 2,6%.</b> <span data-lead="growth-more">Nello stesso periodo la media UE-27 è cresciuta del 4,0%.</span></p>
+          <p data-come-va-lead><span data-lead="growth-intro">Dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, con il governo Meloni,</span> <b data-lead="growth">il PIL italiano è cresciuto del 2,6%.</b> <span data-lead="growth-more">Nello stesso periodo la media UE-27 è cresciuta del 4,0%.</span> <span>Il <a class="term-link" href="/vocabolario#pil">PIL</a> (prodotto interno lordo) è il valore di tutto ciò che un paese produce.</span></p>
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
                (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
-          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Quanto è cresciuto il PIL dal 2000?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italia, durante il governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="growth-card-value">+2,6%</b><small data-lead="growth-card-note">variazione del PIL: calcolo del portale sull’indice di Eurostat</small></div></div><p>Il <a class="term-link" href="/vocabolario#pil">PIL</a> (prodotto interno lordo: il valore di tutto ciò che un paese produce in un anno) è a prezzi costanti, cioè senza l’effetto dell’inflazione. Indice: 2015 = 100, sopra 100 l’economia è più grande che nel 2015.</p></div></header>
-            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart is-loading" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="growth-eu-label">UE-27, stesso calcolo</span><b data-lead="growth-eu-value">+4,0%</b><small data-lead="growth-eu-note">dal T3 2022 al T2 2026</small></div></div>
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Di quanto è cresciuto il PIL con questo governo?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italia, governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="growth-card-value">+2,6%</b></div></div></div><div class="playground-controls"><label><span>Governo</span><select disabled><option>Meloni (dal 2022)</option></select></label></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="growth-caption">Ogni linea parte da 100 all’inizio del governo scelto: 102,6 vuol dire +2,6%. Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.</p>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
           </article>
         </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
