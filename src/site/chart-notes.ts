@@ -85,11 +85,12 @@ export function chartNoteCaption(t: Translate): string {
 // più ampia fra due anni consecutivi, in euro come pubblicati (la scheda la mostra solo con «Come
 // pubblicato», perché con «Rivalutato a oggi» la linea disegna altri valori).
 //
-// Solo dal 1999, l'anno dell'euro. Prima, gli importi in euro di spr_exp_pens (unità MIO_EUR) sono lire
-// convertite al cambio di ogni anno, e salgono e scendono con la lira: nel 1993 e nel 1995 calano, nel
-// 1996 salgono di 22,8 mld, mentre la stessa serie in moneta nazionale (MIO_NAC, euro al cambio fisso)
-// sale ogni anno, di 12,4 mld nel 1996 (verificato sull'API Eurostat il 2 ottobre 2026). Una nota sul
-// 1996 avrebbe indicato un salto del cambio come un salto della spesa.
+// Solo dal 1999, l'anno dell'euro. Prima, la serie in euro di spr_exp_pens (unità MIO_EUR) cala nel 1993
+// e nel 1995 e sale di 22,8 mld nel 1996, mentre la stessa serie in moneta nazionale (MIO_NAC) sale ogni
+// anno, di 12,4 mld nel 1996 (API Eurostat, lette il 2 ottobre 2026). Dal confronto delle due serie si
+// deduce (inferenza del portale, i metadati Eurostat non lo scrivono) che prima del 1999 gli euro
+// seguono il cambio della lira: una nota sul 1996 avrebbe indicato un salto del cambio come un salto
+// della spesa.
 const EURO_START = 1999;
 
 export function pensionsSpendNote(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): ChartNote | null {
