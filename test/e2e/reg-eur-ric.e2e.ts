@@ -753,7 +753,7 @@ toConfirm(run, "REG-13", "la frase esatta dell'avvertenza", async ({ open, obser
   const card = await openStateSpending(page);
   const warning = plain(await card.locator("[data-caption]").innerText());
   observe("avvertenza", warning);
-  assert.match(warning, /^Solo il bilancio dello Stato, \d{4}, come lo pubblica BDAP: non la spesa pubblica totale, quindi non si confronta con il residuo\./);
+  assert.match(warning, /^Solo il bilancio dello Stato \(BDAP\): non la spesa pubblica totale, quindi non si confronta con il residuo\./);
 });
 
 check(run, "REG-14", "la tabella dei dettagli scorre dentro il suo riquadro e il piede della scheda resta dentro la scheda", async ({ open }) => {
@@ -1132,8 +1132,10 @@ check(run, "EUR-05", "cambiare «Voce» porta classifica, frase in cima e serie 
     assert.ok(barTexts.includes(percent(expected.value)), `${option.label}: la barra dell'Italia dice ${percent(expected.value)}: ${barTexts.join(" | ")}`);
     assert.equal(await italyCell(page), percent(expected.value), `${option.label}: la riga dell'Italia nella tabella`);
     assert.ok(plain(await page.locator("[data-ranking-caption]").innerText()).startsWith(option.label), `${option.label}: la classifica`);
+    // Il titolo della scheda storica è una domanda («Com'è cambiato dal 2000?», D38): la voce la nomina
+    // la didascalia sotto il grafico, che si legge anche con la serie chiusa.
     assert.ok(
-      plain(await page.locator("[data-history-subject]").evaluate(element => element.textContent)).startsWith(option.label),
+      plain(await page.locator("[data-history-caption]").evaluate(element => element.textContent)).startsWith(option.label),
       `${option.label}: la serie storica`
     );
   }
@@ -1306,8 +1308,11 @@ check(
     const page = await open("/europa");
     const measure = await measureBars(page);
     const labels = rowLabels(measure);
-    assert.equal(labels.length, 5, "cinque nomi");
-    assert.equal(positionLabels(measure).length, 5, "cinque posizioni");
+    // Cinque righe della classifica breve più l'ultimo paese, dopo la riga di buco (integrazione aaf06e26).
+    const rows = closedRanking(EUR_DEBT.order).length;
+    assert.ok(rows > 5, "la classifica breve: cinque righe e l'ultimo paese");
+    assert.equal(labels.length, rows, "i nomi");
+    assert.equal(positionLabels(measure).length, rows, "le posizioni");
     assert.deepEqual(styles(labels).length, 1, `tutti i nomi con lo stesso peso e la stessa misura: ${styles(labels).join(", ")}`);
     assert.deepEqual(
       styles(positionLabels(measure)).length,
@@ -1376,20 +1381,23 @@ function barNames(measure: BarsMeasure): string[] {
 const EUR_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
 
 // La classifica chiusa: Italia, Francia e Germania, e fino a cinque righe i primi della
-// classifica, tutti nell'ordine vero.
+// classifica, tutti nell'ordine vero; in fondo l'ultimo paese, dopo una riga di buco, così si vede
+// tutto il ventaglio dei valori (integrazione aaf06e26).
 function closedRanking(order: readonly string[]): string[] {
   const picked = new Set(EUR_ANCHORS.filter(code => order.includes(code)));
   for (const code of order) {
     if (picked.size >= 5) break;
     picked.add(code);
   }
+  const last = order.at(-1);
+  if (last !== undefined) picked.add(last);
   return order.filter(code => picked.has(code)).map(countryName);
 }
 
 check(
   run,
   "EUR-11",
-  "cinque righe (Italia, Francia, Germania e i primi della classifica, nell'ordine vero), una riga «… altri N paesi …» dove la classifica salta dei posti; la tabella dei dettagli ne ha 27",
+  "cinque righe (Italia, Francia, Germania e i primi della classifica, nell'ordine vero) e l'ultimo paese, una riga «… altri N paesi …» dove la classifica salta dei posti; la tabella dei dettagli ne ha 27",
   async ({ open }) => {
     // Le righe di buco attese fra i paesi della classifica breve, dall'alto in basso.
     const gaps = (order: readonly string[]): string[] => {
@@ -1417,7 +1425,7 @@ check(
     const closedHealth = barNames(healthBars);
     assert.deepEqual(closedHealth, closedRanking(health.order), "sanità: i paesi della domanda e i primi della classifica");
     assert.deepEqual(gapLabels(healthBars), gaps(health.order), "sanità: le righe di buco");
-    assert.equal(closedHealth.length, 5, "cinque righe");
+    assert.equal(closedHealth.length, 6, "cinque righe e l'ultimo paese");
     for (const name of ["Italia", "Francia", "Germania"]) assert.ok(closedHealth.includes(name), `${name} sta nella classifica breve`);
     // D38: la classifica completa è la tabella dei dettagli, non un pulsante che allunga le barre.
     assert.equal(await page.locator("[data-expand]").count(), 0, "niente «Apri la classifica completa»");

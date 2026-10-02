@@ -255,29 +255,41 @@ function voiceCard(page: Page): Locator {
   return page.locator("#analysis-playground");
 }
 
-check(run, "PES-07", "scegliere spesa o entrate cambia il percorso: dal piano di partenza ai soldi davvero mossi per quell'ambito", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const stage = page.locator("#playground-stage");
-  assert.match(await textOf(stage), /Previsione iniziale.*Previsione definitiva.*Pagato nell’anno/);
-  await chooseControl(page, "mode", "entrate");
-  const revenue = await textOf(stage);
-  assert.match(revenue, /Previsione definitiva.*Accertato.*Riscosso.*Versato/);
-  const row = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED);
-  const collected = row.reduce((sum, item) => sum + item.collected, 0);
-  assert.ok(revenue.includes(billions(collected)), `il riscosso (${billions(collected)}) è nel percorso delle entrate`);
-  await chooseControl(page, "mode", "spesa");
-  assert.match(await textOf(stage), /Pagato nell’anno/, "tornando a «Spesa» il percorso torna quello della spesa");
-});
+// Integrazione aaf06e26: il percorso della spesa è «Previsione iniziale + Variazioni» (quanto il piano votato
+// è cambiato in corso d'anno); previsione definitiva e pagato, già detti dalle altre schede, stanno nei dettagli.
+check(
+  run,
+  "PES-07",
+  "scegliere spesa o entrate cambia il percorso: dal piano votato e dalle variazioni ai soldi davvero mossi per quell'ambito",
+  async ({ open }) => {
+    const page = await open("/previsto-e-speso");
+    const stage = page.locator("#playground-stage");
+    const initial = billions(sumSpending(latestExecution.year, "initial", null));
+    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/);
+    assert.ok((await textOf(stage)).includes(initial), `la previsione iniziale (${initial}) è nel percorso della spesa`);
+    await chooseControl(page, "mode", "entrate");
+    const revenue = await textOf(stage);
+    assert.match(revenue, /Previsione definitiva.*Accertato.*Riscosso.*Versato/);
+    const row = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED);
+    const collected = row.reduce((sum, item) => sum + item.collected, 0);
+    assert.ok(revenue.includes(billions(collected)), `il riscosso (${billions(collected)}) è nel percorso delle entrate`);
+    await chooseControl(page, "mode", "spesa");
+    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/, "tornando a «Spesa» il percorso torna quello della spesa");
+  }
+);
 
 check(run, "PES-08", "cambiare l'anno porta percorso e cifre a quell'anno", async ({ open }) => {
   const page = await open("/previsto-e-speso");
   const earlier = must(analyses.budgetExecution.at(-2), "analyses.budgetExecution").year;
   await chooseControl(page, "year", String(earlier));
   const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(earlier, "definitive", null))), "la previsione definitiva è quella dell'anno scelto");
-  assert.ok(stage.includes(billions(sumSpending(earlier, "paidCompetence", null))), "il pagato è quello dell'anno scelto");
+  assert.ok(stage.includes(billions(sumSpending(earlier, "initial", null))), "la previsione iniziale del percorso è quella dell'anno scelto");
+  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
   await openCardDetails(page, voiceCard(page));
-  assert.ok((await textOf(page.locator("#playground-readout"))).includes(`· ${String(earlier)}`), "le cifre dei dettagli dicono l'anno scelto");
+  const readout = await textOf(page.locator("#playground-readout"));
+  assert.ok(readout.includes(billions(sumSpending(earlier, "definitive", null))), "la previsione definitiva è quella dell'anno scelto");
+  assert.ok(readout.includes(billions(sumSpending(earlier, "paidCompetence", null))), "il pagato è quello dell'anno scelto");
+  assert.ok(readout.includes(`· ${String(earlier)}`), "le cifre dei dettagli dicono l'anno scelto");
   assert.ok((await textOf(page.locator("[data-playground-answer]"))).includes(String(earlier)));
 });
 
@@ -287,9 +299,14 @@ check(run, "PES-09", "cambiare la voce porta percorso e cifre a quella voce; la 
   assert.equal(await category.inputValue(), "total", "la voce di partenza è il totale");
   await chooseControl(page, "category", "9");
   const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(latestExecution.year, "definitive", "9"))), "la previsione definitiva è quella degli interessi");
-  assert.ok(stage.includes(billions(sumSpending(latestExecution.year, "paidCompetence", "9"))), "il pagato è quello degli interessi");
-  assert.ok(!stage.includes(billions(AUTHORISED)), "non è più il totale");
+  assert.ok(stage.includes(billions(sumSpending(latestExecution.year, "initial", "9"))), "la previsione iniziale è quella degli interessi");
+  assert.ok(!stage.includes(billions(sumSpending(latestExecution.year, "initial", null))), "non è più il totale");
+  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
+  await openCardDetails(page, voiceCard(page));
+  const readout = await textOf(page.locator("#playground-readout"));
+  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "definitive", "9"))), "la previsione definitiva è quella degli interessi");
+  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "paidCompetence", "9"))), "il pagato è quello degli interessi");
+  assert.ok(!readout.includes(billions(AUTHORISED)), "non è più il totale");
 });
 
 check(
@@ -545,7 +562,8 @@ check(
       ["In che forma è il debito?", "Con quale durata è emesso il debito?"],
       "dentro, le due domande su forma e durata"
     );
-    assert.equal(await textOf(page.locator("#confronto-europeo h2").first()), "Siamo davvero i più indebitati d’Europa?");
+    // Il capitolo europeo non ha più un'apertura propria (integrazione aaf06e26): la sua sola domanda è quella della scheda.
+    assert.equal(await textOf(page.locator("#confronto-europeo h2").first()), "Dove si colloca l’Italia?");
     assert.equal(await textOf(page.locator("#debt-playground h2")), "Quanto è grande il debito?");
     assert.equal(await textOf(page.locator("#debt-interest h2")), "Quanto ci costano gli interessi?");
     assert.equal(await textOf(page.locator("#debt-holders h2")), "Chi possiede il debito?");
@@ -1040,10 +1058,12 @@ function accountRow(year: number): StateAccountSnapshot["series"][number] {
   );
 }
 
-// La frase del conto, come la scrive il codice per un anno; con real=true gli importi sono in euro di oggi.
-function accountSentence(year: number, factor = 1): string {
+// La risposta del conto (D38), come la legge chi guarda: etichetta, cifra grande e nota di una riga sola.
+// Con factor diverso da 1 gli importi sono in euro di oggi e la nota aggiunge «importi rivalutati».
+function accountSentence(year: number, factor = 1, revalued = false): string {
   const actual = accountRow(year).actual;
-  return `Nel ${year} il bilancio dello Stato autorizzava ${billions(actual.finalSpending * factor)} di spese a fronte di ${billions(actual.finalRevenue * factor)} di entrate previste.`;
+  const note = `a fronte di ${billions(actual.finalRevenue * factor)} di entrate previste${revalued ? ` · importi rivalutati a euro ${LATEST_INFLATION_YEAR}` : ""}`;
+  return `${year}, spese autorizzate dal bilancio dello Stato ${billions(actual.finalSpending * factor)} ${note}`;
 }
 
 const CAROUSEL_PAGES = ["/debito-pubblico", "/pensioni", "/lavoro", "/ricchezza", "/redditi"] as const;
@@ -1179,6 +1199,8 @@ check(
     assert.equal(await heading.evaluate(element => element.tagName), "H2");
     assert.equal(await textOf(heading), "Da dove arrivano i soldi e dove finiscono?");
     assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(LATEST_ACCOUNT.year));
+    // Anno e commutatore stanno nei dettagli della scheda (D38): chiusi non hanno posizione, quindi si apre prima.
+    await openAccountDetails(page);
     const order = await page.evaluate(() => {
       const top = (selector: string): number => (document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY;
       return [top("#conti .account-head h2"), top("[data-account-answer]"), top("#account-year"), top("#value-mode-switch")];
@@ -1217,8 +1239,11 @@ check(
     }
     const html = await (await run.browser.newContext()).request.get(`${run.origin}/`);
     const body = await html.text();
-    const fallback = must(/<p data-account-answer>([^<]*)<\/p>/.exec(body), "il testo di riserva nell'HTML")[1];
-    assert.equal(must(fallback, "testo").replaceAll("&nbsp;", NBSP), accountSentence(LATEST_ACCOUNT.year), "il testo di riserva è quello dello snapshot");
+    // La risposta ha tre parti (etichetta, cifra, nota), ognuna con il suo data-lead: si leggono in ordine.
+    const paragraph = must(/<p [^>]*data-account-answer[^>]*>(.*?)<\/p>/s.exec(body), "il testo di riserva nell'HTML")[1];
+    const parts = [...must(paragraph, "risposta").matchAll(/<(?:span|b|small)[^>]*>([^<]*)<\/(?:span|b|small)>/g)].map(match => must(match[1], "parte"));
+    assert.equal(parts.length, 3, "etichetta, cifra e nota");
+    assert.equal(parts.join(" ").replaceAll("&nbsp;", NBSP), accountSentence(LATEST_ACCOUNT.year), "il testo di riserva è quello dello snapshot");
   }
 );
 
@@ -1439,12 +1464,15 @@ check(
     );
     const shown = await phone.locator("[data-account-ledger] > button[data-ledger-row] b").allTextContents();
     assert.ok(
-      shown.includes(
-        billions(
-          must(
-            accountRow(2023).details.currentSpending.find(item => item.code === "7"),
-            "voce 7 nel 2023"
-          ).value
+      // La riga porta «% · €» (D38): l'importo è in coda.
+      shown.some(text =>
+        text.endsWith(
+          billions(
+            must(
+              accountRow(2023).details.currentSpending.find(item => item.code === "7"),
+              "voce 7 nel 2023"
+            ).value
+          )
         )
       ),
       "l'elenco in vista segue l'anno"
@@ -1461,7 +1489,7 @@ check(
     await chooseAccountYear(page, 2023);
     await chooseValueMode(page, "real");
     const factor = must(revaluation(2023), "fattore 2023");
-    assert.equal(await textOf(page.locator("[data-account-answer]")), `${accountSentence(2023, factor)} Importi rivalutati a euro ${LATEST_INFLATION_YEAR}.`);
+    assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(2023, factor, true));
     assert.equal(await page.locator('#value-mode-switch [data-value-mode="real"]').getAttribute("aria-pressed"), "true");
     const panel = page.locator("#inflation-panel");
     assert.equal(await panel.isVisible(), true, "il pannello si apre");
@@ -1490,7 +1518,7 @@ check(
     await settle(page);
     assert.equal(await page.locator("#inflation-panel").isVisible(), false, "la × chiude il pannello");
     assert.ok(
-      (await textOf(page.locator("[data-account-answer]"))).endsWith(`Importi rivalutati a euro ${LATEST_INFLATION_YEAR}.`),
+      (await textOf(page.locator("[data-account-answer]"))).endsWith(`importi rivalutati a euro ${LATEST_INFLATION_YEAR}`),
       "chiuso il pannello la rivalutazione resta"
     );
     await chooseValueMode(page, "nominal");
@@ -1607,8 +1635,9 @@ check(
       accountRow(LATEST_ACCOUNT.year).details.currentSpending.find(item => item.code === "7"),
       "voce 7 del conto"
     );
-    // D38: la riga in vista porta solo gli euro (nome, barra, mld €).
-    assert.equal(await textOf(row.locator("b")), billions(official.value));
+    // D38: la riga in vista porta «% · €» sulla stessa riga (nome, barra, quota sulle spese autorizzate, importo).
+    const share = percent((100 * official.value) / LATEST_ACCOUNT.actual.finalSpending);
+    assert.equal(await textOf(row.locator("b")), `${share} · ${billions(official.value)}`);
     await row.click();
     await settle(page);
     const detail = page.locator("#sankey-detail");
@@ -1838,6 +1867,8 @@ toConfirm(
   "sotto il conto: la nota su previsioni definitive e il collegamento a Previsto e speso; le glosse portano al vocabolario",
   async ({ open, observe }) => {
     const page = await open("/", HOME_DESKTOP);
+    // La nota di fonte sta nei dettagli della scheda del conto (D38): chiusa, il suo testo non si legge.
+    await openAccountDetails(page);
     const note = page.locator(".account-source-note");
     const text = await textOf(note.locator("p").first());
     assert.match(

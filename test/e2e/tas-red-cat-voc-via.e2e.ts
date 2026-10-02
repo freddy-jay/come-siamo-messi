@@ -199,10 +199,18 @@ async function openTaxDetails(page: Page): Promise<void> {
 }
 
 async function receiptTotal(page: Page): Promise<number> {
-  return italianNumber(await textOf(page, "#tax-receipt header b"));
+  return italianNumber(await textOf(page, "#tax-total"));
+}
+
+// «Cambia il reddito» (integrazione aaf06e26): i campi del reddito e dell'IRPEF stanno in un dettaglio
+// chiuso dentro la scheda dello scontrino, sopra le righe. Si apre una volta; poi resta com'è.
+async function openTaxChange(page: Page): Promise<void> {
+  const details = page.locator("#tax-change");
+  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
 }
 
 async function setIncome(page: Page, value: number | string): Promise<void> {
+  await openTaxChange(page);
   await page.locator("#tax-income").fill(String(value));
   await page.waitForTimeout(150);
   await settle(page);
@@ -261,7 +269,7 @@ for (const theme of THEMES_BOTH) {
     const screen = await firstScreen(page);
     assert.ok(screen.answerInFirstScreen, `la frase finisce a ${screen.answerBottom} px`);
     const sentenceIrpef = italianNumber(must(/paghi circa (\d[\d.]*) €/.exec(plain(screen.answer)), "IRPEF nella frase")[1] ?? "");
-    const total = page.locator("#tax-receipt header b");
+    const total = page.locator("#tax-total");
     const totalBox = await boxOf(total);
     assert.ok(totalBox.top >= screen.answerBottom, "il totale sta sotto la frase");
     assert.ok(totalBox.bottom <= 844, `il totale finisce a ${Math.round(totalBox.bottom)} px`);
@@ -276,56 +284,76 @@ for (const theme of THEMES_BOTH) {
   });
 }
 
+// Dopo aaf06e26 il modulo non è più una sezione a sé: «Cambia il reddito» è un dettaglio chiuso dentro
+// la scheda dello scontrino, sopra le righe. Sotto i 1200 px i contributi stanno sotto la scheda.
 for (const width of [390, 820, 1199]) {
-  check(run, "TAS-04", `a ${width} px lo scontrino viene prima del modulo`, async ({ open }) => {
+  check(run, "TAS-04", `a ${width} px il modulo sta chiuso dentro la scheda dello scontrino e i contributi stanno sotto la scheda`, async ({ open }) => {
     const page = await open(TAX, { width });
-    const receipt = await boxOf(page.locator("#tax-receipt"));
-    const form = await boxOf(page.locator("#tax-form"));
-    assert.ok(receipt.bottom <= form.top + 1, `scontrino ${Math.round(receipt.top)}–${Math.round(receipt.bottom)}, modulo da ${Math.round(form.top)}`);
+    const card = page.locator(".tax-receipt-card");
+    assert.equal(await card.locator("#tax-change #tax-form").count(), 1, "il modulo sta in «Cambia il reddito», dentro la scheda");
+    assert.equal(await page.locator("#tax-change").evaluate(element => element instanceof HTMLDetailsElement && element.open), false, "chiuso all'arrivo");
+    assert.ok(!(await isShown(page.locator("#tax-income"))), "i campi non si vedono finché il dettaglio è chiuso");
+    const cardBox = await boxOf(card);
+    const contributions = await boxOf(page.locator("#tax-contrib"));
+    assert.ok(
+      contributions.top >= cardBox.bottom - 1,
+      `i contributi partono a ${Math.round(contributions.top)} px, la scheda finisce a ${Math.round(cardBox.bottom)} px`
+    );
   });
 }
 
 for (const width of [1200, 1280, 1440]) {
-  check(run, "TAS-04", `a ${width} px lo scontrino sta a sinistra, modulo e contributi a destra`, async ({ open }) => {
+  check(run, "TAS-04", `a ${width} px la scheda dello scontrino sta a sinistra e i contributi a destra`, async ({ open }) => {
     const page = await open(TAX, { width, height: 900 });
-    const receipt = await boxOf(page.locator("#tax-receipt"));
-    const form = await boxOf(page.locator("#tax-form"));
+    const card = await boxOf(page.locator(".tax-receipt-card"));
     const contributions = await boxOf(page.locator("#tax-contrib"));
-    assert.ok(receipt.right <= form.left + 1, `scontrino fino a ${Math.round(receipt.right)} px, modulo da ${Math.round(form.left)}`);
-    assert.ok(receipt.right <= contributions.left + 1, `i contributi partono a ${Math.round(contributions.left)} px`);
-    assert.ok(Math.abs(form.left - contributions.left) <= 1, "modulo e contributi stanno nella stessa colonna");
+    assert.ok(card.right <= contributions.left + 1, `scheda fino a ${Math.round(card.right)} px, i contributi partono a ${Math.round(contributions.left)} px`);
+    assert.ok(Math.abs(card.top - contributions.top) <= 2, `stessa riga: ${Math.round(card.top)} contro ${Math.round(contributions.top)} px`);
   });
 }
 
-check(run, "TAS-05", "cinque righe aperte e «Altre 8 righe» chiuso sotto i 1200 px, aperto da 1200 px", async ({ open }) => {
-  for (const width of [390, 820, 1199]) {
-    const page = await open(TAX, { width });
-    const rows = await receiptRows(page);
-    assert.equal(rows.length, 13, "tredici righe in tutto");
-    // D38: ogni riga dice solo gli euro; la quota sta nella tabella dei dettagli.
-    assert.deepEqual(
-      rows.filter(row => row.text.includes("%")).map(row => plain(row.text)),
-      [],
-      "righe dello scontrino con la quota accanto agli euro"
-    );
-    const more = page.locator("details.tax-receipt-more");
-    assert.equal(await more.locator("summary").innerText(), "Altre 8 righe dello scontrino");
-    assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, `chiuso a ${width} px`);
-    const shown = await page
-      .locator("#tax-receipt [data-mission]")
-      .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
-    assert.equal(shown, 5, `a ${width} px si vedono cinque righe`);
+// Righe in vista: quattro sotto i 768 px (poi «Altre 9 righe»), cinque da 768 px («Altre 8 righe»);
+// da 1200 px il dettaglio è aperto e le righe sono tutte e tredici.
+check(
+  run,
+  "TAS-05",
+  "quattro righe sul telefono e cinque da 768 px, le altre in «Altre N righe» chiuso sotto i 1200 px, aperto da 1200 px",
+  async ({ open }) => {
+    for (const [width, openRows] of [
+      [390, 4],
+      [767, 4],
+      [768, 5],
+      [820, 5],
+      [1199, 5]
+    ] as const) {
+      const page = await open(TAX, { width });
+      const rows = await receiptRows(page);
+      assert.equal(rows.length, 13, "tredici righe in tutto");
+      // D38: ogni riga dice solo gli euro; la quota sta nella tabella dei dettagli.
+      assert.deepEqual(
+        rows.filter(row => row.text.includes("%")).map(row => plain(row.text)),
+        [],
+        "righe dello scontrino con la quota accanto agli euro"
+      );
+      const more = page.locator("details.tax-receipt-more");
+      assert.equal(await more.locator("summary").innerText(), `Altre ${13 - openRows} righe dello scontrino`, `a ${width} px`);
+      assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, `chiuso a ${width} px`);
+      const shown = await page
+        .locator("#tax-receipt [data-mission]")
+        .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
+      assert.equal(shown, openRows, `a ${width} px si vedono ${openRows} righe`);
+    }
+    for (const width of [1200, 1280]) {
+      const page = await open(TAX, { width, height: 900 });
+      const more = page.locator("details.tax-receipt-more");
+      assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, `aperto a ${width} px`);
+      const shown = await page
+        .locator("#tax-receipt [data-mission]")
+        .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
+      assert.equal(shown, 13, `a ${width} px si vedono tutte le righe`);
+    }
   }
-  for (const width of [1200, 1280]) {
-    const page = await open(TAX, { width, height: 900 });
-    const more = page.locator("details.tax-receipt-more");
-    assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, `aperto a ${width} px`);
-    const shown = await page
-      .locator("#tax-receipt [data-mission]")
-      .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
-    assert.equal(shown, 13, `a ${width} px si vedono tutte le righe`);
-  }
-});
+);
 
 check(run, "TAS-06", "la voce più grande della frase è la prima riga, con la stessa quota e gli stessi euro", async ({ open }) => {
   const page = await open(TAX);
@@ -413,6 +441,7 @@ for (const value of [30_000, 50_000, 12_345, 250_000]) {
 
 check(run, "TAS-10", "«Usa il reddito medio dichiarato» scrive quell'importo nel reddito e aggiorna tutto", async ({ open }) => {
   const page = await open(TAX);
+  await openTaxChange(page);
   const button = page.locator("#tax-average");
   const label = await button.innerText();
   const average = italianNumber(must(/\(([\d.]+) €\)/.exec(plain(label)), `etichetta del pulsante: ${label}`)[1] ?? "");
@@ -425,6 +454,7 @@ check(run, "TAS-10", "«Usa il reddito medio dichiarato» scrive quell'importo n
 
 toConfirm(run, "TAS-11", "correggere a mano l'IRPEF: frase, scontrino e nota del modulo", async ({ open, observe }) => {
   const page = await open(TAX);
+  await openTaxChange(page);
   await page.locator("#tax-amount").fill("5000");
   await settle(page);
   const sentence = await textOf(page, "#tax-answer");
@@ -464,7 +494,7 @@ toConfirm(run, "TAS-13", "reddito oltre il massimo del campo (10.000.000 €)", 
     await setIncome(page, value);
     observe(`frase con ${value}`, await textOf(page, "#tax-answer"));
     observe(`campo valido con ${value}`, await page.locator("#tax-income").evaluate(element => element instanceof HTMLInputElement && element.validity.valid));
-    observe(`totale con ${value}`, (await page.locator("#tax-receipt header b").count()) === 0 ? null : await receiptTotal(page));
+    observe(`totale con ${value}`, (await page.locator("#tax-total").count()) === 0 ? null : await receiptTotal(page));
   }
   assert.equal(await page.locator("#tax-income").getAttribute("max"), "10000000", "il campo dichiara il suo massimo");
   assert.ok((await consoleErrors(page)).length === 0, "nessun errore in console");
@@ -578,14 +608,16 @@ check(run, "TAS-19", "«Lo sapevi?» parte dalla tua IRPEF: interessi uguali all
   assert.ok(!/lo Stato spende/i.test(facts));
 });
 
-check(run, "TAS-20", "«Cambia il reddito ↓» e «Fonte e metodo ↓» portano al modulo e al metodo", async ({ open }) => {
+check(run, "TAS-20", "«Cambia il reddito ↓» apre il modulo, «Fonte e metodo ↓» porta al metodo", async ({ open }) => {
   const page = await open(TAX, { width: 390 });
   const section = page.locator(".section-heading");
   await section.getByRole("link", { name: "Cambia il reddito ↓" }).click();
-  await page.waitForURL(url => url.hash === "#tax-form");
+  await page.waitForURL(url => url.hash === "#tax-change");
   await settleScroll(page);
+  assert.equal(await page.locator("#tax-change").evaluate(element => element instanceof HTMLDetailsElement && element.open), true, "il dettaglio si apre");
+  assert.ok(await isShown(page.locator("#tax-income")), "il campo del reddito si vede");
   const form = await boxOf(page.locator("#tax-form"));
-  assert.ok(form.top >= -1 && form.top < 400, `il modulo è in vista (bordo superiore a ${Math.round(form.top)} px)`);
+  assert.ok(form.top >= -1 && form.top < 600, `il modulo è in vista (bordo superiore a ${Math.round(form.top)} px)`);
   await scrollToTop(page);
   await section.getByRole("link", { name: "Fonte e metodo ↓" }).click();
   await page.waitForURL(url => url.hash === "#tax-boundary");
@@ -633,7 +665,7 @@ check(run, "TAS-22", "le righe sommano al totale, e il totale è l'IRPEF della f
 for (const theme of THEMES_BOTH) {
   check(run, "TAS-23", `il totale dello scontrino è nel colore delle risposte, non nell'inchiostro (${theme})`, async ({ open }) => {
     const page = await open(TAX, { theme });
-    const color = await colorOf(page.locator("#tax-receipt header b"));
+    const color = await colorOf(page.locator("#tax-total"));
     assert.equal(color, await themeColor(page, "--primary"));
     assert.notEqual(color, await themeColor(page, "--ink"));
   });
@@ -651,14 +683,8 @@ check(run, "TAS-24", "«il bilancio autorizza» e mai «lo Stato spende» (IT e 
   }
 });
 
-for (const width of [390, 820, 1100]) {
-  check(run, "TAS-25", `a ${width} px il modulo non sta prima dello scontrino`, async ({ open }) => {
-    const page = await open(TAX, { width });
-    const receipt = await boxOf(page.locator("#tax-receipt"));
-    const form = await boxOf(page.locator("#tax-form"));
-    assert.ok(form.top >= receipt.bottom - 1, `modulo da ${Math.round(form.top)} px, scontrino fino a ${Math.round(receipt.bottom)} px`);
-  });
-}
+// TAS-25 ritirato (integrazione aaf06e26): il modulo non è più una sezione a sé, sta chiuso dentro la
+// scheda dello scontrino dietro «Cambia il reddito»; la sua posizione la controlla TAS-04.
 
 // ═══ /redditi (RED) ══════════════════════════════════════════════════════════════════════════
 
@@ -799,22 +825,29 @@ check(run, "RED-03", "a 390 px sotto la frase «Fonte e metodo ↓» e «Dove ti
   assert.ok(methodBox.height >= 44 && personalBox.height >= 44, `alti ${methodBox.height} e ${personalBox.height} px`);
 });
 
-// Dopo la #48 (D38) il confronto viene prima della tabella: nella prima schermata, dopo h1 e frase,
-// c'è il modulo «Dove ti collochi?» intero; la tabella segue, col menu «Fascia d'età» sopra.
-check(run, "RED-04", "prima schermata a 390×844: h1 e frase, poi il modulo del confronto; sotto, «Fascia d'età» sopra la tabella", async ({ open }) => {
-  const page = await open(INCOME, { width: 390, height: 844 });
-  const screen = await firstScreen(page);
-  assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "h1 e frase nella prima schermata");
-  const amount = await boxOf(page.locator("#income-amount"));
-  const submit = await boxOf(page.locator("#income-submit"));
-  assert.ok(amount.top >= screen.answerBottom, "il campo del reddito sta dopo la frase");
-  assert.ok(submit.bottom <= 844, `«Confronta →» finisce a ${Math.round(submit.bottom)} px`);
-  const picker = await boxOf(page.locator("#income-distribution-age"));
-  const pickerBox = await boxOf(page.locator(".income-cohort-picker"));
-  const table = await boxOf(page.locator("#income-distribution table"));
-  assert.ok(pickerBox.top >= submit.bottom, "la tabella e il suo menu stanno dopo il confronto");
-  assert.ok(picker.bottom <= table.top + 1, "il menu sta sopra la tabella");
-});
+// Dopo l'integrazione aaf06e26 la scheda della tabella viene prima del confronto: nella prima
+// schermata, dopo h1 e frase, c'è il menu «Fascia d'età» sopra la tabella; il modulo «Dove ti
+// collochi?» segue la tabella.
+check(
+  run,
+  "RED-04",
+  "prima schermata a 390×844: h1 e frase, poi «Fascia d'età» sopra la tabella; il modulo del confronto sta dopo la tabella",
+  async ({ open }) => {
+    const page = await open(INCOME, { width: 390, height: 844 });
+    const screen = await firstScreen(page);
+    assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "h1 e frase nella prima schermata");
+    const picker = await boxOf(page.locator("#income-distribution-age"));
+    const pickerBox = await boxOf(page.locator(".income-cohort-picker"));
+    const table = await boxOf(page.locator("#income-distribution table"));
+    assert.ok(pickerBox.top >= screen.answerBottom, "il menu sta dopo la frase");
+    assert.ok(pickerBox.bottom <= 844, `il menu finisce a ${Math.round(pickerBox.bottom)} px`);
+    assert.ok(picker.bottom <= table.top + 1, "il menu sta sopra la tabella");
+    const amount = await boxOf(page.locator("#income-amount"));
+    const submit = await boxOf(page.locator("#income-submit"));
+    assert.ok(amount.top >= table.bottom, `il campo del reddito (${Math.round(amount.top)} px) sta dopo la tabella (fino a ${Math.round(table.bottom)} px)`);
+    assert.ok(submit.top > amount.bottom, "«Confronta →» segue il campo");
+  }
+);
 
 check(run, "RED-05", "sotto i 768 px una colonna d'età alla volta, da 768 px la tabella intera", async ({ open }) => {
   for (const width of [390, 767]) {
@@ -891,11 +924,11 @@ toConfirm(
   }
 );
 
-check(run, "RED-09", "«Mostra tutte le 34 classi MEF» passa dalle 9 fasce alle 34 classi ufficiali e torna indietro", async ({ open }) => {
+check(run, "RED-09", "«Mostra tutte le 34 classi MEF» passa dalle 8 fasce alle 34 classi ufficiali e torna indietro", async ({ open }) => {
   const page = await open(INCOME, { width: 1280 });
   await openOverviewDetails(page);
   const toggle = page.locator("#income-detail");
-  assert.equal(await page.locator(".income-data-row").count(), 9);
+  assert.equal(await page.locator(".income-data-row").count(), 8);
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
   assert.equal(await toggle.innerText(), "Mostra tutte le 34 classi MEF");
   await toggle.click();
@@ -906,7 +939,7 @@ check(run, "RED-09", "«Mostra tutte le 34 classi MEF» passa dalle 9 fasce alle
   await toggle.click();
   await settle(page);
   assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-  assert.equal(await page.locator(".income-data-row").count(), 9, "tornano le 9 fasce");
+  assert.equal(await page.locator(".income-data-row").count(), 8, "tornano le 8 fasce");
 });
 
 // Dopo D38 la cifra grande è in decimi («Fra 7 e 8 su 10 dei contribuenti italiani dichiarano meno
@@ -1024,21 +1057,21 @@ toConfirm(run, "RED-15", "scrivere cifra per cifra: il risultato si aggiorna dop
   assert.ok(Math.abs(must(percentsIn(afterPause)[0], "minimo") - low) <= 0.11);
 });
 
-check(run, "RED-16", "i dettagli del metodo si aprono e si chiudono", async ({ open }) => {
+// Dopo D38 il metodo è un solo «Dettagli, metodo e fonte» (#fonti-redditi) con cinque titoli dentro,
+// non più cinque dettagli annidati: si apre, mostra i suoi paragrafi, si richiude.
+check(run, "RED-16", "«Dettagli, metodo e fonte» si apre e si chiude e mostra i titoli del metodo", async ({ open }) => {
   const page = await open(INCOME, { width: 390 });
-  const all = page.locator("#fonti-redditi details");
-  const count = await all.count();
-  assert.ok(count >= 5, `${count} dettagli nel metodo`);
-  for (let index = 0; index < count; index += 1) {
-    const details = all.nth(index);
-    const title = plain(await details.locator("summary").innerText());
-    assert.equal(await toggleSummary(details), true, `«${title}» si apre`);
-    assert.ok(await isShown(details.locator("p").first()), `«${title}» mostra il testo`);
-    assert.equal(await toggleSummary(details), false, `«${title}» si chiude`);
-  }
-  const titles = await all.locator("summary").allInnerTexts();
-  assert.ok(titles.some(title => plain(title).includes("Un intervallo, non una posizione inventata")));
-  assert.ok(titles.some(title => plain(title).includes("Come trattiamo le celle non pubblicate?")));
+  const details = page.locator("#fonti-redditi");
+  assert.equal(await details.locator("details").count(), 0, "un solo dettaglio, senza dettagli annidati");
+  assert.equal(plain(await details.locator("summary").innerText()), "Dettagli, metodo e fonte");
+  assert.equal(await toggleSummary(details), true, "si apre");
+  const titles = (await details.locator("h3.card-details-title").allInnerTexts()).map(plain);
+  assert.ok(titles.length >= 5, `${titles.length} titoli nel metodo`);
+  for (const title of ["Un intervallo, non una posizione inventata", "Come trattiamo le celle non pubblicate?"])
+    assert.ok(titles.includes(title), `manca il titolo «${title}»: ${titles.join(" | ")}`);
+  assert.ok(await isShown(details.locator("p").first()), "mostra il testo");
+  assert.equal(await toggleSummary(details), false, "si chiude");
+  assert.ok(!(await isShown(details.locator("p").first())), "chiuso, il testo non si vede");
 });
 
 check(run, "RED-17", "mai una percentuale sola al posto dell'intervallo, per redditi diversi", async ({ open }) => {
@@ -1064,7 +1097,7 @@ for (const width of [768, 820, 1280]) {
   });
 }
 
-check(run, "RED-19", "a 390 px la colonna scelta non si stringe quando si apre una fascia (9 fasce e 34 classi)", async ({ open }) => {
+check(run, "RED-19", "a 390 px la colonna scelta non si stringe quando si apre una fascia (8 fasce e 34 classi)", async ({ open }) => {
   const page = await open(INCOME, { width: 390 });
   await openOverviewDetails(page);
   for (const key of ["all", "25 - 44", "oltre 64"]) {
@@ -1076,20 +1109,20 @@ check(run, "RED-19", "a 390 px la colonna scelta non si stringe quando si apre u
       await page.locator(".income-band-button").nth(2).click();
       await settle(page);
       const after = await cohortWidth(page, key);
-      assert.ok(Math.abs(after - before) <= 2, `${key} (${detailed ? 34 : 9} righe): da ${before} a ${after} px`);
+      assert.ok(Math.abs(after - before) <= 2, `${key} (${detailed ? 34 : 8} righe): da ${before} a ${after} px`);
       assert.ok(after >= 240, `${key}: ${after} px`);
       await page.locator(".income-band-button").nth(2).click();
     }
   }
 });
 
-check(run, "RED-20", "a 390 px un solo pulsante-cella per fascia: nove, non ventuno, e nella prima schermata non di più", async ({ open }) => {
+check(run, "RED-20", "a 390 px un solo pulsante-cella per fascia: otto, non ventuno, e nella prima schermata non di più", async ({ open }) => {
   const page = await open(INCOME, { width: 390, height: 844 });
   const cells = page.locator(".income-cell-button");
   const shown = await cells.evaluateAll(
     buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length
   );
-  assert.equal(shown, 9, "una colonna per nove fasce");
+  assert.equal(shown, 8, "una colonna per otto fasce");
   const inFirstScreen = await cells.evaluateAll(
     buttons =>
       buttons.filter(
@@ -1097,7 +1130,7 @@ check(run, "RED-20", "a 390 px un solo pulsante-cella per fascia: nove, non vent
       ).length
   );
   assert.ok(inFirstScreen < 21, `${inFirstScreen} pulsanti-cella nella prima schermata`);
-  assert.ok(inFirstScreen <= 9);
+  assert.ok(inFirstScreen <= 8);
 });
 
 check(run, "RED-21", "i nomi ufficiali delle classi MEF restano visibili: nella tabella a 34 classi e nel risultato", async ({ open }) => {
@@ -2136,8 +2169,9 @@ check(
     const page = await open(JOURNEY);
     const sentence = await textOf(page, "[data-euro-lead]");
     // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi gli altri, in quattro tappe.
-    const found = must(/^(\d+)\. Gli altri (\d+) se ne vanno in quattro tappe\.$/.exec(sentence), `frase: ${sentence}`);
-    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+\.$/, "la risposta, in grassetto, apre la frase");
+    // Integrazione aaf06e26: la risposta è «45 euro su 100.»; la frase dei quattro passaggi segue.
+    const found = must(/^(\d+) euro su 100\. Gli altri (\d+) se ne vanno in quattro tappe\.$/.exec(sentence), `frase: ${sentence}`);
+    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+ euro su 100\.$/, "la risposta, in grassetto, apre la frase");
     const goods = Number(found[1]);
     assert.equal(goods, expectedCoins.goods, "le monete dello stipendio medio nel carrello, dal modello");
     assert.equal(goods + Number(found[2]), 100);
@@ -2233,7 +2267,8 @@ for (const theme of THEMES_BOTH) {
       assert.equal(answer.value, `${goods} su 100`);
       // Una riga sotto: gli stipendi basso e alto, sulla stessa scala; il calcolo del portale.
       const caption = await textOf(page, "#journey-coins .card-caption");
-      assert.ok(caption.startsWith(`Stipendio basso ${expectedLowGoods} · alto ${expectedHighGoods} su 100.`), `didascalia: ${caption}`);
+      // Integrazione aaf06e26: «Stipendio basso: 52 su 100. Stipendio alto: 39.».
+      assert.ok(caption.startsWith(`Stipendio basso: ${expectedLowGoods} su 100. Stipendio alto: ${expectedHighGoods}.`), `didascalia: ${caption}`);
       assert.ok(expectedLowGoods > goods && goods > expectedHighGoods, "il basso ne porta di più nel carrello, l'alto di meno");
       assert.match(caption, /calcolo del portale su dati Eurostat/);
       // La scoperta sta nelle due cifre di contorno, dentro i dettagli.
