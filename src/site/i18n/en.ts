@@ -1131,10 +1131,9 @@ export const EN: Readonly<Record<string, string>> = {
     "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
   Redditi: "Income",
   "Quanto dichiarano gli italiani, e tu dove ti collochi?": "How much do Italians declare, and where do you stand?",
-  "Nei dati MEF sei nella classe «{0}» (euro), con {1} contribuenti. Il confronto comprende {2} contribuenti.":
-    "In the MEF data you are in the «{0}» band (euros), with {1} taxpayers. The comparison covers {2} taxpayers.",
-  "La fascia è l’intervallo possibile, non una posizione esatta: calcolo del portale sui dati MEF, anno d’imposta {0}.":
-    "The band is the possible range, not an exact position: portal calculation on MEF data, tax year {0}.",
+  "Nella tua classe MEF ci sono {0} contribuenti; il confronto ne comprende {1}.": "Your MEF band has {0} taxpayers; the comparison covers {1}.",
+  "Sei nella classe MEF «{0}» (euro). La fascia è l’intervallo possibile: calcolo del portale sui dati MEF {1}.":
+    "You are in the MEF band «{0}» (euros). The band is the possible range: portal calculation on MEF data for {1}.",
   "Fra {0} e {1} su 10": "Between {0} and {1} in 10",
   "dei {0} dichiarano meno di te": "of {0} report less than you",
   "Circa {0} su 10": "About {0} in 10",

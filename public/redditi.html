@@ -22,9 +22,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=236">
-    <link rel="stylesheet" href="/styles.css?v=236">
-    <script type="module" src="/app.js?v=236"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=237">
+    <link rel="stylesheet" href="/styles.css?v=237">
+    <script type="module" src="/app.js?v=237"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,21 +81,6 @@
         <div class="income-intro-links"><a href="#fonti-redditi">Fonte e metodo ↓</a><a class="income-personal-link" href="#personal-title">Dove ti collochi? ↓</a></div>
       </section>
 
-      <section class="income-overview" aria-labelledby="distribution-title">
-        <h2 id="distribution-title">Quanto dichiara ogni fascia d’età?</h2>
-        <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong> dei contribuenti 2024. Redditi in <strong>migliaia di euro</strong>.</p>
-        <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
-        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Fascia d’età</span><select id="income-distribution-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
-        <div class="income-axes">
-          <p class="income-axis-x" aria-hidden="true">Età</p>
-          <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
-          <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
-        </div>
-        <p class="income-tap-hint">Tocca o clicca una fascia per leggere i valori dettagliati.</p>
-        <p class="income-source-note"><span class="income-mobile-only">% arrotondate · * intervallo · </span>Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale.</p>
-        <div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button><a href="#personal-title">Il tuo confronto ↓</a></div>
-      </section>
-
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Il tuo confronto</p><h2 id="personal-title">E il tuo reddito, dove si colloca?</h2></div><p>Confronta con tutti i contribuenti<br>o con la tua fascia d’età.</p></div>
         <form id="income-form" class="income-form">
@@ -106,6 +91,22 @@
         <details class="income-help-details"><summary>Quale reddito usare? Dettagli</summary><p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p></details>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
         <div id="income-result" aria-live="polite"><p class="income-empty">Inserisci un importo per vedere quanti contribuenti su 10 dichiarano meno di te.</p></div>
+      </section>
+
+      <section class="income-overview" aria-labelledby="distribution-title">
+        <h2 id="distribution-title">Quanto dichiara ogni fascia d’età?</h2>
+        <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
+        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Fascia d’età</span><select id="income-distribution-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
+        <div class="income-axes">
+          <p class="income-axis-x" aria-hidden="true">Età</p>
+          <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
+          <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
+        </div>
+        <p class="card-caption income-reading">Ogni colonna d’età fa 100% dei contribuenti 2024; redditi in migliaia di euro, * = intervallo. Tocca una fascia.</p>
+        <details class="card-details income-overview-details">
+          <summary>Dettagli, metodo e fonte</summary>
+          <div class="card-details-body"><p class="income-source-note">Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito con i loro nomi ufficiali: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale. Le percentuali della tabella sono arrotondate.</p><div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button></div></div>
+        </details>
       </section>
 
       <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">
