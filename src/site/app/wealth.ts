@@ -41,7 +41,7 @@ import {
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, samePriceBasis, withRevaluedNote } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
 // L'ordine è quello della pagina: la prima scena è la prima scheda (#wealth-playground, com'era il
@@ -1604,10 +1604,10 @@ export function restoreWealthLocation(): void {
   });
   const target = id === null ? null : document.getElementById(id);
   if (!target) return;
+  // La scheda resta agganciata in cima finché le schede sopra di lei finiscono di crescere
+  // (holdCardInView): con un solo scorrimento, a 390px i conti si fermavano a 492px dal bordo.
   const scroll = (): void => {
-    requestAnimationFrame(() => {
-      target.scrollIntoView({ block: "start" });
-    });
+    holdCardInView(target);
   };
   // Il dettaglio disegna le sue schede quando si apre (l'ascoltatore di bind, registrato prima):
   // si scorre dopo, quando le schede che stanno sopra quella chiesta hanno già la loro altezza.
