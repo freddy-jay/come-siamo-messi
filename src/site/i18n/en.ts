@@ -2053,12 +2053,17 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
     "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
   Scarto: "Gap",
-  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL ciascuna)":
-    "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP each)",
-  "più della UE-27 soprattutto in {0} ({1}\u00a0punti percentuali di PIL)": "more than the EU-27 above all on {0} ({1}\u00a0percentage points of GDP)",
-  "meno soprattutto in {0} ({1}\u00a0punti ciascuna)": "less above all on {0} ({1}\u00a0points each)",
-  "meno soprattutto in {0} ({1}\u00a0punti)": "less above all on {0} ({1}\u00a0points)",
-  "Nel {0} l’Italia spende {1} e {2}.": "In {0}, Italy spends {1} and {2}.",
+  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
+  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
+  "meno soprattutto in {0}, {1}\u00a0punti ciascuna": "less above all on {0}, {1}\u00a0points each",
+  "meno soprattutto in {0}, {1}\u00a0punti": "less above all on {0}, {1}\u00a0points",
+  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "less above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
+  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+    "less above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
+  "Nel {0} l’Italia spende {1}, e {2}.": "In {0}, Italy spends {1}, and {2}.",
   "Nel {0} l’Italia spende {1}.": "In {0}, Italy spends {1}.",
   "Nel {0} l’Italia spende rispetto alla UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
   "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.":

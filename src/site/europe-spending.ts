@@ -4,7 +4,7 @@
 // scripts/build-leads.ts, che scrive risposta e didascalia nell'HTML: qui si riscrivono solo se
 // cambiano, così alla prima resa non si muove niente (D33). La scheda arriva con import() da app.ts
 // solo su /europa, accanto al confronto (europe.ts).
-import { SPENDING_AGGREGATE, spendingCaption, spendingCardFigure, spendingComparison, spendingFormatters } from "./europe-spending-model.ts";
+import { SPENDING_AGGREGATE, spendingCaption, spendingCardFigure, spendingComparison, spendingFormatters, spendingLead } from "./europe-spending-model.ts";
 import type { SpendingComparison, SpendingDot, SpendingRow } from "./europe-spending-model.ts";
 import { countryName, europeMetricNames } from "./europe-lead.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
@@ -85,6 +85,17 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
   write("europe-spending-card-label", figure?.label);
   write("europe-spending-card-value", figure?.value);
   write("europe-spending-caption", spendingCaption(t, comparison));
+  // La frase d'apertura della pagina (fuori dalla scheda) è la risposta di questa scheda: come sulle
+  // altre pagine, il codice la riscrive dallo snapshot appena arriva, se è diversa da quella scritta
+  // nell'HTML da build-leads (uno snapshot più nuovo dell'HTML, per esempio).
+  const lead = spendingLead(t, locale, comparison);
+  for (const [name, value] of [
+    ["europe", lead?.answer],
+    ["europe-context", lead?.context]
+  ] as const) {
+    const node = document.querySelector(`[data-europe-lead] [data-lead="${name}"]`);
+    if (node && value !== undefined && node.textContent !== value) node.textContent = value;
+  }
 
   renderDetails(comparison);
 
