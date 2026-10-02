@@ -45,10 +45,13 @@ import {
   denseSeries,
   graphicHalo,
   gridLines,
+  noteMark,
+  noteSide,
   pointSize,
   selectedPoint,
   structureLine
 } from "./chart-theme.ts";
+import { chartNoteCaption, growthFallNote, labourEmployedNote, type ChartNote } from "./chart-notes.ts";
 import type { ChartFont } from "./chart-theme.ts";
 import { must, mustBe } from "./errors.ts";
 import { glossaryLink } from "./glossary.ts";
@@ -65,6 +68,7 @@ import type {
   EChartsMarkLine,
   EChartsMarkLineItem,
   EChartsMarkPoint,
+  EChartsMarkPointItem,
   EChartsSeries
 } from "./echarts.ts";
 // theme.ts legge il blocco :root del documento: senza DOM non si carica, e questo file viene
@@ -204,6 +208,9 @@ interface EuropeCardOptions {
   readonly comparisonEnd: (span: GovernmentSpan) => number;
   readonly figuresFor: (government: Government) => CardFigures;
   readonly leadFor: (governmentId: string) => Lead | null;
+  // La nota sul salto della linea dell'Italia (chart-notes.ts), o null: si disegna solo quando il
+  // grafico del governo scelto contiene il trimestre della nota e quello prima.
+  readonly note: ChartNote | null;
 }
 
 // Il parametro del tooltip ad "axis" su un asse per categorie: l'indice del periodo toccato.
@@ -264,6 +271,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     writeChoice("governo", id === current.id ? null : id);
   };
   const { one, whole, tick, people, axisPeople, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
+  // Le parole e i trimestri per le note sui salti (chart-notes.ts).
+  const noteTools = { words: comeVaWords(t, locale), period: quarterPeriod };
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
   // Tre pezzi: il governo e il periodo (-intro), la risposta in grassetto, il confronto (-more).
   const leadIntro = document.querySelector("[data-come-va-lead] [data-lead$='-intro']");
@@ -554,6 +563,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       highlight = chosenGovernment;
     // I governi che hanno almeno un trimestre nella serie: le frecce sul grafico passano da uno all'altro.
     const choices = governments.filter(government => governmentSpan(governments, periods, government));
+    // La nota sul salto più ampio (chart-notes.ts): solo sugli occupati, dove il passo è uno solo.
+    const employedNote = labourEmployedNote(t, noteTools, snapshot);
+    const employedNoteIndex = employedNote === null ? -1 : L.quarters.indexOf(employedNote.key);
     host.innerHTML = `<article class="analysis-playground playground-split playground-light come-va-card" id="come-va-card" aria-labelledby="come-va-title">
       <header class="playground-head">
         <div><h2 id="come-va-title">${t`Quante persone lavorano, cercano lavoro o non lo cercano?`}</h2><div class="playground-answer" data-answer role="status" aria-live="polite"></div></div>
@@ -582,6 +594,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         government = governmentFor(governments, period);
       return `<b>${periodLabel(period)}</b> · ${government ? governmentName(government) : "–"}<br>${dot(colorOf(key))}${labourName(t, key)}: ${people(must(L[key][index], `${key} al trimestre ${index}`))}`;
     };
+    const labourNoteMark = (note: ChartNote | null): EChartsMarkPointItem[] => {
+      const period = periods[employedNoteIndex];
+      const value = L[key][employedNoteIndex];
+      return note === null || period === undefined || value == null
+        ? []
+        : [noteMark(theme, [period.mid, value], colorOf(key), note.text, noteSide((period.mid - xmin) / (xmax - xmin)))];
+    };
     const render = (): void => {
       const government = must(
           governments.find(item => item.id === highlight),
@@ -591,9 +610,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // Testi e misure si scrivono anche quando la libreria dei grafici non è ancora arrivata (app.ts
       // monta la pagina con i soli dati e la rimonta quando ECharts è pronto).
       const name = labourName(t, key);
+      const note = key === "employed" && employedNoteIndex >= 0 ? employedNote : null;
       chartNode.setAttribute(
         "aria-label",
-        t`${name} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.`
+        `${t`${name} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.`}${note === null ? "" : ` ${note.aria}`}`
       );
       chartNode.setAttribute("aria-valuenow", String(choices.findIndex(item => item.id === highlight) + 1));
       chartNode.setAttribute("aria-valuetext", governmentName(government));
@@ -618,8 +638,14 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               itemStyle: { color: colorOf(key) },
               markArea: markArea(xmin, xmax, highlight),
               markLine: markLine(xmin, xmax),
-              // L'ultimo trimestre del governo evidenziato: il punto a cui arriva la risposta.
-              markPoint: span ? pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end]) : undefined
+              // L'ultimo trimestre del governo evidenziato, il punto a cui arriva la risposta; prima, sotto
+              // di lui, la nota sul salto.
+              markPoint: {
+                data: [
+                  ...labourNoteMark(note),
+                  ...(span ? (pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end])?.data ?? []) : [])
+                ]
+              }
             }
           ]
         });
@@ -734,7 +760,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     figuresFor,
     leadFor,
     tableCaption,
-    comparisonEnd
+    comparisonEnd,
+    note
   }: EuropeCardOptions): void => {
     const series = block.series;
     const seriesOf = (geo: string): readonly (number | null)[] => must(series[geo], `serie del paese ${geo}`);
@@ -799,6 +826,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         ),
         span = governmentSpan(governments, periods, government);
       const end = span ? comparisonEnd(span) : -1;
+      const noteIndex = note === null ? -1 : periods.findIndex(period => period.key === note.key);
+      const noteShown = note !== null && span !== null && noteIndex - 1 >= span.base && noteIndex <= end;
       // Il valore disegnato: quello della fonte o, su /crescita, l'indice ricalcolato a 100 sul punto
       // zero del governo (calcolo del portale, la didascalia lo dice). Senza il punto zero un paese
       // non si può ricalcolare e la sua linea non c'è.
@@ -838,6 +867,10 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           return index === 0 || index === last ? periodLabel(period) : String(period.year);
         };
         const italyEnd = drawn.includes("IT") ? lastOf("IT") : -1;
+        const italyNoteMark = (index: number): EChartsMarkPointItem[] => {
+          const value = lineOf("IT")[index];
+          return note === null || value == null ? [] : [noteMark(theme, [index, value], colorOf("IT"), note.text, noteSide(index / Math.max(1, last)))];
+        };
         chart.setOption({
           animation: false,
           grid: chartGrid(theme, { right: labelRoom }),
@@ -882,7 +915,17 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               geo === "EA21" ? "dotted" : AGGREGATES.includes(geo) ? "dashed" : "solid"
             ),
             itemStyle: { color: colorOf(geo) },
-            markPoint: geo === "IT" && italyEnd >= 0 ? pickedPoint(italyEnd, lineOf("IT")[italyEnd]) : undefined,
+            // L'ultimo periodo dell'Italia, il punto a cui arriva la risposta; prima, sotto di lui, la nota
+            // sul salto quando cade nel grafico.
+            markPoint:
+              geo === "IT"
+                ? {
+                    data: [
+                      ...(noteShown ? italyNoteMark(noteIndex - span.base) : []),
+                      ...(italyEnd >= 0 ? (pickedPoint(italyEnd, lineOf("IT")[italyEnd])?.data ?? []) : [])
+                    ]
+                  }
+                : undefined,
             markLine:
               geo === "IT" && rebase
                 ? { silent: true, symbol: "none", label: { show: false }, lineStyle: structureLine(theme.baseline), data: [{ yAxis: 100 }] }
@@ -915,12 +958,12 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
           });
         chartNode.setAttribute(
           "aria-label",
-          t`${title} Il grafico va dal ${periodLabel(must(window[0], "primo periodo"))} al ${periodLabel(must(window[last], "ultimo periodo"))}; i valori sono nella tabella dei dettagli.`
+          `${t`${title} Il grafico va dal ${periodLabel(must(window[0], "primo periodo"))} al ${periodLabel(must(window[last], "ultimo periodo"))}; i valori sono nella tabella dei dettagli.`}${noteShown ? ` ${note.aria}` : ""}`
         );
       }
       const figures = span ? figuresFor(government) : { answer: null, readout: [] };
       answer.innerHTML = figures.answer ? figureHtml(figures.answer) : "";
-      const captionText = captionFor(government.id) ?? "";
+      const captionText = [captionFor(government.id) ?? "", noteShown ? chartNoteCaption(t) : ""].filter(Boolean).join(" ");
       if (caption.textContent !== captionText) caption.textContent = captionText;
       writeLead(leadFor(government.id));
       const picked = geos.filter(geo => !AGGREGATES.includes(geo) && geo !== "IT").length;
@@ -1027,6 +1070,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       endValue: value => percentDelta(value - 100),
       // La didascalia dice come leggere l'indice con il numero vero dell'Italia: 102,6 vuol dire +2,6%.
       captionFor: governmentId => growthCaption(t, snapshot, governmentId),
+      note: growthFallNote(t, noteTools, snapshot),
       methodNote: t`Il grafico prende l’indice del PIL di Eurostat (a prezzi costanti, destagionalizzato, 2015 = 100) e lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto: così tutte le linee partono dallo stesso punto e la distanza da 100 è la crescita. In tabella i valori come li pubblica Eurostat.`,
       sourceName: t`Eurostat, conti nazionali trimestrali`,
       tableCaption: t`PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.`,
@@ -1054,6 +1098,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // Italia e UE-27 sugli stessi anni (D38): il grafico si ferma all'ultimo anno che hanno tutti e
       // due, e la didascalia lo dice, con l'anno italiano in più quando c'è.
       captionFor: governmentId => taxCaption(t, snapshot, governmentId),
+      // La pressione fiscale è annuale e non ha un salto che stacchi dagli altri: nessuna nota.
+      note: null,
       methodNote: t`È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia della UE-27 la calcola il portale.`,
       sourceName: t`Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche`,
       tableCaption: t`Pressione fiscale, % del PIL.`,

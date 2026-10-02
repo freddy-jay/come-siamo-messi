@@ -2040,6 +2040,27 @@ export const EN: Readonly<Record<string, string>> = {
   "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Tratteggio: cambio di serie Eurostat nel {0}.":
     "Employed people aged 15 to 64 divided by pensioners: a portal calculation. Dashed line: Eurostat series break in {0}.",
   "Entrate della protezione sociale nel {0}: quota sul totale (calcolo del portale) e importo di ogni voce":
-    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item"
+    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
+  // Le note sui salti delle serie (src/site/chart-notes.ts).
+  "Nota sul grafico: calcolo del portale.": "Note on the chart: a portal calculation.",
+  "{0}: {1} in un anno": "{0}: {1} in one year",
+  "Nota sul grafico: dal {0} al {1} la spesa sale di {2}, la variazione più ampia fra due anni dal {3}, l’anno dell’euro (calcolo del portale, euro come pubblicati).":
+    "Note on the chart: from {0} to {1} spending rises by {2}, the largest change between two years since {3}, when the euro started (a portal calculation, euros as published).",
+  "Nota sul grafico: dal {0} al {1} la spesa scende di {2}, la variazione più ampia fra due anni dal {3}, l’anno dell’euro (calcolo del portale, euro come pubblicati).":
+    "Note on the chart: from {0} to {1} spending falls by {2}, the largest change between two years since {3}, when the euro started (a portal calculation, euros as published).",
+  "{0}: {1}{2}\u00a0punti in un anno": "{0}: {1}{2}\u00a0points in one year",
+  "Nota sul grafico: dal {0} al {1} la quota sale di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} the share rises by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
+  "Nota sul grafico: dal {0} al {1} la quota scende di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} the share falls by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
+  "{0}: {1} in un trimestre": "{0}: {1} in one quarter",
+  "Nota sul grafico: dal {0} al {1} gli occupati salgono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} the number of employed people rises by {2}, the largest change between two quarters in the series (a portal calculation).",
+  "Nota sul grafico: dal {0} al {1} gli occupati scendono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} the number of employed people falls by {2}, the largest change between two quarters in the series (a portal calculation).",
+  "Nota sul grafico: dal {0} al {1} il PIL dell’Italia scende {2}{3}%, il calo più forte fra due trimestri della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} Italy’s GDP falls by {2}{3}%, the sharpest fall between two quarters in the series (a portal calculation).",
+  "Tocca una fascia per scegliere il governo; variazione e nota sul grafico sono calcoli del portale.":
+    "Tap a band to choose the government; the change and the note on the chart are portal calculations."
 };

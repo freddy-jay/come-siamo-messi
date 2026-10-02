@@ -17,7 +17,16 @@
 
 import { assertNever } from "./errors.ts";
 import type { Theme } from "./theme.ts";
-import type { EChartsGrid, EChartsItemStyle, EChartsLabel, EChartsLineStyle, EChartsMarkLine, EChartsMarkLineItem, EChartsTooltip } from "./echarts.ts";
+import type {
+  EChartsGrid,
+  EChartsItemStyle,
+  EChartsLabel,
+  EChartsLineStyle,
+  EChartsMarkLine,
+  EChartsMarkLineItem,
+  EChartsMarkPointItem,
+  EChartsTooltip
+} from "./echarts.ts";
 
 // I pesi dentro i grafici. Titillium ha 400, 600 e 700; Roboto Mono solo 400 e 500: un peso
 // diverso il browser lo simulerebbe ingrossando le lettere (era successo con l'800 dei nomi dei
@@ -41,6 +50,9 @@ const STRUCTURE_WIDTH = 1;
 
 // Il filo fra un tassello e l'altro della barra a tasselli.
 const TILE_SEAM = 1;
+
+// Lo spazio fra il punto di una nota sul grafico e il suo testo.
+const NOTE_GAP = 6;
 
 // Oltre questo numero di punti, su un grafico più stretto di --chart-band-names, i punti dei paesi
 // scendono di un pixel: altrimenti a 390px si toccano.
@@ -243,6 +255,27 @@ export function selectedPoint(theme: Theme, dark = false): EChartsItemStyle {
 // con lo stesso filo del fondo del punto scelto.
 export function markedPoint(theme: Theme, color: string): EChartsItemStyle {
   return { color, borderColor: theme.card, borderWidth: theme.chart.ring };
+}
+
+// La nota su un salto della serie (src/site/chart-notes.ts, una per grafico): il punto pieno del
+// colore della sua linea, col filo del fondo (mai vuoto: il vuoto vuol dire «segnalato dalla
+// fonte»), e accanto il testo nel carattere dei nomi, in inchiostro, con l'alone del fondo. side dice
+// da che parte del punto sta il testo: verso il centro del grafico, così non esce dalla tela.
+export type NoteSide = "left" | "right";
+
+export function noteMark(theme: Theme, coord: readonly [number, number], color: string, text: string, side: NoteSide): EChartsMarkPointItem {
+  return {
+    coord,
+    symbol: "circle",
+    symbolSize: theme.chart.point,
+    itemStyle: markedPoint(theme, color),
+    label: { show: true, position: side, distance: NOTE_GAP, ...chartName(theme), ...textHalo(theme), formatter: () => text }
+  };
+}
+
+// Da che parte del punto scrivere la nota: a sinistra nella metà destra del grafico, a destra nell'altra.
+export function noteSide(position: number): NoteSide {
+  return position > 0.5 ? "left" : "right";
 }
 
 // Il punto segnalato dalla fonte (provvisorio, stimato, interruzione di serie): vuoto, col filo

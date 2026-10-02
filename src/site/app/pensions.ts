@@ -39,6 +39,7 @@ import {
 } from "./format.ts";
 import { t } from "./i18n.ts";
 import { pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
+import { chartNoteCaption, pensionsSpendNote } from "../chart-notes.ts";
 import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { sharePage } from "./nav.ts";
@@ -345,6 +346,9 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     );
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
+  // La nota sul salto è in euro come pubblicati: con «Rivalutato a oggi» la linea disegna altri valori
+  // e la nota non c'è.
+  const note = ctx.state.valueMode === "real" ? null : pensionsSpendNote(t, MONEY_FORMATTERS, data);
   // Il primo anno con la stessa base di prezzo dell'anno scelto: con la rivalutazione accesa e un
   // anno scelto dopo il 2003, il confronto parte dal 2003 e non dal 1990, che resta nominale.
   const first = must(
@@ -379,6 +383,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
         shortFormat: billionsAxisLabel,
         money: true,
         anatomy: true,
+        annotation: note,
         ariaTitle: t`Spesa pensionistica dal ${start.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
@@ -402,7 +407,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     caption:
       ctx.state.valueMode === "real"
         ? t`Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`
-        : t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`,
+        : `${t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${note === null ? "" : ` ${chartNoteCaption(t)}`}`,
     boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
     method: `${((): string => {
       // Il numeratore stava fisso sull'ultimo anno del bilancio mentre il denominatore
