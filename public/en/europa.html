@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=257">
-    <link rel="stylesheet" href="/styles.css?v=257">
-    <script type="module" src="/app.js?v=257"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
+    <link rel="stylesheet" href="/styles.css?v=258">
+    <script type="module" src="/app.js?v=258"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,6 +82,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
+        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -91,7 +92,6 @@
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
-        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en/redditi">Income</a>
         <a href="/en/disuguaglianza">Inequality</a>
         <a href="/europa" hreflang="it" lang="it">Italiano</a>
@@ -105,9 +105,9 @@
             <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
             <h1>And compared with the French?<br> The Germans?</h1>
           </div>
-          <!-- npm run build:leads writes the answer from europe.json (europeLead, europe-model.ts):
-               europe.js rewrites it only when the reader changes indicator, measure or year. -->
-          <p data-europe-lead><b data-lead="europe">In 2025, Italy’s public debt is 137.1% of gross domestic product (GDP): the second-highest value among the 27 EU countries (highest: Greece).</b> <span data-lead="europe-context">EU-27 as a whole: 81.7%. Change the item below: health, education, defence, pensions.</span></p>
+          <!-- The answer is the first card's: npm run build:leads writes it from europe.json
+               (spendingLead, europe-spending-model.ts) and the page does not rewrite it. -->
+          <p data-europe-lead><b data-lead="europe">In 2024, Italy spends more than the EU-27 above all on social protection (+1.7 percentage points of GDP) and less above all on healthcare and education (−0.8 points each).</b> <span data-lead="europe-context">Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.</span></p>
         </div>
         <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il

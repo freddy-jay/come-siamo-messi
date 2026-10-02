@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=257">
-    <link rel="stylesheet" href="/styles.css?v=257">
-    <script type="module" src="/app.js?v=257"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
+    <link rel="stylesheet" href="/styles.css?v=258">
+    <script type="module" src="/app.js?v=258"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,6 +78,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
+        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -87,7 +88,6 @@
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
-        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en/redditi">Income</a>
         <a href="/en/disuguaglianza">Inequality</a>
         <a href="/disuguaglianza" hreflang="it" lang="it">Italiano</a>
@@ -101,7 +101,7 @@
             <p class="eyebrow"><span></span> Eurostat EU-SILC · Italy and the EU</p>
             <h1 id="disuguaglianza-title">How unequal is Italy?</h1>
           </div>
-          <p><b id="inequality-intro-answer" data-lead="inequality">In 2025 Italy’s income Gini index is 31.0: higher than the EU-27 figure (29.2).</b> The Gini index runs from 0, if everyone has the same income, to 100, if one person has all the income. The data come from the European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT.</p>
+          <p><b id="inequality-intro-answer" data-lead="inequality">In 2025 (2024 incomes) Italy’s Gini index is 31.0: higher than the EU-27 figure (29.2).</b> The Gini index runs from 0, if everyone has the same income, to 100, if one person has all the income. The data come from the European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT.</p>
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="inequality-gini" data-skeleton aria-labelledby="inequality-gini-title" aria-busy="true">

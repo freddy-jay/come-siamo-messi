@@ -129,6 +129,12 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
     // Il testo del tooltip di ogni punto, nell'ordine delle serie: Italia, UE-27, altri Stati.
     const tips: string[][] = [[], [], []];
     const otherPoints: EChartsScatterPoint[] = [];
+    // Sul telefono (grafico sotto --chart-narrow) i punti chiari di una riga stanno in pochi pixel e
+    // finivano sotto le cifre: lì le due cifre vanno insieme fuori dalla nuvola, a destra del punto più
+    // alto della riga (o a sinistra del più basso), su un punto invisibile. Se non c'è posto né di qua
+    // né di là (la protezione sociale, che occupa quasi tutto l'asse) restano accanto ai loro punti.
+    const narrow = width < theme.chart.narrow;
+    const outsidePoints: EChartsScatterPoint[] = [];
     data.rows.forEach((row, index) => {
       const y = index + DOT_Y;
       const first = index === 0;
@@ -170,7 +176,19 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
       // a sinistra del più basso, quando a destra non c'è posto.
       let highLabel: EChartsLabel | undefined;
       let lowLabel: EChartsLabel | undefined;
-      if (highFitsRight && lowFitsLeft) {
+      const cloud = [row.italy.value, row.aggregate.value, ...row.others.map(other => other.value)];
+      const cloudMax = Math.max(...cloud),
+        cloudMin = Math.min(...cloud);
+      const pairWidth = textWidth(low.text, low.strong, theme) + textWidth(high.text, high.strong, theme) + textWidth("  ", false, theme) + pad;
+      const edge = italySize / 2 + LABEL_GAP;
+      const outsideRight = narrow && x(cloudMax) + edge + pairWidth <= width;
+      const outsideLeft = narrow && !outsideRight && x(cloudMin) - edge - pairWidth >= 0;
+      if (outsideRight || outsideLeft) {
+        outsidePoints.push({
+          value: [outsideRight ? cloudMax : cloudMin, y],
+          label: { ...both(outsideRight ? "right" : "left", [low, high]), distance: edge }
+        });
+      } else if (highFitsRight && lowFitsLeft) {
         highLabel = single(high.text, high.strong, "right");
         lowLabel = single(low.text, low.strong, "left");
       } else if (highFitsRight) {
@@ -238,7 +256,9 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
             symbolSize: 0,
             data: data.rows.map((row, index) => ({ value: [0, index + NAME_Y], name: names[row.fn] })),
             label: { show: true, position: "right", distance: 0, formatter: "{b}", ...chartName(theme) }
-          }
+          },
+          // Le cifre portate fuori dalla nuvola, sul telefono: punti che non si disegnano.
+          { type: "scatter", silent: true, z: 6, symbolSize: 0, data: outsidePoints }
         ]
       },
       true

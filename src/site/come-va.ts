@@ -869,11 +869,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         const italyEnd = drawn.includes("IT") ? lastOf("IT") : -1;
         const italyNoteMark = (index: number): EChartsMarkPointItem[] => {
           const value = lineOf("IT")[index];
-          // A destra del punto, su due righe: lì c'è il margine dei nomi a fine linea, e in fondo all'asse le linee non
+          // A destra del punto, su una riga: lì c'è il margine dei nomi a fine linea, e in fondo all'asse le linee non
           // passano; a sinistra il testo usciva dalla tela a 390px.
-          return note === null || value == null
-            ? []
-            : [...noteMarks(theme, [index, value], colorOf("IT"), note.text, { kind: "side", side: "right", wrap: true }).points];
+          return note === null || value == null ? [] : [...noteMarks(theme, [index, value], colorOf("IT"), note.text, { kind: "side", side: "right" }).points];
         };
         chart.setOption({
           animation: false,

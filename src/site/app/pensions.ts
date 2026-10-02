@@ -406,7 +406,8 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     // in fondo, o il sito sembra contraddirsi: nella didascalia, sotto il grafico.
     caption:
       ctx.state.valueMode === "real"
-        ? t`Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`
+        ? // La nota sul salto è in euro come pubblicati e con la rivalutazione non c'è: la riga lo dice.
+          `${t`Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${pensionsSpendNote(t, MONEY_FORMATTERS, data) === null ? "" : ` ${t`La nota sul grafico c’è solo con «Come pubblicato».`}`}`
         : `${t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${note === null ? "" : ` ${chartNoteCaption(t)}`}`,
     boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
     method: `${((): string => {

@@ -203,5 +203,7 @@ export function inequalityLead(t: Translate, locale: string, data: InequalitySna
       : gap < 0
         ? t`più basso del dato dell’UE-27 (${format.format(union.value)})`
         : t`uguale al dato dell’UE-27`;
-  return t`Nel ${year} l’indice di Gini del reddito in Italia è ${format.format(italy.value)}: ${comparison}.`;
+  // L'anno è quello dell'indagine; i redditi sono dell'anno prima (Eurostat, ilc_sieusilc, punto 5):
+  // la frase lo dice una volta, perché «nel 2025» da solo si leggerebbe come redditi del 2025.
+  return t`Nel ${year} (redditi del ${year - 1}) l’indice di Gini dell’Italia è ${format.format(italy.value)}: ${comparison}.`;
 }

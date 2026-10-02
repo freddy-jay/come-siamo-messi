@@ -25,9 +25,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=257">
-    <link rel="stylesheet" href="/styles.css?v=257">
-    <script type="module" src="/app.js?v=257"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=258">
+    <link rel="stylesheet" href="/styles.css?v=258">
+    <script type="module" src="/app.js?v=258"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -77,6 +77,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -86,7 +87,6 @@
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/in-un-grafico">In un grafico</a>
         <a href="/redditi">Redditi</a>
         <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en/disuguaglianza" hreflang="en" lang="en">English</a>
@@ -100,7 +100,7 @@
             <p class="eyebrow"><span></span> Eurostat EU-SILC · Italia e Unione europea</p>
             <h1 id="disuguaglianza-title">Quanto è diseguale l’Italia?</h1>
           </div>
-          <p><b id="inequality-intro-answer" data-lead="inequality">Nel 2025 l’indice di Gini del reddito in Italia è 31,0: più alto del dato dell’UE-27 (29,2).</b> L’indice di Gini va da 0, se tutti hanno lo stesso reddito, a 100, se una sola persona ha tutto il reddito. I dati vengono dall’indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT.</p>
+          <p><b id="inequality-intro-answer" data-lead="inequality">Nel 2025 (redditi del 2024) l’indice di Gini dell’Italia è 31,0: più alto del dato dell’UE-27 (29,2).</b> L’indice di Gini va da 0, se tutti hanno lo stesso reddito, a 100, se una sola persona ha tutto il reddito. I dati vengono dall’indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT.</p>
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="inequality-gini" data-skeleton aria-labelledby="inequality-gini-title" aria-busy="true">

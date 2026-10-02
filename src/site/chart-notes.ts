@@ -174,7 +174,9 @@ export function growthFallNote(t: Translate, { words, period: quarterPeriod }: C
   return {
     key: quarter,
     year: period.year,
-    text: t`${label}: ${percentDelta(step.change)} in un trimestre`,
+    // Corta, su una riga sola: accanto al punto, in fondo all'asse, il testo lungo andava a capo e la
+    // seconda riga finiva sulla linea dell'asse. «In un trimestre» lo dice la frase dello screen reader.
+    text: t`${label}: ${percentDelta(step.change)}`,
     aria: t`Nota sul grafico: dal ${periodLabel(quarterPeriod(previous))} al ${label} il PIL dell’Italia scende ${ofArticle(fall)}${one.format(fall)}%, il calo più forte fra due trimestri della serie (calcolo del portale).`
   };
 }
