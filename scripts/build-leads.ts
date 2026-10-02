@@ -16,7 +16,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { growthFigures, growthLead, labourFigures, labourLead, taxFigures, taxLead } from "../src/site/come-va-model.ts";
+import { growthCaption, growthFigures, growthLead, labourFigures, labourLead, taxCaption, taxFigures, taxLead } from "../src/site/come-va-model.ts";
 import { defaultCoinsFigures, euroJourneyLeadInput } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
@@ -176,10 +176,11 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   ...cardLeads("labour-unemployed", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
   ...cardLeads("labour-inactive", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[1] ?? null),
-  ...cardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("growth-eu", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
-  ...cardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  ...cardLeads("tax-eu", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).readout[0] ?? null),
+  // /crescita e /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
+  ...lightCardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
+  "growth-caption": ({ t, locale }) => growthCaption(t, locale, snapshot("come-va.json", isComeVaSnapshot)),
+  ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
+  "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa: il riquadro della risposta, dentro la sagoma del confronto.
   "europe-answer-heading": context => europeAnswerFor(context)?.heading ?? null,
   "europe-answer-value": context => europeAnswerFor(context)?.value ?? null,

@@ -15,11 +15,23 @@ import {
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
-import { governmentFor, governmentSpan, lastObservedIndex, quarterPeriod, yearPeriod } from "../src/site/come-va-model.ts";
+import {
+  gdpChange,
+  governmentFor,
+  governmentSpan,
+  growthFigures,
+  lastObservedIndex,
+  quarterPeriod,
+  sharedEnd,
+  taxComparisonEnd,
+  taxFigures,
+  taxLead,
+  yearPeriod
+} from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
-import { isComeVaSnapshot, isAnalysesSnapshot, type ComeVaSnapshot, type AnalysesSnapshot } from "../src/site/types.ts";
+import { isComeVaSnapshot, isAnalysesSnapshot, type ComeVaSnapshot, type AnalysesSnapshot, type Translate } from "../src/site/types.ts";
 
 const COME_VA_PATH = fileURLToPath(new URL("../public/data/come-va.json", import.meta.url));
 const ANALYSES_PATH = fileURLToPath(new URL("../public/data/analyses.json", import.meta.url));
@@ -172,9 +184,9 @@ void test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insed
   assert.deepEqual([first.base, first.truncated], [0, true]);
 });
 
-// Ogni paese arriva al suo ultimo dato pubblicato, non all'ultimo anno che hanno tutti: la risposta
-// di /pressione-fiscale dice il dato italiano più recente (43,1% nel 2025) anche se la UE-27 si
-// ferma al 2024. Tagliare tutte le serie all'ultimo anno comune la faceva tornare al 2024.
+// Ogni linea del grafico arriva al suo ultimo dato pubblicato, non all'ultimo anno che hanno tutti:
+// l'Italia ha già il 2025 anche se la UE-27 si ferma al 2024. Il confronto fra le due cifre invece
+// si fa sugli stessi anni (test qui sotto).
 void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia all'ultimo anno pubblicato", async () => {
   assert.equal(lastObservedIndex([100, 101, null, null], 3), 1);
   assert.equal(lastObservedIndex([100, null, 102, null], 3), 2, "un buco in mezzo non ferma la serie prima del suo ultimo dato");
@@ -198,6 +210,71 @@ void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia a
     europe.slice(europeEnd + 1, span.end + 1).every(value => value === null),
     "la UE-27 si ferma dove si ferma il suo dato, senza riempire gli anni che mancano"
   );
+});
+
+// L'italiano è la sorgente: t restituisce il testo così com'è.
+const italian: Translate = (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "");
+
+// /pressione-fiscale (D38): Italia e UE-27 si confrontano sugli stessi anni, l'ultimo che hanno tutti
+// e due. Prima l'Italia arrivava al 2025 e la UE-27 al 2024, e l'anno in più cambiava il divario.
+void test("pressione fiscale: Italia e UE-27 confrontate sugli stessi anni, e la frase lo dice", async () => {
+  assert.equal(
+    sharedEnd(
+      [
+        [1, 2, 3],
+        [1, 2, null]
+      ],
+      2
+    ),
+    1
+  );
+  assert.equal(
+    sharedEnd(
+      [
+        [1, null],
+        [null, null]
+      ],
+      1
+    ),
+    -1,
+    "una serie senza dati non ha un anno in comune"
+  );
+  const snapshot = await comeVaSnapshot();
+  const years = snapshot.taxes.years.map(yearPeriod);
+  for (const government of GOVERNMENTS) {
+    const span = governmentSpan(GOVERNMENTS, years, government);
+    if (!span) continue;
+    const figures = taxFigures(italian, "it-IT", snapshot, government.id);
+    const eu = figures.readout[0];
+    if (!figures.answer || !eu) continue;
+    const end = must(years[taxComparisonEnd(snapshot, span)], "ultimo anno del confronto").year;
+    assert.ok(figures.answer.label.endsWith(`al ${end}`), `${government.id}: la risposta arriva al ${end} (${figures.answer.label})`);
+    assert.ok(eu.label.endsWith(`al ${end}`), `${government.id}: la UE-27 arriva allo stesso anno (${eu.label})`);
+  }
+  const lead = must(taxLead(italian, "it-IT", snapshot, "meloni"), "frase del governo Meloni");
+  const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
+  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale della UE-27");
+  const common = must(years[sharedEnd([italy, europe], years.length - 1)], "ultimo anno comune").year;
+  assert.ok(lead.answer.includes(`del ${common}`), `la frase sull'Italia si ferma al ${common}: ${lead.answer}`);
+  assert.ok(lead.more.includes(`il ${common} è l’ultimo anno con i dati di tutti e due`), `la frase lo dice: ${lead.more}`);
+});
+
+// /crescita (D38): ogni linea riparte da 100 all'inizio del governo scelto, quindi 102,6 vuol dire
+// +2,6%: la risposta della scheda e l'indice ricalcolato escono dallo stesso numero.
+void test("crescita: la risposta è l'indice ricalcolato a 100 sul punto zero del governo, meno 100", async () => {
+  const snapshot = await comeVaSnapshot();
+  const periods = snapshot.gdp.quarters.map(quarterPeriod);
+  const government = must(
+    GOVERNMENTS.find(item => item.id === "meloni"),
+    "governo Meloni"
+  );
+  const span = must(governmentSpan(GOVERNMENTS, periods, government), "tratto trimestrale del governo Meloni");
+  const italy = must(snapshot.gdp.series["IT"], "PIL dell'Italia");
+  const change = must(gdpChange(snapshot, "IT", span), "variazione del PIL italiano");
+  const rebased = (must(italy[change.end], "ultimo PIL") / must(italy[span.base], "PIL al punto zero")) * 100;
+  assert.ok(Math.abs(rebased - 100 - change.value) < 1e-9);
+  const answer = must(growthFigures(italian, "it-IT", snapshot, "meloni").answer, "risposta della scheda");
+  assert.equal(answer.value, `+${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rebased - 100)}%`);
 });
 
 // La domanda di una pagina in NAV_LINKS, letta dal sorgente del menu.

@@ -2507,6 +2507,18 @@ dialog h3 { margin-top: 32px; }
    tabella storica di /europa e /debito-pubblico (europe.ts). */
 .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
+/* La scheda leggera (D38) di /lavoro, /crescita e /pressione-fiscale: il grafico è alto quanto il
+   palco degli esploratori (--chart-height-stage), la misura che la sagoma riserva prima dei dati,
+   così la scheda vera nasce dove stava la sagoma. Nei dettagli i paesi da aggiungere stanno in fila
+   come su /europa, la legenda è il loro titolo. */
+.come-va-card.playground-light .come-va-chart { height: var(--chart-height-stage); }
+.come-va-picker { display: grid; gap: 8px; justify-items: start; }
+.come-va-picker .field-box { width: min(100%, 320px); }
+.come-va-added { display: flex; flex-wrap: wrap; gap: 8px; }
+.come-va-added:empty { display: none; }
+.come-va-added button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; }
+.come-va-picker .come-va-note { margin: 0; }
+.come-va-table { min-width: 0; }
 @media (max-width: 767px) {
   .come-va-tools { flex-direction: column; align-items: stretch; }
   .come-va-tools .view-switch { width: 100%; }
@@ -2865,10 +2877,9 @@ i.mix-financial { background: var(--accent); }
    qualche decina di pixel che riservare troppo e farlo risalire sotto il dito. Dentro c'è la sagoma
    della scheda (domanda, risposta, grafico alla sua altezza, cifre di contorno): il riquadro non
    ha più cornice né margini suoi, così la scheda vera nasce esattamente dove stava la sagoma. */
-[data-come-va][aria-busy="true"] { display: block; min-height: 1050px; }
+[data-come-va][aria-busy="true"] { display: block; }
 [data-come-va="lavoro"][aria-busy="true"] { min-height: 1280px; }
 @media (min-width: 768px) {
-  [data-come-va][aria-busy="true"] { min-height: 900px; }
   [data-come-va="lavoro"][aria-busy="true"] { min-height: 1050px; }
 }
 

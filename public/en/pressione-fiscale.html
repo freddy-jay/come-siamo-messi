@@ -24,9 +24,9 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=233">
-    <link rel="stylesheet" href="/styles.css?v=233">
-    <script type="module" src="/app.js?v=233"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=235">
+    <link rel="stylesheet" href="/styles.css?v=235">
+    <script type="module" src="/app.js?v=235"></script>
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -103,15 +103,16 @@
             <h1>How much do taxes and contributions weigh on GDP?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.7% in 2022</span> <b data-lead="tax">to 43.1% in 2025: 1.4 percentage points more.</b> <span data-lead="tax-more">In the EU-27 it went from 40.4% in 2022 to 40.2% in 2024.</span></p>
+          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.7% in 2022</span> <b data-lead="tax">to 42.4% in 2024: 0.7 percentage points more.</b> <span data-lead="tax-more">In the EU-27, over the same years, from 40.4% to 40.2%: 2024 is the last year with data for both.</span> <span>The <a class="term-link" href="/en/vocabolario#pressione-fiscale">tax burden</a> is all taxes and contributions divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a>, the value of everything the country produces.</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
                (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
-          <article class="analysis-playground playground-split come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How has the tax burden changed since 1995?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italy, under the Meloni government</span><b data-lead="tax-card-value">+1.4 points</b><small data-lead="tax-card-note">from 41.7% in 2022 to 43.1% in 2025 · difference computed by the portal</small></div></div><p><a class="term-link" href="/en/vocabolario#pressione-fiscale">Tax burden</a>: all taxes and social contributions collected, divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything the country produces in a year).</p></div></header>
-            <div class="playground-stage come-va-stage"><div class="analysis-echart come-va-chart is-loading" aria-hidden="true"></div></div>
-            <div class="playground-readout"><div><span data-lead="tax-eu-label">EU-27</span><b data-lead="tax-eu-value">−0.2 points</b><small data-lead="tax-eu-note">from 40.4% in 2022 to 40.2% in 2024</small></div></div>
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has the tax burden changed under this government?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italy, Meloni government, from 2022 to 2024</span><b data-lead="tax-card-value">+0.7 points</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="tax-caption">Taxes and contributions as % of GDP (Eurostat); the difference in points is the portal’s. Italy and EU-27 up to 2024, the last year with data for both. Italy’s 2025 figure is in the details.</p>
+            <details class="card-details"><summary>Details, method and source</summary></details>
           </article>
         </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
