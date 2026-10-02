@@ -384,7 +384,12 @@ export function renderEchartsTimeLine(
     ctx.chartCompare.delete(container);
     // Un link con il confronto lo riapre: gli anni dell'URL valgono solo se la serie li ha.
     const restored = key ? readChartCompare(new URLSearchParams(window.location.search), key, years) : null;
-    if (restored) ctx.chartCompare.set(container, restored);
+    // Nella scheda leggera il riquadro del confronto sta nei dettagli: un link che lo riapre apre
+    // anche i dettagli, o il lettore vedrebbe la fascia sul grafico e non le cifre.
+    if (restored) {
+      ctx.chartCompare.set(container, restored);
+      openDetails();
+    }
   }
   chartState.binding = binding;
   // Il suggerimento sul tocco non sta più stampato sopra ogni grafico: lo dice il nome del grafico.
