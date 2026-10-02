@@ -35,24 +35,31 @@ import {
 import type { CardFigure } from "./leads.ts";
 import {
   axisLine,
-  axisTicks,
+  type AxisScale,
   bandLabel,
   canvasFont,
   chartGrid,
   chartLine,
   chartName,
+  type ChartFont,
   chartTooltip,
   denseSeries,
+  firstValueLabel,
   graphicHalo,
-  gridLines,
+  labelAlign,
   noteMarks,
   noteSide,
+  pickedLabel,
   pointSize,
   selectedPoint,
-  structureLine
+  seriesScale,
+  structureLine,
+  valueAxis,
+  type ValueAxisFormat,
+  yearAxisLabel,
+  yearLabels
 } from "./chart-theme.ts";
 import { chartNoteCaption, growthFallNote, labourEmployedNote, type ChartNote } from "./chart-notes.ts";
-import type { ChartFont } from "./chart-theme.ts";
 import { must, mustBe } from "./errors.ts";
 import { glossaryLink } from "./glossary.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
@@ -64,6 +71,7 @@ import type {
   EChartsAxis,
   EChartsGraphicText,
   EChartsInstance,
+  EChartsLabel,
   EChartsMarkArea,
   EChartsMarkLine,
   EChartsMarkLineItem,
@@ -196,7 +204,8 @@ interface EuropeCardOptions {
   // true: ogni linea ricalcolata a 100 sul punto zero del governo scelto (/crescita).
   readonly rebase: boolean;
   readonly format: (value: number) => string;
-  readonly axisFormat: (value: number) => string;
+  // L'asse dei valori: l'unità una volta in cima («indice», «% del PIL») e le tacche nude.
+  readonly axis: ValueAxisFormat;
   // Il valore scritto accanto al nome, alla fine di ogni linea.
   readonly endValue: (value: number) => string;
   readonly captionFor: (governmentId: string) => string | null;
@@ -270,7 +279,13 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const writeGovernment = (id: string): void => {
     writeChoice("governo", id === current.id ? null : id);
   };
-  const { one, whole, tick, people, axisPeople, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
+  const { one, whole, tick, people, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
+  // L'asse delle persone (la serie è in migliaia): «mln» una volta in cima e le tacche in milioni
+  // quando la serie supera il milione, altrimenti «mila». Prima ogni tacca diceva «23,5 mln».
+  const peopleAxis = (high: number): ValueAxisFormat =>
+    high >= 1000
+      ? { unit: t`mln`, tick: value => tick.format(value / 1000), value: value => one.format(value / 1000) }
+      : { unit: t`mila`, tick: value => whole.format(value), value: value => whole.format(value) };
   // Le parole e i trimestri per le note sui salti (chart-notes.ts).
   const noteTools = { words: comeVaWords(t, locale), period: quarterPeriod };
   // La frase d'apertura è già nell'HTML (build-leads, D33): si riscrive solo se cambia governo.
@@ -387,7 +402,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   // se scrivere i nomi (relabel) e se riservargli lo spazio in cima (topGap di axes) —
   // quindi si legge in un posto solo e non come numero ripetuto ai quattro punti d'uso.
   const bandLabelsFit = (chart: EChartsInstance): boolean => chart.getWidth() >= theme.chart.bandNames;
-  const bandTopGap = (chart: EChartsInstance): string => (bandLabelsFit(chart) ? "30%" : "10%");
+  // Lo spazio sopra la serie per i nomi dei governi, in parte dell'escursione dei dati: c'è solo
+  // quando i nomi si scrivono.
+  const bandTopGap = (chart: EChartsInstance): number => (bandLabelsFit(chart) ? 0.3 : 0);
   // On roomy charts, narrow government bands use vertical labels. On mobile, the
   // selector and tap tooltip identify governments without covering the plotted lines.
   const relabel = (chart: EChartsInstance, carrierId: string, xAxisIndex: number, xmin: number, xmax: number, highlight: string, withLabels: boolean): void => {
@@ -434,33 +451,36 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
         : {})
     });
   };
-  // topGap: lo spazio lasciato libero sopra la serie. Serve solo al pannello che porta i nomi
-  // dei governi; negli altri il trenta per cento di vuoto schiacciava la linea per niente.
-  // splitNumber: su schermo largo si chiedono più tacche sull'asse degli anni, altrimenti
-  // ECharts ne mette sei su trent'anni e il lettore deve contare a occhio.
-  const axes = ({ topGap = "30%", splitNumber = null }: { topGap?: string; splitNumber?: number | null } = {}): {
-    xAxis: EChartsAxis;
-    yAxis: EChartsAxis;
-  } => ({
+  // Gli assi del pannello di /lavoro. Sull'asse del tempo il primo anno, i decenni e l'ultimo
+  // (chart-theme.ts, yearLabels), scritti come valori scelti (customValues): il primo e l'ultimo sul
+  // loro trimestre, i decenni sul primo gennaio. L'asse dei valori viene dalla scala, con l'unità in
+  // cima.
+  const yearTicks = (periods: readonly Period[], width: number): number[] => {
+    const first = must(periods[0], "primo periodo"),
+      last = must(periods.at(-1), "ultimo periodo");
+    const span = last.mid - first.mid || 1;
+    const years = Array.from({ length: last.year - first.year - 1 }, (_, index) => first.year + 1 + index);
+    const candidates = [first.mid, ...years.map(year => Date.UTC(year, 0, 1)), last.mid];
+    const shown = yearLabels(
+      theme,
+      candidates.map(value => ({ year: new Date(value).getUTCFullYear(), at: (value - first.mid) / span })),
+      width
+    );
+    return candidates.filter((_, index) => shown.has(index));
+  };
+  const axes = (scale: AxisScale, format: ValueAxisFormat, ticks: readonly number[]): { xAxis: EChartsAxis; yAxis: EChartsAxis } => ({
     xAxis: {
       type: "time",
-      ...(splitNumber ? { splitNumber } : {}),
       axisLine: axisLine(theme),
       axisTick: { show: false },
       axisLabel: {
-        ...axisTicks(theme),
-        formatter: (value: number): string => String(new Date(value).getUTCFullYear()),
-        hideOverlap: true
+        ...yearAxisLabel(theme),
+        customValues: ticks,
+        formatter: (value: number): string => String(new Date(value).getUTCFullYear())
       },
       splitLine: { show: false }
     },
-    yAxis: {
-      type: "value",
-      scale: true,
-      boundaryGap: ["4%", topGap],
-      axisLabel: axisTicks(theme),
-      splitLine: gridLines(theme)
-    }
+    yAxis: valueAxis(theme, scale, { unit: format.unit, tick: format.tick })
   });
   const tooltipBase = chartTooltip(theme, "axis");
   // Con più pannelli il pixel toccato va convertito con l'asse del pannello che lo contiene:
@@ -540,8 +560,8 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     }));
   };
   // Il punto scelto (D31): un segno, non un simbolo che ECharts sfoltisce sui grafici stretti.
-  const pickedPoint = (x: number, y: number | null | undefined): EChartsMarkPoint | undefined =>
-    y == null ? undefined : { data: [{ coord: [x, y], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme) }] };
+  const pickedPoint = (x: number, y: number | null | undefined, label?: EChartsLabel): EChartsMarkPoint | undefined =>
+    y == null ? undefined : { data: [{ coord: [x, y], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme), label }] };
 
   // ============================================================================================
   // Lavoro: la scheda leggera (D38). Un gruppo di persone alla volta (occupati, disoccupati o
@@ -619,14 +639,47 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       chartNode.setAttribute("aria-valuetext", governmentName(government));
       if (chart) {
         chart.clear();
-        const ax = axes({ topGap: bandTopGap(chart) });
+        // La scala: 3 o 4 righe sui valori della serie, più lo spazio dei nomi dei governi in alto
+        // quando si scrivono; l'unità (milioni o migliaia di persone) una volta in cima.
+        const values = L[key];
+        const low = Math.min(...values),
+          high = Math.max(...values);
+        const format = peopleAxis(high);
+        const plot = {
+          width: Math.max(0, chartNode.clientWidth - theme.chart.inset.right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
+          height: Math.max(0, chartNode.clientHeight - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
+        };
+        const series = L[key];
+        const scale = seriesScale(theme, series, [high + bandTopGap(chart) * (high - low)], false, format, plot);
+        const ax = axes(scale, format, yearTicks(periods, plot.width));
+        // Il primo trimestre scritto sotto il suo punto, il trimestre scelto (l'ultimo del governo) sopra
+        // il suo, con il periodo e il valore senza unità.
+        const firstValue = L[key][0];
+        const pickIndex = span ? span.end : -1;
+        const pickPeriod = periods[pickIndex];
+        const pickValue = L[key][pickIndex];
+        const firstMark: EChartsMarkPointItem[] =
+          firstValue == null || pickIndex === 0
+            ? []
+            : [
+                {
+                  coord: [must(periods[0], "primo trimestre").mid, firstValue],
+                  symbol: "circle",
+                  symbolSize: 0,
+                  label: firstValueLabel(theme, format.value(firstValue))
+                }
+              ];
+        const pickLabel =
+          pickPeriod && pickValue != null
+            ? pickedLabel(theme, `${periodLabel(pickPeriod)} · ${format.value(pickValue)}`, labelAlign((pickPeriod.mid - xmin) / (xmax - xmin)))
+            : undefined;
         chart.setOption({
           animation: false,
-          // In alto 32px invece di 24: lì stanno i nomi dei governi.
+          // In alto 32px invece di 28: lì stanno i nomi dei governi.
           grid: chartGrid(theme, { top: 32 }),
           tooltip: { ...tooltipBase, formatter: tooltip },
           xAxis: { ...ax.xAxis, min: xmin, max: xmax },
-          yAxis: { ...ax.yAxis, splitNumber: 4, axisLabel: { ...ax.yAxis.axisLabel, formatter: axisPeople } },
+          yAxis: ax.yAxis,
           series: [
             {
               id: `level-${key}`,
@@ -642,8 +695,9 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
               // di lui, la nota sul salto.
               markPoint: {
                 data: [
+                  ...firstMark,
                   ...labourNoteMark(note),
-                  ...(span ? (pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end])?.data ?? []) : [])
+                  ...(span ? (pickedPoint(must(periods[span.end], "ultimo trimestre del governo").mid, L[key][span.end], pickLabel)?.data ?? []) : [])
                 ]
               }
             }
@@ -751,7 +805,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     title,
     rebase,
     format,
-    axisFormat,
+    axis,
     endValue,
     captionFor,
     methodNote,
@@ -893,9 +947,25 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             boundaryGap: false,
             axisLine: axisLine(theme),
             axisTick: { show: false },
-            axisLabel: { ...axisTicks(theme), interval: (index: number) => tickShown(index), formatter: (_value: string, index: number) => tickText(index) }
+            axisLabel: { ...yearAxisLabel(theme), interval: (index: number) => tickShown(index), formatter: (_value: string, index: number) => tickText(index) }
           },
-          yAxis: { type: "value", scale: true, axisLabel: { ...axisTicks(theme), formatter: axisFormat }, splitLine: gridLines(theme) },
+          // La scala dell'asse da chart-theme.ts: 3 o 4 righe, l'unità sopra la più alta, mai sopra la
+          // linea dell'Italia.
+          yAxis: valueAxis(
+            theme,
+            seriesScale(
+              theme,
+              drawn.includes("IT") ? lineOf("IT") : [],
+              drawn.flatMap(geo => lineOf(geo).filter((value): value is number => value !== null)),
+              false,
+              axis,
+              {
+                width: Math.max(0, chartNode.clientWidth - labelRoom),
+                height: Math.max(0, chartNode.clientHeight - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
+              }
+            ),
+            { unit: axis.unit, tick: axis.tick }
+          ),
           // La linea dell'Italia è più spessa e passa sopra (z più alto); la UE-27 è tratteggiata e
           // grigia, l'area euro punteggiata. Su /crescita il filo a 100 è il punto di partenza di
           // tutte le linee.
@@ -1067,7 +1137,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
       // unità finivano incolonnate sotto i decimi.
       format: value => one.format(value),
-      axisFormat: value => tick.format(value),
+      axis: { unit: t`indice`, tick: value => tick.format(value), value: value => one.format(value) },
       // L'indice ricalcolato meno 100 è la variazione: 102,6 → «+2,6%».
       endValue: value => percentDelta(value - 100),
       // La didascalia dice come leggere l'indice con il numero vero dell'Italia: 102,6 vuol dire +2,6%.
@@ -1095,7 +1165,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       title: t`Di quanto è cambiata la pressione fiscale con questo governo?`,
       rebase: false,
       format: percent,
-      axisFormat: value => `${tick.format(value)}%`,
+      axis: { unit: t`% del PIL`, tick: value => tick.format(value), value: value => one.format(value) },
       endValue: percent,
       // Italia e UE-27 sugli stessi anni (D38): il grafico si ferma all'ultimo anno che hanno tutti e
       // due, e la didascalia lo dice, con l'anno italiano in più quando c'è.

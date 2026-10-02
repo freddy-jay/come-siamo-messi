@@ -1101,6 +1101,8 @@ export const EN: Readonly<Record<string, string>> = {
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
+  "mln": "million",
+  "mila": "thousand",
   "indice": "index",
   "%": "%",
   "mln €": "m €",
