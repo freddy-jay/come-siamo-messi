@@ -1838,7 +1838,7 @@ check(
 check(
   run,
   "CRE-06",
-  "«Governo ▾» porta il grafico sul governo scelto, ogni linea parte da 100 al suo punto zero, la didascalia lo dice col numero vero, la tabella evidenzia le sue righe",
+  "«Governo ▾» porta il grafico sul governo scelto, ogni linea parte da 100 al suo punto zero, la didascalia lo spiega con un esempio fisso, la tabella evidenzia le sue righe",
   async ({ open }) => {
     const page = await open("/crescita", { width: 1280, height: 800 });
     for (const government of [CURRENT, governmentNamed("Renzi")]) {
@@ -1864,13 +1864,10 @@ check(
         Math.abs(must(italyLine[italy.end - span.base], "ultimo punto") - (100 + italy.value)) < 1e-6,
         `${government.name}: l'ultimo punto è 100 + la crescita`
       );
+      // La didascalia spiega come leggere l'indice con un esempio fisso, non con la cifra dell'Italia:
+      // la cifra vera sta già nella risposta e nell'etichetta della linea (D27, al massimo due volte).
       const caption = await readText(page.locator("[data-caption]"));
-      assert.ok(
-        caption.startsWith(
-          `Ogni linea parte da 100 all’inizio del governo scelto: ${FORMATS.it.one.format(100 + italy.value)} vuol dire ${signText(italy.value)}${FORMATS.it.one.format(Math.abs(italy.value))}%.`
-        ),
-        caption
-      );
+      assert.ok(caption.startsWith("Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%."), caption);
       assert.deepEqual([...new Set(await highlightedRows(page))], [government.name]);
     }
     assert.equal(new URL(page.url()).searchParams.get("governo"), "renzi");

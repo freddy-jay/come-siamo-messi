@@ -510,16 +510,20 @@ check(run, "REG-08", "toccare una regione nella classifica, sul nome o in un pun
   const page = await open("/regioni", FIRST_SCREEN);
   const rows = regionRows(REG_LAST);
   const target = must(rows[3], "una regione");
-  const title = page.locator("#regions-history [data-title]");
+  // La storia è una domanda sola («Com'è cambiata dal 2000?», 7ae503b3): il territorio lo dicono il
+  // nome accessibile del grafico («<regione>: residuo fiscale …») e il menu «Territorio».
+  const title = page.locator("#regions-history [data-chart]");
+  const regionOf = async (): Promise<string> => ((await title.getAttribute("aria-label")) ?? "").split(":")[0] ?? "";
   // D38: la storia sta in «Di più», chiuso; il tocco lo apre sul territorio toccato.
   const more = page.locator("#regions-more");
   assert.equal(await more.evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)), false, "«Di più» parte chiuso");
-  assert.match(await title.evaluate(element => element.textContent), /^Lombardia/, "all'inizio la storia è quella della Lombardia");
+  assert.equal(await page.locator("#regions-history [data-title]").evaluate(element => element.textContent), `Com’è cambiata dal ${REG_FIRST}?`);
+  assert.equal(await regionOf(), "Lombardia", "all'inizio la storia è quella della Lombardia");
   // Sul nome nell'asse.
   await page.locator("#regions-residual [data-chart] svg text", { hasText: new RegExp(`^${chartName(target.name)}$`) }).click();
   await settleScroll(page);
   assert.equal(await more.evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)), true, "il tocco apre «Di più»");
-  assert.equal(await title.innerText(), `${target.name}: com’è cambiato dal ${REG_FIRST}?`);
+  assert.equal(await regionOf(), target.name);
   const top = await page.locator("#regions-history").evaluate(element => element.getBoundingClientRect().top);
   assert.ok(top >= -8 && top < FIRST_SCREEN.height / 2, `la pagina porta alla storia: bordo superiore a ${Math.round(top)} px`);
   // In un punto qualsiasi della riga, dentro la griglia: a sinistra della barra, dove non c'è nient'altro.
@@ -537,7 +541,7 @@ check(run, "REG-08", "toccare una regione nella classifica, sul nome o in un pun
   const chartBox = must(await page.locator("#regions-residual [data-chart]").boundingBox(), "il riquadro del grafico");
   await page.mouse.click(chartBox.x + chartBox.width - 70, point.y);
   await settleScroll(page);
-  assert.equal(await title.innerText(), `${other.name}: com’è cambiato dal ${REG_FIRST}?`, "il clic dentro la riga, non sul nome, apre la regione");
+  assert.equal(await regionOf(), other.name, "il clic dentro la riga, non sul nome, apre la regione");
   assert.equal(
     await page.locator('#regions-history [data-control="region"]').inputValue(),
     territorial.regions.find(region => region.name === other.name)?.code
@@ -588,7 +592,8 @@ check(
     assert.equal(await pickedYear(page, "#regions-history"), 2015, "la fila degli anni dice il 2015");
     const revenue = must(sicilia.revenue.total[index], "entrate");
     const spending = must(sicilia.spending.total[index], "spese");
-    assert.equal(await history.locator("[data-title]").innerText(), `Sicilia: com’è cambiato dal ${REG_FIRST}?`);
+    assert.equal(await history.locator("[data-title]").innerText(), `Com’è cambiata dal ${REG_FIRST}?`);
+    assert.ok(((await history.locator("[data-chart]").getAttribute("aria-label")) ?? "").startsWith("Sicilia: residuo fiscale"), "il grafico è della Sicilia");
     const answer = plain(await history.locator("[data-answer]").innerText());
     assert.ok(answer.includes(`${billionsText(revenue - spending, true)} mld €`) && answer.includes("2015"), `risposta: ${answer}`);
     // Entrate e spese dell'anno stanno fra le cifre dei dettagli (D38: una serie sola nel grafico,
@@ -699,7 +704,9 @@ check(run, "REG-11", "«Quanto spende lo Stato in ogni regione?» disegna il gra
   assert.equal(url.get("misura"), "gdpShare", "la misura scelta va nell'indirizzo (D30)");
 });
 
-check(run, "REG-12", "nella spesa dello Stato in miliardi l'asse si ferma alla regione più alta, non al totale Italia, con tacche intere", async ({ open }) => {
+// D38 (caadc4cc): l'asse non ha più etichette, le cifre stanno sulle barre; le «tacche intere» sono
+// ritirate. Resta la regola della scala, letta dal massimo dell'asse del grafico.
+check(run, "REG-12", "nella spesa dello Stato in miliardi l'asse si ferma alla regione più alta, non al totale Italia", async ({ open }) => {
   const page = await open("/regioni", { width: 1280, height: HEIGHTS[1280] });
   const card = await openStateSpending(page);
   await card.locator('[data-regions-measure="total"]').click();
@@ -708,19 +715,22 @@ check(run, "REG-12", "nella spesa dello Stato in miliardi l'asse si ferma alla r
   const regions = stateSpending.territories.filter(territory => territory.kind === "region");
   const highest = Math.max(...regions.map(territory => must(territory.values["total"]?.[String(lastYear)], territory.name))) / 1000;
   const italyTotal = Math.max(...stateSpending.territories.map(territory => territory.values["total"]?.[String(lastYear)] ?? 0)) / 1000;
-  const labels = await chartLabels(page, "#regions-state-card [data-chart]");
-  const ticks = labels.filter(label => /^\d+(?:\.\d{3})*$/.test(label.text));
-  const tickValues = ticks.map(label => parseItalian(label.text)).sort((x, y) => x - y);
-  assert.ok(tickValues.length >= 3, `tacche lette: ${labels.map(label => label.text).join(" | ")}`);
-  const step = must(tickValues[1], "seconda tacca") - must(tickValues[0], "prima tacca");
-  const highestTick = must(tickValues.at(-1), "ultima tacca");
-  assert.ok(highestTick + step > highest, `l'asse arriva alla regione più alta (${highest.toFixed(1)}): ultima tacca ${highestTick}, passo ${step}`);
-  assert.ok(highestTick < italyTotal / 2, `l'asse si ferma molto prima del totale Italia (${italyTotal.toFixed(1)}): ultima tacca ${highestTick}`);
-  assert.ok(highestTick <= highest, `l'asse non si allunga oltre la regione più alta: ${highestTick} contro ${highest.toFixed(1)}`);
-  assert.ok(
-    tickValues.every(value => Number.isInteger(value)),
-    `tacche intere: ${tickValues.join(", ")}`
-  );
+  const axisMax = await page.locator("#regions-state-card [data-chart]").evaluate(element => {
+    const library: unknown = Reflect.get(window, "echarts");
+    if (typeof library !== "object" || library === null || !("getInstanceByDom" in library) || typeof library.getInstanceByDom !== "function") return null;
+    const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [element]);
+    if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return null;
+    const option: unknown = Reflect.apply(instance.getOption, instance, []);
+    const axes: unknown = typeof option === "object" && option !== null && "xAxis" in option ? option.xAxis : null;
+    const list: readonly unknown[] = Array.isArray(axes) ? axes : [];
+    const first = list[0];
+    const max: unknown = typeof first === "object" && first !== null && "max" in first ? first.max : null;
+    return typeof max === "number" ? max : null;
+  });
+  assert.ok(axisMax !== null, "il grafico dichiara il massimo dell'asse");
+  assert.ok(axisMax >= highest, `l'asse arriva alla regione più alta (${highest.toFixed(1)}): massimo ${axisMax}`);
+  assert.ok(axisMax < italyTotal / 2, `l'asse si ferma molto prima del totale Italia (${italyTotal.toFixed(1)}): massimo ${axisMax}`);
+  assert.ok(axisMax <= highest * 1.25, `l'asse non si allunga oltre la regione più alta: ${axisMax} contro ${highest.toFixed(1)}`);
 });
 
 check(
@@ -2178,8 +2188,15 @@ check(run, "RIC-17", "in «E se le case valessero di più?» il rincaro (10, 20,
   const housing = must(wealthGroup("b50").years.find(row => row.year === WEALTH_YEAR)?.perHousehold.housing, "case della metà meno ricca");
   const seen: string[] = [];
   for (const percentValue of [10, 20, 30]) {
-    await card.locator('[data-control="pct"]').selectOption(String(percentValue));
+    // Il rincaro è una fila di tre pillole sopra l'elenco (f4b0ef64: la scheda entra in un telefono).
+    const pill = card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`);
+    await pill.click();
     await settle(page);
+    assert.equal(
+      await card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`).getAttribute("aria-pressed"),
+      "true",
+      `+${percentValue}% è scelto`
+    );
     const answer = plain(await card.locator("[data-playground-answer]").innerText());
     seen.push(answer);
     assert.ok(
