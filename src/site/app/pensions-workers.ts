@@ -101,6 +101,7 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
   // Le interruzioni di serie, colonna per colonna: la frase del metodo dice in quale serie e in
   // quale anno, l'etichetta del grafico lo ripete sul punto.
   const breakColumns = [...new Set(rows.flatMap(row => workersBreaks(row)))];
+  const breakYears = rows.filter(row => workersBreaks(row).length > 0).map(row => row.year);
   const breakSentences = breakColumns.map(
     column =>
       t`Eurostat segnala un’interruzione di serie ${workersColumnName(column)} nel ${yearList(rows.filter(row => workersBreaks(row).includes(column)).map(row => row.year))}: la linea tratteggiata la mostra.`
@@ -153,7 +154,11 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
     // Il limite della cifra, visibile nel piede: è un rapporto fra due conteggi di persone, non un
     // conto di chi paga. Tutto il resto (copertura, rilevazioni, residenza, interruzioni) sta in
     // «Metodo e limiti».
-    caption: t`Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Non dice quanto paga ciascun occupato.`,
+    // La linea tratteggiata si spiega dove si vede, nella didascalia; il limite («non dice quanto paga
+    // ciascun occupato») resta per esteso nei dettagli.
+    caption: breakYears.length
+      ? t`Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Tratteggio: cambio di serie Eurostat nel ${yearList(breakYears)}.`
+      : t`Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Non dice quanto paga ciascun occupato.`,
     boundary: t`Il rapporto è un calcolo del portale fra due conteggi di persone: non dice quanto paga ciascun occupato.`,
     method: [
       t`Occupati: chi ha un lavoro, da 15 a 64 anni, in media nell’anno. Pensionati: le persone che al 31 dicembre ricevono almeno una pensione, di qualunque età; chi ne riceve due conta una volta.`,

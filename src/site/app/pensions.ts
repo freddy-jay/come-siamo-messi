@@ -170,14 +170,12 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
         renderPensionMissionCard(ctx);
       }
     });
-  // Il riassunto per chi usa uno screen reader: senza la quota la frase non la inventa, dice
-  // che manca e tiene lo stanziamento, che invece è pubblicato.
-  must(ctx.elements.pensionSummary, "#pension-summary").textContent =
-    share === null
-      ? t`Politiche previdenziali: nel ${row.year} erano stanziati ${formatBillions(value)}; la quota sulle spese finali non è disponibile per quell’anno.`
-      : view.isShare
-        ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${baseline !== null && baselineShare !== null ? t`; era il ${view.formatValue(baselineShare)} nel ${baseline.row.year}` : ""}.`
-        : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
+  // Il riassunto per chi usa uno screen reader dice che cosa disegna il grafico e dove stanno le
+  // cifre, senza ripeterle: la cifra dell'anno è già nella risposta e sul grafico (D27, al più due
+  // volte per scheda), e il grafico la annuncia anche come valore del cursore.
+  must(ctx.elements.pensionSummary, "#pension-summary").textContent = view.isShare
+    ? t`Quota della voce “Politiche previdenziali” sulle spese finali dello Stato, anno per anno: la quota dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`
+    : t`Stanziamenti della voce “Politiche previdenziali” del bilancio dello Stato, anno per anno: la cifra dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`;
   // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
   // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
   // 331,9 mld di spesa davvero sostenuta. La frase lo dice in chiaro, senza ripetere le cifre
@@ -414,7 +412,7 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       const budgetRow = ctx.state.displaySeries.find(item => item.year === selected.year);
       const budgetAmount = budgetRow === undefined ? null : missionValue(budgetRow, "025");
       if (budgetRow === undefined || budgetAmount === null || !budgetAmount || !(selected.value > 0)) return "";
-      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sui ${formatBillions(selected.value)} spesi nel ${selected.year} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
+      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sulla spesa del ${selected.year} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
     })()}${pensionLagNote(ctx, latest.year)}${((): string => {
       // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
       // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
@@ -501,14 +499,11 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     controls: "",
     // L'anno si sceglie da «Tutti gli anni» nei dettagli (la scheda leggera non ha la fila degli anni).
     year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
-    // Un elenco solo (D38): nome, barra e quota sulla stessa riga, e la riga è il pulsante. La
-    // risposta nomina contributi e tasse di tutti: le loro barre sono nel primario, «Altro» grigio.
-    // Gli importi in euro stanno nei dettagli, come la spiegazione di ogni voce.
+    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, e la riga è il pulsante. Prima
+    // del tocco tutte le barre hanno lo stesso colore; la spiegazione di ogni voce sta nei dettagli.
     stage: categoryListStage(items, {
-      ariaLabel: t`Entrate della protezione sociale nel ${row.year}: quota di ogni voce sul totale, calcolo del portale`,
-      selected: picked?.key ?? null,
-      highlight: ["contributions", "generalGovernment"],
-      amounts: false
+      ariaLabel: t`Entrate della protezione sociale nel ${row.year}: quota sul totale (calcolo del portale) e importo di ogni voce`,
+      selected: picked?.key ?? null
     }),
     readout:
       // La risposta in parole, con le quote: la stessa funzione la scrive nell'HTML alla prima resa.
@@ -690,7 +685,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
           ? t`persone che compiono ${age} anni: l’anno più alto della finestra è il ${peak.year}, con ${formatPersonCount(peak.value)}`
           : t`persone che compiono ${age} anni, non spesa pensionistica`
       ),
-    caption: t`Persone che compiono ${age} anni ogni anno (Eurostat); dopo il ${lastObserved} è una previsione. Non dice quante pensioni verranno pagate.`,
+    caption: t`Persone che compiono ${age} anni ogni anno (Eurostat); dopo il ${lastObserved} è una previsione.`,
     boundary: t`Questa scheda mostra quante persone compiono ${age} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate.`,
     method: `${t`Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.`} ${t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`}`,
     amounts: "count",

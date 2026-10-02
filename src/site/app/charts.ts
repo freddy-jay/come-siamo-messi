@@ -384,7 +384,12 @@ export function renderEchartsTimeLine(
     ctx.chartCompare.delete(container);
     // Un link con il confronto lo riapre: gli anni dell'URL valgono solo se la serie li ha.
     const restored = key ? readChartCompare(new URLSearchParams(window.location.search), key, years) : null;
-    if (restored) ctx.chartCompare.set(container, restored);
+    // Nella scheda leggera il riquadro del confronto sta nei dettagli: un link che lo riapre apre
+    // anche i dettagli, o il lettore vedrebbe la fascia sul grafico e non le cifre.
+    if (restored) {
+      ctx.chartCompare.set(container, restored);
+      openDetails();
+    }
   }
   chartState.binding = binding;
   // Il suggerimento sul tocco non sta più stampato sopra ogni grafico: lo dice il nome del grafico.
@@ -1067,19 +1072,17 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
 }
 
 // Le scelte dell'elenco per voci della scheda leggera. selected è la voce che il lettore ha toccato
-// (null finché non ne tocca una: nessuna riga premuta); highlight le voci che la risposta nomina,
-// disegnate nel primario, le altre restano grigie; amounts dice se la riga porta anche l'importo
-// accanto alla quota («34,3% · 1.063,2 mld €») o solo la quota, con gli importi nei dettagli.
+// (null finché non ne tocca una: nessuna riga premuta). Ogni riga porta quota e importo
+// («34,3% · 1.063,2 mld €»).
+// Prima del tocco un colore solo per tutte le barre, poi --selected per la voce scelta (D17).
 export interface CategoryListOptions {
   readonly ariaLabel: string;
   readonly selected: string | null;
-  readonly highlight: readonly string[];
   readonly key?: string;
   readonly base?: number;
-  readonly amounts?: boolean;
   // La cifra della riga quando non è una quota del totale (facoltativa): la simulazione delle case
-  // su /ricchezza scrive il guadagno in euro e quanto vale sul patrimonio che la fascia ha già, e la
-  // barra resta in proporzione a base. Senza, la riga dice «% · €» come sempre.
+  // su /ricchezza scrive il guadagno in euro, e la barra resta in proporzione a base. Senza, la riga
+  // dice «% · €» come sempre.
   readonly figure?: (item: CategoryBarItem) => string;
 }
 
@@ -1090,7 +1093,7 @@ export interface CategoryListOptions {
 // apre i dettagli, dove sta la spiegazione della voce. Il cento per cento delle barre è lo stesso di
 // categoryBarStage (breakdown.ts).
 export function categoryListStage(items: readonly CategoryBarItem[], options: CategoryListOptions): string {
-  const { ariaLabel, selected, highlight, key = "slice", base, amounts = true, figure: rowFigure } = options;
+  const { ariaLabel, selected, key = "slice", base, figure: rowFigure } = options;
   const total = breakdownTotal(
     items.map(item => item.value),
     base
@@ -1098,10 +1101,9 @@ export function categoryListStage(items: readonly CategoryBarItem[], options: Ca
   const rows = items
     .map(item => {
       const share = breakdownShare(item.value, total);
-      const figure = rowFigure ? rowFigure(item) : amounts ? `${categoryShare(item, total)} · ${formatCompactMoney(item.value)}` : categoryShare(item, total);
-      const tone = highlight.includes(item.key) ? " is-answer" : "";
+      const figure = rowFigure ? rowFigure(item) : `${categoryShare(item, total)} · ${formatCompactMoney(item.value)}`;
       const width = Math.max(0, Math.min(100, share));
-      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${escapeHtml(figure)}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar${tone}" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+      return `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" data-stage-detail aria-pressed="${item.key === selected}"><span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${escapeHtml(figure)}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
     })
     .join("");
   return `<ul class="bar-rows" aria-label="${escapeHtml(ariaLabel)}">${rows}</ul>`;

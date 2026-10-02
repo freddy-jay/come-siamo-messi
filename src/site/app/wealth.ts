@@ -772,16 +772,14 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   return {
     controls: bandControl,
     year: yearRow,
-    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, la riga è il pulsante; la voce
-    // della risposta (le case all'apertura) nel primario.
+    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, la riga è il pulsante.
     // In vista le quattro voci più grandi (D38: la scheda entra in un telefono); le altre stanno nei
     // dettagli, con la stessa quota sul totale delle sette voci (base: shown).
     stage: categoryListStage(visibleItems, {
       ariaLabel: group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`,
       base: shown,
-      // Premuta solo la voce toccata dal lettore: quella di partenza è la risposta, nel primario.
-      selected: selection["slice"] === undefined ? null : selected.key,
-      highlight: [selected.key]
+      // Premuta solo la voce toccata dal lettore; prima del tocco le barre hanno un colore solo.
+      selected: selection["slice"] === undefined ? null : selected.key
     }),
     // La cifra grande è la voce scelta (le case, all'apertura), non il totale delle attività: il
     // tocco su una barra la cambia. Sotto, il patrimonio netto con i debiti già tolti.
@@ -891,7 +889,6 @@ function renderWealthDistributionScene(ctx: AppContext): SceneView {
     stage: categoryListStage(items, {
       ariaLabel: t`Ricchezza netta per fascia di famiglie nel ${year}: quota di ogni fascia come la pubblica la Banca d’Italia`,
       selected: picked?.key ?? null,
-      highlight: ["d10"],
       base: nationalTotal
     }),
     readout:
@@ -1233,7 +1230,6 @@ function renderWealthScenarioScene(ctx: AppContext): SceneView {
       categoryListStage(items, {
         ariaLabel: t`Quanto guadagnerebbe in euro la famiglia media di ogni fascia nel ${row.year}, con le case a +${pct}%`,
         selected: selection["slice"] === undefined ? null : selectedItem.key,
-        highlight: [selectedItem.key],
         base: fullScaleGain,
         figure: rowFigure
       }),

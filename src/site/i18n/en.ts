@@ -337,14 +337,6 @@ export const EN: Readonly<Record<string, string>> = {
   "dal {0} di allora": "from {0} back then",
   "Quota delle politiche previdenziali sulle spese finali dello Stato": "Share of pension policy in the State’s final spending",
   "Politiche previdenziali nel bilancio dello Stato": "Pension policy in the State budget",
-  "; era il {0} nel {1}": "; it was {0} in {1}",
-  "Politiche previdenziali: stanziamento pari al {0} delle spese finali nel {1}, cioè {2}{3}.":
-    "Pension policy: an appropriation equal to {0} of final spending in {1}, that is {2}{3}.",
-  "; {0} dal {1}": "; {0} since {1}",
-  "Politiche previdenziali: stanziati {0} nel {1}, pari al {2}% delle spese finali{3}.":
-    "Pension policy: {0} appropriated in {1}, that is {2}% of final spending{3}.",
-  "Politiche previdenziali: nel {0} erano stanziati {1}; la quota sulle spese finali non è disponibile per quell’anno.":
-    "Pension policy: {1} appropriated in {0}; the share of final spending is not available for that year.",
   "Anno precedente ({0})": "Previous year ({0})",
   'Fonte comune: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Valori in {2}.':
     'Common source: General Final Accounts of the State · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Values in {2}.',
@@ -1293,8 +1285,8 @@ export const EN: Readonly<Record<string, string>> = {
   "calcolo del portale sul totale ESSPROS: superstiti {0}%, invalidità {1}%, altre prestazioni pensionistiche {2}%":
     "portal calculation on the ESSPROS total: survivors {0}%, disability {1}%, other pension benefits {2}%",
   "calcolo del portale sul totale ESSPROS": "portal calculation on the ESSPROS total",
-  "Calcolo del portale: nel bilancio dello Stato se ne vede il {0}%, cioè {1} stanziati nel {2} sui {3} spesi nel {4} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. ":
-    "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the {3} spent in {4} according to Eurostat. The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
+  "Calcolo del portale: nel bilancio dello Stato se ne vede il {0}%, cioè {1} stanziati nel {2} sulla spesa del {3} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. ":
+    "Portal calculation: the State budget shows {0}% of it, that is {1} appropriated in {2} out of the spending Eurostat recorded for {3} (the figure at the top of the card). The numerator is spending authorised by the budget, the denominator is spending recorded: the rest goes through INPS and the other social security bodies. ",
   "Una parte dell’aumento dal {0} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal {1}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.":
     "Part of the rise since {0} is higher prices, not more pensions paid: the ISTAT index we use starts in {1}, so for earlier years we cannot convert the amounts into today’s euros.",
   "persone che compiono {0} anni: l’anno più alto della finestra è il {1}, con {2}": "people turning {0}: the highest year in this window is {1}, with {2}",
@@ -1543,7 +1535,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Valore come pubblicato non disponibile.": "Value as published not available.",
   "Calcolo del portale, senza rivalutazione: {0}.": "Calculated by this site, not revalued: {0}.",
   "Come pubblicato: {0}.": "As published: {0}.",
-  "L’indice ISTAT dei prezzi non copre il {0}: questo valore resta come pubblicato.": "The ISTAT price index doesn’t cover {0}: this value stays as published.",
+  "È anche la cifra come pubblicata: il {0} è l’anno base della rivalutazione, che non la cambia.":
+    "It is also the figure as published: {0} is the base year of the revaluation, which leaves it unchanged.",
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
   "Metodo e limiti": "Method and limits",
@@ -2160,8 +2153,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.":
     "Euros of each year, as Eurostat (ESSPROS) publishes them: all pensions, not only those in the State budget.",
   "Tasse di tutti (fiscalità generale)": "Everyone’s taxes (general taxation)",
-  "Entrate della protezione sociale nel {0}: quota di ogni voce sul totale, calcolo del portale":
-    "Social protection revenue in {0}: share of each item in the total, a portal calculation",
   "Entrate totali": "Total revenue",
   "di tutta la protezione sociale, non solo pensioni": "of all social protection, not just pensions",
   "missione “Politiche previdenziali”: è dentro la voce “Tasse di tutti”, non un importo in più":
@@ -2174,13 +2165,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Persone che compiono {0} anni": "People turning {0}",
   "{0}, persone che compiono {1} anni": "{0}, people turning {1}",
   "previsione Eurostat, scenario base": "Eurostat projection, baseline scenario",
-  "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione. Non dice quante pensioni verranno pagate.":
-    "People turning {0} each year (Eurostat); after {1} it is a projection. It does not say how many pensions will be paid.",
+  "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione.": "People turning {0} each year (Eurostat); after {1} it is a projection.",
   "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year.",
   "{0}, spesa pensionistica totale": "{0}, total pension spending",
   "{0}, occupati per pensionato": "{0}, employed per pensioner",
   "{0}, entrate della protezione sociale": "{0}, social protection revenue",
   "Metà dai contributi, metà dalle tasse di tutti": "Half from contributions, half from everyone’s taxes",
-  "{0}% dai contributi, {1}% dalle tasse di tutti": "{0}% from contributions, {1}% from everyone’s taxes"
+  "{0}% dai contributi, {1}% dalle tasse di tutti": "{0}% from contributions, {1}% from everyone’s taxes",
+  "Il {0} non si può rivalutare: la cifra resta come pubblicata.": "{0} cannot be revalued: the figure stays as published.",
+  "Il {0} non si può rivalutare: l’indice ISTAT dei prezzi va dal {1} al {2}, quindi la cifra resta come pubblicata.":
+    "{0} cannot be revalued: the ISTAT price index runs from {1} to {2}, so the figure stays as published.",
+  "Quota della voce “Politiche previdenziali” sulle spese finali dello Stato, anno per anno: la quota dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.":
+    "Share of the “Politiche previdenziali” item in the State’s final spending, year by year: the share for the chosen year is above the chart, every year’s in the table in the details.",
+  "Stanziamenti della voce “Politiche previdenziali” del bilancio dello Stato, anno per anno: la cifra dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.":
+    "Appropriations for the “Politiche previdenziali” item of the State budget, year by year: the figure for the chosen year is above the chart, every year’s in the table in the details.",
+  "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Tratteggio: cambio di serie Eurostat nel {0}.":
+    "Employed people aged 15 to 64 divided by pensioners: a portal calculation. Dashed line: Eurostat series break in {0}.",
+  "Entrate della protezione sociale nel {0}: quota sul totale (calcolo del portale) e importo di ogni voce":
+    "Social protection revenue in {0}: share of the total (a portal calculation) and amount of each item"
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
 };
