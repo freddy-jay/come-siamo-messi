@@ -256,7 +256,6 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         <footer class="playground-foot"><p class="card-boundary">${escapeHtml(t`Valori come li pubblica Eurostat oggi: i punti vuoti sono quelli che la fonte segnala (per esempio un valore provvisorio o stimato).`)}</p><details class="supporting-details card-method"><summary>${escapeHtml(t`Metodo e limiti`)}</summary><p data-history-method></p></details><p data-history-source></p><button type="button" class="playground-share" data-share>${escapeHtml(t`Condividi`)}</button></footer>
       </details></div>`;
 
-  if (!full) shapeDebtRankingCard(host, t);
   const el = (selector: string): HTMLElement => mustBe(host.querySelector(selector), HTMLElement, selector);
   // La tabella storica con cinque colonne di paesi a 390px scorre di lato di 14-21px: data-more
   // accende la sfumatura sul bordo destro finché c'è altro da vedere (D32), come su /lavoro.
@@ -414,11 +413,8 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // (europeAnswer, con scripts/build-leads.ts); la cifra passa da showCell, che aggiunge la sigla
     // di una segnalazione Eurostat quando c'è.
     const answer = europeAnswer(t, locale, snapshot, { metric: state.metric, unit: state.unit, year, aggregate: state.aggregate });
-    // Su /debito-pubblico la cifra dell'Italia è già nella frase d'apertura (D27): la risposta della
-    // scheda leggera è la posizione, con l'anno e la misura nell'etichetta.
-    el("[data-answer]").innerHTML = full
-      ? `<div class="europe-result-main"><span>${escapeHtml(answer.heading)}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(answer.unit)}</span></div><div class="europe-result-context"><strong>${escapeHtml(answer.rank)}</strong><span>${escapeHtml(answer.rankNote)}</span></div><p class="europe-result-note">${escapeHtml(answer.note)}</p>`
-      : `<div class="europe-result-main"><span>${escapeHtml(t`${year}, debito in ${units[state.unit].charAt(0).toLocaleLowerCase(locale) + units[state.unit].slice(1)}: posizione dell’Italia`)}</span><strong>${escapeHtml(answer.rank)}</strong><span>${escapeHtml(answer.rankNote)}</span></div>`;
+    el("[data-answer]").innerHTML =
+      `<div class="europe-result-main"><span>${escapeHtml(answer.heading)}</span><strong>${showCell(italy)}</strong><span>${escapeHtml(answer.unit)}</span></div><div class="europe-result-context"><strong>${escapeHtml(answer.rank)}</strong><span>${escapeHtml(answer.rankNote)}</span></div><p class="europe-result-note">${escapeHtml(answer.note)}</p>`;
     const rankSaid = italyRank ? t`${italyRank.rank}ª su ${ranks.rows.length}` : t`posizione non disponibile`;
     // Il valore porta già il simbolo (% o €): qui serve solo la coda che dice di che cosa è quota,
     // altrimenti l'annuncio dice "4,0% % del PIL".
@@ -895,77 +891,4 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     resize.disconnect();
     for (const chart of charts) chart.dispose();
   };
-}
-
-// /debito-pubblico: la classifica europea come scheda leggera (D38, «un grafico, un messaggio»). Su
-// /europa la scheda resta com'è; qui il riquadro disegnato da mountEuropeComparison si ricompone:
-// sotto la domanda la risposta e le barre, una riga di didascalia, e tutto il resto (la riga del
-// riferimento UE-27, «Apri la classifica completa», l'anno, la misura, la tabella, il metodo, la
-// fonte, Condividi e la serie storica) dentro un solo «Dettagli, metodo e fonte». Sposta i nodi senza
-// riscriverli, così render() e gli ascoltatori di sopra li ritrovano dove li cercano.
-function shapeDebtRankingCard(host: HTMLElement, t: Translate): void {
-  const panel = mustBe(host.querySelector(".europe-ranking"), HTMLElement, ".europe-ranking");
-  const [chartBlock, tableBlock] = [...panel.querySelectorAll(":scope > div[data-output]")].map(node =>
-    mustBe(node, HTMLElement, "[data-output] della classifica")
-  );
-  if (!chartBlock || !tableBlock) throw new PortalError("La classifica europea non ha i due blocchi [data-output]");
-  const controls = mustBe(panel.querySelector(":scope > .europe-controls"), HTMLElement, ".europe-controls");
-  const foot = mustBe(panel.querySelector(":scope > .playground-foot"), HTMLElement, ".playground-foot della classifica");
-  const historyPanel = mustBe(host.querySelector("[data-history-disclosure]"), HTMLDetailsElement, "[data-history-disclosure]");
-  // Il metodo dentro un dettaglio a sua volta era un secondo «apri» nella scheda: diventa un paragrafo.
-  const unwrapMethod = (scope: Element): void => {
-    const method = scope.querySelector(":scope > details.card-method");
-    if (!method) return;
-    const text = document.createElement("div");
-    text.className = "card-method-text";
-    text.append(...[...method.childNodes].filter(node => !(node instanceof HTMLElement && node.tagName === "SUMMARY")));
-    method.replaceWith(text);
-  };
-  unwrapMethod(foot);
-  const historyFoot = historyPanel.querySelector(":scope > .playground-foot");
-  if (historyFoot) {
-    unwrapMethod(historyFoot);
-    // Un Condividi solo per scheda: quello della classifica, che porta alla scheda.
-    historyFoot.querySelector("[data-share]")?.remove();
-    historyFoot.querySelector(".card-boundary")?.remove();
-  }
-  // Le barre restano da sole sotto la risposta, e la frase di confine del piede diventa la didascalia.
-  const bars = mustBe(chartBlock.querySelector("[data-bars]"), HTMLElement, "[data-bars]");
-  const chart = document.createElement("div");
-  chart.dataset["output"] = "";
-  chart.append(bars);
-  const caption = mustBe(foot.querySelector(".card-boundary"), HTMLElement, ".card-boundary della classifica");
-  caption.className = "card-caption";
-  const details = document.createElement("details");
-  details.className = "card-details";
-  const summary = document.createElement("summary");
-  summary.textContent = t`Dettagli, metodo e fonte`;
-  const body = document.createElement("div");
-  body.className = "card-details-body";
-  historyPanel.classList.remove("europe-panel");
-  // Un livello solo dentro i dettagli (D38): niente dettagli dentro i dettagli. La serie storica resta
-  // aperta, con il suo titolo come intestazione e non come comando; i paesi si scelgono dalle caselle
-  // in vista; la tabella è una sola, la classifica completa. La tabella storica resta nel DOM (render()
-  // la scrive) ma nascosta: i valori di ogni anno li dice il grafico al tocco.
-  historyPanel.open = true;
-  const historySummary = historyPanel.querySelector(":scope > summary");
-  const historyTitle = document.createElement("h3");
-  historyTitle.textContent = historySummary?.textContent ?? "";
-  historySummary?.after(historyTitle);
-  const unwrapDetails = (selector: string, keep: boolean): void => {
-    host.querySelectorAll(selector).forEach(node => {
-      const box = document.createElement("div");
-      box.className = node.className;
-      box.hidden = !keep;
-      box.append(...[...node.childNodes].filter(child => !(child instanceof HTMLElement && child.tagName === "SUMMARY")));
-      node.replaceWith(box);
-    });
-  };
-  unwrapDetails("details.europe-country-picker", true);
-  unwrapDetails(".europe-ranking details.europe-history-details", true);
-  unwrapDetails("[data-history-disclosure] details.europe-history-details", false);
-  body.append(chartBlock, controls, tableBlock, historyPanel, foot);
-  details.append(summary, body);
-  panel.append(chart, caption, details);
-  host.classList.add("europe-light");
 }

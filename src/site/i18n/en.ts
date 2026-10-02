@@ -1990,8 +1990,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, patrimonio della famiglia di mezzo": "{0}, wealth of the middle household",
   "{0}, quota di tutta la ricchezza netta": "{0}, share of all net wealth",
   "Chi possiede il debito?": "Who holds the debt?",
-  "{0}, debito in {1}: posizione dell’Italia": "{0}, debt ({1}): Italy’s position",
-  "Dettagli, metodo e fonte": "Details, method and source",
   "In euro, {0}": "In euros, {0}",
   "debito a fine anno, euro come pubblicati dalla fonte": "debt at year end, euros as published by the source",
   "Debito pubblico in % del PIL, dal {0} al {1}": "Public debt as a % of GDP, {0} to {1}",
