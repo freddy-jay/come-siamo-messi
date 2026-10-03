@@ -1,0 +1,66 @@
+# La suite che apre il sito in Chromium e ne clicca i comandi (`npm run e2e`), controllandoli
+# contro docs/comportamento-atteso.md. Gira sulle pull request e a mano, non a ogni push come
+# `npm run check`: è più lenta e ha bisogno di un browser. Se fallisce, le schermate dei test
+# falliti e il rapporto dei comportamenti da confermare (verifica/e2e/) restano scaricabili come
+# artefatto del lavoro.
+#
+# La suite intera dura circa un'ora su un computer solo: qui si divide in quattro lavori paralleli,
+# ognuno con i suoi file. Sono gli stessi file del glob di `npm run e2e`, che sul proprio computer
+# resta il comando unico; il lavoro «elenco» fallisce se un file *.e2e.ts non sta in nessun gruppo.
+name: e2e
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# Il lavoro legge il repository e carica un artefatto: il token non ha bisogno di altro.
+permissions:
+  contents: read
+
+jobs:
+  elenco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ogni file della suite sta in un gruppo
+        run: |
+          grouped="test/e2e/sito.e2e.ts test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/funzioni-nuove.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts"
+          for file in test/e2e/*.e2e.ts; do
+            case " $grouped " in *" $file "*) ;; *) echo "$file non sta in nessun gruppo di .github/workflows/e2e.yml"; exit 1;; esac
+          done
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: sito
+            files: test/e2e/sito.e2e.ts
+          - name: sito-formato-schede
+            files: test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts
+          - name: home-pes-deb-pen-lav-cre-prf
+            files: test/e2e/home-pes-deb.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts
+          - name: reg-eur-ric-tas-red-cat-voc-via
+            files: test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts
+    name: e2e (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # La stessa versione dichiarata in engines.node di package.json.
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Chromium e le librerie di sistema che gli servono, della versione che vuole il pacchetto
+      # playwright installato da npm ci.
+      - run: npx playwright install --with-deps chromium
+      # Lo stesso comando di `npm run e2e`, sui file del gruppo.
+      - run: npm run build:site && node --test --test-concurrency=1 --test-global-setup=test/e2e/global-setup.ts ${{ matrix.files }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifica-e2e-${{ matrix.name }}
+          path: verifica/e2e/
+          if-no-files-found: ignore

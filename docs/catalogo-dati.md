@@ -4,7 +4,7 @@ Analisi dello snapshot delle API ufficiali BDAP acquisito il 3 agosto 2026. Il f
 
 ## Prima distinzione: pubblicazioni e prodotti
 
-`package_list` restituisce 3.849 identificatori, mentre `package_search` e il catalogo pubblico restituiscono 3.659 dataset. Lo scarto di 190 identificatori è una caratteristica della fonte e viene conservato nel campo `quality`, non riempito con supposizioni.
+Il 3 agosto `package_list` restituiva 3.849 identificatori, mentre `package_search` e il catalogo pubblico restituivano 3.659 dataset. Lo scarto di 190 identificatori sono dataset **privati**: `package_show` li restituisce a chiunque con `private: true` e senza tema, `package_search` anonimo no. Lo si è visto il 30 settembre 2026, quando BDAP ne ha resi privati altri 15 che prima erano pubblici (le Note integrative alla legge di bilancio 2019 e 2022, modificate il 25 settembre): lo scarto è quindi un fatto dichiarato dalla fonte, non una lacuna della ricerca. Da allora `scripts/sync-catalog.ts` legge con `package_show` ogni identificatore che la ricerca non restituisce: se è pubblico entra nel catalogo, se è privato resta fuori, e se non si riesce a leggere lo script si ferma. Il campo `quality` conta i privati lasciati fuori (`unindexedIdentifiers`) e non riempie niente con supposizioni.
 
 Le 3.659 schede non rappresentano altrettanti fenomeni distinti. Molte sono copie mensili, annuali o regionali dello stesso prodotto. Normalizzando i codici prodotto MEF (anno iniziale, mese `Mxx`, trimestre `Txx` e regione `REGxx`) emergono **207 famiglie analitiche**.
 

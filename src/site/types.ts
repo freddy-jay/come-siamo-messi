@@ -35,7 +35,7 @@ export type ValueMode = "nominal" | "real";
 export type UnitMode = "absolute" | "share";
 
 // Le schede che oggi hanno l'interruttore euro/quota.
-export type UnitKey = "pension" | "interest";
+export type UnitKey = "pension";
 
 // Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
 export type ShareBaseId = "finalSpending";
@@ -53,39 +53,64 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "pensioners" | "retirement";
+export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
 
-export type DebtSceneId = "stock" | "instruments" | "holders" | "maturity";
+export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
+// Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
+export type InequalitySceneId = "gini" | "poverty" | "europe";
+
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
-// Le anomalie in home riusano explorerSelections pur non essendo una scena del mazzo.
-export type ExplorerSelectionId = ExplorerId | "anomalies";
+// Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
+export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "homeAnomalies";
+export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
 // quando "nessuna voce aperta").
 export type SceneSelection = Record<string, string | number | null>;
 
+// Che cosa mostra una scheda, per il commutatore «Come pubblicato / Rivalutato a oggi»: le schede in euro lo
+// prendono, quelle in quota o in conteggio no, e dicono perché. Dichiarato dalla scena, mai
+// dedotto: una scheda che non lo dichiara non prende né l'interruttore né la frase.
+export type SceneAmounts = "euro" | "share" | "count";
+
 // Quello che ogni renderer di scena deve restituire: mountPlayground legge questi campi
 // senza guardie, quindi non possono mancare.
 export interface SceneView {
   title?: string;
   lead?: string;
+  amounts?: SceneAmounts;
+  // L'importo della risposta come la fonte lo pubblica, prima della rivalutazione: con
+  // l'interruttore acceso la risposta lo scrive sotto la cifra rivalutata. derived dice che è un
+  // calcolo del portale e non un dato pubblicato.
+  money?: { readonly year: number; readonly nominalValue: number | null; readonly derived?: boolean };
+  // La fila degli anni sotto una scena che non è una serie storica (una barra di un anno solo):
+  // key è la scelta della scena che l'anno scrive.
+  year?: { readonly key: string; readonly selected: number; readonly years: readonly number[] };
   controls: string;
   stage: string;
   readout: string;
   boundary: string;
+  // La riga sotto il grafico della scheda leggera (D38): che cosa è disegnato, chi l'ha calcolato,
+  // il limite principale, in una frase di circa 140 caratteri. Quando c'è, il limite per esteso
+  // (boundary) passa dentro «Dettagli, metodo e fonte»; senza, la didascalia è boundary.
+  caption?: string;
+  // I dettagli del metodo, dentro «Metodo e limiti» nelle schede con l'anatomia; il limite della
+  // cifra (boundary) resta invece una frase visibile nel piede.
+  method?: string;
   source: string;
   mount?: (stage: HTMLElement) => void;
 }
 
 export interface PlaygroundController {
-  render(): void;
+  // Le pagine con più schede ridisegnano solo la scena che è cambiata; senza argomento si
+  // ridisegna tutto, perché è cambiato lo stato della pagina (rivalutazione, tema).
+  render(sceneId?: string): void;
   bind(): void;
 }
 
@@ -369,16 +394,27 @@ export interface CatalogFamily {
   readonly tags: readonly string[];
 }
 
-export interface CatalogSnapshot {
+// public/data/catalog-families.json: il catalogo senza le 3.659 pubblicazioni, quello che /catalogo
+// legge per il primo disegno (conteggi, menu, schede delle famiglie). Lo scrive sync-catalog.ts
+// insieme a catalog.json (buildCatalogIndex); le pubblicazioni arrivano da catalog.json solo
+// quando il lettore le chiede (vista «Pubblicazioni», scheda di una famiglia o di una pubblicazione).
+export interface CatalogIndexSnapshot {
   readonly source: CatalogSource;
   readonly quality: CatalogQuality;
   readonly stats: CatalogStats;
-  readonly datasets: readonly CatalogDataset[];
   readonly families: readonly CatalogFamily[];
 }
 
+export interface CatalogSnapshot extends CatalogIndexSnapshot {
+  readonly datasets: readonly CatalogDataset[];
+}
+
 export function isCatalogSnapshot(value: unknown): value is CatalogSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["datasets", "families"])) return false;
+  return isRecord(value) && hasRecordArrays(value, ["datasets"]) && isCatalogIndexSnapshot(value);
+}
+
+export function isCatalogIndexSnapshot(value: unknown): value is CatalogIndexSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["families"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["name", "organization", "documentationUrl", "apiUrl", "license", "retrievedAt"])) return false;
   const quality = recordAt(value, "quality");
@@ -692,6 +728,29 @@ export interface AnalysesSnapshot {
   readonly governments: readonly Government[];
 }
 
+// public/data/execution.json: la parte di analyses.json che legge /previsto-e-speso (rendiconto
+// voce per voce, spese ed entrate, e le due pubblicazioni BDAP da citare). Lo scrive
+// sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava 4,4 MB
+// per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi, quindi le scene che
+// leggono il rendiconto accettano l'uno o l'altro (executionData in app/analyses.ts).
+export interface ExecutionSource {
+  readonly name: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly AnalysesDataset[];
+}
+
+export interface ExecutionSnapshot {
+  readonly source: ExecutionSource;
+  readonly budgetExecution: readonly BudgetExecutionYear[];
+  readonly revenueCollection: readonly RevenueCollectionYear[];
+}
+
+export function isExecutionSnapshot(value: unknown): value is ExecutionSnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"])) return false;
+  const source = recordAt(value, "source");
+  return source !== undefined && hasStrings(source, ["name", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
+}
+
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
   if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])) return false;
   const source = recordAt(value, "source");
@@ -829,6 +888,10 @@ export interface PensionBeneficiariesRow {
   readonly oldAge: number;
   readonly survivors: number;
   readonly disability: number;
+  // I flag di Eurostat delle tre colonne, solo quando ce n'è uno ("b" = interruzione di serie,
+  // "p" = provvisorio…): la pagina segna l'interruzione sul grafico. Un anno senza flag non ha
+  // la chiave, come nelle righe del debito.
+  readonly flags?: EurostatFlags;
 }
 
 // projected distingue gli anni osservati dalla proiezione EUROPOP.
@@ -840,6 +903,23 @@ export interface PensionCohortRow {
   readonly age67: number;
 }
 
+// Occupati e pensionati nello stesso anno: le due serie da cui la pagina calcola quanti occupati
+// ci sono per ogni pensionato. Il rapporto non sta qui, perché non è un dato pubblicato: lo calcola
+// la pagina dove lo stampa, e lì lo dichiara. Gli anni sono quelli di tutte e due le serie; null
+// vuol dire che quell'anno una delle due non è pubblicata, mai uno zero.
+export interface PensionWorkersRow {
+  readonly year: number;
+  // Occupati da 15 a 64 anni, media dell'anno, in persone: indagine sulle forze di lavoro
+  // (Eurostat lfsi_emp_a, la serie annuale gemella di quella trimestrale di /lavoro).
+  readonly employed: number | null;
+  // Persone che al 31 dicembre ricevono almeno una pensione, contate una volta sola anche se ne
+  // ricevono più d'una (ESSPROS, spr_pns_ben, totale).
+  readonly pensioners: number | null;
+  // I flag di Eurostat delle due colonne, solo quando ce n'è uno ("b" = interruzione di serie):
+  // un anno senza flag non ha la chiave, come nelle righe dei beneficiari.
+  readonly flags?: EurostatFlags;
+}
+
 export interface PensionsSnapshot {
   readonly source: PensionsSource;
   readonly coverage: PensionsCoverage;
@@ -847,11 +927,12 @@ export interface PensionsSnapshot {
   readonly receipts: readonly PensionReceiptsRow[];
   readonly beneficiaries: readonly PensionBeneficiariesRow[];
   readonly cohorts: readonly PensionCohortRow[];
+  readonly workersAndPensioners: readonly PensionWorkersRow[];
 }
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts"])) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts", "workersAndPensioners"])) return false;
   const coverage = recordAt(value, "coverage");
   return (
     coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
@@ -923,6 +1004,76 @@ export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapsho
   if (!isRecord(value) || !isExternalSource(value, "source") || !hasRecordArrays(value, ["measures", "series"])) return false;
   const coverage = recordAt(value, "coverage");
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]);
+}
+
+// ---------------------------------------------------------------------------
+// public/data/inequality.json — disuguaglianza dei redditi (Eurostat, EU-SILC)
+// ---------------------------------------------------------------------------
+
+// Un anno di una serie EU-SILC come la pubblica Eurostat. flag è la nota della fonte (b
+// interruzione di serie, p provvisorio), stringa vuota quando non c'è: un anno che Eurostat non
+// pubblica non ha una riga, non uno zero.
+export interface InequalityPoint {
+  readonly year: number;
+  readonly value: number;
+  readonly flag: string;
+}
+
+// La serie dell'indice di Gini di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
+export interface InequalityCountrySeries {
+  readonly geo: string;
+  readonly points: readonly InequalityPoint[];
+}
+
+// Un dataset letto, con il giorno dell'ultimo aggiornamento dichiarato da Eurostat nel CSV.
+export interface InequalityDataset extends EurostatDatasetRef {
+  readonly updated: string;
+}
+
+export interface InequalitySource {
+  readonly label: string;
+  readonly note: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly InequalityDataset[];
+}
+
+export interface InequalityCoverage {
+  readonly giniStartYear: number;
+  readonly giniLatestYear: number;
+  readonly povertyStartYear: number;
+  readonly povertyLatestYear: number;
+}
+
+export interface InequalitySnapshot {
+  readonly source: InequalitySource;
+  readonly coverage: InequalityCoverage;
+  // L'indice di Gini del reddito disponibile equivalente (ilc_di12): Italia, UE-27 e i 27 Stati.
+  readonly gini: {
+    readonly italy: readonly InequalityPoint[];
+    readonly eu27: readonly InequalityPoint[];
+    readonly countries: readonly InequalityCountrySeries[];
+  };
+  // Il tasso di rischio di povertà, soglia al 60% della mediana nazionale (ilc_li02): Italia e UE-27.
+  readonly poverty: {
+    readonly italy: readonly InequalityPoint[];
+    readonly eu27: readonly InequalityPoint[];
+  };
+}
+
+export function isInequalitySnapshot(value: unknown): value is InequalitySnapshot {
+  if (!isRecord(value) || !isExternalSource(value, "source")) return false;
+  const coverage = recordAt(value, "coverage");
+  const gini = recordAt(value, "gini");
+  const poverty = recordAt(value, "poverty");
+  return (
+    coverage !== undefined &&
+    hasNumbers(coverage, ["giniStartYear", "giniLatestYear", "povertyStartYear", "povertyLatestYear"]) &&
+    gini !== undefined &&
+    hasRecordArrays(gini, ["italy", "eu27", "countries"]) &&
+    poverty !== undefined &&
+    hasRecordArrays(poverty, ["italy", "eu27"])
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1158,6 +1309,226 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// public/data/euro-journey.json — il viaggio di un euro, dal costo del lavoro al carrello
+// (Eurostat, Bollettino petrolifero della Commissione europea, aliquote di legge curate a mano)
+// ---------------------------------------------------------------------------
+
+// I quattro casi standard del modello fiscale che Eurostat pubblica: single senza figli al 67%,
+// al 100% e al 167% del salario medio, coppia monoreddito con due figli al salario medio.
+export type EuroJourneyCaseId = "low" | "average" | "high" | "family";
+
+// Un dataset Eurostat interrogato: il nome che gli dà la pagina, il codice, la query esatta e
+// la data di aggiornamento dichiarata dalla fonte.
+export interface EuroJourneyDataset {
+  readonly id: string;
+  readonly code: string;
+  readonly apiUrl: string;
+  readonly updated: string;
+}
+
+// Il Bollettino petrolifero settimanale della Commissione europea (DG Energia): la pagina da cui
+// si ricava il file, il file letto e la settimana più recente che contiene.
+export interface EuroJourneyOilBulletin {
+  readonly pageUrl: string;
+  readonly fileUrl: string;
+  readonly latestWeek: string;
+}
+
+// Le due regole di legge che la scomposizione del litro usa senza essere aliquote della serie: la
+// benzina paga l'IVA ordinaria (non è fra i beni ad aliquota ridotta) e l'IVA si calcola sul prezzo
+// che comprende l'accisa.
+export type EuroJourneyLawId = "petrolVat" | "vatOnExcise";
+
+// Una regola di legge: la norma con articolo e comma, e l'indirizzo del testo ufficiale.
+export interface EuroJourneyLaw {
+  readonly id: EuroJourneyLawId;
+  readonly reference: string;
+  readonly url: string;
+}
+
+export interface EuroJourneySource {
+  readonly label: string;
+  readonly retrievedAt: string;
+  readonly datasets: readonly EuroJourneyDataset[];
+  readonly oilBulletin: EuroJourneyOilBulletin;
+  readonly laws: readonly EuroJourneyLaw[];
+}
+
+// Un anno di uno dei casi: importi annui in euro, come li pubblica Eurostat (earn_nt_net).
+// labourCost è il costo totale del lavoro (lordo più contributi del datore); net è il netto
+// pubblicato, che comprende gli assegni familiari.
+export interface EuroJourneyEarnings {
+  readonly year: number;
+  readonly labourCost: number;
+  readonly gross: number;
+  readonly employeeContributions: number;
+  readonly incomeTax: number;
+  readonly familyAllowances: number;
+  readonly net: number;
+  // "b" dove Eurostat segnala un'interruzione di serie: dal 2024 le stime sono del Centro comune
+  // di ricerca della Commissione (EUROMOD), fino al 2023 dell'OCSE.
+  readonly flag: string;
+}
+
+export interface EuroJourneyCase {
+  readonly id: EuroJourneyCaseId;
+  readonly code: string;
+  readonly years: readonly EuroJourneyEarnings[];
+}
+
+// Un anno dei consumi: gettito di IVA (D211) e di accise e imposte di consumo (D214A) di tutte le
+// amministrazioni pubbliche, e spesa per consumi finali delle famiglie (P31_S14). Milioni di euro
+// correnti, come pubblicati.
+export interface EuroJourneyConsumption {
+  readonly year: number;
+  readonly vat: number;
+  readonly excise: number;
+  readonly householdSpending: number;
+}
+
+// Il prezzo medio di un litro di benzina, con e senza tasse, in euro al litro. La pagina chiede
+// quante tasse ci sono in un litro di benzina: il gasolio non entra nello snapshot.
+export interface EuroJourneyFuelPrice {
+  readonly withTaxes: number;
+  readonly withoutTaxes: number;
+}
+
+// La media delle settimane di un anno solare completo: weeks dice quante ne ha pubblicate la fonte.
+export interface EuroJourneyFuelYear {
+  readonly year: number;
+  readonly weeks: number;
+  readonly petrol: EuroJourneyFuelPrice;
+}
+
+// L'ultima settimana pubblicata, che può cadere in un anno non ancora concluso.
+export interface EuroJourneyFuelWeek {
+  readonly date: string;
+  readonly petrol: EuroJourneyFuelPrice;
+}
+
+export interface EuroJourneyFuel {
+  readonly years: readonly EuroJourneyFuelYear[];
+  readonly latest: EuroJourneyFuelWeek;
+}
+
+// Il rendimento medio annuo del titolo di Stato decennale (criterio di convergenza), in percento.
+export interface EuroJourneyYield {
+  readonly year: number;
+  readonly value: number;
+}
+
+// Un'aliquota di legge: la data da cui vale (null se era già in vigore all'inizio della serie),
+// la misura in percento, la norma che la fissa (con articolo e comma) e l'indirizzo del testo
+// ufficiale su cui la si ritrova. Sono parametri curati a mano, non una serie scaricata.
+export interface EuroJourneyRate {
+  readonly since: string | null;
+  readonly rate: number;
+  readonly reference: string;
+  readonly url: string;
+}
+
+export interface EuroJourneyRates {
+  readonly vatStandard: readonly EuroJourneyRate[];
+  readonly vatReduced: readonly EuroJourneyRate[];
+  readonly vatSuperReduced: readonly EuroJourneyRate[];
+  readonly governmentBonds: readonly EuroJourneyRate[];
+  readonly otherInvestments: readonly EuroJourneyRate[];
+  readonly stampDuty: readonly EuroJourneyRate[];
+}
+
+// Gli anni che la pagina può raccontare: quelli in cui ci sono sia i redditi sia i consumi.
+// breakYears sono tutti gli anni segnati "b" nei redditi di almeno un caso, in ordine: la pagina
+// li segna tutti, e ferma i confronti prima del primo.
+export interface EuroJourneyCoverage {
+  readonly startYear: number;
+  readonly latestYear: number;
+  readonly breakYears: readonly number[];
+}
+
+export interface EuroJourneySnapshot {
+  readonly source: EuroJourneySource;
+  readonly coverage: EuroJourneyCoverage;
+  readonly cases: readonly EuroJourneyCase[];
+  readonly consumption: readonly EuroJourneyConsumption[];
+  readonly fuel: EuroJourneyFuel;
+  readonly bondYields: readonly EuroJourneyYield[];
+  readonly rates: EuroJourneyRates;
+}
+
+const EURO_JOURNEY_RATE_KEYS = ["vatStandard", "vatReduced", "vatSuperReduced", "governmentBonds", "otherInvestments", "stampDuty"] as const;
+
+// Ogni riga di un elenco è un oggetto con i numeri indicati.
+function rowsHaveNumbers(list: unknown, keys: readonly string[]): boolean {
+  return Array.isArray(list) && list.every(row => isRecord(row) && hasNumbers(row, keys));
+}
+
+const EURO_JOURNEY_LAW_IDS = ["petrolVat", "vatOnExcise"] as const satisfies readonly EuroJourneyLawId[];
+
+// La benzina, con il prezzo al litro con e senza tasse.
+function hasFuelPrices(value: Readonly<Record<string, unknown>>): boolean {
+  const price = recordAt(value, "petrol");
+  return price !== undefined && hasNumbers(price, ["withTaxes", "withoutTaxes"]);
+}
+
+// Un'aliquota di legge: data di partenza (o null), misura, norma e indirizzo del testo ufficiale.
+function isJourneyRate(value: unknown): boolean {
+  return (
+    isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference", "url"])
+  );
+}
+
+// Le regole di legge della fonte: le due attese, ciascuna con norma e indirizzo.
+function hasJourneyLaws(source: Readonly<Record<string, unknown>>): boolean {
+  const laws = source["laws"];
+  return Array.isArray(laws) && EURO_JOURNEY_LAW_IDS.every(id => laws.some(law => isRecord(law) && law["id"] === id && hasStrings(law, ["reference", "url"])));
+}
+
+export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnapshot {
+  if (!isRecord(value) || !hasRecordArrays(value, ["cases", "consumption", "bondYields"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const datasets = source["datasets"];
+  if (!Array.isArray(datasets) || !datasets.every(dataset => isRecord(dataset) && hasStrings(dataset, ["id", "code", "apiUrl", "updated"]))) return false;
+  const bulletin = recordAt(source, "oilBulletin");
+  if (bulletin === undefined || !hasStrings(bulletin, ["pageUrl", "fileUrl", "latestWeek"])) return false;
+  if (!hasJourneyLaws(source)) return false;
+  const coverage = recordAt(value, "coverage");
+  if (coverage === undefined || !hasNumbers(coverage, ["startYear", "latestYear"])) return false;
+  const breakYears = coverage["breakYears"];
+  if (!Array.isArray(breakYears) || !breakYears.every(year => typeof year === "number")) return false;
+  // Ogni caso ha i suoi anni, e ogni anno i sei importi che la pagina legge riga per riga.
+  const cases = value["cases"];
+  if (!Array.isArray(cases)) return false;
+  for (const item of cases) {
+    if (!isRecord(item) || !hasStrings(item, ["id", "code"]) || !hasRecordArrays(item, ["years"])) return false;
+    const years = item["years"];
+    if (!Array.isArray(years)) return false;
+    for (const row of years) {
+      if (!isRecord(row) || !hasNumbers(row, ["year", "labourCost", "gross", "employeeContributions", "incomeTax", "familyAllowances", "net"])) return false;
+      if (!hasStrings(row, ["flag"])) return false;
+    }
+  }
+  // Consumi, rendimenti e carburante entrano nei calcoli della pagina: un campo mancante
+  // diventerebbe un NaN a valle invece di un errore sullo snapshot.
+  if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
+  if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
+  const fuel = recordAt(value, "fuel");
+  if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
+  const fuelYears = fuel["years"];
+  if (!Array.isArray(fuelYears) || !fuelYears.every(row => isRecord(row) && hasFuelPrices(row))) return false;
+  const latest = recordAt(fuel, "latest");
+  if (latest === undefined || !hasStrings(latest, ["date"]) || !hasFuelPrices(latest)) return false;
+  const rates = recordAt(value, "rates");
+  return (
+    rates !== undefined &&
+    EURO_JOURNEY_RATE_KEYS.every(key => {
+      const list = rates[key];
+      return Array.isArray(list) && list.every(isJourneyRate);
+    })
+  );
+}
+
+// ---------------------------------------------------------------------------
 // public/data/europe.json — confronti europei (Eurostat)
 // ---------------------------------------------------------------------------
 
@@ -1223,6 +1594,51 @@ export function isEuropeSnapshot(value: unknown): value is EuropeSnapshot {
   if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
   const source = recordAt(value, "source");
   return source !== undefined && hasStrings(source, ["label", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
+}
+
+// europe.json come viaggia: per ogni paese il primo anno e i valori anno per anno (null dove
+// Eurostat non pubblica), con le note di qualità solo dove ci sono. È lo stesso contenuto di
+// EuropeSnapshot con un quinto dei byte in meno (65 → 51 KB brotli, sotto i 60 KB per pagina di
+// D35): una cella {"value":7.2,"flag":""} per ogni anno pesava più del numero. Lo scrive
+// encodeEuropeSnapshot (sync-europe.ts), lo legge decodeEuropeSnapshot (europe-model.ts).
+export interface EuropeWireSeries {
+  readonly from: number;
+  readonly values: readonly (number | null)[];
+  readonly flags?: Readonly<Record<string, string>>;
+}
+
+export type EuropeWireUnitSeries = Readonly<Partial<Record<EuropeUnit, Readonly<Record<string, EuropeWireSeries>>>>>;
+
+export interface EuropeWireSnapshot {
+  readonly source: EuropeSource;
+  readonly geographies: Readonly<Record<string, string>>;
+  readonly series: Readonly<Partial<Record<EuropeMetric, EuropeWireUnitSeries>>>;
+}
+
+export function isEuropeWireSnapshot(value: unknown): value is EuropeWireSnapshot {
+  if (!isRecord(value) || !hasRecords(value, ["geographies", "series"])) return false;
+  const source = recordAt(value, "source");
+  if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
+  const series = recordAt(value, "series");
+  if (series === undefined) return false;
+  // Ogni serie di paese ha il suo primo anno e un elenco di valori: la forma vecchia (un oggetto per
+  // anno) non passa, e la pagina si ferma con un errore leggibile invece di disegnare buchi.
+  return Object.values(series).every(
+    units =>
+      isRecord(units) &&
+      Object.values(units).every(
+        geos => isRecord(geos) && Object.values(geos).every(entry => isRecord(entry) && typeof entry["from"] === "number" && Array.isArray(entry["values"]))
+      )
+  );
+}
+
+// public/data/europe-debt.json: la fetta di europe.json che legge il confronto dentro
+// /debito-pubblico, nella stessa forma compatta, con solo il debito e la popolazione al 1° gennaio
+// (scripts/sync-europe.ts, debtSlice). Il file intero porta tredici voci per servirne una.
+export type EuropeDebtSnapshot = EuropeWireSnapshot;
+
+export function isEuropeDebtSnapshot(value: unknown): value is EuropeDebtSnapshot {
+  return isEuropeWireSnapshot(value) && Object.keys(value.series).every(metric => metric === "debt" || metric === "populationJanuary");
 }
 
 // ---------------------------------------------------------------------------
@@ -1373,9 +1789,15 @@ export interface CatalogFilters {
 // sito tiene che cosa è stato caricato e che cosa sta guardando chi legge.
 export interface AppState {
   catalog: CatalogSnapshot | null;
+  // Il catalogo senza le pubblicazioni, per il primo disegno di /catalogo; catalog arriva dopo.
+  catalogIndex: CatalogIndexSnapshot | null;
+  // Il catalogo completo mentre arriva: chi lo chiede due volte aspetta la stessa richiesta.
+  catalogRequest: Promise<CatalogSnapshot> | null;
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
+  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
+  execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
   pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;
@@ -1385,7 +1807,6 @@ export interface AppState {
   displaySeries: readonly StateAccountRow[];
   valueMode: ValueMode;
   accountYear: number | null;
-  accountFlowOpen: boolean;
   analysisYear: number | null;
   driverCompareYear: number | null;
   inflationPanelDismissed: boolean;
@@ -1395,14 +1816,20 @@ export interface AppState {
   pensionSceneId: PensionSceneId;
   pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
   pensionCardYear: number | null;
-  interestCardYear: number | null;
   taxFocus: string | null;
+  // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
+  // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
+  taxReceiptExpanded: boolean | null;
   debtSceneId: DebtSceneId;
   debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
   wealth: WealthSnapshot | null;
   wealthSceneId: WealthSceneId;
   wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
   wealthAmountTouched: boolean;
+  // Solo su /disuguaglianza: lo snapshot EU-SILC, la scheda che l'URL racconta e le scelte delle tre schede.
+  inequality: InequalitySnapshot | null;
+  inequalitySceneId: InequalitySceneId;
+  inequalitySelections: Partial<Record<InequalitySceneId, SceneSelection>>;
   historyMeasure: AccountMeasure;
   accountDetail: AccountDetailId | null;
   accountChild: AccountChild | null;
@@ -1450,7 +1877,6 @@ export interface PageElements {
   readonly detailChart: HTMLElement | null;
   readonly detailChartSummary: HTMLElement | null;
   readonly detailBreakdown: HTMLElement | null;
-  readonly accountKpis: HTMLElement | null;
   readonly accountSourceLinks: HTMLElement | null;
   readonly historyMeasure: HTMLSelectElement | null;
   readonly historyExplanation: HTMLElement | null;
@@ -1464,17 +1890,13 @@ export interface PageElements {
   readonly driverSummary: HTMLElement | null;
   readonly driverList: HTMLElement | null;
   readonly pensionValue: HTMLElement | null;
+  readonly pensionReadout: HTMLElement | null;
   readonly pensionUnits: HTMLElement | null;
-  readonly interestUnits: HTMLElement | null;
+  readonly pensionEuro: HTMLElement | null;
   readonly pensionChart: HTMLElement | null;
   readonly pensionSummary: HTMLElement | null;
   readonly pensionStory: HTMLElement | null;
   readonly pensionSource: HTMLElement | null;
-  readonly interestValue: HTMLElement | null;
-  readonly interestStory: HTMLElement | null;
-  readonly interestChart: HTMLElement | null;
-  readonly interestSummary: HTMLElement | null;
-  readonly interestSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;
@@ -1483,7 +1905,7 @@ export interface PageElements {
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
   readonly executionSummary: HTMLElement | null;
-  readonly executionBoundary: HTMLElement | null;
+  readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
   readonly playgroundLead: HTMLElement | null;
@@ -1492,60 +1914,31 @@ export interface PageElements {
   readonly playgroundReadout: HTMLElement | null;
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
+  readonly taxAnswer: HTMLElement | null;
   readonly taxForm: HTMLFormElement | null;
   readonly taxIncome: HTMLInputElement | null;
   readonly taxAmount: HTMLInputElement | null;
   readonly taxNote: HTMLElement | null;
   readonly taxReceipt: HTMLElement | null;
+  readonly taxBorrowed: HTMLElement | null;
   readonly taxLive: HTMLElement | null;
   readonly taxAverage: HTMLButtonElement | null;
   readonly taxFacts: HTMLElement | null;
   readonly taxContrib: HTMLElement | null;
   readonly taxBoundary: HTMLElement | null;
-  readonly homeAnomaliesLead: HTMLElement | null;
-  readonly homeAnomaliesControls: HTMLElement | null;
-  readonly homeAnomaliesStage: HTMLElement | null;
-  readonly homeAnomaliesReadout: HTMLElement | null;
-  readonly homeAnomaliesBoundary: HTMLElement | null;
-  readonly homeAnomaliesSource: HTMLElement | null;
-  readonly debtDeck: HTMLElement | null;
   readonly debtIntroAnswer: HTMLElement | null;
   readonly debtPlayground: HTMLElement | null;
-  readonly debtPlaygroundNumber: HTMLElement | null;
-  readonly debtPlaygroundTitle: HTMLElement | null;
-  readonly debtPlaygroundLead: HTMLElement | null;
-  readonly debtPlaygroundControls: HTMLElement | null;
-  readonly debtPlaygroundStage: HTMLElement | null;
-  readonly debtPlaygroundReadout: HTMLElement | null;
-  readonly debtPlaygroundBoundary: HTMLElement | null;
-  readonly debtPlaygroundSource: HTMLElement | null;
-  readonly pensionsDeck: HTMLElement | null;
   readonly pensionsPlayground: HTMLElement | null;
-  readonly pensionsPlaygroundNumber: HTMLElement | null;
-  readonly pensionsPlaygroundTitle: HTMLElement | null;
-  readonly pensionsPlaygroundLead: HTMLElement | null;
-  readonly pensionsPlaygroundControls: HTMLElement | null;
-  readonly pensionsPlaygroundStage: HTMLElement | null;
-  readonly pensionsPlaygroundReadout: HTMLElement | null;
-  readonly pensionsPlaygroundBoundary: HTMLElement | null;
-  readonly pensionsPlaygroundSource: HTMLElement | null;
-  readonly wealthDeck: HTMLElement | null;
+  readonly pensionsIntroAnswer: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
-  readonly wealthPlaygroundNumber: HTMLElement | null;
-  readonly wealthPlaygroundTitle: HTMLElement | null;
-  readonly wealthPlaygroundLead: HTMLElement | null;
-  readonly wealthPlaygroundControls: HTMLElement | null;
-  readonly wealthPlaygroundStage: HTMLElement | null;
-  readonly wealthPlaygroundReadout: HTMLElement | null;
-  readonly wealthPlaygroundBoundary: HTMLElement | null;
-  readonly wealthPlaygroundSource: HTMLElement | null;
   readonly wealthForm: HTMLFormElement | null;
   readonly wealthAmount: HTMLInputElement | null;
   readonly wealthMedian: HTMLButtonElement | null;
   readonly wealthPlacement: HTMLElement | null;
   readonly wealthPlacementHeadline: HTMLElement | null;
   readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthLead: HTMLElement | null;
+  readonly wealthIntroAnswer: HTMLElement | null;
+  readonly wealthIntroContext: HTMLElement | null;
   readonly wealthEstimateMethod: HTMLElement | null;
   readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;

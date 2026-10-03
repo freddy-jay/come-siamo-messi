@@ -11,6 +11,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { isCatalogSnapshot, type StateSpendingKind, type StateSpendingMeasures, type StateSpendingTerritory } from "../src/site/types.ts";
 import { parseDelimited } from "./sync-state-account.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+// Il download da BDAP (tentativi, corpi d'errore con stato 200) sta in scripts/bdap-fetch.ts.
+import { exitOnFailure, fetchBdapCsv, type BdapFetchOptions } from "./bdap-fetch.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
 // Eurostat e i CSV, così una stretta vale per tutti gli script insieme.
 import { isRecord, isUnknownArray } from "./guards.ts";
@@ -108,6 +110,8 @@ export interface SyncStateSpendingRegionsOptions {
   readonly catalogPath?: string;
   readonly output?: string;
   readonly fetchImpl?: typeof fetch;
+  // Tentativi, attese e log del download da BDAP: i test li azzerano per non aspettare.
+  readonly download?: Omit<BdapFetchOptions, "fetchImpl" | "redirect">;
 }
 
 // Il territorio mentre lo costruiamo: gli anni si aggiungono uno alla volta, perciò
@@ -348,29 +352,18 @@ export function validateSnapshot(value: unknown): void {
 // Sincronizzazione
 // ---------------------------------------------------------------------------
 
-async function fetchCsv(value: string, fetchImpl: typeof fetch = fetch, attempt = 1): Promise<string> {
-  const url = officialDataUrl(value);
-  try {
-    const response = await fetchImpl(url, { redirect: "manual", signal: AbortSignal.timeout(120_000) });
-    if (!response.ok) throw new ScriptError(`BDAP HTTP ${response.status} per ${url.pathname}`);
-    return new TextDecoder("windows-1252").decode(await response.arrayBuffer());
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolve => setTimeout(resolve, attempt * 2000));
-    return fetchCsv(value, fetchImpl, attempt + 1);
-  }
-}
-
 export async function syncStateSpendingRegions({
   catalogPath = DEFAULT_CATALOG,
   output = DEFAULT_OUTPUT,
-  fetchImpl = fetch
+  fetchImpl = fetch,
+  download = {}
 }: SyncStateSpendingRegionsOptions = {}): Promise<SpendingSnapshot> {
   const catalog = await readCatalog(catalogPath);
   const datasets = selectDatasets(catalog);
   const rowsByYear: Record<string, readonly SpendingRow[]> = {};
   for (const dataset of datasets) {
-    const rows = parseRegionalSpending(await fetchCsv(dataset.url, fetchImpl), dataset.year);
+    // redirect "manual": un reindirizzamento ferma il download invece di portarlo fuori da BDAP.
+    const rows = parseRegionalSpending(await fetchBdapCsv(dataset.url, { ...download, fetchImpl, redirect: "manual" }), dataset.year);
     rowsByYear[dataset.year] = rows;
     console.log(`BDAP Spesa Statale Regionalizzata: ${dataset.year} (${rows.length} valori)`);
   }
@@ -385,5 +378,5 @@ export async function syncStateSpendingRegions({
 
 const entryPoint = process.argv[1];
 if (entryPoint && import.meta.url === pathToFileURL(entryPoint).href) {
-  await syncStateSpendingRegions();
+  syncStateSpendingRegions().catch(exitOnFailure);
 }

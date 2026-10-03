@@ -23,13 +23,51 @@
     <title>Lavoro, governo per governo: occupati, disoccupati e inattivi · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-notes.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -40,9 +78,11 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
@@ -52,6 +92,7 @@
         <a href="/crescita">Crescita</a>
         <a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en/lavoro" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -60,21 +101,31 @@
       <section class="analysis-section come-va-page" id="lavoro">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · Indagine sulle forze di lavoro</p>
-            <h1>Il lavoro,<br>governo per governo.</h1>
+            <p class="eyebrow"><span></span> Eurostat · Italia, dal 2009, ogni trimestre</p>
+            <h1>Come cambia il lavoro in Italia?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead>Con il governo Meloni, dal T3 2022 al T1 2026, gli occupati sono 987 mila in più, i disoccupati 804 mila in meno e gli inattivi 324 mila in meno.</p>
+          <p data-come-va-lead><span data-lead="labour-intro">Con il governo Meloni, dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026,</span> <b data-lead="labour">gli occupati sono 1,1 mln in più, i disoccupati 560 mila in meno e gli inattivi 822 mila in meno.</b></p>
         </div>
-        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p>Caricamento dei dati Eurostat…</p></div>
+        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
+          <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
+               (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Quante persone lavorano, cercano lavoro o non lo cercano?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Occupati, governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="labour-card-value">+1,1 mln</b><small data-lead="labour-card-note">+4,8% rispetto al T3 2022</small></div></div></div><div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="Quale gruppo di persone"><button type="button" class="active" aria-pressed="true" disabled>Occupati</button><button type="button" aria-pressed="false" disabled>Disoccupati</button><button type="button" aria-pressed="false" disabled>Inattivi</button></div></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="labour-caption">Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.</p>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
+          </article>
+        </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/crescita">E il PIL? Vedi se l’Italia cresce come l’Europa →</a></p>
+        <p class="next-chapter"><a href="/crescita">Continua: se l’economia italiana cresce quanto quella degli altri paesi europei&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
       <p>Occupati, disoccupati e inattivi: Eurostat, indagine sulle forze di lavoro. La cronologia dei governi è della Presidenza del Consiglio; l’attribuzione dei trimestri e le variazioni per governo sono calcoli dichiarati del portale.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>

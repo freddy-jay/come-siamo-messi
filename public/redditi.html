@@ -21,12 +21,47 @@
     <title>Redditi in Italia: dove ti collochi? · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/redditi.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
@@ -35,58 +70,50 @@
     <header class="site-header" data-source="finanze">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/#conti">I conti</a><a href="/previsto-e-speso">Previsto e speso</a><a href="/le-mie-tasse">Le mie tasse</a><a href="/pensioni">Pensioni</a><a href="/debito-pubblico">Debito pubblico</a><a href="/ricchezza">Ricchezza</a><a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a><a href="/redditi">Redditi</a><a href="/regioni">Regioni</a><a href="/en/redditi" hreflang="en" lang="en">English</a>
+        <a href="/in-un-grafico">In un grafico</a>
+        <a href="/#conti">I conti</a><a href="/previsto-e-speso">Previsto e speso</a><a href="/le-mie-tasse">Le mie tasse</a><a href="/viaggio-di-un-euro">Il viaggio di un euro</a><a href="/pensioni">Pensioni</a><a href="/debito-pubblico">Debito pubblico</a><a href="/ricchezza">Ricchezza</a><a href="/regioni">Regioni</a><a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a><a href="/disuguaglianza">Disuguaglianza</a><a href="/en/redditi" hreflang="en" lang="en">English</a>
       </nav>
     </header>
     <main id="contenuto" class="income-page">
       <section class="income-intro" aria-labelledby="income-title">
-        <div><p class="eyebrow">Ministero dell’Economia e delle Finanze (MEF) · Redditi 2024</p><h1 id="income-title">Redditi,<br> <em>età per età.</em></h1>
+        <div><p class="eyebrow"><span></span> MEF Dipartimento delle Finanze · Redditi 2024</p><h1 id="income-title">Quanto dichiarano gli italiani, e tu dove ti collochi?</h1>
         <!-- Testo di riserva: appena i dati arrivano, redditi.js lo sostituisce con le cifre dello snapshot. -->
-        <p class="income-lead" data-income-lead>Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone. Sotto i 20.000 euro l’anno: il 47% di loro. Sopra i 50.000: meno dell’8%. Qui vedi come si distribuiscono i redditi, fascia d’età per fascia d’età, e dove ti collochi tu.</p></div>
+        <p class="income-lead" data-income-lead><b data-lead="income">Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone.</b> <span data-lead="income-detail">Sotto i 20.000 euro l’anno: 47% di loro. Sopra i 50.000: 8%.</span></p></div>
         <div class="income-intro-links"><a href="#fonti-redditi">Fonte e metodo ↓</a><a class="income-personal-link" href="#personal-title">Dove ti collochi? ↓</a></div>
       </section>
 
-      <section class="income-overview" aria-labelledby="distribution-title">
-        <h2 id="distribution-title">Tutti i redditi, tutte le età.</h2>
-        <p class="income-reading">Ogni colonna d’età somma al <strong>100%</strong> dei contribuenti 2024. Redditi in <strong>migliaia di euro</strong>.</p>
-        <div class="income-grid-legend"><span class="income-key">In ogni colonna: dalla fascia meno numerosa <i aria-hidden="true"></i> alla più numerosa</span></div>
-        <p class="income-tap-hint">Tocca o clicca una fascia per leggere i valori dettagliati.</p>
+      <section class="income-overview" id="income-overview" aria-labelledby="distribution-title">
+        <h2 id="distribution-title">Quanto dichiara ogni fascia d’età?</h2>
+        <div class="playground-answer"><div><span data-lead="income-card-label">2024, la classe del contribuente a metà classifica</span><b data-lead="income-card-value">da 20.000 a 26.000 €</b></div></div>
+        <!-- Solo sotto i 768px: la tabella mostra una colonna d’età alla volta, questa. -->
+        <label for="income-distribution-age" class="field-box income-cohort-picker"><span>Fascia d’età</span><select id="income-distribution-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
         <div class="income-axes">
           <p class="income-axis-x" aria-hidden="true">Età</p>
           <p class="income-axis-y" aria-hidden="true">Reddito<small>mila €</small></p>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Distribuzione dei redditi per età" aria-busy="true"><p>Caricamento dei dati MEF…</p></div>
         </div>
-        <p class="income-source-note"><span class="income-mobile-only">% arrotondate · * intervallo · </span>Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito: le percentuali e il raggruppamento in 9 fasce sono calcoli del portale.</p>
-        <div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button><a href="#personal-title">Il tuo confronto ↓</a></div>
+        <p class="card-caption income-reading">Ogni colonna somma 100. Tocca una fascia. Il portale unisce le classi MEF oltre 100.000&nbsp;€ in «&gt;&nbsp;100».</p>
+        <details class="card-details income-overview-details" id="fonti-redditi">
+          <summary>Dettagli, metodo e fonte</summary>
+          <div class="card-details-body"><p class="income-source-note">Fonte: MEF, Dipartimento delle Finanze, anno d’imposta 2024 (dichiarazioni 2025). La fonte pubblica 34 classi di reddito con i loro nomi ufficiali: le percentuali e il raggruppamento in 8 fasce sono calcoli del portale. Le percentuali della tabella sono arrotondate; un asterisco (*) segna un intervallo, dove la fonte non pubblica alcune celle.</p><div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Mostra tutte le 34 classi MEF</button></div><h3 class="card-details-title">Persone che dichiarano redditi</h3><p>Il confronto riguarda i contribuenti IRPEF, inclusi quelli rilevati tramite Certificazione Unica (il modello che il datore di lavoro o l’ente pensionistico invia ogni anno). Non rappresenta tutti i residenti né soltanto i lavoratori: comprende anche pensionati e persone con altre fonti di reddito.</p><h3 class="card-details-title">Fasce d’età, non età singole</h3><p>La fonte distingue 0–14, 15–24, 25–44, 45–64 e 65+ anni. Un trentenne viene confrontato con la fascia 25–44. Non è possibile ricavare da questa tabella una classifica per i soli under 35.</p><h3 class="card-details-title">Un intervallo, non una posizione inventata</h3><p>Il MEF pubblica classi di reddito, non ogni singolo importo. Conosciamo le persone nelle classi inferiori e superiori, ma non il loro ordine dentro la tua classe. Per questo il risultato mostra un minimo e un massimo, senza interpolare.</p><h3 class="card-details-title">Reddito dichiarato, non ricchezza</h3><p>Il reddito complessivo MEF include la cedolare secca, ma esclude i redditi del quadro LM dei regimi forfetario e di vantaggio. Non coincide quindi con il solo totale al netto della cedolare secca riportato in dichiarazione e non misura il patrimonio accumulato. Il confronto descrive questi dati dichiarati e non stima somme non dichiarate.</p><h3 class="card-details-title">Chi ha solo redditi forfettari</h3><p>Chi è nel regime forfetario o di vantaggio e non ha altri redditi sta nella classe più bassa, perché il reddito del quadro LM non entra nel reddito complessivo: lo scrive il MEF nelle note di metodo (<a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">Analisi dei dati IRPEF, anno d’imposta 2024, p. 7 nota 9 e p. 34 ↗</a>). La classe più bassa e il «meno di te» del confronto contano quindi il reddito IRPEF dichiarato, non tutto il reddito.</p><h3 class="card-details-title">Come trattiamo le celle non pubblicate?</h3><p>Per ogni età sottraiamo dal totale ufficiale la somma dei conteggi visibili. Il residuo resta non attribuito: per un insieme di classi il minimo include solo i conteggi certi, il massimo può includere il residuo. Se l’insieme contiene tutte le celle mancanti, il residuo vi appartiene interamente. Non ricostruiamo le singole celle.</p><div class="income-sources"><strong>MEF · Dipartimento delle Finanze</strong><p>Anno d’imposta 2024 · dichiarazioni 2025 · aggiornamento della fonte: 23 aprile 2026. Fonte distinta dal catalogo BDAP.</p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800">Redditi × età: CSV originale ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104">Totali per età: CSV originale ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">Definizioni e analisi MEF (PDF) ↗</a><a href="/data/income.json" download>Scarica i dati della pagina (JSON) ↓</a></div></div>
+        </details>
       </section>
 
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Il tuo confronto</p><h2 id="personal-title">E il tuo reddito, dove si colloca?</h2></div><p>Confronta con tutti i contribuenti<br>o con la tua fascia d’età.</p></div>
-        <!-- La nota su quale cifra usare sta prima del modulo: se arriva dopo il pulsante,
-             il lettore ha già confrontato il numero sbagliato quando legge come farlo giusto. -->
-        <p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p>
         <form id="income-form" class="income-form">
-          <label for="income-amount">Reddito complessivo annuo dichiarato<div class="income-input"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><span>€/anno</span></div></label>
-          <label for="income-age">Con chi vuoi confrontarti?<select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
+          <label for="income-amount" class="field-box"><span>Reddito complessivo annuo dichiarato</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="Es. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/anno</b></div></label>
+          <label for="income-age" class="field-box"><span>Con chi vuoi confrontarti?</span><select id="income-age" disabled><option value="all">Tutte le età</option><option value="0 - 14">0–14 anni</option><option value="15 - 24">15–24 anni</option><option value="25 - 44">25–44 anni</option><option value="45 - 64">45–64 anni</option><option value="oltre 64">65 anni e oltre</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Confronta →</button>
         </form>
+        <details class="income-help-details"><summary>Quale reddito usare? Dettagli</summary><p id="income-help" class="income-note">Usa il reddito complessivo 2024 prima dell’IRPEF, <strong>includendo gli affitti soggetti a cedolare secca</strong> (l’imposta fissa sugli affitti). La misura MEF esclude i redditi del quadro LM (forfetario e regime di vantaggio). RAL (retribuzione annua lorda), netto in busta, fatturato e patrimonio sono grandezze diverse.</p></details>
         <p id="income-input-error" class="income-input-error" role="alert" hidden></p>
-        <div id="income-result" aria-live="polite"><p class="income-empty">Inserisci un importo per vedere quante persone dichiarano meno, quante di più e quante si trovano nella tua stessa fascia.</p></div>
-      </section>
-
-      <section id="fonti-redditi" class="income-method" aria-labelledby="income-method-title">
-        <p class="eyebrow">Che cosa stai confrontando</p><h2 id="income-method-title">I numeri, con il loro contesto.</h2>
-        <div class="income-method-grid">
-          <details class="supporting-details"><summary><h3>Persone che dichiarano redditi</h3></summary><p>Il confronto riguarda i contribuenti IRPEF, inclusi quelli rilevati tramite Certificazione Unica (il modello che il datore di lavoro o l’ente pensionistico invia ogni anno). Non rappresenta tutti i residenti né soltanto i lavoratori: comprende anche pensionati e persone con altre fonti di reddito.</p></details>
-          <details class="supporting-details"><summary><h3>Fasce d’età, non età singole</h3></summary><p>La fonte distingue 0–14, 15–24, 25–44, 45–64 e 65+ anni. Un trentenne viene confrontato con la fascia 25–44. Non è possibile ricavare da questa tabella una classifica per i soli under 35.</p></details>
-          <details class="supporting-details"><summary><h3>Un intervallo, non una posizione inventata</h3></summary><p>Il MEF pubblica classi di reddito, non ogni singolo importo. Conosciamo le persone nelle classi inferiori e superiori, ma non il loro ordine dentro la tua classe. Per questo il risultato mostra un minimo e un massimo, senza interpolare.</p></details>
-          <details class="supporting-details"><summary><h3>Reddito dichiarato, non ricchezza</h3></summary><p>Il reddito complessivo MEF include la cedolare secca, ma esclude i redditi del quadro LM dei regimi forfetario e di vantaggio. Non coincide quindi con il solo totale al netto della cedolare secca riportato in dichiarazione e non misura il patrimonio accumulato. Il confronto descrive questi dati dichiarati e non stima somme non dichiarate.</p></details>
-        </div>
-        <details><summary>Come trattiamo le celle non pubblicate?</summary><p>Per ogni età sottraiamo dal totale ufficiale la somma dei conteggi visibili. Il residuo resta non attribuito: per un insieme di classi il minimo include solo i conteggi certi, il massimo può includere il residuo. Se l’insieme contiene tutte le celle mancanti, il residuo vi appartiene interamente. Non ricostruiamo le singole celle.</p></details>
-        <div class="income-sources"><strong>MEF · Dipartimento delle Finanze</strong><p>Anno d’imposta 2024 · dichiarazioni 2025 · aggiornamento della fonte: 23 aprile 2026. Fonte distinta dal catalogo BDAP.</p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800">Redditi × età: CSV originale ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104">Totali per età: CSV originale ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">Definizioni e analisi MEF (PDF) ↗</a><a href="/data/income.json" download>Scarica i dati della pagina (JSON) ↓</a></div>
+        <div id="income-result" aria-live="polite"></div>
+        <p class="next-chapter"><a href="/ricchezza">Continua: quanto sono ricche le famiglie italiane?&nbsp;→</a></p>
       </section>
     </main>
-    <footer data-footer><p>Distribuzione dei redditi dichiarati ai fini IRPEF: fonte MEF, Dipartimento delle Finanze. Aggregazioni, percentuali e intervalli sono calcoli del portale.</p><nav class="footer-links" data-static-links><a href="/catalogo">Catalogo dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Quali domande reggono i dati</a></nav></footer>
+    <footer data-footer><p>Distribuzione dei redditi dichiarati ai fini IRPEF: fonte MEF, Dipartimento delle Finanze. Aggregazioni, percentuali e intervalli sono calcoli del portale.</p><nav class="footer-links" data-static-links><a href="/vocabolario">Vocabolario</a><a href="/catalogo">Catalogo dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Quali domande reggono i dati</a></nav></footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sui redditi. Ricarica la pagina per riprovare.</div>
     <noscript><p class="income-noscript">Attiva JavaScript per esplorare la distribuzione e confrontare un reddito. I file originali MEF sono disponibili nella sezione Fonti.</p></noscript>
   </body>

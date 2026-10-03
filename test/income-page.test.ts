@@ -178,18 +178,18 @@ void test("the first view shows every age and all incomes without personal input
   await pageHarness("it", (get, snapshot) => {
     const table = get("income-distribution");
     assert.equal(table.attrs["aria-busy"], "false");
-    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10); // 9 fasce più il totale
+    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 9); // 8 fasce più il totale
     assert.equal((table.innerHTML.match(/scope="col"/g) ?? []).length, 7); // etichette, Italia e 5 età
     // Nella tabella compatta del telefono ogni cella si porta dietro la propria età.
-    assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 9);
+    assert.equal((table.innerHTML.match(/data-label="Tutte le età"/g) ?? []).length, 8);
     for (const label of ["0–14 anni", "15–24 anni", "25–44 anni", "45–64 anni", "65 anni e oltre"]) {
-      assert.equal((table.innerHTML.match(new RegExp(`data-label="${label}"`, "g")) ?? []).length, 9, label);
+      assert.equal((table.innerHTML.match(new RegExp(`data-label="${label}"`, "g")) ?? []).length, 8, label);
     }
     for (const group of snapshot.groups) assert.ok(table.innerHTML.includes(new Intl.NumberFormat("it-IT").format(group.total)));
     // La frase d'apertura riporta i numeri dello snapshot, non una promessa.
     assert.match(
-      get("income-lead").textContent,
-      /^Nel 2024 hanno dichiarato un reddito 42,8 milioni di persone\. Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./
+      get("income-lead").innerHTML,
+      /^<b>Nel 2024 hanno dichiarato un reddito 42,8\u00a0milioni di persone\.<\/b> Sotto i 20\.000 euro l’anno: \d+% di loro\. Sopra i 50\.000: \d+%\./
     );
     assert.equal(get("income-amount").value, "");
     assert.equal(get("income-result").innerHTML, "");
@@ -204,8 +204,62 @@ void test("the first view shows every age and all incomes without personal input
     assert.equal(get("income-detail").attrs["aria-pressed"], "true");
     assert.equal((table.innerHTML.match(/--heat:100%/g) ?? []).length, snapshot.groups.length + 1);
     fire(get("income-detail"), "click");
-    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 10);
+    assert.equal((table.innerHTML.match(/scope="row"/g) ?? []).length, 9);
   });
+});
+
+// Sotto i 768px la tabella mostra una colonna d'età alla volta: il CSS legge la colonna scelta
+// su data-income-mobile-cohort e l'età di ogni cella su data-income-cohort. Il menu della
+// tabella non tocca quello del confronto personale, e viceversa.
+void test("on the phone the table shows one age column, picked by its own menu", async () => {
+  await pageHarness("it", get => {
+    const table = get("income-distribution");
+    const picker = get("income-distribution-age");
+    assert.equal(picker.disabled, false, "il menu si accende quando i dati ci sono");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "all");
+    for (const key of ["all", "0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"]) {
+      // intestazione, otto celle e il totale: dieci celle per età
+      assert.equal((table.innerHTML.match(new RegExp(`data-income-cohort="${key}"`, "g")) ?? []).length, 10, key);
+    }
+    const drawn = table.innerHTML;
+    picker.value = "25 - 44";
+    fire(picker, "change");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    // Cambiare colonna non ridisegna la tabella: un ridisegno chiudeva la fascia aperta.
+    assert.equal(table.innerHTML, drawn, "la tabella resta quella di prima, con le fasce aperte");
+    assert.equal(get("income-age").value, "all", "la colonna della tabella non cambia il confronto personale");
+    // Con le 34 classi la colonna scelta resta la stessa.
+    fire(get("income-detail"), "click");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "25 - 44");
+    assert.equal((table.innerHTML.match(/data-income-cohort="25 - 44"/g) ?? []).length, 36);
+    // Un valore che non è una fascia pubblicata riporta alla colonna nazionale.
+    picker.value = "sconosciuta";
+    fire(picker, "change");
+    assert.equal(table.attrs["data-income-mobile-cohort"], "all");
+  });
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue, e la
+// frase d'apertura dà i numeri senza la promessa che seguiva («Qui vedi come…»). Il menu della
+// colonna è un campo del sito, con l'etichetta dentro la scatola.
+void test("the page title is the menu question, and the phone picker is a site field", async () => {
+  const question = "Quanto dichiarano gli italiani, e tu dove ti collochi?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/redditi",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  for (const [page, title] of [
+    ["../public/redditi.html", question],
+    ["../public/en/redditi.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
+    assert.doesNotMatch(html, /Qui vedi come|Here you can see how/, `${page}: niente promessa nella frase d'apertura`);
+    assert.match(
+      html,
+      /<label for="income-distribution-age" class="field-box income-cohort-picker"><span>[^<]+<\/span><select id="income-distribution-age" disabled>/,
+      `${page}: il menu della colonna`
+    );
+    assert.ok(html.indexOf('id="income-distribution-age"') < html.indexOf('id="income-distribution"'), `${page}: il menu sta sopra la tabella`);
+  }
 });
 
 void test("comparison responds to age changes, zero, negative, large and invalid income", async () => {
@@ -227,7 +281,7 @@ void test("comparison responds to age changes, zero, negative, large and invalid
     fire(get("income-age"), "change");
     assert.match(get("income-result").innerHTML, /Ages 25–44/);
     assert.match(get("income-result").innerHTML, /Compared with all of Italy/);
-    assert.match(get("income-lead").textContent, /^In 2024, 42\.8 million people declared an income\./);
+    assert.match(get("income-lead").innerHTML, /^<b>In 2024, 42\.8\u00a0million people declared an income\./);
     for (const value of [0, -5000, 1e9]) {
       input.value = String(value);
       input.valueAsNumber = value;
@@ -257,14 +311,14 @@ void test("digitare non riscrive la scheda a ogni tasto: l'aggiornamento aspetta
       }
     });
     const first = get("income-result").innerHTML;
-    assert.match(first, /30\.000 €/);
+    assert.match(first, /30\.000\u00a0€/);
     input.value = "3";
     input.valueAsNumber = 3;
     fire(input, "input");
     // La regione aria-live non annuncia 3 €, 30 €, 300 € mentre si scrive.
     assert.equal(get("income-result").innerHTML, first);
     await new Promise(resolve => setTimeout(resolve, 700));
-    assert.match(get("income-result").innerHTML, /^(?!.*30\.000 €).*3 €/s);
+    assert.match(get("income-result").innerHTML, /^(?!.*30\.000\u00a0€).*3\u00a0€/s);
   });
 });
 

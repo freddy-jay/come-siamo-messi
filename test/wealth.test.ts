@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { findWorkbookUrl, validateSnapshot, GROUPS, type WealthSnapshotCheck } from "../scripts/sync-wealth.ts";
+import {
+  buildSnapshot,
+  findWorkbookUrl,
+  validateSnapshot,
+  GROUPS,
+  type WealthSnapshotCheck,
+  type Workbook,
+  type ThresholdCode
+} from "../scripts/sync-wealth.ts";
 import { isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
@@ -20,6 +28,50 @@ void test("findWorkbookUrl trova il file più recente sulla pagina ufficiale", (
   const url = findWorkbookUrl(SAMPLE_HTML);
   assert.match(url, /^https:\/\/www\.bancaditalia\.it\//);
   assert.match(url, /2010q4-2025q4\.xlsx$/, "deve scegliere il trimestre più recente, non il primo link della pagina");
+});
+
+void test("buildSnapshot legge le soglie ufficiali con le chiavi DWA correnti e precedenti", () => {
+  const thresholds: readonly (readonly [ThresholdCode, string])[] = [
+    ["Q2", "26.0162441650999"],
+    ["Q3", "129.272775336174"],
+    ["D6", "178.262418528845"],
+    ["D7", "233.752517825048"],
+    ["D8", "321.476358459867"],
+    ["D9", "463.431320289327"],
+    ["D10", "766.481053431952"]
+  ];
+  for (const format of ["current", "legacy"] as const) {
+    const header = ["Item", "Demographics", "Breakdown", "Level", "Unit", "series_key", "2026 Q1"];
+    const sheets: Workbook = new Map([
+      ["1_indicatori", [header, [null, null, null, null, "EUR", "DWA.Q.IT.S14.N.LE.NWA._Z.EUR_MD.S.N", "178262.418528845"]]],
+      ["2_totali", [header, [null, null, null, null, "EUR Millions", "DWA.Q.IT.S14.N.LE.NWA._Z.EUR.S.N", "11294705.916131"]]],
+      ["3_per_decile_ricchezza", [header]],
+      [
+        "6_threshold_decili",
+        [
+          header,
+          ...thresholds.map(([code, value]) => [
+            "Net Wealth",
+            "Net wealth deciles",
+            code,
+            "Total",
+            "EUR Thousand",
+            format === "current" ? `DWA.Q.IT.S14.N.LE.NWA.${code}.EUR_T.S.N` : `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`,
+            value
+          ])
+        ]
+      ]
+    ]);
+    const snapshot = buildSnapshot(sheets, { fileUrl: "https://www.bancaditalia.it/test.xlsx", retrievedAt: "2026-09-13T00:00:00Z" });
+    assert.deepEqual(snapshot.thresholds, [{ year: 2026, p20: 26016, p40: 129273, p50: 178262, p60: 233753, p70: 321476, p80: 463431, p90: 766481 }], format);
+    assert.equal(snapshot.coverage.latestQuarter, 1);
+  }
+});
+
+void test("validateSnapshot rifiuta la perdita di tutte le soglie durante il sync", () => {
+  assert.throws(() => {
+    validateSnapshot({ series: [{ year: 2026, netWealth: 100, totalAssets: 110, totalLiabilities: 10, medianWealth: 50 }], thresholds: [], groups: [] });
+  }, /senza soglie/);
 });
 
 void test("validateSnapshot rifiuta identità contabili violate e soglie non crescenti", () => {
@@ -136,18 +188,70 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   assert.ok(topDeposits > bottomDeposits, "anche i depositi medi devono crescere con la fascia");
 });
 
-void test("la pagina della ricchezza espone la card di collocamento, il mazzo e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
-  assert.match(html, /id="ricchezza"/);
-  assert.match(html, /id="value-mode-switch"/);
-  assert.match(html, /id="wealth-amount"/, "la card «Dove ti collochi?» deve avere il campo per il patrimonio");
-  assert.match(html, /id="wealth-placement"/);
-  assert.match(html, /id="wealth-median"/);
-  assert.match(html, /id="wealth-deck"/);
-  assert.match(html, /id="wealth-playground"/);
-  assert.match(html, /id="wealth-playground-stage"/);
-  assert.match(html, /id="wealth-playground-readout"/);
-  assert.match(html, /id="wealth-playground-source"/);
+// La pagina apre con la domanda del menu e la risposta (la famiglia di mezzo, con la mediana spiegata
+// fra parentesi) e l'unico «Come pubblicato / Rivalutato a oggi» sotto la frase (D38). Poi tre domande
+// in vista, in quest'ordine: quanto possiede la famiglia di mezzo (la risposta della frase seguita nel
+// tempo), dove ti collochi, quanto ne ha il 10% più ricco. Le altre cinque, com'è fatta per prima,
+// stanno in «Altre domande sulla ricchezza», chiuso, in fondo alla pagina. Niente mazzo né ancore.
+void test("la pagina della ricchezza apre con la risposta, tre domande in vista e le altre in un dettaglio", async () => {
+  const visible = ["wealth-playground", "wealth-locator", "wealth-distribuzione"];
+  const folded = ["wealth-composizione", "wealth-distanza", "wealth-scenario", "wealth-gradino", "wealth-conti"];
+  for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.match(html, /id="ricchezza"/);
+    // Come su /pensioni: la risposta in grassetto, poi la mediana spiegata fra parentesi.
+    assert.match(
+      html,
+      /<p data-wealth-lead><b id="ricchezza-intro-answer"[^>]*>[^<]+<\/b> <span id="ricchezza-intro-context">[^<]*(?:mediano|median wealth) \([^)]+\)/,
+      `${page}: la risposta in grassetto e la mediana spiegata fra parentesi`
+    );
+    assert.equal((html.match(/id="value-mode-switch"/g) ?? []).length, 1, `${page}: un solo interruttore degli euro, in testa alla pagina`);
+    assert.match(html, /<div class="view-switch value-switch opener-switch" id="value-mode-switch"/, `${page}: l’interruttore sotto la frase d’apertura`);
+    assert.doesNotMatch(html, /id="wealth-[a-z]+-euro"/, `${page}: nessun interruttore degli euro dentro le schede`);
+    assert.doesNotMatch(html, /id="wealth-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
+    for (const id of ["wealth-amount", "wealth-placement", "wealth-median"])
+      assert.match(html, new RegExp(`id="${id}"`), `${page}: la card «Dove ti collochi?» ha #${id}`);
+    for (const id of [...visible.filter(id => id !== "wealth-locator"), ...folded]) {
+      assert.match(
+        html,
+        new RegExp(`<article class="analysis-playground playground-split playground-light" id="${id}"`),
+        `${page}: #${id} è una scheda leggera`
+      );
+      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
+        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
+    }
+    // Le due schede in vista hanno la risposta già nell'HTML (D33).
+    for (const name of ["wealth-median-card", "wealth-top-card"])
+      assert.match(html, new RegExp(`data-lead="${name}-value">[^<]*\\d`), `${page}: la risposta di ${name} già nell'HTML`);
+    assert.equal((html.match(/<details class="page-detail"/g) ?? []).length, 1, `${page}: le altre domande stanno in un dettaglio solo`);
+    const detailsStart = html.indexOf('<details class="page-detail" id="wealth-more">');
+    const detailsEnd = html.indexOf('<p class="next-chapter">', detailsStart);
+    assert.ok(detailsStart > 0 && detailsEnd > detailsStart, `${page}: il dettaglio #wealth-more`);
+    assert.match(
+      html.slice(detailsStart),
+      /^<details class="page-detail" id="wealth-more">\s*<summary>(?:Altre domande sulla ricchezza|More questions about wealth)/,
+      `${page}: il dettaglio dice di che cosa sono le domande`
+    );
+    const order = ["data-wealth-lead", ...visible.map(id => `id="${id}"`)].map(marker => html.indexOf(marker));
+    assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: risposta, la famiglia di mezzo, dove ti collochi, il 10% più ricco`
+    );
+    assert.ok(Math.max(...order) < detailsStart, `${page}: le tre domande in vista stanno prima del dettaglio`);
+    assert.equal((html.slice(0, detailsStart).match(/<article\b/g) ?? []).length, 3, `${page}: tre domande in vista, non di più`);
+    for (const id of folded) {
+      const at = html.indexOf(`id="${id}"`);
+      assert.ok(at > detailsStart && at < detailsEnd, `${page}: #${id} sta nel dettaglio delle altre domande`);
+    }
+    const foldedOrder = folded.map(id => html.indexOf(`id="${id}"`));
+    assert.deepEqual(
+      foldedOrder,
+      [...foldedOrder].sort((left, right) => left - right),
+      `${page}: nel dettaglio viene prima com’è fatta`
+    );
+  }
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset devono restare locali.
@@ -170,4 +274,16 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
+});
+
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. E nessuna scheda si prende l'URL perché la si ridisegna: onSelectYear arriva anche
+// al solo passaggio del puntatore sul grafico.
+void test("le scene della ricchezza non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
+  const source = await readFile(new URL("../src/site/app/wealth.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/wealthSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 7, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+  assert.doesNotMatch(source, /ctx\.state\.wealthSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");
 });

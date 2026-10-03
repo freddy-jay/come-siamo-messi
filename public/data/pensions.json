@@ -1,57 +1,57 @@
 {
   "source": {
-    "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; popolazione e previsioni demografiche per l'Italia",
-    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
+    "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; popolazione e previsioni demografiche per l'Italia",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale), dell'indagine sulle forze di lavoro (occupati) ed EUROPOP (previsioni di popolazione). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-05T07:49:27.385Z",
+    "retrievedAt": "2026-10-02T19:45:00.267Z",
     "datasets": [
       {
         "id": "expenditureTotal",
         "code": "spr_exp_pens",
         "label": "Spesa pensionistica, totale",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "expenditureOldAge",
         "code": "spr_exp_pens",
         "label": "Spesa pensionistica, vecchiaia",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.OLD.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.OLD.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "expenditureSurvivors",
         "code": "spr_exp_pens",
         "label": "Spesa pensionistica, superstiti",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.SRV.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.SRV.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "expenditureDisability",
         "code": "spr_exp_pens",
         "label": "Spesa pensionistica, invalidità",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.DIS.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.DIS.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "receiptsTotal",
         "code": "spr_rec_sumt",
         "label": "Entrate della protezione sociale, totale",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "receiptsContributions",
         "code": "spr_rec_sumt",
         "label": "Entrate della protezione sociale, contributi sociali",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.SCO.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.SCO.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "receiptsGeneralGovernment",
         "code": "spr_rec_sumt",
         "label": "Entrate della protezione sociale, fiscalità generale",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.GOV_GEN.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.GOV_GEN.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "receiptsOther",
         "code": "spr_rec_sumt",
         "label": "Entrate della protezione sociale, altre entrate",
-        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.REC_OTH.MIO_EUR.IT?format=SDMX-CSV"
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_rec_sumt/A.REC_OTH.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "beneficiariesOldAge",
@@ -70,6 +70,18 @@
         "code": "spr_pns_ben",
         "label": "Beneficiari di pensione, invalidità",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.DIS.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "beneficiariesTotal",
+        "code": "spr_pns_ben",
+        "label": "Beneficiari di pensione, totale: persone con almeno una pensione, contate una volta",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben/A.TOTAL.TOTAL.TOTAL.T.PER.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "employed",
+        "code": "lfsi_emp_a",
+        "label": "Occupati da 15 a 64 anni, media annua (indagine sulle forze di lavoro)",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.IT?format=SDMX-CSV"
       },
       {
         "id": "population65",
@@ -119,66 +131,66 @@
   "expenditure": [
     {
       "year": 1990,
-      "total": 114709350000,
-      "oldAge": 81548140000,
-      "survivors": 20711450000,
-      "disability": 4155010000
+      "total": 90166000000,
+      "oldAge": 64100000000,
+      "survivors": 16280000000,
+      "disability": 3266000000
     },
     {
       "year": 1991,
-      "total": 126204470000,
-      "oldAge": 89967810000,
-      "survivors": 22913430000,
-      "disability": 4244490000
+      "total": 99935000000,
+      "oldAge": 71241000000,
+      "survivors": 18144000000,
+      "disability": 3361000000
     },
     {
       "year": 1992,
-      "total": 135567980000.00002,
-      "oldAge": 97277400000,
-      "survivors": 24545680000,
-      "disability": 4447740000
+      "total": 111710000000,
+      "oldAge": 80158000000,
+      "survivors": 20226000000,
+      "disability": 3665000000
     },
     {
       "year": 1993,
-      "total": 124884950000,
-      "oldAge": 89901810000,
-      "survivors": 22744400000,
-      "disability": 4507240000
+      "total": 118755000000,
+      "oldAge": 85489000000,
+      "survivors": 21628000000,
+      "disability": 4286000000
     },
     {
       "year": 1994,
-      "total": 129297390000,
-      "oldAge": 92874400000,
-      "survivors": 24186960000,
-      "disability": 4584220000
+      "total": 127881000000,
+      "oldAge": 91857000000,
+      "survivors": 23922000000,
+      "disability": 4534000000
     },
     {
       "year": 1995,
-      "total": 120400660000,
-      "oldAge": 61962850000,
-      "survivors": 21465710000,
-      "disability": 6375630000
+      "total": 132456000000,
+      "oldAge": 68167000000,
+      "survivors": 23615000000,
+      "disability": 7014000000
     },
     {
       "year": 1996,
-      "total": 143203030000,
-      "oldAge": 77815210000,
-      "survivors": 26427340000,
-      "disability": 7278710000
+      "total": 144881000000,
+      "oldAge": 78727000000,
+      "survivors": 26737000000,
+      "disability": 7364000000
     },
     {
       "year": 1997,
-      "total": 157103280000,
-      "oldAge": 85342080000,
-      "survivors": 28840770000,
-      "disability": 8062010000
+      "total": 156538000000,
+      "oldAge": 85035000000,
+      "survivors": 28737000000,
+      "disability": 8033000000
     },
     {
       "year": 1998,
-      "total": 157577820000,
-      "oldAge": 88378380000,
-      "survivors": 28005330000,
-      "disability": 7292230000
+      "total": 158178000000,
+      "oldAge": 88715000000,
+      "survivors": 28112000000,
+      "disability": 7320000000
     },
     {
       "year": 1999,
@@ -351,74 +363,81 @@
     {
       "year": 2023,
       "total": 331851000000,
-      "oldAge": 229901000000,
-      "survivors": 49311000000,
-      "disability": 12770000000
+      "oldAge": 230094000000,
+      "survivors": 49184000000,
+      "disability": 12681000000
+    },
+    {
+      "year": 2024,
+      "total": 350367000000,
+      "oldAge": 246052000000,
+      "survivors": 51839000000,
+      "disability": 13503000000
     }
   ],
   "receipts": [
     {
       "year": 1990,
-      "total": 215592420000,
-      "contributions": 148469780000,
-      "generalGovernment": 62342980000,
-      "other": 4779660000
+      "total": 169464000000,
+      "contributions": 116703000000,
+      "generalGovernment": 49004000000,
+      "other": 3757000000
     },
     {
       "year": 1991,
-      "total": 239858590000,
-      "contributions": 164375850000,
-      "generalGovernment": 70566400000,
-      "other": 4916340000
+      "total": 189932000000,
+      "contributions": 130161000000,
+      "generalGovernment": 55878000000,
+      "other": 3893000000
     },
     {
       "year": 1992,
-      "total": 252187260000,
-      "contributions": 169037040000,
-      "generalGovernment": 77635750000,
-      "other": 5514460000
+      "total": 207806000000,
+      "contributions": 139289000000,
+      "generalGovernment": 63973000000,
+      "other": 4544000000
     },
     {
       "year": 1993,
-      "total": 227295760000,
-      "contributions": 152539360000,
-      "generalGovernment": 69119730000,
-      "other": 5636670000
+      "total": 216139000000,
+      "contributions": 145052000000,
+      "generalGovernment": 65727000000,
+      "other": 5360000000
     },
     {
       "year": 1994,
-      "total": 235248030000,
-      "contributions": 151598690000,
-      "generalGovernment": 78418030000,
-      "other": 5231310000
+      "total": 232671000000,
+      "contributions": 149938000000,
+      "generalGovernment": 77559000000,
+      "other": 5174000000
     },
     {
       "year": 1995,
-      "total": 209915780000,
-      "contributions": 143124400000,
-      "generalGovernment": 62211910000,
-      "other": 4579470000
+      "total": 230934000000,
+      "contributions": 157455000000,
+      "generalGovernment": 68441000000,
+      "other": 5038000000
     },
     {
       "year": 1996,
-      "total": 245707940000,
-      "contributions": 167931280000,
-      "generalGovernment": 72121920000,
-      "other": 5654740000
+      "total": 248587000000,
+      "contributions": 169899000000,
+      "generalGovernment": 72967000000,
+      "other": 5721000000
     },
     {
       "year": 1997,
-      "total": 263043479999.99997,
-      "contributions": 178561490000,
-      "generalGovernment": 78750360000,
-      "other": 5731620000
+      "total": 262097000000,
+      "contributions": 177919000000,
+      "generalGovernment": 78467000000,
+      "other": 5711000000
     },
     {
       "year": 1998,
-      "total": 268133729999.99997,
-      "contributions": 159252440000,
-      "generalGovernment": 102036360000,
-      "other": 6844930000
+      "total": 269155000000,
+      "contributions": 159859000000,
+      "generalGovernment": 102425000000,
+      "other": 6871000000
     },
     {
       "year": 1999,
@@ -590,10 +609,17 @@
     },
     {
       "year": 2023,
-      "total": 637508000000,
-      "contributions": 308109000000,
-      "generalGovernment": 318093000000,
-      "other": 11306000000
+      "total": 636429000000,
+      "contributions": 306977000000,
+      "generalGovernment": 318125000000,
+      "other": 11327000000
+    },
+    {
+      "year": 2024,
+      "total": 670340000000,
+      "contributions": 319262000000,
+      "generalGovernment": 338480000000,
+      "other": 12598000000
     }
   ],
   "beneficiaries": [
@@ -1699,6 +1725,111 @@
       "age65": 619886,
       "age66": 616356,
       "age67": 612477
+    }
+  ],
+  "workersAndPensioners": [
+    {
+      "year": 2006,
+      "employed": null,
+      "pensioners": 16543737
+    },
+    {
+      "year": 2007,
+      "employed": null,
+      "pensioners": 16640272
+    },
+    {
+      "year": 2008,
+      "employed": null,
+      "pensioners": 16643396
+    },
+    {
+      "year": 2009,
+      "employed": 22147000,
+      "pensioners": 16591344
+    },
+    {
+      "year": 2010,
+      "employed": 21961000,
+      "pensioners": 16571414
+    },
+    {
+      "year": 2011,
+      "employed": 22037000,
+      "pensioners": 16531745
+    },
+    {
+      "year": 2012,
+      "employed": 21891000,
+      "pensioners": 16321632
+    },
+    {
+      "year": 2013,
+      "employed": 21420000,
+      "pensioners": 16108741
+    },
+    {
+      "year": 2014,
+      "employed": 21458000,
+      "pensioners": 15964002
+    },
+    {
+      "year": 2015,
+      "employed": 21634000,
+      "pensioners": 15864407
+    },
+    {
+      "year": 2016,
+      "employed": 21938000,
+      "pensioners": 15730028
+    },
+    {
+      "year": 2017,
+      "employed": 22161000,
+      "pensioners": 15692603
+    },
+    {
+      "year": 2018,
+      "employed": 22333000,
+      "pensioners": 15633707,
+      "flags": {
+        "employed": "b"
+      }
+    },
+    {
+      "year": 2019,
+      "employed": 22443000,
+      "pensioners": 15645340
+    },
+    {
+      "year": 2020,
+      "employed": 21721000,
+      "pensioners": 15645559
+    },
+    {
+      "year": 2021,
+      "employed": 21849000,
+      "pensioners": 15682545
+    },
+    {
+      "year": 2022,
+      "employed": 22412000,
+      "pensioners": 15694751
+    },
+    {
+      "year": 2023,
+      "employed": 22835000,
+      "pensioners": 15760850
+    },
+    {
+      "year": 2024,
+      "employed": 23150000,
+      "pensioners": 15813171
+    },
+    {
+      "year": 2025,
+      "employed": 23251000,
+      "pensioners": null
     }
   ]
 }

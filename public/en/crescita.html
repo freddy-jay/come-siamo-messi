@@ -23,13 +23,52 @@
     <title>Growth, government by government: Italian and European GDP · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-notes.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/come-va.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -40,9 +79,11 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
+        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
         <a href="/en/pensioni">Pensions</a>
         <a href="/en/debito-pubblico">Public debt</a>
         <a href="/en/ricchezza">Wealth</a>
@@ -52,6 +93,7 @@
         <a href="/en/crescita">Growth</a>
         <a href="/en/pressione-fiscale">Tax burden</a>
         <a href="/en/redditi">Income</a>
+        <a href="/en/disuguaglianza">Inequality</a>
         <a href="/crescita" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
@@ -60,21 +102,31 @@
       <section class="analysis-section come-va-page" id="crescita">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · Quarterly national accounts</p>
-            <h1>Growth,<br>government by government.</h1>
+            <p class="eyebrow"><span></span> Eurostat · Italy and EU countries, since 2000</p>
+            <h1>Are we growing as much as other countries?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead>From Q3 2022 to Q2 2026, under the Meloni government, Italian GDP grew by 2.6%; the EU-27 average grew by 4.0%.</p>
+          <p data-come-va-lead><span data-lead="growth-intro">From Q3 2022 (the third quarter, July to September) to Q2 2026, under the Meloni government,</span> <b data-lead="growth">Italian GDP (gross domestic product: the value of everything the country produces) grew by 2.6%.</b> <span data-lead="growth-more">Over the same period the EU-27 average grew by 4.0%.</span></p>
         </div>
-        <div id="come-va" data-come-va="crescita" aria-busy="true"><p>Loading Eurostat data…</p></div>
+        <div id="come-va" data-come-va="crescita" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
+          <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
+               (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
+          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has GDP grown under this government?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italy, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="growth-card-value">+2.6%</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
+            <div class="playground-stage come-va-stage"></div>
+            <p class="card-caption" data-lead="growth-caption">Every line starts at 100 when the chosen government took office: 105 means +5%. Index recalculated by the portal from Eurostat GDP at constant prices.</p>
+            <details class="card-details"><summary>Details, method and source</summary></details>
+          </article>
+        </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/en/pressione-fiscale">And taxes? See whether the tax burden went up or down →</a></p>
+        <p class="next-chapter"><a href="/en/pressione-fiscale">Continue: how much taxes and contributions weigh on GDP, and whether the weight went up&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
       <p>GDP at constant prices, index 2015 = 100: Eurostat, quarterly national accounts. The list of governments comes from the Presidency of the Council; the changes per government are declared portal calculations.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
         <a href="/en/catalogo#atlante">Atlas of systems</a>
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>

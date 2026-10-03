@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="How unequal Italy is: the income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries, with Eurostat data from the EU-SILC survey.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/disuguaglianza">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/disuguaglianza">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/disuguaglianza">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/disuguaglianza">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Income inequality in Italy: Gini index and risk of poverty · Come siamo messi?">
+    <meta property="og:description" content="How unequal Italy is: the income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries, with Eurostat data from the EU-SILC survey.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/disuguaglianza">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Income inequality in Italy: Gini index and risk of poverty · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inequality.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/inequality-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+        <a href="/en/in-un-grafico">In one chart</a>
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/en/disuguaglianza">Inequality</a>
+        <a href="/disuguaglianza" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="disuguaglianza">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat EU-SILC · Italy and the EU</p>
+            <h1 id="disuguaglianza-title">How unequal is Italy?</h1>
+          </div>
+          <p><b id="inequality-intro-answer" data-lead="inequality">In 2025 (2024 incomes) Italy’s Gini index is 31.0: higher than the EU-27 figure (29.2).</b> The Gini index runs from 0, if everyone has the same income, to 100, if one person has all the income. The data come from the European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT.</p>
+        </div>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-gini" data-skeleton aria-labelledby="inequality-gini-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-gini-title">How is income inequality changing?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-gini-card-label">2025, income Gini index in Italy</span><b data-lead="inequality-gini-card-value">31.0</b></div></div></div>
+            <div class="playground-controls" id="inequality-gini-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-gini-stage"></div>
+          <p class="card-caption" id="inequality-gini-boundary">Gini index of disposable income: 0 if everyone has the same income, 100 if one person has it all. Dashed grey: the EU-27. Tap the chart to pick a year.</p>
+          <details class="card-details" id="inequality-gini-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-gini-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-gini-method"></div><p id="inequality-gini-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-poverty" data-skeleton aria-labelledby="inequality-poverty-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-poverty-title">How many people are at risk of poverty?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-poverty-card-label">2025, people at risk of poverty in Italy</span><b data-lead="inequality-poverty-card-value">18.6%</b></div></div></div>
+            <div class="playground-controls" id="inequality-poverty-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-poverty-stage"></div>
+          <p class="card-caption" id="inequality-poverty-boundary">Share of people with an income below 60% of the national median (the income of the person in the middle). Dashed grey: the EU-27.</p>
+          <details class="card-details" id="inequality-poverty-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-poverty-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-poverty-method"></div><p id="inequality-poverty-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-europe" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="inequality-europe-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-europe-title">Where does Italy stand among the 27 EU countries?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-europe-card-label">2025, Italy’s position by Gini index</span><b data-lead="inequality-europe-card-value">6th of 27</b></div></div></div>
+            <div class="playground-controls" id="inequality-europe-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-europe-stage"></div>
+          <p class="card-caption" id="inequality-europe-boundary" data-lead="inequality-europe-caption">Gini index 2025: first is the country with the most unequal incomes, not the worst. Positions: a portal calculation.</p>
+          <details class="card-details" id="inequality-europe-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-europe-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-europe-method"></div><p id="inequality-europe-source"></p></footer>
+            </div>
+          </details>
+        </article>
+        <p class="next-chapter"><a href="/en/ricchezza">Next: how wealthy Italian households are, and how wealth is shared&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>The Gini index and the at-risk-of-poverty rate come from Eurostat, EU-SILC survey on income and living conditions, carried out in Italy by ISTAT.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
+        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the inequality data.</div>
+  </body>
+</html>

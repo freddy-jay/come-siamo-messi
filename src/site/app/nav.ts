@@ -1,9 +1,9 @@
-// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, piè di pagina,
-// griglia "Le altre domande" in home e le domande dello stesso gruppo in fondo alle altre
-// pagine. Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
+// Il registro delle pagine e i componenti che ne nascono: menu a gruppi, piè di pagina con
+// l'elenco completo delle pagine e le domande dello stesso gruppo in fondo alle altre pagine.
+// Aggiungere una pagina vuol dire aggiungere una voce a NAV_LINKS.
 
 import { must } from "../errors.ts";
-import { countLabel } from "./format.ts";
+import { countLabel, escapeHtml } from "./format.ts";
 import { LANG, localHref, otherLanguageHref, pagePath, t } from "./i18n.ts";
 // L'interruttore del tema si disegna DUE volte, ed e' voluto: su schermo largo sta fra gli
 // strumenti a destra, accanto alla scelta della lingua, perche' sono le due scelte che riguardano
@@ -41,9 +41,10 @@ export interface NavSource {
 
 // Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
 // menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
-// il menu a gruppi dell'header, la griglia "Le altre domande" in home e i controlli dei
-// test (menu statico, sitemap, manifest di pubblicazione). Aggiungere una pagina =
-// aggiungere una voce qui, poi allineare i file elencati in AGENTS.md.
+// il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
+// carosello in home e i controlli dei test (menu statico, sitemap, manifest di
+// pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
+// elencati in AGENTS.md.
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
 // statico per i crawler: app.js lo riscrive.
 export const NAV_GROUPS = [
@@ -56,6 +57,13 @@ export const NAV_GROUPS = [
 // test/static-nav.test.ts legge le mete con un'espressione regolare sul sorgente e le
 // confronta con il menu statico delle pagine HTML.
 export const NAV_LINKS = [
+  {
+    href: "/in-un-grafico",
+    group: "stato",
+    label: t`In un grafico`,
+    question: t`Che cosa dicono i conti, in un grafico?`,
+    blurb: t`Sette fatti dei conti pubblici, uno per grafico, ognuno con la pagina che lo spiega per intero. Dati MEF, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.`
+  },
   {
     href: "/#conti",
     group: "stato",
@@ -102,21 +110,21 @@ export const NAV_LINKS = [
     href: "/lavoro",
     group: "stato",
     label: t`Lavoro`,
-    question: t`Chi ha creato più posti di lavoro?`,
+    question: t`Come cambia il lavoro in Italia?`,
     blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
   },
   {
     href: "/crescita",
     group: "confronti",
     label: t`Crescita`,
-    question: t`L’Italia cresce meno degli altri?`,
+    question: t`Cresciamo quanto gli altri?`,
     blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.`
   },
   {
     href: "/pressione-fiscale",
     group: "confronti",
     label: t`Pressione fiscale`,
-    question: t`Le tasse sono salite o scese, e con chi al governo?`,
+    question: t`Quanto pesano tasse e contributi sul PIL?`,
     blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.`
   },
   {
@@ -125,6 +133,13 @@ export const NAV_LINKS = [
     label: t`Le mie tasse`,
     question: t`Dove vanno le mie tasse?`,
     blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.`
+  },
+  {
+    href: "/viaggio-di-un-euro",
+    group: "tu",
+    label: t`Il viaggio di un euro`,
+    question: t`Di 100 euro del tuo lavoro, quanti arrivano nel carrello?`,
+    blurb: t`Dal costo del lavoro al carrello: contributi, imposte, IVA e accise su ogni euro, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
   },
   {
     href: "/redditi",
@@ -139,6 +154,15 @@ export const NAV_LINKS = [
     label: t`Ricchezza`,
     question: t`Quanto sono ricche le famiglie italiane?`,
     blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
+  },
+  {
+    // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
+    // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sull'Italia.
+    href: "/disuguaglianza",
+    group: "tu",
+    label: t`Disuguaglianza`,
+    question: t`Quanto è diseguale l’Italia?`,
+    blurb: t`Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).`
   }
 ] as const satisfies readonly NavLink[];
 
@@ -170,7 +194,10 @@ export function renderSiteHeader(): void {
   const source: NavSource = isNavSourceKey(sourceKey) ? NAV_SOURCES[sourceKey] : NAV_SOURCES.mef;
   const path = pagePath();
   const isHome = path === "/";
-  const switchHref = otherLanguageHref(path);
+  // Il link dell’altra lingua porta con sé la domanda e il segno della pagina (?anno=, #scheda):
+  // chi cambia lingua a metà lettura ritrova la stessa scheda nello stesso stato. Arrivano
+  // dall’URL, cioè da chiunque abbia scritto il link: si escapano prima di finire nell’HTML.
+  const switchHref = escapeHtml(otherLanguageHref(languagePath()) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
@@ -217,6 +244,56 @@ export function renderSiteHeader(): void {
       <a class="source-link" href="${source.href}" target="_blank" rel="noreferrer">${t`Fonte:`} ${source.label} <span aria-hidden="true">↗</span></a>
     </div>
   `;
+  // Le schede aggiornano l'URL dopo che l'intestazione è stata scritta, e l'anno scelto col
+  // puntatore non ci finisce a ogni movimento: un attimo prima di seguire il link dell'altra
+  // lingua (anche col tasto centrale o dal menu del tasto destro) si chiede alle schede di
+  // scrivere il loro stato, e il link si rilegge dall'URL di adesso.
+  const updateLanguageLink = (event: Event): void => {
+    if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
+    document.dispatchEvent(new CustomEvent("capturepagestate"));
+    const link = header.querySelector(".lang-toggle a");
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + window.location.hash;
+  };
+  header.addEventListener("click", updateLanguageLink, { capture: true });
+  header.addEventListener("auxclick", updateLanguageLink, { capture: true });
+  header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
+}
+
+// Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.
+export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
+
+// Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
+// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
+// c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
+// lo ripete. La usa il piede delle schede.
+export function sharePage(url: string, button: ShareButton | null = null): void {
+  if (typeof navigator.share === "function") {
+    void navigator.share({ url });
+    return;
+  }
+  void navigator.clipboard.writeText(url).then(() => {
+    if (!button) return;
+    // L'etichetta di prima si ricorda una volta sola, e un secondo tocco rinvia il ritorno invece
+    // di aggiungerne un altro: letta di nuovo al secondo tocco sarebbe stata «Link copiato», e il
+    // pulsante sarebbe rimasto così.
+    const label = (button.dataset["shareLabel"] ??= button.textContent);
+    window.clearTimeout(Number(button.dataset["shareTimer"]));
+    button.textContent = t`Link copiato`;
+    button.dataset["shareTimer"] = String(
+      window.setTimeout(() => {
+        button.textContent = label;
+        delete button.dataset["shareLabel"];
+        delete button.dataset["shareTimer"];
+      }, 2000)
+    );
+  });
+}
+
+// La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
+// qualunque indirizzo sbagliato: lo stesso indirizzo nell'altra lingua è sbagliato uguale, quindi
+// il link porta alla pagina iniziale dell'altra lingua.
+function languagePath(): string {
+  return document.querySelector("main[data-static-page]") ? "/" : pagePath();
 }
 
 // Apre o chiude un gruppo del menu: il pulsante dice se è aperto, l'elenco si mostra o si nasconde.
@@ -227,7 +304,9 @@ export function setNavGroup(button: Element, open: boolean): void {
 }
 
 // Stessa logica per il footer: la pagina fornisce solo il paragrafo descrittivo,
-// marchio e collegamenti comuni (catalogo, atlante, copertura, fonte) arrivano da qui.
+// marchio e collegamenti comuni (vocabolario, catalogo, atlante, copertura, fonte) arrivano da qui.
+// Il vocabolario sta qui e non nel menu, come il catalogo: ci si arriva dal piede di ogni
+// pagina e dalle glosse in linea, che portano alla parola (glossary.ts).
 export function renderSiteFooter(): void {
   const footer = document.querySelector("footer[data-footer]");
   if (!footer) return;
@@ -259,6 +338,7 @@ export function renderSiteFooter(): void {
   footer.insertAdjacentHTML(
     "beforeend",
     `
+      <a href="${localHref("/vocabolario")}">${t`Vocabolario`}</a>
       <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>
@@ -266,32 +346,27 @@ export function renderSiteFooter(): void {
   );
 }
 
-// La griglia "Le altre domande" in home elenca tutte le pagine del registro: l'HTML ne
-// contiene una copia statica per i crawler, riscritta qui così resta allineata al menu.
-export function renderHomeQuestions(): void {
-  const grid = document.querySelector(".next-grid");
-  if (!grid) return;
-  grid.innerHTML = NAV_LINKS.filter(link => !link.href.startsWith("/#"))
-    .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3><p>${link.blurb}</p></a>`)
-    .join("\n");
-}
+// In fondo a ogni pagina, sopra il footer, le altre domande dello stesso gruppo del menu.
+// Chi arriva da un link esterno non vede mai la home: a fine lettura trova il passo
+// successivo senza aprire il menu. La home non le ha: apre col carosello delle domande, e il
+// piè di pagina, subito sotto, elenca tutte le pagine; una terza lista le ripeteva.
+// Le pagine fuori dal menu che chiudono anche loro con le altre domande di un gruppo: il catalogo
+// raccoglie i dati che il MEF pubblica sui conti pubblici, quindi le domande su «Lo Stato».
+const HUB_GROUPS: Readonly<Partial<Record<string, NavGroupId>>> = { "/catalogo": "stato" };
 
-// In fondo a ogni pagina (home esclusa: ha già la griglia), sopra il footer, le altre
-// domande dello stesso gruppo del menu. Chi arriva da un link esterno non vede mai la
-// home: a fine lettura trova il passo successivo senza aprire il menu.
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
   if (!footer || path === "/") return;
-  const current = NAV_LINKS.find(link => link.href === path);
-  if (!current) return;
-  const group = NAV_GROUPS.find(item => item.id === current.group);
-  const others = NAV_LINKS.filter(link => link.group === current.group && link.href !== path);
+  const groupId = NAV_LINKS.find(link => link.href === path)?.group ?? HUB_GROUPS[path];
+  if (!groupId) return;
+  const group = NAV_GROUPS.find(item => item.id === groupId);
+  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path);
   if (!group || !others.length) return;
   footer.insertAdjacentHTML(
     "beforebegin",
     `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <p class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</p>
+      <h2 class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</h2>
       <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
     </section>`
   );

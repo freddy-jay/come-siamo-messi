@@ -6,20 +6,23 @@
 
 Ogni pagina esiste anche in inglese sotto /en (per esempio https://www.comesiamomessi.it/en e https://www.comesiamomessi.it/en/pensioni), con gli stessi dati e le stesse fonti.
 
-- [I conti](https://www.comesiamomessi.it/): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo, movimenti insoliti e serie storica
+- [I conti](https://www.comesiamomessi.it/): il conto dello Stato anno per anno (entrate, spese, saldo) con diagramma interattivo e serie storica
 - [Previsto e speso](https://www.comesiamomessi.it/previsto-e-speso): legge di bilancio, autorizzato a fine anno e pagato (o accertato e riscosso), per il totale e per ogni voce del rendiconto
 - [Le mie tasse](https://www.comesiamomessi.it/le-mie-tasse): stima la tua IRPEF e la ripartisce tra le missioni di spesa del rendiconto
-- [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, beneficiari e demografia (Eurostat ESSPROS)
+- [Il viaggio di un euro](https://www.comesiamomessi.it/viaggio-di-un-euro): quanto costa ogni euro speso, dal costo del lavoro al carrello: contributi, imposte sul reddito, IVA e accise per tre single tipo dal 2002 (Eurostat earn_nt_net, gov_10a_taxag, nama_10_gdp), cinque carrelli a confronto (pane e latte, bar e ristorante, spesa media, vestiti e telefono, benzina) e un litro di benzina scomposto (Bollettino petrolifero settimanale della Commissione europea); le quote sono calcoli dichiarati del portale.
+- [Pensioni](https://www.comesiamomessi.it/pensioni): spesa pensionistica, finanziamento, occupati per ogni pensionato, beneficiari e demografia (Eurostat: ESSPROS e indagine sulle forze di lavoro)
 - [Debito pubblico](https://www.comesiamomessi.it/debito-pubblico): stock, strumenti, detentori, scadenze e costo per interessi
 - [Ricchezza](https://www.comesiamomessi.it/ricchezza): patrimonio delle famiglie per decili, composizione, conti e depositi, costi della casa; con la card "Dove ti collochi?" (Banca d'Italia, Conti distributivi sulla ricchezza)
 - [Regioni](https://www.comesiamomessi.it/regioni): residuo fiscale regione per regione dal 2000 (entrate meno spese pubbliche, calcolo del portale sui Conti Pubblici Territoriali della Presidenza del Consiglio) e spesa dello Stato per regione (BDAP, Spesa Statale Regionalizzata)
 - [Catalogo dei dati](https://www.comesiamomessi.it/catalogo): le ~3.700 pubblicazioni BDAP raggruppate in famiglie leggibili, con l'atlante dei sistemi di dati
+- [Vocabolario](https://www.comesiamomessi.it/vocabolario): le parole dei conti pubblici usate dal sito (previsione definitiva, accertato, riscosso, versato, IRPEF, scaglione, pressione fiscale, residuo fiscale, debito pubblico, PIL, inflazione, media, mediana, decile e le altre), ognuna in due righe con la fonte ufficiale della definizione (glossario della Ragioneria Generale dello Stato, legge di contabilità, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, Conti Pubblici Territoriali); per quattro parole un esempio da toccare costruito sugli snapshot del sito
 
 ## Fonti
 
 - BDAP, bdap-opendata.rgs.mef.gov.it (MEF, Ragioneria Generale dello Stato)
 - ISTAT, indice NIC dei prezzi al consumo (per la rivalutazione all'inflazione)
-- Eurostat (EU-SILC, ESSPROS, debito di Maastricht, forze di lavoro)
+- Eurostat (EU-SILC, ESSPROS, debito di Maastricht, forze di lavoro, redditi netti e cuneo fiscale, gettito di IVA e accise, consumi delle famiglie, rendimenti dei titoli di Stato)
+- Commissione europea, DG Energia: Bollettino petrolifero settimanale (prezzi della benzina con e senza tasse)
 - Banca d'Italia, Conti distributivi sulla ricchezza delle famiglie (DWA)
 - Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione: Conti Pubblici Territoriali (CPT), catalogo open su politichecoesione.governo.it, licenza CC BY 3.0
 
@@ -27,6 +30,8 @@ I dati serviti dal sito sono snapshot JSON statici sotto /data/ (per esempio /da
 
 - [Italia ed Europa](https://www.comesiamomessi.it/europa): confronto di debito, spesa per funzione COFOG e pensioni ESSPROS fra i 27 Stati UE, con riferimento UE-27; % PIL, % spesa totale e euro per abitante, ranking descrittivo. Solo Eurostat (gov_10dd_edpt1, gov_10a_exp, spr_exp_pens, demo_gind, demo_pjan).
 - [Redditi](https://www.comesiamomessi.it/redditi): distribuzione dei redditi dichiarati per classe e fascia d’età (34 classi per 5 fasce) e confronto personale come intervallo. Fonte MEF, Dipartimento delle Finanze (dichiarazioni 2025, anno d’imposta 2024), distinta da BDAP.
+- [Disuguaglianza](https://www.comesiamomessi.it/disuguaglianza): indice di Gini del reddito disponibile equivalente e tasso di rischio di povertà (sotto il 60% della mediana nazionale) dell’Italia contro l’UE-27, e posizione dell’Italia fra i 27 Stati UE per indice di Gini; differenze e posizioni sono calcoli dichiarati del portale. Solo Eurostat, indagine EU-SILC (ilc_di12, ilc_li02).
 - [Lavoro](https://www.comesiamomessi.it/lavoro): occupati, disoccupati e inattivi in Italia trimestre per trimestre dal 2009 (Eurostat lfsi_emp_q, une_rt_q, lfsq_igan), con i governi in carica come fasce sullo sfondo; le variazioni per governo sono calcoli dichiarati del portale.
 - [Crescita](https://www.comesiamomessi.it/crescita): PIL a prezzi costanti (indice 2015 = 100) dell’Italia contro UE-27, area euro e i 27 Stati UE dal 2000 (Eurostat namq_10_gdp), con i governi in carica sullo sfondo.
 - [Pressione fiscale](https://www.comesiamomessi.it/pressione-fiscale): imposte e contributi sociali in % del PIL dal 1995, Italia contro UE-27 e gli altri Stati UE (Eurostat gov_10a_taxag), con i governi in carica sullo sfondo.
+- [In un grafico](https://www.comesiamomessi.it/in-un-grafico): sette fatti dei conti pubblici, uno per grafico, ognuno con il link alla pagina che lo spiega: interessi sul debito contro scuola e università (BDAP, rendiconto dello Stato), PIL dal 2000 Italia contro UE-27 (Eurostat namq_10_gdp), debito in % del PIL fra i 27 Stati UE (Eurostat gov_10dd_edpt1), occupati per pensionato (Eurostat lfsi_emp_a, spr_pns_ben), dichiaranti fino a 20.000 euro (MEF, Dipartimento delle Finanze), quota del 10% più ricco sulla ricchezza netta (Banca d'Italia, DWA) e territori con residuo fiscale positivo (Conti Pubblici Territoriali); somme, quote, classifiche e rapporti sono calcoli dichiarati del portale.

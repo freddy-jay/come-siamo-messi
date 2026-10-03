@@ -14,6 +14,14 @@ void test("extractKeys legge i template con valori, annidamenti ed escape come f
   assert.deepEqual(extractKeys(source), ["Ciao", "Altre {0} voci di {1}", "con `backtick`"]);
 });
 
+// Lo spazio indivisibile fra cifra e unità si scrive come escape nel modello: la chiave che t()
+// calcola a runtime contiene il carattere, e l'estrattore deve produrre lo stesso carattere, non
+// le cinque lettere dopo la barra, o la chiave di src/site/i18n/en.ts non verrebbe mai trovata.
+void test("extractKeys legge lo spazio indivisibile scritto come escape, come fa JavaScript", () => {
+  const escape = "\\" + "u00a0";
+  assert.deepEqual(extractKeys("t`${n}" + escape + "mila`"), [`{0}${String.fromCharCode(0xa0)}mila`]);
+});
+
 void test("ogni t`…` dei moduli del sito e ogni etichetta inferita del catalogo ha la traduzione inglese in public/i18n/en.js", () => {
   const missing = allKeys().filter(key => !(key in EN));
   assert.deepEqual(missing, [], "chiavi senza traduzione: node scripts/i18n-keys.ts --missing");
@@ -53,7 +61,9 @@ const EN_PAGES = [
   "lavoro",
   "crescita",
   "pressione-fiscale",
-  "catalogo"
+  "viaggio-di-un-euro",
+  "catalogo",
+  "vocabolario"
 ] as const;
 
 const ids = (html: string): string[] => [...html.matchAll(/ id="([^"]+)"/g)].map(match => must(match[1], "attributo id")).sort();
@@ -71,11 +81,12 @@ void test("ogni pagina pubblicata ha il clone inglese: stessi id, lang, canonica
       assert.ok(html.includes(`hreflang="en" href="https://www.comesiamomessi.it/en${path}"`), `${name}: hreflang en`);
     }
     // I link interni della pagina inglese restano in inglese: /en/pensioni, /en#conti, mai /pensioni.
-    // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it").
+    // Il solo link italiano ammesso è il selettore lingua statico (hreflang="it"). La home inglese con
+    // una domanda nell'indirizzo è /en?detail=…, come /en#conti (il percorso «Il bilancio in 4 domande»).
     const stray = [...en.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*>/g)]
       .filter(match => !match[0].includes('hreflang="it"'))
       .map(match => must(match[1], "attributo href"))
-      .filter(href => !/^\/en(\/|#|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
+      .filter(href => !/^\/en(\/|#|\?|$)/.test(href) && !/\.(css|js|json|png|xml|txt|svg)(\?|$)/.test(href));
     assert.deepEqual(stray, [], `${name}: link interni senza /en`);
     assert.doesNotMatch(en, /[—–]/, `${name}: niente trattini lunghi nei testi`);
     const version = (/\?v=(\d+)/.exec(it) ?? [])[1];

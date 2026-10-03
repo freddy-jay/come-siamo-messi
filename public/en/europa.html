@@ -24,13 +24,53 @@
     <title>Italy vs Europe: debt, expenditure and rankings · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-spending-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-spending.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -41,15 +81,18 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
+        <a href="/en/in-un-grafico">In one chart</a>
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
         <a href="/en/pensioni">Pensions</a>
         <a href="/en/debito-pubblico">Public debt</a>
         <a href="/en/ricchezza">Wealth</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
         <a href="/en/redditi">Income</a>
+        <a href="/en/disuguaglianza">Inequality</a>
         <a href="/europa" hreflang="it" lang="it">Italiano</a>
       </nav>
     </header>
@@ -59,20 +102,44 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
-            <h1>How does Italy<br>compare in Europe?</h1>
+            <h1>And compared with the French?<br> The Germans?</h1>
           </div>
-          <!-- Fallback text: as soon as the data arrives, europe.js replaces it with the answer
-               for the selected indicator, measure and year, so the opening is a fact, not a promise. -->
-          <p data-europe-lead>Debt, health, education, pensions: Italy compared with the other 26 EU countries, using the same definition and the same year for everyone. Eurostat data only. Change the indicator and the measure below.</p>
+          <!-- The answer is the first card's: npm run build:leads writes it from europe.json
+               (spendingLead, europe-spending-model.ts) and the page does not rewrite it. -->
+          <p data-europe-lead><b data-lead="europe">In 2024, Italy spends more than the EU-27 above all on social protection, +1.7 percentage points of GDP (gross domestic product: the value of everything the country produces), and less above all on healthcare and education, −0.8 points each.</b> <span data-lead="europe-context">Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.</span></p>
         </div>
-        <div id="europe-comparison" data-europe="all"><p>Loading official Eurostat data…</p></div>
+        <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
+             didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il
+             grafico ha già la sua altezza nel foglio di stile, così il primo disegno non sposta niente. -->
+        <article class="analysis-playground playground-split playground-light europe-panel europe-spending" id="europa-spesa" data-europe-spending aria-labelledby="europa-spesa-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="europa-spesa-title">Where do we spend more and less than the others?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, the item furthest above the EU-27, in percentage points of GDP (a portal calculation)</span><b class="wordy" data-lead="europe-spending-card-value">Social protection: +1.7 points</b></div></div></div>
+          </header>
+          <div class="playground-stage europe-stage"><div class="europe-dots" data-spending-chart role="img"></div></div>
+          <p class="card-caption" data-lead="europe-spending-caption">Public spending as % of GDP in 2024, Eurostat data; the light dots are the other countries. Items sorted by gap from the EU-27: a portal calculation. Hollow dots are provisional data.</p>
+          <details class="card-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body" data-spending-details></div>
+          </details>
+        </article>
+        <div id="europe-comparison" data-europe="all" data-europe-full aria-busy="true">
+          <p class="visually-hidden">Loading official Eurostat data…</p>
+          <!-- Skeleton: the light card as europe.js draws it (question, control, bars at their height,
+               caption written by npm run build:leads, details) and the closed history; the first drawing
+               replaces it without moving the screen. -->
+          <div aria-hidden="true" inert>
+            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Where does Italy stand?</h2></div><div class="playground-controls"><label><span>Item</span><select disabled><option>Public debt</option></select></label></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Public debt, % of GDP, 2025: from the highest value to the lowest, not from best to worst.</p><details class="card-details"><summary>Details, method and source</summary></details></article>
+            <details class="page-detail europe-panel europe-history-panel"><summary>How has it changed over time?</summary></details>
+          </div>
+        </div>
         <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/en/crescita">Next: does Italy grow less than the others? →</a></p>
+        <p class="next-chapter"><a href="/en/crescita">Next: are we growing as much as other countries?&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer><p>Official data: Eurostat, European Commission. Per-person amounts are calculations by this portal.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>

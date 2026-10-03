@@ -13,8 +13,9 @@ import {
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
-  isEuropeSnapshot,
+  isEuropeWireSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isIncomeSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -95,10 +96,7 @@ const GUARD_CASES = [
     file: "pensions.json",
     guard: isPensionsSnapshot,
     recordKeys: ["source", "coverage"],
-    missingPaths: [
-      ["source", "note"],
-      ["coverage", "cohortStartYear"]
-    ]
+    missingPaths: [["source", "note"], ["coverage", "cohortStartYear"], ["workersAndPensioners"]]
   },
   {
     file: "households.json",
@@ -107,6 +105,17 @@ const GUARD_CASES = [
     missingPaths: [
       ["source", "url"],
       ["coverage", "latestYear"]
+    ]
+  },
+  {
+    file: "inequality.json",
+    guard: isInequalitySnapshot,
+    recordKeys: ["source", "coverage", "gini", "poverty"],
+    missingPaths: [
+      ["source", "retrievedAt"],
+      ["coverage", "giniLatestYear"],
+      ["gini", "countries"],
+      ["poverty", "eu27"]
     ]
   },
   {
@@ -137,7 +146,7 @@ const GUARD_CASES = [
   },
   {
     file: "europe.json",
-    guard: isEuropeSnapshot,
+    guard: isEuropeWireSnapshot,
     recordKeys: ["source", "geographies", "series"],
     missingPaths: [["source", "label"]]
   },

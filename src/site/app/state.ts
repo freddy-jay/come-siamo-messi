@@ -5,7 +5,8 @@
 
 import type { AppContext } from "../context.ts";
 import type { AccountMeasure, ShareBaseId, StateAccountRow, UnitKey, UnitMode } from "../types.ts";
-import { billionsAxisLabel, decimalFormatter, formatBillions } from "./format.ts";
+import { decimalFormatter, formatBillions, moneyAxis, plainAxis } from "./format.ts";
+import type { ValueAxisFormat } from "../chart-theme.ts";
 import { t } from "./i18n.ts";
 
 const PAGE_SIZE = 12;
@@ -27,24 +28,6 @@ export type BalanceMeasure = (typeof BALANCE_MEASURES)[number];
 
 export function isBalanceMeasure(measure: AccountMeasure): measure is BalanceMeasure {
   return BALANCE_MEASURES.some(item => item === measure);
-}
-
-// La variazione di un saldo si scrive in euro e a parole, mai in percentuale.
-export function balanceChangeNote(current: number, previous: number, previousYear: number): string {
-  if (!Number.isFinite(current) || !Number.isFinite(previous)) return t`nessun confronto`;
-  const currentGap = current < 0;
-  const previousGap = previous < 0;
-  if (currentGap !== previousGap) {
-    return previousGap
-      ? t`nel ${previousYear} c’erano ${formatBillions(-previous)} da finanziare`
-      : t`nel ${previousYear} c’era un avanzo di ${formatBillions(previous)}`;
-  }
-  const difference = Math.abs(current) - Math.abs(previous);
-  const amount = formatBillions(Math.abs(difference));
-  if (currentGap) {
-    return difference < 0 ? t`${amount} in meno da finanziare rispetto al ${previousYear}` : t`${amount} in più da finanziare rispetto al ${previousYear}`;
-  }
-  return difference < 0 ? t`${amount} di avanzo in meno rispetto al ${previousYear}` : t`${amount} di avanzo in più rispetto al ${previousYear}`;
 }
 
 // Solo la direzione, senza ripetere la cifra già stampata in grande accanto.
@@ -111,7 +94,8 @@ export function shareOf(amount: number, total: number): number | null {
 interface UnitViewShared {
   readonly value: (amount: number, row: StateAccountRow) => number | null;
   readonly formatValue: (value: number) => string;
-  readonly shortFormat: (value: number) => string;
+  // L'asse dei valori: l'unità in cima e le tacche nude (chart-theme.ts, ValueAxisFormat).
+  readonly axis: ValueAxisFormat;
   readonly share: boolean;
   readonly money: boolean;
   readonly zeroBased: boolean;
@@ -141,7 +125,7 @@ function shareView(base: ShareBase): ShareUnitView {
     zeroBased: true,
     value: (amount, row) => shareOf(amount, base.of(row)),
     formatValue: value => `${decimalFormatter.format(value)}%`,
-    shortFormat: value => `${Number.isInteger(value) ? value : decimalFormatter.format(value)}%`
+    axis: plainAxis(t`%`)
   };
 }
 
@@ -154,12 +138,18 @@ function euroView(): EuroUnitView {
     zeroBased: true,
     value: amount => amount,
     formatValue: formatBillions,
-    // Stessa regola già usata da shareView: niente decimale sui valori interi. "150,0 mld"
-    // ripete su ogni tacca un decimale sempre a zero, cioè precisione che non c'è.
-    shortFormat: billionsAxisLabel
+    // Le tacche in miliardi, nude («0 100 200»), con «mld €» una volta in cima all'asse: il bilancio
+    // dello Stato sta tutto sopra il miliardo.
+    axis: moneyAxis([1_000_000_000])
   };
 }
 
 export function unitView(ctx: AppContext, key: UnitKey, baseId: ShareBaseId): UnitView {
-  return unitMode(ctx, key) === "share" ? shareView(SHARE_BASES[baseId]) : euroView();
+  return unitViewFor(unitMode(ctx, key), baseId);
+}
+
+// La stessa vista per una scheda che tiene la misura nella sua scelta (e quindi nell'URL), come
+// gli interessi su /debito-pubblico, invece che nel registro delle unità.
+export function unitViewFor(mode: UnitMode, baseId: ShareBaseId): UnitView {
+  return mode === "share" ? shareView(SHARE_BASES[baseId]) : euroView();
 }

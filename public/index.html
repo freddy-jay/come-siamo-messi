@@ -24,13 +24,52 @@
     <title>Bilancio dello Stato italiano spiegato con i dati · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -43,15 +82,18 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -59,43 +101,90 @@
     <main id="contenuto">
       <section class="hero" id="top">
         <div class="hero-copy">
-          <!-- Il titolo resta nel documento ma non a schermo: la prima cosa che si legge è la
-               domanda della prima scheda, con la sua risposta in cifre. Toglierlo del tutto
-               lascerebbe la home senza intestazione per i motori di ricerca e per chi legge
-               con lo screen reader. -->
-          <h1 class="visually-hidden">Come siamo messi? I conti pubblici italiani, una domanda alla volta</h1>
+          <!-- Il titolo e una riga che dice che cos'è il sito e da dove vengono i numeri: senza, la
+               prima schermata non lo diceva mai. Sul telefono la prima scheda e la sua cifra restano
+               nella prima schermata. -->
+          <h1>Come siamo messi?</h1>
+          <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
           <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
                Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
-          <div class="question-carousel" data-question-carousel></div>
+          <div class="question-carousel" data-question-carousel>
+            <div class="question-head"><p class="question-counter" data-question-counter="">Domanda 1 di 5</p>
+            <div class="question-steps">
+            <button type="button" class="question-step" data-question-step="-1" aria-label="Domanda precedente"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="question-step" data-question-step="1" aria-label="Domanda successiva"><span aria-hidden="true">›</span></button></div>
+            </div><div class="question-track" data-question-track="">
+            <article class="question-slide" data-slide="0">
+            <p class="question-slide-source">Debito pubblico · Eurostat</p>
+            <h2>Quanto debito abbiamo e chi lo possiede?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-debt-value">3.095,9 mld €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-debt-sentence">a fine 2025: il 137% di quello che l’Italia produce in un anno.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto debito abbiamo e chi lo possiede?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/debito-pubblico">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="1">
+            <p class="question-slide-source">Pensioni · Eurostat</p>
+            <h2>Quanto costano le pensioni e chi le paga?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-pensions-value">350,4 mld €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-pensions-sentence">di pensioni nel 2024: vecchiaia, superstiti e invalidità messe insieme.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto costano le pensioni e chi le paga?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/pensioni">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="2">
+            <p class="question-slide-source">Lavoro · Eurostat</p>
+            <h2>Come cambia il lavoro in Italia?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-labour-value">23,4 milioni</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-labour-sentence">di persone al lavoro nel T2 2026, fra dipendenti e autonomi.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Come cambia il lavoro in Italia?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/lavoro">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="3">
+            <p class="question-slide-source">Ricchezza · Banca d’Italia</p>
+            <h2>Quanto sono ricche le famiglie italiane?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-wealth-value">178.262 €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-wealth-sentence">è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto sono ricche le famiglie italiane?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/ricchezza">Apri la pagina</a></div>
+            </article>
+            <article class="question-slide" data-slide="4">
+            <p class="question-slide-source">Redditi · MEF, Dipartimento delle Finanze</p>
+            <h2>Quanto dichiarano gli italiani, e tu dove ti collochi?</h2>
+            <p class="question-slide-value" data-slide-value="" data-lead="card-income-value">da 20.000 a 26.000 €</p>
+            <p class="question-slide-lead" data-slide-lead="" data-lead="card-income-sentence">è la classe del contribuente a metà classifica nell’anno d’imposta 2024: metà dei 42,8 milioni che dichiarano sta sotto.</p>
+            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto dichiarano gli italiani, e tu dove ti collochi?"></div>
+            <div class="question-slide-actions">
+            <a class="question-slide-open" href="/redditi">Apri la pagina</a></div>
+            </article></div>
+            <div class="question-dots" role="group" aria-label="Vai a una domanda" data-question-dots=""></div>
+          </div>
+          <p class="budget-path-entry"><a href="#conti">Il bilancio in 4 domande&nbsp;→</a></p>
         </div>
       </section>
 
       <section class="accounts-section" id="conti">
         <div class="sankey-shell">
-          <div class="sankey-toolbar">
-            <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
-            <div class="sankey-toolbar-actions">
-              <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
-              <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
-                <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-                <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-              </div>
-              <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
-              <button id="sankey-back" type="button" hidden>← Indietro</button>
-            </div>
+          <!-- La domanda del menu e la risposta, prima dell'anno e della rivalutazione. Testo di riserva
+               con i numeri dello snapshot: app.js lo riscrive per l'anno e la lettura scelti. -->
+          <div class="account-head">
+            <h2>Da dove arrivano i soldi e dove finiscono?</h2>
+            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spese autorizzate dal bilancio dello Stato</span><b data-lead="account-card-value">941,6 mld €</b><small data-account-value-note hidden></small><small data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</small></p>
           </div>
+          <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
           <div class="inflation-panel" id="inflation-panel" hidden>
             <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
             <div class="inflation-note-copy">
               <p class="eyebrow"><span></span> Un numero, due letture</p>
               <h2>100 euro di ieri non sono 100 euro di oggi.</h2>
-              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “Rivalutato a oggi” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’inflazione.</p>
+              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’<a class="term-link" href="/vocabolario#inflazione">inflazione</a>.</p>
               <p class="inflation-note-source" id="inflation-source"></p>
             </div>
             <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
           </div>
           <div class="account-ledger" data-account-ledger></div>
-          <button class="account-flow-toggle" type="button" data-flow-toggle aria-controls="account-flow-visual" aria-expanded="false">Apri il flusso completo</button>
           <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
             <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
           </div>
@@ -109,70 +198,51 @@
             </div>
             <div class="detail-breakdown" id="detail-breakdown"></div>
           </section>
-          <div class="account-kpis" id="account-kpis"></div>
+          <p class="account-flow-note" data-account-flow-note></p>
+          <details class="card-details account-details" id="account-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="sankey-toolbar">
+                <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
+                <div class="sankey-toolbar-actions">
+                  <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
+                  <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                    <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                    <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+                  </div>
+                  <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
+                </div>
+              </div>
+              <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
+              <p class="account-interest-note" data-account-interest-note></p>
+              <div class="account-source-note">
+                <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
+                <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 14 agosto 2026, letta il 5 settembre 2026), arrotondate alle decine di euro. La riga compare solo sul 2025 e con «Come pubblicato».</p>
+                <div id="account-source-links"></div>
+              </div>
+            </div>
+          </details>
         </div>
-
-        <div class="account-source-note">
-          <p><b>In breve.</b> Più una barra è lunga, o una striscia è larga, più soldi passano di lì. Quando apri una voce, le strisce più sottili sono disegnate a una larghezza minima per restare leggibili: il numero scritto accanto resta quello vero. “Da finanziare” è la differenza tra quello che entra e quello che esce: non è una tassa in più e non diventa automaticamente nuovo debito. Con “Rivalutato a oggi” attivo, gli anni passati sono tradotti in euro di oggi; il dato originale del MEF resta quello “Come pubblicato”. Le cifre sono le previsioni definitive di competenza del rendiconto: quanto era autorizzato a fine anno, non quanto è stato davvero pagato o incassato: <a href="/previsto-e-speso">il confronto è in Previsto e speso →</a></p>
-          <div id="account-source-links"></div>
-        </div>
-      </section>
-
-      <section class="analysis-section" id="movimenti">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Cosa guardare</p>
-            <h2>Quali movimenti<br>meritano attenzione?</h2>
-          </div>
-          <p id="home-anomalies-lead">Qui mettiamo in evidenza le voci che quest’anno sono cambiate molto più del loro solito.</p>
-        </div>
-        <article class="analysis-playground" id="home-anomalies-playground">
-          <header class="playground-head">
-            <div class="playground-answer" data-playground-answer></div>
-            <div class="playground-controls" id="home-anomalies-controls"></div>
-          </header>
-          <div class="playground-stage" id="home-anomalies-stage"></div>
-          <div class="playground-readout" id="home-anomalies-readout" aria-live="polite"></div>
-          <footer class="playground-foot"><p id="home-anomalies-boundary"></p><p id="home-anomalies-source"></p></footer>
-        </article>
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="revenue"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 1 di 4 · Da dove arrivano i soldi e dove finiscono?</p><ol class="budget-path-steps"><li><a href="/#conti" aria-current="step"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/previsto-e-speso">Continua: quanto era previsto e quanto è uscito davvero?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
 
       <section class="trend-section" id="andamento">
-        <div class="history-panel">
-          <div class="history-copy">
-            <p class="eyebrow"><span></span> Approfondimento</p>
-            <h3>Un dato, tanti anni.</h3>
-            <p id="history-explanation"></p>
-            <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
-          </div>
-          <div class="history-visual">
-            <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
-            <p class="history-summary-note" id="history-summary"></p>
+        <details class="page-detail" id="history-more">
+          <summary>Di più: la serie storica</summary>
+          <div class="history-panel">
+            <div class="history-copy">
+              <p class="eyebrow"><span></span> Approfondimento</p>
+              <h3>Un dato, tanti anni.</h3>
+              <p id="history-explanation"></p>
+              <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
+              <p class="history-summary-note" id="history-summary"></p>
+            </div>
+            <div class="history-visual">
+              <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
+            </div>
             <div class="history-comparison" id="history-comparison"></div>
           </div>
-        </div>
-      </section>
-
-      <section class="next-section" id="domande">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Le altre domande</p>
-            <h2>Tasse, redditi, pensioni,<br>debito, ricchezza, Europa.</h2>
-          </div>
-          <p>Il conto dello Stato è solo l’inizio. Ogni pagina risponde a una domanda con dati ufficiali: MEF e ISTAT per il bilancio e l’inflazione, Eurostat per pensioni e debito, Banca d’Italia per la ricchezza delle famiglie, Presidenza del Consiglio per entrate e spese pubbliche di ogni regione.</p>
-        </div>
-        <div class="next-grid"><a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
-          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h3>Chi ha creato più posti di lavoro?</h3><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h3>L’Italia cresce meno degli altri?</h3><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Le tasse sono salite o scese, e con chi al governo?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
-          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
-          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
-        </div>
+        </details>
       </section>
 
     </main>
@@ -180,6 +250,7 @@
     <footer data-footer>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>

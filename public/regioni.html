@@ -24,13 +24,50 @@
     <title>Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script defer src="/vendor/echarts.min.js?v=195"></script>
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -41,39 +78,58 @@
     <header class="site-header" data-source="cpt">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en/regioni" hreflang="en" lang="en">English</a>
       </nav>
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section regions-page" id="regioni">
+      <section class="analysis-section" id="regioni">
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Conti Pubblici Territoriali · Presidenza del Consiglio</p>
-            <h1>Le regioni: chi versa e chi riceve.</h1>
+            <h1 id="regioni-title">Quali regioni versano<br> più di quanto ricevono?</h1>
           </div>
-          <!-- Testo di riserva: appena i dati arrivano, regioni.js lo sostituisce con la
-               risposta in cifre per l'anno scelto, cosi' l'attacco e' un fatto e non una definizione. -->
-          <p data-regions-lead>Ogni regione versa tasse e contributi e riceve spesa pubblica: scuole, pensioni, ospedali, strade. La differenza si chiama <b>residuo fiscale</b>. Qui la calcoliamo dai Conti Pubblici Territoriali, la banca dati ufficiale della Presidenza del Consiglio, e la mettiamo accanto alla spesa dello Stato per regione pubblicata da BDAP.</p>
+          <!-- La risposta in cifre la scrive npm run build:leads da territorial-accounts.json (regionsLead,
+               regioni-model.ts); regioni.js la riscrive solo quando il lettore sceglie un altro anno. -->
+          <p><b data-regions-lead data-lead="regions">Nel 2023, 9 territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.</b> <span data-lead="regions-ends">In cima Lombardia, con un residuo di +52,5 mld €; in fondo Sicilia, con −17,5 mld €.</span> La differenza fra quanto un territorio versa e quanto riceve si chiama <a class="term-link" href="/vocabolario#residuo-fiscale">residuo fiscale</a>: è un calcolo del portale sui Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio.</p>
         </div>
-        <div id="regions-explorer" data-regions><p>Caricamento dei dati ufficiali…</p></div>
+        <div id="regions-explorer" data-regions aria-busy="true">
+          <p class="visually-hidden">Caricamento dei dati ufficiali…</p>
+          <!-- Sagoma: la scheda leggera come la disegna regioni.js (domanda, risposta, classifica alla sua
+               altezza, didascalia, dettagli) e i due dettagli della pagina; il primo disegno la sostituisce
+               senza spostare lo schermo. Risposta e didascalia le scrive npm run build:leads. -->
+          <div aria-hidden="true" inert>
+          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><h2>Quali territori versano più di quanto ricevono?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regioni più Trento e Bolzano</span><b data-lead="regions-card-value">9 su 21</b></div></div></div></header>
+            <div class="playground-stage regions-stage"><div class="regions-chart tall"></div></div>
+            <p class="card-caption" data-lead="regions-caption">Entrate meno spese, miliardi di euro, 2023: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
+          </article>
+          <details class="page-detail"><summary>Di più: com’è cambiato ogni territorio dal 2000</summary></details>
+          <details class="page-detail"><summary>Altre domande sulle regioni</summary></details>
+          </div>
+        </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Catalogo open CPT</a></p></noscript>
-        <p class="next-chapter"><a href="/le-mie-tasse">E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta →</a></p>
+        <p class="next-chapter"><a href="/le-mie-tasse">E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
       <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate e spese sono della fonte, la differenza è un calcolo del portale. La spesa dello Stato per regione viene dalla Spesa Statale Regionalizzata pubblicata da BDAP (MEF).</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>

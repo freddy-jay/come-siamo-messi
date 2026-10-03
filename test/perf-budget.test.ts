@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { brotliCompressSync } from "node:zlib";
+import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
+import { ECHARTS_SRC, ECHARTS_VERSION } from "../src/site/echarts.ts";
+import { htmlHas, pageLanguage, pagePreloads, sitePages } from "../scripts/build-preloads.ts";
+
+// Il bilancio dei byte di ogni pagina, misurato sui file che il browser riceve (public/ dopo
+// npm run build:site), compressi con brotli come li manda Vercel. Il sito mostra dati statici:
+// sul telefono (72% dei lettori) ogni KB in più è attesa prima della risposta. I limiti sono quelli
+// della decisione D35 del design system: al massimo 60 KB di JSON per pagina e 170 KB di
+// JavaScript sul percorso critico, grafici esclusi.
+const PUBLIC = new URL("../public/", import.meta.url);
+const KB = 1024;
+const JSON_BUDGET = 60 * KB;
+const JS_BUDGET = 170 * KB;
+
+const brotliSize = (path: string): number => brotliCompressSync(readFileSync(new URL(path.replace(/^\//, ""), PUBLIC))).length;
+const readPage = (page: string): string => readFileSync(new URL(page, PUBLIC), "utf8");
+
+// Le pagine che oggi stanno sopra il limite, ognuna con il suo tetto (il valore misurato, arrotondato
+// per eccesso) e il perché. Il tetto impedisce che crescano ancora; chi le alleggerisce abbassa il
+// tetto o toglie la riga. Una pagina nuova non entra qui: o sta nel limite, o la riga la scrive chi
+// la aggiunge, con la ragione.
+const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; readonly reason: string }>> = {
+  "analisi.html": { ceilingKb: 477, reason: "pagina non pubblicata (fuori dal menu), legge analyses.json intero" }
+};
+
+// Il JavaScript ha un tetto più stretto dei 170 KB di D35: il peso di oggi più il 3% circa, così
+// una crescita si vede subito invece che a ridosso del limite. Il conto parte dal grafo di app.js,
+// comune a tutte le pagine, e somma il modulo proprio della pagina (import() dinamico, ma chiesto
+// subito) e, sulle pagine /en/, la tabella i18n/en.js con tutte le traduzioni del sito (dividerla
+// per pagina vuol dire import dinamici per pagina, rimandati a dopo l'uscita).
+//
+// I moduli emessi non hanno commenti: tsconfig.site.json ha removeComments: true. Chi legge il
+// codice legge src/site/*.ts, il browser no, e i commenti erano dal 35 al 50% dei byte brotli di
+// ogni modulo (il grafo di app.js è passato da 162,8 a 102,4 KB). test/theme.test.ts controlla i
+// colori anche nei sorgenti, dove i commenti restano.
+// Le misure dell'integrazione di tutte le pull request aperte (30 settembre 2026): grafo di app.js
+// 78,5 KB, en.js 57,2 KB; ogni modulo proprio porta con sé quelli che importa solo lui (europe.js il
+// modello, il formato compatto e la frase; regioni.js il suo modello; come-va.js come-va-model.js).
+// Il 2 ottobre 2026 (scheda leggera, D38) app/pensions.ts è uscito dal grafo di app.js: arriva con
+// import() solo su /pensioni, insieme a pensions-workers.js che lo importa. Grafo di app.js 73,5 KB,
+// pensions-workers.js con pensions.js 10,4 KB. Sempre il 2 ottobre, chart-notes.js (le note sui salti, 1,2 KB)
+// arriva con pensions.js, debt.js e come-va.js: i margini di /pensioni e di come-va.js salgono di 1 KB.
+// Dopo le unioni del 2 ottobre 2026 (percorso del bilancio #51, note sui grafici #53, disuguaglianza
+// #54, in un grafico #55): grafo di app.js 78,1 KB, en.js 60,8 KB; tetti al misurato più il 3%.
+// «Grafici più puliti» (3 ottobre 2026): chart-theme.js prende scala, unità in cima, anni ed etichette
+// sulla linea per tutti i grafici (3,8 KB), charts.js le usa (10,1 KB): grafo di app.js 81,0 KB.
+const SHARED_JS_CEILING = 83 * KB;
+const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
+  "/app/catalog.js": 5 * KB,
+  "/app/debt.js": 7 * KB,
+  "/app/execution.js": 2 * KB,
+  // /disuguaglianza (2 ottobre 2026): app/inequality.js con inequality-model.js, 6,4 KB.
+  "/app/inequality.js": 7 * KB,
+  "/app/pensions-workers.js": 12 * KB,
+  "/app/tax-receipt.js": 6 * KB,
+  "/app/wealth.js": 16 * KB,
+  "/come-va.js": 17 * KB,
+  "/euro-journey.js": 17 * KB,
+  "/europe.js": 14 * KB,
+  // La scheda della spesa per funzione di /europa (2 ottobre 2026) con il suo modello: 5,4 KB.
+  "/europe-spending.js": 6 * KB,
+  // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
+  // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
+  // 15,1 KB il 2 ottobre 2026.
+  "/in-un-grafico.js": 16 * KB,
+  "/redditi.js": 5 * KB,
+  "/regioni.js": 11 * KB,
+  "/vocabolario.js": 10 * KB
+};
+const EN_TABLE_ALLOWANCE = 63 * KB;
+
+function startJson(page: string): readonly string[] {
+  const html = readPage(page);
+  const lang = pageLanguage(page);
+  const has = (selector: string): boolean => htmlHas(html, selector);
+  const entries = [MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1], ...sideFeatures(has).map(id => SIDE_FEATURES.find(([side]) => side === id)?.[1])];
+  // Contano anche gli snapshot chiesti dopo il primo disegno: sono byte che la pagina scarica.
+  return [...new Set(entries.flatMap(entry => (entry ? [...entry.data, ...entry.later].map(path => startPath(path, lang)) : [])))];
+}
+
+function criticalJs(page: string): number {
+  const { modules } = pagePreloads(readPage(page), pageLanguage(page));
+  return ["/app.js", ...modules].reduce((sum, path) => sum + brotliSize(path), 0);
+}
+
+const kb = (bytes: number): string => `${(bytes / KB).toFixed(1)} KB`;
+
+void test("JSON per pagina: al massimo 60 KB brotli, o il tetto dichiarato con la sua ragione", () => {
+  for (const page of sitePages()) {
+    const size = startJson(page).reduce((sum, path) => sum + brotliSize(path), 0);
+    const over = JSON_OVER_BUDGET[page];
+    if (over) {
+      assert.ok(size > JSON_BUDGET, `${page}: ${kb(size)} sta nel limite, togli la riga da JSON_OVER_BUDGET`);
+      assert.ok(size <= over.ceilingKb * KB, `${page}: ${kb(size)} di JSON, oltre il tetto di ${over.ceilingKb} KB (${over.reason})`);
+    } else {
+      assert.ok(size <= JSON_BUDGET, `${page}: ${kb(size)} di JSON all'avvio, oltre i 60 KB (${startJson(page).join(", ")})`);
+    }
+  }
+});
+
+void test("JavaScript sul percorso critico: il peso di oggi più il 3%, sempre sotto i 170 KB brotli, grafici esclusi", () => {
+  for (const page of sitePages()) {
+    const size = criticalJs(page);
+    const { modules } = pagePreloads(readPage(page), pageLanguage(page));
+    const own = Object.entries(PAGE_MODULE_ALLOWANCE).reduce((sum, [module, allowance]) => sum + (modules.includes(module) ? allowance : 0), 0);
+    const limit = SHARED_JS_CEILING + own + (pageLanguage(page) === "en" ? EN_TABLE_ALLOWANCE : 0);
+    assert.ok(limit <= JS_BUDGET, `${page}: il tetto di ${kb(limit)} supera i 170 KB della decisione D35`);
+    assert.ok(size <= limit, `${page}: ${kb(size)} di JavaScript prima di poter scrivere i dati, oltre il tetto di ${kb(limit)}`);
+  }
+});
+
+void test("nessuna pagina carica ECharts dalla testata: arriva al primo grafico", () => {
+  for (const page of sitePages()) {
+    assert.doesNotMatch(readPage(page), /echarts\.min\.js/, `${page}: la libreria dei grafici non va nella pagina, la carica echartsReady()`);
+  }
+});
+
+void test("l'indirizzo di ECharts porta la versione scritta dentro il file vendorizzato", () => {
+  const library = readFileSync(new URL("vendor/echarts.min.js", PUBLIC), "utf8");
+  assert.ok(
+    library.includes(`version:"${ECHARTS_VERSION}"`),
+    `public/vendor/echarts.min.js non è la ${ECHARTS_VERSION}: aggiorna ECHARTS_VERSION in src/site/echarts.ts`
+  );
+  assert.ok(ECHARTS_SRC.includes(ECHARTS_VERSION));
+});
+
+void test("ogni pagina precarica tutti i suoi JSON di avvio e tutti i moduli del suo grafo", () => {
+  for (const page of sitePages()) {
+    const html = readPage(page);
+    const { data, modules } = pagePreloads(html, pageLanguage(page));
+    for (const path of data) assert.ok(html.includes(`<link rel="preload" href="${path}" as="fetch" crossorigin>`), `${page}: ${path} non è precaricato`);
+    for (const path of modules) assert.ok(html.includes(`<link rel="modulepreload" href="${path}"`), `${page}: ${path} non è precaricato`);
+  }
+});

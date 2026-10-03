@@ -4,27 +4,35 @@
 //
 // I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
-// non serve propagare il ?v= della pagina fin dentro ogni file.
+// non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
+// pagina sola (app/debt.ts, app/wealth.ts, app/catalog.ts, app/execution.ts, app/tax-receipt.ts, e
+// quelli di redditi, europa, regioni, come-va, vocabolario e del viaggio di un euro): entrano
+// con import() dalla funzione che carica la pagina, e src/site/page-start.ts li fa precaricare
+// solo lì, così le altre pagine non ne scaricano il codice.
 
 import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
-import { openDataset, openFamily, readFilters, renderAtlas, renderCatalog, renderSummary } from "./app/catalog.ts";
-import { createDebtPlayground, debtScenes, renderDebtExplorer, renderInterestMissionCard } from "./app/debt.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type AccountMeasure,
-  type CatalogMode,
+  type CatalogSnapshot,
   type DriverMeasure,
+  type EuropeWireSnapshot,
   type SnapshotGuard,
   type UnitKey,
   type UnitMode,
   type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
+  isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
-  isEuropeSnapshot,
+  isEuroJourneySnapshot,
+  isEuropeDebtSnapshot,
+  isEuropeWireSnapshot,
+  isExecutionSnapshot,
   isHouseholdsSnapshot,
+  isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -32,37 +40,25 @@ import {
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
-import { PortalError, SnapshotError, must, mustBe } from "./errors.ts";
-import { renderExecutionSummary } from "./app/execution.ts";
-import {
-  bindHomeMedia,
-  closeAccountDetail,
-  createHomeAnomaliesPlayground,
-  renderAccounts,
-  renderAnalyses,
-  renderDriverPanel,
-  renderHistory,
-  renderHomeAnomalies,
-  renderInflationNote,
-  renderSankey
-} from "./app/home.ts";
+import { PortalError, SnapshotError, assertNever, must, mustBe } from "./errors.ts";
+import { mainPage } from "./page-start.ts";
+import { echartsReady } from "./echarts.ts";
+import { writeValueModeUrl } from "./app/chart-state.ts";
+import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
+import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { renderHomeQuestions, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
+import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
-import { createPensionsPlayground, pensionScenes, renderPensionMissionCard, renderPensionsExplorer } from "./app/pensions.ts";
-import { pageSize, unitMode } from "./app/state.ts";
+import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
-import { renderTaxReceipt } from "./app/tax-receipt.ts";
-import { createWealthPlayground, renderWealthExplorer, renderWealthPlacement, wealthScenes } from "./app/wealth.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
 // scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
 const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
 const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
-const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
 const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
-const UNIT_KEYS = ["pension", "interest"] as const satisfies readonly UnitKey[];
+const UNIT_KEYS = ["pension"] as const satisfies readonly UnitKey[];
 const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
 
 // Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
@@ -80,7 +76,6 @@ function mustBeOneOf<T extends string>(value: string | undefined, allowed: reado
 // l'interruttore leggendo la preferenza.
 applyStoredTheme();
 renderSiteHeader();
-renderHomeQuestions();
 // Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
 // con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
 renderHomeCarousel();
@@ -91,14 +86,17 @@ renderRelatedQuestions();
 // Stato condiviso, nodi della pagina, interruttori euro/quota e pannelli interattivi
 // viaggiano da qui in giù come parametro, invece di stare in cima a un modulo.
 const ctx = createAppContext(document);
+// Un link con ?euro=oggi apre la pagina già rivalutata a oggi: è lo stato che Condividi porta dalle
+// schede con il commutatore «Come pubblicato / Rivalutato a oggi».
+if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Nascono tutti e cinque al caricamento, come
-// prima, perché bindEvents() li lega tutti su ogni pagina.
+// pagine li ritrovano con playground(ctx, ...). Questo nasce al caricamento, perché
+// bindEvents() lo lega su ogni pagina. Quelli delle pensioni, del debito e della ricchezza nascono
+// con il loro modulo, che arriva con import() solo su quelle pagine (initializePensions,
+// initializeDebt, initializeWealth): gli altri li cercano con ctx.playgrounds.get, che sulle altre
+// pagine non trova niente. Le pensioni stavano sul percorso critico di ogni pagina, e la scheda
+// leggera condivisa (D38) non ci entrava più nel tetto di test/perf-budget.test.ts.
 ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
-ctx.playgrounds.set("pensions", createPensionsPlayground(ctx));
-ctx.playgrounds.set("debt", createDebtPlayground(ctx));
-ctx.playgrounds.set("wealth", createWealthPlayground(ctx));
-ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
@@ -108,6 +106,23 @@ ctx.playgrounds.set("homeAnomalies", createHomeAnomaliesPlayground(ctx));
 // Ogni riga è protetta dal nodo che quella pagina ha: chiamarla su una pagina che non ha il
 // pannello corrispondente non fa niente, ed è il motivo per cui una funzione sola basta per
 // tutte e tredici le pagine.
+// Il commutatore «Come pubblicato / Rivalutato a oggi» dentro le schede: uno stato per pagina, che cambia tutte le
+// schede in euro insieme e va nell'URL come ?euro=oggi, così un link condiviso apre la stessa
+// lettura. Non si porta da una pagina all'altra: ogni pagina parte come pubblicata. Il comando in
+// cima alla home, l'unica pagina che lo ha ancora, passa di qui anche lui: con un corpo suo lasciava
+// ?euro=oggi nell'URL dopo «Come pubblicato», e il link dell'altra lingua lo portava con sé.
+function applyValueMode(context: AppContext, mode: ValueMode): void {
+  const { state } = context;
+  if (mode === state.valueMode) return;
+  state.valueMode = mode;
+  if (state.valueMode === "real") state.inflationPanelDismissed = false;
+  const url = new URL(window.location.href);
+  writeValueModeUrl(url.searchParams, mode);
+  window.history.replaceState(null, "", url);
+  rebuildDisplaySeries(context);
+  repaintPage(context);
+}
+
 function repaintPage(context: AppContext): void {
   const { elements } = context;
   renderInflationNote(context);
@@ -119,17 +134,20 @@ function repaintPage(context: AppContext): void {
     renderDriverPanel(context);
     renderExplorer(context);
   }
-  if (elements.pensionValue) renderPensionMissionCard(context);
-  if (elements.pensionsDeck) renderPensionsExplorer(context);
-  if (elements.interestValue) renderInterestMissionCard(context);
-  if (elements.debtDeck) renderDebtExplorer(context);
-  if (elements.wealthDeck) renderWealthExplorer(context);
-  if (elements.homeAnomaliesStage) renderHomeAnomalies(context);
-  // La ricevuta delle tasse e la riga «Dove ti collochi?» disegnano anche loro dei grafici, e
-  // l'interruttore euro/quota non le toccava perché i loro numeri non dipendono dalla
-  // rivalutazione. Il tema sì: qui ci sono perché ci sono dei colori, non dei numeri.
-  if (elements.taxReceipt) renderTaxReceipt(context);
-  if (elements.wealthPlacement) renderWealthPlacement(context);
+  // Senza argomento il pannello delle pensioni ridisegna anche la frase d'apertura e la scheda del
+  // bilancio in «Altre domande».
+  if (elements.pensionsPlayground) context.playgrounds.get("pensions")?.render();
+  // Senza argomento render ridisegna tutte le schede della pagina. La frase d'apertura del debito
+  // resta com'è: è «come pubblicato», non cambia con la rivalutazione né con il tema.
+  if (elements.debtPlayground) context.playgrounds.get("debt")?.render();
+  if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
+  // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
+  // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
+  // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
+  // (initializeTaxes), che le altre pagine non caricano.
+  if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
+  // /disuguaglianza: le tre schede esistono solo lì (initializeInequality); il tema ne cambia i colori.
+  context.playgrounds.get("inequality")?.render();
 }
 
 function bindEvents(context: AppContext): void {
@@ -254,12 +272,13 @@ function bindEvents(context: AppContext): void {
   elements.valueModeSwitch?.addEventListener("click", event => {
     const node = mustBe(event.target, Element, "bersaglio del click su Come pubblicato/Rivalutato").closest("[data-value-mode]");
     if (!node) return;
-    const mode = mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode");
-    if (mode === state.valueMode) return;
-    state.valueMode = mode;
-    if (state.valueMode === "real") state.inflationPanelDismissed = false;
-    rebuildDisplaySeries(context);
-    repaintPage(context);
+    applyValueMode(context, mustBeOneOf(mustBe(node, HTMLElement, "[data-value-mode]").dataset["valueMode"], VALUE_MODES, "data-value-mode"));
+  });
+  // Lo stesso cambio dai commutatori «Come pubblicato / Rivalutato a oggi» dentro le schede: qualunque scheda lo
+  // accenda, lo stato è uno e lo applica un posto solo.
+  document.addEventListener("valuemodechange", event => {
+    if (!(event instanceof CustomEvent)) return;
+    applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
   if (elements.accountSankey) {
     // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
@@ -305,146 +324,28 @@ function bindEvents(context: AppContext): void {
     });
   }
   playground(context, "analysis").bind();
-  playground(context, "pensions").bind();
-  playground(context, "debt").bind();
-  playground(context, "wealth").bind();
-  playground(context, "homeAnomalies").bind();
-  if (elements.wealthForm) {
-    elements.wealthForm.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    // La riga di risposta è una regione aria-live: ridisegnarla a ogni tasto premuto la
-    // faceva rileggere per intero sei volte mentre si scrive "178112". Aspettiamo mezzo
-    // secondo dall'ultima cifra; il tocco sul pulsante resta invece immediato.
-    let placementTimer: number | undefined;
-    const wealthAmount = must(elements.wealthAmount, "#wealth-amount");
-    wealthAmount.addEventListener("input", () => {
-      state.wealthAmountTouched = true;
-      window.clearTimeout(placementTimer);
-      placementTimer = window.setTimeout(() => {
-        renderWealthPlacement(context);
-      }, 500);
-    });
-    must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
-      // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto
-      // la soglia p50 e il pulsante spingeva il lettore nella metà meno ricca.
-      const median = state.wealth?.series.at(-1)?.medianWealth;
-      if (!median) return;
-      window.clearTimeout(placementTimer);
-      wealthAmount.value = String(median);
-      state.wealthAmountTouched = true;
-      renderWealthPlacement(context);
-    });
-  }
+  context.playgrounds.get("pensions")?.bind();
+  // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
+  // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
+  context.playgrounds.get("debt")?.bind();
+  context.playgrounds.get("wealth")?.bind();
+  context.playgrounds.get("wealthLocator")?.bind();
+  context.playgrounds.get("inequality")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
-  if (elements.taxForm) {
-    elements.taxForm.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    const taxIncome = must(elements.taxIncome, "#tax-income");
-    const taxAmount = must(elements.taxAmount, "#tax-amount");
-    const taxReceipt = must(elements.taxReceipt, "#tax-receipt");
-    taxIncome.addEventListener("input", () => {
-      // Cambiare il reddito riattiva la stima automatica dell'IRPEF.
-      taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
-    });
-    taxAmount.addEventListener("input", () => {
-      taxAmount.dataset["manual"] = "1";
-      renderTaxReceipt(context);
-    });
-    taxReceipt.addEventListener("click", event => {
-      const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
-      if (!line) return;
-      const code = must(mustBe(line, HTMLElement, "[data-mission]").dataset["mission"], "data-mission");
-      state.taxFocus = state.taxFocus === code ? null : code;
-      renderTaxReceipt(context);
-      // Il render riscrive l'intero scontrino: il pulsante appena premuto viene distrutto
-      // e ricreato, quindi senza questa riga il fuoco tornerebbe al body e il nuovo
-      // aria-expanded non verrebbe mai annunciato. preventScroll perché la pagina non
-      // deve saltare a ogni apertura.
-      const reopened = taxReceipt.querySelector(`[data-mission="${CSS.escape(code)}"]`);
-      if (reopened) mustBe(reopened, HTMLElement, "[data-mission]").focus({ preventScroll: true });
-    });
-    elements.taxAverage?.addEventListener("click", () => {
-      taxIncome.value = "25820";
-      taxAmount.dataset["manual"] = "0";
-      renderTaxReceipt(context);
-    });
-  }
-  if (elements.grid) {
-    const grid = elements.grid;
-    const form = must(elements.form, "#catalog-form");
-    form.addEventListener("input", () => {
-      readFilters(context);
-    });
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-    });
-    must(elements.loadMore, "#load-more").addEventListener("click", () => {
-      state.visible += pageSize();
-      renderCatalog(context);
-    });
-    must(elements.reset, "#reset-filters").addEventListener("click", () => {
-      form.reset();
-      readFilters(context);
-    });
-    must(elements.themeStrip, "#theme-strip").addEventListener("click", event => {
-      const node = mustBe(event.target, Element, "bersaglio del click sui temi").closest("[data-theme]");
-      if (!node) return;
-      must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
-      readFilters(context);
-      grid.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-    grid.addEventListener("click", event => {
-      const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
-      const familyNode = target.closest("[data-family-id]");
-      if (familyNode) {
-        openFamily(context, mustBe(familyNode, HTMLElement, "[data-family-id]").dataset["familyId"]);
-        return;
-      }
-      const datasetNode = target.closest("[data-dataset-id]");
-      if (datasetNode) openDataset(context, mustBe(datasetNode, HTMLElement, "[data-dataset-id]").dataset["datasetId"]);
-    });
-    // L'interruttore Famiglie/Pubblicazioni cambiava solo la classe .active: al lettore di
-    // schermo i due pulsanti sembravano identici e nessuno dei due risultava premuto.
-    document.querySelectorAll("[data-mode]").forEach(node => {
-      const button = mustBe(node, HTMLElement, "[data-mode]");
-      button.addEventListener("click", () => {
-        state.mode = mustBeOneOf(button.dataset["mode"], CATALOG_MODES, "data-mode");
-        document.querySelectorAll("[data-mode]").forEach(item => {
-          item.classList.toggle("active", item === button);
-          item.setAttribute("aria-pressed", String(item === button));
-        });
-        renderCatalog(context, { resetVisible: true });
-      });
-    });
-    must(document.querySelector(".dialog-close"), ".dialog-close").addEventListener("click", () => {
-      must(elements.dialog, "#dataset-dialog").close();
-    });
-    must(elements.dialogContent, "#dialog-content").addEventListener("click", event => {
-      const node = mustBe(event.target, Element, "bersaglio del click nella scheda").closest("[data-dialog-dataset]");
-      if (node) openDataset(context, mustBe(node, HTMLElement, "[data-dialog-dataset]").dataset["dialogDataset"]);
-    });
-    const dialog = must(elements.dialog, "#dataset-dialog");
-    dialog.addEventListener("click", event => {
-      if (event.target === dialog) dialog.close();
-    });
-    document.addEventListener("keydown", event => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
-        event.preventDefault();
-        must(elements.search, "#search").focus();
-      }
-    });
-  }
 }
 
 // Il confine dei dati: nessuno snapshot entra nel sito senza la sua guardia. La guardia
 // controlla le chiavi di primo livello (la validazione profonda l'ha già fatta lo script
 // di sync) e chi chiama riceve un valore già del tipo giusto, senza asserzioni.
+//
+// La richiesta è quella predefinita, senza opzioni di cache: è identica al <link rel="preload"
+// as="fetch" crossorigin> che la testata di ogni pagina apre per lo stesso indirizzo, e il browser
+// riusa la risposta già partita invece di scaricarla una seconda volta. Con cache: "no-store" il
+// precarico andava sprecato e ogni visita riscaricava il JSON intero; ora il server lo manda con
+// no-cache e il browser lo rivalida (un 304 di poche centinaia di byte se non è cambiato).
 export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
-  const response = await fetch(path, { cache: "no-store" });
+  const response = await fetch(path);
   if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
   const payload: unknown = await response.json();
   if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
@@ -453,7 +354,8 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 
 async function initializeHome(context: AppContext): Promise<void> {
   const { state } = context;
-  const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
+  // Il conto, l'inflazione e basta: analyses.json (7 MB) serviva solo alle bolle dei movimenti,
+  // che la home non ha più.
   const [accounts, inflation] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot)
@@ -472,18 +374,46 @@ async function initializeHome(context: AppContext): Promise<void> {
         anchor.scrollIntoView({ block: "start" });
       });
   }
-  state.analyses = await analysesRequest;
-  renderHomeAnomalies(context);
 }
 
+// Il catalogo completo (catalog.json, 6,4 MB, 330 KB compresso) serve solo a chi apre le
+// pubblicazioni: la vista «Pubblicazioni» e la finestra di una famiglia. La richiesta è una sola
+// anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
+// di restare in attesa.
+function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
+  const { state, elements } = context;
+  if (state.catalog !== null) return Promise.resolve(state.catalog);
+  if (state.catalogRequest !== null) return state.catalogRequest;
+  const request = fetchJson("/data/catalog.json", isCatalogSnapshot).then(
+    catalog => {
+      state.catalog = catalog;
+      state.catalogRequest = null;
+      return catalog;
+    },
+    (error: unknown) => {
+      state.catalogRequest = null;
+      const grid = must(elements.grid, "#dataset-grid");
+      grid.innerHTML = `<p class="playground-empty">${t`Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.`}</p>`;
+      grid.setAttribute("aria-busy", "false");
+      throw error;
+    }
+  );
+  state.catalogRequest = request;
+  return request;
+}
+
+// /catalogo disegna conteggi, menu e schede delle famiglie da catalog-families.json (il catalogo
+// senza le 3.659 pubblicazioni, scritto da sync-catalog.ts): 18 KB compressi invece di 330.
 async function initializeCatalog(context: AppContext): Promise<void> {
   const { state } = context;
-  const [catalog, atlas] = await Promise.all([
-    fetchJson("/data/catalog.json", isCatalogSnapshot),
+  const [catalogIndex, atlas, { bindCatalog, renderAtlas, renderCatalog, renderSummary }] = await Promise.all([
+    fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
     // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
-    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
+    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot),
+    // Il modulo del catalogo lo carica solo questa pagina (page-start.ts lo precarica).
+    import("./app/catalog.ts")
   ]);
-  state.catalog = catalog;
+  state.catalogIndex = catalogIndex;
   state.atlas = atlas;
   renderSummary(context);
   // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
@@ -491,6 +421,7 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   renderCatalog(context, { resetVisible: true });
   renderAtlas(context);
   bindEvents(context);
+  bindCatalog(context, loadFullCatalog);
   if (window.location.hash) {
     const anchor = document.querySelector(window.location.hash);
     if (anchor)
@@ -500,23 +431,34 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   }
 }
 
+// /previsto-e-speso legge solo il rendiconto voce per voce: execution.json, il ritaglio di
+// analyses.json che scrive sync-analyses.ts (circa 20 KB compressi invece di 557). Conto dello
+// Stato, inflazione e famiglie non servono a nessuna delle sue cifre, e sul telefono lento
+// la frase-risposta aspettava tutti e quattro i file.
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
-  const [accounts, inflation, households, analyses] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot),
-    fetchJson("/data/analyses.json", isAnalysesSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  state.analyses = analyses;
-  state.explorerId = "budget";
-  renderExecutionSummary(context);
+  // Il modulo delle schede del rendiconto lo carica solo questa pagina (page-start.ts lo precarica).
+  try {
+    const [execution, { renderExecutionSummary }] = await Promise.all([fetchJson("/data/execution.json", isExecutionSnapshot), import("./app/execution.ts")]);
+    state.execution = execution;
+    state.explorerId = "budget";
+    renderExecutionSummary(context);
+  } finally {
+    // Le due schede smettono di aspettare a disegno finito, o se i dati non arrivano: le sagome non
+    // restano a pulsare su una pagina ferma.
+    document.querySelectorAll("#execution-summary [aria-busy]").forEach(card => {
+      card.removeAttribute("aria-busy");
+    });
+  }
+  // «Condividi» delle due schede del rendiconto: l'indirizzo della pagina con l'ancora della scheda.
+  // Il contenitore resta, le schede si riscrivono: l'ascolto sta sul contenitore.
+  must(context.elements.executionSummary, "#execution-summary").addEventListener("click", event => {
+    const button = mustBe(event.target, Element, "bersaglio del click sulle schede del rendiconto").closest("[data-share-card]");
+    if (!(button instanceof HTMLButtonElement)) return;
+    const url = new URL(window.location.href);
+    url.hash = must(button.dataset["shareCard"], "data-share-card");
+    sharePage(url.href, button);
+  });
   bindEvents(context);
   renderExplorer(context);
 }
@@ -550,109 +492,264 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
 }
 
 async function initializePensions(context: AppContext): Promise<void> {
-  const { elements, state } = context;
-  const [accounts, inflation, pensions] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/pensions.json", isPensionsSnapshot)
-  ]);
-  state.accounts = accounts;
+  const { state } = context;
+  // La scheda degli occupati per pensionato ha un modulo suo, chiesto insieme ai dati: su ogni altra
+  // pagina il suo codice non si scarica (page-start.ts lo precarica solo qui).
+  const [inflation, pensions, { renderWorkersScene }, { createPensionsPlayground, pensionScenes, renderPensionsExplorer, restorePensionLocation }] =
+    await Promise.all([
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/pensions.json", isPensionsSnapshot),
+      import("./app/pensions-workers.ts"),
+      import("./app/pensions.ts")
+    ]);
+  context.lazyScenes.set("pensionWorkers", renderWorkersScene);
+  context.playgrounds.set("pensions", createPensionsPlayground(context));
   state.inflation = inflation;
   state.pensions = pensions;
   state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
+  // Il conto dello Stato (state-account.json, il file più pesante del sito) qui serve solo dietro un
+  // dettaglio: la scheda del bilancio in «Altre domande», la missione 025 e il ritardo di Eurostat
+  // nei «Dettagli» delle schede. Non si chiede più all'avvio: arriva la prima volta che un dettaglio
+  // della pagina si apre (anche da un link). L'anno base della rivalutazione, che sulle altre pagine
+  // è l'ultimo anno del rendiconto, qui è l'ultimo anno dell'indice ISTAT, che oggi è lo stesso.
+  state.inflationBaseYear = Math.max(...Object.keys(inflation.index).map(Number).filter(Number.isFinite));
   rebuildDisplaySeries(context);
+  let accountsRequested = false;
+  const loadAccounts = (): void => {
+    if (accountsRequested) return;
+    accountsRequested = true;
+    fetchJson("/data/state-account.json", isStateAccountSnapshot)
+      .then(accounts => {
+        state.accounts = accounts;
+        rebuildDisplaySeries(context);
+        context.playgrounds.get("pensions")?.render();
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        must(context.elements.error, "#error-toast").hidden = false;
+      });
+  };
+  const pageDetails = [...document.querySelectorAll("#pensioni details")];
+  pageDetails.forEach(details => {
+    details.addEventListener("toggle", loadAccounts);
+  });
   const requestedScene = new URLSearchParams(window.location.search).get("scene");
   const pensionScene = pensionScenes.find(item => item.id === requestedScene);
   if (pensionScene) state.pensionSceneId = pensionScene.id;
   renderInflationNote(context);
   bindEvents(context);
-  renderPensionMissionCard(context);
   renderPensionsExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.pensionsPlayground, "#pensions-playground").scrollIntoView({ block: "center" });
-    });
+  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+  // contiene se è chiuso.
+  restorePensionLocation();
+  if (pageDetails.some(details => details instanceof HTMLDetailsElement && details.open)) loadAccounts();
+}
+
+// Disegnate o fallite, le schede non sono più in attesa. Il primo disegno di ogni scheda toglie già
+// aria-busy (mountPlayground), ma se i dati non arrivano non disegna nessuno: senza questo
+// main:has([aria-busy]) in styles.css terrebbe la pagina alta uno schermo, con le sagome accese.
+function releaseWaitingCards(): void {
+  for (const card of document.querySelectorAll('.analysis-playground[aria-busy="true"]')) card.removeAttribute("aria-busy");
 }
 
 async function initializeDebt(context: AppContext): Promise<void> {
-  const { elements, state } = context;
-  const [accounts, inflation, debt] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/debt.json", isDebtSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.debt = debt;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  const debtScene = debtScenes.find(item => item.id === requestedScene);
-  if (debtScene) state.debtSceneId = debtScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
-  renderInterestMissionCard(context);
-  renderDebtExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.debtPlayground, "#debt-playground").scrollIntoView({ block: "center" });
-    });
+  const { state } = context;
+  try {
+    // I dati partono subito; il modulo della pagina arriva intanto (import(), solo su questa
+    // pagina: le altre non scaricano il codice del debito) e le schede nascono prima dei dati.
+    const data = Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/debt.json", isDebtSnapshot)
+    ]);
+    const { createDebtPlayground, debtScenes, renderDebtExplorer, restoreDebtLocation } = await import("./app/debt.ts");
+    context.playgrounds.set("debt", createDebtPlayground(context));
+    const [accounts, inflation, debt] = await data;
+    state.accounts = accounts;
+    state.inflation = inflation;
+    state.debt = debt;
+    state.inflationIndex = inflation.index;
+    state.inflationBaseYear = accounts.coverage.latestActualYear;
+    rebuildDisplaySeries(context);
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const debtScene = debtScenes.find(item => item.id === requestedScene);
+    if (debtScene) state.debtSceneId = debtScene.id;
+    renderInflationNote(context);
+    bindEvents(context);
+    renderDebtExplorer(context);
+    // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
+    // contiene se è chiuso.
+    restoreDebtLocation();
+  } finally {
+    releaseWaitingCards();
+  }
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {
-  context.state.accounts = await fetchJson("/data/state-account.json", isStateAccountSnapshot);
+  // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
+  const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    import("./app/tax-receipt.ts")
+  ]);
+  context.state.accounts = accounts;
   bindEvents(context);
+  bindTaxReceipt(context);
   renderTaxReceipt(context);
+  // Lo scontrino disegna anche delle barre: al cambio di tema si ridisegna con i colori nuovi.
+  onThemeChange(() => {
+    renderTaxReceipt(context);
+  });
 }
 
 async function initializeWealth(context: AppContext): Promise<void> {
-  const { elements, state } = context;
-  const [accounts, inflation, wealth, households] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/wealth.json", isWealthSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot)
-  ]);
-  state.accounts = accounts;
-  state.inflation = inflation;
-  state.wealth = wealth;
-  state.households = households;
-  state.inflationIndex = inflation.index;
-  state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  const wealthScene = wealthScenes.find(item => item.id === requestedScene);
-  if (wealthScene) state.wealthSceneId = wealthScene.id;
-  renderInflationNote(context);
+  const { state } = context;
+  try {
+    // Come per il debito: i dati partono, il modulo della pagina arriva con import(), le schede e
+    // la riga «Dove si colloca la tua famiglia?» nascono prima dei dati.
+    const data = Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/wealth.json", isWealthSnapshot),
+      fetchJson("/data/households.json", isHouseholdsSnapshot)
+    ]);
+    const { createWealthLocator, createWealthPlayground, renderWealthExplorer, restoreWealthLocation, wealthScenes } = await import("./app/wealth.ts");
+    context.playgrounds.set("wealth", createWealthPlayground(context));
+    context.playgrounds.set("wealthLocator", createWealthLocator(context));
+    const [accounts, inflation, wealth, households] = await data;
+    state.accounts = accounts;
+    state.inflation = inflation;
+    state.wealth = wealth;
+    state.households = households;
+    state.inflationIndex = inflation.index;
+    state.inflationBaseYear = accounts.coverage.latestActualYear;
+    rebuildDisplaySeries(context);
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const wealthScene = wealthScenes.find(item => item.id === requestedScene);
+    if (wealthScene) state.wealthSceneId = wealthScene.id;
+    renderInflationNote(context);
+    bindEvents(context);
+    playground(context, "wealthLocator").render();
+    renderWealthExplorer(context);
+    // Come su /pensioni e /debito-pubblico: ?scene= o l'ancora portano alla scheda, e aprono il
+    // dettaglio delle altre domande se la scheda sta lì dentro.
+    restoreWealthLocation();
+  } finally {
+    releaseWaitingCards();
+  }
+}
+
+// /disuguaglianza: come per la ricchezza, i dati partono, il modulo della pagina arriva con
+// import() (solo qui: page-start.ts lo precarica solo su questa pagina) e le tre schede nascono prima
+// dei dati. Niente euro in pagina, quindi niente indice dei prezzi e niente interruttore.
+async function initializeInequality(context: AppContext): Promise<void> {
+  const { state } = context;
+  try {
+    const data = fetchJson("/data/inequality.json", isInequalitySnapshot);
+    const { createInequalityPlayground, inequalityScenes, renderInequalityExplorer, restoreInequalityLocation } = await import("./app/inequality.ts");
+    context.playgrounds.set("inequality", createInequalityPlayground(context));
+    state.inequality = await data;
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const scene = inequalityScenes.find(item => item.id === requestedScene);
+    if (scene) state.inequalitySceneId = scene.id;
+    bindEvents(context);
+    renderInequalityExplorer(context);
+    restoreInequalityLocation();
+  } finally {
+    releaseWaitingCards();
+  }
+}
+
+// Pagina "Che cosa vuol dire?": il vocabolario ha un modulo suo, caricato solo qui come quelli
+// di redditi e regioni. Menu e tasti condivisi vivono in bindEvents; i dati degli esempi il
+// modulo li chiede da sé, e solo quando il lettore apre un esempio: la pagina si apre senza
+// scaricare nessuno snapshot.
+async function initializeVocabulary(context: AppContext): Promise<void> {
   bindEvents(context);
-  renderWealthPlacement(context);
-  renderWealthExplorer(context);
-  if (requestedScene)
-    requestAnimationFrame(() => {
-      must(elements.wealthPlayground, "#wealth-playground").scrollIntoView({ block: "center" });
-    });
+  const root = mustBe(document.querySelector("[data-vocabulary]"), HTMLElement, "[data-vocabulary]");
+  const { mountVocabulary } = await import("./vocabolario.ts");
+  mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
+}
+
+// Pagina «Che cosa dicono i conti, in un grafico?»: sette fatti, uno per scheda. Qui i tre snapshot
+// delle schede in vista; quelli delle quattro schede dietro «Altri quattro fatti» li chiede il modulo
+// quando il lettore apre il dettaglio. Titoli e didascalie sono già nell'HTML (build-leads): il
+// modulo disegna i grafici e i dettagli, e si ridisegna al cambio di tema e quando ECharts arriva.
+async function initializeInsights(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const root = mustBe(document.querySelector("[data-insights]"), HTMLElement, "[data-insights]");
+  const [stateAccount, comeVa, europeDebt, { mountInsights }] = await Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/come-va.json", isComeVaSnapshot),
+    fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot),
+    import("./in-un-grafico.ts")
+  ]);
+  const page = mountInsights(root, { stateAccount, comeVa, europeDebt }, { t, locale: LOCALE_TAG, fetchJson });
+  onThemeChange(page.redraw);
+  void echartsReady().then(() => {
+    page.redraw();
+  });
+}
+
+async function initializeIncomePage(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const { initializeIncome } = await import("./redditi.ts");
+  await initializeIncome({ t, locale: LOCALE_TAG });
 }
 
 async function initialize(context: AppContext): Promise<void> {
   const { elements } = context;
   try {
-    if (document.getElementById("income-form")) {
-      bindEvents(context);
-      const { initializeIncome } = await import("./redditi.ts");
-      await initializeIncome({ t, locale: LOCALE_TAG });
-    } else if (elements.pensionsDeck) await initializePensions(context);
-    else if (elements.debtDeck) await initializeDebt(context);
-    else if (elements.wealthDeck) await initializeWealth(context);
-    else if (elements.executionSummary) await initializeExecution(context);
-    else if (elements.analysisDeck) await initializeAnalysis(context);
-    else if (elements.taxForm) await initializeTaxes(context);
-    else if (elements.grid) await initializeCatalog(context);
-    // La pagina Europa monta il suo modulo a parte (initializeEuropeComparison), ma menu,
-    // hamburger e tasti condivisi vivono in bindEvents: senza questa riga il menu resta muto.
-    else if (document.querySelector("[data-europe], [data-regions], [data-come-va]")) bindEvents(context);
-    else await initializeHome(context);
+    // La pagina si riconosce con i selettori di src/site/page-start.ts, gli stessi da cui
+    // scripts/build-preloads.ts ricava i precarichi della testata.
+    const page = mainPage(selector => document.querySelector(selector) !== null);
+    switch (page) {
+      case "income":
+        await initializeIncomePage(context);
+        break;
+      case "pensions":
+        await initializePensions(context);
+        break;
+      case "debt":
+        await initializeDebt(context);
+        break;
+      case "wealth":
+        await initializeWealth(context);
+        break;
+      case "inequality":
+        await initializeInequality(context);
+        break;
+      case "execution":
+        await initializeExecution(context);
+        break;
+      case "analysis":
+        await initializeAnalysis(context);
+        break;
+      case "taxes":
+        await initializeTaxes(context);
+        break;
+      case "catalog":
+        await initializeCatalog(context);
+        break;
+      case "vocabulary":
+        await initializeVocabulary(context);
+        break;
+      case "insights":
+        await initializeInsights(context);
+        break;
+      // Europa, regioni e come-va montano il loro modulo a parte (initializeEuropeComparison e
+      // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
+      // questa riga il menu resta muto.
+      // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
+      case "ownModule":
+      case "static":
+        bindEvents(context);
+        break;
+      case "home":
+        await initializeHome(context);
+        break;
+      default:
+        assertNever(page, "pagina");
+    }
   } catch (error) {
     console.error(error);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
@@ -676,18 +773,61 @@ async function initialize(context: AppContext): Promise<void> {
 void initialize(ctx);
 
 // Il confronto europeo si carica per conto suo: se i dati Eurostat non arrivano, la pagina
-// del debito pubblico resta comunque utilizzabile con i soli dati italiani.
+// del debito pubblico resta comunque utilizzabile con i soli dati italiani. /europa legge
+// europe.json intero; il confronto dentro /debito-pubblico, fermo sul debito, legge la sua fetta
+// (europe-debt.json, 11 KB invece di 51): due funzioni, una per indirizzo, come in page-start.ts.
+// Su /europa la scheda della spesa per funzione ([data-europe-spending], europe-spending.ts) legge lo
+// stesso europe.json: una richiesta sola per le due parti, perché una seconda fetch dello stesso file
+// è un giro di rete in più (304) sul telefono lento.
 async function initializeEuropeComparison(): Promise<void> {
-  const root = document.querySelector("[data-europe]");
-  if (!root) return;
+  const root = document.querySelector("[data-europe-full]");
+  const spending = document.querySelector("[data-europe-spending]");
+  if (!root && !spending) return;
+  const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
+  await Promise.all([root ? mountEurope(root, data) : null, spending ? mountEuropeSpendingCard(spending, data) : null]);
+}
+
+async function mountEuropeSpendingCard(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
   try {
-    const [snapshot, { mountEuropeComparison }] = await Promise.all([fetchJson("/data/europe.json", isEuropeSnapshot), import("./europe.ts")]);
+    const [snapshot, { mountEuropeSpending }] = await Promise.all([data, import("./europe-spending.ts")]);
+    const card = mustBe(root, HTMLElement, "[data-europe-spending]");
+    let dispose: (() => void) | null = null;
+    const draw = (): void => {
+      dispose?.();
+      dispose = mountEuropeSpending(card, snapshot, { t, locale: LOCALE_TAG });
+    };
+    draw();
+    // Come il confronto: i colori del grafico sono cotti dentro setOption, al cambio di tema si rimonta.
+    onThemeChange(draw);
+  } catch (error) {
+    console.error(error);
+    root.removeAttribute("aria-busy");
+    const stage = root.querySelector("[data-spending-chart]");
+    if (stage) stage.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+  }
+}
+
+async function initializeEuropeDebt(): Promise<void> {
+  const root = document.querySelector("[data-europe-debt]");
+  if (root) await mountEurope(root, fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot));
+}
+
+async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
+  try {
+    // La risposta, la classifica in parole e le tabelle non aspettano la libreria dei grafici:
+    // europe.ts scrive tutto appena arrivano i dati e chiede ECharts al primo grafico, che si disegna
+    // quando la libreria è pronta (D35).
+    const [snapshot, { mountEuropeComparison }] = await Promise.all([data, import("./europe.ts")]);
     // Il restringimento sta dentro il try apposta: se [data-europe] non fosse un nodo HTML
     // il codice di prima falliva qui su root.dataset, e il catch mostrava il messaggio di
     // ripiego. Con mustBe cambia il tipo dell'errore, non la strada che prende.
     const europeRoot = mustBe(root, HTMLElement, "[data-europe]");
+    // Il montaggio restituisce la sua pulizia (l'osservatore delle misure e le istanze ECharts): si
+    // chiama prima di rimontare, o a ogni cambio di tema restavano in memoria i grafici di prima.
+    let disposeEurope: (() => void) | null = null;
     const drawEurope = (): void => {
-      mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
+      disposeEurope?.();
+      disposeEurope = mountEuropeComparison(europeRoot, snapshot, { t, locale: LOCALE_TAG });
     };
     drawEurope();
     // I colori dei grafici ECharts sono cotti dentro setOption: cambiare il tema senza ridisegnare
@@ -698,10 +838,15 @@ async function initializeEuropeComparison(): Promise<void> {
     console.error(error);
     root.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Disegnato o fallito, il riquadro non è più in attesa: main:has([aria-busy]) in styles.css
+    // smette di tenere uno schermo intero per lui.
+    root.removeAttribute("aria-busy");
   }
 }
 
 void initializeEuropeComparison();
+void initializeEuropeDebt();
 
 // Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
 // Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
@@ -721,10 +866,16 @@ async function initializeRegions(): Promise<void> {
         console.error(error);
         return null;
       }),
+      // Le cifre e le tabelle non aspettano la libreria dei grafici: regioni.ts la chiede al
+      // montaggio e disegna i grafici quando è pronta.
       import("./regioni.ts")
     ]);
+    // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
+    // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
+    let disposeRegions: (() => void) | null = null;
     const drawRegions = (): void => {
-      mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+      disposeRegions?.();
+      disposeRegions = mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
     };
     drawRegions();
     onThemeChange(drawRegions);
@@ -732,6 +883,9 @@ async function initializeRegions(): Promise<void> {
     console.error(error);
     root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // Come per il confronto europeo: finita l'attesa, il riquadro non tiene più il posto.
+    root.removeAttribute("aria-busy");
   }
 }
 
@@ -743,17 +897,64 @@ async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
   try {
+    // La frase d'apertura è già nell'HTML; risposta, cifre e tabella si scrivono appena arrivano i
+    // dati, senza aspettare la libreria dei grafici. La scheda si rimonta una volta quando ECharts è
+    // pronto, come al cambio di tema: le scelte del lettore stanno nell'indirizzo e restano.
     const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
     const drawComeVa = (): void => {
       mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
     };
     drawComeVa();
     onThemeChange(drawComeVa);
+    void echartsReady().then(library => {
+      if (library && root.isConnected) drawComeVa();
+    });
   } catch (error) {
     console.error(error);
     root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
+  } finally {
+    // L'attesa finisce comunque: disegnata la scheda, o scritto l'avviso, la sagoma non tiene più
+    // il posto (mountComeVa la toglie già a fine disegno; qui anche quando qualcosa fallisce).
+    root.removeAttribute("aria-busy");
   }
 }
 
 void initializeComeVa();
+
+// Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
+// petrolifero della Commissione europea). Si monta come Europa, Regioni e «Come va»: un modulo
+// suo, caricato solo qui.
+async function initializeEuroJourney(): Promise<void> {
+  const root = document.querySelector("[data-euro-journey]");
+  if (!root) return;
+  try {
+    const [snapshot, { mountEuroJourney, refreshEuroJourneyLead }] = await Promise.all([
+      fetchJson("/data/euro-journey.json", isEuroJourneySnapshot),
+      import("./euro-journey.ts")
+    ]);
+    const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
+    // La frase d'apertura è già nell'HTML (scripts/build-leads.ts, dalla stessa euroJourneyLead):
+    // qui si riscrive solo se lo snapshot arrivato dice altro, così la pagina non si muove.
+    refreshEuroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
+    const drawJourney = (): void => {
+      mountEuroJourney(journeyRoot, { snapshot }, { t, locale: LOCALE_TAG });
+    };
+    drawJourney();
+    onThemeChange(drawJourney);
+    // Le schede non aspettano la libreria dei grafici: si rimontano una volta quando è pronta (o,
+    // se non arriva, per scrivere «grafico non disponibile» al posto del disegno).
+    void echartsReady().then(() => {
+      if (journeyRoot.isConnected) drawJourney();
+    });
+  } catch (error) {
+    console.error(error);
+    root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.setAttribute("role", "alert");
+  } finally {
+    // Le sagome dell'HTML tengono il posto finché la pagina non è disegnata, anche se fallisce.
+    root.removeAttribute("aria-busy");
+  }
+}
+
+void initializeEuroJourney();

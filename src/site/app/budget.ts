@@ -1,8 +1,9 @@
 // Le voci del bilancio dello Stato: i nomi ufficiali riscritti in italiano corrente
-// (missioni, categorie economiche, macroaggregati) e le somme prese dai capitoli del
-// rendiconto. Il nome ufficiale resta sempre raggiungibile accanto a quello riscritto.
+// (missioni, categorie economiche, macroaggregati). Il nome ufficiale resta sempre
+// raggiungibile accanto a quello riscritto. Le somme dei capitoli del rendiconto (spese
+// finali ed entrate finali, legge di bilancio, pagato, accertato) stanno in budget-totals.ts.
 
-import type { AccountDeepDetails, AccountDetailItem, AccountDetails, BudgetExecutionYear, RevenueCollectionYear, StateAccountRow } from "../types.ts";
+import type { AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { tidyLabel } from "./format.ts";
 import { t } from "./i18n.ts";
 
@@ -171,6 +172,25 @@ export function missionBreakdown(row: StateAccountRow, missionCode: string): Mis
   return [...parts.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
 }
 
+// Due cifre degli interessi dello stesso bilancio dello Stato, tutte e due previsioni definitive:
+// la home mostra la voce «Oneri del debito pubblico» della spesa corrente (macroaggregato 7 del
+// rendiconto, «Interessi e oneri sul debito»), /debito-pubblico la riga «Spese per interessi» del
+// dataset dei saldi. Le due tabelle classificano le voci in modo diverso e non coincidono: la frase lo
+// dice nei dettagli di tutte e due le schede, con la cifra dell'altra, così nessuno vede due numeri per
+// la stessa cosa senza spiegazione. null se l'anno non ha il macroaggregato.
+export function interestGapNote(published: StateAccountRow, format: (value: number) => string, page: "home" | "debt", revalued: boolean): string | null {
+  const charges = published.details.currentSpending.find(item => item.code === "7")?.value;
+  if (charges === undefined || !Number.isFinite(charges)) return null;
+  // Ogni scheda scrive solo la cifra dell'altra: la sua sta già nella risposta e nel grafico (SITO-74,
+  // una cifra al massimo due volte per scheda). Le cifre sono sempre quelle del rendiconto come
+  // pubblicato (published): con «Rivalutato a oggi» acceso la frase lo dice.
+  const text =
+    page === "home"
+      ? t`In Debito pubblico gli interessi del ${published.year} sono ${format(published.actual.interestSpending)}: è la riga «Spese per interessi» dei saldi del bilancio, mentre qui «Interessi e oneri sul debito» è la voce «Oneri del debito pubblico» della spesa corrente. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`
+      : t`Nella home «Interessi e oneri sul debito» del ${published.year} vale ${format(charges)}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per interessi» dei saldi del bilancio. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.`;
+  return revalued ? `${text} ${t`La cifra è come pubblicata, senza rivalutazione.`}` : text;
+}
+
 export function missionValue(row: StateAccountRow, missionCode: string): number {
   return SPENDING_GROUPS.reduce(
     (total: number, group) =>
@@ -247,72 +267,10 @@ export function budgetCategoryLabel(item: BudgetCategoryLike, isSpesa: boolean):
   return readable ?? tidyLabel(item.label);
 }
 
-// Spese finali ed entrate finali dai capitoli: il rendiconto per capitolo include anche
-// il rimborso dei prestiti (categoria 61) e i nuovi prestiti (titolo IV), che nel resto
-// del sito restano fuori dai totali "finali". Qui si sommano le voci senza quelle due.
-const EXCLUDED_SPENDING_CODE = "61";
-const EXCLUDED_REVENUE_CODE = "4";
-
-export interface SpendingExecutionTotals {
-  initial: number;
-  variations: number;
-  definitive: number;
-  paidCompetence: number;
-  paidResiduals: number;
-}
-
-export interface RevenueCollectionTotals {
-  initial: number;
-  variations: number;
-  definitive: number;
-  assessed: number;
-  paidToTreasury: number;
-  awaitingTransfer: number;
-  awaitingCollection: number;
-  collected: number;
-}
-
-export function spendingExecutionTotals(row: BudgetExecutionYear): SpendingExecutionTotals {
-  const totals: SpendingExecutionTotals = { initial: 0, variations: 0, definitive: 0, paidCompetence: 0, paidResiduals: 0 };
-  for (const item of row.categories) {
-    if (item.code === EXCLUDED_SPENDING_CODE) continue;
-    totals.initial += item.initial;
-    totals.variations += item.variations;
-    totals.definitive += item.definitive;
-    totals.paidCompetence += item.paidCompetence;
-    totals.paidResiduals += item.paidResiduals;
-  }
-  return totals;
-}
-
-export function revenueCollectionTotals(row: RevenueCollectionYear): RevenueCollectionTotals {
-  const totals: RevenueCollectionTotals = {
-    initial: 0,
-    variations: 0,
-    definitive: 0,
-    assessed: 0,
-    paidToTreasury: 0,
-    awaitingTransfer: 0,
-    awaitingCollection: 0,
-    collected: 0
-  };
-  for (const item of row.categories) {
-    if (item.code === EXCLUDED_REVENUE_CODE) continue;
-    totals.initial += item.initial;
-    totals.variations += item.variations;
-    totals.definitive += item.definitive;
-    totals.assessed += item.assessed;
-    totals.paidToTreasury += item.paidToTreasury;
-    totals.awaitingTransfer += item.awaitingTransfer;
-    totals.awaitingCollection += item.awaitingCollection;
-    totals.collected += item.collected;
-  }
-  return totals;
-}
-
 // I macroaggregati del rendiconto arrivano col nome tecnico e con l'abbreviazione
-// "c/capitale": nelle bolle li scriviamo in italiano corrente, e la riga di lettura
-// tiene visibile il nome ufficiale ("Nel rendiconto: …") come nella ricevuta delle tasse.
+// "c/capitale": nell'elenco del conto sul telefono li scriviamo in italiano corrente, e il
+// dettaglio che la riga apre tiene visibile il nome ufficiale («Nel rendiconto: …»), come la
+// ricevuta delle tasse.
 export const SPENDING_MACRO_LABELS = {
   "currentSpending:1": t`Funzionamento dello Stato`,
   "currentSpending:2": t`Interventi e trasferimenti`,

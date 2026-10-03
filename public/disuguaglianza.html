@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Quanto è diseguale l’Italia: indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati, con i dati Eurostat dell’indagine EU-SILC.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/disuguaglianza">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/disuguaglianza">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/disuguaglianza">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/disuguaglianza">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Disuguaglianza dei redditi in Italia: indice di Gini e rischio di povertà · Come siamo messi?">
+    <meta property="og:description" content="Quanto è diseguale l’Italia: indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati, con i dati Eurostat dell’indagine EU-SILC.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/disuguaglianza">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Disuguaglianza dei redditi in Italia: indice di Gini e rischio di povertà · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inequality.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/inequality-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="eurostat">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
+        <a href="/en/disuguaglianza" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="disuguaglianza">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> Eurostat EU-SILC · Italia e Unione europea</p>
+            <h1 id="disuguaglianza-title">Quanto è diseguale l’Italia?</h1>
+          </div>
+          <p><b id="inequality-intro-answer" data-lead="inequality">Nel 2025 (redditi del 2024) l’indice di Gini dell’Italia è 31,0: più alto del dato dell’UE-27 (29,2).</b> L’indice di Gini va da 0, se tutti hanno lo stesso reddito, a 100, se una sola persona ha tutto il reddito. I dati vengono dall’indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT.</p>
+        </div>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-gini" data-skeleton aria-labelledby="inequality-gini-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-gini-title">Come cambia la disuguaglianza dei redditi?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-gini-card-label">2025, indice di Gini del reddito in Italia</span><b data-lead="inequality-gini-card-value">31,0</b></div></div></div>
+            <div class="playground-controls" id="inequality-gini-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-gini-stage"></div>
+          <p class="card-caption" id="inequality-gini-boundary">Indice di Gini del reddito disponibile: 0 se tutti hanno lo stesso reddito, 100 se uno solo ha tutto. In grigio tratteggiato l’UE-27. Tocca il grafico per scegliere un anno.</p>
+          <details class="card-details" id="inequality-gini-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-gini-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-gini-method"></div><p id="inequality-gini-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-poverty" data-skeleton aria-labelledby="inequality-poverty-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-poverty-title">Quante persone sono a rischio di povertà?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-poverty-card-label">2025, persone a rischio di povertà in Italia</span><b data-lead="inequality-poverty-card-value">18,6%</b></div></div></div>
+            <div class="playground-controls" id="inequality-poverty-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-poverty-stage"></div>
+          <p class="card-caption" id="inequality-poverty-boundary">Quota di persone con un reddito sotto il 60% della mediana nazionale (il reddito di chi sta a metà). In grigio tratteggiato l’UE-27.</p>
+          <details class="card-details" id="inequality-poverty-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-poverty-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-poverty-method"></div><p id="inequality-poverty-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="inequality-europe" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="inequality-europe-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="inequality-europe-title">Dove sta l’Italia fra i 27 Stati UE?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-europe-card-label">2025, posizione dell’Italia per indice di Gini</span><b data-lead="inequality-europe-card-value">6ª su 27</b></div></div></div>
+            <div class="playground-controls" id="inequality-europe-controls"></div>
+          </header>
+          <div class="playground-stage" id="inequality-europe-stage"></div>
+          <p class="card-caption" id="inequality-europe-boundary" data-lead="inequality-europe-caption">Indice di Gini 2025: primo è lo Stato con i redditi più diseguali, non il peggiore. Posizioni: calcolo del portale.</p>
+          <details class="card-details" id="inequality-europe-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="inequality-europe-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="inequality-europe-method"></div><p id="inequality-europe-source"></p></footer>
+            </div>
+          </details>
+        </article>
+        <p class="next-chapter"><a href="/ricchezza">Continua: quanto sono ricche le famiglie italiane, e come è diviso il patrimonio&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>L’indice di Gini e il tasso di rischio di povertà vengono da Eurostat, indagine EU-SILC sul reddito e le condizioni di vita, che per l’Italia conduce ISTAT.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulla disuguaglianza.</div>
+  </body>
+</html>

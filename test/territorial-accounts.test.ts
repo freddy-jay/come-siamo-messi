@@ -15,9 +15,12 @@ import {
   type CptRow,
   type TerritorialAccountsDraft
 } from "../scripts/sync-territorial-accounts.ts";
-import { isTerritorialAccountsSnapshot } from "../src/site/types.ts";
+import { isTerritorialAccountsSnapshot, type TerritorialAccountsSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
+import { readSiteModule } from "../scripts/site-modules.ts";
+import { EN } from "../src/site/i18n/en.ts";
+import { residualChartLabels, residualTableRows } from "../src/site/regioni-model.ts";
 
 const REVENUE = SOURCE_FILES[0];
 
@@ -197,4 +200,89 @@ void test("lo snapshot locale è coerente, dichiarato come fonte esterna a BDAP 
   // basso vuol dire che il file è cambiato di unità o di universo.
   assert.ok(totals.revenue > 800_000 && totals.spending > 800_000, `totali ${JSON.stringify(totals)} in milioni: unità o universo cambiati?`);
   assert.ok(snapshot.regions.some(region => region.name === "Lombardia") && snapshot.regions.some(region => region.name.includes("Trento")));
+});
+
+// Il titolo della pagina è la domanda del menu, parola per parola, in italiano e in inglese, come su
+// /pensioni: chi arriva dal menu ritrova la domanda che ha scelto. Sotto, la risposta la scrive il
+// codice dentro la frase d'apertura, e nessun mazzo di schede si mette fra la risposta e il grafico.
+// Sopra la domanda c'è l'occhiello di ogni pagina (D9): il trattino, poi fonte e ambito.
+void test("/regioni apre con la domanda del menu e la risposta, senza mazzo di schede", async () => {
+  const question = "Quali regioni versano più di quanto ricevono?";
+  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
+  assert.match(nav, new RegExp(`href: "/regioni",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
+  for (const [page, title] of [
+    ["../public/regioni.html", question],
+    ["../public/en/regioni.html", EN[question]]
+  ] as const) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    // Un <br> è un a capo deciso dalla copia, non una parola.
+    const heading = /<h1[^>]*>([\s\S]*?)<\/h1>/
+      .exec(html)?.[1]
+      ?.replace(/<br\s*\/?>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    assert.equal(heading, title, `${page}: il titolo`);
+    assert.match(
+      html,
+      /<p><b data-regions-lead data-lead="regions">[^<]*\d[^<]*<\/b> <span data-lead="regions-ends">[^<]*\d/,
+      `${page}: la risposta con le cifre è già nell'HTML`
+    );
+    assert.match(
+      html,
+      /<p class="eyebrow"><span><\/span> Conti Pubblici Territoriali · Presidenza del Consiglio<\/p>\s*<h1/,
+      `${page}: l'occhiello sopra la domanda`
+    );
+  }
+  const source = readSiteModule("regioni.ts");
+  assert.doesNotMatch(source, /question-deck|role="tablist"/, "niente mazzo di schede fra la risposta e il grafico");
+});
+
+// La nota sul Lazio dice la regola della guida dei Conti Pubblici Territoriali con la sua data (2007)
+// e porta al paragrafo che la scrive, poi all'aggiornamento del 2022 che ha cambiato la base della
+// spesa dei ministeri: tutti e due sul sito della Presidenza del Consiglio. La regola, non una
+// spiegazione inventata.
+void test("la nota sul Lazio cita la guida CPT del 2007 e l'aggiornamento del 2022, sul dominio ufficiale", () => {
+  const source = readSiteModule("regioni.ts");
+  for (const name of ["CPT_GUIDE_URL", "CPT_UPDATE_2022_URL"]) {
+    const url = new RegExp(`const ${name} = "([^"]+)"`).exec(source)?.[1];
+    assert.ok(url, `${name}: l'indirizzo sta in una costante con nome`);
+    assert.match(new URL(url).hostname, /(^|\.)politichecoesione\.governo\.it$/, `${name} sul dominio ufficiale`);
+  }
+  assert.match(
+    source,
+    /Un’avvertenza sul Lazio: secondo la guida CPT del 2007,[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_GUIDE_URL\}#page=91`\)\}"/,
+    "la nota data la regola e porta alla pagina del paragrafo 5.1"
+  );
+  assert.match(source, /t`Guida CPT del 2007, paragrafo 5\.1`/);
+  assert.match(
+    source,
+    /t`Dal 2022, per la spesa dei ministeri,[^`]*`\)\} <a href="\$\{escapeHtml\(`\$\{CPT_UPDATE_2022_URL\}#page=3`\)\}"/,
+    "e cita l'aggiornamento del 2022"
+  );
+});
+
+// Il residuo si arrotonda una volta sola: la colonna dei valori del grafico e la tabella lo scrivono
+// uguale, per ogni anno e ogni territorio. Prima il grafico riceveva miliardi già arrotondati a due
+// decimali e li riarrotondava a uno: Veneto 2023 era +13,3 nel grafico e +13,2 nella tabella.
+void test("il grafico e la tabella del residuo scrivono la stessa cifra, ogni anno e ogni territorio", async () => {
+  const path = fileURLToPath(new URL("../public/data/territorial-accounts.json", import.meta.url));
+  const snapshot: unknown = JSON.parse(await readFile(path, "utf8"));
+  if (!isTerritorialAccountsSnapshot(snapshot)) throw new SnapshotShapeError(path, "Snapshot territorial-accounts.json non nella forma attesa");
+  const accounts: TerritorialAccountsSnapshot = snapshot;
+  for (const locale of ["it-IT", "en-GB"]) {
+    for (const year of accounts.years) {
+      const chart = new Map<string, string>(residualChartLabels(accounts, year, locale).map(row => [row.name, row.label]));
+      const table = residualTableRows(accounts, year, locale);
+      assert.equal(chart.size, table.length, `${year}: stesse righe`);
+      for (const [name, , , cell] of table) assert.equal(chart.get(name), cell, `${locale} ${year} ${name}`);
+    }
+  }
+  const cells = new Map(residualTableRows(accounts, 2023, "it-IT").map(([name, , , cell]) => [name, cell]));
+  assert.equal(cells.get("Veneto"), "+13,2");
+  assert.equal(cells.get("Emilia Romagna"), "+13,3");
+  // La pagina usa queste due funzioni, e nessun arrotondamento a parte prima di ECharts.
+  const source = readSiteModule("regioni.ts");
+  assert.match(source, /residualChartLabels\(accounts, year, locale\)/);
+  assert.match(source, /residualTableRows\(accounts, year, locale\)/);
+  assert.doesNotMatch(source, /toFixed\(/, "nessun valore arrotondato prima del grafico");
 });

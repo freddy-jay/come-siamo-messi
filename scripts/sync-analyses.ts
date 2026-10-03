@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseDelimited } from "./sync-state-account.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+import { cancelOnFailure, exitOnFailure, fetchBdapCsv, fetchBdapJson, mapLimit } from "./bdap-fetch.ts";
 import { isCatalogSnapshot } from "../src/site/types.ts";
 import type {
   AnalysesDataset,
@@ -12,6 +13,7 @@ import type {
   CatalogResource,
   CatalogSnapshot,
   EmploymentBlock,
+  ExecutionSnapshot,
   EmploymentContract,
   EuropeanFundsBlock,
   EuropeanFundsQuarter,
@@ -36,7 +38,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DEFAULT_CATALOG = resolve(ROOT, "public/data/catalog.json");
 const DEFAULT_OUTPUT = resolve(ROOT, "public/data/analyses.json");
 const DATA_HOST = /(^|\.)rgs\.mef\.gov\.it$/i;
-const decoder = new TextDecoder("windows-1252");
+// Quanto si aspetta una risposta prima di ritentarla: i dump CSV delle opere pubbliche sono i
+// più pesanti, le pagine OData del SIOPE sono da mille righe.
+const CSV_TIMEOUT_MS = 180_000;
+const JSON_TIMEOUT_MS = 90_000;
 
 // Cronologia ufficiale dei governi (Presidenza del Consiglio): la stessa lista e le stesse
 // fonti sono riusate da sync-come-va.ts, così le fasce dei governi coincidono ovunque.
@@ -101,66 +106,20 @@ function sourceRecord(dataset: CatalogDataset, role: string): AnalysesDataset {
   };
 }
 
-async function fetchText(url: string, attempt = 1): Promise<string> {
-  try {
-    const response = await fetch(officialDataUrl(url), {
-      headers: { Accept: "text/csv", "User-Agent": "come-siamo-messi/0.3" },
-      signal: AbortSignal.timeout(180_000)
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status}: ${url}`);
-    return decoder.decode(await response.arrayBuffer());
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, 800 * attempt));
-    return fetchText(url, attempt + 1);
-  }
+// I CSV e i JSON di BDAP passano da scripts/bdap-fetch.ts: ritenta un 200 con dentro un errore
+// (JSON di CKAN, pagina HTML) invece di lasciarlo al parser, e alla fine dice indirizzo e inizio
+// del corpo. officialDataUrl resta prima, perché è lui a portare l'indirizzo del catalogo su https.
+// `signal` è quello di mapLimit o di cancelOnFailure: quando un fratello fallisce, il download in
+// corso e i suoi tentativi si fermano subito.
+async function fetchText(url: string, signal?: AbortSignal): Promise<string> {
+  return fetchBdapCsv(officialDataUrl(url), { timeoutMs: CSV_TIMEOUT_MS, signal });
 }
 
-// Il corpo JSON si legge fuori dal try di requestJson: si ritenta la rete e gli stati HTTP
-// diversi da 200, non un corpo malformato, che si fermava subito anche prima.
-async function fetchJson(url: URL): Promise<unknown> {
-  const response = await requestJson(url, 1);
-  return response.json();
-}
-
-async function requestJson(url: URL, attempt: number): Promise<Response> {
-  try {
-    const target = new URL(url);
-    if (!DATA_HOST.test(target.hostname)) throw new OfficialHostError(url.href, `Fonte JSON non ufficiale: ${url.href}`);
-    target.protocol = "https:";
-    const response = await fetch(target, {
-      headers: { Accept: "application/json", "User-Agent": "come-siamo-messi/0.3" },
-      signal: AbortSignal.timeout(90_000)
-    });
-    if (!response.ok) throw new ScriptError(`HTTP ${response.status}: ${target.href}`);
-    return response;
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, 800 * attempt));
-    return requestJson(url, attempt + 1);
-  }
-}
-
-// L'indice arriva dal ciclo di mapLimit, quindi l'elemento c'è sempre: il controllo serve al
-// tipo, non alla logica.
-function itemAt<Item>(items: readonly Item[], index: number): Item {
-  const item = items[index];
-  if (item === undefined) throw new ScriptError(`Elemento mancante all'indice ${index}.`);
-  return item;
-}
-
-async function mapLimit<Item, Result>(items: readonly Item[], limit: number, mapper: (item: Item, index: number) => Promise<Result>): Promise<Result[]> {
-  const results: Result[] = new Array<Result>(items.length);
-  let cursor = 0;
-  async function worker(): Promise<void> {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-      results[index] = await mapper(itemAt(items, index), index);
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
+async function fetchJson(url: URL, signal?: AbortSignal): Promise<unknown> {
+  const target = new URL(url);
+  if (!DATA_HOST.test(target.hostname)) throw new OfficialHostError(url.href, `Fonte JSON non ufficiale: ${url.href}`);
+  target.protocol = "https:";
+  return fetchBdapJson(target.href, { timeoutMs: JSON_TIMEOUT_MS, signal });
 }
 
 // ---------------------------------------------------------------------------
@@ -364,10 +323,13 @@ async function syncBudgetAndCollection(catalog: CatalogSnapshot, sources: Analys
   const last = years.at(-1);
   if (first === undefined || last === undefined) throw new SnapshotShapeError("RND_SPE_ELB_CAP_001", "Nessun esercizio con spesa ed entrata insieme.");
   console.log(`Analisi previsione/rendiconto e riscossione: ${first.year}–${last.year}…`);
-  return mapLimit(years, 3, async ({ year, dataset: spendingDataset }): Promise<YearlyExecution> => {
+  return mapLimit(years, 3, async ({ year, dataset: spendingDataset }, _index, signal): Promise<YearlyExecution> => {
     const revenueDataset = mustDataset(revenue.get(year), "RND_ENT_ELB_CAPAR_001");
     sources.push(sourceRecord(spendingDataset, "budget-execution"), sourceRecord(revenueDataset, "revenue-collection"));
-    const [spendingText, revenueText] = await Promise.all([fetchText(csvResource(spendingDataset).url), fetchText(csvResource(revenueDataset).url)]);
+    const [spendingText, revenueText] = await cancelOnFailure(
+      group => Promise.all([fetchText(csvResource(spendingDataset).url, group), fetchText(csvResource(revenueDataset).url, group)]),
+      signal
+    );
     return { year, spending: aggregateSpendingStages(table(spendingText)), collection: aggregateCollectionStages(table(revenueText)) };
   });
 }
@@ -392,9 +354,9 @@ async function syncMonthly(catalog: CatalogSnapshot, sources: AnalysesDataset[])
     })
     .sort((left, right) => left.year - right.year || left.month - right.month);
   console.log(`Esecuzione mensile: ${datasets.length} pubblicazioni…`);
-  const rows = await mapLimit(datasets, 6, async (item): Promise<MonthlySpendingMonth> => {
+  const rows = await mapLimit(datasets, 6, async (item, _index, signal): Promise<MonthlySpendingMonth> => {
     sources.push(sourceRecord(item.dataset, "monthly-execution"));
-    const { records, columns } = table(await fetchText(csvResource(item.dataset).url));
+    const { records, columns } = table(await fetchText(csvResource(item.dataset).url, signal));
     const totalIndex = required(columns, "Totale Pagato");
     const codeIndex = required(columns, "Codice Missione");
     const labelIndex = required(columns, "Missione");
@@ -472,16 +434,20 @@ async function syncWorks(catalog: CatalogSnapshot, sources: AnalysesDataset[]): 
   const paymentDatasets = regionalDatasets(catalog, "MOP_SAL_MON_REGXX_001");
   const codes = [...projectDatasets.keys()].filter(code => costDatasets.has(code) && paymentDatasets.has(code)).sort();
   console.log(`Opere pubbliche: aggregazione di ${codes.length} regioni…`);
-  return mapLimit(codes, 4, async (code): Promise<WorksRegion> => {
+  return mapLimit(codes, 4, async (code, _index, signal): Promise<WorksRegion> => {
     const projectDataset = mustDataset(projectDatasets.get(code), "MOP_PRG_MON_REGXX_001");
     const costDataset = mustDataset(costDatasets.get(code), "MOP_PDC_MON_REGXX_001");
     const paymentDataset = mustDataset(paymentDatasets.get(code), "MOP_SAL_MON_REGXX_001");
     sources.push(sourceRecord(projectDataset, "works-projects"), sourceRecord(costDataset, "works-costs"), sourceRecord(paymentDataset, "works-payments"));
-    const [projectText, costText, paymentText] = await Promise.all([
-      fetchText(csvResource(projectDataset).url),
-      fetchText(csvResource(costDataset).url),
-      fetchText(csvResource(paymentDataset).url)
-    ]);
+    const [projectText, costText, paymentText] = await cancelOnFailure(
+      group =>
+        Promise.all([
+          fetchText(csvResource(projectDataset).url, group),
+          fetchText(csvResource(costDataset).url, group),
+          fetchText(csvResource(paymentDataset).url, group)
+        ]),
+      signal
+    );
     const projectsTable = table(projectText);
     const costsTable = table(costText);
     const paymentsTable = table(paymentText);
@@ -590,8 +556,8 @@ function isODataPage(value: unknown): value is ODataPage {
   return typeof payload === "object" && payload !== null && "results" in payload && Array.isArray(payload.results);
 }
 
-async function fetchODataPage(url: URL): Promise<ODataPage> {
-  const payload = await fetchJson(url);
+async function fetchODataPage(url: URL, signal: AbortSignal): Promise<ODataPage> {
+  const payload = await fetchJson(url, signal);
   if (!isODataPage(payload)) throw new SnapshotShapeError(url.href, "Risposta OData senza d.results.");
   return payload;
 }
@@ -664,11 +630,11 @@ interface SiopeRow {
   readonly amount: number;
 }
 
-async function fetchSiopeDecember(dataset: CatalogDataset, year: number): Promise<SiopeRow[]> {
+async function fetchSiopeDecember(dataset: CatalogDataset, year: number, signal: AbortSignal): Promise<SiopeRow[]> {
   const resource = odataResource(dataset);
   const firstUrl = new URL(officialDataUrl(resource.url));
   firstUrl.searchParams.set("$top", "1");
-  const first = await fetchODataPage(firstUrl);
+  const first = await fetchODataPage(firstUrl, signal);
   const sample = first.d.results[0];
   if (sample === undefined) throw new SnapshotShapeError(dataset.id, `Schema SIOPE inatteso per ${dataset.title}.`);
   const keys = siopeKeys(sample, dataset);
@@ -678,7 +644,7 @@ async function fetchSiopeDecember(dataset: CatalogDataset, year: number): Promis
     url.searchParams.set("$filter", `${keys.monthKey} eq '${year}/12' and ${keys.entityType} eq 'CO'`);
     url.searchParams.set("$top", "1000");
     url.searchParams.set("$skip", String(skip));
-    const page = await fetchODataPage(url);
+    const page = await fetchODataPage(url, signal);
     results.push(
       ...page.d.results.map(record => ({
         provinceCode: textField(record, keys.provinceCode, url.href),
@@ -754,9 +720,9 @@ async function syncTerritories(catalog: CatalogSnapshot, sources: AnalysesDatase
     })
     .sort((left, right) => left.code.localeCompare(right.code));
   console.log(`SIOPE comuni ${year}: ${datasets.length} regioni…`);
-  const regionalRows = await mapLimit(datasets, 3, async item => {
+  const regionalRows = await mapLimit(datasets, 3, async (item, _index, signal) => {
     sources.push(sourceRecord(item.dataset, "territories"));
-    const rows = await fetchSiopeDecember(item.dataset, year);
+    const rows = await fetchSiopeDecember(item.dataset, year, signal);
     console.log(`  SIOPE regione ${item.code}: ${rows.length} righe di dicembre.`);
     return { code: item.code, rows };
   });
@@ -846,9 +812,9 @@ async function syncHealth(catalog: CatalogSnapshot, sources: AnalysesDataset[]):
   const regionalDataset = sortedYearDatasets(catalog, "SSN_CCE_REG_VOCCN_001").at(-1)?.dataset;
   const pharmaDataset = datasetsForFamily(catalog, "SSN_CCE_SFC_REGVA_001").sort((a, b) => b.updated.localeCompare(a.updated))[0];
   console.log(`Sanità: ${nationalDatasets.length} esercizi e confronto regionale…`);
-  const series = await mapLimit(nationalDatasets, 5, async ({ year, dataset }): Promise<HealthYear> => {
+  const series = await mapLimit(nationalDatasets, 5, async ({ year, dataset }, _index, signal): Promise<HealthYear> => {
     sources.push(sourceRecord(dataset, "health-national"));
-    const { records, columns } = table(await fetchText(csvResource(dataset).url));
+    const { records, columns } = table(await fetchText(csvResource(dataset).url, signal));
     const code = required(columns, "Codice Voce Contabile");
     const value = required(columns, "Importo Totale");
     const wanted = new Map(records.map(record => [cell(record, code), numeric(cell(record, value))] as const));
@@ -924,9 +890,9 @@ interface EmploymentYearDraft {
   ageTotal: number;
 }
 
-async function employmentText(dataset: CatalogDataset, sources: AnalysesDataset[]): Promise<string> {
+async function employmentText(dataset: CatalogDataset, sources: AnalysesDataset[], signal: AbortSignal): Promise<string> {
   sources.push(sourceRecord(dataset, "employment"));
-  return fetchText(csvResource(dataset).url);
+  return fetchText(csvResource(dataset).url, signal);
 }
 
 async function syncEmployment(catalog: CatalogSnapshot, sources: AnalysesDataset[]): Promise<EmploymentBlock> {
@@ -937,14 +903,16 @@ async function syncEmployment(catalog: CatalogSnapshot, sources: AnalysesDataset
   const exitsDataset = mustDataset(datasetsForFamily(catalog, "PCA_CES_STO_CONTR_001")[0], "PCA_CES_STO_CONTR_001");
   const agesDataset = mustDataset(datasetsForFamily(catalog, "PCA_ANZ_DIP_STOR_001")[0], "PCA_ANZ_DIP_STOR_001");
   console.log("Pubblico impiego: occupazione, ricambio e anzianità…");
-  const [fullText, partText, flexibleText, hiresText, exitsText, agesText] = await Promise.all([
-    employmentText(fullDataset, sources),
-    employmentText(partDataset, sources),
-    employmentText(flexibleDataset, sources),
-    employmentText(hiresDataset, sources),
-    employmentText(exitsDataset, sources),
-    employmentText(agesDataset, sources)
-  ]);
+  const [fullText, partText, flexibleText, hiresText, exitsText, agesText] = await cancelOnFailure(group =>
+    Promise.all([
+      employmentText(fullDataset, sources, group),
+      employmentText(partDataset, sources, group),
+      employmentText(flexibleDataset, sources, group),
+      employmentText(hiresDataset, sources, group),
+      employmentText(exitsDataset, sources, group),
+      employmentText(agesDataset, sources, group)
+    ])
+  );
   const yearly = new Map<number, EmploymentYearDraft>();
   const ensure = (year: number): EmploymentYearDraft => {
     const existing = yearly.get(year);
@@ -1045,9 +1013,9 @@ async function syncEuropeanFunds(catalog: CatalogSnapshot, sources: AnalysesData
     })
     .sort((left, right) => left.year - right.year || left.quarter - right.quarter);
   console.log(`Fondi UE: ${datasets.length} trimestri…`);
-  const quarters = await mapLimit(datasets, 6, async (item): Promise<EuropeanFundsQuarter> => {
+  const quarters = await mapLimit(datasets, 6, async (item, _index, signal): Promise<EuropeanFundsQuarter> => {
     sources.push(sourceRecord(item.dataset, "eu-funds"));
-    const { records, columns } = table(await fetchText(csvResource(item.dataset).url));
+    const { records, columns } = table(await fetchText(csvResource(item.dataset).url, signal));
     const valueIndex = required(columns, "Importo Accreditato UE");
     const sourceIndex = required(columns, "Descr Estesa Fonte Finanziaria");
     const sourceTotals = new Map<string, number>();
@@ -1091,12 +1059,37 @@ async function readCatalog(path: string): Promise<CatalogSnapshot> {
   return payload;
 }
 
+// Le pubblicazioni che /previsto-e-speso cita: le stesse due che legge (rendiconto delle spese e
+// delle entrate).
+const EXECUTION_ROLES: readonly string[] = ["budget-execution", "revenue-collection"];
+
+// execution.json: la parte di analyses.json che legge /previsto-e-speso, così la pagina scarica il
+// rendiconto voce per voce e non i 4,4 MB delle altre analisi. Stessi valori, nessun calcolo: un
+// test controlla che il file pubblicato sia proprio questo ritaglio di analyses.json.
+export function buildExecutionSnapshot(analyses: ExecutionSnapshot): ExecutionSnapshot {
+  return {
+    source: {
+      name: analyses.source.name,
+      retrievedAt: analyses.source.retrievedAt,
+      datasets: analyses.source.datasets.filter(dataset => EXECUTION_ROLES.includes(dataset.role))
+    },
+    budgetExecution: analyses.budgetExecution,
+    revenueCollection: analyses.revenueCollection
+  };
+}
+
 export interface SyncAnalysesOptions {
   readonly catalogPath?: string;
   readonly output?: string;
+  // Il ritaglio per /previsto-e-speso; di norma accanto ad analyses.json.
+  readonly executionOutput?: string;
 }
 
-export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEFAULT_OUTPUT }: SyncAnalysesOptions = {}): Promise<AnalysesSnapshot> {
+export async function syncAnalyses({
+  catalogPath = DEFAULT_CATALOG,
+  output = DEFAULT_OUTPUT,
+  executionOutput = resolve(dirname(output), "execution.json")
+}: SyncAnalysesOptions = {}): Promise<AnalysesSnapshot> {
   const catalog = await readCatalog(catalogPath);
   const sources: AnalysesDataset[] = [];
   const budgetCollection = await syncBudgetAndCollection(catalog, sources);
@@ -1128,13 +1121,14 @@ export async function syncAnalyses({ catalogPath = DEFAULT_CATALOG, output = DEF
   await writeFile(temporary, `${JSON.stringify(snapshot, null, 2)}\n`);
   await rename(temporary, output);
   console.log(`Snapshot analisi scritto in ${output}.`);
+  // Stessa scrittura atomica per il ritaglio: compatto, perché lo scarica il telefono.
+  const executionTemporary = `${executionOutput}.tmp`;
+  await writeFile(executionTemporary, `${JSON.stringify(buildExecutionSnapshot(snapshot))}\n`);
+  await rename(executionTemporary, executionOutput);
+  console.log(`Ritaglio per /previsto-e-speso scritto in ${executionOutput}.`);
   return snapshot;
 }
 
 const entryPoint = process.argv[1];
 const isDirectRun = entryPoint !== undefined && import.meta.url === pathToFileURL(resolve(entryPoint)).href;
-if (isDirectRun)
-  syncAnalyses().catch((error: unknown) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
+if (isDirectRun) syncAnalyses().catch(exitOnFailure);

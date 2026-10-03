@@ -16,7 +16,9 @@ const RULES: readonly { readonly rule: string; readonly pattern: RegExp }[] = [
   { rule: "@ts-nocheck", pattern: /@ts-nocheck\b/ },
   { rule: "@ts-expect-error senza motivo (' -- perché')", pattern: /@ts-expect-error(?!.*\s--\s\S)/ },
   { rule: "any in JSDoc", pattern: /\{\s*(any|\*|Object|Function)\s*\}/ },
-  { rule: "any esplicito", pattern: /(?<![\w$])any(?![\w$])(?!\s*[:=]\s*["'`])/ },
+  // Un membro che si chiama any (`AbortSignal.any([...])`) è un metodo della piattaforma, non un
+  // tipo: il punto davanti lo distingue. `any` come tipo non ha mai un punto davanti.
+  { rule: "any esplicito", pattern: /(?<![\w$.])any(?![\w$])(?!\s*[:=]\s*["'`])/ },
   { rule: "doppio cast as unknown as", pattern: /\bas unknown as\b/ }
 ] as const;
 

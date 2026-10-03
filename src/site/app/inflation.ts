@@ -3,15 +3,9 @@
 // per gli anni scoperti il fattore è null e chi disegna una serie più lunga deve dirlo.
 
 import type { AppContext } from "../context.ts";
+import { publishedEuroNote } from "../leads.ts";
 import type { AccountAmounts, AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { t } from "./i18n.ts";
-
-// Il risultato del taglio: le righe rimaste e quante ne sono state tolte. Chi lo riceve
-// scrive la nota solo se trimmed non è zero.
-export interface InflationCoverageTrim<T> {
-  readonly rows: readonly T[];
-  readonly trimmed: number;
-}
 
 // Il secondo livello del rendiconto: per ogni codice del primo livello le sue voci.
 type DeepDetailGroup = Readonly<Record<string, readonly AccountDetailItem[]>>;
@@ -35,32 +29,97 @@ export function inflationFactor(ctx: AppContext, year: number): number {
 }
 
 // L'indice ISTAT parte dal 2003, come il conto dello Stato. Le serie Eurostat però risalgono
-// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e
-// il fallback a 1 di inflationFactor mescolerebbe valori nominali e rivalutati nella stessa
-// serie, inventando un salto che nei dati non c'è. Chi disegna serie più lunghe del 2003 deve
-// tagliarle qui e dirlo, invece di lasciar credere che siano tutte "rivalutate a oggi".
+// più indietro (il debito pubblico parte dal 1995): per quegli anni un fattore non esiste, e il
+// fallback a 1 di inflationFactor li lascia in euro come pubblicati. Le schede non tagliano la
+// serie: tutti gli anni pubblicati restano, quelli che l'indice non copre sono tratteggiati e lo
+// dicono (inflationCoverageNote), e le differenze si fanno solo fra anni con la stessa base
+// (samePriceBasis). Questo è il primo anno coperto, per le frasi che lo devono nominare.
 export function inflationCoverageStartYear(ctx: AppContext): number | null {
+  return inflationIndexYears(ctx)[0] ?? null;
+}
+
+// Gli anni che l'indice ISTAT copre, in ordine: il primo e l'ultimo servono alle frasi che dicono
+// perché un anno resta come pubblicato.
+function inflationIndexYears(ctx: AppContext): readonly number[] {
   const index = ctx.state.inflationIndex;
-  if (!index) return null;
-  const years = Object.keys(index)
+  if (!index) return [];
+  return Object.keys(index)
     .map(Number)
-    .filter(year => Number.isFinite(year));
-  return years.length ? Math.min(...years) : null;
+    .filter(year => Number.isFinite(year))
+    .sort((a, b) => a - b);
 }
 
-// Taglia una serie al primo anno coperto dall'indice, ma solo in modalità "rivalutato":
-// "come pubblicato" deve continuare a mostrare tutto quello che la fonte pubblica.
-export function trimToInflationCoverage<T extends { readonly year: number }>(ctx: AppContext, rows: readonly T[]): InflationCoverageTrim<T> {
-  if (ctx.state.valueMode !== "real") return { rows, trimmed: 0 };
-  const start = inflationCoverageStartYear(ctx);
-  if (start === null) return { rows, trimmed: 0 };
-  const kept = rows.filter(row => row.year >= start);
-  return { rows: kept, trimmed: rows.length - kept.length };
+// Due anni hanno la stessa base di prezzo quando sono tutti e due rivalutati o tutti e due
+// nominali: solo fra due così una differenza ha senso. In "come pubblicato" lo sono sempre.
+export function samePriceBasis(ctx: AppContext, yearA: number, yearB: number): boolean {
+  return ctx.state.valueMode !== "real" || (realFactor(ctx, yearA) === null) === (realFactor(ctx, yearB) === null);
 }
 
-export function inflationTrimNote(trimmed: number, sourceStartYear: number, shownStartYear: number): string {
-  if (!trimmed) return "";
-  return ` ${t`Con “Rivalutato a oggi” la serie parte dal ${shownStartYear}: l’indice ISTAT dei prezzi al consumo che usiamo comincia da lì, e gli anni precedenti (dal ${sourceStartYear} al ${shownStartYear - 1}) sono nascosti invece di comparire non rivalutati accanto a quelli rivalutati. Per l’intera serie, usa “Come pubblicato”.`}`;
+// La riga sopra il grafico quando la serie mescola le due basi: vuota se non le mescola.
+export function inflationCoverageNote(ctx: AppContext, years: readonly number[]): string {
+  if (ctx.state.valueMode !== "real" || !years.some(year => realFactor(ctx, year) === null)) return "";
+  return t`Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati: il tratteggio li distingue, e la linea si interrompe dove cambia la base.`;
+}
+
+// In quali euro è la cifra di una scheda, detto accanto alla cifra: con l'interruttore acceso
+// una risposta senza questa nota sarebbe un numero rivalutato spacciato per pubblicato.
+export function euroValueModeNote(ctx: AppContext, year?: number): string {
+  if (ctx.state.valueMode === "real" && year !== undefined && realFactor(ctx, year) === null)
+    return t`euro come pubblicati: l’indice ISTAT dei prezzi non copre il ${year}`;
+  return ctx.state.valueMode === "real" ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione` : publishedEuroNote(t);
+}
+
+// La stessa nota solo quando serve: con «Come pubblicato», che è la partenza, la dice una volta il
+// commutatore della pagina (D36), e ripeterla sotto ogni cifra in euro era rumore. Con «Rivalutato
+// a oggi» resta accanto alla cifra, perché lì il numero non è più quello della fonte.
+export function revaluedValueNote(ctx: AppContext, year?: number): string {
+  return ctx.state.valueMode === "real" ? euroValueModeNote(ctx, year) : "";
+}
+
+// La riga sotto una cifra in euro con la nota attaccata dopo « · » solo quando c'è.
+export function withRevaluedNote(ctx: AppContext, text: string, year?: number): string {
+  const note = revaluedValueNote(ctx, year);
+  return note ? `${text} · ${note}` : text;
+}
+
+// Sotto la cifra rivalutata, la cifra come la fonte l'ha pubblicata: il lettore vede tutte e due.
+// nominal è il valore dello snapshot, non quello già rivalutato (rivalutarlo due volte è l'errore
+// da evitare); derived dice che la cifra è un calcolo del portale e non un dato pubblicato.
+export function amountDisclosure(ctx: AppContext, year: number, nominal: number | null, formatValue: (value: number) => string, derived = false): string {
+  if (nominal === null || !Number.isFinite(nominal)) return t`Valore come pubblicato non disponibile.`;
+  // Nell'anno base la rivalutazione non cambia la cifra: riscriverla qui la stamperebbe per la terza
+  // volta nella scheda (risposta, grafico, nota; D27 ne vuole al più due). Lo si dice a parole.
+  if (ctx.state.valueMode === "real" && realFactor(ctx, year) === 1)
+    return t`È anche la cifra come pubblicata: il ${year} è l’anno base della rivalutazione, che non la cambia.`;
+  // Un anno che l'indice non copre resta come pubblicato, quindi la cifra sopra è già quella della
+  // fonte: la nota dice il fatto e non la ripete (D27).
+  if (ctx.state.valueMode === "real" && realFactor(ctx, year) === null) {
+    const years = inflationIndexYears(ctx);
+    const first = years[0];
+    const last = years.at(-1);
+    return first === undefined || last === undefined
+      ? t`Il ${year} non si può rivalutare: la cifra resta come pubblicata.`
+      : t`Il ${year} non si può rivalutare: l’indice ISTAT dei prezzi va dal ${first} al ${last}, quindi la cifra resta come pubblicata.`;
+  }
+  const published = derived ? t`Calcolo del portale, senza rivalutazione: ${formatValue(nominal)}.` : t`Come pubblicato: ${formatValue(nominal)}.`;
+  if (ctx.state.valueMode !== "real") return published;
+  return `${published} ${t`Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del ${ctx.state.inflationBaseYear}.`}`;
+}
+
+// La stessa nota appesa a un riquadro già scritto (la scheda fissa del bilancio su /pensioni),
+// solo con l'interruttore acceso: senza rivalutazione la cifra è già quella pubblicata.
+export function appendAmountDisclosure(
+  ctx: AppContext,
+  host: Element | null,
+  year: number,
+  nominal: number | null,
+  formatValue: (value: number) => string
+): void {
+  if (!host || ctx.state.valueMode !== "real") return;
+  const note = document.createElement("small");
+  note.className = "amount-disclosure";
+  note.textContent = amountDisclosure(ctx, year, nominal, formatValue);
+  host.append(note);
 }
 
 function scaleAmounts(values: AccountAmounts, factor: number): AccountAmounts {

@@ -1,28 +1,50 @@
-// Pagina delle pensioni: quanto spende lo Stato, chi la paga, quante persone la ricevono e
-// l'onda dei pensionamenti. La scheda in cima usa il rendiconto (BDAP), le scene usano
-// Eurostat (ESSPROS): la fonte è scritta sotto ogni grafico, mai mescolata.
+// Pagina delle pensioni: tre schede leggere (D38, «un grafico, un messaggio»): quanto spendiamo in
+// tutto (la spesa ESSPROS, con la frase-risposta in cima), quante persone lavorano per ogni
+// pensionato, da dove arrivano i soldi. La missione del bilancio dello Stato (BDAP) e le previsioni
+// di popolazione stanno in «Altre domande sulle pensioni», in fondo. Le schede usano Eurostat, la
+// scheda del bilancio il rendiconto: la fonte è scritta nei dettagli di ogni scheda, mai mescolata.
+// La scheda «Quanti beneficiari, per tipo di pensione?» non c'è più (D38, 2 ottobre 2026): la sua
+// nota sul 2017-2019 sta nei dettagli della spesa.
 
 import { missionSeriesPoints, missionValue } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { playground } from "../context.ts";
 import { assertNever, must } from "../errors.ts";
-import type { PensionCohortRow, PensionSceneId, PlaygroundController, SceneSelection, SceneView, StateAccountRow } from "../types.ts";
-import { categoryBarStage, echartsStage, mountCategoryBars, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
+import type {
+  PensionBeneficiariesRow,
+  PensionCohortRow,
+  PensionExpenditureRow,
+  PensionReceiptsRow,
+  PensionSceneId,
+  PensionsSnapshot,
+  PlaygroundController,
+  SceneSelection,
+  SceneView,
+  StateAccountRow
+} from "../types.ts";
+import { categoryListStage, lightChartStage, mountStageTimeLine, renderEchartsTimeLine } from "./charts.ts";
 import {
-  billionsAxisLabel,
   changePercent,
   decimalFormatter,
   escapeHtml,
   formatBillions,
   formatCompactMoney,
+  formatDate,
   formatPercent,
   formatPersonCount,
   formatPersonRound,
-  personAxisLabel
+  integerFormatter,
+  MONEY_FORMATTERS,
+  moneyAxis,
+  plainAxis
 } from "./format.ts";
 import { t } from "./i18n.ts";
-import { inflationCoverageStartYear, inflationFactor, inflationTrimNote, realFactor, trimToInflationCoverage } from "./inflation.ts";
-import { type PlaygroundScene, controlSelect, metric, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
+import { pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
+import { chartNoteCaption, pensionsSpendNote } from "../chart-notes.ts";
+import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
+import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
+import { sharePage } from "./nav.ts";
+import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, mountUnitSwitch, unavailableScene } from "./playground.ts";
 import { shareOf, unitView } from "./state.ts";
 
 // Lo snapshot di pensions.json omette la colonna dell'anno quando Eurostat non pubblica
@@ -78,6 +100,12 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   // In euro la spesa previdenziale sale sempre; in quota sulle spese finali si vede
   // un'altra cosa, cioè se sta prendendo più o meno posto nel bilancio.
   const view = unitView(ctx, "pension", "finalSpending");
+  // Anche questa scheda è leggera (D38): il commutatore degli euro sta una volta sola, in testa alla
+  // pagina, e «Tutti gli anni», il confronto e la tabella stanno nei suoi dettagli. Il corpo dei
+  // dettagli si registra sul palco del grafico, dove renderEchartsTimeLine lo cerca.
+  const stage = ctx.elements.pensionChart?.parentElement;
+  const detailsBody = pensionValue.closest("article")?.querySelector(":scope > .card-details > .card-details-body");
+  if (stage && detailsBody instanceof HTMLElement) ctx.cardDetails.set(stage, detailsBody);
   mountUnitSwitch(ctx, ctx.elements.pensionUnits, {
     key: "pension",
     baseId: "finalSpending",
@@ -87,26 +115,39 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   });
   // "+78,7% dal 2008" in euro come pubblicati dice più del doppio della crescita reale
   // (+32,6%). Il pannello del confronto trascinato lo sa già dire, ma solo a chi scopre il
-  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula.
-  const realChangeNote = ((): string => {
-    if (ctx.state.valueMode === "real") return t`già in euro di oggi, corretti per l’inflazione`;
-    if (baseline === null || !Number.isFinite(value)) return "";
+  // gesto: qui la riga piccola lo dice a tutti, con la stessa formula. La riga resta corta (la
+  // percentuale al netto dell'inflazione); la cifra in euro rivalutati e il perché stanno in
+  // «Metodo e limiti»: tutto nella didascalia si doveva leggere due volte.
+  const realChange = ((): { readonly caption: string; readonly method: string } => {
+    if (ctx.state.valueMode === "real") return { caption: t`già rivalutati a oggi, corretti per l’inflazione`, method: "" };
+    if (baseline === null || !Number.isFinite(value)) return { caption: "", method: "" };
     const factorNow = realFactor(ctx, row.year);
     const factorThen = realFactor(ctx, baseline.row.year);
-    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return "";
+    if (factorNow === null || factorThen === null || !Number.isFinite(factorNow) || !Number.isFinite(factorThen)) return { caption: "", method: "" };
     const realDelta = value * factorNow - baseline.value * factorThen;
-    const realPercent = changePercent(value * factorNow, baseline.value * factorThen);
-    return t`euro come pubblicati: in euro di oggi sono ${escapeHtml(formatBillions(realDelta, { signed: true }))} (${escapeHtml(formatPercent(realPercent))})`;
+    const realPercent = formatPercent(changePercent(value * factorNow, baseline.value * factorThen));
+    return {
+      caption: t`al netto dell’inflazione ${realPercent}`,
+      method: t`In euro come pubblicati, dal ${baseline.row.year} al ${row.year}: ${formatPercent(changePercent(value, baseline.value))}. Rivalutati a oggi con l’indice ISTAT dei prezzi al consumo gli euro del ${baseline.row.year} valgono di più, e la variazione al netto dell’inflazione è ${formatBillions(realDelta, { signed: true })} (${realPercent}). Calcolo del portale.`
+    };
   })();
+  const realChangeMethod = pensionValue.closest("article")?.querySelector("[data-pension-real-change]");
+  if (realChangeMethod instanceof HTMLElement) {
+    realChangeMethod.textContent = realChange.method;
+    realChangeMethod.hidden = realChange.method === "";
+  }
+  // La scheda ha l'anatomia delle altre: la cifra dell'anno è la risposta, sotto il titolo; il
+  // confronto col primo anno è una cifra di contorno, sotto il grafico.
   pensionValue.innerHTML = view.isShare
-    ? `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>
-    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)} punti`) : t`n.d.`}</b><small>${baselineShare !== null ? t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora` : t`serie non disponibile`}</small></div>
-  `
-    : `
-    <div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate` : t`dato non disponibile`}</small></div>
-    <div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? escapeHtml(formatPercent(changePercent(value, baseline.value))) : t`serie non disponibile`}${realChangeNote ? ` · ${realChangeNote}` : ""}</small></div>
-  `;
+    ? `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${share !== null ? escapeHtml(view.formatValue(share)) : t`n.d.`}</b><small>${share !== null ? `${t`delle spese finali autorizzate · ${escapeHtml(formatBillions(value))}`} · ${t`calcolo del portale`}` : `${t`dato non disponibile`} · ${escapeHtml(formatBillions(value))}`}</small></div>`
+    : `<div><span>${t`${row.year}, stanziato nel bilancio dello Stato`}</span><b>${escapeHtml(formatBillions(value))}</b><small>${share !== null ? `${t`${escapeHtml(decimalFormatter.format(share))}% delle spese finali autorizzate`} · ${t`calcolo del portale`}` : t`dato non disponibile`}</small></div>`;
+  const readout = view.isShare
+    ? `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${shareDelta !== null ? escapeHtml(t`${shareDelta > 0 ? "+" : ""}${decimalFormatter.format(shareDelta)}\u00a0punti`) : t`n.d.`}</b><small>${baselineShare !== null ? `${t`dal ${escapeHtml(view.formatValue(baselineShare))} di allora`} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`
+    : `<div><span>${t`Dal ${baseline?.row.year ?? t`n.d.`}`}</span><b>${longDelta !== null ? escapeHtml(formatBillions(longDelta, { signed: true })) : t`n.d.`}</b><small>${baseline !== null ? `${escapeHtml(formatPercent(changePercent(value, baseline.value)))}${realChange.caption ? ` · ${escapeHtml(realChange.caption)}` : ""} · ${t`calcolo del portale`}` : t`serie non disponibile`}</small></div>`;
+  if (ctx.elements.pensionReadout) ctx.elements.pensionReadout.innerHTML = readout;
+  // Con l'interruttore acceso, sotto la cifra rivalutata quella come il rendiconto la pubblica.
+  const publishedRow = ctx.state.accounts?.series.find(item => item.year === row.year);
+  appendAmountDisclosure(ctx, ctx.elements.pensionReadout, row.year, publishedRow ? missionValue(publishedRow, "025") : null, formatBillions);
   // La missione 025 vale zero fino al 2007: in quota deve sparire negli stessi anni in cui
   // sparisce in euro, o i due modi coprirebbero anni diversi e il confronto trascinato si
   // azzererebbe a ogni pressione dell'interruttore.
@@ -114,43 +155,48 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
     const amount = missionValue(item, "025");
     return amount ? view.value(amount, item) : null;
   });
-  renderEchartsTimeLine(ctx, ctx.elements.pensionChart, points, row.year, {
-    formatValue: view.formatValue,
-    shortFormat: view.shortFormat,
-    zeroBased: view.zeroBased,
-    money: view.money,
-    share: view.share,
-    ariaTitle: view.isShare ? t`Quota delle politiche previdenziali sulle spese finali dello Stato` : t`Politiche previdenziali nel bilancio dello Stato`,
-    onSelectYear: year => {
-      ctx.state.pensionCardYear = year;
-      renderPensionMissionCard(ctx);
-    }
-  });
-  // Il riassunto per chi usa uno screen reader: senza la quota la frase non la inventa, dice
-  // che manca e tiene lo stanziamento, che invece è pubblicato.
-  must(ctx.elements.pensionSummary, "#pension-summary").textContent =
-    share === null
-      ? t`Politiche previdenziali: nel ${row.year} erano stanziati ${formatBillions(value)}; la quota sulle spese finali non è disponibile per quell’anno.`
-      : view.isShare
-        ? t`Politiche previdenziali: stanziamento pari al ${view.formatValue(share)} delle spese finali nel ${row.year}, cioè ${formatBillions(value)}${baseline !== null && baselineShare !== null ? t`; era il ${view.formatValue(baselineShare)} nel ${baseline.row.year}` : ""}.`
-        : t`Politiche previdenziali: stanziati ${formatBillions(value)} nel ${row.year}, pari al ${decimalFormatter.format(share)}% delle spese finali${baseline !== null && longDelta !== null ? t`; ${formatBillions(longDelta, { signed: true })} dal ${baseline.row.year}` : ""}.`;
+  // La scheda vive in un dettaglio chiuso: il grafico si disegna quando il lettore lo apre (la
+  // pagina ridisegna al toggle), perché dentro un <details> chiuso la tela sarebbe larga zero.
+  if (!ctx.elements.pensionChart?.closest("details:not([open])"))
+    renderEchartsTimeLine(ctx, ctx.elements.pensionChart, points, row.year, {
+      formatValue: view.formatValue,
+      axis: view.axis,
+      zeroBased: view.zeroBased,
+      money: view.money,
+      share: view.share,
+      anatomy: true,
+      valueLabel: view.isShare ? t`Quota sulle spese finali` : t`Stanziato`,
+      ariaTitle: view.isShare ? t`Quota delle politiche previdenziali sulle spese finali dello Stato` : t`Politiche previdenziali nel bilancio dello Stato`,
+      onSelectYear: year => {
+        ctx.state.pensionCardYear = year;
+        renderPensionMissionCard(ctx);
+      }
+    });
+  // Il riassunto per chi usa uno screen reader dice che cosa disegna il grafico e dove stanno le
+  // cifre, senza ripeterle: la cifra dell'anno è già nella risposta e sul grafico (D27, al più due
+  // volte per scheda), e il grafico la annuncia anche come valore del cursore.
+  must(ctx.elements.pensionSummary, "#pension-summary").textContent = view.isShare
+    ? t`Quota della voce “Politiche previdenziali” sulle spese finali dello Stato, anno per anno: la quota dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`
+    : t`Stanziamenti della voce “Politiche previdenziali” del bilancio dello Stato, anno per anno: la cifra dell’anno scelto è sopra il grafico, quella di ogni anno nella tabella dei dettagli.`;
   // La parola "stanziati" viveva solo nel riassunto per lo screen reader: chi vede lo schermo
   // leggeva 122,2 mld senza sapere che è spesa autorizzata, e poche schermate sotto trovava
-  // 331,9 mld di spesa davvero sostenuta. La stessa frase, in chiaro, come nella scheda interessi.
+  // 331,9 mld di spesa davvero sostenuta. La frase lo dice in chiaro, senza ripetere le cifre
+  // della risposta qui sopra: lo stanziamento e la sua quota stavano tre volte nella stessa scheda.
   if (ctx.elements.pensionStory) {
     const opening =
       share === null
-        ? t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}: è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.`
-        : t`Nel ${row.year} per la missione “Politiche previdenziali” erano stanziati ${formatBillions(value)}, il ${decimalFormatter.format(share)}% delle spese finali autorizzate: è spesa che il bilancio autorizza, non spesa già sostenuta.`;
+        ? t`Lo stanziamento del ${row.year} è spesa che il bilancio autorizza, non spesa già sostenuta. La quota sulle spese finali non è disponibile per quell’anno.`
+        : t`Lo stanziamento del ${row.year} è spesa che il bilancio autorizza, non spesa già sostenuta.`;
     // Il titolo della scheda chiede quanto pesano le pensioni sul bilancio, ma la vista che si
-    // apre per prima è in euro: la riga dice subito com'è andata la quota, senza obbligare a
-    // premere l'interruttore. Serve la quota di entrambi gli anni: se ne manca una il confronto
-    // non si scrive, invece di confrontare un numero con un buco.
+    // apre per prima è in euro: la riga dice subito da dove parte la quota, senza obbligare a
+    // premere l'interruttore; la quota dell'anno scelto è nella risposta qui sopra. Serve la quota
+    // di entrambi gli anni: se ne manca una il confronto non si scrive, invece di confrontare un
+    // numero con un buco.
     const bothViews =
       baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali è passata dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture stanno nell’interruttore qui sopra.`}`
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali si passa dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} alla quota del ${row.year}: le due letture si scelgono sopra il grafico.`}`
         : "";
-    ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: per quello, guarda le schede qui sotto.`}`;
+    ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.`}`;
   }
   // È l'unico grafico della pagina senza fonte accanto: sul telefono il piè di pagina è a
   // diverse schermate di distanza, quindi lì la fonte in pratica non è raggiungibile.
@@ -165,40 +211,25 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
   ctx.elements.pensionChart?.classList.remove("is-loading");
 }
 
+// Le schede leggere non hanno occhiello sotto il titolo (D38: domanda, risposta, grafico): quello che
+// l'occhiello spiegava sta nei dettagli, in testa al metodo. Il titolo è anche nell'HTML.
 export const pensionScenes = [
-  {
-    id: "spend",
-    short: t`Quanto spendiamo`,
-    title: t`Quanto spende l’Italia in pensioni?`,
-    lead: t`La spesa pensionistica complessiva rilevata da Eurostat, non solo la quota che compare nel bilancio dello Stato.`
-  },
-  {
-    id: "funding",
-    short: t`Come si finanzia`,
-    title: t`Da dove arrivano i soldi delle pensioni?`,
-    lead: t`Contributi di lavoratori e datori di lavoro, fiscalità generale e altre entrate: il finanziamento è comune a tutta la protezione sociale, non solo alle pensioni.`
-  },
-  // Il titolo chiedeva "quante persone" ma il dato conta prestazioni: chi prende due pensioni
-  // conta due volte. La frase di lettura dice quello che il grafico disegna davvero (una sola
-  // linea, la somma) e chiama il flusso dei 65 anni per quello che è.
-  {
-    id: "pensioners",
-    short: t`Chi le riceve`,
-    title: t`Quanti beneficiari, per tipo di pensione?`,
-    lead: t`Quanti beneficiari, sommando vecchiaia, superstiti e invalidità: chi riceve due pensioni conta due volte. Accanto, quante persone compiono 65 anni ogni anno: è un flusso annuale, non la popolazione già in pensione.`
-  },
+  { id: "spend", title: t`Quanto spendiamo per le pensioni?` },
+  { id: "workers", title: t`Quante persone lavorano per ogni pensionato?` },
+  // Le entrate sono di tutta la protezione sociale, non delle sole pensioni: la domanda non lo
+  // promette, la didascalia lo dice.
+  { id: "funding", title: t`Da dove arrivano i soldi?` },
   // "L'età della pensione" era un'inferenza del portale, smentita dalla nota di confine della
   // stessa scheda; il grafico mostra un decennio, non "i prossimi decenni".
-  {
-    id: "retirement",
-    short: t`Chi si avvicina`,
-    title: t`Quante persone si avvicinano alla pensione?`,
-    lead: t`Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.`
-  }
+  { id: "retirement", title: t`Quante persone si avvicinano alla pensione?` }
 ] as const satisfies readonly PlaygroundScene<PensionSceneId>[];
 
-function pensionSelection(ctx: AppContext, id: PensionSceneId, defaults: SceneSelection): SceneSelection {
-  const selection: SceneSelection = { ...defaults, ...(ctx.state.pensionSelections[id] ?? {}) };
+// Le scelte del lettore in una scena. I valori di partenza (l'ultimo anno, i contributi, i 67 anni)
+// non si scrivono qui: la scena li legge con un ripiego nel punto in cui li usa. Quello che sta
+// nella scelta finisce nell'URL, e un valore di partenza nell'URL era un valore che nessuno aveva
+// scelto: il link dell'altra lingua lo portava con sé, e l'altra pagina si apriva sulla scheda.
+export function pensionSelection(ctx: AppContext, id: PensionSceneId): SceneSelection {
+  const selection: SceneSelection = ctx.state.pensionSelections[id] ?? {};
   ctx.state.pensionSelections[id] = selection;
   return selection;
 }
@@ -213,12 +244,6 @@ function pensionLagNote(ctx: AppContext, latestYear: number): string {
     : t`Il ${latestYear} è l’anno più recente pubblicato da Eurostat.`;
 }
 
-export function pensionValueModeNote(ctx: AppContext): string {
-  return ctx.state.valueMode === "real"
-    ? t`euro rivalutati a oggi (${ctx.state.inflationBaseYear}), corretti per l’inflazione`
-    : t`euro come pubblicati da Eurostat, senza rivalutazione`;
-}
-
 // Chi pubblica la serie: Eurostat, oppure la sigla del programma dentro Eurostat.
 interface PensionSourceOptions {
   readonly via?: string;
@@ -228,9 +253,51 @@ function pensionDatasetSource(ctx: AppContext, id: string, { via = "Eurostat" }:
   // Senza lo snapshot non si conosce l'indirizzo della serie: la fonte si nomina lo stesso,
   // senza il collegamento, invece di fermare la scena per un link mancante.
   const dataset = ctx.state.pensions?.source.datasets.find(item => item.id === id);
+  const read = pensionsReadNote(ctx);
   return dataset
-    ? t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>`
-    : t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.`;
+    ? t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT · <a href="${escapeHtml(dataset.apiUrl)}" target="_blank" rel="noreferrer">apri la serie ↗</a>${read}`
+    : t`Fonte: ${via}, dati trasmessi dall’Italia tramite ISTAT.${read}`;
+}
+
+// Il giorno in cui il portale ha letto i dati da Eurostat, in coda alla fonte (D38: la riga della
+// fonte dice anche quando è stata aggiornata).
+export function pensionsReadNote(ctx: AppContext): string {
+  const read = ctx.state.pensions?.source.retrievedAt;
+  return read ? ` · ${t`dati letti il ${formatDate(read)}`}` : "";
+}
+
+// La frase-risposta in cima alla pagina, scritta dai dati appena arrivano: l'ultimo anno della
+// spesa ESSPROS, come Eurostat la pubblica. Non segue il commutatore «Rivalutato a oggi», che vale
+// per le schede: una frase che cambiasse cifra senza dirlo sarebbe un numero rivalutato
+// spacciato per pubblicato.
+//
+// La frase la scrive anche scripts/build-leads.ts nell'HTML, dalla stessa pensionsLead: qui si
+// riscrive solo se lo snapshot arrivato dice qualcosa di diverso (un HTML rimasto indietro), così
+// il testo già sulla pagina non viene toccato.
+function renderPensionsIntro(ctx: AppContext): void {
+  const answer = ctx.elements.pensionsIntroAnswer;
+  const data = ctx.state.pensions;
+  if (!answer || !data) return;
+  const lead = pensionsLead(t, MONEY_FORMATTERS, data);
+  if (lead !== null && answer.textContent !== lead) answer.textContent = lead;
+}
+
+// Le righe che ogni scena disegna, scelte in un punto solo: la scena le usa per il grafico, e
+// pensionUrlValues per scartare dall'URL un anno che la serie non ha.
+function spendRows(data: PensionsSnapshot): readonly PensionExpenditureRow[] {
+  return data.expenditure.filter(row => publishedNumber(row.total) !== null);
+}
+
+function fundingRows(data: PensionsSnapshot): readonly PensionReceiptsRow[] {
+  return data.receipts.filter(row => publishedNumber(row.total) !== null);
+}
+
+// Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
+// una verrebbe disegnato come un crollo invece che come un buco.
+function beneficiaryRows(data: PensionsSnapshot): readonly PensionBeneficiariesRow[] {
+  return data.beneficiaries.filter(
+    row => publishedNumber(row.oldAge) !== null && publishedNumber(row.survivors) !== null && publishedNumber(row.disability) !== null
+  );
 }
 
 // Un anno della serie della spesa: il totale e le tre componenti, già rivalutate. Le
@@ -252,12 +319,12 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const selection = pensionSelection(ctx, "spend", { focus: null });
-  const available = data.expenditure.filter(row => publishedNumber(row.total) !== null);
-  // ESSPROS parte dal 1990, l'indice ISTAT dal 2003: senza taglio la modalità "rivalutato"
-  // affiancherebbe anni nominali e anni corretti, inventando un salto che nei dati non c'è.
-  const { rows: covered, trimmed } = trimToInflationCoverage(ctx, available);
-  const points: readonly PensionSpendPoint[] = covered.map(row => {
+  const selection = pensionSelection(ctx, "spend");
+  const available = spendRows(data);
+  // Tutti gli anni pubblicati restano: ESSPROS parte dal 1990, l'indice ISTAT dal 2003, e con
+  // la rivalutazione accesa gli anni prima del 2003 restano in euro come pubblicati, tratteggiati
+  // nel grafico. Le differenze qui sotto si calcolano solo fra anni con la stessa base.
+  const points: readonly PensionSpendPoint[] = available.map(row => {
     const factor = inflationFactor(ctx, row.year);
     const oldAge = publishedNumber(row.oldAge);
     const survivors = publishedNumber(row.survivors);
@@ -272,18 +339,23 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
     };
   });
   const latest = points.at(-1);
-  const first = points[0];
-  if (latest === undefined || first === undefined)
+  const start = points[0];
+  if (latest === undefined || start === undefined)
     return unavailableScene(
-      t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
     );
-  // Il primo anno pubblicato serve solo alla nota che dice quanti anni il taglio nasconde: se
-  // non c'è nessuna riga pubblicata non c'è nemmeno un taglio (trimmed vale 0 e la nota resta
-  // vuota), quindi si ripiega sul primo anno mostrato invece di fermare la scena.
-  const publishedStartYear = available[0]?.year ?? first.year;
   const selectedYear = Number(selection["focus"]) || latest.year;
   const selected = points.find(item => item.year === selectedYear) ?? latest;
+  // La nota sul salto è in euro come pubblicati: con «Rivalutato a oggi» la linea disegna altri valori
+  // e la nota non c'è.
+  const note = ctx.state.valueMode === "real" ? null : pensionsSpendNote(t, MONEY_FORMATTERS, data);
+  // Il primo anno con la stessa base di prezzo dell'anno scelto: con la rivalutazione accesa e un
+  // anno scelto dopo il 2003, il confronto parte dal 2003 e non dal 1990, che resta nominale.
+  const first = must(
+    points.find(item => samePriceBasis(ctx, item.year, selected.year)),
+    "primo anno con la stessa base di prezzo"
+  );
   const delta = selected.value - first.value;
   const oldAgeShare = selected.oldAge !== null ? (selected.oldAge / selected.value) * 100 : null;
   const survivorsShare = selected.survivors !== null ? (selected.survivors / selected.value) * 100 : null;
@@ -300,30 +372,46 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
   })();
   return {
     controls: "",
-    stage: echartsStage(t`Spesa pensionistica dal ${first.year} al ${latest.year}`),
+    stage: lightChartStage(t`Spesa pensionistica dal ${start.year} al ${latest.year}`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: value => formatCompactMoney(value),
-        // Stessa convenzione del grafico in cima alla pagina: con l'asse tagliato a 100 mld la
-        // salita 1990-2023 sembrava molto più ripida di quella della scheda "Politiche
-        // previdenziali", e le due pendenze non erano confrontabili.
+        valueLabel: t`Spesa pensionistica`,
+        // Stessa convenzione del grafico del bilancio: con l'asse tagliato a 100 mld la salita
+        // 1990-2023 sembrava molto più ripida di quella della scheda "Politiche previdenziali",
+        // e le due pendenze non erano confrontabili.
         zeroBased: true,
-        shortFormat: billionsAxisLabel,
+        axis: moneyAxis(points.map(point => point.value)),
         money: true,
-        ariaTitle: t`Spesa pensionistica dal ${first.year} al ${latest.year}`,
+        anatomy: true,
+        annotation: note,
+        ariaTitle: t`Spesa pensionistica dal ${start.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "spend");
         }
       });
     },
     readout:
-      metric(`${selected.year}`, formatCompactMoney(selected.value), t`spesa pensionistica totale (ESSPROS)`) +
+      // Con l'interruttore acceso la cifra grande dice in quali euro è: senza questa nota sarebbe un
+      // numero rivalutato spacciato per pubblicato. Con «Come pubblicato» lo dice il commutatore (#45).
+      // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
+      metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
       metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
-      metric(t`Dal ${first.year} al ${selected.year}`, formatCompactMoney(delta, { signed: true }), pensionValueModeNote(ctx)),
-    // Il lettore ha appena visto 122 mld nella scheda sopra e ora ne legge 331: il ponte
-    // fra i due numeri deve stare qui, non in fondo, o il sito sembra contraddirsi.
-    boundary: `${((): string => {
+      metric(
+        t`Dal ${first.year} al ${selected.year}`,
+        formatCompactMoney(delta, { signed: true }),
+        revaluedValueNote(ctx, selected.year) || t`calcolo del portale`
+      ),
+    // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
+    // in fondo, o il sito sembra contraddirsi: nella didascalia, sotto il grafico.
+    caption:
+      ctx.state.valueMode === "real"
+        ? // La nota sul salto è in euro come pubblicati e con la rivalutazione non c'è: la riga lo dice.
+          `${t`Euro rivalutati a oggi dal portale, su dati Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${pensionsSpendNote(t, MONEY_FORMATTERS, data) === null ? "" : ` ${t`La nota sul grafico c’è solo con «Come pubblicato».`}`}`
+        : `${t`Euro dell’anno, come li pubblica Eurostat (ESSPROS): tutte le pensioni, non solo quelle nel bilancio dello Stato.`}${note === null ? "" : ` ${chartNoteCaption(t)}`}`,
+    boundary: t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`,
+    method: `${((): string => {
       // Il numeratore stava fisso sull'ultimo anno del bilancio mentre il denominatore
       // seguiva l'anno toccato sul grafico: sul 1990 la frase diceva "se ne vede il 106,4%".
       // Ora i due termini sono dello stesso anno, e se per quell'anno il bilancio non c'è
@@ -331,23 +419,35 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       const budgetRow = ctx.state.displaySeries.find(item => item.year === selected.year);
       const budgetAmount = budgetRow === undefined ? null : missionValue(budgetRow, "025");
       if (budgetRow === undefined || budgetAmount === null || !budgetAmount || !(selected.value > 0)) return "";
-      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sui ${formatBillions(selected.value)} spesi nel ${selected.year} secondo Eurostat. Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
-    })()}${pensionLagNote(ctx, latest.year)} ${t`Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.`}${((): string => {
-      // +217,1 mld dal 1990 è in buona parte aumento dei prezzi, e il portale non può
-      // correggerlo: l'indice ISTAT parte dal 2003. "Senza rivalutazione" non basta, non
-      // dice la conseguenza.
+      return t`Calcolo del portale: nel bilancio dello Stato se ne vede il ${decimalFormatter.format((budgetAmount / selected.value) * 100)}%, cioè ${formatBillions(budgetAmount)} stanziati nel ${budgetRow.year} sulla spesa del ${selected.year} rilevata da Eurostat (la cifra in cima alla scheda). Al numeratore c’è una spesa autorizzata dal bilancio, al denominatore una spesa rilevata: il resto passa dall’INPS e dagli altri enti previdenziali. `;
+    })()}${pensionLagNote(ctx, latest.year)}${((): string => {
+      // Gli importi sono MIO_NAC: gli anni della lira convertiti in euro al cambio fisso (spr_esms,
+      // scripts/sync-pensions.ts), quindi la serie non porta più gli sbalzi del cambio. L'aumento dal
+      // 1990 resta però in euro dell'anno: dentro ci sono più pensioni, pensioni più alte e prezzi più
+      // alti, e il portale non può separare i prezzi prima del 2003, dove parte l'indice ISTAT.
+      const units = ` ${t`Gli anni della lira sono convertiti in euro al cambio fisso, come Eurostat li pubblica per tutti gli anni (metadati ESSPROS, spr_esms).`}`;
       const indexStart = inflationCoverageStartYear(ctx);
-      if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return "";
-      return ` ${t`Una parte dell’aumento dal ${first.year} è aumento dei prezzi, non più pensioni pagate: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti non possiamo tradurre gli importi in euro di oggi.`}`;
-    })()}${inflationTrimNote(trimmed, publishedStartYear, first.year)}`,
+      if (ctx.state.valueMode === "real" || indexStart === null || first.year >= indexStart) return units;
+      return `${units} ${t`L’aumento dal ${first.year} somma più pensioni, pensioni più alte e prezzi più alti: l’indice ISTAT del portale parte dal ${indexStart}, quindi per gli anni precedenti la parte dovuta ai prezzi non si può separare.`}`;
+    })()}${((): string => {
+      // La nota della scheda dei beneficiari, che non c'è più: quello che i dati dicono (e non
+      // dicono) del 2017-2019 resta leggibile accanto alla spesa.
+      const movement = oppositeMovementNote(beneficiaryRows(data));
+      return movement ? ` ${movement}` : "";
+    })()}`,
+    amounts: "euro",
+    money: { year: selected.year, nominalValue: data.expenditure.find(item => item.year === selected.year)?.total ?? null },
     source: pensionDatasetSource(ctx, "expenditureTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
 
+// Le tre voci delle entrate, nell'ordine delle barre: sono anche i soli valori che ?voce= può avere.
+const PENSION_FUNDING_KEYS = ["contributions", "generalGovernment", "other"] as const;
+
 // Una voce delle entrate della protezione sociale: short è il nome corto sulla barra,
 // label la spiegazione per esteso nel riquadro sotto.
 interface PensionFundingItem {
-  readonly key: string;
+  readonly key: (typeof PENSION_FUNDING_KEYS)[number];
   readonly short: string;
   readonly label: string;
   readonly value: number;
@@ -361,21 +461,17 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
       t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
-  const available = data.receipts.filter(row => publishedNumber(row.total) !== null);
-  // Stessa ragione della scheda sulla spesa: in "rivalutato" il selettore non deve offrire
-  // anni per cui un fattore di rivalutazione non esiste.
-  const { rows, trimmed } = trimToInflationCoverage(ctx, available);
+  // Tutti gli anni pubblicati si possono scegliere: quelli che l'indice ISTAT non copre, con la
+  // rivalutazione accesa, restano in euro come pubblicati e la risposta lo dice.
+  const rows = fundingRows(data);
   const latest = rows.at(-1);
-  const firstRow = rows[0];
-  if (latest === undefined || firstRow === undefined)
+  if (latest === undefined)
     return unavailableScene(
-      t`Nessun anno di questa serie è coperto dall’indice ISTAT: passa a “Come pubblicato” per vederla intera.`,
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
       pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
     );
-  // Il primo anno pubblicato serve solo alla nota sul taglio: se non c'è nessuna riga
-  // pubblicata il taglio non esiste (trimmed vale 0) e la nota resta vuota comunque.
-  const publishedStartYear = available[0]?.year ?? firstRow.year;
-  const selection = pensionSelection(ctx, "funding", { year: String(latest.year), slice: "contributions" });
+  // Senza una scelta del lettore: l'ultimo anno pubblicato e la voce dei contributi.
+  const selection = pensionSelection(ctx, "funding");
   const row = rows.find(item => item.year === Number(selection["year"])) ?? latest;
   const factor = inflationFactor(ctx, row.year);
   // Le tre voci sono scritte qui, non cercate in una tabella: contributions è anche il
@@ -390,7 +486,7 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     contributions,
     {
       key: "generalGovernment",
-      short: t`Fiscalità generale`,
+      short: t`Tasse di tutti (fiscalità generale)`,
       label: t`Fondi trasferiti dalle amministrazioni pubbliche, finanziati dalle imposte generali (IRPEF, IVA e altre), non da un contributo specifico legato al lavoro`,
       value: row.generalGovernment * factor
     },
@@ -402,110 +498,65 @@ function renderPensionFundingScene(ctx: AppContext): SceneView {
     }
   ];
   const total = row.total * factor;
-  const selected = items.find(item => item.key === selection["slice"]) ?? contributions;
+  // La voce che il lettore ha toccato: nessuna finché non ne tocca una. Il suo importo e la sua
+  // spiegazione aprono i dettagli.
+  const picked = items.find(item => item.key === selection["slice"]) ?? null;
+  const ordered = picked === null ? items : [picked, ...items.filter(item => item !== picked)];
   const accountRow = ctx.state.displaySeries.find(item => item.year === row.year);
   const missionAmount = accountRow === undefined ? null : missionValue(accountRow, "025");
   return {
-    controls: controlSelect(
-      "year",
-      t`Anno`,
-      [...rows].reverse().map(item => item.year),
-      row.year
-    ),
-    // Con una frase fissa il grafico era muto per chi usa uno screen reader: role="img"
-    // nasconde l'SVG sotto, e due voci su tre non erano raggiungibili in nessun modo.
-    stage: categoryBarStage(
-      items,
-      selected,
-      t`Entrate della protezione sociale nel ${row.year}, ${formatCompactMoney(total)} in tutto: ${items.map(item => t`${item.short} ${formatCompactMoney(item.value)} (${decimalFormatter.format((item.value / total) * 100)}%)`).join(", ")}`
-    ),
-    mount: stage => {
-      mountCategoryBars(ctx, stage, items, selected.key, key => {
-        selection["slice"] = key;
-        renderPensionsExplorer(ctx);
-      });
-    },
+    controls: "",
+    // L'anno si sceglie da «Tutti gli anni» nei dettagli (la scheda leggera non ha la fila degli anni).
+    year: { key: "year", selected: row.year, years: rows.map(item => item.year) },
+    // Un elenco solo (D38): nome, barra e «% · €» sulla stessa riga, e la riga è il pulsante. Prima
+    // del tocco tutte le barre hanno lo stesso colore; la spiegazione di ogni voce sta nei dettagli.
+    stage: categoryListStage(items, {
+      ariaLabel: t`Entrate della protezione sociale nel ${row.year}: quota sul totale (calcolo del portale) e importo di ogni voce`,
+      selected: picked?.key ?? null
+    }),
     readout:
-      metric(`${row.year}`, formatCompactMoney(total), t`entrate totali della protezione sociale, non solo pensioni`) +
-      metric(selected.short, `${decimalFormatter.format((selected.value / total) * 100)}%`, t`quota sul totale delle entrate, calcolo del portale`) +
+      // La risposta in parole, con le quote: la stessa funzione la scrive nell'HTML alla prima resa.
+      metricFigure(pensionsFundingFigure(t, MONEY_FORMATTERS, row.year, row.contributions, row.generalGovernment, row.total)) +
+      ordered.map(item => metric(item.short, formatCompactMoney(item.value), item.label)).join("") +
+      metric(
+        t`Entrate totali`,
+        formatCompactMoney(total),
+        [t`di tutta la protezione sociale, non solo pensioni`, revaluedValueNote(ctx, row.year)].filter(Boolean).join(" · ")
+      ) +
       metric(
         t`Bilancio dello Stato`,
         missionAmount ? formatCompactMoney(missionAmount) : t`n.d.`,
-        t`missione “Politiche previdenziali”: parte della fiscalità generale qui sopra, non un importo separato`
+        t`missione “Politiche previdenziali”: è dentro la voce “Tasse di tutti”, non un importo in più`
       ),
-    boundary: `${pensionLagNote(ctx, latest.year)} ${t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione. La fiscalità generale qui sopra comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}${inflationTrimNote(trimmed, publishedStartYear, firstRow.year)}`,
+    caption: t`Sono le entrate di tutta la protezione sociale (pensioni, sanità, famiglia…), non solo delle pensioni. Quote: calcolo del portale.`,
+    boundary: t`Le entrate mostrate coprono l’intera protezione sociale (pensioni, sanità, disoccupazione, famiglia…), non le sole pensioni: il finanziamento è comune, non tracciabile prestazione per prestazione.`,
+    method: `${pensionLagNote(ctx, latest.year)} ${t`La voce “Tasse di tutti” (la fiscalità generale) comprende la missione “Politiche previdenziali” del bilancio dello Stato, ma è più ampia: la missione è una singola voce di spesa statale, la fiscalità generale è tutto quello che le amministrazioni pubbliche trasferiscono al sistema di protezione sociale.`}`,
+    amounts: "euro",
+    money: { year: row.year, nominalValue: row.total },
     source: pensionDatasetSource(ctx, "receiptsTotal", { via: "Eurostat (ESSPROS)" })
   };
 }
 
-// Un anno della serie dei beneficiari: la somma delle tre prestazioni e la sola vecchiaia,
-// che è la componente citata nella riga di lettura.
-interface PensionBeneficiaryPoint {
-  readonly year: number;
-  readonly value: number;
-  readonly oldAge: number;
-  readonly flag: null;
+// La serie è interrotta, per Eurostat, quando una delle tre componenti porta il flag "b" (break
+// in time series). Gli altri flag (provvisorio, stimato) non cambiano il disegno della somma.
+function beneficiariesBreak(row: PensionBeneficiariesRow): string | null {
+  return Object.values(row.flags ?? {}).some(flag => flag.includes("b")) ? "b" : null;
 }
 
-function renderPensionersScene(ctx: AppContext): SceneView {
-  const data = ctx.state.pensions;
-  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
-  if (data === null) return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
-  const selection = pensionSelection(ctx, "pensioners", { focus: null });
-  // Senza le tre componenti la somma non si può fare: con `?? 0` un anno a cui ne mancasse
-  // una verrebbe disegnato come un crollo invece che come un buco.
-  const points: readonly PensionBeneficiaryPoint[] = data.beneficiaries
-    .filter(row => publishedNumber(row.oldAge) !== null && publishedNumber(row.survivors) !== null && publishedNumber(row.disability) !== null)
-    .map(row => ({
-      year: row.year,
-      value: row.oldAge + row.survivors + row.disability,
-      oldAge: row.oldAge,
-      flag: null
-    }));
-  const latest = points.at(-1);
-  const first = points[0];
-  // Se nessun anno ha tutte e tre le componenti la somma non esiste: la scena lo dice invece
-  // di disegnare una linea costruita su una componente sola.
-  if (latest === undefined || first === undefined)
-    return unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, pensionDatasetSource(ctx, "beneficiariesOldAge"));
-  const selectedYear = Number(selection["focus"]) || latest.year;
-  const selected = points.find(item => item.year === selectedYear) ?? latest;
-  const population65 = data.cohorts.find(item => item.year === selected.year && !item.projected)?.age65 ?? null;
-  return {
-    controls: "",
-    stage: echartsStage(t`Beneficiari di pensione dal ${first.year} al ${latest.year}`),
-    mount: stage => {
-      mountStageTimeLine(ctx, stage, points, selected.year, {
-        formatValue: value => formatPersonCount(value),
-        // Un conteggio di persone è una quantità come un importo, non un tasso: con l'asse
-        // adattivo un'escursione del 5,4% riempiva tutta l'altezza e la serie, che è quasi
-        // ferma, sembrava un boom seguito da un crollo.
-        zeroBased: true,
-        shortFormat: personAxisLabel,
-        ariaTitle: t`Beneficiari di pensione dal ${first.year} al ${latest.year}`,
-        onSelectYear: year => {
-          selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
-        }
-      });
-    },
-    readout:
-      metric(
-        `${selected.year}`,
-        formatPersonRound(selected.value),
-        t`pensioni per vecchiaia, superstiti e invalidità: ${formatPersonCount(selected.value)} in tutto, somma calcolata dal portale`
-      ) +
-      metric(t`Di cui vecchiaia`, formatPersonRound(selected.oldAge), t`la componente più numerosa: ${formatPersonCount(selected.oldAge)} prestazioni`) +
-      metric(
-        t`Persone di 65 anni`,
-        population65 !== null ? formatPersonRound(population65) : t`n.d.`,
-        t`quante ne compiono in un anno: è un flusso annuale, non coincide con i beneficiari, si può andare in pensione prima o dopo`
-      ),
-    boundary: t`I beneficiari sono conteggiati per tipo di prestazione, non per persona: chi riceve più pensioni (per esempio vecchiaia e superstiti insieme) può comparire in più conteggi. Il confronto con le persone che compiono 65 anni in un anno è solo illustrativo: l’età pensionabile effettiva varia in base alla storia contributiva. Questa scheda conta persone, non euro: l’interruttore “Rivalutato a oggi” non la cambia.`,
-    // La linea non è una serie pubblicata da Eurostat: è la somma di tre serie distinte,
-    // e il collegamento portava a una sola delle tre.
-    source: `${pensionDatasetSource(ctx, "beneficiariesOldAge")} ${t`La linea è la somma, calcolata dal portale, delle tre serie Eurostat vecchiaia, superstiti e invalidità: il collegamento apre la prima.`}`
-  };
+// Fra il 2017 e il 2019 i beneficiari di vecchiaia calano e quelli di invalidità crescono, e la
+// somma disegnata scende: Eurostat non segnala un'interruzione di serie e non ne dice il motivo
+// (verificato sui flag del dataset spr_pns_ben e sulla sua scheda di metadati). La nota lo
+// scrive con i valori dello snapshot, senza inventare una causa, e sparisce se i dati cambiano.
+const MOVEMENT_FROM = 2017;
+const MOVEMENT_TO = 2019;
+
+function oppositeMovementNote(rows: readonly PensionBeneficiariesRow[]): string {
+  const from = rows.find(row => row.year === MOVEMENT_FROM);
+  const to = rows.find(row => row.year === MOVEMENT_TO);
+  if (!from || !to || !(to.oldAge < from.oldAge) || !(to.disability > from.disability)) return "";
+  const flagged = rows.some(row => row.year > MOVEMENT_FROM && row.year <= MOVEMENT_TO && beneficiariesBreak(row) !== null);
+  const movement = t`Fra il ${MOVEMENT_FROM} e il ${MOVEMENT_TO} i beneficiari di pensioni di vecchiaia calano di ${formatPersonRound(from.oldAge - to.oldAge)} e quelli di invalidità crescono di ${formatPersonRound(to.disability - from.disability)} (calcolo del portale sui dati Eurostat).`;
+  return `${movement} ${flagged ? t`Eurostat segnala un’interruzione di serie in quegli anni.` : t`Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.`}`;
 }
 
 // Le tre età offerte dal menu della scheda. Sono anche le tre colonne della tabella delle
@@ -514,9 +565,13 @@ const RETIREMENT_AGES = ["65", "66", "67"] as const;
 
 type RetirementAge = (typeof RETIREMENT_AGES)[number];
 
-// L'età si sceglie solo dal menu, che offre 65, 66 e 67: un altro valore vorrebbe dire
-// markup cambiato sotto al codice, e ci si ferma qui invece di leggere una colonna che non
-// esiste (era `age${selection.age}`, che dava "ageundefined" e una serie vuota).
+// L'età che la scheda mostra finché il lettore non ne sceglie un'altra.
+const RETIREMENT_DEFAULT_AGE: RetirementAge = "67";
+
+// L'età si sceglie solo dal menu, che offre 65, 66 e 67 (quella di un link passa prima da
+// pensionUrlValues, che scarta le altre): un altro valore vorrebbe dire markup cambiato sotto al
+// codice, e ci si ferma qui invece di leggere una colonna che non esiste (era
+// `age${selection.age}`, che dava "ageundefined" e una serie vuota).
 function retirementAge(value: string | number | null | undefined): RetirementAge {
   return must(
     RETIREMENT_AGES.find(item => item === String(value)),
@@ -550,20 +605,13 @@ interface RetirementPoint extends RetirementCandidate {
   readonly value: number;
 }
 
-function renderRetirementWaveScene(ctx: AppContext): SceneView {
-  const data = ctx.state.pensions;
-  const selection = pensionSelection(ctx, "retirement", { age: "67", focus: null });
-  const age = retirementAge(selection["age"]);
-  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
-  if (data === null)
-    return unavailableScene(
-      t`Nessun anno di questa serie è disponibile in questi dati.`,
-      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
-    );
+// L'onda di chi compie l'età scelta: quindici anni osservati e al più dieci di previsione, solo gli
+// anni in cui Eurostat pubblica quella coorte.
+function retirementPoints(data: PensionsSnapshot, age: RetirementAge): readonly RetirementPoint[] {
   const lastObserved = data.coverage.cohortLatestObservedYear;
   const windowStart = lastObserved - 14;
   const windowEnd = Math.min(data.coverage.cohortLatestProjectedYear, lastObserved + 10);
-  const points: readonly RetirementPoint[] = data.cohorts
+  return data.cohorts
     .filter(row => row.year >= windowStart && row.year <= windowEnd)
     .map((row): RetirementCandidate => ({
       year: row.year,
@@ -572,6 +620,20 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
       flag: row.projected && row.year === lastObserved + 1 ? "b" : null
     }))
     .filter((item): item is RetirementPoint => item.value !== null);
+}
+
+function renderRetirementWaveScene(ctx: AppContext): SceneView {
+  const data = ctx.state.pensions;
+  const selection = pensionSelection(ctx, "retirement");
+  const age = retirementAge(selection["age"] ?? RETIREMENT_DEFAULT_AGE);
+  // Senza lo snapshot la scena dice che i dati non ci sono, invece di fermare la pagina.
+  if (data === null)
+    return unavailableScene(
+      t`Nessun anno di questa serie è disponibile in questi dati.`,
+      pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
+    );
+  const lastObserved = data.coverage.cohortLatestObservedYear;
+  const points = retirementPoints(data, age);
   const latest = points.at(-1);
   const first = points[0];
   // Nessun anno della finestra pubblica quella coorte: la scena lo dice invece di fermarsi
@@ -596,7 +658,7 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
       ],
       age
     ),
-    stage: echartsStage(t`Persone che compiono ${age} anni dal ${first.year} al ${latest.year}`),
+    stage: lightChartStage(t`Persone che compiono ${age} anni dal ${first.year} al ${latest.year}`),
     mount: stage => {
       mountStageTimeLine(ctx, stage, points, selected.year, {
         formatValue: value => formatPersonCount(value),
@@ -604,20 +666,22 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
         // quella vera: la serie cresce del 61%, non del 400%. Un conteggio di persone è una
         // quantità, non un tasso, quindi lo zero resta il riferimento.
         zeroBased: true,
-        shortFormat: personAxisLabel,
+        axis: plainAxis(t`mila persone`, 1_000, integerFormatter),
         breakLabel: t`da qui in poi previsione Eurostat`,
+        anatomy: true,
+        valueLabel: t`Persone che compiono ${age} anni`,
         ariaTitle: t`Persone che compiono ${age} anni dal ${first.year} al ${latest.year}`,
         onSelectYear: year => {
           selection["focus"] = String(year);
-          renderPensionsExplorer(ctx);
+          renderPensionsExplorer(ctx, "retirement");
         }
       });
     },
     readout:
       metric(
-        `${selected.year}`,
+        t`${selected.year}, persone che compiono ${age} anni`,
         formatPersonCount(selected.value),
-        isProjected ? t`persone che compiono ${age} anni · previsione Eurostat, scenario base` : t`persone che compiono ${age} anni · dato osservato`
+        isProjected ? t`previsione Eurostat, scenario base` : ""
       ) +
       metric(t`Ultimo anno osservato`, String(lastObserved), t`da qui in poi: previsione, non dato rilevato`) +
       // La finestra si ferma dieci anni dopo l'ultimo osservato: il colmo dell'onda cade
@@ -630,55 +694,175 @@ function renderRetirementWaveScene(ctx: AppContext): SceneView {
           ? t`persone che compiono ${age} anni: l’anno più alto della finestra è il ${peak.year}, con ${formatPersonCount(peak.value)}`
           : t`persone che compiono ${age} anni, non spesa pensionistica`
       ),
-    boundary: t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Questa scheda mostra quante persone compiono ${escapeHtml(age)} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`,
+    caption: t`Persone che compiono ${age} anni ogni anno (Eurostat); dopo il ${lastObserved} è una previsione.`,
+    boundary: t`Questa scheda mostra quante persone compiono ${age} anni ogni anno, come indicazione approssimativa di chi si avvicina alla pensione, non una previsione di quante pensioni verranno effettivamente liquidate.`,
+    method: `${t`Quante persone compiono l’età scelta ogni anno, oggi e nel prossimo decennio, secondo le previsioni di popolazione di Eurostat. È un’indicazione di chi si avvicina alla pensione, non il numero di pensioni che verranno liquidate.`} ${t`L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il ${lastObserved} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.`}`,
+    amounts: "count",
     source: pensionDatasetSource(ctx, `projection${age}`, { via: "Eurostat (EUROPOP)" })
   };
 }
 
-// Come per il debito: il pannello nasce da una funzione che riceve il contesto, non da
-// un oggetto costruito al momento dell'import.
-export function createPensionsPlayground(ctx: AppContext): PlaygroundController {
-  return mountPlayground<PensionSceneId>(ctx, {
-    deck: {
-      attr: "pension-scene-id",
-      urlParam: "scene",
-      readSceneId: state => state.pensionSceneId,
-      writeSceneId: (state, sceneId) => {
-        state.pensionSceneId = sceneId;
-      }
-    },
-    deckScenes: pensionScenes,
-    readSelections: state => state.pensionSelections,
-    renderers: {
-      spend: () => renderPensionSpendScene(ctx),
-      funding: () => renderPensionFundingScene(ctx),
-      pensioners: () => renderPensionersScene(ctx),
-      retirement: () => renderRetirementWaveScene(ctx)
-    },
-    elementsFor: () => ({
-      deck: ctx.elements.pensionsDeck,
-      number: ctx.elements.pensionsPlaygroundNumber,
-      title: ctx.elements.pensionsPlaygroundTitle,
-      lead: ctx.elements.pensionsPlaygroundLead,
-      controls: ctx.elements.pensionsPlaygroundControls,
-      stage: ctx.elements.pensionsPlaygroundStage,
-      readout: ctx.elements.pensionsPlaygroundReadout,
-      boundary: ctx.elements.pensionsPlaygroundBoundary,
-      source: ctx.elements.pensionsPlaygroundSource,
-      playground: ctx.elements.pensionsPlayground
-    }),
-    guard: () => ctx.state.pensions !== null,
-    onControlChange: (sceneId, key, selection) => {
-      if (sceneId === "funding" && key === "year") delete selection["slice"];
-      if (sceneId === "retirement" && key === "age") delete selection["focus"];
-    }
-  });
+// L'id della scheda di una scena nella pagina: la prima è #pensions-playground, com'era il
+// pannello unico, così i link vecchi a quell'ancora portano ancora alla spesa.
+function pensionSectionId(scene: PensionSceneId): string {
+  return scene === "spend" ? "pensions-playground" : `pensions-${scene}`;
 }
 
-export function renderPensionsExplorer(ctx: AppContext): void {
-  playground(ctx, "pensions").render();
-  // L'HTML spedisce mazzo e pannello con le sagome di attesa e aria-busy: su rete lenta la
-  // pagina dice che sta caricando invece di restare vuota sotto la domanda.
-  ctx.elements.pensionsDeck?.removeAttribute("aria-busy");
-  ctx.elements.pensionsPlayground?.removeAttribute("aria-busy");
+function yearValues(rows: readonly { readonly year: number }[]): readonly string[] {
+  return rows.map(row => String(row.year));
+}
+
+// I valori che ogni scena accetta da un link: gli anni che la sua serie disegna, le tre voci delle
+// entrate, le tre età del menu. Gli anni dell'onda dipendono dall'età, quindi si leggono per l'età
+// del link se è una delle tre, altrimenti per quella di partenza.
+function pensionUrlValues(ctx: AppContext, sceneId: PensionSceneId, restored: SceneSelection): SceneUrlValues {
+  const data = ctx.state.pensions;
+  if (data === null) return {};
+  switch (sceneId) {
+    case "spend":
+      return { focus: yearValues(spendRows(data)) };
+    case "funding":
+      return { year: yearValues(fundingRows(data)), slice: PENSION_FUNDING_KEYS };
+    // Anche gli anni «n.d.»: la scheda li lascia scegliere.
+    case "workers":
+      return { focus: yearValues(data.workersAndPensioners) };
+    case "retirement": {
+      const age = RETIREMENT_AGES.find(item => item === restored["age"]) ?? RETIREMENT_DEFAULT_AGE;
+      return { age: RETIREMENT_AGES, focus: yearValues(retirementPoints(data, age)) };
+    }
+    default:
+      return assertNever(sceneId, "pensionUrlValues");
+  }
+}
+
+// Quattro schede fisse, una per scena, invece del mazzo che cambiava la scena di un pannello
+// solo. Il mazzo resta dichiarato (senza pulsanti) perché ?scene= nei link vecchi e in quelli
+// di Condividi dice a quale scheda appartengono ?anno=, ?voce= ed ?eta=. Un link vecchio con
+// ?scene=pensioners (la scheda tolta) apre la pagina in cima, senza scelte. Come per il debito,
+// il pannello nasce da una funzione che riceve il contesto, non da un oggetto costruito
+// all'import. Tutte le schede sono leggere (D38); la prima dice nella didascalia come si sceglie
+// un anno.
+export function createPensionsPlayground(ctx: AppContext): PlaygroundController {
+  const cards = pensionScenes.map(scene =>
+    mountPlayground<PensionSceneId>(ctx, {
+      anatomy: true,
+      light: true,
+      touchHint: scene.id === "spend",
+      fixedScene: scene.id,
+      chartStateKey: `pensioni.${scene.id}`,
+      deck: {
+        attr: "pension-scene-id",
+        urlParam: "scene",
+        readSceneId: state => state.pensionSceneId,
+        writeSceneId: (state, sceneId) => {
+          state.pensionSceneId = sceneId;
+        }
+      },
+      deckScenes: pensionScenes,
+      sceneUrlKeys: {
+        spend: { focus: "anno" },
+        funding: { year: "anno", slice: "voce" },
+        workers: { focus: "anno" },
+        retirement: { focus: "anno", age: "eta" }
+      },
+      sceneUrlValues: (sceneId, restored) => pensionUrlValues(ctx, sceneId, restored),
+      readSelections: state => state.pensionSelections,
+      renderers: {
+        spend: () => renderPensionSpendScene(ctx),
+        funding: () => renderPensionFundingScene(ctx),
+        // Caricata con import() solo su /pensioni (app/pensions-workers.ts, initializePensions).
+        workers: () => ctx.lazyScenes.get("pensionWorkers")?.(ctx) ?? unavailableScene(t`Nessun anno di questa serie è disponibile in questi dati.`, ""),
+        retirement: () => renderRetirementWaveScene(ctx)
+      },
+      // Ogni scheda ha la sua domanda e nessun occhiello (D38); niente commutatore degli euro nella
+      // scheda: sta in testa alla pagina. La didascalia è il nodo -boundary, sotto il grafico.
+      elementsFor: () => {
+        const prefix = pensionSectionId(scene.id);
+        const details = document.getElementById(`${prefix}-details`);
+        return {
+          deck: null,
+          number: null,
+          title: document.getElementById(`${prefix}-title`),
+          lead: null,
+          controls: document.getElementById(`${prefix}-controls`),
+          stage: document.getElementById(`${prefix}-stage`),
+          readout: document.getElementById(`${prefix}-readout`),
+          boundary: document.getElementById(`${prefix}-boundary`),
+          source: document.getElementById(`${prefix}-source`),
+          playground: document.getElementById(prefix),
+          details: details instanceof HTMLDetailsElement ? details : null,
+          method: document.getElementById(`${prefix}-method`)
+        };
+      },
+      guard: () => ctx.state.pensions !== null,
+      onControlChange: (sceneId, key, selection) => {
+        if (sceneId === "retirement" && key === "age") delete selection["focus"];
+      }
+    })
+  );
+  return {
+    render: sceneId => {
+      cards.forEach((card, index) => {
+        if (sceneId === undefined || pensionScenes[index]?.id === sceneId) card.render();
+      });
+      // Senza argomento è cambiato lo stato della pagina (rivalutazione, tema): si ridisegnano anche
+      // la frase d'apertura e la scheda del bilancio, che non sono scene. app.ts chiama solo questo,
+      // perché il modulo delle pensioni arriva con import() e app.ts non ne conosce le funzioni.
+      if (sceneId === undefined) {
+        renderPensionsIntro(ctx);
+        renderPensionMissionCard(ctx);
+      }
+    },
+    bind: () => {
+      cards.forEach(card => {
+        card.bind();
+      });
+      // Condividi della scheda del bilancio: non è una scena, quindi il suo stato è quello che
+      // l'URL ha già (?euro=oggi, il confronto); l'ancora riapre il dettaglio e porta alla scheda.
+      const share = document.querySelector("[data-share-card]");
+      if (share instanceof HTMLButtonElement)
+        share.addEventListener("click", () => {
+          const url = new URL(window.location.href);
+          url.hash = share.dataset["shareCard"] ?? "";
+          sharePage(url.toString(), share);
+        });
+      // I grafici dentro i due dettagli si disegnano quando il lettore li apre.
+      document.querySelectorAll("#pensioni details.page-detail").forEach(details => {
+        details.addEventListener("toggle", () => {
+          cards.forEach(card => {
+            card.render();
+          });
+          renderPensionMissionCard(ctx);
+        });
+      });
+      if (ctx.elements.pensionsPlayground) window.addEventListener("hashchange", restorePensionLocation);
+    }
+  };
+}
+
+// Un link con ?scene= o con l'ancora di una scheda porta a quella scheda, e se sta in un
+// dettaglio chiuso lo apre. La prima scheda no: sta già sotto il titolo, e scorrere fino a lei
+// nasconderebbe la domanda (cardToScrollTo). Le ancore del pannello unico di prima valgono solo
+// insieme a ?scene=, che dice di quale scheda si parla.
+export function restorePensionLocation(): void {
+  const id = cardToScrollTo(new URLSearchParams(window.location.search), window.location.hash.slice(1), {
+    sceneParam: "scene",
+    cards: Object.fromEntries(pensionScenes.map(scene => [scene.id, pensionSectionId(scene.id)])),
+    firstCard: pensionSectionId("spend"),
+    sceneAnchors: ["pensions-playground", "pensions-playground-stage", "pensioni-esplora"]
+  });
+  const target = id === null ? null : document.getElementById(id);
+  if (!target) return;
+  const details = target.closest("details");
+  if (details instanceof HTMLDetailsElement) details.open = true;
+  holdCardInView(target);
+}
+
+// sceneId ridisegna una scheda sola. Non la rende la scheda dell'URL: qui arriva anche il puntatore
+// che passa sopra un grafico (updateAxisPointer → onSelectYear), e una scelta fatta in un'altra
+// scheda andava persa al primo passaggio. La scheda dell'URL la cambiano solo il tocco, il fuoco e
+// i comandi (mountPlayground).
+export function renderPensionsExplorer(ctx: AppContext, sceneId?: PensionSceneId): void {
+  renderPensionsIntro(ctx);
+  playground(ctx, "pensions").render(sceneId);
 }

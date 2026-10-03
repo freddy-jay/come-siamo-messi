@@ -3,7 +3,7 @@
     "label": "Eurostat · indicatori su reddito, povertà, casa e lavoro per l’Italia",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l’Italia trasmette tramite ISTAT nell’ambito di EU-SILC e della Rilevazione europea sulle forze di lavoro.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-08-14T18:44:53.305Z",
+    "retrievedAt": "2026-09-30T15:53:44.339Z",
     "datasets": [
       {
         "id": "gini",

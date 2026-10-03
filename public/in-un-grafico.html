@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="Sette fatti dei conti pubblici italiani, uno per grafico: interessi sul debito, crescita, debito in Europa, pensionati, redditi, ricchezza e regioni, con i dati ufficiali.">
+    <link rel="canonical" href="https://www.comesiamomessi.it/in-un-grafico">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/in-un-grafico">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/in-un-grafico">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/in-un-grafico">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="I conti pubblici in un grafico, un fatto alla volta · Come siamo messi?">
+    <meta property="og:description" content="Sette fatti dei conti pubblici italiani, uno per grafico: interessi sul debito, crescita, debito in Europa, pensionati, redditi, ricchezza e regioni, con i dati ufficiali.">
+    <meta property="og:url" content="https://www.comesiamomessi.it/in-un-grafico">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>I conti pubblici in un grafico, un fatto alla volta · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/europe-debt.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-frame.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-lead.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/europe-wire.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/in-un-grafico.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/insights-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/pensions-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/regioni-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Vai al contenuto</a>
+    <header class="site-header" data-source="mef">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
+        <a href="/#conti">I conti</a>
+        <a href="/previsto-e-speso">Previsto e speso</a>
+        <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
+        <a href="/pensioni">Pensioni</a>
+        <a href="/debito-pubblico">Debito pubblico</a>
+        <a href="/ricchezza">Ricchezza</a>
+        <a href="/regioni">Regioni</a>
+        <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
+        <a href="/en/in-un-grafico" hreflang="en" lang="en">English</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <section class="analysis-section" id="in-un-grafico" data-insights>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> MEF · Eurostat · Banca d’Italia · CPT</p>
+            <h1 id="insights-title">Che cosa dicono i conti, in un grafico?</h1>
+          </div>
+          <p><b data-lead="insights">Per esempio che nel 2025 il bilancio dello Stato ha autorizzato più spesa per gli interessi sul debito (104,8 mld €) che per scuola e università insieme (69,9 mld €).</b> Qui sotto questo e altri sei fatti, uno per grafico: ognuno porta alla pagina che lo spiega per intero.</p>
+        </div>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-interest" data-insight="interest" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-interest-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-interest-title" data-lead="insight-interest-title">Interessi sul debito: 104,8 mld € nel 2025, più di quanto lo Stato autorizza per scuola e università</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-interest-caption">Spese autorizzate nel rendiconto 2025 dello Stato, non pagamenti. Scuola e università sono le missioni 022 e 023, sommate dal portale.</span><a class="insight-open" href="/debito-pubblico#debt-interest">Apri la pagina<span class="visually-hidden"> Debito pubblico</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-growth" data-insight="growth" data-skeleton aria-labelledby="insight-growth-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-growth-title" data-lead="insight-growth-title">Dal 2000 il PIL italiano è cresciuto del 12,3%, quello dell’UE del 44,2%</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-growth-caption">PIL in volume (al netto dei prezzi), T1 2000 = 100: calcolo del portale sull’indice Eurostat, fino al T2 2026. Tratteggiata la UE-27.</span><a class="insight-open" href="/crescita">Apri la pagina<span class="visually-hidden"> Crescita</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light insight-card" id="insight-debtRank" data-insight="debtRank" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="insight-debtRank-title" aria-busy="true">
+          <header class="playground-head"><div><h2 id="insight-debtRank-title" data-lead="insight-debtRank-title">L’Italia ha il secondo debito pubblico più alto dell’UE: il 137,1% del PIL nel 2025</h2></div></header>
+          <div class="playground-stage" data-insight-stage></div>
+          <p class="card-caption"><span data-insight-caption data-lead="insight-debtRank-caption">Debito pubblico in % del PIL a fine 2025: i cinque valori più alti fra i 27 Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.</span><a class="insight-open" href="/europa">Apri la pagina<span class="visually-hidden"> Europa</span>&nbsp;→</a></p>
+          <details class="card-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body" data-insight-body></div>
+          </details>
+        </article>
+
+        <details class="page-detail" id="insights-more" data-insights-more>
+          <summary>Altri quattro fatti: pensionati, redditi, ricchezza e regioni</summary>
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-workers" data-insight="workers" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-workers-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-workers-title" data-lead="insight-workers-title">Nel 2024 c’erano 1,46 occupati fra 15 e 64 anni per ogni pensionato</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-workers-caption">Occupati da 15 a 64 anni e persone con almeno una pensione, 2024. Rapporto: calcolo del portale sui valori non arrotondati.</span><a class="insight-open" href="/pensioni">Apri la pagina<span class="visually-hidden"> Pensioni</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-income" data-insight="income" data-skeleton="list" data-skeleton-bars="2" aria-labelledby="insight-income-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-income-title" data-lead="insight-income-title">Nel 2024 il 47% di chi ha dichiarato un reddito è rimasto entro i 20.000 €</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-income-caption">Persone per reddito complessivo dichiarato, anno d’imposta 2024. Quote: calcolo del portale su dati MEF; senza il reddito dei forfettari.</span><a class="insight-open" href="/redditi">Apri la pagina<span class="visually-hidden"> Redditi</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-wealth" data-insight="wealth" data-skeleton aria-labelledby="insight-wealth-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-wealth-title" data-lead="insight-wealth-title">Nel 1° trimestre 2026 il 10% più ricco ha il 60,4% della ricchezza netta; nel 2010 il 52,0%</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-wealth-caption">Quota del 10% di famiglie più ricche sulla ricchezza netta totale (case, risparmi e imprese, meno i debiti), come la pubblica la Banca d’Italia. Il 2026 si ferma al 1° trimestre.</span><a class="insight-open" href="/ricchezza">Apri la pagina<span class="visually-hidden"> Ricchezza</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+
+          <article class="analysis-playground playground-split playground-light insight-card" id="insight-regions" data-insight="regions" data-skeleton aria-labelledby="insight-regions-title" aria-busy="true">
+            <header class="playground-head"><div><h2 id="insight-regions-title" data-lead="insight-regions-title">Nel 2023, 9 territori su 21 hanno versato più di quanto hanno ricevuto</h2></div></header>
+            <div class="playground-stage" data-insight-stage></div>
+            <p class="card-caption"><span data-insight-caption data-lead="insight-regions-caption">Entrate meno spese pubbliche per territorio, 2023, miliardi di euro: calcolo del portale sui CPT. Nel Lazio c’è anche la spesa dei ministeri a Roma.</span><a class="insight-open" href="/regioni">Apri la pagina<span class="visually-hidden"> Regioni</span>&nbsp;→</a></p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body" data-insight-body></div>
+            </details>
+          </article>
+        </details>
+        <p class="next-chapter"><a href="/#conti">Continua: da dove arrivano i soldi dello Stato e dove finiscono&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>I fatti vengono dal bilancio dello Stato pubblicato da BDAP (MEF), da Eurostat, dal Dipartimento delle Finanze del MEF, dalla Banca d’Italia e dai Conti Pubblici Territoriali della Presidenza del Consiglio. Somme, quote, classifiche e rapporti sono calcoli del portale, e ogni scheda lo dice.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
+        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo#atlante">Atlante dei sistemi</a>
+        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati della pagina.</div>
+  </body>
+</html>

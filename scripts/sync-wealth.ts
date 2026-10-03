@@ -388,7 +388,12 @@ export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Dat
   // Q2 e Q3 sono i quintili che coprono il 20° e il 40° percentile, D6…D10 i decili
   // dal 50° al 90°: il nome del campo dice il percentile, il codice dice la chiave DWA.
   const thresholdValue = (code: ThresholdCode, year: number): number | null => {
-    const value = pick(thresholdRows, `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`, year);
+    // L'edizione con ultimo trimestre 2026 Q1 usa LE / EUR_T; le precedenti usavano
+    // TH / EUR. Entrambe pubblicano le soglie in migliaia di euro. Leggiamo
+    // solo il foglio delle soglie: altrove LE identifica anche livelli totali.
+    const currentKey = `DWA.Q.IT.S14.N.LE.NWA.${code}.EUR_T.S.N`;
+    const legacyKey = `DWA.Q.IT.S14.N.TH.NWA.${code}.EUR.S.N`;
+    const value = pick(thresholdRows, thresholdRows.has(currentKey) ? currentKey : legacyKey, year);
     return value === null ? null : round(value * 1e3);
   };
 
@@ -473,6 +478,7 @@ export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Dat
 export function validateSnapshot(snapshot: WealthSnapshotCheck): void {
   const { series, thresholds, groups } = snapshot;
   if (!series.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Snapshot senza serie");
+  if (!thresholds.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Snapshot senza soglie di ricchezza: verificare le chiavi della fonte");
   const sortedYears = series.map(row => row.year);
   if (new Set(sortedYears).size !== sortedYears.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Anni duplicati nella serie");
   for (const row of series) {

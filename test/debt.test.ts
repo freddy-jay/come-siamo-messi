@@ -172,16 +172,54 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   }
 });
 
-void test("la pagina del debito pubblico espone il mazzo di domande e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/debito-pubblico.html", import.meta.url), "utf8");
-  assert.match(html, /id="debito"/);
-  assert.match(html, /id="value-mode-switch"/);
-  assert.match(html, /id="interest-chart"/, "la scheda fissa «Quanto ci costano gli interessi?» deve vivere qui, non più su Analisi");
-  assert.match(html, /id="debt-deck"/);
-  assert.match(html, /id="debt-playground"/);
-  assert.match(html, /id="debt-playground-stage"/);
-  assert.match(html, /id="debt-playground-readout"/);
-  assert.match(html, /id="debt-playground-source"/);
+// La pagina apre con la domanda del menu e la risposta (lo stock in euro e in % del PIL, scritta
+// dal codice) e l'unico «Come pubblicato / Rivalutato a oggi» sotto la frase (D38). Poi tre schede
+// leggere: quanto è grande il debito, gli interessi, chi lo possiede; la forma e la durata stanno in
+// «Altre domande sul debito», e il confronto europeo sotto. Niente mazzo né ancore sotto la prima
+// scheda: sarebbero un secondo modo di navigare la pagina.
+void test("la pagina del debito apre con la risposta, tre schede leggere e le altre domande in un dettaglio", async () => {
+  for (const page of ["../public/debito-pubblico.html", "../public/en/debito-pubblico.html"]) {
+    const html = await readFile(new URL(page, import.meta.url), "utf8");
+    assert.match(html, /id="debito"/);
+    // La frase-risposta sta già nell'HTML (scripts/build-leads.ts, dalla stessa debtLead del browser),
+    // con la cifra: test/leads.test.ts controlla che dica quello che dice debt.json.
+    assert.match(html, /<b id="debito-intro-answer" data-lead="debt">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta con la cifra già nell'HTML`);
+    assert.match(html, /(?:PIL|GDP) \([^)]+\)/, `${page}: il PIL spiegato fra parentesi la prima volta`);
+    assert.equal((html.match(/id="value-mode-switch"/g) ?? []).length, 1, `${page}: un solo interruttore degli euro, in testa alla pagina`);
+    assert.match(html, /<div class="view-switch value-switch opener-switch" id="value-mode-switch"/, `${page}: l’interruttore sotto la frase d’apertura`);
+    assert.doesNotMatch(html, /id="debt-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
+    assert.doesNotMatch(html, /id="debt-[a-z]+-euro"/, `${page}: nessun interruttore degli euro dentro le schede`);
+    for (const id of ["debt-playground", "debt-interest", "debt-holders", "debt-instruments", "debt-maturity"]) {
+      assert.match(
+        html,
+        new RegExp(`<article class="analysis-playground playground-split playground-light" id="${id}"`),
+        `${page}: #${id} è una scheda leggera`
+      );
+      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
+        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
+    }
+    // Le tre schede in vista hanno la risposta già nell'HTML (D33).
+    for (const name of ["debt-card", "debt-interest-card", "debt-holders-card"])
+      assert.match(html, new RegExp(`data-lead="${name}-value">[^<]*\\d`), `${page}: la risposta di ${name} già nell'HTML`);
+    const order = ["debito-intro-answer", "debt-playground", "debt-interest", "debt-holders", "debt-more", "confronto-europeo"].map(id =>
+      html.indexOf(`id="${id}"`)
+    );
+    assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
+    assert.deepEqual(
+      order,
+      [...order].sort((left, right) => left - right),
+      `${page}: risposta, stock, interessi, detentori, le altre domande, poi il confronto europeo`
+    );
+    assert.equal((html.match(/<details class="page-detail"/g) ?? []).length, 1, `${page}: le altre domande stanno in un dettaglio solo`);
+    const moreStart = html.indexOf('<details class="page-detail" id="debt-more">');
+    const moreEnd = html.indexOf("</details>\n", html.indexOf('id="debt-maturity-details"') + 1);
+    for (const id of ["debt-instruments", "debt-maturity"]) {
+      const at = html.indexOf(`id="${id}"`);
+      assert.ok(at > moreStart && at < html.indexOf('id="confronto-europeo"'), `${page}: #${id} sta nelle altre domande`);
+    }
+    assert.ok(moreEnd > moreStart, `${page}: il dettaglio delle altre domande si chiude`);
+    assert.equal((html.slice(0, moreStart).match(/<article\b/g) ?? []).length, 3, `${page}: tre schede in vista, non di più`);
+  }
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset (src/href di stylesheet)
@@ -206,4 +244,16 @@ void test("la pagina del debito pubblico cita Eurostat, non solo BDAP", async ()
   // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".
   assert.match(html, /class="site-header" data-source="eurostat"/);
   assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
+});
+
+// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
+// del lettore. E nessuna scheda si prende l'URL perché la si ridisegna: onSelectYear arriva anche
+// al solo passaggio del puntatore sul grafico.
+void test("le scene del debito non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
+  const source = await readFile(new URL("../src/site/app/debt.ts", import.meta.url), "utf8");
+  const calls = [...source.matchAll(/debtSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
+  assert.equal(calls.length, 5, "una chiamata per scena");
+  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
+  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
+  assert.doesNotMatch(source, /ctx\.state\.debtSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");
 });

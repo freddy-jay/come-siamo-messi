@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { COUNTRIES, AGGREGATES, FUNCTIONS, availableYears, type EuropeDisplayUnit } from "../src/site/europe-model.ts";
 import { isEuropeSnapshot } from "../src/site/types.ts";
+import { decodeEuropeSnapshot, encodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import type { EuropeDataset, EuropeMetric, EuropeObservation, EuropeSnapshot, EuropeUnit, EurostatFlags } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 // Le guardie sul JSON non fidato stanno in scripts/guards.ts: una sola versione per CKAN,
@@ -354,7 +355,49 @@ export function validateSnapshot(snapshot: unknown): void {
   }
 }
 
-export async function syncEurope(output: string = OUTPUT): Promise<void> {
+// La fetta di europe.json che legge il confronto dentro /debito-pubblico ([data-europe="debt"]):
+// solo il debito (in % del PIL e in milioni) e la popolazione al 1° gennaio, che fa il valore per
+// abitante. Lì la voce è fissa sul debito, e il file intero (13 voci, 51 KB compressi) portava la
+// pagina oltre i 60 KB di dati di D35 per servire 11 KB.
+const DEBT_OUTPUT = fileURLToPath(new URL("../public/data/europe-debt.json", import.meta.url));
+const DEBT_DATASET_IDS: readonly string[] = ["debt_PC_GDP", "debt_MIO_EUR", "populationJanuary"];
+
+export function debtSlice(snapshot: EuropeSnapshot): EuropeSnapshot {
+  const debt = snapshot.series.debt;
+  const populationJanuary = snapshot.series.populationJanuary;
+  if (!debt || !populationJanuary) throw new SnapshotShapeError(DEBT_OUTPUT, "Missing debt or population series");
+  return {
+    source: { ...snapshot.source, datasets: snapshot.source.datasets.filter(dataset => DEBT_DATASET_IDS.includes(dataset.id)) },
+    geographies: snapshot.geographies,
+    series: { debt, populationJanuary }
+  };
+}
+
+// La fetta ha le sue regole: le tre fonti ufficiali e nient'altro, le due serie e nient'altro, e il
+// debito leggibile per tutti i paesi in % del PIL e per abitante, come lo chiede il confronto.
+export function validateDebtSnapshot(snapshot: unknown): void {
+  if (!isEuropeSnapshot(snapshot)) throw new SnapshotShapeError(DEBT_OUTPUT, "Invalid debt snapshot");
+  const ids = snapshot.source.datasets.map(dataset => dataset.id).sort();
+  if (ids.join(",") !== [...DEBT_DATASET_IDS].sort().join(",")) throw new SnapshotShapeError(DEBT_OUTPUT, "Unexpected debt snapshot sources");
+  for (const dataset of snapshot.source.datasets) {
+    const spec = SOURCE_DATASETS.find(candidate => candidate.id === dataset.id);
+    if (spec?.code !== dataset.code || officialEurostatUrl(dataset.apiUrl).href !== queryUrl(spec))
+      throw new SnapshotShapeError(DEBT_OUTPUT, "Invalid official source");
+  }
+  for (const geo of GEOS) if (!snapshot.geographies[geo]) throw new SnapshotShapeError(DEBT_OUTPUT, `Missing geography ${geo}`);
+  if (Object.keys(snapshot.series).sort().join(",") !== "debt,populationJanuary") throw new SnapshotShapeError(DEBT_OUTPUT, "Unexpected debt snapshot series");
+  for (const unit of ["gdp", "perCapita"] as const)
+    if (!availableYears(snapshot, "debt", unit, GEOS).length) throw new SnapshotShapeError(DEBT_OUTPUT, `No common EU coverage: debt/${unit}`);
+}
+
+async function writeAtomically(path: string, text: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, text, "utf8");
+  await rename(temporary, path);
+}
+
+export async function syncEurope(output: string = OUTPUT, debtOutput: string = DEBT_OUTPUT): Promise<void> {
   const datasets: Record<string, unknown> = {};
   // Poche richieste delimitate, non una dipendenza dall'API lato browser.
   for (const spec of SOURCE_DATASETS) {
@@ -362,11 +405,15 @@ export async function syncEurope(output: string = OUTPUT): Promise<void> {
     console.log(`Eurostat: ${spec.id}`);
   }
   const snapshot = buildSnapshot(datasets);
-  await mkdir(dirname(output), { recursive: true });
-  const temporary = `${output}.${process.pid}.tmp`;
-  await writeFile(temporary, JSON.stringify(snapshot) + "\n", "utf8");
-  await rename(temporary, output);
-  console.log(`Validated Eurostat snapshot: ${output}`);
+  // I file viaggiano nella forma compatta (EuropeWireSnapshot): si scrivono solo se, riletti come li
+  // rilegge la pagina, sono di nuovo snapshot validi. Prima si controllano tutti e due, poi si scrivono.
+  const wire = encodeEuropeSnapshot(snapshot);
+  validateSnapshot(decodeEuropeSnapshot(wire));
+  const debtWire = encodeEuropeSnapshot(debtSlice(snapshot));
+  validateDebtSnapshot(decodeEuropeSnapshot(debtWire));
+  await writeAtomically(output, JSON.stringify(wire) + "\n");
+  await writeAtomically(debtOutput, JSON.stringify(debtWire) + "\n");
+  console.log(`Validated Eurostat snapshots: ${output}, ${debtOutput}`);
 }
 const entryPoint = process.argv[1];
 if (entryPoint && import.meta.url === pathToFileURL(resolve(entryPoint)).href)

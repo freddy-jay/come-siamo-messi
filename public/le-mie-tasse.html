@@ -24,12 +24,47 @@
     <title>Dove vanno le mie tasse? Il bilancio dello Stato nel tuo scontrino · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
+    <link rel="stylesheet" href="/styles.css?v=262">
+    <script type="module" src="/app.js?v=262"></script>
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=195">
-    <link rel="stylesheet" href="/styles.css?v=195">
-    <script type="module" src="/app.js?v=195"></script>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/tax-receipt.js" fetchpriority="low">
+    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
+    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
+    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
+    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/context.js" fetchpriority="low">
+    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
+    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
+    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
+    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
+    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
+    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
+    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
+    <link rel="modulepreload" href="/text.js" fetchpriority="low">
+    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
+    <link rel="modulepreload" href="/types.js" fetchpriority="low">
+    <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
@@ -40,15 +75,18 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
+        <a href="/in-un-grafico">In un grafico</a>
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
+        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
+        <a href="/disuguaglianza">Disuguaglianza</a>
         <a href="/en/le-mie-tasse" hreflang="en" lang="en">English</a>
       </nav>
     </header>
@@ -57,44 +95,57 @@
       <section class="taxes-section" id="mie-tasse">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Il tuo contributo</p>
-            <h2>Dove finiscono<br>le mie tasse?</h2>
+            <p class="eyebrow"><span></span> MEF · Spesa dello Stato per missione</p>
+            <h1>Dove vanno le mie tasse?</h1>
           </div>
-          <p>Scrivi il tuo reddito: stimiamo l’IRPEF che paghi in un anno e la dividiamo tra le voci di spesa dello Stato, nelle stesse proporzioni del rendiconto. Il tuo scontrino fiscale, voce per voce. <a href="#tax-boundary">Fonte e metodo ↓</a></p>
+          <!-- La frase-risposta per il reddito di partenza (30.000 €) sta già qui: la prima la scrive
+               scripts/build-leads.ts, la seconda è la copia di riserva che test/tax-answer.test.ts
+               confronta con lo scontrino. tax-receipt.js le riscrive se il lettore cambia il reddito. -->
+          <p><span id="tax-answer"><b data-lead="taxes">Con un reddito di 30.000 € paghi circa 7.100 € di IRPEF (stima del portale).</b> <span>Divisa come la spesa dello Stato, la voce più grande è “Soldi a Regioni e Comuni (dentro c’è la sanità)”: il 16,4%, cioè 1.162 €.</span></span> <a href="#tax-change">Cambia il reddito ↓</a> · <a href="#tax-boundary">Fonte e metodo ↓</a></p>
         </div>
         <div class="tax-receipt-layout">
-          <form class="tax-inputs" id="tax-form">
-            <label for="tax-income">
-              <span>Reddito imponibile annuo</span>
-              <div class="tax-input-field"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
-            </label>
-            <p class="tax-field-note">Esempio: 30.000 €. Scrivi il tuo reddito imponibile.</p>
-            <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820 €)</button>
-            <label for="tax-amount">
-              <span>IRPEF stimata: puoi correggerla</span>
-              <div class="tax-input-field"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
-            </label>
-            <p class="tax-inputs-note" id="tax-note"></p>
-          </form>
-          <!-- Testo di riserva: la card ha bordo, sfondo e altezza minima, così finché
-               app.js e state-account.json non arrivano il lettore vede che sta caricando
-               e la pagina non si allunga di colpo sotto il dito. L'aria-live non sta più
-               qui: copriva tutte e tredici le voci e il lettore di schermo le rileggeva
-               a ogni cifra digitata. Ora annuncia solo il totale, in #tax-live. -->
-          <div class="tax-receipt" id="tax-receipt"><p class="tax-receipt-empty">Stiamo caricando i dati del rendiconto…</p></div>
-          <!-- Fuori dal form: su mobile la colonna diventa una sola e i contributi devono
-               restare *dopo* lo scontrino, altrimenti il loro "qui sopra" indica il nulla. -->
+          <!-- La scheda dello scontrino (D38): la domanda, la tua IRPEF (scritta nell'HTML da build-leads),
+               «Cambia il reddito» come unica fila di comandi, le righe, una didascalia e un solo «Dettagli».
+               L'aria-live non sta qui: annuncia solo il totale, in #tax-live. -->
+          <div class="tax-receipt-column">
+            <article class="tax-receipt-card" aria-labelledby="tax-card-title">
+              <header class="tax-receipt-head"><h2 id="tax-card-title">Dove vanno le tue tasse?</h2><div class="playground-answer"><div><span data-lead="tax-receipt-label">La tua IRPEF stimata, sul rendiconto 2025</span><b id="tax-total" data-lead="tax-receipt-value">7.100 €</b></div></div></header>
+              <details class="card-choose tax-change" id="tax-change">
+                <summary>Cambia il reddito</summary>
+                <form class="tax-inputs" id="tax-form">
+                  <label for="tax-income" class="field-box">
+                    <span>Reddito imponibile annuo</span>
+                    <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+                  </label>
+                  <p class="tax-field-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
+                  <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
+                  <label for="tax-amount" class="field-box">
+                    <span>IRPEF stimata: puoi correggerla</span>
+                    <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+                  </label>
+                  <p class="tax-inputs-note" id="tax-note"></p>
+                </form>
+              </details>
+              <div class="tax-receipt" id="tax-receipt"><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
+              <p class="card-caption" id="tax-caption" data-lead="tax-receipt-note">Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.</p>
+              <details class="card-details" id="tax-details">
+                <summary>Dettagli, metodo e fonte</summary>
+                <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Tabella dello scontrino: euro e quota di ogni voce"></div><div class="tax-boundary" id="tax-boundary"></div></div>
+              </details>
+            </article>
+          </div>
           <div class="tax-contrib" id="tax-contrib"></div>
         </div>
         <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
         <div class="tax-facts" id="tax-facts"></div>
-        <div class="tax-boundary" id="tax-boundary"></div>
+        <p class="next-chapter"><a href="/redditi">Continua: quanto dichiarano gli italiani, e tu dove ti collochi?&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
       <p>Le proporzioni di spesa vengono dal Rendiconto generale dello Stato pubblicato da BDAP; la stima IRPEF e quella dei contributi sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
+        <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
