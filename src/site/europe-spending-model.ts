@@ -123,8 +123,9 @@ function joinNames(t: Translate, locale: string, names: readonly string[]): stri
 // La frase d'apertura di /europa (D9: la risposta della prima scheda). In grassetto le due estremità:
 // dove l'Italia spende di più rispetto alla UE-27 (lo scarto positivo più grande) e dove di meno (il
 // più negativo), a pari merito tutte le voci; una parte manca se nessuna voce sta da quel lato. Dopo,
-// chi ha calcolato gli scarti e dove sta la classifica. La scrive scripts/build-leads.ts nell'HTML;
-// la pagina non la riscrive, perché non dipende da nessuna scelta del lettore.
+// chi ha calcolato gli scarti e dove sta la classifica. La scrive scripts/build-leads.ts nell'HTML, e
+// la pagina (europe-spending.ts) la riscrive dallo snapshot appena arriva, se è diversa: come sulle
+// altre pagine, la frase segue i dati e non l'HTML (SITO-03).
 export function spendingLead(t: Translate, locale: string, comparison: SpendingComparison): { readonly answer: string; readonly context: string } | null {
   const names = europeMetricNames(t);
   const format = spendingFormatters(locale);
