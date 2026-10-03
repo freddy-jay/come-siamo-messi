@@ -13,6 +13,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Il lavoro legge il repository e carica un artefatto: il token non ha bisogno di altro.
+permissions:
+  contents: read
+
 jobs:
   elenco:
     runs-on: ubuntu-latest

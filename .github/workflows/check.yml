@@ -8,6 +8,10 @@ name: check
 
 on: [push, pull_request]
 
+# Il lavoro legge soltanto il repository: il token non ha bisogno di altro.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
