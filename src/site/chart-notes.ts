@@ -115,15 +115,18 @@ export function debtShareNote(t: Translate, formatters: MoneyFormatters, data: D
   const year = step === null ? undefined : years[step.index];
   if (step === null || year === undefined) return null;
   // Due quote con un decimale: la differenza si arrotonda a un decimale, o 154,4 − 133,9 diventerebbe
-  // 20,500000000000014.
-  const points = formatters.decimal.format(Math.abs(Math.round(step.change * 10) / 10));
-  const sign = step.change > 0 ? "+" : "−";
+  // 20,500000000000014. Se arrotondata fa zero la nota non c'è: «−0,0 punti» o «scende di 0» non
+  // dicono niente, e il segno di una differenza nulla sarebbe inventato.
+  const rounded = Math.round(step.change * 10) / 10;
+  if (rounded === 0) return null;
+  const points = formatters.decimal.format(Math.abs(rounded));
+  const sign = rounded > 0 ? "+" : "−";
   return {
     key: String(year),
     year,
     text: t`${year}: ${sign}${points}\u00a0punti in un anno`,
     aria:
-      step.change > 0
+      rounded > 0
         ? t`Nota sul grafico: dal ${year - 1} al ${year} la quota sale di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
         : t`Nota sul grafico: dal ${year - 1} al ${year} la quota scende di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
   };

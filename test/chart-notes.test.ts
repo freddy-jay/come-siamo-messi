@@ -92,6 +92,17 @@ void test("la nota del debito è la variazione più ampia della quota sul PIL, d
   assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
 });
 
+void test("la nota del debito non c'è quando la variazione più ampia, arrotondata al decimo, è zero", () => {
+  const data = snapshot("debt.json", isDebtSnapshot);
+  const first = data.stock[0];
+  assert.ok(first !== undefined);
+  // Quote ferme, o che si muovono meno di mezzo decimo: nessun «−0,0 punti» e nessun «scende di 0».
+  const flat = { ...data, stock: [first, { ...first, year: first.year + 1 }] };
+  assert.equal(debtShareNote(IT, money, flat), null);
+  const tiny = { ...data, stock: [first, { ...first, year: first.year + 1, gdpShare: first.gdpShare - 0.04 }] };
+  assert.equal(debtShareNote(IT, money, tiny), null);
+});
+
 void test("la nota degli occupati è la variazione più ampia fra due trimestri", () => {
   const data = snapshot("come-va.json", isComeVaSnapshot);
   const values = data.labour.employed;
