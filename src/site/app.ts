@@ -5,17 +5,16 @@
 // I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
 // non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
-// pagina sola (app/debt.ts, app/wealth.ts, app/catalog.ts, app/execution.ts, app/tax-receipt.ts, e
-// quelli di redditi, europa, regioni, come-va, vocabolario e del viaggio di un euro): entrano
-// con import() dalla funzione che carica la pagina, e src/site/page-start.ts li fa precaricare
-// solo lì, così le altre pagine non ne scaricano il codice.
+// pagina sola (app/home.ts, app/analyses.ts, app/debt.ts, app/wealth.ts, app/catalog.ts,
+// app/execution.ts, app/tax-receipt.ts, e quelli di redditi, europa, regioni, come-va, vocabolario e
+// del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
+// src/site/page-start.ts li fa precaricare solo lì, così le altre pagine non ne scaricano il codice.
+// Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
+// dove la pagina li registra appena arrivano (repaintPage, bindEvents).
 
-import { createAnalysisPlayground, deepDiveQuestions, explorerQuestions, renderExplorer } from "./app/analyses.ts";
 import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
-  type AccountMeasure,
   type CatalogSnapshot,
-  type DriverMeasure,
   type EuropeWireSnapshot,
   type SnapshotGuard,
   type UnitKey,
@@ -40,11 +39,10 @@ import {
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
-import { PortalError, SnapshotError, assertNever, must, mustBe } from "./errors.ts";
+import { SnapshotError, assertNever, must, mustBe, mustBeOneOf } from "./errors.ts";
 import { mainPage } from "./page-start.ts";
 import { echartsReady } from "./echarts.ts";
 import { writeValueModeUrl } from "./app/chart-state.ts";
-import { bindHomeMedia, closeAccountDetail, renderAccounts, renderAnalyses, renderDriverPanel, renderHistory, renderSankey } from "./app/home.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
@@ -54,21 +52,11 @@ import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 
 // Gli insiemi chiusi che arrivano dal DOM (il valore di un menu a tendina, un data-*
-// scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni.
-const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
-const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
+// scritto nel markup) elencati una volta sola, per poterli restringere senza asserzioni (quelli dei
+// comandi della home stanno in app/home.ts, che li usa).
 const VALUE_MODES = ["nominal", "real"] as const satisfies readonly ValueMode[];
 const UNIT_KEYS = ["pension"] as const satisfies readonly UnitKey[];
 const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
-
-// Una stringa presa dal DOM ristretta all'insieme che il markup promette. Se il valore non
-// è fra quelli previsti ci si ferma qui dicendo quale controllo lo ha prodotto: vuol dire
-// che il markup e il codice non parlano più della stessa cosa.
-function mustBeOneOf<T extends string>(value: string | undefined, allowed: readonly T[], what: string): T {
-  const match = allowed.find(item => item === value);
-  if (match === undefined) throw new PortalError(`Valore inatteso per ${what}: ${String(value)}`);
-  return match;
-}
 
 // Il tema prima di tutto il resto: lo script in linea nel <head> di ogni pagina ha già scritto
 // data-theme prima che arrivasse il foglio di stile, e questa riga rimette le cose a posto se una
@@ -89,14 +77,12 @@ const ctx = createAppContext(document);
 // Un link con ?euro=oggi apre la pagina già rivalutata a oggi: è lo stato che Condividi porta dalle
 // schede con il commutatore «Come pubblicato / Rivalutato a oggi».
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
-// I pannelli interattivi vivono nel contesto: nascono qui, con il contesto in mano, e le
-// pagine li ritrovano con playground(ctx, ...). Questo nasce al caricamento, perché
-// bindEvents() lo lega su ogni pagina. Quelli delle pensioni, del debito e della ricchezza nascono
-// con il loro modulo, che arriva con import() solo su quelle pagine (initializePensions,
-// initializeDebt, initializeWealth): gli altri li cercano con ctx.playgrounds.get, che sulle altre
-// pagine non trova niente. Le pensioni stavano sul percorso critico di ogni pagina, e la scheda
-// leggera condivisa (D38) non ci entrava più nel tetto di test/perf-budget.test.ts.
-ctx.playgrounds.set("analysis", createAnalysisPlayground(ctx));
+// I pannelli interattivi vivono nel contesto, in ctx.playgrounds. Nascono tutti con il loro modulo,
+// che arriva con import() solo sulla pagina che li mostra: il conto dello Stato della home
+// (initializeHome), «Voce per voce» di /previsto-e-speso e /analisi (initializeExecution,
+// initializeAnalysis), pensioni, debito, ricchezza e disuguaglianza. repaintPage e bindEvents li
+// cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente. Fino a ottobre 2026 la
+// home e le analisi stavano nel grafo di app.js e ogni pagina ne scaricava il codice.
 
 // Ridisegna tutto quello che la pagina corrente ha davvero. Serve a due cose che chiedono la
 // stessa identica lista: l'interruttore «Come pubblicato / Rivalutato a oggi», che cambia i
@@ -126,13 +112,12 @@ function applyValueMode(context: AppContext, mode: ValueMode): void {
 function repaintPage(context: AppContext): void {
   const { elements } = context;
   renderInflationNote(context);
-  if (elements.accountSankey) {
-    renderSankey(context);
-    renderHistory(context);
-  }
+  // Il conto dello Stato della home (diagramma di flusso e storico) e il pannello dei movimenti di
+  // /analisi: i loro moduli arrivano con import() solo lì (initializeHome, initializeAnalysis).
+  if (elements.accountSankey) context.playgrounds.get("accounts")?.render();
   if (elements.analysisDeck) {
-    renderDriverPanel(context);
-    renderExplorer(context);
+    context.playgrounds.get("drivers")?.render();
+    context.playgrounds.get("analysis")?.render();
   }
   // Senza argomento il pannello delle pensioni ridisegna anche la frase d'apertura e la scheda del
   // bilancio in «Altre domande».
@@ -151,7 +136,7 @@ function repaintPage(context: AppContext): void {
 }
 
 function bindEvents(context: AppContext): void {
-  const { elements, state } = context;
+  const { elements } = context;
   // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
   // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
   // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
@@ -159,9 +144,6 @@ function bindEvents(context: AppContext): void {
   onThemeChange(() => {
     repaintPage(context);
   });
-  // La soglia compatta del diagramma di flusso: era un ascolto registrato all'import di
-  // home.ts, cioè un effetto del modulo. Ora nasce qui, con il contesto in mano.
-  bindHomeMedia(context);
   const header = document.querySelector(".site-header");
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
   const closeGroups = (): HTMLElement | undefined => {
@@ -280,50 +262,12 @@ function bindEvents(context: AppContext): void {
     if (!(event instanceof CustomEvent)) return;
     applyValueMode(context, mustBeOneOf(typeof event.detail === "string" ? event.detail : undefined, VALUE_MODES, "valuemodechange"));
   });
-  if (elements.accountSankey) {
-    // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
-    must(elements.sankeyBack, "#sankey-back").addEventListener("click", () => {
-      closeAccountDetail(context);
-    });
-    must(elements.detailClose, "#detail-close").addEventListener("click", () => {
-      closeAccountDetail(context);
-    });
-    const accountYear = must(elements.accountYear, "#account-year");
-    accountYear.addEventListener("change", () => {
-      state.accountYear = Number(accountYear.value);
-      renderSankey(context);
-      renderHistory(context);
-    });
-    elements.inflationPanelClose?.addEventListener("click", () => {
-      state.inflationPanelDismissed = true;
-      renderInflationNote(context);
-    });
-    const historyMeasure = must(elements.historyMeasure, "#history-measure");
-    historyMeasure.addEventListener("change", () => {
-      state.historyMeasure = mustBeOneOf(historyMeasure.value, ACCOUNT_MEASURES, "#history-measure");
-      renderHistory(context);
-    });
-    // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
-  }
-  if (elements.analysisDeck) {
-    const analysisYear = must(elements.analysisYear, "#analysis-year");
-    analysisYear.addEventListener("change", () => {
-      state.analysisYear = Number(analysisYear.value);
-      state.driverCompareYear = null;
-      renderAnalyses(context);
-    });
-    const analysisCompareYear = must(elements.analysisCompareYear, "#analysis-compare-year");
-    analysisCompareYear.addEventListener("change", () => {
-      state.driverCompareYear = analysisCompareYear.value ? Number(analysisCompareYear.value) : null;
-      renderAnalyses(context);
-    });
-    const driverMeasure = must(elements.driverMeasure, "#driver-measure");
-    driverMeasure.addEventListener("change", () => {
-      state.driverMeasure = mustBeOneOf(driverMeasure.value, DRIVER_MEASURES, "#driver-measure");
-      renderAnalyses(context);
-    });
-  }
-  playground(context, "analysis").bind();
+  // I comandi del conto dello Stato (home) e dei movimenti (/analisi) stanno in app/home.ts, con i
+  // loro moduli: initializeHome e initializeAnalysis registrano i pannelli prima di chiamare
+  // bindEvents. Così «Voce per voce» (initializeExecution e initializeAnalysis).
+  context.playgrounds.get("accounts")?.bind();
+  context.playgrounds.get("drivers")?.bind();
+  context.playgrounds.get("analysis")?.bind();
   context.playgrounds.get("pensions")?.bind();
   // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
   // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
@@ -355,11 +299,14 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 async function initializeHome(context: AppContext): Promise<void> {
   const { state } = context;
   // Il conto, l'inflazione e basta: analyses.json (7 MB) serviva solo alle bolle dei movimenti,
-  // che la home non ha più.
-  const [accounts, inflation] = await Promise.all([
+  // che la home non ha più. Il modulo del conto (diagramma di flusso, storico, dettaglio) arriva
+  // insieme, con import(): solo la home lo carica (page-start.ts lo precarica solo qui).
+  const [accounts, inflation, { createAccountsController, renderAccounts }] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot)
+    fetchJson("/data/inflation.json", isInflationSnapshot),
+    import("./app/home.ts")
   ]);
+  context.playgrounds.set("accounts", createAccountsController(context));
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
@@ -437,9 +384,15 @@ async function initializeCatalog(context: AppContext): Promise<void> {
 // la frase-risposta aspettava tutti e quattro i file.
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
-  // Il modulo delle schede del rendiconto lo carica solo questa pagina (page-start.ts lo precarica).
+  // I moduli delle schede del rendiconto e di «Voce per voce» (app/analyses.ts) li carica solo questa
+  // pagina, e /analisi il secondo (page-start.ts li precarica solo lì).
   try {
-    const [execution, { renderExecutionSummary }] = await Promise.all([fetchJson("/data/execution.json", isExecutionSnapshot), import("./app/execution.ts")]);
+    const [execution, { renderExecutionSummary }, { createAnalysisPlayground }] = await Promise.all([
+      fetchJson("/data/execution.json", isExecutionSnapshot),
+      import("./app/execution.ts"),
+      import("./app/analyses.ts")
+    ]);
+    context.playgrounds.set("analysis", createAnalysisPlayground(context));
     state.execution = execution;
     state.explorerId = "budget";
     renderExecutionSummary(context);
@@ -460,17 +413,24 @@ async function initializeExecution(context: AppContext): Promise<void> {
     sharePage(url.href, button);
   });
   bindEvents(context);
-  renderExplorer(context);
+  playground(context, "analysis").render();
 }
 
+// /analisi (non pubblicata): il pannello dei movimenti vive in app/home.ts, le schede del mazzo in
+// app/analyses.ts; arrivano entrambi con import() solo qui.
 async function initializeAnalysis(context: AppContext): Promise<void> {
   const { elements, state } = context;
   const analysesRequest = fetchJson("/data/analyses.json", isAnalysesSnapshot);
-  const [accounts, inflation, households] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/inflation.json", isInflationSnapshot),
-    fetchJson("/data/households.json", isHouseholdsSnapshot)
-  ]);
+  const [accounts, inflation, households, { createAnalysisPlayground, deepDiveQuestions, explorerQuestions }, { createDriversController, renderDriverPanel }] =
+    await Promise.all([
+      fetchJson("/data/state-account.json", isStateAccountSnapshot),
+      fetchJson("/data/inflation.json", isInflationSnapshot),
+      fetchJson("/data/households.json", isHouseholdsSnapshot),
+      import("./app/analyses.ts"),
+      import("./app/home.ts")
+    ]);
+  context.playgrounds.set("analysis", createAnalysisPlayground(context));
+  context.playgrounds.set("drivers", createDriversController(context));
   state.accounts = accounts;
   state.inflation = inflation;
   state.households = households;
@@ -484,7 +444,7 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
   renderDriverPanel(context);
   bindEvents(context);
   state.analyses = await analysesRequest;
-  renderExplorer(context);
+  playground(context, "analysis").render();
   if (requestedAnalysis)
     requestAnimationFrame(() => {
       must(elements.analysisPlayground, "#analysis-playground").scrollIntoView({ block: "center" });

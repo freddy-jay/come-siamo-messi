@@ -57,12 +57,12 @@ export interface StartEntry {
   // lavoro, crescita, pressione fiscale e il viaggio di un euro; non la chiedono redditi, previsto
   // e speso, le mie tasse, catalogo, vocabolario, analisi e la 404.
   readonly charts: boolean;
-  // Il modulo caricato con import() dinamico, come lo emette tsc sotto public/.
-  readonly module: string | null;
+  // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
+  readonly modules: readonly string[];
 }
 
 export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
-  ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], charts: false, module: "/redditi.js" }],
+  ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], charts: false, modules: ["/redditi.js"] }],
   [
     "pensions",
     {
@@ -74,7 +74,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       charts: true,
       // La scheda degli occupati per pensionato e, perché la importa, app/pensions.js con tutte le
       // schede della pagina: solo qui, non nel grafo di app.js.
-      module: "/app/pensions-workers.js"
+      modules: ["/app/pensions-workers.js"]
     }
   ],
   [
@@ -84,7 +84,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"],
       later: [],
       charts: true,
-      module: "/app/debt.js"
+      modules: ["/app/debt.js"]
     }
   ],
   [
@@ -94,15 +94,15 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       data: ["/data/state-account.json", "/data/inflation.json", "/data/wealth.json", "/data/households.json"],
       later: [],
       charts: true,
-      module: "/app/wealth.js"
+      modules: ["/app/wealth.js"]
     }
   ],
   // /disuguaglianza: lo snapshot EU-SILC e il modulo delle tre schede, solo qui.
-  ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], charts: true, module: "/app/inequality.js" }],
+  ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/app/inequality.js"] }],
   [
     // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
     "execution",
-    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], charts: false, module: "/app/execution.js" }
+    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], charts: false, modules: ["/app/execution.js", "/app/analyses.js"] }
   ],
   [
     "analysis",
@@ -111,10 +111,10 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       data: ["/data/state-account.json", "/data/inflation.json", "/data/households.json", "/data/analyses.json"],
       later: [],
       charts: false,
-      module: null
+      modules: ["/app/analyses.js", "/app/home.js"]
     }
   ],
-  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], charts: false, module: "/app/tax-receipt.js" }],
+  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], charts: false, modules: ["/app/tax-receipt.js"] }],
   // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
   // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
   // d'avvio, quindi non sta né in data né in later.
@@ -125,11 +125,11 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       data: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
       later: [],
       charts: false,
-      module: "/app/catalog.js"
+      modules: ["/app/catalog.js"]
     }
   ],
   // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
-  ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], charts: false, module: "/vocabolario.js" }],
+  ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], charts: false, modules: ["/vocabolario.js"] }],
   // /in-un-grafico: i tre snapshot delle schede in vista. Le quattro schede dietro «Altri quattro
   // fatti» chiedono i loro (pensioni, redditi, ricchezza, regioni) solo quando il lettore lo apre,
   // come gli esempi del vocabolario: non sono dati d'avvio.
@@ -140,22 +140,22 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       data: ["/data/state-account.json", "/data/come-va.json", "/data/europe-debt.json"],
       later: [],
       charts: true,
-      module: "/in-un-grafico.js"
+      modules: ["/in-un-grafico.js"]
     }
   ],
-  ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], charts: false, module: null }],
-  ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, module: null }],
+  ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
+  ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
-  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, module: null }]
+  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/app/home.js"] }]
 ];
 
 export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
   // /europa legge tutto il confronto; dentro /debito-pubblico il confronto è fermo sul debito e
   // legge la sua fetta di europe.json (scripts/sync-europe.ts, debtSlice).
-  ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], charts: true, module: "/europe.js" }],
+  ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe.js"] }],
   // La scheda della spesa per funzione, prima scheda di /europa: stesso europe.json, modulo suo.
-  ["europeSpending", { selector: "[data-europe-spending]", data: ["/data/europe.json"], later: [], charts: true, module: "/europe-spending.js" }],
-  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, module: "/europe.js" }],
+  ["europeSpending", { selector: "[data-europe-spending]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-spending.js"] }],
+  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }],
   [
     "regions",
     {
@@ -163,11 +163,11 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
       data: ["/data/territorial-accounts.json", "/data/state-spending-regions.json", "/data/inflation.json"],
       later: [],
       charts: true,
-      module: "/regioni.js"
+      modules: ["/regioni.js"]
     }
   ],
-  ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], charts: true, module: "/come-va.js" }],
-  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, module: "/euro-journey.js" }],
+  ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/come-va.js"] }],
+  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }],
   [
     "carousel",
     {
@@ -175,7 +175,7 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
       data: ["/data/debt.json", "/data/pensions.json", "/data/come-va.json", "/data/wealth.json", "/data/income.json"],
       later: [],
       charts: false,
-      module: null
+      modules: []
     }
   ]
 ];

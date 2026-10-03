@@ -57,3 +57,14 @@ export function mustBe<T extends Element>(value: unknown, constructor: new () =>
   if (!(value instanceof constructor)) throw new MissingElementError(what);
   return value;
 }
+
+// Una stringa presa dal DOM (il valore di un menu a tendina, un data-* scritto nel markup)
+// ristretta all'insieme che il markup promette. Se il valore non è fra quelli previsti ci si
+// ferma qui dicendo quale controllo lo ha prodotto: vuol dire che il markup e il codice non
+// parlano più della stessa cosa. Sta qui e non in app.ts perché la usano anche i comandi della
+// home (app/home.ts), che arrivano con import() solo lì.
+export function mustBeOneOf<T extends string>(value: string | undefined, allowed: readonly T[], what: string): T {
+  const match = allowed.find(item => item === value);
+  if (match === undefined) throw new PortalError(`Valore inatteso per ${what}: ${String(value)}`);
+  return match;
+}

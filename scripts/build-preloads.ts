@@ -110,7 +110,7 @@ export function pagePreloads(html: string, lang: PageLanguage): PagePreloads {
   });
   const entries = [main, ...sides];
   const data = [...new Set(entries.flatMap(entry => entry.data.map(path => startPath(path, lang))))];
-  const roots = ["/app.js", ...(lang === "en" ? ["/i18n/en.js"] : []), ...entries.flatMap(entry => (entry.module === null ? [] : [entry.module]))];
+  const roots = ["/app.js", ...(lang === "en" ? ["/i18n/en.js"] : []), ...entries.flatMap(entry => entry.modules)];
   // app.js lo inserisce il caricatore, con il suo ?v=: si precarica il resto.
   const modules = [...new Set([...roots.slice(1), ...roots.flatMap(staticClosure)])].filter(path => path !== "/app.js").sort();
   return { data, modules, charts: entries.some(entry => entry.charts) };

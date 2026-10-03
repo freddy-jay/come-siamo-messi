@@ -67,7 +67,8 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
-export type PlaygroundId = "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
+// «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
+export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
