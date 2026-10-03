@@ -8,8 +8,11 @@
 // - un corpo che non è quello chiesto (JSON o HTML dove serve un CSV, `success: false` di
 //   CKAN, corpo vuoto) è un errore ritentabile, con attesa crescente fra un tentativo e
 //   l'altro;
-// - uno stato 400, 401, 404 o 410, o un reindirizzamento non seguito, non cambia con un
-//   secondo tentativo e ferma subito;
+// - uno stato 400, 401, 404 o 410 non cambia con un secondo tentativo e ferma subito;
+// - un reindirizzamento non si segue: un 3xx è uno stato definitivo e ferma il download, perché
+//   porterebbe la richiesta fuori dal controllo di OFFICIAL_HOST fatto sull'indirizzo di partenza.
+//   Chi chiede `redirect: "follow"` riceve comunque il controllo sull'indirizzo d'arrivo
+//   (`response.url`): una risposta arrivata da un host non ufficiale si rifiuta;
 // - un JSON o un CSV valido ma della forma sbagliata non è di questo file: è un cambio di
 //   schema e lo segnala chi lo legge, con SnapshotShapeError, senza ritentare;
 // - alla fine l'errore porta l'indirizzo e l'inizio del corpo che BDAP ha restituito, anche per
@@ -27,7 +30,8 @@ const EXCERPT_LENGTH = 200;
 const JITTER = 0.25;
 // Gli stati che un nuovo tentativo non cambia: la richiesta è sbagliata o la risorsa non
 // esiste più. Tutto il resto si ritenta: 408, 425, 429, i 5xx e anche il 403 dei filtri
-// anti-abuso. I 3xx si fermano a parte: arrivano solo con `redirect: "manual"`.
+// anti-abuso. I 3xx si fermano a parte (isFinalStatus): con `redirect: "manual"`, il valore di
+// partenza, fetch li restituisce invece di seguirli.
 const FINAL_STATUSES: ReadonlySet<number> = new Set([400, 401, 404, 410]);
 
 // I valori quando il chiamante non dice altro. Cinque tentativi con attese di 2, 4, 8 e 16
@@ -49,8 +53,9 @@ export interface BdapFetchOptions {
   readonly baseDelayMs?: number;
   readonly maxDelayMs?: number;
   readonly timeoutMs?: number;
-  // "manual" dice a fetch di non seguire i reindirizzamenti: uno stato 3xx allora ferma il
-  // download invece di portarlo fuori da BDAP.
+  // "manual" (il valore di partenza) dice a fetch di non seguire i reindirizzamenti: uno stato 3xx
+  // allora ferma il download invece di portarlo fuori da BDAP. Con "follow" l'indirizzo d'arrivo
+  // passa dallo stesso controllo dell'host di quello di partenza.
   readonly redirect?: RequestRedirect;
   // Quando scatta, la richiesta in corso e l'attesa fra due tentativi finiscono subito e non ne
   // parte un'altra. Può arrivare anche undefined: chi passa il segnale di un chiamante che non
@@ -253,7 +258,7 @@ async function fetchBdapBody<T>(address: string, request: BodyRequest<T>, option
     baseDelayMs = BDAP_FETCH_DEFAULTS.baseDelayMs,
     maxDelayMs = BDAP_FETCH_DEFAULTS.maxDelayMs,
     timeoutMs = BDAP_FETCH_DEFAULTS.timeoutMs,
-    redirect = "follow",
+    redirect = "manual",
     signal: stop,
     sleep = waitFor,
     random = Math.random,
@@ -269,12 +274,25 @@ async function fetchBdapBody<T>(address: string, request: BodyRequest<T>, option
         redirect,
         signal: stop === undefined ? timeout : AbortSignal.any([stop, timeout])
       });
+      // Dove la risposta è arrivata davvero: dopo un reindirizzamento seguito non è più l'indirizzo
+      // chiesto. Una Response costruita a mano (i test) ha url vuoto e non ha niente da ricontrollare.
+      if (response.url !== "") {
+        try {
+          officialBdapUrl(response.url);
+        } catch (error) {
+          await response.body?.cancel().catch(() => undefined);
+          throw error;
+        }
+      }
       if (!response.ok) throw new SourceHttpError(address, response.status, await bodyStart(response));
       return request.interpret(decoder.decode(await response.arrayBuffer()), address);
     } catch (error) {
       // Fermato da fuori: nessun altro tentativo e nessun involucro, l'errore che conta è quello
       // che ha fatto scattare il segnale.
       if (stop?.aborted === true) throw error;
+      // Un host non ufficiale non si ritenta e non si traveste da fonte non disponibile: si rifiuta,
+      // come il controllo prima del ciclo.
+      if (error instanceof OfficialHostError) throw error;
       if (!isRetryable(error) || attempt >= maxAttempts) {
         throw new SourceUnavailableError(address, attempt, describeFailure(error), { cause: error });
       }

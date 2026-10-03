@@ -288,6 +288,54 @@ void test("con redirect manual un 302 ferma il download senza ritentare né segu
   assert.equal(network.requested.length, 1);
 });
 
+void test("senza opzioni un 302 ferma il download: fetch riceve redirect manual e non segue", async () => {
+  const seen: (RequestRedirect | undefined)[] = [];
+  const network = stubNetwork([respond("", { status: 302, headers: { location: "https://evil.test/file.csv" } })]);
+  const stub = network.options.fetchImpl;
+  assert.ok(stub !== undefined);
+  const fetchImpl: typeof fetch = (input, init) => {
+    seen.push(init?.redirect);
+    return stub(input, init);
+  };
+  await assert.rejects(fetchBdapCsv(CSV_URL, { ...network.options, fetchImpl }), (error: unknown) => {
+    assert.ok(error instanceof SourceUnavailableError);
+    assert.ok(error.cause instanceof SourceHttpError);
+    assert.equal(error.cause.status, 302);
+    return true;
+  });
+  assert.deepEqual(seen, ["manual"]);
+  assert.equal(network.requested.length, 1);
+});
+
+// Una risposta arrivata dopo un reindirizzamento seguito: fetch la restituisce con l'indirizzo
+// d'arrivo in url, che una Response costruita a mano lascia vuoto.
+class MovedResponse extends Response {
+  readonly #arrival: string;
+  constructor(body: string, arrival: string) {
+    super(body, { status: 200 });
+    this.#arrival = arrival;
+  }
+  override get url(): string {
+    return this.#arrival;
+  }
+}
+
+void test("con redirect follow una risposta arrivata da un host non ufficiale si rifiuta, senza ritentare", async () => {
+  const network = stubNetwork([() => new MovedResponse(GOOD_CSV, "https://evil.test/file.csv")], { redirect: "follow" });
+  await assert.rejects(fetchBdapCsv(CSV_URL, network.options), (error: unknown) => {
+    assert.ok(error instanceof OfficialHostError, String(error));
+    assert.match(error.message, /evil\.test/);
+    return true;
+  });
+  assert.equal(network.requested.length, 1);
+  assert.deepEqual(network.waits, []);
+});
+
+void test("con redirect follow una risposta arrivata sullo stesso host ufficiale passa", async () => {
+  const network = stubNetwork([() => new MovedResponse(GOOD_CSV, `${CSV_URL}?moved=1`)], { redirect: "follow" });
+  assert.equal(await fetchBdapCsv(CSV_URL, network.options), GOOD_CSV);
+});
+
 void test("mapLimit tiene i risultati in ordine e non supera il limite di richieste insieme", async () => {
   let running = 0;
   let peak = 0;
