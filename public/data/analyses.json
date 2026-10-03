@@ -1,7 +1,7 @@
 {
   "source": {
     "name": "BDAP Open Data · Ragioneria Generale dello Stato",
-    "retrievedAt": "2026-08-03T12:57:39.486Z",
+    "retrievedAt": "2026-10-03T08:49:16.255Z",
     "datasets": [
       {
         "role": "budget-execution",
@@ -484,6 +484,22 @@
         "updated": "2026-07-29T10:30:03.000000"
       },
       {
+        "role": "monthly-execution",
+        "code": "PBS_SPE_M07_MISS_001",
+        "title": "2026/07 - Pagamenti Bilancio dello Stato per Missione",
+        "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c61a4ff6-92e0-4a50-ad68-318cacc0fbe9",
+        "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c61a4ff6-92e0-4a50-ad68-318cacc0fbe9.csv",
+        "updated": "2026-09-04T11:47:26.000000"
+      },
+      {
+        "role": "monthly-execution",
+        "code": "PBS_SPE_M08_MISS_001",
+        "title": "2026/08 - Pagamenti Bilancio dello Stato per Missione",
+        "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=98bed610-0954-4bd0-b1c7-d110a74e45a7",
+        "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/98bed610-0954-4bd0-b1c7-d110a74e45a7.csv",
+        "updated": "2026-09-28T10:10:27.000000"
+      },
+      {
         "role": "health-national",
         "code": "SSN_CCE_NAZ_VOCCN_001",
         "title": "2008-2011 - Modello di rilevazione del Conto Economico degli enti del SSN a livello Nazionale.",
@@ -953,7 +969,7 @@
         "title": "Progetti Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=a0ab0d42-2ec0-45c3-970c-6609b8f2c1fc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a0ab0d42-2ec0-45c3-970c-6609b8f2c1fc.csv",
-        "updated": "2026-07-01T14:49:27.000000"
+        "updated": "2026-10-01T14:32:08.000000"
       },
       {
         "role": "works-costs",
@@ -961,7 +977,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7a3a2d0e-b911-4830-9350-3ee61272bee6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7a3a2d0e-b911-4830-9350-3ee61272bee6.csv",
-        "updated": "2026-08-03T10:48:16.000000"
+        "updated": "2026-10-01T12:19:04.000000"
       },
       {
         "role": "works-payments",
@@ -969,7 +985,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Piemonte",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=370a089d-cce8-4fb0-81dd-91fdcbb4f7a9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/370a089d-cce8-4fb0-81dd-91fdcbb4f7a9.csv",
-        "updated": "2026-08-03T10:58:17.000000"
+        "updated": "2026-10-01T12:21:11.000000"
       },
       {
         "role": "works-projects",
@@ -977,7 +993,7 @@
         "title": "Progetti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=32838eab-4cdf-4759-ad75-1a090ed0a02e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/32838eab-4cdf-4759-ad75-1a090ed0a02e.csv",
-        "updated": "2026-07-01T12:40:41.000000"
+        "updated": "2026-10-01T13:23:10.000000"
       },
       {
         "role": "works-costs",
@@ -985,7 +1001,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7b983818-080c-4ff7-85fa-7cf3aa971349",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7b983818-080c-4ff7-85fa-7cf3aa971349.csv",
-        "updated": "2026-08-03T10:48:23.000000"
+        "updated": "2026-10-01T12:19:14.000000"
       },
       {
         "role": "works-payments",
@@ -993,7 +1009,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=75f3d316-bfbf-4bc7-8dc1-c27a7893618b",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/75f3d316-bfbf-4bc7-8dc1-c27a7893618b.csv",
-        "updated": "2026-08-03T10:59:04.000000"
+        "updated": "2026-10-01T12:22:01.000000"
       },
       {
         "role": "works-projects",
@@ -1001,7 +1017,7 @@
         "title": "Progetti Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c2b4f565-8502-4182-804d-53cfb6fd2659",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c2b4f565-8502-4182-804d-53cfb6fd2659.csv",
-        "updated": "2026-07-01T14:46:25.000000"
+        "updated": "2026-10-01T14:30:44.000000"
       },
       {
         "role": "works-costs",
@@ -1009,7 +1025,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=40969c2b-12f6-49dd-9824-47a3218ec4e6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/40969c2b-12f6-49dd-9824-47a3218ec4e6.csv",
-        "updated": "2026-08-03T10:48:08.000000"
+        "updated": "2026-10-01T12:18:57.000000"
       },
       {
         "role": "works-payments",
@@ -1017,7 +1033,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Lombardia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=30d9dcb6-eab0-4dbd-8e37-698a3cb2ffc5",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/30d9dcb6-eab0-4dbd-8e37-698a3cb2ffc5.csv",
-        "updated": "2026-08-03T10:59:20.000000"
+        "updated": "2026-10-01T12:22:19.000000"
       },
       {
         "role": "works-projects",
@@ -1025,7 +1041,7 @@
         "title": "Progetti Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7165532b-a5b7-4fd6-b7a5-9e47fd9c8e4a",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7165532b-a5b7-4fd6-b7a5-9e47fd9c8e4a.csv",
-        "updated": "2026-07-01T12:53:29.000000"
+        "updated": "2026-10-01T13:33:00.000000"
       },
       {
         "role": "works-costs",
@@ -1033,7 +1049,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=a6181253-e2f2-4638-8862-fbee87d6bcf6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a6181253-e2f2-4638-8862-fbee87d6bcf6.csv",
-        "updated": "2026-08-03T10:48:53.000000"
+        "updated": "2026-10-01T12:19:52.000000"
       },
       {
         "role": "works-payments",
@@ -1041,7 +1057,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Trentino-Alto Adige",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=edbe8a01-ea86-4f04-9b40-d357dc9e9be6",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/edbe8a01-ea86-4f04-9b40-d357dc9e9be6.csv",
-        "updated": "2026-08-03T10:58:50.000000"
+        "updated": "2026-10-01T12:21:46.000000"
       },
       {
         "role": "works-projects",
@@ -1049,7 +1065,7 @@
         "title": "Progetti Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=213f9fd6-1e98-4feb-a68a-94cf9346fa92",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/213f9fd6-1e98-4feb-a68a-94cf9346fa92.csv",
-        "updated": "2026-07-01T15:01:50.000000"
+        "updated": "2026-10-01T14:40:06.000000"
       },
       {
         "role": "works-costs",
@@ -1057,7 +1073,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=96d01011-5ba9-49d6-ba3a-3514bf7ea85e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/96d01011-5ba9-49d6-ba3a-3514bf7ea85e.csv",
-        "updated": "2026-08-03T10:48:43.000000"
+        "updated": "2026-10-01T12:19:41.000000"
       },
       {
         "role": "works-payments",
@@ -1065,7 +1081,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Veneto",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=21360010-c160-4699-8e55-844364a2ad74",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/21360010-c160-4699-8e55-844364a2ad74.csv",
-        "updated": "2026-08-03T10:58:40.000000"
+        "updated": "2026-10-01T12:21:36.000000"
       },
       {
         "role": "works-projects",
@@ -1073,7 +1089,7 @@
         "title": "Progetti Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=357feec0-b81b-4f91-a1f3-b132aa667a85",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/357feec0-b81b-4f91-a1f3-b132aa667a85.csv",
-        "updated": "2026-07-01T12:22:55.000000"
+        "updated": "2026-10-01T13:02:21.000000"
       },
       {
         "role": "works-costs",
@@ -1081,7 +1097,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4d3c105e-d72b-46cf-9ed1-92de509e09ef",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4d3c105e-d72b-46cf-9ed1-92de509e09ef.csv",
-        "updated": "2026-08-03T10:47:58.000000"
+        "updated": "2026-10-01T12:18:47.000000"
       },
       {
         "role": "works-payments",
@@ -1089,7 +1105,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Friuli-Venezia Giulia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c3d0700f-2be7-420c-93be-06b5dea19eec",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c3d0700f-2be7-420c-93be-06b5dea19eec.csv",
-        "updated": "2026-08-03T10:58:22.000000"
+        "updated": "2026-10-01T12:21:15.000000"
       },
       {
         "role": "works-projects",
@@ -1097,7 +1113,7 @@
         "title": "Progetti Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6b4f8364-74ae-4286-a096-823d096f607f",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6b4f8364-74ae-4286-a096-823d096f607f.csv",
-        "updated": "2026-07-01T12:48:10.000000"
+        "updated": "2026-10-01T13:27:10.000000"
       },
       {
         "role": "works-costs",
@@ -1105,7 +1121,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4e99e9f8-0d72-4712-b693-55695c10ff14",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4e99e9f8-0d72-4712-b693-55695c10ff14.csv",
-        "updated": "2026-08-03T10:48:48.000000"
+        "updated": "2026-10-01T12:19:47.000000"
       },
       {
         "role": "works-payments",
@@ -1113,7 +1129,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Liguria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=c483220f-907a-49a2-bc72-9c66eeb46134",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/c483220f-907a-49a2-bc72-9c66eeb46134.csv",
-        "updated": "2026-08-03T10:59:25.000000"
+        "updated": "2026-10-01T12:22:24.000000"
       },
       {
         "role": "works-projects",
@@ -1121,7 +1137,7 @@
         "title": "Progetti Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=4f26f066-87e5-43a9-ab83-48d40253f7c4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/4f26f066-87e5-43a9-ab83-48d40253f7c4.csv",
-        "updated": "2026-07-01T14:58:06.000000"
+        "updated": "2026-10-01T14:49:03.000000"
       },
       {
         "role": "works-costs",
@@ -1129,7 +1145,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f4089ce6-f500-4283-ab21-2aeaeb97cc20",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f4089ce6-f500-4283-ab21-2aeaeb97cc20.csv",
-        "updated": "2026-08-03T10:47:39.000000"
+        "updated": "2026-10-01T12:18:28.000000"
       },
       {
         "role": "works-payments",
@@ -1137,7 +1153,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Emilia-Romagna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=94961149-efbb-4799-909e-410c21853aaa",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/94961149-efbb-4799-909e-410c21853aaa.csv",
-        "updated": "2026-08-03T10:58:30.000000"
+        "updated": "2026-10-01T12:21:24.000000"
       },
       {
         "role": "works-projects",
@@ -1145,7 +1161,7 @@
         "title": "Progetti Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5a969166-6766-4188-940d-416a73f2a7fb",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5a969166-6766-4188-940d-416a73f2a7fb.csv",
-        "updated": "2026-07-01T12:29:08.000000"
+        "updated": "2026-10-01T13:09:02.000000"
       },
       {
         "role": "works-costs",
@@ -1153,7 +1169,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=967ba775-cf79-4f9d-9095-4ea90a838ae2",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/967ba775-cf79-4f9d-9095-4ea90a838ae2.csv",
-        "updated": "2026-08-03T10:47:22.000000"
+        "updated": "2026-10-01T12:18:08.000000"
       },
       {
         "role": "works-payments",
@@ -1161,7 +1177,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Toscana",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8238bfce-dc5b-4764-ac06-db426b314a1e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8238bfce-dc5b-4764-ac06-db426b314a1e.csv",
-        "updated": "2026-08-03T10:59:45.000000"
+        "updated": "2026-10-01T12:22:46.000000"
       },
       {
         "role": "works-projects",
@@ -1169,7 +1185,7 @@
         "title": "Progetti Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5740a207-3437-4943-88fa-7caa8ff1a934",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5740a207-3437-4943-88fa-7caa8ff1a934.csv",
-        "updated": "2026-07-01T12:23:58.000000"
+        "updated": "2026-10-01T13:03:29.000000"
       },
       {
         "role": "works-costs",
@@ -1177,7 +1193,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b8564c1-94ea-450b-8850-ab402a4cf41f",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b8564c1-94ea-450b-8850-ab402a4cf41f.csv",
-        "updated": "2026-08-03T10:48:35.000000"
+        "updated": "2026-10-01T12:19:31.000000"
       },
       {
         "role": "works-payments",
@@ -1185,7 +1201,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Umbria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=5527b971-7a53-420f-9e31-1c953eca8190",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/5527b971-7a53-420f-9e31-1c953eca8190.csv",
-        "updated": "2026-08-03T10:58:10.000000"
+        "updated": "2026-10-01T12:21:03.000000"
       },
       {
         "role": "works-projects",
@@ -1193,7 +1209,7 @@
         "title": "Progetti Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=20ad5fce-30bb-4a3a-aec2-89f850cff6cc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/20ad5fce-30bb-4a3a-aec2-89f850cff6cc.csv",
-        "updated": "2026-07-01T12:34:16.000000"
+        "updated": "2026-10-01T13:16:20.000000"
       },
       {
         "role": "works-costs",
@@ -1201,7 +1217,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b1dbb8e-0626-4cfd-88a5-3ca29a08e9b1",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b1dbb8e-0626-4cfd-88a5-3ca29a08e9b1.csv",
-        "updated": "2026-08-03T10:47:07.000000"
+        "updated": "2026-10-01T12:17:52.000000"
       },
       {
         "role": "works-payments",
@@ -1209,7 +1225,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Marche",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=886c05c2-bd41-4c2b-a8d4-f000f51c8836",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/886c05c2-bd41-4c2b-a8d4-f000f51c8836.csv",
-        "updated": "2026-08-03T10:58:54.000000"
+        "updated": "2026-10-01T12:21:51.000000"
       },
       {
         "role": "works-projects",
@@ -1217,7 +1233,7 @@
         "title": "Progetti Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e99de221-4ec4-4800-8c49-518e9dbb9432",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/e99de221-4ec4-4800-8c49-518e9dbb9432.csv",
-        "updated": "2026-07-01T12:32:30.000000"
+        "updated": "2026-08-03T12:16:35.000000"
       },
       {
         "role": "works-costs",
@@ -1225,7 +1241,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=fc5df8d2-07ad-48aa-8c0e-e15fa96cc217",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/fc5df8d2-07ad-48aa-8c0e-e15fa96cc217.csv",
-        "updated": "2026-08-03T10:48:21.000000"
+        "updated": "2026-10-01T12:19:12.000000"
       },
       {
         "role": "works-payments",
@@ -1233,7 +1249,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Lazio",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=59017a93-b264-4ed3-bf31-698c74d99c2d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/59017a93-b264-4ed3-bf31-698c74d99c2d.csv",
-        "updated": "2026-08-03T10:59:50.000000"
+        "updated": "2026-10-01T12:22:50.000000"
       },
       {
         "role": "works-projects",
@@ -1241,7 +1257,7 @@
         "title": "Progetti Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b3c13736-9ff1-47e3-b2b4-4aedf1b765bc",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b3c13736-9ff1-47e3-b2b4-4aedf1b765bc.csv",
-        "updated": "2026-07-01T12:30:31.000000"
+        "updated": "2026-10-01T13:10:29.000000"
       },
       {
         "role": "works-costs",
@@ -1249,7 +1265,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=eb2fd84f-ab5f-4c8c-998a-876878a35bf1",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/eb2fd84f-ab5f-4c8c-998a-876878a35bf1.csv",
-        "updated": "2026-08-03T10:47:12.000000"
+        "updated": "2026-10-01T12:17:57.000000"
       },
       {
         "role": "works-payments",
@@ -1257,7 +1273,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Abruzzo",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=3b9ef833-5fa2-42dd-9a78-4c53bc122625",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/3b9ef833-5fa2-42dd-9a78-4c53bc122625.csv",
-        "updated": "2026-08-03T10:59:34.000000"
+        "updated": "2026-10-01T12:22:34.000000"
       },
       {
         "role": "works-projects",
@@ -1265,7 +1281,7 @@
         "title": "Progetti Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8a6e1b18-f1a4-410d-b8e9-38aab6821ce9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8a6e1b18-f1a4-410d-b8e9-38aab6821ce9.csv",
-        "updated": "2026-07-01T12:40:21.000000"
+        "updated": "2026-10-01T13:22:49.000000"
       },
       {
         "role": "works-costs",
@@ -1273,7 +1289,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=8b919172-2aa5-4a8e-818b-0faf1f5382bf",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/8b919172-2aa5-4a8e-818b-0faf1f5382bf.csv",
-        "updated": "2026-08-03T10:47:54.000000"
+        "updated": "2026-10-01T12:18:43.000000"
       },
       {
         "role": "works-payments",
@@ -1281,7 +1297,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Molise",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=84d2f904-209a-4f02-ac19-531030640920",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/84d2f904-209a-4f02-ac19-531030640920.csv",
-        "updated": "2026-08-03T10:58:33.000000"
+        "updated": "2026-10-01T12:21:27.000000"
       },
       {
         "role": "works-projects",
@@ -1289,7 +1305,7 @@
         "title": "Progetti Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b54a5bcb-da1c-4f3b-9015-e675704e3ce0",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b54a5bcb-da1c-4f3b-9015-e675704e3ce0.csv",
-        "updated": "2026-07-01T12:39:44.000000"
+        "updated": "2026-10-01T13:22:10.000000"
       },
       {
         "role": "works-costs",
@@ -1297,7 +1313,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=affc1a08-1053-4960-943c-8b42d50d308a",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/affc1a08-1053-4960-943c-8b42d50d308a.csv",
-        "updated": "2026-08-03T10:48:30.000000"
+        "updated": "2026-10-01T12:19:25.000000"
       },
       {
         "role": "works-payments",
@@ -1305,7 +1321,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Campania",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=ee901078-f660-4693-9e2d-401c2eb8a4a4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/ee901078-f660-4693-9e2d-401c2eb8a4a4.csv",
-        "updated": "2026-08-03T10:59:09.000000"
+        "updated": "2026-10-01T12:22:07.000000"
       },
       {
         "role": "works-projects",
@@ -1313,7 +1329,7 @@
         "title": "Progetti Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=17b7abdc-fda1-4c48-8a86-0b31659c07e8",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/17b7abdc-fda1-4c48-8a86-0b31659c07e8.csv",
-        "updated": "2026-07-01T12:51:10.000000"
+        "updated": "2026-10-01T13:30:19.000000"
       },
       {
         "role": "works-costs",
@@ -1321,7 +1337,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=71e36966-871a-4789-8730-7f7a6aa9c86d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/71e36966-871a-4789-8730-7f7a6aa9c86d.csv",
-        "updated": "2026-08-03T10:49:08.000000"
+        "updated": "2026-10-01T12:20:09.000000"
       },
       {
         "role": "works-payments",
@@ -1329,7 +1345,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Puglia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=51879bb1-7625-40bf-9e0d-93eb5b45eff9",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/51879bb1-7625-40bf-9e0d-93eb5b45eff9.csv",
-        "updated": "2026-08-03T10:59:02.000000"
+        "updated": "2026-10-01T12:21:59.000000"
       },
       {
         "role": "works-projects",
@@ -1337,7 +1353,7 @@
         "title": "Progetti Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b5728959-823d-4081-962d-f8f7a7b0eeb8",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b5728959-823d-4081-962d-f8f7a7b0eeb8.csv",
-        "updated": "2026-07-01T12:37:01.000000"
+        "updated": "2026-10-01T13:19:13.000000"
       },
       {
         "role": "works-costs",
@@ -1345,7 +1361,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f04eb4a6-5393-4358-8b8c-e659c082f6b4",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f04eb4a6-5393-4358-8b8c-e659c082f6b4.csv",
-        "updated": "2026-08-03T10:47:50.000000"
+        "updated": "2026-10-01T12:18:39.000000"
       },
       {
         "role": "works-payments",
@@ -1353,7 +1369,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Basilicata",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e0e68b8c-c9c6-474b-abbb-6fc87bf7ac11",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/e0e68b8c-c9c6-474b-abbb-6fc87bf7ac11.csv",
-        "updated": "2026-08-03T10:58:44.000000"
+        "updated": "2026-10-01T12:21:40.000000"
       },
       {
         "role": "works-projects",
@@ -1361,7 +1377,7 @@
         "title": "Progetti Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b0d27f31-3a84-4e76-8b01-e58503bad22c",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b0d27f31-3a84-4e76-8b01-e58503bad22c.csv",
-        "updated": "2026-07-01T12:36:05.000000"
+        "updated": "2026-10-01T13:18:15.000000"
       },
       {
         "role": "works-costs",
@@ -1369,7 +1385,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=caf420bb-5752-495a-8704-cfe673bbd219",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/caf420bb-5752-495a-8704-cfe673bbd219.csv",
-        "updated": "2026-08-03T10:47:46.000000"
+        "updated": "2026-10-01T12:18:34.000000"
       },
       {
         "role": "works-payments",
@@ -1377,7 +1393,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Calabria",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=f0acdbfb-19f0-4135-bbdc-97d344c0cf29",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/f0acdbfb-19f0-4135-bbdc-97d344c0cf29.csv",
-        "updated": "2026-08-03T10:59:39.000000"
+        "updated": "2026-10-01T12:22:39.000000"
       },
       {
         "role": "works-projects",
@@ -1385,7 +1401,7 @@
         "title": "Progetti Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=9ffc0c78-36e6-45a9-8f7e-1082a35a8329",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/9ffc0c78-36e6-45a9-8f7e-1082a35a8329.csv",
-        "updated": "2026-07-01T12:46:37.000000"
+        "updated": "2026-10-01T13:25:32.000000"
       },
       {
         "role": "works-costs",
@@ -1393,7 +1409,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=2572cada-6bb7-43fc-a253-d3864a66b612",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/2572cada-6bb7-43fc-a253-d3864a66b612.csv",
-        "updated": "2026-08-03T10:47:29.000000"
+        "updated": "2026-10-01T12:18:16.000000"
       },
       {
         "role": "works-payments",
@@ -1401,7 +1417,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Sicilia",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=b04ad0b8-2982-4dd2-83a3-4638ae82064d",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/b04ad0b8-2982-4dd2-83a3-4638ae82064d.csv",
-        "updated": "2026-08-03T10:59:30.000000"
+        "updated": "2026-10-01T12:22:30.000000"
       },
       {
         "role": "works-projects",
@@ -1409,7 +1425,7 @@
         "title": "Progetti Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=cef7d438-e999-4fce-b26f-dda4d7d9bf0c",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/cef7d438-e999-4fce-b26f-dda4d7d9bf0c.csv",
-        "updated": "2026-07-01T12:25:57.000000"
+        "updated": "2026-10-01T13:05:34.000000"
       },
       {
         "role": "works-costs",
@@ -1417,7 +1433,7 @@
         "title": "Piano dei Costi Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=dcbe70d9-c60f-45fc-9826-3bb097228424",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/dcbe70d9-c60f-45fc-9826-3bb097228424.csv",
-        "updated": "2026-08-03T10:49:00.000000"
+        "updated": "2026-10-01T12:19:59.000000"
       },
       {
         "role": "works-payments",
@@ -1425,7 +1441,7 @@
         "title": "Pagamenti Opere Pubbliche MOP - Sardegna",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=7ab11e9d-8651-4d74-944e-9905a8f651bb",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/7ab11e9d-8651-4d74-944e-9905a8f651bb.csv",
-        "updated": "2026-08-03T10:59:56.000000"
+        "updated": "2026-10-01T12:22:56.000000"
       },
       {
         "role": "territories",
@@ -10673,6 +10689,360 @@
                 "value": 7252266.11
               }
             ]
+          },
+          {
+            "year": 2026,
+            "month": 7,
+            "total": 709809959865.4199,
+            "missions": [
+              {
+                "code": "034",
+                "label": "Debito pubblico",
+                "value": 218867278671.71
+              },
+              {
+                "code": "029",
+                "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+                "value": 84928505020.35
+              },
+              {
+                "code": "025",
+                "label": "Politiche previdenziali",
+                "value": 79718796290
+              },
+              {
+                "code": "003",
+                "label": "Relazioni finanziarie con le autonomie territoriali",
+                "value": 65139125901.39
+              },
+              {
+                "code": "011",
+                "label": "Competitivita' e sviluppo delle imprese",
+                "value": 62685811793.54
+              },
+              {
+                "code": "024",
+                "label": "Diritti sociali, politiche sociali e famiglia",
+                "value": 49193111384.36
+              },
+              {
+                "code": "022",
+                "label": "Istruzione scolastica",
+                "value": 34657847006.91
+              },
+              {
+                "code": "004",
+                "label": "L'Italia in Europa e nel mondo",
+                "value": 29783705208.71
+              },
+              {
+                "code": "005",
+                "label": "Difesa e sicurezza del territorio",
+                "value": 15049092162.43
+              },
+              {
+                "code": "028",
+                "label": "Sviluppo e riequilibrio territoriale",
+                "value": 9127066244.5
+              },
+              {
+                "code": "013",
+                "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+                "value": 8351175500.84
+              },
+              {
+                "code": "007",
+                "label": "Ordine pubblico e sicurezza",
+                "value": 7626439878.4
+              },
+              {
+                "code": "026",
+                "label": "Politiche per il lavoro",
+                "value": 7284582461.08
+              },
+              {
+                "code": "006",
+                "label": "Giustizia",
+                "value": 5821387209.78
+              },
+              {
+                "code": "033",
+                "label": "Fondi da ripartire",
+                "value": 5807825273
+              },
+              {
+                "code": "023",
+                "label": "Istruzione universitaria e formazione post-universitaria",
+                "value": 3391992291.8
+              },
+              {
+                "code": "014",
+                "label": "Infrastrutture pubbliche e logistica",
+                "value": 3217946807.83
+              },
+              {
+                "code": "008",
+                "label": "Soccorso civile",
+                "value": 3205658187.44
+              },
+              {
+                "code": "027",
+                "label": "Immigrazione, accoglienza e garanzia dei diritti",
+                "value": 2442565588.71
+              },
+              {
+                "code": "001",
+                "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+                "value": 2279970990.44
+              },
+              {
+                "code": "032",
+                "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+                "value": 1886076236.14
+              },
+              {
+                "code": "018",
+                "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+                "value": 1663236892.05
+              },
+              {
+                "code": "017",
+                "label": "Ricerca e innovazione",
+                "value": 1478831441.41
+              },
+              {
+                "code": "021",
+                "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+                "value": 1377383598.38
+              },
+              {
+                "code": "030",
+                "label": "Giovani e sport",
+                "value": 990787826.38
+              },
+              {
+                "code": "020",
+                "label": "Tutela della salute",
+                "value": 776077088.72
+              },
+              {
+                "code": "019",
+                "label": "Casa e assetto urbanistico",
+                "value": 747924702.96
+              },
+              {
+                "code": "010",
+                "label": "Energia e diversificazione delle fonti energetiche",
+                "value": 567213863.79
+              },
+              {
+                "code": "009",
+                "label": "Agricoltura, politiche agroalimentari e pesca",
+                "value": 501705098.2
+              },
+              {
+                "code": "002",
+                "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+                "value": 424255188.2
+              },
+              {
+                "code": "016",
+                "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+                "value": 333812644.6
+              },
+              {
+                "code": "015",
+                "label": "Comunicazioni",
+                "value": 304813922.93
+              },
+              {
+                "code": "031",
+                "label": "Turismo",
+                "value": 167559825.3
+              },
+              {
+                "code": "012",
+                "label": "Regolazione dei mercati",
+                "value": 10397663.14
+              }
+            ]
+          },
+          {
+            "year": 2026,
+            "month": 8,
+            "total": 778598248017.6602,
+            "missions": [
+              {
+                "code": "034",
+                "label": "Debito pubblico",
+                "value": 258741230273.85
+              },
+              {
+                "code": "029",
+                "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+                "value": 86134811589.1
+              },
+              {
+                "code": "025",
+                "label": "Politiche previdenziali",
+                "value": 79760025311.92
+              },
+              {
+                "code": "003",
+                "label": "Relazioni finanziarie con le autonomie territoriali",
+                "value": 73542994315.06
+              },
+              {
+                "code": "011",
+                "label": "Competitivita' e sviluppo delle imprese",
+                "value": 63220419143.84
+              },
+              {
+                "code": "024",
+                "label": "Diritti sociali, politiche sociali e famiglia",
+                "value": 49884256377.25
+              },
+              {
+                "code": "022",
+                "label": "Istruzione scolastica",
+                "value": 40098177598.18
+              },
+              {
+                "code": "004",
+                "label": "L'Italia in Europa e nel mondo",
+                "value": 30169380257.32
+              },
+              {
+                "code": "005",
+                "label": "Difesa e sicurezza del territorio",
+                "value": 17356927623.35
+              },
+              {
+                "code": "013",
+                "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+                "value": 11189833953.08
+              },
+              {
+                "code": "028",
+                "label": "Sviluppo e riequilibrio territoriale",
+                "value": 10617847788.62
+              },
+              {
+                "code": "007",
+                "label": "Ordine pubblico e sicurezza",
+                "value": 8521300152.85
+              },
+              {
+                "code": "026",
+                "label": "Politiche per il lavoro",
+                "value": 7424897525.63
+              },
+              {
+                "code": "006",
+                "label": "Giustizia",
+                "value": 6696588391.54
+              },
+              {
+                "code": "033",
+                "label": "Fondi da ripartire",
+                "value": 5807825273
+              },
+              {
+                "code": "023",
+                "label": "Istruzione universitaria e formazione post-universitaria",
+                "value": 4497322693.38
+              },
+              {
+                "code": "014",
+                "label": "Infrastrutture pubbliche e logistica",
+                "value": 4308661343.8
+              },
+              {
+                "code": "008",
+                "label": "Soccorso civile",
+                "value": 3444223613.39
+              },
+              {
+                "code": "027",
+                "label": "Immigrazione, accoglienza e garanzia dei diritti",
+                "value": 2552734914.25
+              },
+              {
+                "code": "001",
+                "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+                "value": 2319359152.17
+              },
+              {
+                "code": "032",
+                "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+                "value": 2112080409.39
+              },
+              {
+                "code": "018",
+                "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+                "value": 1752791144.9
+              },
+              {
+                "code": "017",
+                "label": "Ricerca e innovazione",
+                "value": 1581712109.75
+              },
+              {
+                "code": "021",
+                "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+                "value": 1555775646.61
+              },
+              {
+                "code": "030",
+                "label": "Giovani e sport",
+                "value": 1034312581.13
+              },
+              {
+                "code": "020",
+                "label": "Tutela della salute",
+                "value": 835838394.86
+              },
+              {
+                "code": "019",
+                "label": "Casa e assetto urbanistico",
+                "value": 765751934.57
+              },
+              {
+                "code": "009",
+                "label": "Agricoltura, politiche agroalimentari e pesca",
+                "value": 637406927.41
+              },
+              {
+                "code": "010",
+                "label": "Energia e diversificazione delle fonti energetiche",
+                "value": 573503414.71
+              },
+              {
+                "code": "002",
+                "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+                "value": 508233406.53
+              },
+              {
+                "code": "015",
+                "label": "Comunicazioni",
+                "value": 413283236.56
+              },
+              {
+                "code": "016",
+                "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+                "value": 340138366.66
+              },
+              {
+                "code": "031",
+                "label": "Turismo",
+                "value": 185980467.42
+              },
+              {
+                "code": "012",
+                "label": "Regolazione dei mercati",
+                "value": 12622685.58
+              }
+            ]
           }
         ]
       }
@@ -10696,46 +11066,46 @@
     {
       "code": "01",
       "label": "Piemonte",
-      "projectCount": 51362,
-      "funding": 78830318069.67046,
-      "fundingGap": 19247518220.659996,
-      "plannedCost": 71549254810.95023,
-      "effectiveCost": 38192764576.94998,
-      "realized": 43489571341.82977,
-      "remaining": 42495223142.100266,
-      "paid": 39040147397.32987,
-      "completedCount": 24964,
-      "delayedCount": 8755,
+      "projectCount": 51560,
+      "funding": 79152115371.01047,
+      "fundingGap": 19124676619.689995,
+      "plannedCost": 71858918509.50024,
+      "effectiveCost": 38861929471.85,
+      "realized": 43977675284.759796,
+      "remaining": 42056572236.01022,
+      "paid": 39413239412.38988,
+      "completedCount": 25225,
+      "delayedCount": 8794,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 18137,
-          "funding": 66340383170.130005
+          "projects": 18205,
+          "funding": 66524033273.420044
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 22923,
-          "funding": 6826506809.390091
+          "projects": 22974,
+          "funding": 6836336440.220091
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7634,
-          "funding": 2425381041.089996
+          "projects": 7680,
+          "funding": 2433743695.879997
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1119,
-          "funding": 2014604554.2499964
+          "projects": 1129,
+          "funding": 2015425020.149996
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 932,
-          "funding": 887032378.2599996
+          "projects": 954,
+          "funding": 1006157151.7199997
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 342,
-          "funding": 174564699.54999995
+          "projects": 341,
+          "funding": 174528699.54999995
         }
       ],
       "topProjects": [
@@ -10745,16 +11115,16 @@
           "title": "LINEA AV AC GENOVA MILANO*TERRITORIO MULTIREGIONALE*TRATTA TERZO VALICO DEI GIOVI:  REALIZZAZIONE, PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 9170009707.14,
-          "fundingGap": 1672426022.05,
-          "plannedCost": 10842435729.19,
-          "effectiveCost": 6479575067.9800005,
+          "funding": 8211986189.58,
+          "fundingGap": 2630449537.08,
+          "plannedCost": 10842435726.66,
+          "effectiveCost": 6604735433.92,
           "expectedEnd": "2027-10-31",
           "actualEnd": "2024-03-05",
-          "realized": 7019982469.950001,
-          "remaining": 3822453259.24,
-          "paid": 5966162797.99,
-          "progress": 0.6474543769764581
+          "realized": 7145142835.92,
+          "remaining": 3697292890.74,
+          "paid": 6094967512.89,
+          "progress": 0.6589979425334397
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF41H91000000008",
@@ -10765,13 +11135,13 @@
           "funding": 7581580000,
           "fundingGap": -0.4,
           "plannedCost": 7581579999.6,
-          "effectiveCost": 7544253119.610001,
+          "effectiveCost": 7544275910.780001,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 7544253119.61,
-          "remaining": 37326879.989999995,
-          "paid": 7490750621.310001,
-          "progress": 0.9950766357418943
+          "realized": 7544275910.78,
+          "remaining": 37304088.81999999,
+          "paid": 7490767040.930001,
+          "progress": 0.9950796418659478
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H03000030008",
@@ -10779,16 +11149,16 @@
           "title": "LINEA TORINO-LIONE*TERRITORIO REGIONALE*CINTURA DI TORINO E CONNESSIONI ALLA LINEA TORINO-LIONE PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 827430749.93,
-          "fundingGap": 4875022000,
+          "funding": 809270749.93,
+          "fundingGap": 4893182000,
           "plannedCost": 5702452749.93,
-          "effectiveCost": 64421133.510000005,
+          "effectiveCost": 64440456.580000006,
           "expectedEnd": "2037-10-05",
           "actualEnd": "",
-          "realized": 64421133.51,
-          "remaining": 5638031616.419999,
-          "paid": 52911879.03,
-          "progress": 0.011297092029529013
+          "realized": 64440456.58,
+          "remaining": 5638012293.35,
+          "paid": 52934942.1,
+          "progress": 0.01130048058369112
         },
         {
           "key": "SA#BDAP%00514490010Eldasoft2999d580f26-f52a-4b32-a277-7fb5d69f8a2c",
@@ -10847,16 +11217,16 @@
           "title": "LINEA AV AC GENOVA MILANO*TERRITORIO MULTIREGIONALE*TRATTA TERZO VALICO DEI GIOVI:  REALIZZAZIONE, PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 390076408.95,
-          "fundingGap": 1908980844.05,
-          "plannedCost": 2299057253,
-          "effectiveCost": 741237475.9300001,
-          "expectedEnd": "2026-07-15",
+          "funding": 1374796650,
+          "fundingGap": 924260602.99,
+          "plannedCost": 2299057252.99,
+          "effectiveCost": 760999800.84,
+          "expectedEnd": "2027-01-30",
           "actualEnd": "",
-          "realized": 753389627.1999999,
-          "remaining": 1545667625.8,
-          "paid": 719481085.59,
-          "progress": 0.32769502639262893
+          "realized": 773151952.11,
+          "remaining": 1525905300.88,
+          "paid": 727548752.07,
+          "progress": 0.33629086492060617
         },
         {
           "key": "MWBDAP#T05",
@@ -10880,31 +11250,31 @@
     {
       "code": "02",
       "label": "Valle d'Aosta",
-      "projectCount": 3425,
-      "funding": 9060756723.190004,
-      "fundingGap": 1781222180.0100002,
-      "plannedCost": 9914306991.110003,
-      "effectiveCost": 5894086397.799995,
-      "realized": 5856306421.180003,
-      "remaining": 4146333178.2099943,
-      "paid": 6175069777.300006,
-      "completedCount": 1653,
-      "delayedCount": 539,
+      "projectCount": 3448,
+      "funding": 9141043032.789999,
+      "fundingGap": 1771328711.5700002,
+      "plannedCost": 9985157623.339996,
+      "effectiveCost": 5977472710.839995,
+      "realized": 5950617419.850004,
+      "remaining": 4118507764.369996,
+      "paid": 6225161800.390003,
+      "completedCount": 1674,
+      "delayedCount": 534,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 1413,
-          "funding": 8110840147.000002
+          "projects": 1426,
+          "funding": 8188009128.16
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 1091,
-          "funding": 597695250.9599998
+          "projects": 1096,
+          "funding": 600552961.9799998
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 666,
-          "funding": 236110412.02999988
+          "projects": 671,
+          "funding": 236370029.4499999
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -10929,16 +11299,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41G22000090001",
@@ -10946,16 +11316,16 @@
           "title": "STAZIONI FERROVIARIE*TERRITORIO MULTIREGIONALE*REALIZZAZIONE CITY HUB E LINEE METROPOLITANE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 336554177.28,
-          "fundingGap": 382190995.3,
-          "plannedCost": 718745172.58,
-          "effectiveCost": 58710050.09,
+          "funding": 336554177.28000003,
+          "fundingGap": 382161188.39,
+          "plannedCost": 718715365.67,
+          "effectiveCost": 71219582.88,
           "expectedEnd": "2027-03-31",
-          "actualEnd": "",
-          "realized": 58710050.089999996,
-          "remaining": 660035122.49,
-          "paid": 50663200.160000004,
-          "progress": 0.08168409657522294
+          "actualEnd": "2025-12-17",
+          "realized": 76449582.88,
+          "remaining": 642265782.79,
+          "paid": 54819272.870000005,
+          "progress": 0.10636976267890455
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ31H02000060008",
@@ -10963,16 +11333,16 @@
           "title": "LINEE DEL COMPARTIMENTO DI MILANO*TERRITORIO MULTIREGIONALE*RETE RADIO GSM - R (FASE 2 E 3)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 465211333.81,
-          "fundingGap": -333.81,
+          "funding": 465211000,
+          "fundingGap": 0,
           "plannedCost": 465211000,
-          "effectiveCost": 458173867.62,
+          "effectiveCost": 458215298.99,
           "expectedEnd": "2012-07-31",
           "actualEnd": "2012-07-31",
-          "realized": 458173867.64000005,
-          "remaining": 7037132.36,
-          "paid": 428277098.54999995,
-          "progress": 0.9848732459894542
+          "realized": 458215299.01,
+          "remaining": 6995700.99,
+          "paid": 428333500.84,
+          "progress": 0.9849623052980261
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ17E99000010151",
@@ -10980,16 +11350,16 @@
           "title": "MANUTENZIONE STRAORDINARIA E OPERE DI DIFESA DELL' INFRASTRUTTURA(RINNOVO) - COMPARTIMENTO DI TORINO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 464651825.94,
+          "funding": 464651524.69,
           "fundingGap": 0,
-          "plannedCost": 464651825.94,
+          "plannedCost": 464651524.69,
           "effectiveCost": 464642492.36,
           "expectedEnd": "2014-08-23",
           "actualEnd": "2014-08-23",
           "realized": 464642492.34000003,
-          "remaining": 9333.6,
+          "remaining": 9032.35,
           "paid": 452485044.4100001,
-          "progress": 0.9999799127013411
+          "progress": 0.9999805610236487
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ24E21001480001",
@@ -10997,16 +11367,16 @@
           "title": "LINEE AREA NORD*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 329083309.07,
-          "fundingGap": 22959153.3,
-          "plannedCost": 352042462.37,
-          "effectiveCost": 60423570.86,
-          "expectedEnd": "2031-06-30",
+          "funding": 331375052.17,
+          "fundingGap": 21072477.38,
+          "plannedCost": 352447529.54999995,
+          "effectiveCost": 63706392.15,
+          "expectedEnd": "2031-12-31",
           "actualEnd": "",
-          "realized": 60423570.86,
-          "remaining": 291618891.51,
-          "paid": 91875550.25,
-          "progress": 0.1716371668724844
+          "realized": 63706392.150000006,
+          "remaining": 288741137.4,
+          "paid": 93270367.39,
+          "progress": 0.18075425931156172
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11J05000060001",
@@ -11017,13 +11387,13 @@
           "funding": 344746205.23,
           "fundingGap": 3416261.99,
           "plannedCost": 348162467.21999997,
-          "effectiveCost": 342135444.09000003,
-          "expectedEnd": "2030-12-31",
+          "effectiveCost": 342328604.89,
+          "expectedEnd": "2015-12-17",
           "actualEnd": "",
-          "realized": 342135444.0800001,
-          "remaining": 6027023.140000001,
-          "paid": 340232193.37,
-          "progress": 0.9826890497757429
+          "realized": 342355138.5800001,
+          "remaining": 5807328.64,
+          "paid": 340235954.17,
+          "progress": 0.9833200612163332
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ64E21001610001",
@@ -11031,16 +11401,16 @@
           "title": "LINEE NORD OVEST*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 202681134.32,
-          "fundingGap": 110827222.74,
-          "plannedCost": 313508357.06,
-          "effectiveCost": 46050334.7,
-          "expectedEnd": "2032-03-31",
+          "funding": 204431271.21,
+          "fundingGap": 109518665.74,
+          "plannedCost": 313949936.95,
+          "effectiveCost": 51918827.03,
+          "expectedEnd": "2033-03-31",
           "actualEnd": "",
-          "realized": 46050334.71,
-          "remaining": 267458022.35,
-          "paid": 55116784.550000004,
-          "progress": 0.14688710419667306
+          "realized": 51918827.03,
+          "remaining": 262031109.92000002,
+          "paid": 54940747.5,
+          "progress": 0.1653729493765391
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ31H02000100001",
@@ -11048,62 +11418,62 @@
           "title": "GRANDI STAZIONI*TERRITORIO MULTIREGIONALE*RIQUALIFICAZIONE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 220664085.38,
-          "fundingGap": -1240876.08,
-          "plannedCost": 219423209.29999998,
+          "funding": 219423209.28,
+          "fundingGap": 0,
+          "plannedCost": 219423209.28,
           "effectiveCost": 214656239.69,
           "expectedEnd": "",
           "actualEnd": "",
           "realized": 214656239.69,
-          "remaining": 4766969.609999999,
+          "remaining": 4766969.59,
           "paid": 207908676.39999998,
-          "progress": 0.9782749982319212
+          "progress": 0.9782749983210892
         }
       ]
     },
     {
       "code": "03",
       "label": "Lombardia",
-      "projectCount": 76779,
-      "funding": 106105464186.59003,
-      "fundingGap": 15188706213.139997,
-      "plannedCost": 108807781589.28992,
-      "effectiveCost": 64308881836.83968,
-      "realized": 62153463970.09022,
-      "remaining": 40725537508.54005,
-      "paid": 65437096333.520195,
-      "completedCount": 38271,
-      "delayedCount": 13604,
+      "projectCount": 77260,
+      "funding": 106534247355.17996,
+      "fundingGap": 15104497672.910002,
+      "plannedCost": 109111748795.69984,
+      "effectiveCost": 64836477620.31958,
+      "realized": 62704743573.04011,
+      "remaining": 40424408866.15011,
+      "paid": 65846726139.920074,
+      "completedCount": 38905,
+      "delayedCount": 13572,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 25711,
-          "funding": 80519285083.9204
+          "projects": 25903,
+          "funding": 80871487853.7304
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 36413,
-          "funding": 19749327202.52004
+          "projects": 36623,
+          "funding": 19799035287.280037
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 11410,
-          "funding": 4333512707.39
+          "projects": 11486,
+          "funding": 4360179815.569999
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1670,
-          "funding": 390165538.9499996
+          "projects": 1674,
+          "funding": 390254957.5599995
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 602,
-          "funding": 325054519.4399998
+          "projects": 603,
+          "funding": 325179573.60999984
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
           "projects": 441,
-          "funding": 295972821.21999997
+          "funding": 295901980.22999996
         }
       ],
       "topProjects": [
@@ -11116,13 +11486,13 @@
           "funding": 7581580000,
           "fundingGap": -0.4,
           "plannedCost": 7581579999.6,
-          "effectiveCost": 7544253119.610001,
+          "effectiveCost": 7544275910.780001,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 7544253119.61,
-          "remaining": 37326879.989999995,
-          "paid": 7490750621.310001,
-          "progress": 0.9950766357418943
+          "realized": 7544275910.78,
+          "remaining": 37304088.81999999,
+          "paid": 7490767040.930001,
+          "progress": 0.9950796418659478
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF21H91000000008",
@@ -11133,13 +11503,13 @@
           "funding": 6973570417.4,
           "fundingGap": 0,
           "plannedCost": 6973570417.4,
-          "effectiveCost": 6937095607.55,
+          "effectiveCost": 6937102286.46,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 6937095607.560002,
-          "remaining": 36474809.839999996,
+          "realized": 6937102286.470002,
+          "remaining": 36468130.93,
           "paid": 6919778847.23,
-          "progress": 0.9947695645620799
+          "progress": 0.9947705223081985
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF81H91000000008",
@@ -11147,16 +11517,16 @@
           "title": "LINEA AV AC MILANO VERONA*TERRITORIO MULTIREGIONALE*REALIZZAZIONE TRATTA BRESCIA VERONA E INTERVENTI RELATIVI ALL’INGRESSO URBANO A VERONA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 3179083445.92,
-          "fundingGap": 1185772669.16,
-          "plannedCost": 4364856115.08,
-          "effectiveCost": 2818104952.6800003,
+          "funding": 3194302027.58,
+          "fundingGap": 1170554087.52,
+          "plannedCost": 4364856115.099999,
+          "effectiveCost": 2864427676.47,
           "expectedEnd": "2032-10-31",
           "actualEnd": "",
-          "realized": 2818218880.4500003,
-          "remaining": 1546637234.6299999,
-          "paid": 2626142343.2799997,
-          "progress": 0.6456613473954909
+          "realized": 2864427676.4800005,
+          "remaining": 1500428438.6200001,
+          "paid": 2660788002.1499996,
+          "progress": 0.6562479039276133
         },
         {
           "key": "MWBDAP#70525",
@@ -11198,16 +11568,16 @@
           "title": "LINEA CODOGNO-CREMONA-MANTOVA*TERRITORIO REGIONALE*RADDOPPIO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 838874110.42,
-          "fundingGap": 1500605613.35,
+          "funding": 900218140.09,
+          "fundingGap": 1439261583.68,
           "plannedCost": 2339479723.77,
-          "effectiveCost": 227749039.6,
+          "effectiveCost": 251281350.22,
           "expectedEnd": "2040-03-27",
           "actualEnd": "",
-          "realized": 227749039.6,
-          "remaining": 2111730684.1699996,
-          "paid": 255518893.75,
-          "progress": 0.09735029429235208
+          "realized": 251281350.20999998,
+          "remaining": 2088198373.56,
+          "paid": 259399537.6,
+          "progress": 0.10740907375981347
         },
         {
           "key": "MWBDAP#184692",
@@ -11235,59 +11605,59 @@
           "funding": 255992307.71,
           "fundingGap": 1857289661.79,
           "plannedCost": 2113281969.5,
-          "effectiveCost": 235842799.39000002,
+          "effectiveCost": 236795309.14,
           "expectedEnd": "2036-03-17",
           "actualEnd": "2025-12-01",
-          "realized": 235842799.39000002,
-          "remaining": 1877439170.1100001,
-          "paid": 229348329.94,
-          "progress": 0.11160025154892138
+          "realized": 236795309.14000002,
+          "remaining": 1876486660.3600001,
+          "paid": 229515712.46,
+          "progress": 0.11205097689638902
         }
       ]
     },
     {
       "code": "04",
       "label": "Trentino-Alto Adige",
-      "projectCount": 28291,
-      "funding": 33135101034.630116,
-      "fundingGap": 7623894267.89,
-      "plannedCost": 30657410547.889984,
-      "effectiveCost": 13798475702.550018,
-      "realized": 14542425665.829967,
-      "remaining": 19510698338.039974,
-      "paid": 17465064453.310196,
-      "completedCount": 11282,
-      "delayedCount": 6051,
+      "projectCount": 28458,
+      "funding": 33317605342.3801,
+      "fundingGap": 7497436714.66,
+      "plannedCost": 30503366871.79999,
+      "effectiveCost": 14143297168.15001,
+      "realized": 14895103422.679956,
+      "remaining": 19205863205.439987,
+      "paid": 17762396405.340168,
+      "completedCount": 11400,
+      "delayedCount": 6064,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 8855,
-          "funding": 25753779580.890015
+          "projects": 8921,
+          "funding": 25913056974.700005
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 9775,
-          "funding": 4540614805.360006
+          "projects": 9818,
+          "funding": 4556512626.360005
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 6923,
-          "funding": 1985246201.5600007
+          "projects": 6962,
+          "funding": 1987662690.2900007
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 742,
-          "funding": 251494333.13000003
+          "projects": 756,
+          "funding": 254477946.08999988
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1077,
-          "funding": 203228857.95000026
+          "projects": 1079,
+          "funding": 204798192.03000027
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 663,
-          "funding": 202599240.3200001
+          "projects": 665,
+          "funding": 202670369.3900001
         }
       ],
       "topProjects": [
@@ -11298,15 +11668,15 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 1718509744.73,
-          "fundingGap": 2651253892.84,
-          "plannedCost": 4369763637.57,
-          "effectiveCost": 292803195.36,
+          "fundingGap": 2651900801.21,
+          "plannedCost": 4370410545.940001,
+          "effectiveCost": 323079844.83,
           "expectedEnd": "2033-10-07",
-          "actualEnd": "2023-10-05",
-          "realized": 293450103.73,
-          "remaining": 4076313533.84,
-          "paid": 546630899.6500001,
-          "progress": 0.06715468571503468
+          "actualEnd": "2026-05-20",
+          "realized": 323726753.2,
+          "remaining": 4046683792.7400002,
+          "paid": 556619617.4300001,
+          "progress": 0.07407238972108326
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41C09000000005",
@@ -11314,16 +11684,16 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORIO COMUNALE*CIRCONVALLAZIONE DI TRENTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1284449999.92,
-          "fundingGap": 2958394043.72,
-          "plannedCost": 4242844043.6400003,
-          "effectiveCost": 190886099.4,
+          "funding": 1387950000,
+          "fundingGap": 2841789818.38,
+          "plannedCost": 4229739818.38,
+          "effectiveCost": 197892136.37,
           "expectedEnd": "2034-08-05",
           "actualEnd": "",
-          "realized": 190886099.4,
-          "remaining": 4051957944.24,
-          "paid": 430464465,
-          "progress": 0.044990128658190305
+          "realized": 197892136.37,
+          "remaining": 4031847682.01,
+          "paid": 439504459.93,
+          "progress": 0.04678588869936524
         },
         {
           "key": "MWBDAP#LCacompletamento",
@@ -11348,16 +11718,16 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2180714220.67,
+          "funding": 2046460313.02,
           "fundingGap": 0,
-          "plannedCost": 1278805373.75,
-          "effectiveCost": 901908846.9200001,
+          "plannedCost": 1126405570.31,
+          "effectiveCost": 920054742.71,
           "expectedEnd": "2029-03-28",
           "actualEnd": "",
-          "realized": 901908846.92,
-          "remaining": 1278805373.75,
-          "paid": 901908846.92,
-          "progress": 0.41358415438906
+          "realized": 920054742.71,
+          "remaining": 1126405570.31,
+          "paid": 920054742.71,
+          "progress": 0.44958347682406696
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -11365,16 +11735,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%00355870221L378-RFS008371",
@@ -11399,16 +11769,16 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1405363718.43,
+          "funding": 1509730986.43,
           "fundingGap": 0,
-          "plannedCost": 151731554.45,
-          "effectiveCost": 1253632163.98,
+          "plannedCost": 221058428.76,
+          "effectiveCost": 1288672557.67,
           "expectedEnd": "2027-07-31",
           "actualEnd": "",
-          "realized": 1253632163.9800003,
-          "remaining": 151731554.45,
-          "paid": 1253632163.9800003,
-          "progress": 0.8920339607034208
+          "realized": 1288672557.6700003,
+          "remaining": 221058428.76000002,
+          "paid": 1288672557.6700003,
+          "progress": 0.8535776037274508
         },
         {
           "key": "MWBDAP#B0182PFOBRE",
@@ -11416,62 +11786,62 @@
           "title": "LINEA AV/AC VERONA BRENNERO*TERRITORI COMUNALI*REALIZZAZIONE GALLERIA DEL BRENNERO, TUNNEL FERROVIARIO DI 56 KM TRA FORTEZZA A DUE CANNE A SEMPLICE BINARIO, CON FINESTRE DI ACCESSO, CUNICOLO ESPLORATIVO, SOTTOSTAZIONE ELETTRICA DI FORTEZZA PIS-PERIMETRO C",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 960777787.12,
+          "funding": 964696557.85,
           "fundingGap": 0,
-          "plannedCost": 500738991.76,
-          "effectiveCost": 460038795.36,
+          "plannedCost": 439118540.87,
+          "effectiveCost": 525578016.98,
           "expectedEnd": "2029-03-28",
           "actualEnd": "",
-          "realized": 460038795.35999995,
-          "remaining": 500738991.76,
-          "paid": 460038795.35999995,
-          "progress": 0.47881914166542
+          "realized": 525578016.97999996,
+          "remaining": 439118540.87,
+          "paid": 525578016.97999996,
+          "progress": 0.5448117469718615
         }
       ]
     },
     {
       "code": "05",
       "label": "Veneto",
-      "projectCount": 45571,
-      "funding": 67266647266.49014,
-      "fundingGap": 17064818537.749994,
-      "plannedCost": 69601509133.93028,
-      "effectiveCost": 41013290742.249985,
-      "realized": 40827657974.71981,
-      "remaining": 33228305240.769913,
-      "paid": 42413650823.819954,
-      "completedCount": 23722,
-      "delayedCount": 6653,
+      "projectCount": 45811,
+      "funding": 67584301346.77015,
+      "fundingGap": 17025715087.99,
+      "plannedCost": 69891985092.75024,
+      "effectiveCost": 41492511096.390114,
+      "realized": 41362155606.90982,
+      "remaining": 32955735389.669895,
+      "paid": 42722482902.1799,
+      "completedCount": 23943,
+      "delayedCount": 6729,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 15732,
-          "funding": 50679395760.02999
+          "projects": 15796,
+          "funding": 50889833536.99996
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 20922,
-          "funding": 10877044549.579987
+          "projects": 21003,
+          "funding": 10904667400.849987
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7180,
-          "funding": 4977268964.799989
+          "projects": 7268,
+          "funding": 5052309223.759991
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 735,
-          "funding": 308168165.6900001
+          "projects": 736,
+          "funding": 311695789.05000013
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 523,
-          "funding": 197607031.62999988
+          "projects": 526,
+          "funding": 198227526.71999988
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 255,
-          "funding": 113212393.43999998
+          "projects": 256,
+          "funding": 113315237.06999998
         }
       ],
       "topProjects": [
@@ -11481,16 +11851,16 @@
           "title": "LINEA AV/AC MILANO-VENEZIA*TERRITORIO REGIONALE*REALIZZAZIONE SUBTRATTA VERONA-VICENZA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 5546623629.309999,
-          "fundingGap": -1784899.37,
-          "plannedCost": 5544838729.940001,
-          "effectiveCost": 3171492916.32,
+          "funding": 5614608511.53,
+          "fundingGap": -14065616.81,
+          "plannedCost": 5600542894.72,
+          "effectiveCost": 3375448581.74,
           "expectedEnd": "2027-05-30",
           "actualEnd": "",
-          "realized": 3171492916.3300004,
-          "remaining": 2373345813.61,
-          "paid": 3532851494.63,
-          "progress": 0.5719720754374976
+          "realized": 3375448581.76,
+          "remaining": 2225094312.96,
+          "paid": 3569416693.14,
+          "progress": 0.6027002462461732
         },
         {
           "key": "MWBDAP#SISTEMAMOSE",
@@ -11516,15 +11886,15 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 1718509744.73,
-          "fundingGap": 2651253892.84,
-          "plannedCost": 4369763637.57,
-          "effectiveCost": 292803195.36,
+          "fundingGap": 2651900801.21,
+          "plannedCost": 4370410545.940001,
+          "effectiveCost": 323079844.83,
           "expectedEnd": "2033-10-07",
-          "actualEnd": "2023-10-05",
-          "realized": 293450103.73,
-          "remaining": 4076313533.84,
-          "paid": 546630899.6500001,
-          "progress": 0.06715468571503468
+          "actualEnd": "2026-05-20",
+          "realized": 323726753.2,
+          "remaining": 4046683792.7400002,
+          "paid": 556619617.4300001,
+          "progress": 0.07407238972108326
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF81H91000000008",
@@ -11532,16 +11902,16 @@
           "title": "LINEA AV AC MILANO VERONA*TERRITORIO MULTIREGIONALE*REALIZZAZIONE TRATTA BRESCIA VERONA E INTERVENTI RELATIVI ALL’INGRESSO URBANO A VERONA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 3179083445.92,
-          "fundingGap": 1185772669.16,
-          "plannedCost": 4364856115.08,
-          "effectiveCost": 2818104952.6800003,
+          "funding": 3194302027.58,
+          "fundingGap": 1170554087.52,
+          "plannedCost": 4364856115.099999,
+          "effectiveCost": 2864427676.47,
           "expectedEnd": "2032-10-31",
           "actualEnd": "",
-          "realized": 2818218880.4500003,
-          "remaining": 1546637234.6299999,
-          "paid": 2626142343.2799997,
-          "progress": 0.6456613473954909
+          "realized": 2864427676.4800005,
+          "remaining": 1500428438.6200001,
+          "paid": 2660788002.1499996,
+          "progress": 0.6562479039276133
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11J20000100008",
@@ -11552,13 +11922,13 @@
           "funding": 25000000,
           "fundingGap": 2975000000,
           "plannedCost": 3000000000,
-          "effectiveCost": 631695.1699999999,
+          "effectiveCost": 645879.94,
           "expectedEnd": "2034-04-13",
           "actualEnd": "",
-          "realized": 631695.1699999999,
-          "remaining": 2999368304.8299994,
-          "paid": 2467657.29,
-          "progress": 0.00021056505666666668
+          "realized": 645879.94,
+          "remaining": 2999354120.0600004,
+          "paid": 2481842.0599999996,
+          "progress": 0.0002152933133333333
         },
         {
           "key": "SA#BDAP%80007580279GLP_RGVE9010C068-7DB7-445B-BF06-EAC188EA9964",
@@ -11584,15 +11954,15 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 2050000000,
-          "fundingGap": -59999999.99,
-          "plannedCost": 1990000000.01,
-          "effectiveCost": 1928365671.6000001,
+          "fundingGap": -59999999.97,
+          "plannedCost": 1990000000.03,
+          "effectiveCost": 1928442279.56,
           "expectedEnd": "2026-12-15",
           "actualEnd": "2021-11-18",
-          "realized": 1928365671.6000004,
-          "remaining": 61634328.410000004,
-          "paid": 1744481249.21,
-          "progress": 0.9690279756735224
+          "realized": 1928442279.5600002,
+          "remaining": 61557720.47,
+          "paid": 1744557857.1699998,
+          "progress": 0.9690664721260944
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ34H16000620009",
@@ -11600,47 +11970,47 @@
           "title": "LINEA VENEZIA-TRIESTE*TERRITORIO MULTIREGIONALE*POTENZIAMENTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 258880815.7,
-          "fundingGap": 1558231743.56,
-          "plannedCost": 1817112559.26,
-          "effectiveCost": 97373475.63999999,
+          "funding": 262858966.29,
+          "fundingGap": 1555124101.7,
+          "plannedCost": 1817983067.99,
+          "effectiveCost": 102663022.64999999,
           "expectedEnd": "2034-12-09",
-          "actualEnd": "2024-06-30",
-          "realized": 97431565.86000001,
-          "remaining": 1719680993.4,
-          "paid": 99308939.94,
-          "progress": 0.05361889408748459
+          "actualEnd": "2026-05-15",
+          "realized": 102663022.65,
+          "remaining": 1715320045.3400002,
+          "paid": 101125014.51,
+          "progress": 0.05647083543165579
         }
       ]
     },
     {
       "code": "06",
       "label": "Friuli-Venezia Giulia",
-      "projectCount": 16852,
-      "funding": 19713959595.63998,
-      "fundingGap": 3599716408.280001,
-      "plannedCost": 17100011422.290012,
-      "effectiveCost": 8061769689.309994,
-      "realized": 8278000166.639999,
-      "remaining": 7710113312.18001,
-      "paid": 10234036032.779993,
-      "completedCount": 8215,
-      "delayedCount": 2284,
+      "projectCount": 16894,
+      "funding": 20003663983.569984,
+      "fundingGap": 3518934550.3800015,
+      "plannedCost": 17300239172.74001,
+      "effectiveCost": 8183037450.379991,
+      "realized": 8356844815.41,
+      "remaining": 7682502121.120008,
+      "paid": 10291663402.379995,
+      "completedCount": 8264,
+      "delayedCount": 2296,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 5262,
-          "funding": 11234723167.510004
+          "projects": 5274,
+          "funding": 11367975613.450005
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 8577,
-          "funding": 4281200408.2400036
+          "projects": 8594,
+          "funding": 4403589108.160002
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1800,
-          "funding": 3334414076.710001
+          "projects": 1803,
+          "funding": 3363027889.7000017
         },
         {
           "label": "RICERCA SVILUPPO TECNOLOGICO ED INNOVAZIONE",
@@ -11649,13 +12019,13 @@
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 328,
-          "funding": 223481439.88000008
+          "projects": 335,
+          "funding": 224302477.25000012
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 485,
-          "funding": 135991561.84000003
+          "projects": 487,
+          "funding": 136423856.58
         }
       ],
       "topProjects": [
@@ -11682,16 +12052,16 @@
           "title": "LINEA VENEZIA-TRIESTE*TERRITORIO MULTIREGIONALE*POTENZIAMENTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 258880815.7,
-          "fundingGap": 1558231743.56,
-          "plannedCost": 1817112559.26,
-          "effectiveCost": 97373475.63999999,
+          "funding": 262858966.29,
+          "fundingGap": 1555124101.7,
+          "plannedCost": 1817983067.99,
+          "effectiveCost": 102663022.64999999,
           "expectedEnd": "2034-12-09",
-          "actualEnd": "2024-06-30",
-          "realized": 97431565.86000001,
-          "remaining": 1719680993.4,
-          "paid": 99308939.94,
-          "progress": 0.05361889408748459
+          "actualEnd": "2026-05-15",
+          "realized": 102663022.65,
+          "remaining": 1715320045.3400002,
+          "paid": 101125014.51,
+          "progress": 0.05647083543165579
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -11699,16 +12069,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41G22000090001",
@@ -11716,16 +12086,16 @@
           "title": "STAZIONI FERROVIARIE*TERRITORIO MULTIREGIONALE*REALIZZAZIONE CITY HUB E LINEE METROPOLITANE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 336554177.28,
-          "fundingGap": 382190995.3,
-          "plannedCost": 718745172.58,
-          "effectiveCost": 58710050.09,
+          "funding": 336554177.28000003,
+          "fundingGap": 382161188.39,
+          "plannedCost": 718715365.67,
+          "effectiveCost": 71219582.88,
           "expectedEnd": "2027-03-31",
-          "actualEnd": "",
-          "realized": 58710050.089999996,
-          "remaining": 660035122.49,
-          "paid": 50663200.160000004,
-          "progress": 0.08168409657522294
+          "actualEnd": "2025-12-17",
+          "realized": 76449582.88,
+          "remaining": 642265782.79,
+          "paid": 54819272.870000005,
+          "progress": 0.10636976267890455
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ31H02000060008",
@@ -11733,16 +12103,16 @@
           "title": "LINEE DEL COMPARTIMENTO DI MILANO*TERRITORIO MULTIREGIONALE*RETE RADIO GSM - R (FASE 2 E 3)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 465211333.81,
-          "fundingGap": -333.81,
+          "funding": 465211000,
+          "fundingGap": 0,
           "plannedCost": 465211000,
-          "effectiveCost": 458173867.62,
+          "effectiveCost": 458215298.99,
           "expectedEnd": "2012-07-31",
           "actualEnd": "2012-07-31",
-          "realized": 458173867.64000005,
-          "remaining": 7037132.36,
-          "paid": 428277098.54999995,
-          "progress": 0.9848732459894542
+          "realized": 458215299.01,
+          "remaining": 6995700.99,
+          "paid": 428333500.84,
+          "progress": 0.9849623052980261
         },
         {
           "key": "MWBDAP#70414",
@@ -11767,16 +12137,16 @@
           "title": "LINEE AREA NORD*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 329083309.07,
-          "fundingGap": 22959153.3,
-          "plannedCost": 352042462.37,
-          "effectiveCost": 60423570.86,
-          "expectedEnd": "2031-06-30",
+          "funding": 331375052.17,
+          "fundingGap": 21072477.38,
+          "plannedCost": 352447529.54999995,
+          "effectiveCost": 63706392.15,
+          "expectedEnd": "2031-12-31",
           "actualEnd": "",
-          "realized": 60423570.86,
-          "remaining": 291618891.51,
-          "paid": 91875550.25,
-          "progress": 0.1716371668724844
+          "realized": 63706392.150000006,
+          "remaining": 288741137.4,
+          "paid": 93270367.39,
+          "progress": 0.18075425931156172
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11J05000060001",
@@ -11787,44 +12157,44 @@
           "funding": 344746205.23,
           "fundingGap": 3416261.99,
           "plannedCost": 348162467.21999997,
-          "effectiveCost": 342135444.09000003,
-          "expectedEnd": "2030-12-31",
+          "effectiveCost": 342328604.89,
+          "expectedEnd": "2015-12-17",
           "actualEnd": "",
-          "realized": 342135444.0800001,
-          "remaining": 6027023.140000001,
-          "paid": 340232193.37,
-          "progress": 0.9826890497757429
+          "realized": 342355138.5800001,
+          "remaining": 5807328.64,
+          "paid": 340235954.17,
+          "progress": 0.9833200612163332
         }
       ]
     },
     {
       "code": "07",
       "label": "Liguria",
-      "projectCount": 18608,
-      "funding": 43167154985.96993,
-      "fundingGap": 16895778849.959995,
-      "plannedCost": 53545655172.23002,
-      "effectiveCost": 28151936028.309986,
-      "realized": 29300308120.640053,
-      "remaining": 28434564289.410015,
-      "paid": 28587382026.060028,
-      "completedCount": 10391,
-      "delayedCount": 2703,
+      "projectCount": 18726,
+      "funding": 43328860395.22991,
+      "fundingGap": 17099043248.839996,
+      "plannedCost": 53828701134.110016,
+      "effectiveCost": 28484097194.679974,
+      "realized": 29659536259.02004,
+      "remaining": 28338243043.160015,
+      "paid": 28921867310.49007,
+      "completedCount": 10465,
+      "delayedCount": 2752,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 7755,
-          "funding": 38161550893.92999
+          "projects": 7823,
+          "funding": 38323074119.63997
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 7673,
-          "funding": 2966210001.419993
+          "projects": 7711,
+          "funding": 2962833034.819993
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2581,
-          "funding": 1843193203.1200006
+          "projects": 2592,
+          "funding": 1844348419.1700008
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -11834,12 +12204,12 @@
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
           "projects": 77,
-          "funding": 45440978.69
+          "funding": 45692929.79
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 318,
-          "funding": 40986085.63000001
+          "projects": 319,
+          "funding": 43138068.63000001
         }
       ],
       "topProjects": [
@@ -11849,16 +12219,16 @@
           "title": "LINEA AV AC GENOVA MILANO*TERRITORIO MULTIREGIONALE*TRATTA TERZO VALICO DEI GIOVI:  REALIZZAZIONE, PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 9170009707.14,
-          "fundingGap": 1672426022.05,
-          "plannedCost": 10842435729.19,
-          "effectiveCost": 6479575067.9800005,
+          "funding": 8211986189.58,
+          "fundingGap": 2630449537.08,
+          "plannedCost": 10842435726.66,
+          "effectiveCost": 6604735433.92,
           "expectedEnd": "2027-10-31",
           "actualEnd": "2024-03-05",
-          "realized": 7019982469.950001,
-          "remaining": 3822453259.24,
-          "paid": 5966162797.99,
-          "progress": 0.6474543769764581
+          "realized": 7145142835.92,
+          "remaining": 3697292890.74,
+          "paid": 6094967512.89,
+          "progress": 0.6589979425334397
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ81H02000000001",
@@ -11866,16 +12236,16 @@
           "title": "LINEA  PONTREMOLESE*TERRITORIO MULTIREGIONALE*RADDOPPIO BERCETO-CHIESACCIA E PARMA-FORNOVO PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 390906000,
-          "fundingGap": 5437594000.06,
-          "plannedCost": 5828500000.06,
-          "effectiveCost": 21939996.36,
-          "expectedEnd": "2039-07-22",
+          "funding": 259946000,
+          "fundingGap": 5568554000.17,
+          "plannedCost": 5828500000.17,
+          "effectiveCost": 22255053.92,
+          "expectedEnd": "2040-07-22",
           "actualEnd": "",
-          "realized": 21939996.359999996,
-          "remaining": 5806560003.7,
-          "paid": 21428855.28,
-          "progress": 0.003764261192377823
+          "realized": 22255053.919999998,
+          "remaining": 5806244946.25,
+          "paid": 21504677.87,
+          "progress": 0.003818315847876964
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71J04000000008",
@@ -11884,15 +12254,15 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 51000000,
-          "fundingGap": 2525000000.02,
-          "plannedCost": 2576000000.0200005,
+          "fundingGap": 2525000000.04,
+          "plannedCost": 2576000000.04,
           "effectiveCost": 44301521.61,
-          "expectedEnd": "2035-09-20",
+          "expectedEnd": "2037-07-09",
           "actualEnd": "",
           "realized": 44301521.61,
-          "remaining": 2531698478.41,
+          "remaining": 2531698478.4300003,
           "paid": 41698121.190000005,
-          "progress": 0.017197795655922377
+          "progress": 0.017197795655788852
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF81H92000000008_0343C200000000",
@@ -11900,16 +12270,16 @@
           "title": "LINEA AV AC GENOVA MILANO*TERRITORIO MULTIREGIONALE*TRATTA TERZO VALICO DEI GIOVI:  REALIZZAZIONE, PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 390076408.95,
-          "fundingGap": 1908980844.05,
-          "plannedCost": 2299057253,
-          "effectiveCost": 741237475.9300001,
-          "expectedEnd": "2026-07-15",
+          "funding": 1374796650,
+          "fundingGap": 924260602.99,
+          "plannedCost": 2299057252.99,
+          "effectiveCost": 760999800.84,
+          "expectedEnd": "2027-01-30",
           "actualEnd": "",
-          "realized": 753389627.1999999,
-          "remaining": 1545667625.8,
-          "paid": 719481085.59,
-          "progress": 0.32769502639262893
+          "realized": 773151952.11,
+          "remaining": 1525905300.88,
+          "paid": 727548752.07,
+          "progress": 0.33629086492060617
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -11917,16 +12287,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%02443880998-PBM-P.3062",
@@ -11984,46 +12354,46 @@
     {
       "code": "08",
       "label": "Emilia-Romagna",
-      "projectCount": 50641,
-      "funding": 66303882288.31007,
-      "fundingGap": 11107595230.590002,
-      "plannedCost": 65848815250.43992,
-      "effectiveCost": 45773904512.43004,
-      "realized": 45014325232.47037,
-      "remaining": 28250885130.610012,
-      "paid": 43260852370.580154,
-      "completedCount": 27699,
-      "delayedCount": 6561,
+      "projectCount": 50883,
+      "funding": 66464076726.04009,
+      "fundingGap": 11283459046.260004,
+      "plannedCost": 66181402786.589935,
+      "effectiveCost": 46117804390.65001,
+      "realized": 45449236994.970375,
+      "remaining": 28159892561.340027,
+      "paid": 43573590312.970146,
+      "completedCount": 27941,
+      "delayedCount": 6666,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 16402,
-          "funding": 50128181000.20988
+          "projects": 16510,
+          "funding": 50229257687.57991
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 23917,
-          "funding": 9708535429.289974
+          "projects": 24028,
+          "funding": 9739059972.899971
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 8894,
-          "funding": 3557335120.02
+          "projects": 8913,
+          "funding": 3585159726.61
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 552,
-          "funding": 2261643210.350001
+          "projects": 554,
+          "funding": 2261991810.510001
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 312,
-          "funding": 292312556.56
+          "projects": 313,
+          "funding": 292707556.56
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 336,
-          "funding": 279537721.3299999
+          "projects": 337,
+          "funding": 279562721.3299999
         }
       ],
       "topProjects": [
@@ -12036,13 +12406,13 @@
           "funding": 6973570417.4,
           "fundingGap": 0,
           "plannedCost": 6973570417.4,
-          "effectiveCost": 6937095607.55,
+          "effectiveCost": 6937102286.46,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 6937095607.560002,
-          "remaining": 36474809.839999996,
+          "realized": 6937102286.470002,
+          "remaining": 36468130.93,
           "paid": 6919778847.23,
-          "progress": 0.9947695645620799
+          "progress": 0.9947705223081985
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ81H02000000001",
@@ -12050,16 +12420,16 @@
           "title": "LINEA  PONTREMOLESE*TERRITORIO MULTIREGIONALE*RADDOPPIO BERCETO-CHIESACCIA E PARMA-FORNOVO PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 390906000,
-          "fundingGap": 5437594000.06,
-          "plannedCost": 5828500000.06,
-          "effectiveCost": 21939996.36,
-          "expectedEnd": "2039-07-22",
+          "funding": 259946000,
+          "fundingGap": 5568554000.17,
+          "plannedCost": 5828500000.17,
+          "effectiveCost": 22255053.92,
+          "expectedEnd": "2040-07-22",
           "actualEnd": "",
-          "realized": 21939996.359999996,
-          "remaining": 5806560003.7,
-          "paid": 21428855.28,
-          "progress": 0.003764261192377823
+          "realized": 22255053.919999998,
+          "remaining": 5806244946.25,
+          "paid": 21504677.87,
+          "progress": 0.003818315847876964
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41G23000070001",
@@ -12074,7 +12444,7 @@
           "expectedEnd": "",
           "actualEnd": "",
           "realized": 1934628.24,
-          "remaining": 3498065371.76,
+          "remaining": 3498065371.7600007,
           "paid": 1787964.0699999998,
           "progress": 0.0005527509257142857
         },
@@ -12087,13 +12457,13 @@
           "funding": 2070665642.4,
           "fundingGap": 0,
           "plannedCost": 2070665642.4,
-          "effectiveCost": 2028676262.8,
+          "effectiveCost": 2024216815.9099998,
           "expectedEnd": "2018-12-31",
           "actualEnd": "2018-12-31",
-          "realized": 2028676262.81,
-          "remaining": 41989379.589999996,
-          "paid": 2010732246.7699995,
-          "progress": 0.9797217963488628
+          "realized": 2024216815.9199998,
+          "remaining": 46448826.48,
+          "paid": 2006003173.4599996,
+          "progress": 0.9775681667146592
         },
         {
           "key": "MWBDAP#665034",
@@ -12118,16 +12488,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%80062590379Ali229de1581d3-475d-4f9b-8249-a3ed041c85b6",
@@ -12168,46 +12538,46 @@
     {
       "code": "09",
       "label": "Toscana",
-      "projectCount": 38605,
-      "funding": 41887617696.26998,
-      "fundingGap": 10659301371.970003,
-      "plannedCost": 41443348130.7199,
-      "effectiveCost": 26068850168.39007,
-      "realized": 27470237559.87988,
-      "remaining": 21798870095.259914,
-      "paid": 26354444521.83013,
-      "completedCount": 23127,
-      "delayedCount": 4694,
+      "projectCount": 38926,
+      "funding": 42553272511.04002,
+      "fundingGap": 10816197859.740004,
+      "plannedCost": 42203922023.169846,
+      "effectiveCost": 26457674251.76007,
+      "realized": 27961719537.23989,
+      "remaining": 22128311640.449905,
+      "paid": 26699565745.65012,
+      "completedCount": 23111,
+      "delayedCount": 5028,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 12380,
-          "funding": 29864817921.129906
+          "projects": 12529,
+          "funding": 30321383651.13991
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 19971,
-          "funding": 8120702083.609992
+          "projects": 20082,
+          "funding": 8309357571.659991
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4741,
-          "funding": 2539303750.270004
+          "projects": 4800,
+          "funding": 2559818894.170005
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 492,
-          "funding": 844788675.1299999
+          "projects": 494,
+          "funding": 844954627.2299998
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 451,
-          "funding": 172249726.55999988
+          "funding": 172062390.3799999
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 278,
-          "funding": 136765439.54000005
+          "projects": 277,
+          "funding": 136755305.36
         }
       ],
       "topProjects": [
@@ -12217,16 +12587,16 @@
           "title": "LINEA  PONTREMOLESE*TERRITORIO MULTIREGIONALE*RADDOPPIO BERCETO-CHIESACCIA E PARMA-FORNOVO PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 390906000,
-          "fundingGap": 5437594000.06,
-          "plannedCost": 5828500000.06,
-          "effectiveCost": 21939996.36,
-          "expectedEnd": "2039-07-22",
+          "funding": 259946000,
+          "fundingGap": 5568554000.17,
+          "plannedCost": 5828500000.17,
+          "effectiveCost": 22255053.92,
+          "expectedEnd": "2040-07-22",
           "actualEnd": "",
-          "realized": 21939996.359999996,
-          "remaining": 5806560003.7,
-          "paid": 21428855.28,
-          "progress": 0.003764261192377823
+          "realized": 22255053.919999998,
+          "remaining": 5806244946.25,
+          "paid": 21504677.87,
+          "progress": 0.003818315847876964
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ91C04000000008",
@@ -12237,13 +12607,13 @@
           "funding": 2735020180.21,
           "fundingGap": -4.45,
           "plannedCost": 2735020175.76,
-          "effectiveCost": 1469491969.85,
+          "effectiveCost": 1535076747.6399999,
           "expectedEnd": "2029-05-05",
           "actualEnd": "2021-11-03",
-          "realized": 1470395394.8700001,
-          "remaining": 1264624780.89,
-          "paid": 1559637310.5199995,
-          "progress": 0.5376177506483697
+          "realized": 1535468915.68,
+          "remaining": 1199551260.08,
+          "paid": 1605071887.1899996,
+          "progress": 0.5614104529423912
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -12251,16 +12621,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ91H92000040181",
@@ -12285,16 +12655,16 @@
           "title": "LINEA VIAREGGIO-PRATO/GENOVA-PISA*TERRITORIO MULTIREGIONALE*POTENZIAMENTO DELLA TRATTA PISTOIA-LUCCA-VIAREGGIO/PISA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 404564688.08,
-          "fundingGap": 392984999.71,
-          "plannedCost": 797549687.79,
-          "effectiveCost": 323423861.49,
+          "funding": 411845648.12,
+          "fundingGap": 387808406.14,
+          "plannedCost": 799654054.26,
+          "effectiveCost": 325076236.99,
           "expectedEnd": "2031-10-11",
           "actualEnd": "2022-09-28",
-          "realized": 323517259.49000007,
-          "remaining": 474032428.3,
-          "paid": 332929179.85,
-          "progress": 0.4056390021121596
+          "realized": 325091864.91,
+          "remaining": 474562189.35,
+          "paid": 333014857.72,
+          "progress": 0.4065406323873892
         },
         {
           "key": "6TO#117761",
@@ -12337,46 +12707,46 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 568706147.89,
-          "fundingGap": 3989.07,
-          "plannedCost": 568710136.96,
-          "effectiveCost": 566987692.02,
+          "fundingGap": 3991.23,
+          "plannedCost": 568710139.12,
+          "effectiveCost": 567744629.9399999,
           "expectedEnd": "2015-06-13",
           "actualEnd": "2015-06-13",
-          "realized": 566987692.0100002,
-          "remaining": 1722444.95,
-          "paid": 468765268.65,
-          "progress": 0.9969713130854195
+          "realized": 567744629.9300002,
+          "remaining": 965509.19,
+          "paid": 469522206.57,
+          "progress": 0.9983022824395323
         }
       ]
     },
     {
       "code": "10",
       "label": "Umbria",
-      "projectCount": 12107,
-      "funding": 29195723497.35997,
-      "fundingGap": 14176295208.599998,
-      "plannedCost": 32963697451.109978,
-      "effectiveCost": 19693366882.849915,
-      "realized": 19845207723.739925,
-      "remaining": 21491907173.07,
-      "paid": 19432986202.720005,
-      "completedCount": 6345,
-      "delayedCount": 2292,
+      "projectCount": 12243,
+      "funding": 29428149332.209972,
+      "fundingGap": 14039031920.88,
+      "plannedCost": 33047742800.369987,
+      "effectiveCost": 19946166683.249935,
+      "realized": 20165900337.72991,
+      "remaining": 21248480649.060005,
+      "paid": 19634873168.629982,
+      "completedCount": 6417,
+      "delayedCount": 2330,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 3823,
-          "funding": 23987892596.260014
+          "projects": 3888,
+          "funding": 24200181206.900017
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 5360,
-          "funding": 3951931211.9000006
+          "projects": 5408,
+          "funding": 3968529722.7400007
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2473,
-          "funding": 1026525346.5200015
+          "projects": 2493,
+          "funding": 1029414872.6000015
         },
         {
           "label": "RICERCA SVILUPPO TECNOLOGICO ED INNOVAZIONE",
@@ -12385,8 +12755,8 @@
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 216,
-          "funding": 56886315.91999997
+          "projects": 217,
+          "funding": 57535503.20999997
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
@@ -12418,16 +12788,16 @@
           "title": "SS.SS. NN. 77 DELLA VAL DI CHIENTI, 3, 16, 78, INTERVALLIVA DI TOLENTINO - SAN SEVERINO E INTERVALLIVA DI MACERATA*TERRITORI REGIONALI*REALIZZAZIONE ASSE VIARIO MARCHE-UMBRIA E QUADRILATERO DI PENETRAZIONE INTERNA, MAXI LOTTO 1: S.S. 77 TRATTO COLLESENTIN",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2349175396.79,
+          "funding": 2337712821.88,
           "fundingGap": 0,
           "plannedCost": 1145113226.97,
-          "effectiveCost": 1283532854.66,
+          "effectiveCost": 1278489895.42,
           "expectedEnd": "2014-07-09",
           "actualEnd": "2019-03-22",
-          "realized": 1286287802.8999996,
-          "remaining": 17987889.48,
+          "realized": 1289380953.1699996,
+          "remaining": 3432164.3000000003,
           "paid": 1173893002.7600002,
-          "progress": 0.9862085220286699
+          "progress": 0.9973451968783263
         },
         {
           "key": "SA#BDAP%84002490542BDOPUmbria8417312a-4cb1-4880-b4d2-2e65efd8379b",
@@ -12459,7 +12829,7 @@
           "expectedEnd": "2039-02-03",
           "actualEnd": "",
           "realized": 0,
-          "remaining": 1918500000.0000002,
+          "remaining": 1918500000,
           "paid": 0,
           "progress": 0
         },
@@ -12469,16 +12839,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ21J05000000001",
@@ -12486,16 +12856,16 @@
           "title": "LINEA ANCONA-ORTE*TERRITORIO MULTIREGIONALE*RADDOPPIO TRATTA FABRIANO (PM 228)-CASTELPLANIO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 647181078.06,
-          "fundingGap": 1033069932.94,
-          "plannedCost": 1680251011,
-          "effectiveCost": 243530888.29999998,
+          "funding": 663401078.05,
+          "fundingGap": 1016849922.81,
+          "plannedCost": 1680251000.8600001,
+          "effectiveCost": 291018777.9,
           "expectedEnd": "2033-01-01",
           "actualEnd": "2025-03-17",
-          "realized": 243530888.3,
-          "remaining": 1436720122.7,
-          "paid": 258879487.23000002,
-          "progress": 0.14493720682546282
+          "realized": 291018777.91,
+          "remaining": 1389232222.9500003,
+          "paid": 279191974.94,
+          "progress": 0.17319958611008018
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ61H02000090008",
@@ -12504,15 +12874,15 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 23423042.15,
-          "fundingGap": 1594620255.93,
-          "plannedCost": 1618043298.08,
+          "fundingGap": 1594620255.88,
+          "plannedCost": 1618043298.03,
           "effectiveCost": 22640429.28,
           "expectedEnd": "2034-11-15",
           "actualEnd": "",
           "realized": 22640429.279999997,
-          "remaining": 1595402868.7999997,
+          "remaining": 1595402868.7500002,
           "paid": 22123860.819999997,
-          "progress": 0.013992474309473394
+          "progress": 0.01399247430990578
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000212",
@@ -12524,58 +12894,58 @@
           "fundingGap": 1129807795,
           "plannedCost": 0,
           "effectiveCost": 4417674.98,
-          "expectedEnd": "2036-04-30",
+          "expectedEnd": "2043-04-30",
           "actualEnd": "9999-12-31",
           "realized": 3192717.1100000003,
-          "remaining": 1131615077.89,
+          "remaining": 1131615077.8899999,
           "paid": 3192717.1100000003,
-          "progress": 0.00281344305535018
+          "progress": 0.0028134430553501803
         }
       ]
     },
     {
       "code": "11",
       "label": "Marche",
-      "projectCount": 21093,
-      "funding": 30948703490.789993,
-      "fundingGap": 7134897218.210001,
-      "plannedCost": 21764190291.92006,
-      "effectiveCost": 13205780714.520002,
-      "realized": 11725901618.56998,
-      "remaining": 14120654979.45001,
-      "paid": 12484306987.240002,
-      "completedCount": 11192,
-      "delayedCount": 3245,
+      "projectCount": 21180,
+      "funding": 31346137693.179977,
+      "fundingGap": 6879227152.840003,
+      "plannedCost": 21910537231.560055,
+      "effectiveCost": 13371545694.96,
+      "realized": 11956295689.27998,
+      "remaining": 13998060587.670012,
+      "paid": 12639016858.580004,
+      "completedCount": 11255,
+      "delayedCount": 3243,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 8213,
-          "funding": 17559279102.230007
+          "projects": 8255,
+          "funding": 17915844253.30001
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 9585,
-          "funding": 11571765913.89002
+          "projects": 9616,
+          "funding": 11596336552.020021
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2286,
-          "funding": 1359346531.6499991
+          "projects": 2294,
+          "funding": 1373072515.6799994
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 268,
-          "funding": 174239626.04999998
+          "projects": 270,
+          "funding": 175943613.30999997
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 455,
-          "funding": 113775633.71
+          "projects": 458,
+          "funding": 114608075.60999998
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 163,
-          "funding": 103993822.01
+          "projects": 164,
+          "funding": 104029822.01
         }
       ],
       "topProjects": [
@@ -12602,16 +12972,16 @@
           "title": "SS.SS. NN. 77 DELLA VAL DI CHIENTI, 3, 16, 78, INTERVALLIVA DI TOLENTINO - SAN SEVERINO E INTERVALLIVA DI MACERATA*TERRITORI REGIONALI*REALIZZAZIONE ASSE VIARIO MARCHE-UMBRIA E QUADRILATERO DI PENETRAZIONE INTERNA, MAXI LOTTO 1: S.S. 77 TRATTO COLLESENTIN",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2349175396.79,
+          "funding": 2337712821.88,
           "fundingGap": 0,
           "plannedCost": 1145113226.97,
-          "effectiveCost": 1283532854.66,
+          "effectiveCost": 1278489895.42,
           "expectedEnd": "2014-07-09",
           "actualEnd": "2019-03-22",
-          "realized": 1286287802.8999996,
-          "remaining": 17987889.48,
+          "realized": 1289380953.1699996,
+          "remaining": 3432164.3000000003,
           "paid": 1173893002.7600002,
-          "progress": 0.9862085220286699
+          "progress": 0.9973451968783263
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -12619,16 +12989,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ21J05000000001",
@@ -12636,16 +13006,16 @@
           "title": "LINEA ANCONA-ORTE*TERRITORIO MULTIREGIONALE*RADDOPPIO TRATTA FABRIANO (PM 228)-CASTELPLANIO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 647181078.06,
-          "fundingGap": 1033069932.94,
-          "plannedCost": 1680251011,
-          "effectiveCost": 243530888.29999998,
+          "funding": 663401078.05,
+          "fundingGap": 1016849922.81,
+          "plannedCost": 1680251000.8600001,
+          "effectiveCost": 291018777.9,
           "expectedEnd": "2033-01-01",
           "actualEnd": "2025-03-17",
-          "realized": 243530888.3,
-          "remaining": 1436720122.7,
-          "paid": 258879487.23000002,
-          "progress": 0.14493720682546282
+          "realized": 291018777.91,
+          "remaining": 1389232222.9500003,
+          "paid": 279191974.94,
+          "progress": 0.17319958611008018
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71H92000000007",
@@ -12653,16 +13023,16 @@
           "title": "LINEA ANCONA-FOGGIA-BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO PESCARA-BARI PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1035067438.84,
-          "fundingGap": -3.57,
-          "plannedCost": 1035067435.27,
-          "effectiveCost": 452976320.35999995,
+          "funding": 1043720958.44,
+          "fundingGap": -890399.33,
+          "plannedCost": 1042830559.1099999,
+          "effectiveCost": 458851907.11,
           "expectedEnd": "2029-05-30",
           "actualEnd": "2024-03-28",
-          "realized": 452976320.34000003,
-          "remaining": 582091114.9299998,
-          "paid": 421451059.52000004,
-          "progress": 0.43762976681982085
+          "realized": 463246479.49000007,
+          "remaining": 579584079.62,
+          "paid": 434050128.6,
+          "progress": 0.44422027667213365
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000012281",
@@ -12710,10 +13080,10 @@
           "effectiveCost": 2768914.57,
           "expectedEnd": "2032-10-31",
           "actualEnd": "9999-12-31",
-          "realized": 666177.9199999999,
-          "remaining": 469778218.54,
-          "paid": 666177.9199999999,
-          "progress": 0.0014160609096693583
+          "realized": 808002.94,
+          "remaining": 469636393.52,
+          "paid": 808002.94,
+          "progress": 0.001717531223838695
         }
       ]
     },
@@ -12725,11 +13095,11 @@
       "fundingGap": 40815757266.11001,
       "plannedCost": 90126946715.62033,
       "effectiveCost": 35763465442.25001,
-      "realized": 38213882106.94002,
-      "remaining": 50002230020.77005,
-      "paid": 39478748612.46983,
+      "realized": 38613663552.809975,
+      "remaining": 49668430273.37998,
+      "paid": 39743916611.909874,
       "completedCount": 8619,
-      "delayedCount": 5549,
+      "delayedCount": 5615,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12809,10 +13179,10 @@
           "effectiveCost": 5704286654.42,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 5704286654.429999,
-          "remaining": 35843345.57,
-          "paid": 5703395727.98,
-          "progress": 0.9937556561314814
+          "realized": 5704290977.739999,
+          "remaining": 35839022.260000005,
+          "paid": 5703474341.309999,
+          "progress": 0.9937564093043189
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ84E21001320008_0388C300000000",
@@ -12877,10 +13247,10 @@
           "effectiveCost": 319650896.81,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "MWBDAP#317909",
@@ -12904,36 +13274,36 @@
     {
       "code": "13",
       "label": "Abruzzo",
-      "projectCount": 16339,
-      "funding": 22315740399.100044,
-      "fundingGap": 19269487203.98,
-      "plannedCost": 35512284857.17999,
-      "effectiveCost": 13032301399.369947,
-      "realized": 12900839108.279997,
-      "remaining": 25994317210.219997,
-      "paid": 13060257621.139994,
-      "completedCount": 8212,
-      "delayedCount": 3023,
+      "projectCount": 16382,
+      "funding": 22473564366.35004,
+      "fundingGap": 19175083435.9,
+      "plannedCost": 35586057037.32001,
+      "effectiveCost": 13220641156.999943,
+      "realized": 13140267269.629992,
+      "remaining": 25788696415.45001,
+      "paid": 13234670171.689983,
+      "completedCount": 8260,
+      "delayedCount": 3035,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 5679,
-          "funding": 17537118284.830006
+          "projects": 5710,
+          "funding": 17682257334.899998
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 7572,
-          "funding": 2732268492.7099953
+          "projects": 7577,
+          "funding": 2716724829.6899953
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 2291,
-          "funding": 1607792698.0399995
+          "projects": 2297,
+          "funding": 1635905275.2399998
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 173,
-          "funding": 170278276.34
+          "funding": 170343279.34
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -12953,8 +13323,8 @@
           "title": "LINEA ROMA - PESCARA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RADDOPPIO E VELOCIZZAZIONE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 3858241.4,
-          "fundingGap": 7836141758.6,
+          "funding": 1930000,
+          "fundingGap": 7838070000,
           "plannedCost": 7840000000,
           "effectiveCost": 0,
           "expectedEnd": "2036-12-31",
@@ -12970,8 +13340,8 @@
           "title": "LINEA ROMA - PESCARA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RADDOPPIO E VELOCIZZAZIONE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 0,
-          "fundingGap": 4913000000.01,
+          "funding": 1930000,
+          "fundingGap": 4911070000.01,
           "plannedCost": 4913000000.009999,
           "effectiveCost": 0,
           "expectedEnd": "2036-01-01",
@@ -12987,16 +13357,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ31H96000000021",
@@ -13004,16 +13374,16 @@
           "title": "LINEA AVEZZANO-GUIDONIA/AVEZZANO-PESCARA*VIA TERRITORIO MULTIREGIONALE*VELOCIZZAZIONE TRATTA ROMA - PESCARA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 33700000,
-          "fundingGap": 1355136649.15,
-          "plannedCost": 1388836649.15,
-          "effectiveCost": 30472495.43,
+          "funding": 33705818.93,
+          "fundingGap": 1355136649.32,
+          "plannedCost": 1388842468.25,
+          "effectiveCost": 30609591.700000003,
           "expectedEnd": "2033-05-14",
           "actualEnd": "",
-          "realized": 30472495.430000003,
-          "remaining": 1358364153.72,
-          "paid": 30007997.820000004,
-          "progress": 0.021941021968746196
+          "realized": 30609591.700000003,
+          "remaining": 1358232876.55,
+          "paid": 30127518.320000004,
+          "progress": 0.022039642651890807
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71H92000000007",
@@ -13021,16 +13391,16 @@
           "title": "LINEA ANCONA-FOGGIA-BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO PESCARA-BARI PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1035067438.84,
-          "fundingGap": -3.57,
-          "plannedCost": 1035067435.27,
-          "effectiveCost": 452976320.35999995,
+          "funding": 1043720958.44,
+          "fundingGap": -890399.33,
+          "plannedCost": 1042830559.1099999,
+          "effectiveCost": 458851907.11,
           "expectedEnd": "2029-05-30",
           "actualEnd": "2024-03-28",
-          "realized": 452976320.34000003,
-          "remaining": 582091114.9299998,
-          "paid": 421451059.52000004,
-          "progress": 0.43762976681982085
+          "realized": 463246479.49000007,
+          "remaining": 579584079.62,
+          "paid": 434050128.6,
+          "progress": 0.44422027667213365
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ84E21001320008_0388C100000000",
@@ -13038,16 +13408,16 @@
           "title": "LINEA ROMA - PESCARA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RADDOPPIO E VELOCIZZAZIONE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 951492395.68,
-          "fundingGap": 9128268.3,
-          "plannedCost": 960620663.98,
-          "effectiveCost": 137701306.95,
-          "expectedEnd": "2028-05-12",
+          "funding": 960620510,
+          "fundingGap": -1.1,
+          "plannedCost": 960620508.9000001,
+          "effectiveCost": 146444703.88,
+          "expectedEnd": "2028-11-12",
           "actualEnd": "2025-08-04",
-          "realized": 137701306.96,
-          "remaining": 822919357.02,
-          "paid": 174209314.39,
-          "progress": 0.1433461845277013
+          "realized": 146444703.89000002,
+          "remaining": 814175805.0099999,
+          "paid": 192886766.01,
+          "progress": 0.15244802971955373
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ84E21001320008_0388C500000000",
@@ -13055,14 +13425,14 @@
           "title": "LINEA ROMA - PESCARA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RADDOPPIO E VELOCIZZAZIONE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 6730000,
-          "fundingGap": 885471778.82,
-          "plannedCost": 892201778.82,
+          "funding": 3700127.08,
+          "fundingGap": 888501651.78,
+          "plannedCost": 892201778.86,
           "effectiveCost": 0,
           "expectedEnd": "2027-01-19",
           "actualEnd": "",
           "realized": 0,
-          "remaining": 892201778.8199999,
+          "remaining": 892201778.86,
           "paid": 0,
           "progress": 0
         },
@@ -13088,30 +13458,30 @@
     {
       "code": "14",
       "label": "Molise",
-      "projectCount": 7056,
-      "funding": 18542399104.48998,
-      "fundingGap": 3813168881.41,
-      "plannedCost": 18971917227.49002,
-      "effectiveCost": 12704868865.490005,
-      "realized": 13365960537.119999,
-      "remaining": 8299615539.139986,
-      "paid": 13070912020.029993,
-      "completedCount": 4376,
-      "delayedCount": 1059,
+      "projectCount": 7063,
+      "funding": 18868502724.380005,
+      "fundingGap": 3419161953.860001,
+      "plannedCost": 18919200378.440025,
+      "effectiveCost": 12903812191.910002,
+      "realized": 13589214742.669989,
+      "remaining": 8007852571.309993,
+      "paid": 13213791892.279993,
+      "completedCount": 4452,
+      "delayedCount": 1086,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 2664,
-          "funding": 16728228046.850012
+          "projects": 2669,
+          "funding": 17052649182.98
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 2931,
-          "funding": 957259755.3399998
+          "projects": 2934,
+          "funding": 958942239.0999998
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1131,
+          "projects": 1130,
           "funding": 742644920.8700001
         },
         {
@@ -13137,16 +13507,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71H92000000007",
@@ -13154,16 +13524,16 @@
           "title": "LINEA ANCONA-FOGGIA-BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO PESCARA-BARI PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1035067438.84,
-          "fundingGap": -3.57,
-          "plannedCost": 1035067435.27,
-          "effectiveCost": 452976320.35999995,
+          "funding": 1043720958.44,
+          "fundingGap": -890399.33,
+          "plannedCost": 1042830559.1099999,
+          "effectiveCost": 458851907.11,
           "expectedEnd": "2029-05-30",
           "actualEnd": "2024-03-28",
-          "realized": 452976320.34000003,
-          "remaining": 582091114.9299998,
-          "paid": 421451059.52000004,
-          "progress": 0.43762976681982085
+          "realized": 463246479.49000007,
+          "remaining": 579584079.62,
+          "paid": 434050128.6,
+          "progress": 0.44422027667213365
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ91H92000040031",
@@ -13175,8 +13545,8 @@
           "fundingGap": 0,
           "plannedCost": 920759533.0600001,
           "effectiveCost": 920759533.0500001,
-          "expectedEnd": "2026-12-31",
-          "actualEnd": "",
+          "expectedEnd": "2006-04-21",
+          "actualEnd": "2006-04-21",
           "realized": 920759533.06,
           "remaining": 0,
           "paid": 917866300.0099998,
@@ -13188,16 +13558,16 @@
           "title": "LINEE SICILIA E SUD EST*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 538025450.74,
-          "fundingGap": 335328109.15,
-          "plannedCost": 873353559.8900001,
-          "effectiveCost": 245466039.3,
+          "funding": 604522540.95,
+          "fundingGap": 274033979.51,
+          "plannedCost": 878556520.46,
+          "effectiveCost": 264001571.82,
           "expectedEnd": "2025-08-07",
           "actualEnd": "2025-08-07",
-          "realized": 245466039.29,
-          "remaining": 627887520.5999999,
-          "paid": 283020937.21000004,
-          "progress": 0.28106147448567886
+          "realized": 264001571.82,
+          "remaining": 614554948.6400001,
+          "paid": 291946248.86,
+          "progress": 0.3004946929103348
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000009595",
@@ -13208,13 +13578,13 @@
           "funding": 4894034.66,
           "fundingGap": 674218867.22,
           "plannedCost": 0,
-          "effectiveCost": 2399138.9,
+          "effectiveCost": 2769533.51,
           "expectedEnd": "2033-01-31",
           "actualEnd": "9999-12-31",
-          "realized": 497806.27,
-          "remaining": 678615095.61,
-          "paid": 497806.27,
-          "progress": 0.0007330243154296057
+          "realized": 1710880.1300000001,
+          "remaining": 677402021.75,
+          "paid": 1710880.1300000001,
+          "progress": 0.002519286741959608
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11G22000080001",
@@ -13222,16 +13592,16 @@
           "title": "STAZIONI FERROVIARIE*TERRITORIO MULTIREGIONALE*REALIZZAZIONE CITY HUB E LINEE METROPOLITANE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 251200000,
-          "fundingGap": 297735000,
+          "funding": 259020000,
+          "fundingGap": 289915000,
           "plannedCost": 548935000,
-          "effectiveCost": 42337275.900000006,
+          "effectiveCost": 47785907.39,
           "expectedEnd": "2026-11-27",
           "actualEnd": "2025-03-05",
-          "realized": 42473789.43,
-          "remaining": 506461210.57,
-          "paid": 37746700.31,
-          "progress": 0.07737489762904533
+          "realized": 47922420.92,
+          "remaining": 501012579.08,
+          "paid": 41360130.14,
+          "progress": 0.0873007203402953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ24E21001490001",
@@ -13239,16 +13609,16 @@
           "title": "LINEE AREA CENTRO SUD*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 257655587.75,
-          "fundingGap": 249766983.28,
-          "plannedCost": 507422571.03,
-          "effectiveCost": 119493355.81,
-          "expectedEnd": "2032-12-14",
+          "funding": 283919307.65,
+          "fundingGap": 224766983.28,
+          "plannedCost": 508686290.93,
+          "effectiveCost": 130973788.16,
+          "expectedEnd": "2033-12-09",
           "actualEnd": "",
-          "realized": 119493355.81,
-          "remaining": 387929215.21999997,
-          "paid": 134379802.66,
-          "progress": 0.23549081698798788
+          "realized": 130973788.17,
+          "remaining": 377712502.76,
+          "paid": 136637457.57000002,
+          "progress": 0.2574745781541481
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ31H02000060008",
@@ -13256,62 +13626,62 @@
           "title": "LINEE DEL COMPARTIMENTO DI MILANO*TERRITORIO MULTIREGIONALE*RETE RADIO GSM - R (FASE 2 E 3)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 465211333.81,
-          "fundingGap": -333.81,
+          "funding": 465211000,
+          "fundingGap": 0,
           "plannedCost": 465211000,
-          "effectiveCost": 458173867.62,
+          "effectiveCost": 458215298.99,
           "expectedEnd": "2012-07-31",
           "actualEnd": "2012-07-31",
-          "realized": 458173867.64000005,
-          "remaining": 7037132.36,
-          "paid": 428277098.54999995,
-          "progress": 0.9848732459894542
+          "realized": 458215299.01,
+          "remaining": 6995700.99,
+          "paid": 428333500.84,
+          "progress": 0.9849623052980261
         }
       ]
     },
     {
       "code": "15",
       "label": "Campania",
-      "projectCount": 33290,
-      "funding": 79951341860.73013,
-      "fundingGap": 20878971012.640007,
-      "plannedCost": 64465258336.82999,
-      "effectiveCost": 29214226342.849987,
-      "realized": 42401384275.100105,
-      "remaining": 49173153079.10004,
-      "paid": 42181836605.97009,
-      "completedCount": 12228,
-      "delayedCount": 7122,
+      "projectCount": 33345,
+      "funding": 80511139980.62012,
+      "fundingGap": 21219267849.360004,
+      "plannedCost": 65268000573.38999,
+      "effectiveCost": 29677736164.43997,
+      "realized": 43015760638.7801,
+      "remaining": 49394888240.48999,
+      "paid": 42621391106.09006,
+      "completedCount": 12348,
+      "delayedCount": 7120,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 6771,
-          "funding": 55942095256.1
+          "projects": 6811,
+          "funding": 56461822761.88
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 17339,
-          "funding": 11740084569.789995
+          "projects": 17346,
+          "funding": 11707276142.799997
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 7052,
-          "funding": 9451398143.460016
+          "projects": 7054,
+          "funding": 9518997758.790018
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 1123,
-          "funding": 1116810281.8899996
+          "projects": 1124,
+          "funding": 1119563212.0199997
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
           "projects": 360,
-          "funding": 681736547.5599998
+          "funding": 681493256.7999996
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 210,
-          "funding": 498331961.7900001
+          "projects": 214,
+          "funding": 498663629.94000006
         }
       ],
       "topProjects": [
@@ -13321,16 +13691,16 @@
           "title": "AVR SALERNO-REGGIO CALABRIA*TERRITORIO MULTIREGIONALE*AVR SALERNO-REGGIO CALABRIA (FASE)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 12101566949.359999,
-          "fundingGap": 5411948550.64,
-          "plannedCost": 17513515500,
-          "effectiveCost": 1071210066.95,
+          "funding": 12116566949.359999,
+          "fundingGap": 5575064380.64,
+          "plannedCost": 17691631330,
+          "effectiveCost": 1195616240.1,
           "expectedEnd": "2038-01-30",
           "actualEnd": "2024-08-02",
-          "realized": 1071210066.9200001,
-          "remaining": 16442305433.079998,
-          "paid": 1515890066.1500003,
-          "progress": 0.061164765401897754
+          "realized": 1195616240.0700002,
+          "remaining": 16496015089.93,
+          "paid": 1648596502.4400003,
+          "progress": 0.06758089278305124
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEF91H91000000008",
@@ -13341,13 +13711,13 @@
           "funding": 5740130000,
           "fundingGap": 0,
           "plannedCost": 5740130000,
-          "effectiveCost": 5704286654.42,
+          "effectiveCost": 5704290977.73,
           "expectedEnd": "",
           "actualEnd": "",
-          "realized": 5704286654.429999,
-          "remaining": 35843345.57,
-          "paid": 5703395727.98,
-          "progress": 0.9937556561314814
+          "realized": 5704290977.739999,
+          "remaining": 35839022.260000005,
+          "paid": 5703474341.309999,
+          "progress": 0.9937564093043189
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ77I04000000009",
@@ -13355,16 +13725,16 @@
           "title": "ITINERARIO NAPOLI - BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO APICE-ORSARA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2667930002.05,
-          "fundingGap": -102768042.94,
-          "plannedCost": 2565161959.1099997,
-          "effectiveCost": 814652422.66,
-          "expectedEnd": "2030-02-11",
+          "funding": 2688622806.4500003,
+          "fundingGap": 36306831.64,
+          "plannedCost": 2724929638.09,
+          "effectiveCost": 824968944.63,
+          "expectedEnd": "2031-08-27",
           "actualEnd": "2023-09-07",
-          "realized": 1004698395.8899999,
-          "remaining": 1560463563.2199998,
-          "paid": 1341511022.31,
-          "progress": 0.39167055020517566
+          "realized": 1015014917.78,
+          "remaining": 1709914720.3099997,
+          "paid": 1366164845.4899998,
+          "progress": 0.37249215671178215
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41H01000080008",
@@ -13372,16 +13742,16 @@
           "title": "ITINERARIO NAPOLI - BARI*TERRITORIO MULTIREGIONALE*VELOCIZZAZIONE E RADDOPPIO CANCELLO - FRASSOTELESINO - VITULANO PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2175038504.46,
-          "fundingGap": 8221833.91,
-          "plannedCost": 2183260338.37,
-          "effectiveCost": 1700593712.94,
-          "expectedEnd": "2027-08-16",
+          "funding": 2356932274.98,
+          "fundingGap": 54527188.56,
+          "plannedCost": 2411459463.54,
+          "effectiveCost": 1753832091.02,
+          "expectedEnd": "2028-06-15",
           "actualEnd": "2021-06-14",
-          "realized": 1873173786.86,
-          "remaining": 310086551.51000005,
-          "paid": 1792078151.99,
-          "progress": 0.8579708768302421
+          "realized": 1974563870.2399998,
+          "remaining": 436895593.3000001,
+          "paid": 1870990778.18,
+          "progress": 0.8188252384476571
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -13389,16 +13759,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000010918",
@@ -13423,16 +13793,16 @@
           "title": "LINEA BATTIPAGLIA-POTENZA-METAPONTO-TARANTO*TERRITORIO MULTIREGIONALE*POTENZIAMENTO E VELOCIZZAZIONE TRATTA PRIORITARIA POTENZA – METAPONTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 396601081.15999997,
-          "fundingGap": 1339804918.84,
+          "funding": 416090918.83000004,
+          "fundingGap": 1320315081.17,
           "plannedCost": 1736406000,
-          "effectiveCost": 74052067.59,
-          "expectedEnd": "2028-04-30",
+          "effectiveCost": 102277623.63,
+          "expectedEnd": "2028-01-19",
           "actualEnd": "2025-04-07",
-          "realized": 74052067.6,
-          "remaining": 1662353932.3999999,
-          "paid": 206722407.51000002,
-          "progress": 0.0426467471317192
+          "realized": 102277623.63999999,
+          "remaining": 1634128376.3599997,
+          "paid": 211362655.07000002,
+          "progress": 0.05890190637443087
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000223",
@@ -13456,46 +13826,46 @@
     {
       "code": "16",
       "label": "Puglia",
-      "projectCount": 37191,
-      "funding": 52994430768.86964,
-      "fundingGap": 11596167750.130005,
-      "plannedCost": 37454336228.73012,
-      "effectiveCost": 20454505543.31,
-      "realized": 31113617703.260326,
-      "remaining": 23807812553.919895,
-      "paid": 28473997075.74998,
-      "completedCount": 14641,
-      "delayedCount": 9641,
+      "projectCount": 37242,
+      "funding": 53212487919.839615,
+      "fundingGap": 11655509184.520006,
+      "plannedCost": 38022681103.61012,
+      "effectiveCost": 20785361349.610012,
+      "realized": 31472330072.6003,
+      "remaining": 23939022635.439915,
+      "paid": 28884025097.25994,
+      "completedCount": 14778,
+      "delayedCount": 9690,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 4949,
-          "funding": 31787001153.06999
+          "projects": 4971,
+          "funding": 32254045384.559998
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 18022,
-          "funding": 10141700236.839993
+          "projects": 18007,
+          "funding": 9880903432.639996
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 12786,
-          "funding": 9043871238.349998
+          "projects": 12829,
+          "funding": 9055527002.379995
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
           "projects": 359,
-          "funding": 585418590.3199999
+          "funding": 585718590.3199999
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 408,
-          "funding": 514164197.5600001
+          "projects": 409,
+          "funding": 514163957.3800001
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
           "projects": 268,
-          "funding": 497432352.8900001
+          "funding": 497397803.6700001
         }
       ],
       "topProjects": [
@@ -13505,16 +13875,16 @@
           "title": "ITINERARIO NAPOLI - BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO APICE-ORSARA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2667930002.05,
-          "fundingGap": -102768042.94,
-          "plannedCost": 2565161959.1099997,
-          "effectiveCost": 814652422.66,
-          "expectedEnd": "2030-02-11",
+          "funding": 2688622806.4500003,
+          "fundingGap": 36306831.64,
+          "plannedCost": 2724929638.09,
+          "effectiveCost": 824968944.63,
+          "expectedEnd": "2031-08-27",
           "actualEnd": "2023-09-07",
-          "realized": 1004698395.8899999,
-          "remaining": 1560463563.2199998,
-          "paid": 1341511022.31,
-          "progress": 0.39167055020517566
+          "realized": 1015014917.78,
+          "remaining": 1709914720.3099997,
+          "paid": 1366164845.4899998,
+          "progress": 0.37249215671178215
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ41H01000080008",
@@ -13522,16 +13892,16 @@
           "title": "ITINERARIO NAPOLI - BARI*TERRITORIO MULTIREGIONALE*VELOCIZZAZIONE E RADDOPPIO CANCELLO - FRASSOTELESINO - VITULANO PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2175038504.46,
-          "fundingGap": 8221833.91,
-          "plannedCost": 2183260338.37,
-          "effectiveCost": 1700593712.94,
-          "expectedEnd": "2027-08-16",
+          "funding": 2356932274.98,
+          "fundingGap": 54527188.56,
+          "plannedCost": 2411459463.54,
+          "effectiveCost": 1753832091.02,
+          "expectedEnd": "2028-06-15",
           "actualEnd": "2021-06-14",
-          "realized": 1873173786.86,
-          "remaining": 310086551.51000005,
-          "paid": 1792078151.99,
-          "progress": 0.8579708768302421
+          "realized": 1974563870.2399998,
+          "remaining": 436895593.3000001,
+          "paid": 1870990778.18,
+          "progress": 0.8188252384476571
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19G02000010001",
@@ -13539,16 +13909,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ94E21000070009",
@@ -13556,16 +13926,16 @@
           "title": "LINEA BATTIPAGLIA-POTENZA-METAPONTO-TARANTO*TERRITORIO MULTIREGIONALE*POTENZIAMENTO E VELOCIZZAZIONE TRATTA PRIORITARIA POTENZA – METAPONTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 396601081.15999997,
-          "fundingGap": 1339804918.84,
+          "funding": 416090918.83000004,
+          "fundingGap": 1320315081.17,
           "plannedCost": 1736406000,
-          "effectiveCost": 74052067.59,
-          "expectedEnd": "2028-04-30",
+          "effectiveCost": 102277623.63,
+          "expectedEnd": "2028-01-19",
           "actualEnd": "2025-04-07",
-          "realized": 74052067.6,
-          "remaining": 1662353932.3999999,
-          "paid": 206722407.51000002,
-          "progress": 0.0426467471317192
+          "realized": 102277623.63999999,
+          "remaining": 1634128376.3599997,
+          "paid": 211362655.07000002,
+          "progress": 0.05890190637443087
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000010810",
@@ -13579,10 +13949,10 @@
           "effectiveCost": 7657253.3,
           "expectedEnd": "2022-10-18",
           "actualEnd": "2022-10-18",
-          "realized": 4673895.98,
-          "remaining": 1081232354.02,
-          "paid": 4673895.98,
-          "progress": 0.004304143179947625
+          "realized": 4681780.15,
+          "remaining": 1081224469.85,
+          "paid": 4681780.15,
+          "progress": 0.004311403631759188
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ71H92000000007",
@@ -13590,16 +13960,16 @@
           "title": "LINEA ANCONA-FOGGIA-BARI*TERRITORIO MULTIREGIONALE*RADDOPPIO PESCARA-BARI PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1035067438.84,
-          "fundingGap": -3.57,
-          "plannedCost": 1035067435.27,
-          "effectiveCost": 452976320.35999995,
+          "funding": 1043720958.44,
+          "fundingGap": -890399.33,
+          "plannedCost": 1042830559.1099999,
+          "effectiveCost": 458851907.11,
           "expectedEnd": "2029-05-30",
           "actualEnd": "2024-03-28",
-          "realized": 452976320.34000003,
-          "remaining": 582091114.9299998,
-          "paid": 421451059.52000004,
-          "progress": 0.43762976681982085
+          "realized": 463246479.49000007,
+          "remaining": 579584079.62,
+          "paid": 434050128.6,
+          "progress": 0.44422027667213365
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11C09000000009_0332C200000000",
@@ -13607,16 +13977,16 @@
           "title": "NODO  DI BARI*TERRITORIO MULTICOMUNALE*INTERRAMENTO TRATTA S.SPIRITO-PALESE E VARIANTE BARI C.LE-BARI TORRE A MARE PIS-PERIMETRO CIPE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 40000000,
-          "fundingGap": 958000000.13,
+          "funding": 20000000,
+          "fundingGap": 978000000.13,
           "plannedCost": 998000000.13,
-          "effectiveCost": 12406272.63,
+          "effectiveCost": 12410074.86,
           "expectedEnd": "2032-08-28",
           "actualEnd": "",
-          "realized": 12406272.629999999,
-          "remaining": 985593727.5,
-          "paid": 12363245.350000001,
-          "progress": 0.012431134898180311
+          "realized": 12410074.86,
+          "remaining": 985589925.27,
+          "paid": 12367047.58,
+          "progress": 0.012434944747879215
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ91H92000040031",
@@ -13628,8 +13998,8 @@
           "fundingGap": 0,
           "plannedCost": 920759533.0600001,
           "effectiveCost": 920759533.0500001,
-          "expectedEnd": "2026-12-31",
-          "actualEnd": "",
+          "expectedEnd": "2006-04-21",
+          "actualEnd": "2006-04-21",
           "realized": 920759533.06,
           "remaining": 0,
           "paid": 917866300.0099998,
@@ -13640,36 +14010,36 @@
     {
       "code": "17",
       "label": "Basilicata",
-      "projectCount": 10695,
-      "funding": 23196836213.010044,
-      "fundingGap": 6382686603.479997,
-      "plannedCost": 23258372147.01998,
-      "effectiveCost": 14963913106.39994,
-      "realized": 16524868322.79998,
-      "remaining": 12323615354.609976,
-      "paid": 16009239876.489977,
-      "completedCount": 6400,
-      "delayedCount": 1657,
+      "projectCount": 10733,
+      "funding": 23433958474.790043,
+      "fundingGap": 6201665817.199998,
+      "plannedCost": 23328581219.4,
+      "effectiveCost": 15186359986.809938,
+      "realized": 16776403185.039968,
+      "remaining": 12129836296.939987,
+      "paid": 16145031324.139978,
+      "completedCount": 6500,
+      "delayedCount": 1654,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 3330,
-          "funding": 19358788515.62002
+          "projects": 3353,
+          "funding": 19593321555.790016
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 4942,
-          "funding": 1872403745.5100038
+          "projects": 4952,
+          "funding": 1874621475.9200041
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 1736,
-          "funding": 1529906185.3100004
+          "projects": 1740,
+          "funding": 1530227676.5100002
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 319,
-          "funding": 176900634.6299999
+          "projects": 320,
+          "funding": 176950634.6299999
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
@@ -13689,16 +14059,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ94E21000070009",
@@ -13706,16 +14076,16 @@
           "title": "LINEA BATTIPAGLIA-POTENZA-METAPONTO-TARANTO*TERRITORIO MULTIREGIONALE*POTENZIAMENTO E VELOCIZZAZIONE TRATTA PRIORITARIA POTENZA – METAPONTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 396601081.15999997,
-          "fundingGap": 1339804918.84,
+          "funding": 416090918.83000004,
+          "fundingGap": 1320315081.17,
           "plannedCost": 1736406000,
-          "effectiveCost": 74052067.59,
-          "expectedEnd": "2028-04-30",
+          "effectiveCost": 102277623.63,
+          "expectedEnd": "2028-01-19",
           "actualEnd": "2025-04-07",
-          "realized": 74052067.6,
-          "remaining": 1662353932.3999999,
-          "paid": 206722407.51000002,
-          "progress": 0.0426467471317192
+          "realized": 102277623.63999999,
+          "remaining": 1634128376.3599997,
+          "paid": 211362655.07000002,
+          "progress": 0.05890190637443087
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ91H92000040031",
@@ -13727,8 +14097,8 @@
           "fundingGap": 0,
           "plannedCost": 920759533.0600001,
           "effectiveCost": 920759533.0500001,
-          "expectedEnd": "2026-12-31",
-          "actualEnd": "",
+          "expectedEnd": "2006-04-21",
+          "actualEnd": "2006-04-21",
           "realized": 920759533.06,
           "remaining": 0,
           "paid": 917866300.0099998,
@@ -13740,16 +14110,16 @@
           "title": "LINEE SICILIA E SUD EST*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 538025450.74,
-          "fundingGap": 335328109.15,
-          "plannedCost": 873353559.8900001,
-          "effectiveCost": 245466039.3,
+          "funding": 604522540.95,
+          "fundingGap": 274033979.51,
+          "plannedCost": 878556520.46,
+          "effectiveCost": 264001571.82,
           "expectedEnd": "2025-08-07",
           "actualEnd": "2025-08-07",
-          "realized": 245466039.29,
-          "remaining": 627887520.5999999,
-          "paid": 283020937.21000004,
-          "progress": 0.28106147448567886
+          "realized": 264001571.82,
+          "remaining": 614554948.6400001,
+          "paid": 291946248.86,
+          "progress": 0.3004946929103348
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ19B12000040001",
@@ -13757,16 +14127,16 @@
           "title": "LINEA POTENZA-FOGGIA*TERRITORIO MULTIREGIONALE*AMMODERNAMENTO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 368986996.36,
-          "fundingGap": 304740043.35,
-          "plannedCost": 673727039.71,
-          "effectiveCost": 148564676.21,
-          "expectedEnd": "2027-04-03",
+          "funding": 373076990.17999995,
+          "fundingGap": 302095116.89,
+          "plannedCost": 675172107.07,
+          "effectiveCost": 152495774.29,
+          "expectedEnd": "2027-09-30",
           "actualEnd": "2023-12-15",
-          "realized": 148564676.18,
-          "remaining": 525162363.53000003,
-          "paid": 140912024.45,
-          "progress": 0.2205116722700463
+          "realized": 152495774.26000002,
+          "remaining": 522676332.81000006,
+          "paid": 143991141.1,
+          "progress": 0.22586207674036757
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11G22000080001",
@@ -13774,16 +14144,16 @@
           "title": "STAZIONI FERROVIARIE*TERRITORIO MULTIREGIONALE*REALIZZAZIONE CITY HUB E LINEE METROPOLITANE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 251200000,
-          "fundingGap": 297735000,
+          "funding": 259020000,
+          "fundingGap": 289915000,
           "plannedCost": 548935000,
-          "effectiveCost": 42337275.900000006,
+          "effectiveCost": 47785907.39,
           "expectedEnd": "2026-11-27",
           "actualEnd": "2025-03-05",
-          "realized": 42473789.43,
-          "remaining": 506461210.57,
-          "paid": 37746700.31,
-          "progress": 0.07737489762904533
+          "realized": 47922420.92,
+          "remaining": 501012579.08,
+          "paid": 41360130.14,
+          "progress": 0.0873007203402953
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000083",
@@ -13808,47 +14178,47 @@
           "title": "LINEA FERRANDINA-MATERA*TERRITORIO REGIONALE*NUOVA LINEA FERRANDINA - MATERA - VENUSIO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 498240000.51,
-          "fundingGap": 27210742.48,
+          "funding": 525450740.57000005,
+          "fundingGap": 2.42,
           "plannedCost": 525450742.99,
-          "effectiveCost": 71540245,
+          "effectiveCost": 85980883.77000001,
           "expectedEnd": "2006-06-30",
           "actualEnd": "2006-06-30",
-          "realized": 71540245,
-          "remaining": 453910497.99,
-          "paid": 128533006.41999999,
-          "progress": 0.13615024044482416
+          "realized": 85980883.77,
+          "remaining": 439469859.21999997,
+          "paid": 130375370.36999999,
+          "progress": 0.16363262383213784
         }
       ]
     },
     {
       "code": "18",
       "label": "Calabria",
-      "projectCount": 22165,
-      "funding": 70430111201.57,
-      "fundingGap": 26743256405.800003,
-      "plannedCost": 61271864159.79003,
-      "effectiveCost": 22150571091.910007,
-      "realized": 21320733817.629997,
-      "remaining": 51115207997.74003,
-      "paid": 22063180289.730007,
-      "completedCount": 11364,
-      "delayedCount": 5414,
+      "projectCount": 22248,
+      "funding": 70614556473.55,
+      "fundingGap": 26904066778.690002,
+      "plannedCost": 61523425739.20003,
+      "effectiveCost": 22427018169.230026,
+      "realized": 21695341811.009995,
+      "remaining": 51063738192.99009,
+      "paid": 22389634388.920013,
+      "completedCount": 11466,
+      "delayedCount": 5418,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 5763,
-          "funding": 53151810850.08009
+          "projects": 5803,
+          "funding": 53326817443.65009
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 10133,
-          "funding": 12137406334.849976
+          "projects": 10157,
+          "funding": 12143580460.119976
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4536,
-          "funding": 4005353240.9599977
+          "projects": 4553,
+          "funding": 4007638917.559998
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -13857,13 +14227,13 @@
         },
         {
           "label": "INFRASTRUTTURE PER TELECOMUNICAZIONI E TECNOLOGIE INFORMATICHE",
-          "projects": 127,
-          "funding": 158209368.84
+          "projects": 129,
+          "funding": 159118077.00000003
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 195,
-          "funding": 150175446.81999996
+          "projects": 196,
+          "funding": 150959336.81999996
         }
       ],
       "topProjects": [
@@ -13873,16 +14243,16 @@
           "title": "AVR SALERNO-REGGIO CALABRIA*TERRITORIO MULTIREGIONALE*AVR SALERNO-REGGIO CALABRIA (FASE)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 12101566949.359999,
-          "fundingGap": 5411948550.64,
-          "plannedCost": 17513515500,
-          "effectiveCost": 1071210066.95,
+          "funding": 12116566949.359999,
+          "fundingGap": 5575064380.64,
+          "plannedCost": 17691631330,
+          "effectiveCost": 1195616240.1,
           "expectedEnd": "2038-01-30",
           "actualEnd": "2024-08-02",
-          "realized": 1071210066.9200001,
-          "remaining": 16442305433.079998,
-          "paid": 1515890066.1500003,
-          "progress": 0.061164765401897754
+          "realized": 1195616240.0700002,
+          "remaining": 16496015089.93,
+          "paid": 1648596502.4400003,
+          "progress": 0.06758089278305124
         },
         {
           "key": "MWBDAP#636817",
@@ -13945,7 +14315,7 @@
           "fundingGap": 2256928499.11,
           "plannedCost": 218414428.12,
           "effectiveCost": 6965507.06,
-          "expectedEnd": "2037-08-31",
+          "expectedEnd": "2038-05-31",
           "actualEnd": "9999-12-31",
           "realized": 2639060.3,
           "remaining": 2261889722.79,
@@ -13959,13 +14329,13 @@
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
           "funding": 5941446.37,
-          "fundingGap": 1877958877.14,
+          "fundingGap": 1875895271.81,
           "plannedCost": 0,
           "effectiveCost": 5941446.37,
-          "expectedEnd": "2034-04-30",
+          "expectedEnd": "2035-03-31",
           "actualEnd": "9999-12-31",
           "realized": 0,
-          "remaining": 1883900323.51,
+          "remaining": 1881836718.18,
           "paid": 0,
           "progress": 0
         },
@@ -13975,16 +14345,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000188",
@@ -13996,7 +14366,7 @@
           "fundingGap": 1706779413.95,
           "plannedCost": 188053143.82,
           "effectiveCost": 4233340.09,
-          "expectedEnd": "2036-02-29",
+          "expectedEnd": "2036-10-31",
           "actualEnd": "9999-12-31",
           "realized": 2654172.46,
           "remaining": 1708362077.56,
@@ -14008,41 +14378,41 @@
     {
       "code": "19",
       "label": "Sicilia",
-      "projectCount": 27723,
-      "funding": 74796323163.23987,
-      "fundingGap": 22655681839.83999,
-      "plannedCost": 58745812638.25009,
-      "effectiveCost": 22367858388.47999,
-      "realized": 27146441518.779922,
-      "remaining": 44292346930.500015,
-      "paid": 26626160017.909885,
-      "completedCount": 13193,
-      "delayedCount": 4368,
+      "projectCount": 27782,
+      "funding": 75598603580.84991,
+      "fundingGap": 22576249048.549988,
+      "plannedCost": 59098217311.11009,
+      "effectiveCost": 22661833508.759987,
+      "realized": 27555400292.27995,
+      "remaining": 44534273504.81007,
+      "paid": 26959661194.899902,
+      "completedCount": 13242,
+      "delayedCount": 4316,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 7933,
-          "funding": 53700967226.70993
+          "projects": 7966,
+          "funding": 54443564174.46993
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 13661,
-          "funding": 8440675489.530027
+          "projects": 13663,
+          "funding": 8425793359.790032
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 4408,
-          "funding": 6085046737.480003
+          "projects": 4427,
+          "funding": 6154164183.760001
         },
         {
           "label": "ISTRUZIONE, FORMAZIONE E SOSTEGNI PER IL MERCATO DEL LAVORO",
-          "projects": 277,
-          "funding": 3283460024.249998
+          "projects": 280,
+          "funding": 3283636689.649998
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
-          "projects": 899,
-          "funding": 2233956812.3599977
+          "projects": 901,
+          "funding": 2239228300.269998
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
@@ -14095,12 +14465,29 @@
           "fundingGap": 3140845340.18,
           "plannedCost": 0,
           "effectiveCost": 1918127.4,
-          "expectedEnd": "2018-02-01",
+          "expectedEnd": "2041-02-28",
           "actualEnd": "9999-12-31",
           "realized": 1074861.04,
           "remaining": 3141688606.54,
           "paid": 1074861.04,
           "progress": 0.00034201143391413664
+        },
+        {
+          "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H02000070008",
+          "cup": "J11H02000070008",
+          "title": "LINEA  MESSINA CATANIA*TERRITORIO REGIONALE*RADDOPPIO TRATTA GIAMPILIERI - FIUMEFREDDO PIS-PERIMETRO CIPE",
+          "status": "ATTIVO",
+          "sector": "INFRASTRUTTURE DI TRASPORTO",
+          "funding": 2646114737.58,
+          "fundingGap": 309155037.23,
+          "plannedCost": 2955269774.8100004,
+          "effectiveCost": 833898349.38,
+          "expectedEnd": "2025-03-18",
+          "actualEnd": "2025-03-18",
+          "realized": 971234173.13,
+          "remaining": 1984035601.68,
+          "paid": 1330896677.0599997,
+          "progress": 0.3286448436648876
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000012151",
@@ -14112,7 +14499,7 @@
           "fundingGap": 2766367568.83,
           "plannedCost": 0,
           "effectiveCost": 7931544.2,
-          "expectedEnd": "2018-01-31",
+          "expectedEnd": "2040-03-31",
           "actualEnd": "9999-12-31",
           "realized": 6291587.840000001,
           "remaining": 2768017854.19,
@@ -14120,38 +14507,21 @@
           "progress": 0.0022678032034510035
         },
         {
-          "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H02000070008",
-          "cup": "J11H02000070008",
-          "title": "LINEA  MESSINA CATANIA*TERRITORIO REGIONALE*RADDOPPIO TRATTA GIAMPILIERI - FIUMEFREDDO PIS-PERIMETRO CIPE",
-          "status": "ATTIVO",
-          "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2444019690.36,
-          "fundingGap": 266993334.09,
-          "plannedCost": 2711013024.45,
-          "effectiveCost": 775617298.17,
-          "expectedEnd": "2025-03-18",
-          "actualEnd": "2025-03-18",
-          "realized": 912953121.9100001,
-          "remaining": 1798059902.54,
-          "paid": 1235327885.4099998,
-          "progress": 0.33675718769193913
-        },
-        {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H03000180001_0275C500000000",
           "cup": "J11H03000180001",
           "title": "LINEA CATANIA-ROCCAPALUMBA-PALERMO*TERRITORIO REGIONALE*NUOVO COLLEGAMENTO PALERMO-CATANIA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 2158700000,
-          "fundingGap": 403059141.66,
+          "funding": 1997534749.29,
+          "fundingGap": 564224392.37,
           "plannedCost": 2561759141.66,
-          "effectiveCost": 186711259.67000002,
+          "effectiveCost": 187279099.18,
           "expectedEnd": "2031-11-14",
           "actualEnd": "",
-          "realized": 186711259.67000002,
-          "remaining": 2375047881.9900002,
-          "paid": 635136542.62,
-          "progress": 0.07288400249408793
+          "realized": 187279099.18,
+          "remaining": 2374480042.48,
+          "paid": 635526830.87,
+          "progress": 0.07310566248575759
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H03000180001_0275C100000000",
@@ -14159,16 +14529,16 @@
           "title": "LINEA CATANIA-ROCCAPALUMBA-PALERMO*TERRITORIO REGIONALE*NUOVO COLLEGAMENTO PALERMO-CATANIA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1791830000,
-          "fundingGap": 504145148.34,
+          "funding": 1930103897.4099998,
+          "fundingGap": 365871250.93,
           "plannedCost": 2295975148.34,
-          "effectiveCost": 144236319.82999998,
+          "effectiveCost": 144353546.72000003,
           "expectedEnd": "2032-07-19",
           "actualEnd": "2024-07-10",
-          "realized": 144236319.83,
-          "remaining": 2151738828.51,
-          "paid": 506211047.34,
-          "progress": 0.06282137676197562
+          "realized": 144353546.72,
+          "remaining": 2151621601.6200004,
+          "paid": 506480603.34,
+          "progress": 0.06287243432245694
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ11H03000180001_0275C900000000",
@@ -14176,47 +14546,47 @@
           "title": "LINEA CATANIA-ROCCAPALUMBA-PALERMO*TERRITORIO REGIONALE*NUOVO COLLEGAMENTO PALERMO-CATANIA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 1584397719.16,
-          "fundingGap": 275304183.72,
-          "plannedCost": 1859701902.8799999,
-          "effectiveCost": 184376147.95,
+          "funding": 1529235326.56,
+          "fundingGap": 330466576.32,
+          "plannedCost": 1859701902.88,
+          "effectiveCost": 187307335.16,
           "expectedEnd": "2030-10-31",
-          "actualEnd": "",
-          "realized": 184376147.95,
-          "remaining": 1675325754.9299998,
-          "paid": 578920555.39,
-          "progress": 0.09914285061733205
+          "actualEnd": "2026-06-16",
+          "realized": 187307335.15999997,
+          "remaining": 1672394567.7199998,
+          "paid": 579505641.81,
+          "progress": 0.10071901032629436
         }
       ]
     },
     {
       "code": "20",
       "label": "Sardegna",
-      "projectCount": 24046,
-      "funding": 24595698946.749985,
-      "fundingGap": 6821187250.79,
-      "plannedCost": 17732599687.149975,
-      "effectiveCost": 9121876869.589987,
-      "realized": 11828852528.750015,
-      "remaining": 15628342974.599998,
-      "paid": 12448068689.079983,
-      "completedCount": 11821,
-      "delayedCount": 4700,
+      "projectCount": 24119,
+      "funding": 24715263410.16998,
+      "fundingGap": 6732715822.570002,
+      "plannedCost": 17771289700.469975,
+      "effectiveCost": 9245986890.31999,
+      "realized": 11990614931.240017,
+      "remaining": 15482011107.31999,
+      "paid": 12560472422.539991,
+      "completedCount": 11881,
+      "delayedCount": 4732,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
-          "projects": 6376,
-          "funding": 13646190417.660011
+          "projects": 6393,
+          "funding": 13737825748.45001
         },
         {
           "label": "INFRASTRUTTURE SOCIALI",
-          "projects": 12654,
-          "funding": 5252486897.4899845
+          "projects": 12694,
+          "funding": 5264905812.469984
         },
         {
           "label": "INFRASTRUTTURE AMBIENTALI E RISORSE IDRICHE",
-          "projects": 3122,
-          "funding": 3729283255.0900025
+          "projects": 3134,
+          "funding": 3744073250.8000026
         },
         {
           "label": "INFRASTRUTTURE DEL SETTORE ENERGETICO",
@@ -14225,13 +14595,13 @@
         },
         {
           "label": "OPERE, IMPIANTI ED ATTREZZATURE PER ATTIVITA' PRODUTTIVE, E LA RICERCA E L'IMPRESA SOCIALE",
-          "projects": 344,
-          "funding": 476566913.2800001
+          "projects": 345,
+          "funding": 476740135.2200001
         },
         {
           "label": "INFRASTRUTTURE PER L'ATTREZZATURA DI AREE PRODUTTIVE",
-          "projects": 215,
-          "funding": 270356327.72000015
+          "projects": 217,
+          "funding": 270858327.72000015
         }
       ],
       "topProjects": [
@@ -14241,16 +14611,16 @@
           "title": "INTERA RETE FERROVIARIA*TERRITORIO MULTIREGIONALE*INTERVENTI DI RISANAMENTO ACUSTICO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 819915931.99,
-          "fundingGap": 973777072.64,
-          "plannedCost": 1793693004.63,
-          "effectiveCost": 319650896.81,
+          "funding": 839950551.1700001,
+          "fundingGap": 956210239.46,
+          "plannedCost": 1796160790.63,
+          "effectiveCost": 320312749.58000004,
           "expectedEnd": "2020-09-10",
           "actualEnd": "2020-09-10",
-          "realized": 319889343.44000006,
-          "remaining": 1473803661.19,
-          "paid": 333053300.69,
-          "progress": 0.17834118916351924
+          "realized": 320551196.21000004,
+          "remaining": 1475609594.42,
+          "paid": 333868405.05,
+          "progress": 0.17846464407986953
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ24F05000010001",
@@ -14258,16 +14628,16 @@
           "title": "LINEA SASSARI-MACOMER/OLBIA-MACOMER*TERRITORIO REGIONALE*VELOCIZZAZIONE S.GAVINO - SASSARI/OLBIA",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 129400000,
-          "fundingGap": 690100000,
+          "funding": 143400000,
+          "fundingGap": 676100000,
           "plannedCost": 819500000,
-          "effectiveCost": 11976030.78,
+          "effectiveCost": 12073927.94,
           "expectedEnd": "2037-07-01",
           "actualEnd": "",
-          "realized": 11976030.78,
-          "remaining": 807523969.22,
-          "paid": 27249507.16,
-          "progress": 0.014613826455155582
+          "realized": 12073927.94,
+          "remaining": 807426072.0600001,
+          "paid": 27307221.22,
+          "progress": 0.01473328607687614
         },
         {
           "key": "SA#BDAP%01585570581RFI_NORMALIZZAZIONEJ74E21000940009_0394C200000000",
@@ -14275,14 +14645,14 @@
           "title": "LINEA DECIMOMANNU-VILLAMASSARGIA*TERRITORIO REGIONALE*RADDOPPIO",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 5000000,
-          "fundingGap": 675506976.75,
-          "plannedCost": 680506976.75,
+          "funding": 0,
+          "fundingGap": 627600000,
+          "plannedCost": 627600000,
           "effectiveCost": 0,
           "expectedEnd": "2036-02-14",
           "actualEnd": "",
           "realized": 0,
-          "remaining": 680506976.75,
+          "remaining": 627600000,
           "paid": 0,
           "progress": 0
         },
@@ -14292,16 +14662,16 @@
           "title": "STAZIONI FERROVIARIE*TERRITORIO MULTIREGIONALE*REALIZZAZIONE CITY HUB E LINEE METROPOLITANE",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 251200000,
-          "fundingGap": 297735000,
+          "funding": 259020000,
+          "fundingGap": 289915000,
           "plannedCost": 548935000,
-          "effectiveCost": 42337275.900000006,
+          "effectiveCost": 47785907.39,
           "expectedEnd": "2026-11-27",
           "actualEnd": "2025-03-05",
-          "realized": 42473789.43,
-          "remaining": 506461210.57,
-          "paid": 37746700.31,
-          "progress": 0.07737489762904533
+          "realized": 47922420.92,
+          "remaining": 501012579.08,
+          "paid": 41360130.14,
+          "progress": 0.0873007203402953
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000208",
@@ -14313,10 +14683,10 @@
           "fundingGap": 512980123.76,
           "plannedCost": 0,
           "effectiveCost": 11580951.49,
-          "expectedEnd": "2033-04-30",
+          "expectedEnd": "2037-12-31",
           "actualEnd": "9999-12-31",
           "realized": 832255.4,
-          "remaining": 527947868.3600001,
+          "remaining": 527947868.36,
           "paid": 203115.77,
           "progress": 0.001573915816052382
         },
@@ -14326,16 +14696,16 @@
           "title": "LINEE AREA CENTRO SUD*TERRITORIO MULTIREGIONALE*UPGRADING MULTI-TECNOLOGICO ERTMS",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 257655587.75,
-          "fundingGap": 249766983.28,
-          "plannedCost": 507422571.03,
-          "effectiveCost": 119493355.81,
-          "expectedEnd": "2032-12-14",
+          "funding": 283919307.65,
+          "fundingGap": 224766983.28,
+          "plannedCost": 508686290.93,
+          "effectiveCost": 130973788.16,
+          "expectedEnd": "2033-12-09",
           "actualEnd": "",
-          "realized": 119493355.81,
-          "remaining": 387929215.21999997,
-          "paid": 134379802.66,
-          "progress": 0.23549081698798788
+          "realized": 130973788.17,
+          "remaining": 377712502.76,
+          "paid": 136637457.57000002,
+          "progress": 0.2574745781541481
         },
         {
           "key": "SA#BDAP%80208450587SIRUP0000000162",
@@ -14347,7 +14717,7 @@
           "fundingGap": 449070378.95,
           "plannedCost": 0,
           "effectiveCost": 498357.44,
-          "expectedEnd": "2034-02-28",
+          "expectedEnd": "2041-02-28",
           "actualEnd": "9999-12-31",
           "realized": 245107.37,
           "remaining": 497927732.64,
@@ -14360,16 +14730,16 @@
           "title": "LINEE DEL COMPARTIMENTO DI MILANO*TERRITORIO MULTIREGIONALE*RETE RADIO GSM - R (FASE 2 E 3)",
           "status": "ATTIVO",
           "sector": "INFRASTRUTTURE DI TRASPORTO",
-          "funding": 465211333.81,
-          "fundingGap": -333.81,
+          "funding": 465211000,
+          "fundingGap": 0,
           "plannedCost": 465211000,
-          "effectiveCost": 458173867.62,
+          "effectiveCost": 458215298.99,
           "expectedEnd": "2012-07-31",
           "actualEnd": "2012-07-31",
-          "realized": 458173867.64000005,
-          "remaining": 7037132.36,
-          "paid": 428277098.54999995,
-          "progress": 0.9848732459894542
+          "realized": 458215299.01,
+          "remaining": 6995700.99,
+          "paid": 428333500.84,
+          "progress": 0.9849623052980261
         }
       ]
     }
@@ -251942,12 +252312,6 @@
       "18",
       "19"
     ],
-    "bands": [
-      "Meno di 5 mila abitanti",
-      "5–20 mila abitanti",
-      "20–100 mila abitanti",
-      "Oltre 100 mila abitanti"
-    ],
     "regionLabels": {
       "10": "Umbria",
       "11": "Marche",
@@ -251960,16 +252324,22 @@
       "18": "Calabria",
       "19": "Sicilia",
       "20": "Sardegna",
-      "09": "Toscana",
-      "06": "Friuli-Venezia Giulia",
-      "02": "Valle D'Aosta",
       "01": "Piemonte",
-      "05": "Veneto",
+      "02": "Valle D'Aosta",
       "03": "Lombardia",
+      "04": "Trentino-Alto Adige",
+      "05": "Veneto",
+      "06": "Friuli-Venezia Giulia",
       "07": "Liguria",
       "08": "Emilia-Romagna",
-      "04": "Trentino-Alto Adige"
+      "09": "Toscana"
     },
+    "bands": [
+      "Meno di 5 mila abitanti",
+      "5–20 mila abitanti",
+      "20–100 mila abitanti",
+      "Oltre 100 mila abitanti"
+    ],
     "coverage": {
       "requestedRegions": 20,
       "includedRegions": 17,
