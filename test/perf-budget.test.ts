@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { brotliCompressSync } from "node:zlib";
 import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
 import { ECHARTS_SRC, ECHARTS_VERSION } from "../src/site/echarts.ts";
-import { htmlHas, pageLanguage, pagePreloads, sitePages } from "../scripts/build-preloads.ts";
+import { htmlHas, loaderModules, pageLanguage, pagePreloads, sitePages } from "../scripts/build-preloads.ts";
 
 // Il bilancio dei byte di ogni pagina, misurato sui file che il browser riceve (public/ dopo
 // npm run build:site), compressi con brotli come li manda Vercel. Il sito mostra dati statici:
@@ -48,24 +48,37 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // #54, in un grafico #55): grafo di app.js 78,1 KB, en.js 60,8 KB; tetti al misurato più il 3%.
 // «Grafici più puliti» (3 ottobre 2026): chart-theme.js prende scala, unità in cima, anni ed etichette
 // sulla linea per tutti i grafici (3,8 KB), charts.js le usa (10,1 KB): grafo di app.js 81,0 KB.
-const SHARED_JS_CEILING = 83 * KB;
+// «I grafici partono prima» (3 ottobre 2026): app/home.ts e app/analyses.ts escono dal grafo di
+// app.js e arrivano con import() solo sulla home, su /previsto-e-speso e su /analisi. Grafo di app.js
+// da 81,0 a 54,6 KB. I moduli che prima venivano con loro (budget.js, budget-path.js, glossary.js,
+// chart-notes.js, pensions-model.js) ora li porta il modulo della pagina che li usa, quindi i margini
+// dei moduli di pagina salgono: ognuno è la sua parte fuori dal grafo condiviso, misurata, più il 3%.
+const SHARED_JS_CEILING = 57 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
-  "/app/debt.js": 7 * KB,
-  "/app/execution.js": 2 * KB,
-  // /disuguaglianza (2 ottobre 2026): app/inequality.js con inequality-model.js, 6,4 KB.
+  // Debito: 11,4 KB con budget.js e chart-notes.js.
+  "/app/debt.js": 12 * KB,
+  "/app/execution.js": 3 * KB,
+  // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
+  "/app/analyses.js": 14 * KB,
+  // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
+  // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
+  // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
+  "/app/home.js": 28 * KB,
+  // /disuguaglianza: app/inequality.js con inequality-model.js, 6,7 KB.
   "/app/inequality.js": 7 * KB,
-  "/app/pensions-workers.js": 12 * KB,
-  "/app/tax-receipt.js": 6 * KB,
+  // /pensioni: 15,3 KB con pensions.js, pensions-model.js, budget.js e chart-notes.js.
+  "/app/pensions-workers.js": 16 * KB,
+  "/app/tax-receipt.js": 10 * KB,
   "/app/wealth.js": 16 * KB,
-  "/come-va.js": 17 * KB,
-  "/euro-journey.js": 17 * KB,
+  "/come-va.js": 18 * KB,
+  "/euro-journey.js": 14 * KB,
   "/europe.js": 14 * KB,
-  // La scheda della spesa per funzione di /europa (2 ottobre 2026) con il suo modello: 5,4 KB.
-  "/europe-spending.js": 6 * KB,
+  // La scheda della spesa per funzione di /europa con il suo modello: 8,9 KB.
+  "/europe-spending.js": 10 * KB,
   // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
   // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
-  // 15,1 KB il 2 ottobre 2026.
+  // 15,2 KB.
   "/in-un-grafico.js": 16 * KB,
   "/redditi.js": 5 * KB,
   "/regioni.js": 11 * KB,
@@ -113,9 +126,22 @@ void test("JavaScript sul percorso critico: il peso di oggi più il 3%, sempre s
   }
 });
 
-void test("nessuna pagina carica ECharts dalla testata: arriva al primo grafico", () => {
+// ECharts non si esegue mai dalla pagina: lo <script> lo aggiunge echartsReady() al primo grafico.
+// Le pagine che disegnano un grafico appena aperte (StartEntry.charts in page-start.ts) lo
+// precaricano a priorità bassa, dopo i dati; le altre non lo nominano nemmeno (D35: niente libreria
+// dei grafici sulle pagine senza grafici).
+void test("ECharts: mai uno <script> nella pagina, precaricato a priorità bassa solo dove c'è un grafico all'apertura", () => {
+  const preload = `<link rel="preload" href="${ECHARTS_SRC}" as="script" fetchpriority="low">`;
   for (const page of sitePages()) {
-    assert.doesNotMatch(readPage(page), /echarts\.min\.js/, `${page}: la libreria dei grafici non va nella pagina, la carica echartsReady()`);
+    const html = readPage(page);
+    assert.doesNotMatch(html, /<script[^>]*echarts/, `${page}: la libreria dei grafici la esegue echartsReady(), non la pagina`);
+    const { charts } = pagePreloads(html, pageLanguage(page));
+    if (charts) {
+      assert.ok(html.includes(preload), `${page}: disegna un grafico all'apertura e non precarica ECharts`);
+      assert.ok(html.indexOf(preload) > html.lastIndexOf('as="fetch"'), `${page}: ECharts va precaricato dopo i dati`);
+    } else {
+      assert.doesNotMatch(html, /echarts\.min\.js/, `${page}: nessun grafico all'apertura, la libreria non va precaricata`);
+    }
   }
 });
 
@@ -133,6 +159,7 @@ void test("ogni pagina precarica tutti i suoi JSON di avvio e tutti i moduli del
     const html = readPage(page);
     const { data, modules } = pagePreloads(html, pageLanguage(page));
     for (const path of data) assert.ok(html.includes(`<link rel="preload" href="${path}" as="fetch" crossorigin>`), `${page}: ${path} non è precaricato`);
-    for (const path of modules) assert.ok(html.includes(`<link rel="modulepreload" href="${path}"`), `${page}: ${path} non è precaricato`);
+    const loaded = loaderModules(html);
+    for (const path of modules) assert.ok(loaded.includes(path), `${page}: ${path} non è precaricato dal caricatore`);
   }
 });

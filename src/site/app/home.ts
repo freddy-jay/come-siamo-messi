@@ -6,10 +6,19 @@ import { netGroupItems } from "./analyses.ts";
 import { interestGapNote, missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
 import { budgetPathHtml } from "../budget-path.ts";
-import { assertNever, must, mustBe } from "../errors.ts";
+import { assertNever, must, mustBe, mustBeOneOf } from "../errors.ts";
 import { glossaryLink } from "../glossary.ts";
 import { accountCardFigure } from "../leads.ts";
-import type { AccountAmounts, AccountDetailId, AccountDetailItem, AccountDetails, DriverMeasure, StateAccountRow } from "../types.ts";
+import type {
+  AccountAmounts,
+  AccountDetailId,
+  AccountDetailItem,
+  AccountDetails,
+  AccountMeasure,
+  DriverMeasure,
+  PlaygroundController,
+  StateAccountRow
+} from "../types.ts";
 import { renderEchartsTimeLine, type TimeLinePoint } from "./charts.ts";
 import { drawWhenEchartsArrives, echartsLibrary, echartsReady } from "../echarts.ts";
 import type { EChartsGraphicText, EChartsInstance, EChartsItemStyle, EChartsLabel } from "../echarts.ts";
@@ -1400,4 +1409,77 @@ export function renderDriverPanel(ctx: AppContext): void {
   analysisYear.value = String(state.analysisYear);
   must(elements.driverMeasure, "#driver-measure").value = state.driverMeasure;
   renderAnalyses(ctx);
+}
+
+// Gli insiemi chiusi dei due menu a tendina di questo modulo, per restringerne il valore senza
+// asserzioni.
+const ACCOUNT_MEASURES = ["finalRevenue", "finalSpending", "netBalance", "primaryBalance", "publicSaving"] as const satisfies readonly AccountMeasure[];
+const DRIVER_MEASURES = ["finalSpending", "finalRevenue"] as const satisfies readonly DriverMeasure[];
+
+// Questo modulo arriva con import() solo sulla home e su /analisi: app.ts non lo importa più, e il
+// ridisegno condiviso (tema, «Rivalutato a oggi») e i comandi passano da questi due pannelli, che la
+// pagina registra in ctx.playgrounds appena il modulo arriva. Il conto dello Stato della home:
+// ridisegno del diagramma e dello storico, e i suoi comandi.
+export function createAccountsController(ctx: AppContext): PlaygroundController {
+  const { elements, state } = ctx;
+  return {
+    render: () => {
+      renderSankey(ctx);
+      renderHistory(ctx);
+    },
+    bind: () => {
+      bindHomeMedia(ctx);
+      // Il click sui nodi/flussi del sankey passa dagli eventi ECharts (in renderSankey).
+      must(elements.sankeyBack, "#sankey-back").addEventListener("click", () => {
+        closeAccountDetail(ctx);
+      });
+      must(elements.detailClose, "#detail-close").addEventListener("click", () => {
+        closeAccountDetail(ctx);
+      });
+      const accountYear = must(elements.accountYear, "#account-year");
+      accountYear.addEventListener("change", () => {
+        state.accountYear = Number(accountYear.value);
+        renderSankey(ctx);
+        renderHistory(ctx);
+      });
+      elements.inflationPanelClose?.addEventListener("click", () => {
+        state.inflationPanelDismissed = true;
+        renderInflationNote(ctx);
+      });
+      const historyMeasure = must(elements.historyMeasure, "#history-measure");
+      historyMeasure.addEventListener("change", () => {
+        state.historyMeasure = mustBeOneOf(historyMeasure.value, ACCOUNT_MEASURES, "#history-measure");
+        renderHistory(ctx);
+      });
+      // Il grafico storico è gestito da ECharts: selezione anno via updateAxisPointer.
+    }
+  };
+}
+
+// Il pannello dei movimenti di /analisi (non pubblicata).
+export function createDriversController(ctx: AppContext): PlaygroundController {
+  const { elements, state } = ctx;
+  return {
+    render: () => {
+      renderDriverPanel(ctx);
+    },
+    bind: () => {
+      const analysisYear = must(elements.analysisYear, "#analysis-year");
+      analysisYear.addEventListener("change", () => {
+        state.analysisYear = Number(analysisYear.value);
+        state.driverCompareYear = null;
+        renderAnalyses(ctx);
+      });
+      const analysisCompareYear = must(elements.analysisCompareYear, "#analysis-compare-year");
+      analysisCompareYear.addEventListener("change", () => {
+        state.driverCompareYear = analysisCompareYear.value ? Number(analysisCompareYear.value) : null;
+        renderAnalyses(ctx);
+      });
+      const driverMeasure = must(elements.driverMeasure, "#driver-measure");
+      driverMeasure.addEventListener("change", () => {
+        state.driverMeasure = mustBeOneOf(driverMeasure.value, DRIVER_MEASURES, "#driver-measure");
+        renderAnalyses(ctx);
+      });
+    }
+  };
 }

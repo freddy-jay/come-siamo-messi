@@ -552,9 +552,11 @@ export const ECHARTS_SRC = `/vendor/echarts.min.js?echarts=${ECHARTS_VERSION}`;
 // ECharts pesa 370 KB compressi, più di tutto il resto della pagina. Prima arrivava con un
 // <script defer> nella testata e app.js partiva solo dopo averla eseguita: sul telefono la
 // richiesta dei dati aspettava la libreria anche sulle pagine che al caricamento non disegnano
-// nessun grafico. Ora la pagina non la nomina: il primo grafico che si monta chiama questa
+// nessun grafico. Ora la pagina non la esegue: il primo grafico che si monta chiama questa
 // funzione, che aggiunge lo <script> una volta sola e risolve quando la libreria è pronta (null
-// se il file non arriva). Il "già chiesto" sta nel DOM, sull'attributo data-echarts dello script,
+// se il file non arriva). Le pagine con un grafico all'apertura la precaricano nella testata, a
+// priorità bassa (scripts/build-preloads.ts): lo <script> aggiunto qui ha lo stesso indirizzo e
+// nessun crossorigin, quindi riusa il file già in arrivo invece di scaricarlo di nuovo. Il "già chiesto" sta nel DOM, sull'attributo data-echarts dello script,
 // non in una variabile di modulo: due chiamate ritrovano lo stesso elemento.
 export function echartsReady(): Promise<EChartsLike | null> {
   const ready = echartsLibrary();
