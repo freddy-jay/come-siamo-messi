@@ -583,7 +583,9 @@ function spendingChartIn(names: readonly string[]): SpendingChartReading {
         : nodes
             .filter(node => {
               const rect = node.getBoundingClientRect();
-              return rect.width > 0 && (rect.left < boxRect.left - 1 || rect.right > boxRect.right + 1);
+              // Una scritta allineata al bordo (le voci a x=0, le colonne a destra) sporge di circa 1 px per il
+              // tratto del testo SVG (misurato 1,01 px dopo D39): un'etichetta tagliata perde glifi interi.
+              return rect.width > 0 && (rect.left < boxRect.left - 2 || rect.right > boxRect.right + 2);
             })
             .map(node => node.textContent.trim()),
     css: { italyBlue: css.getPropertyValue("--italy-blue").trim(), aggregateGrey: css.getPropertyValue("--aggregate-grey").trim() }
@@ -648,7 +650,7 @@ for (const width of [390, 820, 1280] as const) {
   check(
     run,
     "EUR-24",
-    `/europa a ${width} px: Italia e UE-27 sono scritte sul grafico (la prima riga col nome), nessuna etichetta esce dal riquadro`,
+    `/europa a ${width} px: valori di Italia e UE-27 in due colonne intestate, unità una volta sola, nessuna etichetta esce dal riquadro`,
     async ({ open }) => {
       const page = await open("/europa", { width, height: width === 390 ? 844 : width === 820 ? 1180 : 800 });
       await page.locator("#europa-spesa [data-spending-chart] svg").waitFor();
@@ -657,14 +659,18 @@ for (const width of [390, 820, 1280] as const) {
         spendingChartIn,
         SPENDING_ROWS.map(row => SPENDING_NAMES[row.fn])
       );
-      const joined = chart.texts.map(plain).join(" | ");
-      const first = SPENDING_ROWS[0];
-      assert.ok(first !== undefined);
-      assert.ok(joined.includes(`Italia ${share(first.italy)}`), `la prima riga porta «Italia ${share(first.italy)}»: ${joined}`);
-      assert.ok(joined.includes(`UE-27 ${share(first.aggregate)}`), `la prima riga porta «UE-27 ${share(first.aggregate)}»: ${joined}`);
+      // D39 (#56, e02ec4d1): i valori stanno in due colonne intestate «Italia» e «UE-27», numeri nudi
+      // con un decimale; l'unità «% del PIL» è scritta una volta sola in testa al grafico.
+      const texts = chart.texts.map(plain);
+      const joined = texts.join(" | ");
+      assert.equal(texts.filter(text => text === "Italia").length, 1, `l'intestazione «Italia»: ${joined}`);
+      assert.equal(texts.filter(text => text === "UE-27").length, 1, `l'intestazione «UE-27»: ${joined}`);
+      assert.equal(texts.filter(text => text === "% del PIL").length, 1, `l'unità «% del PIL» una volta sola: ${joined}`);
+      assert.ok(!texts.some(text => /\d%/.test(text)), `nessun valore con la sua unità attaccata: ${joined}`);
+      const bare = (value: number): string => plain(share(value).replace("%", ""));
       for (const row of SPENDING_ROWS) {
-        assert.ok(joined.includes(share(row.italy)), `${SPENDING_NAMES[row.fn]}: il valore dell'Italia ${share(row.italy)} è sul grafico`);
-        assert.ok(joined.includes(share(row.aggregate)), `${SPENDING_NAMES[row.fn]}: il valore della UE-27 ${share(row.aggregate)} è sul grafico`);
+        assert.ok(texts.includes(bare(row.italy)), `${SPENDING_NAMES[row.fn]}: il valore dell'Italia ${bare(row.italy)} è sul grafico`);
+        assert.ok(texts.includes(bare(row.aggregate)), `${SPENDING_NAMES[row.fn]}: il valore della UE-27 ${bare(row.aggregate)} è sul grafico`);
       }
       assert.deepEqual(chart.clipped, [], "nessuna etichetta fuori dal riquadro");
       // La tabella dei dettagli dà le stesse dieci voci con lo scarto.

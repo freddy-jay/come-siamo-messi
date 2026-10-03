@@ -1044,13 +1044,16 @@ function expectedLead(): LeadSentence {
   const top = Math.max(...gaps.map(row => row.gap));
   const bottom = Math.min(...gaps.map(row => row.gap));
   assert.ok(top > 0 && bottom < 0, "serve uno scarto positivo e uno negativo per la frase intera");
-  const part = (gap: number, wording: string, unit: string): string => {
+  // 3e1eebea: la cifra segue il nome dopo una virgola e PIL è sciolto la prima volta, dopo «punti
+  // percentuali di PIL» (AGENTS.md, punto 4); la seconda cifra dice solo «punti».
+  const part = (gap: number, wording: string, unit: string, gloss: string): string => {
     const functions = gaps.filter(row => row.gap === gap).map(row => row.fn);
     const each = functions.length > 1 ? " ciascuna" : "";
-    return `${wording} ${joinNames(functions.map(fn => SPENDING_NAMES[fn]))} (${signed(gap, 1)} ${unit}${each})`;
+    return `${wording} ${joinNames(functions.map(fn => SPENDING_NAMES[fn]))}, ${signed(gap, 1)} ${unit}${each}${gloss}`;
   };
+  const pil = " (prodotto interno lordo: il valore di tutto ciò che il paese produce)";
   return {
-    answer: `Nel ${year} l’Italia spende più della UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL")} e ${part(bottom, "meno soprattutto in", "punti")}.`,
+    answer: `Nel ${year} l’Italia spende più della UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL", pil)}, e ${part(bottom, "meno soprattutto in", "punti", "")}.`,
     context: "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico."
   };
 }
