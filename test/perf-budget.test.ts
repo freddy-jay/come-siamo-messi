@@ -62,6 +62,8 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,
   // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
+  // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
+  // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
   "/app/home.js": 28 * KB,
   // /disuguaglianza: app/inequality.js con inequality-model.js, 6,7 KB.
   "/app/inequality.js": 7 * KB,
