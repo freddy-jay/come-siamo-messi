@@ -24,45 +24,12 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=262">
-    <link rel="stylesheet" href="/styles.css?v=262">
-    <script type="module" src="/app.js?v=262"></script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=263">
+    <link rel="stylesheet" href="/styles.css?v=263">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="modulepreload" href="/app/analyses.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/budget.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/chart-controls.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/chart-state.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/charts.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/format.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/home.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/i18n.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/inflation-note.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/inflation.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/nav.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/playground.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/questions.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/state.js" fetchpriority="low">
-    <link rel="modulepreload" href="/app/theme-switch.js" fetchpriority="low">
-    <link rel="modulepreload" href="/breakdown.js" fetchpriority="low">
-    <link rel="modulepreload" href="/budget-path.js" fetchpriority="low">
-    <link rel="modulepreload" href="/budget-totals.js" fetchpriority="low">
-    <link rel="modulepreload" href="/chart-theme.js" fetchpriority="low">
-    <link rel="modulepreload" href="/context.js" fetchpriority="low">
-    <link rel="modulepreload" href="/echarts.js" fetchpriority="low">
-    <link rel="modulepreload" href="/errors.js" fetchpriority="low">
-    <link rel="modulepreload" href="/glossary.js" fetchpriority="low">
-    <link rel="modulepreload" href="/i18n/en.js" fetchpriority="low">
-    <link rel="modulepreload" href="/income-model.js" fetchpriority="low">
-    <link rel="modulepreload" href="/irpef.js" fetchpriority="low">
-    <link rel="modulepreload" href="/leads.js" fetchpriority="low">
-    <link rel="modulepreload" href="/page-start.js" fetchpriority="low">
-    <link rel="modulepreload" href="/text.js" fetchpriority="low">
-    <link rel="modulepreload" href="/theme.js" fetchpriority="low">
-    <link rel="modulepreload" href="/types.js" fetchpriority="low">
-    <link rel="modulepreload" href="/vocabolario.js" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -240,5 +207,44 @@
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>The glossary could not be loaded.</div>
+    <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
+    <script>
+      for (const href of [
+        "/app/analyses.js",
+        "/app/budget.js",
+        "/app/chart-controls.js",
+        "/app/chart-state.js",
+        "/app/charts.js",
+        "/app/format.js",
+        "/app/home.js",
+        "/app/i18n.js",
+        "/app/inflation-note.js",
+        "/app/inflation.js",
+        "/app/nav.js",
+        "/app/playground.js",
+        "/app/questions.js",
+        "/app/state.js",
+        "/app/theme-switch.js",
+        "/breakdown.js",
+        "/budget-path.js",
+        "/budget-totals.js",
+        "/chart-theme.js",
+        "/context.js",
+        "/echarts.js",
+        "/errors.js",
+        "/glossary.js",
+        "/i18n/en.js",
+        "/income-model.js",
+        "/irpef.js",
+        "/leads.js",
+        "/page-start.js",
+        "/text.js",
+        "/theme.js",
+        "/types.js",
+        "/vocabolario.js"
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=263" }));
+    </script>
+    <!-- caricatore:fine -->
   </body>
 </html>

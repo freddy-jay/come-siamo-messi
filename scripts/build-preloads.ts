@@ -1,5 +1,7 @@
-// Scrive nella testata di ogni pagina i precarichi: i caratteri usati in cima alla pagina, gli
-// snapshot che la pagina chiede appena parte e i moduli JavaScript che app.js importa.
+// Scrive nella testata di ogni pagina i precarichi (i caratteri usati in cima alla pagina, gli
+// snapshot che la pagina chiede appena parte e, se la pagina disegna subito un grafico, la libreria
+// ECharts) e in fondo alla pagina il caricatore, che precarica i moduli JavaScript del grafo di
+// app.js e poi inserisce app.js (il perché sta sopra loaderBlock).
 //
 // Senza, il browser scopre i dati solo dopo aver scaricato ed eseguito app.js e tutto il suo
 // grafo di moduli: sul telefono, con 400 ms di latenza, la richiesta del JSON partiva oltre tre
@@ -16,11 +18,14 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
+import { ECHARTS_SRC } from "../src/site/echarts.ts";
 import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
 import { ScriptError } from "./errors.ts";
 
 export const PRELOADS_START = "<!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->";
 export const PRELOADS_END = "<!-- precarichi:fine -->";
+export const LOADER_START = "<!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->";
+export const LOADER_END = "<!-- caricatore:fine -->";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 
@@ -90,6 +95,8 @@ export function staticClosure(entry: string): string[] {
 export interface PagePreloads {
   readonly data: readonly string[];
   readonly modules: readonly string[];
+  // Una parte della pagina disegna un grafico appena arriva (StartEntry.charts in page-start.ts).
+  readonly charts: boolean;
 }
 
 export function pagePreloads(html: string, lang: PageLanguage): PagePreloads {
@@ -104,53 +111,110 @@ export function pagePreloads(html: string, lang: PageLanguage): PagePreloads {
   const entries = [main, ...sides];
   const data = [...new Set(entries.flatMap(entry => entry.data.map(path => startPath(path, lang))))];
   const roots = ["/app.js", ...(lang === "en" ? ["/i18n/en.js"] : []), ...entries.flatMap(entry => (entry.module === null ? [] : [entry.module]))];
-  // app.js lo trova già il browser nel <script type="module">, con il suo ?v=: si precarica il resto.
+  // app.js lo inserisce il caricatore, con il suo ?v=: si precarica il resto.
   const modules = [...new Set([...roots.slice(1), ...roots.flatMap(staticClosure)])].filter(path => path !== "/app.js").sort();
-  return { data, modules };
+  return { data, modules, charts: entries.some(entry => entry.charts) };
 }
 
-// L'ordine e le priorità sono misurati, non scelti a occhio (telefono simulato: 400 ms di latenza,
-// 1,6 Mbps). Con trenta precarichi tutti ad alta priorità messi prima del foglio di stile, il foglio
-// arrivava a 2,6 s invece che a 1,3 s e la prima pittura slittava di più di un secondo: la banda era
-// divisa in parti uguali. Così invece:
-// - il blocco sta dopo il foglio di stile e app.js, che il browser chiede per primi;
-// - i JSON e i due caratteri del testo (400 e 700) restano ad alta priorità: senza i dati la
-//   risposta non si scrive;
-// - i moduli e gli altri due caratteri vanno a fetchpriority="low": partono subito, senza aspettare
-//   che app.js venga letto livello per livello, ma lasciano passare prima il foglio di stile.
-// Risultato su /pensioni: prima pittura 1,5-1,6 s (1,4 s senza precarichi), dati e moduli pronti
-// prima che app.js li chieda.
+// La testata: gli snapshot, i caratteri e, sulle pagine con un grafico al caricamento, la libreria
+// dei grafici. L'ordine e le priorità sono misurati (telefono simulato: 400 ms di latenza, 1,6 Mbps,
+// processore 4 volte più lento):
+// - il blocco sta dopo i fogli di stile, che il browser chiede per primi;
+// - i JSON e i due caratteri del testo (400 e 700) ad alta priorità: senza i dati la risposta non si
+//   riscrive;
+// - ECharts (370 KB, più di tutto il resto della pagina) a fetchpriority="low": parte con l'HTML ma
+//   prende la banda solo quando le richieste più importanti la lasciano libera. Prima la chiedeva il
+//   primo grafico, cioè solo dopo che tutto il grafo di app.js era arrivato ed eseguito: sul telefono
+//   oltre 3,6 s dopo l'apertura. Misurato anche sul server vero di Vercel (pagina riscritta nel
+//   browser): la prima pittura non si sposta (/pensioni 1,70 s prima e dopo, /debito-pubblico 1,96 e
+//   1,94 s). La richiesta coincide con lo <script> che aggiunge echartsReady() (stesso indirizzo,
+//   nessun crossorigin), quindi il file si scarica una volta sola.
 export function preloadBlock(preloads: PagePreloads): string {
   const low = (isLow: boolean): string => (isLow ? ' fetchpriority="low"' : "");
   const lines = [
     PRELOADS_START,
     ...preloads.data.map(path => `<link rel="preload" href="${path}" as="fetch" crossorigin>`),
     ...FONT_PRELOADS.map(font => `<link rel="preload" href="${font.href}" as="font" type="font/woff2" crossorigin${low(font.low)}>`),
-    ...preloads.modules.map(path => `<link rel="modulepreload" href="${path}" fetchpriority="low">`),
+    ...(preloads.charts ? [`<link rel="preload" href="${ECHARTS_SRC}" as="script" fetchpriority="low">`] : []),
     PRELOADS_END
   ];
   return lines.join("\n    ");
 }
 
-const HAND_WRITTEN_FONTS = /[ \t]*<link rel="preload" href="\/fonts\/[^"]+" as="font" type="font\/woff2" crossorigin>\r?\n/g;
-const MODULE_SCRIPT = /<script type="module" src="\/app\.js\?v=\d+"><\/script>\r?\n/;
+// Il caricatore in fondo alla pagina: precarica i moduli del grafo e poi inserisce app.js.
+//
+// Perché non un <script type="module"> e dei <link rel="modulepreload"> nella testata, come fino
+// a ottobre 2026. I moduli sono una trentina. Ad alta priorità nella testata si dividono la banda
+// con il foglio di stile e la prima pittura slitta (+0,45-0,7 s sul telefono simulato). A
+// fetchpriority="low", com'erano, Chrome su una rete lenta (stima 3G) ne tiene in volo sei o sette
+// alla volta e li fa partire uno per uno a mano a mano che i precedenti finiscono: trenta moduli
+// per 400 ms di latenza, app.js eseguito a 3,5-4,1 s e il primo grafico a 6,1-7,3 s. Un
+// <script type="module"> nella testata non si può neanche tenere indietro: appena app.js arriva, i
+// suoi import partono ad alta priorità, prima che il foglio di stile sia arrivato.
+//
+// Uno <script> classico scritto dopo i fogli di stile si esegue solo quando i fogli sono arrivati: a
+// quel punto la prima pittura non ha più bisogno della banda, e il caricatore chiede tutti i moduli
+// insieme ad alta priorità e app.js con loro. Misurato sul server vero di Vercel (pagina riscritta
+// nel browser, telefono simulato, mediana di 3): app.js eseguito a 2,8 s invece di 3,8 su /pensioni,
+// primo grafico a 5,1 s invece di 6,8, prima pittura ferma. app.js così è asincrono: non aspetta
+// DOMContentLoaded e nessun modulo del sito lo ascolta.
+export function loaderBlock(modules: readonly string[], version: string): string {
+  const lines = [
+    LOADER_START,
+    "<script>",
+    "  for (const href of [",
+    ...modules.map((path, index) => `    ${JSON.stringify(path)}${index < modules.length - 1 ? "," : ""}`),
+    '  ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));',
+    `  document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=${version}" }));`,
+    "</script>",
+    LOADER_END
+  ];
+  return lines.join("\n    ");
+}
 
-// L'HTML con il blocco al suo posto, subito dopo <script type="module" src="/app.js">: si toglie il
-// blocco di prima (e, la prima volta, i precarichi dei caratteri scritti a mano) e lo si riscrive lì.
+// I moduli che il caricatore di una pagina precarica, riletti dall'HTML (per i test).
+export function loaderModules(html: string): string[] {
+  const start = html.indexOf(LOADER_START);
+  const end = html.indexOf(LOADER_END);
+  if (start < 0 || end < start) return [];
+  return [...html.slice(start, end).matchAll(/^\s*"(\/[\w./-]+\.js)",?$/gm)].map(match => match[1] ?? "");
+}
+
+const HAND_WRITTEN_FONTS = /[ \t]*<link rel="preload" href="\/fonts\/[^"]+" as="font" type="font\/woff2" crossorigin>\r?\n/g;
+// Il modulo d'ingresso scritto nella testata, com'era fino a ottobre 2026: la prima volta si toglie.
+const MODULE_SCRIPT = /[ \t]*<script type="module" src="\/app\.js\?v=\d+"><\/script>\r?\n/;
+const STYLESHEET = /<link rel="stylesheet" href="\/styles\.css\?v=(\d+)">\r?\n/;
+const BODY_END = /[ \t]*<\/body>/;
+
+// Toglie un blocco fra due segnaposto, righe comprese.
+function withoutBlock(html: string, startMark: string, endMark: string): string {
+  const start = html.indexOf(startMark);
+  const end = html.indexOf(endMark);
+  if (start < 0 || end < start) return html;
+  const lineStart = html.lastIndexOf("\n", start) + 1;
+  const lineEnd = html.indexOf("\n", end) + 1;
+  return html.slice(0, lineStart) + html.slice(lineEnd);
+}
+
+// L'HTML con i due blocchi al loro posto: i precarichi subito dopo il foglio di stile, il caricatore
+// subito prima di </body>, con il ?v= del foglio di stile (la pagina ne ha uno solo). Si tolgono i
+// blocchi di prima (e, la prima volta, i caratteri scritti a mano e lo <script type="module"> della
+// testata) e si riscrivono.
 export function withPreloads(html: string, lang: PageLanguage): string {
-  const block = preloadBlock(pagePreloads(html, lang));
-  let rest = html.replace(HAND_WRITTEN_FONTS, "");
-  const start = rest.indexOf(PRELOADS_START);
-  const end = rest.indexOf(PRELOADS_END);
-  if (start >= 0 && end > start) {
-    const lineStart = rest.lastIndexOf("\n", start) + 1;
-    const lineEnd = rest.indexOf("\n", end) + 1;
-    rest = rest.slice(0, lineStart) + rest.slice(lineEnd);
-  }
-  const script = MODULE_SCRIPT.exec(rest);
-  if (script === null) throw new ScriptError('<script type="module" src="/app.js?v=…"> non trovato nella pagina');
-  const at = script.index + script[0].length;
-  return `${rest.slice(0, at)}    ${block}\n${rest.slice(at)}`;
+  const preloads = pagePreloads(html, lang);
+  let rest = withoutBlock(
+    withoutBlock(html.replace(HAND_WRITTEN_FONTS, "").replace(MODULE_SCRIPT, ""), PRELOADS_START, PRELOADS_END),
+    LOADER_START,
+    LOADER_END
+  );
+  const stylesheet = STYLESHEET.exec(rest);
+  if (stylesheet === null) throw new ScriptError('<link rel="stylesheet" href="/styles.css?v=…"> non trovato nella pagina');
+  const version = stylesheet[1] ?? "";
+  const at = stylesheet.index + stylesheet[0].length;
+  rest = `${rest.slice(0, at)}    ${preloadBlock(preloads)}\n${rest.slice(at)}`;
+  const body = BODY_END.exec(rest);
+  if (body === null) throw new ScriptError("</body> non trovato nella pagina");
+  return `${rest.slice(0, body.index)}    ${loaderBlock(preloads.modules, version)}\n${rest.slice(body.index)}`;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
