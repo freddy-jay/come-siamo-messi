@@ -689,11 +689,28 @@ const HOLD_CARD_MS = 4000;
 
 // Porta la scheda chiesta da un link (?scene=, un'ancora) in cima alla finestra e ce la tiene
 // finché la pagina cresce sopra di lei: a ogni cambio di misura della pagina si riscorre. Smette
-// dopo HOLD_CARD_MS, o al primo gesto del lettore (rotella, tocco, tasto, clic), così non gli
-// riprende mai la pagina dalle mani.
+// dopo HOLD_CARD_MS, al primo gesto del lettore (rotella, tocco, tasto, clic), o al primo
+// scorrimento che non è suo: la barra di scorrimento trascinata, l'autoscroll del tasto centrale,
+// la ricerca nella pagina non passano da quei gesti, e la scheda li riportava indietro per 4 s.
 export function holdCardInView(target: HTMLElement): void {
+  // Dove l'ultimo scrollIntoView ha lasciato la pagina e la scheda. «instant»: con lo scorrimento
+  // morbido di styles.css (html { scroll-behavior: smooth }) gli eventi scroll dell'animazione
+  // passerebbero per posizioni intermedie e sembrerebbero del lettore.
+  let leftAt = { y: 0, top: 0 };
   const scroll = (): void => {
-    target.scrollIntoView({ block: "start" });
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+    leftAt = { y: window.scrollY, top: target.getBoundingClientRect().top };
+  };
+  // Uno scorrimento che non è partito da qui. Lo scroll anchoring del browser sposta scrollY quando
+  // cresce il contenuto sopra, ma lascia la scheda dov'era: quello non è il lettore, e si tiene buona
+  // la posizione nuova.
+  const onScroll = (): void => {
+    if (Math.abs(window.scrollY - leftAt.y) <= 1) return;
+    if (Math.abs(target.getBoundingClientRect().top - leftAt.top) <= 1) {
+      leftAt = { y: window.scrollY, top: leftAt.top };
+      return;
+    }
+    release();
   };
   const gestures = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
   const observer = new ResizeObserver(scroll);
@@ -702,6 +719,7 @@ export function holdCardInView(target: HTMLElement): void {
     gestures.forEach(name => {
       window.removeEventListener(name, release);
     });
+    window.removeEventListener("scroll", onScroll);
   };
   gestures.forEach(name => {
     window.addEventListener(name, release, { passive: true });
@@ -709,6 +727,7 @@ export function holdCardInView(target: HTMLElement): void {
   requestAnimationFrame(() => {
     scroll();
     observer.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
   });
   window.setTimeout(release, HOLD_CARD_MS);
 }
