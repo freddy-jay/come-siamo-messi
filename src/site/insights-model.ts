@@ -168,15 +168,22 @@ export interface InterestFigures {
   readonly education: number;
 }
 
-// L'ultimo anno del rendiconto con la spesa per interessi pubblicata.
+// L'ultimo anno del rendiconto con la spesa per interessi e le missioni 022 e 023 pubblicate. Un anno
+// con gli interessi ma senza il dettaglio per missione (deepDetails vuoto) non conta: prima vinceva
+// lui, la funzione restituiva null e sparivano la frase d'apertura e la prima scheda.
 export function interestFigures(data: StateAccountSnapshot): InterestFigures | null {
-  const row = data.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
+  const row = data.series
+    .filter(
+      item =>
+        Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0 && missionTotal(item, "022") > 0 && missionTotal(item, "023") > 0
+    )
+    .at(-1);
   if (!row) return null;
   const school = missionTotal(row, "022"),
     university = missionTotal(row, "023");
   // Il fatto è «più che per scuola e università»: se un giorno non fosse più vero, la scheda non si
   // scrive (build-leads si ferma) invece di dire una cosa falsa.
-  if (school <= 0 || university <= 0 || row.actual.interestSpending <= school + university) return null;
+  if (row.actual.interestSpending <= school + university) return null;
   const charges = row.details.currentSpending.find(item => item.code === "7")?.value;
   return {
     year: row.year,

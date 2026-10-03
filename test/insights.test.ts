@@ -114,6 +114,25 @@ void test("interessi contro scuola e università: la voce del rendiconto e le mi
   assert.ok(lead.includes(`${oneDecimal(figures.education / 1e9)}\u00a0mld\u00a0€`), lead);
 });
 
+void test("interessi: un ultimo anno senza il dettaglio per missione non cancella la scheda, vale l'anno prima", () => {
+  const data = stateAccount();
+  const last = must(data.series.at(-1), "ultimo anno del rendiconto");
+  const expected = must(interestFigures(data), "cifre degli interessi sullo snapshot vero");
+  // Un anno nuovo con i saldi (interessi compresi) ma senza missioni: come un rendiconto appena uscito
+  // di cui BDAP non ha ancora pubblicato il dettaglio.
+  const bare = {
+    ...last,
+    year: last.year + 1,
+    deepDetails: { taxRevenue: {}, otherRevenue: {}, currentSpending: {}, capitalSpending: {} }
+  };
+  const later: StateAccountSnapshot = { ...data, series: [...data.series, bare] };
+  const figures = must(interestFigures(later), "cifre degli interessi con l'ultimo anno senza missioni");
+  assert.equal(figures.year, last.year);
+  assert.deepEqual(figures, expected);
+  assert.ok(insightsLead(it, IT, later), "la frase d'apertura resta");
+  assert.ok(interestInsight(it, IT, later), "la prima scheda resta");
+});
+
 void test("PIL dal 2000: la crescita è il rapporto fra l'ultimo trimestre comune e il primo, per Italia e UE-27", () => {
   const data = comeVa();
   const italy = must(data.gdp.series["IT"], "PIL Italia");
