@@ -7,7 +7,11 @@ import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { createGzip } from "node:zlib";
 
-const root = fileURLToPath(new URL("./public/", import.meta.url));
+// La cartella servita: public/ per lo sviluppo; con SITE_ROOT=dist la build di npm run build, cioè
+// gli stessi file che Vercel pubblica, così un file che manca da site-assets.json risponde 404 qui
+// come in produzione.
+const SITE_ROOTS = { public: "./public/", dist: "./dist/" } as const;
+const root = fileURLToPath(new URL(process.env["SITE_ROOT"] === "dist" ? SITE_ROOTS.dist : SITE_ROOTS.public, import.meta.url));
 const port = Number.parseInt(process.env["PORT"] ?? "4173", 10);
 
 const contentTypes = {

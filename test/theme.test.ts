@@ -26,6 +26,20 @@ const rootBlock = (css: string): string => {
   return css.slice(start, css.indexOf("}", start) + 1);
 };
 
+// Il secondo blocco di colore: il tema scuro ridefinisce i ruoli, sempre come var(--it-color-…).
+const darkBlock = (css: string): string => {
+  const start = css.indexOf(':root[data-theme="dark"] {');
+  assert.ok(start >= 0, 'public/styles.css deve avere un blocco :root[data-theme="dark"]');
+  return css.slice(start, css.indexOf("}", start) + 1);
+};
+
+// La parola chiave white è un colore scritto a mano come un esadecimale, ma HEX non la vede. Nel
+// tema scuro i riempimenti pieni diventano chiari e un testo white sopra di loro sparisce: il testo
+// sopra un riempimento passa da --on-primary, --on-negative, --on-selected o --stack-1/2/3-text, il
+// bianco pieno è il ruolo --white (siteTheme().white nei moduli). Il guardiano davanti lascia
+// passare proprio quelle due forme (--white, .white), quello dietro la proprietà white-space.
+const WHITE = /(?<![\w.-])white(?![\w-])/;
+
 // L'elenco dei moduli esce da siteModules(), che cammina src/site/ per intero: una readdir
 // sulla sola public/ vedeva i file in cima e saltava in silenzio i sedici sotto public/app/,
 // cioè charts.js e home.js, proprio quelli dove un colore scritto a mano può finire.
@@ -44,6 +58,31 @@ void test("nessun modulo JavaScript pubblicato scrive un colore: solo theme.js l
     assert.deepEqual(hex, [], `public/${name} scrive ${hex.join(", ")}: i colori vanno letti da theme.js (THEME.…), che li prende dal :root di styles.css`);
     assert.ok(!source.includes("rgba("), `public/${name} scrive un rgba(): anche i colori trasparenti sono variabili in :root, lette da theme.js`);
   }
+});
+
+void test("la parola chiave white non compare fuori dai due blocchi di colore e da theme.js: il bianco è un ruolo", async () => {
+  const modules = siteModules()
+    .map(emittedPath)
+    .filter(name => name !== "theme.js");
+  for (const name of modules) {
+    const lines = (await readText(`public/${name}`)).split("\n").filter(line => WHITE.test(line));
+    assert.deepEqual(
+      lines,
+      [],
+      `public/${name} scrive la parola chiave white: il bianco pieno si legge come siteTheme().white, il testo sopra un riempimento con il suo ruolo --on-…`
+    );
+  }
+  const css = await readText("public/styles.css");
+  const outside = css.replace(rootBlock(css), "").replace(darkBlock(css), "");
+  const lines = outside
+    .split("\n")
+    .filter(line => WHITE.test(line))
+    .map(line => line.trim());
+  assert.deepEqual(
+    lines,
+    [],
+    `public/styles.css usa la parola chiave white fuori da :root e :root[data-theme="dark"]: ${lines.join(" | ")}. Il bianco pieno è var(--white), il testo sopra un riempimento usa il ruolo --on-… del riempimento`
+  );
 });
 
 void test("ogni variabile letta da theme.js è definita nel blocco :root di styles.css", async () => {
