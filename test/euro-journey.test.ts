@@ -26,13 +26,20 @@ import {
 import {
   BASKET_IDS,
   CASE_IDS,
+  MILESTONE_IDS,
+  OUTFLOW_IDS,
+  PAGE_CASE_IDS,
   STEP_IDS,
   allocateCoins,
   averageRateInYear,
   basketComparison,
   basketStartYear,
   basketTaxShare,
+  coinMilestones,
+  coinsFigures,
+  companyPerGross,
   earningsFor,
+  euroJourneyLeadInput,
   findCase,
   freedomDay,
   journey,
@@ -45,6 +52,7 @@ import {
   taxShareInYear
 } from "../src/site/euro-journey-model.ts";
 import { must } from "../src/site/errors.ts";
+import { euroJourneyLead, translator } from "../src/site/leads.ts";
 import { OfficialHostError, SnapshotShapeError } from "../scripts/errors.ts";
 import { isEuroJourneySnapshot, isInflationSnapshot, type EuroJourneyFuelWeek, type EuroJourneySnapshot, type InflationSnapshot } from "../src/site/types.ts";
 
@@ -375,6 +383,66 @@ void test("monete: la famiglia e lo stipendio medio hanno le stesse monete di co
   );
   assert.equal(average.extra, 0);
   assert.deepEqual(average.counts, { employer: 24, employee: 7, incomeTax: 16, consumption: 8, goods: 45 });
+});
+
+// La scala della prima scheda passa dalle due cifre che il lettore conosce dalla busta paga, il
+// lordo e il netto. Escono dalle stesse monete delle uscite, con una regola sola: così 100 meno i
+// contributi dell'azienda fa il lordo scritto, il lordo meno contributi tuoi e imposte fa il netto
+// scritto, il netto meno IVA e accise fa il carrello scritto, che è la risposta della pagina.
+void test("la scala: lordo, netto e carrello escono dalle monete e tornano con le loro sottrazioni, per ogni single e ogni anno", async () => {
+  const data = await snapshot();
+  for (const caseId of PAGE_CASE_IDS) {
+    for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
+      const value = must(journey(data, caseId, "average", year), `${caseId} ${year}`);
+      const coins = allocateCoins(value);
+      const stairs = coinMilestones(coins);
+      const name = `${caseId} ${year}`;
+      assert.equal(stairs.company, 100, name);
+      assert.equal(stairs.company - coins.counts.employer, stairs.gross, `${name}: 100 meno i contributi dell'azienda fa il lordo`);
+      assert.equal(stairs.gross - coins.counts.employee - coins.counts.incomeTax, stairs.net, `${name}: il lordo meno contributi e imposte fa il netto`);
+      assert.equal(stairs.net - coins.counts.consumption, stairs.cart, `${name}: il netto meno IVA e accise fa il carrello`);
+      assert.equal(stairs.cart, coins.counts.goods, `${name}: il carrello della scala è la moneta della risposta`);
+      assert.ok(stairs.company > stairs.gross && stairs.gross > stairs.net && stairs.net > stairs.cart && stairs.cart > 0, `${name}: la scala scende`);
+      // Una tappa sta al più a una moneta dalla sua quota arrotondata da sola: è il prezzo di una
+      // scala che torna con le sue sottrazioni. Il lordo ha una sola uscita prima di sé, e coincide.
+      const share = (amount: number): number => Math.round((amount / value.labourCost) * 100);
+      assert.equal(stairs.gross, share(value.gross), `${name}: il lordo`);
+      assert.ok(Math.abs(stairs.net - share(value.net)) <= 1, `${name}: netto ${stairs.net} contro ${share(value.net)}`);
+      assert.ok(Math.abs(stairs.cart - share(value.goods)) <= 1, `${name}: carrello ${stairs.cart} contro ${share(value.goods)}`);
+    }
+  }
+});
+
+void test("la scala della pagina: stipendio medio, ultimo anno, 100, 76, 53 e 45, ognuna la quota vera arrotondata", async () => {
+  const data = await snapshot();
+  const year = data.coverage.latestYear;
+  const value = must(journey(data, "average", "average", year), "stipendio medio");
+  const coins = allocateCoins(value);
+  const stairs = coinMilestones(coins);
+  assert.deepEqual(stairs, { company: 100, gross: 76, net: 53, cart: 45 });
+  // Per il profilo che la pagina mostra, ogni tappa è anche la sua quota arrotondata da sola: se uno
+  // snapshot nuovo le separa, la scala e lo scontrino dei dettagli direbbero due numeri diversi.
+  const share = (amount: number): number => Math.round((amount / value.labourCost) * 100);
+  assert.deepEqual(stairs, { company: 100, gross: share(value.gross), net: share(value.net), cart: share(value.goods) });
+  // La lettura al contrario: per 100 euro di lordo l'azienda spende il lordo più i suoi contributi.
+  assert.ok(Math.abs(companyPerGross(value) - (100 + (value.employerContributions / value.gross) * 100)) < 1e-9);
+  assert.equal(Math.round(companyPerGross(value)), 132);
+
+  // Le cifre come le scrivono la pagina e scripts/build-leads.ts: tappe, larghezze, uscite col meno vero.
+  const t = translator({});
+  const figures = coinsFigures(t, "it-IT", "average", year, value);
+  assert.equal(figures.answer.label, `Stipendio medio, ${year}: spesa nel carrello su 100 euro che l’azienda spende per te`);
+  assert.equal(figures.answer.value, "45 su 100");
+  for (const id of MILESTONE_IDS) assert.deepEqual(figures.milestones[id], { value: String(stairs[id]), width: `${stairs[id]}%` }, id);
+  for (const id of OUTFLOW_IDS) assert.equal(figures.outflows[id], `−${coins.counts[id]}`, id);
+  assert.equal(figures.perGross.value, "132\u00a0euro");
+  assert.ok(!JSON.stringify(figures).includes("costo del lavoro"), "il nome tecnico non sta nella scheda");
+
+  // La frase d'apertura: il carrello, il netto sul conto, IVA e accise; le tre cifre della scala.
+  const input = must(euroJourneyLeadInput(data), "frase d'apertura");
+  assert.deepEqual(input, { goods: stairs.cart, net: stairs.net, consumption: coins.counts.consumption });
+  assert.equal(input.net - input.consumption, input.goods, "netto meno IVA e accise fa il carrello");
+  assert.deepEqual(euroJourneyLead(t, input), { answer: "45.", detail: "Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri." });
 });
 
 void test("i cinque carrelli: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {

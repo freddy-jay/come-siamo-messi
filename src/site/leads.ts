@@ -361,15 +361,20 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
   };
 }
 
-// /viaggio-di-un-euro: il titolo chiede quanti dei 100 euro del tuo lavoro arrivano nel carrello, e
-// la frase risponde con il numero e basta: «45. Gli altri 55 se ne vanno in quattro tappe.» Per lo
-// stipendio medio e la spesa media, nell'ultimo anno pubblicato, come la prima scheda. Due elementi:
-// la risposta in neretto (data-lead="euro-journey") e il resto (data-lead="euro-journey-detail").
-// Il numero lo calcola euroJourneyLeadInput (euro-journey-model.ts): leads.ts sta nel percorso
-// critico di ogni pagina e non si porta dietro il modello del viaggio.
+// /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede
+// quanti diventano spesa nel carrello; la frase risponde con il numero e poi passa dalla cifra che
+// il lettore conosce, il netto: «45. Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che
+// compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
+// tasse che stanno nel prezzo. Per lo stipendio medio e la spesa media, nell'ultimo anno
+// pubblicato, come la prima scheda. Due elementi: la risposta in neretto (data-lead="euro-journey")
+// e il resto (data-lead="euro-journey-detail"). I numeri li calcola euroJourneyLeadInput
+// (euro-journey-model.ts): leads.ts sta nel percorso critico di ogni pagina e non si porta dietro
+// il modello del viaggio.
 export interface EuroJourneyLeadInput {
-  // Le monete su 100 che arrivano nel carrello.
+  // Su 100 euro spesi dall'azienda: la spesa nel carrello, il netto sul conto, IVA e accise.
   readonly goods: number;
+  readonly net: number;
+  readonly consumption: number;
 }
 
 export interface EuroJourneyLead {
@@ -377,10 +382,10 @@ export interface EuroJourneyLead {
   readonly detail: string;
 }
 
-export function euroJourneyLead(t: Translate, { goods }: EuroJourneyLeadInput): EuroJourneyLead {
+export function euroJourneyLead(t: Translate, { goods, net, consumption }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}\u00a0euro su 100.`,
-    detail: t`Gli altri ${100 - goods} se ne vanno in quattro tappe.`
+    answer: t`${goods}.`,
+    detail: t`Sul tuo conto ne arrivano ${net}; ${consumption} sono IVA e accise in quello che compri.`
   };
 }
 

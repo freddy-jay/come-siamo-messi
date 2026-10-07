@@ -2952,10 +2952,10 @@ i.mix-financial { background: var(--accent); }
 .playground-head > .playground-answer { margin-top: 0; }
 
 /* Il viaggio di un euro (/viaggio-di-un-euro): tre schede leggere (D38), già intere nell'HTML
-   (scripts/build-leads.ts scrive anche monete, carrelli e litro). Il viaggio di 100 euro in quattro
-   tappe, i carrelli, il litro di benzina; lo scontrino, il giorno di liberazione, le serie e le
+   (scripts/build-leads.ts scrive anche scala, carrelli e litro). La scala di 100 euro (azienda,
+   lordo, netto, carrello), i carrelli, il litro di benzina; lo scontrino, il giorno di liberazione, le serie e le
    tabelle stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda. Nelle figure in cima alla
-   scheda il blu è la risposta (quello che arriva nel carrello, le tasse nel litro) e il grigio è il
+   scheda il blu è la risposta (la spesa nel carrello, le tasse nel litro) e il grigio è il
    resto; le tinte delle cinque destinazioni (--journey-*) restano allo scontrino dei dettagli. */
 [data-euro-journey] { min-width: 0; display: grid; gap: 24px; }
 [data-euro-journey] .playground-stage { min-height: 0; display: grid; gap: 16px; place-items: stretch; overflow: visible; }
@@ -2969,16 +2969,17 @@ i.mix-financial { background: var(--accent); }
 [data-euro-journey] [data-step="consumption"] { --coin: var(--journey-consumption); }
 [data-euro-journey] [data-step="goods"] { --coin: var(--journey-goods); }
 
-/* Le quattro tappe e il carrello: il nome e quante monete, poi le monete, un pallino per euro. I
-   pallini sono testo (U+25CF) scritti da build-leads: vanno a capo da soli, e la scheda ha la sua
-   altezza vera già alla prima resa. Grigi le uscite, blu quello che arriva nel carrello. */
-.journey-steps { width: min(100%, 640px); margin: 0; padding: 0; display: grid; gap: 12px; list-style: none; }
-.journey-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; color: var(--ink); font-size: 14px; line-height: 20px; }
-.journey-step-name { font-weight: 700; }
-.journey-step-count { font-weight: 600; font-variant-numeric: tabular-nums; }
-.journey-step-dots { grid-column: 1 / -1; color: var(--aggregate-grey); font-family: var(--font-sans); font-size: 24px; line-height: 22px; letter-spacing: var(--tracking-short); word-break: break-all; }
-.journey-step[data-step="goods"] .journey-step-count, .journey-step[data-step="goods"] .journey-step-dots { color: var(--primary); }
-.journey-step[data-step="goods"] .journey-step-count { font-weight: 700; }
+/* La scala della prima scheda: quattro tappe con la riga del sito (.bar-row: nome, cifra, barra su
+   un binario lungo 100, cioè quello che l'azienda spende) e, fra una tappa e l'altra, le uscite
+   che le separano, con la cifra nella stessa colonna: si legge come una sottrazione in colonna.
+   Grigie le tappe di passaggio, blu la spesa nel carrello, che è la risposta. Cifre e larghezze le
+   scrive build-leads nell'HTML, e la scheda ha la sua altezza vera già alla prima resa. */
+.journey-stairs { width: min(100%, 640px); }
+.journey-stair-note, .journey-cut { color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.journey-stair-note { grid-column: 1 / -1; }
+.journey-cut { padding: 0 0 2px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; }
+.journey-cut b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.journey-stair[data-milestone="cart"] .bar-row-figure { color: var(--primary); font-weight: 700; }
 
 /* I carrelli: la riga del sito (.bar-row) senza il bottone. Il binario è il netto, uguale in ogni
    carrello: il blu è quello che arriva nel carrello, il grigio del binario è IVA e accise. */

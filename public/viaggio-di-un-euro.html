@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Di 100 euro che il tuo lavoro costa a chi ti paga, quanti arrivano nel carrello: contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta name="description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
     <link rel="canonical" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Di 100 euro del tuo lavoro, quanti arrivano nel carrello? Il viaggio di un euro · Come siamo messi?">
-    <meta property="og:description" content="Di 100 euro che il tuo lavoro costa a chi ti paga, quanti arrivano nel carrello: contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta property="og:title" content="La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?">
+    <meta property="og:description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
     <meta property="og:url" content="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Di 100 euro del tuo lavoro, quanti arrivano nel carrello? Il viaggio di un euro · Come siamo messi?</title>
+    <title>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=265">
-    <link rel="stylesheet" href="/styles.css?v=265">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
+    <link rel="stylesheet" href="/styles.css?v=266">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,27 +67,30 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Eurostat · Commissione europea</p>
-            <h1>Di 100 euro del tuo lavoro, quanti arrivano nel carrello?</h1>
+            <h1>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h1>
           </div>
           <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
-          <p data-euro-lead><b data-lead="euro-journey">45 euro su 100.</b> <span data-lead="euro-journey-detail">Gli altri 55 se ne vanno in quattro tappe.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
-            <header class="playground-head"><div><h2 id="journey-coins-title">Il viaggio di 100 euro</h2><div class="playground-answer"><div><span data-lead="coins-card-label">Stipendio medio, 2025: euro su 100 di costo del lavoro</span><b data-lead="coins-card-value">45 su 100</b></div></div></div></header>
-            <div class="playground-stage"><ol class="journey-steps" aria-label="Le tappe di 100 euro di costo del lavoro: un pallino per euro">
-              <li class="journey-step" data-step="employer"><span class="journey-step-name">Contributi del datore</span><b class="journey-step-count" data-lead="coins-step-employer">−24</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-employer">●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
-              <li class="journey-step" data-step="employee"><span class="journey-step-name">Contributi tuoi</span><b class="journey-step-count" data-lead="coins-step-employee">−7</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-employee">●●●●●●●</span></li>
-              <li class="journey-step" data-step="incomeTax"><span class="journey-step-name">Imposte sul reddito</span><b class="journey-step-count" data-lead="coins-step-incomeTax">−16</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-incomeTax">●●●●●●●●●●●●●●●●</span></li>
-              <li class="journey-step" data-step="consumption"><span class="journey-step-name">IVA e accise</span><b class="journey-step-count" data-lead="coins-step-consumption">−8</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-consumption">●●●●●●●●</span></li>
-              <li class="journey-step" data-step="goods"><span class="journey-step-name">Nel carrello</span><b class="journey-step-count" data-lead="coins-step-goods">45</b><span class="journey-step-dots" aria-hidden="true" data-lead="coins-dots-goods">●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●</span></li>
+            <header class="playground-head"><div><h2 id="journey-coins-title">Il viaggio di 100 euro</h2><div class="playground-answer"><div><span data-lead="coins-card-label">Stipendio medio, 2025: spesa nel carrello su 100 euro che l’azienda spende per te</span><b data-lead="coins-card-value">45 su 100</b></div></div></div></header>
+            <div class="playground-stage"><ol class="bar-rows journey-stairs" aria-label="La scala di 100 euro che l’azienda spende per te: il lordo, il netto e la spesa nel carrello, con le uscite fra una tappa e l’altra">
+              <li class="bar-row bar-row-static journey-stair" data-milestone="company"><span class="bar-row-name">L’azienda spende per te</span><span class="bar-row-figure" data-lead="coins-mile-company">100</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-company" style="width:100%"></span></span><span class="journey-stair-note">il tuo lordo più i contributi che versa lei</span></li>
+              <li class="journey-cut" data-step="employer"><span>contributi che versa l’azienda</span><b data-lead="coins-step-employer">−24</b></li>
+              <li class="bar-row bar-row-static journey-stair" data-milestone="gross"><span class="bar-row-name">Il tuo lordo in busta paga</span><span class="bar-row-figure" data-lead="coins-mile-gross">76</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-gross" style="width:76%"></span></span></li>
+              <li class="journey-cut" data-step="employee"><span>contributi che versi tu</span><b data-lead="coins-step-employee">−7</b></li>
+              <li class="journey-cut" data-step="incomeTax"><span>imposte sul tuo reddito</span><b data-lead="coins-step-incomeTax">−16</b></li>
+              <li class="bar-row bar-row-static journey-stair" data-milestone="net"><span class="bar-row-name">Il tuo netto, sul conto</span><span class="bar-row-figure" data-lead="coins-mile-net">53</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-net" style="width:53%"></span></span></li>
+              <li class="journey-cut" data-step="consumption"><span>IVA e accise in quello che compri</span><b data-lead="coins-step-consumption">−8</b></li>
+              <li class="bar-row bar-row-static journey-stair" data-milestone="cart"><span class="bar-row-name">Spesa nel carrello</span><span class="bar-row-figure" data-lead="coins-mile-cart">45</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="coins-bar-cart" style="width:45%"></span></span></li>
             </ol></div>
-            <p class="card-caption"><span data-lead="coins-range">Stipendio basso: 52 su 100. Stipendio alto: 39.</span> Ogni pallino è un euro; calcolo del portale su dati Eurostat.</p>
+            <p class="card-caption"><span data-lead="coins-range">Stipendio basso: 52 su 100. Stipendio alto: 39.</span> Lavoratore single che spende tutto il netto nella spesa media; calcolo del portale su dati Eurostat.</p>
             <details class="card-details" id="journey-coins-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-coins-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">
             <header class="playground-head"><div><h2 id="journey-carts-title">Dipende da che cosa compri</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Stipendio medio, 2025: euro nel carrello su 100</span><b data-lead="carts-card-value">Da 50,5 € con pane e latte a 21,3 € con la benzina</b></div></div></div></header>
-            <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euro nel carrello su 100 euro di costo del lavoro, per tipo di spesa" data-carts>
+            <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euro di spesa nel carrello su 100 euro che l’azienda spende per te, per tipo di spesa" data-carts>
               <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Pane e latte</span><span class="bar-row-figure" data-lead="carts-food">50,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="carts-bar">47,7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Spesa media</span><span class="bar-row-figure" data-lead="carts-average">44,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
@@ -156,7 +159,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=265" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -1,10 +1,11 @@
-// «Il viaggio di un euro» (/viaggio-di-un-euro): di 100 euro che il tuo lavoro costa a chi ti paga,
-// quanti arrivano nel carrello. Tre schede leggere (D38, «un grafico, un messaggio»): il viaggio di
-// 100 euro in quattro tappe, i carrelli che cambiano secondo quello che compri, le tasse in un litro
-// di benzina. Le tre schede sono già intere nell'HTML (scripts/build-leads.ts scrive risposte,
-// monete, carrelli e litro dallo snapshot): qui si riscrive solo quello che lo snapshot arrivato dice
-// di diverso, e si riempie l'unico «Dettagli, metodo e fonte» di ogni scheda (scontrino, giorno di
-// liberazione, serie dal 2002, tabelle, metodo, fonte, Condividi).
+// «Il viaggio di un euro» (/viaggio-di-un-euro): la tua azienda spende 100 euro per te, quanti
+// diventano spesa nel carrello. Tre schede leggere (D38, «un grafico, un messaggio»): la scala di 100
+// euro (quello che spende l'azienda, il lordo, il netto, il carrello, con le uscite fra una tappa e
+// l'altra), i carrelli che cambiano secondo quello che compri, le tasse in un litro di benzina. Le
+// tre schede sono già intere nell'HTML (scripts/build-leads.ts scrive risposte, scala, carrelli e
+// litro dallo snapshot): qui si riscrive solo quello che lo snapshot arrivato dice di diverso, e si
+// riempie l'unico «Dettagli, metodo e fonte» di ogni scheda (che cosa sono i 100 euro e dove vanno
+// i contributi, scontrino, giorno di liberazione, serie dal 2002, tabelle, metodo, fonte, Condividi).
 // Montato da app.ts su [data-euro-journey] con lo snapshot /data/euro-journey.json (Eurostat e
 // Bollettino petrolifero della Commissione europea). I calcoli stanno in euro-journey-model.ts. Le
 // scelte del lettore (l'anno del litro) vivono negli attributi data-* del nodo radice: il nodo resta
@@ -12,8 +13,9 @@
 // modulo.
 import {
   BASKET_IDS,
+  MILESTONE_IDS,
+  OUTFLOW_IDS,
   PAGE_CASE_IDS,
-  STEP_IDS,
   averageRateInYear,
   basketComparison,
   cartsFigures,
@@ -75,7 +77,7 @@ export interface MountEuroJourneyOptions {
   readonly locale: string;
 }
 
-// La pagina racconta lo stipendio medio con la spesa media: le monete, lo scontrino, il giorno di
+// La pagina racconta lo stipendio medio con la spesa media: la scala, lo scontrino, il giorno di
 // liberazione e la serie storica. Gli altri carrelli stanno tutti in fila nella seconda scheda.
 const CASE: EuroJourneyCaseId = "average";
 
@@ -113,7 +115,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
 
   // ---------------------------------------------------------------- formattatori
   // Una regola di decimali per grandezza, uguale in risposta, figura, tabella e tooltip: euro su
-  // 100 di lavoro con un decimale, prezzi al litro e «lavoro per 1 €» con due, somme in euro intere.
+  // 100 spesi dall'azienda con un decimale, prezzi al litro e «per 1 €» con due, somme in euro intere.
   const integer = numberFormat(locale, { maximumFractionDigits: 0 });
   const oneDecimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const twoDecimals = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -158,15 +160,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   const stepName = (id: StepId): string => {
     switch (id) {
       case "employer":
-        return t`Contributi del datore di lavoro`;
+        return t`Contributi che versa l’azienda`;
       case "employee":
-        return t`Contributi a carico tuo`;
+        return t`Contributi che versi tu`;
       case "incomeTax":
-        return t`Imposte sul reddito`;
+        return t`Imposte sul tuo reddito`;
       case "consumption":
         return consumptionName;
       case "goods":
-        return t`Nel carrello`;
+        return t`Spesa nel carrello`;
       default:
         return assertNever(id, "stepName");
     }
@@ -251,18 +253,21 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
   if (sharedFuelYear) root.dataset["journeyFuelYear"] = String(urlFuelYear);
   const averageGross = euros(earningsFor(findCase(snapshot, CASE), year).gross);
 
+  // I dettagli della prima scheda aprono con quello che la scala non dice: i contributi non
+  // spariscono, che cosa sono i 100 euro, e che il carrello non è denaro ricevuto.
   part(root, "[data-coins-details]").innerHTML = `
+    <p class="card-method-text">${t`I contributi, i tuoi e quelli dell’azienda, non spariscono: servono soprattutto a pagare le pensioni di oggi e costruiscono il tuo diritto alla pensione di domani. Le imposte pagano i servizi pubblici.`}</p>
     <div class="playground-readout" data-coins-readout></div>
-    <p class="card-method-text">${t`Lo stipendio medio è di ${averageGross} lordi l’anno nel ${year}: la media di chi lavora nell’industria e nei servizi. Ogni pallino è un euro di quello che il suo lavoro costa a chi lo paga: lo stipendio lordo più i contributi che versa il datore.`}</p>
+    <p class="card-method-text">${t`I 100 euro sono tutto quello che l’azienda spende per te: il tuo stipendio lordo più i contributi che versa lei. Il netto è quello che arriva sul tuo conto. La spesa nel carrello non sono soldi che ricevi: è quanto valgono le cose che compri se spendi tutto il netto nella spesa media, tolte IVA e accise, che stanno nel prezzo. Lo stipendio medio è di ${averageGross} lordi l’anno nel ${year}: la media di chi lavora nell’industria e nei servizi, qui per un lavoratore single.`}</p>
     <div data-receipt></div>
     <div class="journey-calendar" data-calendar></div>
     <h3 class="card-details-title">${t`Dal ${coverage.startYear} a oggi`}</h3>
     ${chartBlock("history")}
     ${tableBlock("history", t`Tabella: euro nel carrello su 100, anno per anno`)}
     ${foot(
-      `<p>${t`Costo del lavoro, stipendio lordo, contributi a carico del lavoratore, imposte sul reddito e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). I contributi del datore sono la differenza fra costo del lavoro e lordo. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
+      `<p>${t`Quello che l’azienda spende per te (per Eurostat è il costo del lavoro), stipendio lordo, contributi a carico del lavoratore, imposte sul reddito e netto sono di Eurostat (${dataset("earnings")}): il modello fiscale con cui la Commissione europea confronta i paesi. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). I contributi che versa l’azienda sono la differenza fra quel costo e il lordo. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat (${dataset("taxWedge")}).`}</p>
       <p>${t`IVA e accise della spesa media sono il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche (${dataset("taxes")}) diviso la spesa per consumi finali delle famiglie (${dataset("consumption")}): una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. I contributi pagano anche la pensione di chi li versa.`}</p>
-      <p>${t`La pagina segue tre single: stipendio basso (67% del medio), medio e alto (167%). Eurostat pubblica anche una famiglia con due figli, ma gli assegni per i figli non vengono dal costo del lavoro: sulle stesse 100 monete la sua risposta non si confronta con le altre, e qui non c’è.`}</p>
+      <p>${t`La pagina segue tre single: stipendio basso (67% del medio), medio e alto (167%). Eurostat pubblica anche una famiglia con due figli, ma gli assegni per i figli non vengono da quello che spende l’azienda: sugli stessi 100 euro la sua risposta non si confronta con le altre, e qui non c’è.`}</p>
       <p>${t`Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): ${breakSentence} Sul grafico ogni interruzione è una linea tratteggiata.`}</p>`,
       t`Fonte: Eurostat, ${dataset("earnings")} · ${dataset("taxes")} · ${dataset("consumption")}; ${retrieved}.`
     )}`;
@@ -360,7 +365,7 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     width: Math.max(0, chart.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
     height: Math.max(0, chart.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
   });
-  // L'asse degli euro su 100 di lavoro e quello del prezzo al litro: l'unità una volta in cima.
+  // L'asse degli euro su 100 spesi dall'azienda e quello del prezzo al litro: l'unità una volta in cima.
   const historyAxis: ValueAxisFormat = { unit: t`€ su 100`, tick: value => integer.format(value), value: value => oneDecimal.format(value) };
   const litreAxis: ValueAxisFormat = { unit: t`€ al litro`, tick: value => rateFormat.format(value), value: value => twoDecimals.format(value) };
   const dot = (color: string): string => `<i class="journey-dot" style="--dot:${color}" aria-hidden="true"></i>`;
@@ -397,13 +402,16 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const figures = coinsFigures(t, locale, CASE, year, current);
     setLead(root, "coins-card-label", figures.answer.label);
     setLead(root, "coins-card-value", figures.answer.value);
-    for (const id of STEP_IDS) {
-      setLead(root, `coins-step-${id}`, figures.steps[id].count);
-      setLead(root, `coins-dots-${id}`, figures.steps[id].dots);
+    // La scala è già nell'HTML (build-leads): cifre e larghezze si toccano solo se sono cambiate.
+    for (const id of MILESTONE_IDS) {
+      setLead(root, `coins-mile-${id}`, figures.milestones[id].value);
+      const bar = part(root, `[data-lead-width="coins-bar-${id}"]`);
+      if (bar.style.width !== figures.milestones[id].width) bar.style.width = figures.milestones[id].width;
     }
+    for (const id of OUTFLOW_IDS) setLead(root, `coins-step-${id}`, figures.outflows[id]);
     const range = coinsRange(t, snapshot, year);
     if (range !== null) setLead(root, "coins-range", range);
-    part(root, "[data-coins-readout]").innerHTML = [figures.perGoods, figures.before].map(item => readoutItem(item.label, item.value, item.note)).join("");
+    part(root, "[data-coins-readout]").innerHTML = [figures.perGoods, figures.perGross].map(item => readoutItem(item.label, item.value, item.note)).join("");
   };
 
   const renderReceipt = (current: Journey): void => {
@@ -414,15 +422,15 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const othersMark = "*";
     const consumptionMark = hasOthers ? "**" : "*";
     const rows = [
-      row(t`Costo del tuo lavoro`, euros(total), per100(total, total), null, "is-total"),
+      row(t`Quello che l’azienda spende per te`, euros(total), per100(total, total), null, "is-total"),
       row(stepName("employer"), `−${euros(current.employerContributions)}`, per100(current.employerContributions, total), "employer", "is-minus"),
-      row(t`Stipendio lordo`, euros(current.gross), per100(current.gross, total), null, "is-sum"),
+      row(t`Il tuo lordo in busta paga`, euros(current.gross), per100(current.gross, total), null, "is-sum"),
       row(stepName("employee"), `−${euros(current.employeeContributions)}`, per100(current.employeeContributions, total), "employee", "is-minus"),
       row(stepName("incomeTax"), `−${euros(current.incomeTax)}`, per100(current.incomeTax, total), "incomeTax", "is-minus"),
       ...(hasOthers
         ? [row(`${t`Altri trasferimenti`}${othersMark}`, `+${euros(current.otherTransfers)}`, per100(current.otherTransfers, total), null, "is-plus")]
         : []),
-      row(hasOthers ? t`Netto più trasferimenti` : t`Netto in busta paga`, euros(current.net), per100(current.net, total), null, "is-sum"),
+      row(hasOthers ? t`Netto più trasferimenti` : t`Il tuo netto, sul conto`, euros(current.net), per100(current.net, total), null, "is-sum"),
       row(
         `${stepName("consumption")}${consumptionMark}`,
         `−${euros(current.consumptionTaxes)}`,
@@ -460,10 +468,10 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
       </div>
       <div class="journey-calendar-months" aria-hidden="true">${months}</div>
       <p class="journey-calendar-key" aria-hidden="true"><span class="is-taxes"><i></i>${t`Contributi e tasse`}</span><span class="is-you"><i></i>${t`Per te`}</span></p>
-      <p class="journey-calendar-note">${t`Se contributi e tasse si pagassero per primi, con lo stipendio medio si lavorerebbe per loro dal 1° gennaio al ${date}: il ${percent(current.netTaxShare)} del costo del lavoro. È un modo di leggere la stessa quota, calcolato dal portale; i contributi finanziano anche la pensione di chi li versa.`}</p>`;
+      <p class="journey-calendar-note">${t`Se contributi e tasse si pagassero per primi, con lo stipendio medio si lavorerebbe per loro dal 1° gennaio al ${date}: il ${percent(current.netTaxShare)} di quello che l’azienda spende per te. È un modo di leggere la stessa quota, calcolato dal portale; i contributi finanziano anche la pensione di chi li versa.`}</p>`;
   };
 
-  // La serie dal 2002: euro nel carrello su 100 di lavoro, con la spesa media, per i tre single. Lo
+  // La serie dal 2002: euro nel carrello su 100 spesi dall'azienda, con la spesa media, per i tre single. Lo
   // stipendio medio è la linea in primo piano, gli altri due stanno dietro in grigio.
   const years = must(snapshot.cases[0], "primo profilo").years.map(row => row.year);
   const historySeries = new Map<EuroJourneyCaseId, readonly (number | null)[]>(
@@ -542,12 +550,12 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     const node = part(root, "[data-history-chart]");
     node.setAttribute(
       "aria-label",
-      t`Euro che arrivano nel carrello su 100 euro di costo del lavoro, dal ${years[0] ?? coverage.startYear} al ${year}, per stipendio basso, medio e alto. I valori sono nella tabella.`
+      t`Euro di spesa nel carrello su 100 euro che l’azienda spende per te, dal ${years[0] ?? coverage.startYear} al ${year}, per stipendio basso, medio e alto. I valori sono nella tabella.`
     );
     fillScrollTable(
       part(root, "[data-history-caption]"),
       part(root, "[data-history-table]"),
-      t`Euro che arrivano nel carrello su 100 euro di costo del lavoro (spesa media). Calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.`,
+      t`Euro di spesa nel carrello su 100 euro che l’azienda spende per te (spesa media). Calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.`,
       `<tr><th scope="col">${t`Anno`}</th>${PAGE_CASE_IDS.map(id => `<th scope="col"${id === CASE ? ' class="is-italy"' : ""}>${escapeHtml(shortCaseName(id).replace(/^./u, letter => letter.toUpperCase()))}</th>`).join("")}</tr>`,
       [...years]
         .reverse()
@@ -583,11 +591,11 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     }
     part(root, "[data-carts-method]").textContent =
       t`La spesa media usa la stima di IVA e accise del portale, il ${percent(comparison.carts.find(cart => cart.basket === "average")?.taxShare ?? 0)} della spesa nel ${year}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge.`;
-    const columns = [t`Tasse sul prezzo`, t`Nel carrello`, t`IVA e accise`, t`Lavoro per 1\u00a0€`] as const;
+    const columns = [t`Tasse sul prezzo`, t`Nel carrello`, t`IVA e accise`, t`Costo per 1\u00a0€`] as const;
     fillScrollTable(
       part(root, "[data-carts-caption]"),
       part(root, "[data-carts-table]"),
-      t`Su 100\u00a0€ di costo del lavoro: ${caseName(CASE).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
+      t`Su 100\u00a0€ che l’azienda spende per te: ${caseName(CASE).toLowerCase()}, ${year}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.`,
       `<tr><th scope="col">${t`Carrello`}</th>${columns.map(name => `<th scope="col">${name}</th>`).join("")}</tr>`,
       [
         ...comparison.carts.map(
