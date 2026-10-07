@@ -168,9 +168,9 @@ La pagina «In un grafico» (`/in-un-grafico`) non aggiunge fonti né snapshot: 
 npm run check
 ```
 
-Esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint` (ESLint), `format:check` (Prettier), `check:escapes` (nessun `any`, nessun `@ts-ignore`) e `npm test`. È lo stesso comando che gira in CI su ogni push e ogni pull request (`.github/workflows/check.yml`, Node 24). I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’integrità dello snapshot locale.
+Esegue in ordine `build:site`, `typecheck` (`tsc -b --noEmit`), `lint` (ESLint), `format:check` (Prettier), `check:escapes` (nessun `any`, nessun `@ts-ignore`) e `npm test`. È lo stesso comando che gira in CI su ogni pull request e su ogni push a `main` (`.github/workflows/check.yml`, Node 24). I test controllano la normalizzazione, il vincolo sui domini ufficiali e l’integrità dello snapshot locale.
 
-`npm run e2e` apre il sito in Chromium con Playwright (la prima volta serve `npx playwright install chromium`) e ne clicca i comandi, controllandoli contro [`docs/comportamento-atteso.md`](docs/comportamento-atteso.md): ogni test porta il codice di un controllo di quel documento (`SITO-05`, `PEN-12`…), le schermate dei fallimenti e il rapporto dei comportamenti «da confermare» finiscono in `verifica/e2e/`. Non fa parte di `npm run check`: gira sulle pull request (`.github/workflows/e2e.yml`).
+`npm run e2e` apre il sito in Chromium con Playwright (la prima volta serve `npx playwright install chromium`) e ne clicca i comandi, controllandoli contro [`docs/comportamento-atteso.md`](docs/comportamento-atteso.md): ogni test porta il codice di un controllo di quel documento (`SITO-05`, `PEN-12`…), le schermate dei fallimenti e il rapporto dei comportamenti «da confermare» finiscono in `verifica/e2e/`. Non fa parte di `npm run check` e si esegue sul proprio computer, prima di aprire o aggiornare una pull request. In CI (`.github/workflows/e2e.yml`) non parte da sola: gira su richiesta, una volta, subito prima del merge di una pull request che tocca pagine, grafici o moduli condivisi, con l'etichetta `e2e` sulla pull request oppure a mano da «Run workflow». Il repository è privato e i minuti di GitHub Actions sono contati: una suite intera ne costa circa 47.
 
 ## Direzione del prodotto
 

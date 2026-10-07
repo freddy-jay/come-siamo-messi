@@ -2487,6 +2487,10 @@ dialog h3 { margin-top: 32px; }
 [data-regions] .europe-table small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
+/* Chiuso, il pannello è una sola riga di 44px (il minimo del comando): i 16px di respiro sopra e
+   sotto, validi per le righe dentro una scheda più alta, qui diventavano una fascia vuota di 14px
+   in una scheda di 55. Lo stesso respiro vale aperto e chiuso, così il titolo non si sposta. */
+.europe-history-panel > summary { padding-block: 11px; }
 
 .regions-method { margin-top: 12px; }
 .regions-method p { margin: 0 0 12px; }
