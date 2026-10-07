@@ -13,7 +13,7 @@ import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { compareIncome, locateIncome, nationalComparison } from "../../src/site/income-model.ts";
 import type { CountBounds } from "../../src/site/income-model.ts";
-import { allocateCoins, basketComparison, journey, latestLitre } from "../../src/site/euro-journey-model.ts";
+import { allocateCoins, basketComparison, coinMilestones, companyPerGross, journey, latestLitre } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
 import { STATE_THEMES } from "../../src/site/leads.ts";
 import {
@@ -2065,9 +2065,11 @@ function card(page: Page, index: number): Locator {
 }
 
 // I numeri attesi, dai calcoli puri del sito sullo snapshot (euro-journey-model.ts): le monete dello
-// stipendio medio, le monete degli stipendi basso e alto, i carrelli, il litro dell'ultimo anno.
+// stipendio medio e la scala che ne esce (100, lordo, netto, carrello), le monete degli stipendi
+// basso e alto, i carrelli, il litro dell'ultimo anno.
 const averageJourney = must(journey(euroJourney, "average", "average", journeyYear), "viaggio dello stipendio medio");
 const expectedCoins = allocateCoins(averageJourney).counts;
+const expectedStairs = coinMilestones(allocateCoins(averageJourney));
 const expectedLowGoods = allocateCoins(must(journey(euroJourney, "low", "average", journeyYear), "stipendio basso")).counts.goods;
 const expectedHighGoods = allocateCoins(must(journey(euroJourney, "high", "average", journeyYear), "stipendio alto")).counts.goods;
 const expectedCarts = basketComparison(euroJourney, "average", journeyYear);
@@ -2108,23 +2110,40 @@ async function readoutsOf(locator: Locator): Promise<readonly ReadoutParts[]> {
   return items.map(item => ({ label: plain(item.label), value: plain(item.value), note: plain(item.note) }));
 }
 
-interface JourneyStep {
-  readonly step: string;
-  readonly count: number;
-  readonly dots: number;
+// Una riga della scala della prima scheda: una tappa (quello che spende l'azienda, il lordo, il
+// netto, la spesa nel carrello: nome, cifra e barra) o un'uscita fra due tappe (nome e cifra col meno).
+interface JourneyStairRow {
+  readonly kind: "tappa" | "uscita";
+  readonly id: string;
+  readonly name: string;
+  readonly value: number;
+  // La barra in percento del suo binario; null per un'uscita, che non ha barra.
+  readonly bar: number | null;
 }
 
-// Le cinque tappe della prima scheda: la cifra stampata e i pallini, uno per euro.
-async function journeySteps(page: Page): Promise<readonly JourneyStep[]> {
-  const steps = await page.locator("#journey-coins .journey-step").evaluateAll(items =>
-    items.map(item => ({
-      step: item.getAttribute("data-step") ?? "",
-      count: item.querySelector(".journey-step-count")?.textContent ?? "",
-      // Un pallino è «●» (U+25CF), un solo carattere: si contano quelli.
-      dots: (item.querySelector(".journey-step-dots")?.textContent ?? "").split("●").length - 1
-    }))
+async function journeyStairs(page: Page): Promise<readonly JourneyStairRow[]> {
+  const rows = await page.locator("#journey-coins .journey-stairs > li").evaluateAll(items =>
+    items.map(item => {
+      const stair = item.classList.contains("journey-stair");
+      const track = item.querySelector(".bar-row-track")?.getBoundingClientRect().width ?? 0;
+      const bar = item.querySelector(".bar-row-bar")?.getBoundingClientRect().width ?? 0;
+      return {
+        stair,
+        id: item.getAttribute(stair ? "data-milestone" : "data-step") ?? "",
+        name: (stair ? item.querySelector(".bar-row-name") : item.querySelector("span"))?.textContent ?? "",
+        figure: (stair ? item.querySelector(".bar-row-figure") : item.querySelector("b"))?.textContent ?? "",
+        bar: stair && track > 0 ? (bar / track) * 100 : null
+      };
+    })
   );
-  return steps.map(item => ({ step: item.step, count: Math.abs(italianNumber(item.count)), dots: item.dots }));
+  return rows.map(item => ({ kind: item.stair ? "tappa" : "uscita", id: item.id, name: plain(item.name), value: italianNumber(item.figure), bar: item.bar }));
+}
+
+function stairOf(rows: readonly JourneyStairRow[], id: string): JourneyStairRow {
+  return must(
+    rows.find(item => item.id === id),
+    `riga «${id}» della scala`
+  );
 }
 
 async function openCardDetails(page: Page, id: JourneyCardId): Promise<void> {
@@ -2147,7 +2166,9 @@ for (const lang of LANGS_BOTH) {
   check(run, "VIA-01", `l'h1 è la domanda; nel menu la pagina sta nel gruppo «Dove ti collochi?» accanto a Le mie tasse (${lang})`, async ({ open }) => {
     const page = await open(JOURNEY, { lang, width: 1280, height: 900 });
     const expected =
-      lang === "it" ? "Di 100 euro del tuo lavoro, quanti arrivano nel carrello?" : "Of 100 euros of your work, how many reach the shopping cart?";
+      lang === "it"
+        ? "La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?"
+        : "Your employer spends 100 euros on you. How many end up as shopping in your cart?";
     const screen = await firstScreen(page);
     assert.equal(screen.h1, screen.menuQuestion, "l'h1 è la domanda del menu");
     assert.equal(screen.h1, expected);
@@ -2165,27 +2186,24 @@ for (const lang of LANGS_BOTH) {
 check(
   run,
   "VIA-02",
-  "la prima frase: quanti dei 100 euro del tuo lavoro arrivano nel carrello, e che gli altri se ne vanno in quattro tappe",
+  "la prima frase: quanti dei 100 euro spesi dall'azienda diventano spesa nel carrello, poi il netto sul conto e IVA e accise",
   async ({ open }) => {
     const page = await open(JOURNEY);
     const sentence = await textOf(page, "[data-euro-lead]");
-    // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi gli altri, in quattro tappe.
-    // Integrazione aaf06e26: la risposta è «45 euro su 100.»; la frase dei quattro passaggi segue.
-    const found = must(/^(\d+) euro su 100\. Gli altri (\d+) se ne vanno in quattro tappe\.$/.exec(sentence), `frase: ${sentence}`);
-    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+ euro su 100\.$/, "la risposta, in grassetto, apre la frase");
-    const goods = Number(found[1]);
-    assert.equal(goods, expectedCoins.goods, "le monete dello stipendio medio nel carrello, dal modello");
-    assert.equal(goods + Number(found[2]), 100);
-    const steps = await journeySteps(page);
-    assert.equal(
-      must(
-        steps.find(item => item.step === "goods"),
-        "tappa «Nel carrello»"
-      ).count,
-      goods,
-      "la prima scheda dice lo stesso numero"
-    );
-    assert.equal(steps.filter(item => item.step !== "goods").length, 4, "quattro tappe prima del carrello");
+    // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi la cifra che il lettore
+    // conosce, il netto sul conto, e quello che il netto perde alla cassa.
+    const found = must(/^(\d+)\. Sul tuo conto ne arrivano (\d+); (\d+) sono IVA e accise in quello che compri\.$/.exec(sentence), `frase: ${sentence}`);
+    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+\.$/, "la risposta, in grassetto, apre la frase");
+    const [goods, net, consumption] = [Number(found[1]), Number(found[2]), Number(found[3])];
+    assert.equal(goods, expectedCoins.goods, "la spesa nel carrello dello stipendio medio, dal modello");
+    assert.equal(net, expectedStairs.net, "il netto sul conto, dal modello");
+    assert.equal(consumption, expectedCoins.consumption, "IVA e accise, dal modello");
+    assert.equal(net - consumption, goods, "il netto meno IVA e accise fa la spesa nel carrello");
+    const stairs = await journeyStairs(page);
+    assert.equal(stairOf(stairs, "cart").value, goods, "la prima scheda dice lo stesso carrello");
+    assert.equal(stairOf(stairs, "net").value, net, "la prima scheda dice lo stesso netto");
+    // Il carrello non è denaro ricevuto: la frase non dice che «arrivano» 45 euro.
+    assert.ok(!new RegExp(`arrivano ${goods}\\b|${goods} (euro )?arrivano`).test(sentence), `frase: ${sentence}`);
   }
 );
 
@@ -2201,9 +2219,13 @@ check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, nessun comand
     assert.deepEqual(controls, [], `${lang}: comandi fuori dai dettagli`);
     assert.equal(await page.locator("button[data-case], [data-play]").count(), 0, `${lang}: «Chi lavora» e l'animazione sono stati tolti`);
     if (lang === "it") {
-      assert.match((await answerOf(page, "journey-coins")).label, new RegExp(`, ${journeyYear}: euro su 100 di costo del lavoro$`), "l'ultimo anno pubblicato");
+      assert.match(
+        (await answerOf(page, "journey-coins")).label,
+        new RegExp(`, ${journeyYear}: spesa nel carrello su 100 euro che l’azienda spende per te$`),
+        "l'ultimo anno pubblicato"
+      );
     }
-    assert.ok((await card(page, 0).innerText()).includes("100"), "100 € di costo del lavoro");
+    assert.ok((await card(page, 0).innerText()).includes("100"), "100 € spesi dall'azienda");
   }
 });
 
@@ -2214,7 +2236,7 @@ check(
   async ({ open }) => {
     const page = await open(JOURNEY, { width: 1280, height: 900 });
     assert.deepEqual(await page.locator(JOURNEY_CARDS).evaluateAll(cards => cards.map(item => item.id)), [...JOURNEY_CARD_IDS], "le tre schede, nell'ordine");
-    const figures = [".journey-step", "[data-carts] .journey-cart-row", ".journey-litre-track"];
+    const figures = [".journey-stair", "[data-carts] .journey-cart-row", ".journey-litre-track"];
     for (const [index, id] of JOURNEY_CARD_IDS.entries()) {
       const one = card(page, index);
       const name = `scheda ${index + 1} (${id})`;
@@ -2241,58 +2263,110 @@ for (const theme of THEMES_BOTH) {
   check(
     run,
     "VIA-06",
-    `prima scheda (${theme}): le quattro tappe e il carrello fanno 100, la risposta, gli altri stipendi, la scoperta nei dettagli, il carrello nel colore della risposta`,
+    `prima scheda (${theme}): la scala da 100 al carrello passando per lordo e netto, le uscite fra le tappe, la risposta, gli altri stipendi, i dettagli, il carrello nel colore della risposta`,
     async ({ open }) => {
       const page = await open(JOURNEY, { theme });
-      const steps = await journeySteps(page);
+      const stairs = await journeyStairs(page);
+      // Quattro tappe e, fra una e l'altra, le uscite che le separano, nell'ordine del viaggio.
       assert.deepEqual(
-        steps.map(item => item.step),
-        ["employer", "employee", "incomeTax", "consumption", "goods"]
+        stairs.map(item => `${item.kind} ${item.id}`),
+        ["tappa company", "uscita employer", "tappa gross", "uscita employee", "uscita incomeTax", "tappa net", "uscita consumption", "tappa cart"]
       );
-      assert.equal(
-        steps.reduce((sum, item) => sum + item.count, 0),
-        100,
-        "le tappe e il carrello fanno 100 euro"
+      assert.deepEqual(
+        stairs.map(item => item.name),
+        [
+          "L’azienda spende per te",
+          "contributi che versa l’azienda",
+          "Il tuo lordo in busta paga",
+          "contributi che versi tu",
+          "imposte sul tuo reddito",
+          "Il tuo netto, sul conto",
+          "IVA e accise in quello che compri",
+          "Spesa nel carrello"
+        ]
       );
-      const expectedByStep = new Map<string, number>(Object.entries(expectedCoins));
-      for (const item of steps) {
-        assert.equal(item.dots, item.count, `${item.step}: un pallino per euro`);
-        assert.equal(item.count, expectedByStep.get(item.step), `${item.step}: gli euro del modello`);
+      // Le cifre sono quelle del modello: le tappe intere, le uscite col meno.
+      for (const id of ["company", "gross", "net", "cart"] as const) assert.equal(stairOf(stairs, id).value, expectedStairs[id], `${id}: la tappa del modello`);
+      for (const id of ["employer", "employee", "incomeTax", "consumption"] as const)
+        assert.equal(stairOf(stairs, id).value, -expectedCoins[id], `${id}: l'uscita del modello, col meno`);
+      // La scala torna con le sue sottrazioni, riga per riga: ogni tappa è la precedente più le uscite
+      // (negative) che stanno in mezzo; si parte da 100 e si arriva alla risposta.
+      let running = 0;
+      for (const item of stairs) {
+        if (item.kind === "uscita") running += item.value;
+        else {
+          if (item.id !== "company") assert.equal(item.value, running, `${item.id}: ${item.value} contro ${running} dalle righe sopra`);
+          running = item.value;
+        }
       }
-      const goods = must(
-        steps.find(item => item.step === "goods"),
-        "carrello"
-      ).count;
+      assert.equal(stairOf(stairs, "company").value, 100, "si parte da 100");
+      // Ogni barra è lunga quanto la sua cifra, sul binario di 100.
+      for (const item of stairs.filter(row => row.kind === "tappa")) {
+        const bar = must(item.bar, `${item.id}: la barra`);
+        assert.ok(Math.abs(bar - item.value) <= 0.6, `${item.id}: barra al ${bar.toFixed(1)}% per ${item.value}`);
+      }
+      // Che cosa sono i 100: detto sotto la prima barra, con parole semplici.
+      assert.equal(
+        await textOf(page, '#journey-coins .journey-stair[data-milestone="company"] .journey-stair-note'),
+        "il tuo lordo più i contributi che versa lei"
+      );
+      const goods = stairOf(stairs, "cart").value;
       const answer = await answerOf(page, "journey-coins");
-      assert.equal(answer.label, `Stipendio medio, ${journeyYear}: euro su 100 di costo del lavoro`);
+      assert.equal(answer.label, `Stipendio medio, ${journeyYear}: spesa nel carrello su 100 euro che l’azienda spende per te`);
       assert.equal(answer.value, `${goods} su 100`);
-      // Una riga sotto: gli stipendi basso e alto, sulla stessa scala; il calcolo del portale.
+      // Una riga sotto: gli stipendi basso e alto, sulla stessa scala; di chi si parla, l'ipotesi
+      // (tutto il netto speso nella spesa media) e il calcolo del portale.
       const caption = await textOf(page, "#journey-coins .card-caption");
       // Integrazione aaf06e26: «Stipendio basso: 52 su 100. Stipendio alto: 39.».
       assert.ok(caption.startsWith(`Stipendio basso: ${expectedLowGoods} su 100. Stipendio alto: ${expectedHighGoods}.`), `didascalia: ${caption}`);
       assert.ok(expectedLowGoods > goods && goods > expectedHighGoods, "il basso ne porta di più nel carrello, l'alto di meno");
+      assert.match(caption, /Lavoratore single che spende tutto il netto nella spesa media/);
       assert.match(caption, /calcolo del portale su dati Eurostat/);
-      // La scoperta sta nelle due cifre di contorno, dentro i dettagli.
+      // Fuori dai dettagli la scheda non usa il nome tecnico né l'astrazione di prima.
+      const closed = plain(await card(page, 0).innerText());
+      assert.ok(!/costo del lavoro|euro di lavoro|del tuo lavoro/i.test(closed), `scheda chiusa: ${closed}`);
       await openCardDetails(page, "journey-coins");
+      // I dettagli aprono dicendo dove vanno i contributi e le imposte: la pagina spiega, non giudica.
+      const texts = (await page.locator("#journey-coins-details .card-details-body > p.card-method-text").allInnerTexts()).map(plain);
+      assert.match(
+        must(texts[0], "prima riga dei dettagli"),
+        /^I contributi, i tuoi e quelli dell’azienda, non spariscono: .*pensioni.*\. Le imposte pagano i servizi pubblici\.$/
+      );
+      // Poi che cosa sono i 100 euro, che il netto è quello che arriva sul conto e che il carrello
+      // non è denaro ricevuto, con l'ipotesi del calcolo.
+      const explained = must(texts[1], "seconda riga dei dettagli");
+      assert.match(explained, /^I 100 euro sono tutto quello che l’azienda spende per te: il tuo stipendio lordo più i contributi che versa lei\./);
+      assert.match(explained, /Il netto è quello che arriva sul tuo conto\./);
+      assert.match(explained, /La spesa nel carrello non sono soldi che ricevi: .*se spendi tutto il netto nella spesa media, tolte IVA e accise/);
+      // La scoperta sta nelle due cifre di contorno, dentro i dettagli.
       const readout = await readoutsOf(page.locator("[data-coins-readout] > div"));
       assert.equal(readout.length, 2);
-      const [perEuro, before] = [must(readout[0], "per 1 euro"), must(readout[1], "prima della busta paga")];
-      assert.equal(perEuro.label, "Per mettere 1 euro nel carrello");
-      assert.equal(perEuro.note, "è quanto deve costare il lavoro");
-      // I pallini sono arrotondati all'intero: il costo si calcola sulla quota esatta, fra goods ± 0,5.
+      const [perEuro, perGross] = [must(readout[0], "per 1 euro"), must(readout[1], "per 100 euro di lordo")];
+      assert.equal(perEuro.label, "Per mettere 1 euro di spesa nel carrello");
+      assert.equal(perEuro.note, "è quanto deve spendere l’azienda per te");
+      // La scala è arrotondata all'intero: il costo si calcola sulla quota esatta, fra goods ± 0,5.
       const cost = italianNumber(must(/^([\d,]+) €$/.exec(perEuro.value), `costo: ${perEuro.value}`)[1] ?? "");
       assert.ok(cost >= 100 / (goods + 0.5) - 0.01 && cost <= 100 / (goods - 0.5) + 0.01, `costo ${cost} contro ${100 / goods}`);
-      assert.equal(before.label, "Prima della busta paga");
-      assert.match(before.note, /contributi e imposte sul reddito/);
+      // La lettura al contrario: per 100 euro di lordo, quanto spende l'azienda (dal modello).
+      assert.equal(perGross.label, "Per 100 euro di lordo in busta paga");
+      assert.equal(perGross.note, "è quanto spende l’azienda: il tuo lordo più i contributi che versa lei");
+      const company = italianNumber(must(/^(\d+) euro$/.exec(perGross.value), `per 100 di lordo: ${perGross.value}`)[1] ?? "");
+      assert.equal(company, Math.round(companyPerGross(averageJourney)), "quanto spende l'azienda per 100 euro di lordo");
+      const gross = stairOf(stairs, "gross").value;
+      assert.ok(company >= 10_000 / (gross + 0.5) - 0.5 && company <= 10_000 / (gross - 0.5) + 0.5, `${company} contro un lordo di ${gross} su 100`);
+      // Il nome tecnico resta una volta sola, nel metodo; IVA e accise sono una stima del portale.
+      const method = plain(await page.locator("#journey-coins-details .playground-foot").innerText());
+      assert.match(method, /una stima del portale/);
+      assert.match(method, /Quello che l’azienda spende per te \(per Eurostat è il costo del lavoro\)/);
+      const opened = plain(await card(page, 0).innerText());
+      assert.equal(opened.split(/costo del lavoro/i).length - 1, 1, "«costo del lavoro» una volta sola, nel metodo");
+      const bar = page.locator('#journey-coins .journey-stair[data-milestone="cart"] .bar-row-bar');
       assert.equal(
-        italianNumber(must(/^(\d+) euro su 100$/.exec(before.value), `prima della busta paga: ${before.value}`)[1] ?? ""),
-        expectedCoins.employer + expectedCoins.employee + expectedCoins.incomeTax,
-        "quanti euro escono prima della busta paga"
+        await bar.evaluate(element => getComputedStyle(element).backgroundColor),
+        await themeColor(page, "--primary"),
+        "la barra del carrello ha il colore della risposta"
       );
-      // IVA e accise sono una stima del portale: lo dice il metodo nei dettagli.
-      assert.match(plain(await page.locator("#journey-coins-details .playground-foot").innerText()), /una stima del portale/);
-      const dots = page.locator('#journey-coins .journey-step[data-step="goods"] .journey-step-dots');
-      assert.equal(await colorOf(dots), await themeColor(page, "--primary"), "i pallini del carrello hanno il colore della risposta");
+      assert.equal(await colorOf(page.locator('#journey-coins .journey-stair[data-milestone="cart"] .bar-row-figure')), await themeColor(page, "--primary"));
     }
   );
 }
@@ -2303,6 +2377,17 @@ check(run, "VIA-08", "lo scontrino in euro e il giorno di liberazione stanno nei
   await openCardDetails(page, "journey-coins");
   assert.match(await textOf(page, "[data-receipt] caption"), new RegExp(`^Lo scontrino del tuo euro: stipendio medio, ${journeyYear}`));
   assert.ok(await isShown(page.locator("[data-receipt] table")), "lo scontrino si vede");
+  // Lo scontrino usa gli stessi nomi della scala: quello che spende l'azienda, il lordo, la spesa nel carrello.
+  const receiptRows = (await page.locator("[data-receipt] tbody th").allInnerTexts()).map(plain);
+  assert.equal(receiptRows[0], "Quello che l’azienda spende per te");
+  for (const name of [
+    "Contributi che versa l’azienda",
+    "Il tuo lordo in busta paga",
+    "Contributi che versi tu",
+    "Imposte sul tuo reddito",
+    "Spesa nel carrello"
+  ])
+    assert.ok(receiptRows.includes(name), `${name}: ${receiptRows.join(" · ")}`);
   assert.match(await textOf(page, "[data-calendar] .journey-calendar-title"), /^Il giorno di liberazione: \d+ \p{L}+/u);
   assert.ok(await isShown(page.locator("[data-calendar]")), "il giorno di liberazione si vede");
 });
@@ -2509,7 +2594,15 @@ for (const theme of THEMES_BOTH) {
     assert.deepEqual(clipped, [], "testi tagliati");
     // Le didascalie della scheda leggera e dei suoi dettagli: la riga sotto la figura, le note delle
     // cifre di contorno, le didascalie delle tabelle, il testo del metodo.
-    for (const selector of [".card-caption", ".card-method-text", ".playground-readout small", ".scroll-table-caption", ".journey-receipt-note"]) {
+    for (const selector of [
+      ".card-caption",
+      ".card-method-text",
+      ".playground-readout small",
+      ".scroll-table-caption",
+      ".journey-receipt-note",
+      ".journey-stair-note",
+      ".journey-cut"
+    ]) {
       const boxes = await page
         .locator(selector)
         .evaluateAll(nodes => nodes.filter(node => node.checkVisibility()).map(node => node.getBoundingClientRect().right));
@@ -2623,6 +2716,30 @@ check(run, "VIA-21", "nessuna indicazione ↔ del trascinamento sui grafici dell
 // Non verificabili da un browser (nel rapporto):
 //  - VOC-16: che i collegamenti alle fonti esterne (RGS, Normattiva, Agenzia delle Entrate, Eurostat,
 //    ISTAT, Banca d'Italia, CPT) rispondano: si controlla il dominio e il protocollo, non la rete.
+check(
+  run,
+  "VIA-22",
+  "mai «100 euro di lavoro» né il carrello come denaro che «arriva»: il nome tecnico «costo del lavoro» solo nel metodo (IT e EN)",
+  async ({ open }) => {
+    for (const lang of LANGS_BOTH) {
+      const page = await open(JOURNEY, { lang });
+      const closed = normalizeText(await page.locator("main").innerText());
+      const text = await allText(page);
+      if (lang === "it") {
+        assert.ok(!/costo del lavoro/i.test(closed), "it: «costo del lavoro» fuori dai dettagli");
+        assert.ok(!/euro di lavoro|euro del tuo lavoro|100 di lavoro/i.test(text), "it: «100 euro di lavoro»");
+        assert.ok(!/arrivano nel carrello|arriva nel carrello/i.test(text), "it: il carrello non è denaro che arriva");
+        assert.equal(text.split(/costo del lavoro/i).length - 1, 1, "it: il nome tecnico una volta sola, nel metodo");
+      } else {
+        assert.ok(!/labour cost/i.test(closed), "en: «labour cost» fuori dai dettagli");
+        assert.ok(!/euros of (your )?work|of labour\b(?! cost)/i.test(text), "en: «100 euros of work»");
+        assert.ok(!/reach(es|ing)? the (shopping )?cart/i.test(text), "en: il carrello non è denaro che arriva");
+        assert.equal(text.split(/labour cost/i).length - 1, 1, "en: il nome tecnico una volta sola, nel metodo");
+      }
+    }
+  }
+);
+
 //  - VIA-12: che il grafico segni l'interruzione del modello: si controlla il testo («linea tratteggiata»),
 //    la tabella con «(b)» e la nota sul metodo, non i pixel del canvas.
 // FINE-DEL-FILE
