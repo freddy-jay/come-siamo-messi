@@ -13,6 +13,10 @@
 // Per aggiungere una pagina: una funzione pura in src/site/leads.ts che riceve t, i formattatori
 // e lo snapshot; una voce in LEADS qui sotto; data-lead="<nome>" sull'elemento, nella pagina
 // italiana e in quella inglese.
+//
+// Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
+// data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
+// LEAD_WIDTHS con quel nome (le quattro tappe della scala di /viaggio-di-un-euro).
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
@@ -27,7 +31,7 @@ import {
   taxFigures,
   taxLead
 } from "../src/site/come-va-model.ts";
-import { defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
+import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
   accountLatestCardFigure,
   type CardFigure,
@@ -118,7 +122,7 @@ function journeyLead(t: Translate): EuroJourneyLead | null {
   return input === null ? null : euroJourneyLead(t, input);
 }
 
-// Le tre schede del viaggio, intere alla prima resa: risposte, monete, carrelli e litro.
+// Le tre schede del viaggio, intere alla prima resa: risposte, scala, carrelli e litro.
 function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFirstFigures | null {
   return defaultJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
 }
@@ -248,14 +252,12 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;
     return year === undefined ? null : taxReceiptFigure(t, locale, year);
   }),
-  // /viaggio-di-un-euro: le tre schede leggere intere, monete e carrelli compresi (i pallini sono testo).
+  // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
+  // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
+  // delle barre sta in LEAD_WIDTHS.
   ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
-  ...Object.fromEntries(
-    (["employer", "employee", "incomeTax", "consumption", "goods"] as const).flatMap(step => [
-      [`coins-step-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].count ?? null],
-      [`coins-dots-${step}`, (context: LeadContext) => journeyFigures(context)?.coins.steps[step].dots ?? null]
-    ])
-  ),
+  ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-mile-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].value ?? null])),
+  ...Object.fromEntries(OUTFLOW_IDS.map(id => [`coins-step-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.outflows[id] ?? null])),
   "coins-range": context => journeyFigures(context)?.range ?? null,
   ...lightCardLeads("carts-card", context => journeyFigures(context)?.carts.answer ?? null),
   ...Object.fromEntries(
@@ -314,6 +316,12 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
 };
 
+// Le larghezze scritte nello stile, una per nome: la barra di ogni tappa della scala del viaggio, in
+// percento di quello che l'azienda spende.
+export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = Object.fromEntries(
+  MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])
+);
+
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {
   return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
 }
@@ -366,10 +374,12 @@ export function leadContext(lang: PageLanguage): LeadContext {
 }
 
 // L'HTML con ogni data-lead riempito. L'elemento contiene solo testo, quindi il contenuto va
-// fino al primo tag di chiusura dello stesso nome.
+// fino al primo tag di chiusura dello stesso nome. Poi le larghezze: ogni data-lead-width ha subito
+// dopo, nello stesso tag, style="width:…", e solo quel valore si riscrive. Un data-lead-width
+// scritto in un altro modo non resterebbe con la larghezza vecchia in silenzio: lo script si ferma.
 export function withLeads(html: string, lang: PageLanguage): string {
   const context = leadContext(lang);
-  return html.replace(
+  const written = html.replace(
     /(<(\w+)\b[^>]*\sdata-lead="([\w-]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
     (_match, open: string, _tag: string, name: string, _old: string, close: string) => {
       const lead = LEADS[name];
@@ -379,6 +389,18 @@ export function withLeads(html: string, lang: PageLanguage): string {
       return `${open}${escapeHtml(text)}${close}`;
     }
   );
+  let widths = 0;
+  const sized = written.replace(/(\sdata-lead-width="([\w-]+)" style="width:)[^";]*(")/g, (_match, open: string, name: string, close: string) => {
+    const lead = LEAD_WIDTHS[name];
+    if (lead === undefined) throw new ScriptError(`data-lead-width="${name}" senza voce in LEAD_WIDTHS (scripts/build-leads.ts)`);
+    const width = lead(context);
+    if (width === null) throw new ScriptError(`la larghezza "${name}" non si può scrivere: lo snapshot non basta`);
+    widths += 1;
+    return `${open}${escapeHtml(width)}${close}`;
+  });
+  const declared = written.split("data-lead-width=").length - 1;
+  if (declared !== widths) throw new ScriptError(`${declared - widths} data-lead-width senza style="width:…" subito dopo: la larghezza non si può scrivere`);
+  return sized;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

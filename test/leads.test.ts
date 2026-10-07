@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEADS, withLeads } from "../scripts/build-leads.ts";
+import { LEADS, LEAD_WIDTHS, withLeads } from "../scripts/build-leads.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
 // Le frasi d'apertura scritte nell'HTML da scripts/build-leads.ts devono dire quello che dicono gli
@@ -28,6 +28,36 @@ void test("ogni frase dichiarata in LEADS è usata in italiano e in inglese", ()
       pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
       `data-lead="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
     );
+  }
+});
+
+// Le barre disegnate in HTML hanno la larghezza nello stile: la scrive lo stesso script, dallo
+// stesso snapshot, e il primo test di questo file la confronta come confronta le frasi.
+void test("ogni larghezza dichiarata in LEAD_WIDTHS è usata in italiano e in inglese", () => {
+  assert.ok(Object.keys(LEAD_WIDTHS).length >= 4, "le quattro tappe della scala del viaggio");
+  for (const name of Object.keys(LEAD_WIDTHS)) {
+    const pages = sitePages().filter(page => readPage(page).includes(`data-lead-width="${name}" style="width:`));
+    assert.ok(
+      pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
+      `data-lead-width="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
+    );
+  }
+});
+
+void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un data-lead-width senza stile ferma lo script", () => {
+  for (const page of ["viaggio-di-un-euro.html", "en/viaggio-di-un-euro.html"]) {
+    const html = readPage(page);
+    const lang = pageLanguage(page);
+    const gross = /data-lead-width="coins-bar-gross" style="width:(\d+)%"/.exec(html)?.[1];
+    assert.ok(gross !== undefined && Number(gross) > 50 && Number(gross) < 100, `${page}: la barra del lordo ha la sua larghezza nell'HTML`);
+    assert.equal(/data-lead="coins-mile-gross">(\d+)</.exec(html)?.[1], gross, `${page}: la barra del lordo è larga quanto la sua cifra`);
+    const stale = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross" style="width:1%"');
+    assert.notEqual(stale, html);
+    assert.equal(withLeads(stale, lang), html, `${page}: la larghezza torna quella dello snapshot`);
+    const bare = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross"');
+    assert.throws(() => withLeads(bare, lang), /data-lead-width senza style/);
+    const unknown = html.replace('data-lead-width="coins-bar-gross"', 'data-lead-width="senza-voce"');
+    assert.throws(() => withLeads(unknown, lang), /senza voce in LEAD_WIDTHS/);
   }
 });
 

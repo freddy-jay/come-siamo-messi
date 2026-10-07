@@ -26,7 +26,8 @@ export const CASE_IDS = ["low", "average", "high", "family"] as const satisfies 
 export const BASKET_IDS = ["average", "fuel", "food", "bar", "goods"] as const;
 export type BasketId = (typeof BASKET_IDS)[number];
 
-// Le cinque destinazioni di un euro di costo del lavoro, nell'ordine del viaggio.
+// Le cinque destinazioni di un euro di quello che l'azienda spende per chi lavora (nei conti: il
+// costo del lavoro), nell'ordine del viaggio.
 export const STEP_IDS = ["employer", "employee", "incomeTax", "consumption", "goods"] as const;
 export type StepId = (typeof STEP_IDS)[number];
 
@@ -217,7 +218,7 @@ export function stepAmounts(value: Journey): Readonly<Record<StepId, number>> {
   };
 }
 
-// I cinque carrelli di un profilo in un anno, su 100 euro di costo del lavoro: la stessa busta
+// I cinque carrelli di un profilo in un anno, su 100 euro spesi dall'azienda: la stessa busta
 // paga spesa tutta in un tipo di cose. withheld è la parte che non arriva in busta paga, cioè
 // contributi e imposte al netto dei trasferimenti ricevuti (100 meno il netto): è la stessa in ogni
 // carrello, e cambia solo quanto del netto si prendono IVA e accise. Un paniere senza il dato
@@ -288,7 +289,8 @@ export interface CoinAllocation {
 }
 
 // Le quattro uscite, nell'ordine del viaggio: la quinta destinazione, la merce, è il resto.
-const OUTFLOW_IDS = ["employer", "employee", "incomeTax", "consumption"] as const satisfies readonly StepId[];
+export const OUTFLOW_IDS = ["employer", "employee", "incomeTax", "consumption"] as const satisfies readonly StepId[];
+export type OutflowId = (typeof OUTFLOW_IDS)[number];
 
 export function allocateCoins(value: Journey): CoinAllocation {
   const amounts = stepAmounts(value);
@@ -296,6 +298,29 @@ export function allocateCoins(value: Journey): CoinAllocation {
   const goods = 100 - employer - employee - incomeTax - consumption;
   const extra = Math.max(0, Math.round((value.transfers / value.labourCost) * 100));
   return { counts: { employer, employee, incomeTax, consumption, goods }, extra };
+}
+
+// Le quattro tappe che il lettore conosce: quello che l'azienda spende (100), il lordo e il netto
+// della busta paga, la spesa nel carrello. Escono dalle stesse cento monete, con la stessa regola
+// di arrotondamento: 100 meno i contributi dell'azienda fa il lordo, il lordo meno contributi tuoi e
+// imposte sul reddito fa il netto, il netto meno IVA e accise fa il carrello, che è quindi la
+// moneta «goods». Così la scala torna sempre con le sue sottrazioni; il prezzo è che una tappa può
+// stare a una moneta dalla sua quota arrotondata da sola (un netto di 52,5 che qui fa 53 in un anno e
+// 52 in un altro, secondo come arrotondano le uscite). Lo scontrino dei dettagli ha le quote con un
+// decimale.
+export const MILESTONE_IDS = ["company", "gross", "net", "cart"] as const;
+export type MilestoneId = (typeof MILESTONE_IDS)[number];
+
+export function coinMilestones({ counts }: CoinAllocation): Readonly<Record<MilestoneId, number>> {
+  const gross = 100 - counts.employer;
+  const net = gross - counts.employee - counts.incomeTax;
+  return { company: 100, gross, net, cart: net - counts.consumption };
+}
+
+// La lettura al contrario: quanti euro spende l'azienda ogni 100 euro di lordo in busta paga, cioè
+// il lordo più i contributi che versa lei (costo del lavoro diviso lordo).
+export function companyPerGross(value: Journey): number {
+  return (value.labourCost / value.gross) * 100;
 }
 
 // Il giorno di liberazione: se l'anno di lavoro pagasse prima contributi e tasse (al netto dei
@@ -429,11 +454,16 @@ export function savingsPath(
 // assegni, dicevano 56,2. Due domande diverse sotto lo stesso nome.
 export const PAGE_CASE_IDS = ["low", "average", "high"] as const satisfies readonly EuroJourneyCaseId[];
 
-// Il numero della frase d'apertura (euroJourneyLead in leads.ts): per lo stipendio medio e la spesa
-// media, nell'ultimo anno pubblicato, le monete che arrivano nel carrello. null se l'anno manca.
-export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly goods: number } | null {
+// I numeri della frase d'apertura (euroJourneyLead in leads.ts): per lo stipendio medio e la spesa
+// media, nell'ultimo anno pubblicato, quanto diventa spesa nel carrello, quanto arriva sul conto (il
+// netto) e quanto del netto è IVA e accise. Monete intere, le stesse della prima scheda. null se
+// l'anno manca.
+export function euroJourneyLeadInput(snapshot: EuroJourneySnapshot): { readonly goods: number; readonly net: number; readonly consumption: number } | null {
   const latest = journey(snapshot, "average", "average", snapshot.coverage.latestYear);
-  return latest === null ? null : { goods: allocateCoins(latest).counts.goods };
+  if (latest === null) return null;
+  const allocation = allocateCoins(latest);
+  const milestones = coinMilestones(allocation);
+  return { goods: milestones.cart, net: milestones.net, consumption: allocation.counts.consumption };
 }
 
 // Il nome di un profilo, come lo dicono la risposta e la serie storica.
@@ -487,44 +517,53 @@ function basketPhrase(t: Translate, id: BasketId): string {
   }
 }
 
-// Una tappa del viaggio come la scrive la scheda: quante monete (con il meno vero per le uscite) e
-// le monete stesse, un pallino per euro. I pallini sono testo: così li scrive anche
-// scripts/build-leads.ts nell'HTML, e la scheda è già intera alla prima resa.
-export interface CoinStepFigure {
-  readonly count: string;
-  readonly dots: string;
+// La scala della prima scheda come la scrive la pagina: le quattro tappe (la cifra e la larghezza
+// della barra, in percento di quello che l'azienda spende) e le quattro uscite fra una tappa e
+// l'altra, con il meno vero. Sono testo: così li scrive anche scripts/build-leads.ts nell'HTML, e la
+// scheda è già intera alla prima resa.
+export interface MilestoneFigure {
+  readonly value: string;
+  readonly width: string;
 }
-
-export const COIN_DOT = "●";
 
 export interface CoinsFigures {
   readonly answer: CardFigure;
-  readonly steps: Readonly<Record<StepId, CoinStepFigure>>;
-  readonly before: CardFigure;
+  readonly milestones: Readonly<Record<MilestoneId, MilestoneFigure>>;
+  readonly outflows: Readonly<Record<OutflowId, string>>;
   readonly perGoods: CardFigure;
+  readonly perGross: CardFigure;
 }
 
 export function coinsFigures(t: Translate, locale: string, caseId: EuroJourneyCaseId, year: number, value: Journey): CoinsFigures {
-  const { counts } = allocateCoins(value);
-  const before = counts.employer + counts.employee + counts.incomeTax;
+  const allocation = allocateCoins(value);
+  const { counts } = allocation;
+  const milestones = coinMilestones(allocation);
   const cents = numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value.labourPerGoods);
-  const step = (id: StepId): CoinStepFigure => ({
-    count: id === "goods" ? String(counts[id]) : `−${counts[id]}`,
-    dots: COIN_DOT.repeat(counts[id])
-  });
+  const whole = numberFormat(locale, { maximumFractionDigits: 0 }).format(companyPerGross(value));
+  const milestone = (id: MilestoneId): MilestoneFigure => ({ value: String(milestones[id]), width: `${milestones[id]}%` });
   return {
-    answer: { label: t`${journeyCaseName(t, caseId)}, ${year}: euro su 100 di costo del lavoro`, value: t`${counts.goods} su 100`, note: "" },
-    steps: { employer: step("employer"), employee: step("employee"), incomeTax: step("incomeTax"), consumption: step("consumption"), goods: step("goods") },
-    before: {
-      label: t`Prima della busta paga`,
-      value: t`${before}\u00a0euro su 100`,
-      note: t`contributi e imposte sul reddito, prima ancora dello stipendio netto`
+    answer: {
+      label: t`${journeyCaseName(t, caseId)}, ${year}: spesa nel carrello su 100 euro che l’azienda spende per te`,
+      value: t`${milestones.cart} su 100`,
+      note: ""
     },
-    perGoods: { label: t`Per mettere 1 euro nel carrello`, value: `${cents}\u00a0€`, note: t`è quanto deve costare il lavoro` }
+    milestones: { company: milestone("company"), gross: milestone("gross"), net: milestone("net"), cart: milestone("cart") },
+    outflows: {
+      employer: `−${counts.employer}`,
+      employee: `−${counts.employee}`,
+      incomeTax: `−${counts.incomeTax}`,
+      consumption: `−${counts.consumption}`
+    },
+    perGoods: { label: t`Per mettere 1 euro di spesa nel carrello`, value: `${cents}\u00a0€`, note: t`è quanto deve spendere l’azienda per te` },
+    perGross: {
+      label: t`Per 100 euro di lordo in busta paga`,
+      value: t`${whole}\u00a0euro`,
+      note: t`è quanto spende l’azienda: il tuo lordo più i contributi che versa lei`
+    }
   };
 }
 
-// La riga sotto le monete: gli altri due single, sulla stessa scala.
+// La riga sotto la scala: gli altri due single, sulla stessa scala.
 export function coinsRange(t: Translate, snapshot: EuroJourneySnapshot, year: number): string | null {
   const low = journey(snapshot, "low", "average", year);
   const high = journey(snapshot, "high", "average", year);
@@ -533,7 +572,7 @@ export function coinsRange(t: Translate, snapshot: EuroJourneySnapshot, year: nu
 }
 
 // I carrelli: la risposta (dal più pieno al meno pieno), la cifra di ogni carrello e la parte
-// uguale per tutti (contributi e imposte al netto dei trasferimenti), su 100 euro di lavoro.
+// uguale per tutti (contributi e imposte al netto dei trasferimenti), su 100 euro spesi dall'azienda.
 export interface CartsFigures {
   readonly answer: CardFigure;
   readonly values: Readonly<Partial<Record<BasketId, string>>>;
