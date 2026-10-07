@@ -7,11 +7,14 @@ description: Use when a PR of "Come siamo messi?" touches a page's controls, cha
 
 ## Steps
 
-1. If the click-through suite exists, run it. `npm pkg get scripts.e2e` prints its command;
-   `{}` means it has not landed yet.
+1. If the click-through suite exists, run it on your own computer, before the PR is opened or
+   updated. `npm pkg get scripts.e2e` prints its command; `{}` means it has not landed yet.
    ```sh
    npm run e2e
    ```
+   CI does not run it on a push: do not push to "let CI run e2e" and do not wait for it. CI
+   e2e runs once, on demand, right before the merge (`preparing-a-merge`, «CI minutes» and
+   step 11).
 2. Serve the PR build (step 1 of `verifying-visuals`). With Playwright (the `playwright`
    devDependency, driven by a Node script), click every control on the pages the PR touches,
    at 390 and at 1280 px, listening to `page.on("console")` and `page.on("pageerror")`:
@@ -28,7 +31,7 @@ description: Use when a PR of "Come siamo messi?" touches a page's controls, cha
 
 ## Passa se
 
-- `npm run e2e` exits 0, when it exists.
+- `npm run e2e` exits 0 locally, when it exists.
 - Every control does what the list (or the PR body) says: a shared URL reopens the same
   state, the theme and language switches keep the page and its state where the page keeps it.
 - No console error and no page error during the whole run.

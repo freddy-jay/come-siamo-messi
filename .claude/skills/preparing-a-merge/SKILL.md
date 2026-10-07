@@ -10,6 +10,20 @@ pass is not a pass. Why the rules exist: `AGENTS.md`. Commands are POSIX shell (
 Windows). `<base>` is the PR's base branch (`main`, or the head branch of the PR it is
 stacked on), `<n>` the PR number, `<branch>` its head branch.
 
+## CI minutes
+
+The repository is private: 2,000 GitHub Actions minutes a month, every job rounded up to a
+whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Three rules:
+
+- **Batch the pushes.** Every push to an open PR runs `check` (2 to 3 minutes). Never push
+  work-in-progress commits one by one: run `npm run check` locally, then push once per
+  verified milestone.
+- **The e2e suite runs locally**: `npm run e2e`, before the PR is opened or updated (step 7).
+  It never starts in CI on its own.
+- **CI e2e runs once, on demand**, right before merging a PR that changes pages, charts or
+  shared modules (step 11): about 47 minutes a run. Never re-run a workflow to see whether it
+  passes this time: reproduce the failure locally.
+
 ## Steps
 
 1. **Scope and base.** One feature per PR, never a commit on `main`.
@@ -57,7 +71,18 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
     git show --remerge-diff HEAD
     ```
     Then step 2 again, and steps 4 to 7 on the pages the conflicted files render.
-11. **Merge**, only with the owner's OK in writing.
+11. **Merge**, only with the owner's OK in writing. A PR that changes pages, charts or shared
+    modules (`src/site/`, `public/` outside `public/data/`, `test/e2e/`) first gets its one
+    CI e2e run, on the commit that will be merged, when every other step is green:
+    ```sh
+    gh pr edit <n> --add-label e2e
+    gh pr checks <n> --watch
+    gh pr edit <n> --remove-label e2e
+    ```
+    While the label is on, every push starts the suite again: remove it before pushing more
+    commits. `gh workflow run e2e --ref <branch> -f gruppo=<group>` runs one group of files
+    instead of the whole suite (the groups are listed in `.github/workflows/e2e.yml`), and is
+    the only way to run it on a PR that changes only documents or `public/data/`.
     ```sh
     gh pr ready <n>
     gh pr merge <n> --squash --subject "<type>(<scope>): <title> (#<n>)" --match-head-commit <sha checked in step 2>
@@ -78,8 +103,10 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
 - **Step 2**: `npm run check` exits 0 with `ℹ fail 0`, `ℹ skipped 0`, `ℹ todo 0`; `ℹ tests`
   is not lower than the base's, or each removed test is named with its reason; no assertion
   in `test/` removed or loosened (wider tolerance, shorter expected list, `assert.ok` in place
-  of `assert.equal`, `skip`, `todo`); `gh pr checks` shows `pass` on every row: two `check`
-  (push and pull_request), `Vercel`, `Vercel Preview Comments`.
+  of `assert.equal`, `skip`, `todo`); `gh pr checks` shows `pass` on every row: one `check`
+  (pull_request), `Vercel`, `Vercel Preview Comments`. An `e2e` row that says `skipping` is
+  the suite not running because the PR has no `e2e` label: that is the normal state until
+  step 11.
 - **Steps 3 to 8**: the «Passa se» of each skill; on a preview or a combined branch, also no
   request answering 4xx or 5xx on the deploy build.
 - **Step 9**: `--missing` prints `{}`; every changed IT page has its `public/en/` twin changed
@@ -90,7 +117,9 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
   snapshot or npm script.
 - **Step 10**: check green again, every resolved hunk read, steps 4 to 7 green on the pages the
   conflict touched.
-- **Step 11**: squash-merged with a Conventional Commits title; no PR left on the deleted
+- **Step 11**: for a PR that changes pages, charts or shared modules, the CI e2e run is green
+  on the merged commit and ran once, not once per push; squash-merged with a Conventional
+  Commits title; no PR left on the deleted
   branch; `git ls-remote --heads origin <branch>` prints nothing; the production pages pass at
   390 px.
 

@@ -22,6 +22,13 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **DIFETTO NOTO.** Un difetto dichiarato nel «Resta aperto» di una PR e non corretto. Il test va scritto come fallimento atteso (`test.fail`) finché qualcuno non lo corregge.
 - **ECCEZIONE DICHIARATA.** Una deroga consapevole a un controllo di `SITO`.
 
+## Come si esegue
+
+- **Sul proprio computer, sempre.** `npm run e2e` esegue la suite intera (la prima volta serve `npx playwright install chromium`). Va eseguita prima di aprire o aggiornare una pull request che tocca pagine, grafici o moduli condivisi. Un file solo: `npm run build:site`, poi `node --test --test-concurrency=1 --test-global-setup=test/e2e/global-setup.ts test/e2e/<file>.e2e.ts`.
+- **In CI, una volta e su richiesta.** `.github/workflows/e2e.yml` non parte a ogni push. Gira subito prima del merge, a lavoro finito, in uno di due modi: con l'etichetta `e2e` sulla pull request (`gh pr edit <n> --add-label e2e`), oppure a mano da «Run workflow» (`gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`), dove si può scegliere la suite intera o un gruppo solo di file. Finché l'etichetta resta, ogni push riavvia la suite: si toglie prima di spingere altri commit.
+- **Che cosa non la avvia.** Una pull request che cambia solo documenti o snapshot (`public/data/`) non avvia la suite nemmeno con l'etichetta: per quei casi resta «Run workflow».
+- **Perché.** Il repository è privato e i minuti di GitHub Actions sono contati: una suite intera in CI ne costa circa 47. Non si rilancia un'esecuzione fallita per vedere se passa: il fallimento si riproduce sul proprio computer, con le schermate di `verifica/e2e/`. I numeri stanno in `CLAUDE.md`, «Minuti di GitHub Actions».
+
 ## Misure comuni
 
 - **Larghezze.** 390×844 (telefono), 820×1180 e 1280×800. L'altezza conta solo per la prima schermata, sempre a 390×844.
