@@ -2489,8 +2489,8 @@ dialog h3 { margin-top: 32px; }
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 /* Chiuso, il pannello è una sola riga di 44px (il minimo del comando): i 16px di respiro sopra e
    sotto, validi per le righe dentro una scheda più alta, qui diventavano una fascia vuota di 14px
-   in una scheda di 55. Il respiro si stringe solo da chiuso; aperto resta quello di .page-detail. */
-.europe-history-panel:not([open]) > summary { padding-block: 11px; }
+   in una scheda di 55. Lo stesso respiro vale aperto e chiuso, così il titolo non si sposta. */
+.europe-history-panel > summary { padding-block: 11px; }
 
 .regions-method { margin-top: 12px; }
 .regions-method p { margin: 0 0 12px; }
