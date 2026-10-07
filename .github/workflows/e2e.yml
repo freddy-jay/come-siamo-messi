@@ -49,12 +49,14 @@ on:
           - home-pes-deb-pen-lav-cre-prf
           - reg-eur-ric-tas-red-cat-voc-via
 
-# Un'esecuzione per pull request (o per ramo, se avviata a mano): un push nuovo ferma la suite del
-# push precedente. Un'etichetta diversa da `e2e` avvia un'esecuzione che non fa nulla (vedi l'`if`
-# del lavoro): le si dà un gruppo tutto suo, altrimenti fermerebbe la suite in corso.
+# Un'esecuzione per pull request: un push nuovo ferma la suite del push precedente. Due casi
+# hanno invece un gruppo tutto loro (il numero dell'esecuzione), così non fermano nulla e nulla
+# li ferma né li mette in coda: un'esecuzione avviata a mano, perché due gruppi diversi lanciati
+# sullo stesso ramo (anche `main`) devono finire tutti e due, e un'etichetta diversa da `e2e`,
+# che avvia un'esecuzione che non fa nulla (vedi l'`if` del lavoro) e fermerebbe la suite in corso.
 concurrency:
-  group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'e2e' && github.run_id || 'suite' }}
-  cancel-in-progress: true
+  group: e2e-${{ github.event.pull_request.number || github.ref }}-${{ (github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && github.event.label.name != 'e2e')) && github.run_id || 'suite' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Il lavoro legge il repository e carica un artefatto: il token non ha bisogno di altro.
 permissions:
