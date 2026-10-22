@@ -158,8 +158,15 @@ function bindEvents(context: AppContext): void {
   // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
   // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
   bindThemeSwitch();
+  // Se i dati non sono arrivati (bindEvents dal catch di initialize) non c'è niente da ridisegnare:
+  // il tema cambia lo stesso, e l'errore del ridisegno resta in console invece di interrompere gli
+  // altri ascoltatori del cambio di tema.
   onThemeChange(() => {
-    repaintPage(context);
+    try {
+      repaintPage(context);
+    } catch (error) {
+      console.error(error);
+    }
   });
   const header = document.querySelector(".site-header");
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));

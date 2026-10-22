@@ -631,10 +631,12 @@ export function debtHolderShort(t: Translate, key: DebtHolderKey): string {
 export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lang: string, row: DebtHoldersRow): CardFigure {
   const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
   const largest = DEBT_HOLDER_KEYS.reduce<DebtHolderKey>((best, key) => (row[key] > row[best] ? key : best), "restOfWorld");
-  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia; in
-  // inglese la tiene, perché «Italian banks» è un aggettivo di nazionalità.
+  // Dentro la frase il nome perde la maiuscola («investitori esteri», «foreign investors»), tranne
+  // la Banca d'Italia e, in inglese, i nomi che cominciano con l'aggettivo di nazionalità («Italian
+  // banks»), che in inglese la maiuscola la tiene sempre.
   const name = debtHolderShort(t, largest);
-  const inSentence = largest === "centralBank" || lang !== "it" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
+  const keepCapital = largest === "centralBank" || (lang !== "it" && /^Italian\b/.test(name));
+  const inSentence = keepCapital ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
   return {
     label: t`${row.year}, ${inSentence}: il gruppo più grande`,
     value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,

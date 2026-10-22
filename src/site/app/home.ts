@@ -672,14 +672,14 @@ export function renderSankey(ctx: AppContext): void {
       nodes: nodes.map((node, dataIndex) => ({ meta: node._meta, dataIndex })),
       focus: ctx.sankeyKeyboard.get(container)?.focus ?? 0
     });
-    const focusSankeyNode = (position: number): void => {
+    // Il valore del cursore c'è da subito, non solo dal primo tasto: un role="slider" senza
+    // aria-valuenow è un cursore senza posizione per il lettore di schermo.
+    const describeSankeyNode = (position: number): number | null => {
       const keyboard = ctx.sankeyKeyboard.get(container);
-      if (!keyboard?.nodes.length) return;
+      if (!keyboard?.nodes.length) return null;
       const focusIndex = Math.min(Math.max(position, 0), keyboard.nodes.length - 1);
       keyboard.focus = focusIndex;
       const entry = must(keyboard.nodes[focusIndex], "voce del diagramma di flusso");
-      chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
-      chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: entry.dataIndex });
       // Un cursore e non un'immagine: un lettore di schermo in modalità lettura tiene le frecce per sé
       // davanti a role="img", e il cambio di etichetta su un'immagine non sempre viene letto. Il
       // nome resta fisso, la voce scelta è il valore (HIG Charts, «Make an interactive chart easy to
@@ -687,6 +687,13 @@ export function renderSankey(ctx: AppContext): void {
       container.setAttribute("aria-valuemax", String(keyboard.nodes.length));
       container.setAttribute("aria-valuenow", String(focusIndex + 1));
       container.setAttribute("aria-valuetext", `${tidyLabel(entry.meta.fullLabel ?? entry.meta.label)}: ${formatBillions(entry.meta.value)}`);
+      return entry.dataIndex;
+    };
+    const focusSankeyNode = (position: number): void => {
+      const dataIndex = describeSankeyNode(position);
+      if (dataIndex === null) return;
+      chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+      chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex });
     };
     if (!sankeyBound) {
       container.tabIndex = 0;
@@ -737,6 +744,7 @@ export function renderSankey(ctx: AppContext): void {
       }).observe(container);
     }
     if (document.activeElement === container) focusSankeyNode(ctx.sankeyKeyboard.get(container)?.focus ?? 0);
+    else describeSankeyNode(ctx.sankeyKeyboard.get(container)?.focus ?? 0);
   }
   must(elements.accountEdition, "#account-edition").textContent = t`Rendiconto ${selected.year}`;
   const sankeyBack = must(elements.sankeyBack, "#sankey-back");

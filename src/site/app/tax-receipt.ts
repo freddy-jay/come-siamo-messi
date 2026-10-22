@@ -34,8 +34,10 @@ const RECEIPT_WIDE = "(min-width: 768px)";
 // fields: «Validate fields when it makes sense»; Virtual keyboards: «Choose a keyboard that matches
 // the type of content»). Un testo che non è un numero, o un importo negativo, vale zero, come prima
 // un campo vuoto.
+// In euro interi, come il campo una volta riordinato: «30000,6» lasciava lo scontrino su 30.000,60 €
+// mentre il campo, uscendo, mostrava 30.001.
 function fieldAmount(field: HTMLInputElement): number {
-  return Math.max(0, parseTypedAmount(field.value) ?? 0);
+  return Math.max(0, Math.round(parseTypedAmount(field.value) ?? 0));
 }
 
 // Lasciando il campo, il numero torna con i separatori delle migliaia, in euro interi come lo usa lo

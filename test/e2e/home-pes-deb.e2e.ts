@@ -1665,6 +1665,13 @@ check(
 );
 
 check(run, "HOME-26", "toccare «Entrate tributarie» apre il dettaglio e la × lo chiude", async ({ open }) => {
+  // Su schermo largo, dove il diagramma si disegna: è un cursore da tastiera con la sua posizione già
+  // prima del primo tasto (un role="slider" senza aria-valuenow non dice dove si trova).
+  const wide = await open("/", { width: 1280, height: 900 });
+  await wide.locator("#account-sankey svg").first().waitFor({ state: "attached" });
+  assert.equal(await wide.locator("#account-sankey").getAttribute("role"), "slider");
+  assert.equal(await wide.locator("#account-sankey").getAttribute("aria-valuenow"), "1");
+  assert.ok(Number(await wide.locator("#account-sankey").getAttribute("aria-valuemax")) > 1);
   const page = await open("/", HOME_PHONE);
   // Le righe delle entrate stanno nell'elenco completo dei dettagli (D38).
   await openAccountDetails(page);

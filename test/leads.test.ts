@@ -78,6 +78,10 @@ void test("la risposta sui detentori del debito tiene la maiuscola in inglese e 
   const en = leadContext("en");
   assert.match(debtHoldersFigure(it.t, moneyFormatters(it.locale), "it", row).label, /^2024, banche italiane/);
   assert.match(debtHoldersFigure(en.t, moneyFormatters(en.locale), "en", row).label, /^2024, Italian banks/);
+  // «foreign investors» resta minuscolo anche in inglese: la maiuscola è dell'aggettivo «Italian».
+  const foreign = { ...row, otherBanks: 1, restOfWorld: 9 };
+  assert.match(debtHoldersFigure(en.t, moneyFormatters(en.locale), "en", foreign).label, /^2024, foreign investors/);
+  assert.match(debtHoldersFigure(it.t, moneyFormatters(it.locale), "it", foreign).label, /^2024, investitori esteri/);
 });
 
 void test("la risposta sul debito sceglie l'articolo dalla cifra: «l’80%», «il 135%»", () => {
