@@ -124,7 +124,14 @@ async function respond(request: IncomingMessage, response: ServerResponse): Prom
   const rawPath = beforeQuery(request.url ?? "/");
   if (/\.html$/i.test(rawPath)) {
     const query = (request.url ?? "").slice(rawPath.length);
-    const clean = rawPath.replace(/index\.html$/i, "").replace(/\.html$/i, "") || "/";
+    // Le barre in testa si riducono a una: "//evil.com/a.html" (o "/\evil.com/a.html", che i
+    // browser leggono allo stesso modo) darebbe Location "//evil.com/a", un indirizzo senza schema
+    // che porta su un altro sito. Il rinvio resta sempre un percorso di questo server.
+    const clean =
+      rawPath
+        .replace(/index\.html$/i, "")
+        .replace(/\.html$/i, "")
+        .replace(/^[/\\]+/, "/") || "/";
     response.writeHead(308, { Location: clean + query, ...PLAIN_TEXT }).end("Indirizzo spostato");
     return;
   }

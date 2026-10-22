@@ -28,7 +28,7 @@ import {
 import type { InequalityPoint, InequalitySceneId, InequalitySnapshot, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { lightChartStage, mountStageTimeLine, type TimeLinePoint } from "./charts.ts";
-import { escapeHtml, formatDate, plainAxis } from "./format.ts";
+import { countLabel, escapeHtml, formatDate, plainAxis } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { type PlaygroundScene, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
 
@@ -321,7 +321,9 @@ function renderEuropeScene(ctx: AppContext): SceneView {
       flagged.length
         ? t`Le note di Eurostat accanto alle cifre: ${flagged.map(row => `${stateName(LOCALE_TAG, row.geo)} (${flagWords(row.flag)})`).join(", ")}.`
         : "",
-      ranking.missing.length ? t`${ranking.missing.length} Stati senza dato nel ${year}: la classifica conta solo quelli con il dato.` : ""
+      ranking.missing.length
+        ? t`${countLabel(ranking.missing.length, t`Stato senza dato`, t`Stati senza dato`)} nel ${year}: la classifica conta solo quelli con il dato.`
+        : ""
     ]
       .filter(Boolean)
       .join("\n"),

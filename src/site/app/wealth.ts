@@ -321,8 +321,8 @@ export function renderWealthPlacement(ctx: AppContext): void {
     headline = t`La tua famiglia è nel 10% più ricco`;
     detail =
       families === null
-        ? t`Possiede più del 90% delle famiglie italiane. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`
-        : t`Possiede più del 90% delle famiglie italiane, circa ${families}\u00a0milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
+        ? t`Ha un patrimonio più alto del 90% delle famiglie italiane. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`
+        : t`Ha un patrimonio più alto del 90% delle famiglie italiane, circa ${families}\u00a0milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
   } else if (position.kind === "bottom") {
     const families = millions(80);
     headline = t`La tua famiglia è nel 20% meno ricco`;
@@ -630,6 +630,7 @@ function sumPublished(values: readonly (number | null)[]): number | null {
 
 // Una barra al 100% per fascia: quanto pesano case, finanza e imprese sulle attività medie.
 interface WealthBandMix {
+  readonly key: string;
   readonly short: string;
   readonly housing: number;
   readonly business: number;
@@ -653,6 +654,7 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
     if (values.housing === null || business === null || financial === null) return [];
     return [
       {
+        key: group.key,
         short: wealthGroupShort(group),
         housing: (values.housing / values.totalAssets) * 100,
         business: (business / values.totalAssets) * 100,
@@ -667,7 +669,10 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
       ? ` ${t`Non compaiono le fasce per cui la fonte non pubblica tutte le voci nel ${row.year}: ${countLabel(skipped, t`fascia`, t`fasce`)} su ${data.groups.length}.`}`
       : "";
   const nationalHousing = row.housing === null ? null : (row.housing / row.totalAssets) * 100;
-  const last = must(mixes.at(-1), "ultima fascia della classifica");
+  // Il 10% più ricco si cerca per chiave: se la fonte non pubblica tutte le sue voci la fascia
+  // salta (vedi sopra) e l'ultima barra sarebbe la 80–90%, scritta sotto il nome sbagliato.
+  const topKey = data.groups.at(-1)?.key;
+  const top = mixes.find(mix => mix.key === topKey);
   // La fascia con la quota più alta in case non è la prima barra: nel 2025 è la 50–60%.
   // Dire "la metà meno ricca" davanti a un grafico che mostra un picco altrove sembrava
   // un errore di calcolo.
@@ -694,7 +699,11 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
     stage,
     readout:
       metric(peak.short, t`${Math.round(peak.housing)}% in case`, t`la fascia con la quota più alta in case e immobili`) +
-      metric(t`Il 10% più ricco`, t`${Math.round(last.housing)}% in case`, t`il resto è soprattutto in imprese, partecipazioni e attività finanziarie`) +
+      metric(
+        t`Il 10% più ricco`,
+        top ? t`${Math.round(top.housing)}% in case` : t`n.d.`,
+        t`il resto è soprattutto in imprese, partecipazioni e attività finanziarie`
+      ) +
       metric(
         t`Tutte le famiglie`,
         nationalHousing === null ? t`n.d.` : t`${Math.round(nationalHousing)}% in case`,
@@ -736,6 +745,15 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   const yearRow = { key: "year", selected: row.year, years: rows.map(item => item.year) };
   if (band === "confronto") return { ...renderWealthBandMixScene(ctx, data, rows, selection), controls: bandControl, year: yearRow };
   const groupRow = group?.years.find(item => item.year === row.year);
+  // Una fascia scelta senza la riga di quell'anno non prende le medie nazionali: sotto le etichette
+  // «per famiglia della fascia» sarebbero cifre di un'altra cosa.
+  // Fascia e anno restano sceglibili, così il lettore esce da lì senza ricaricare la pagina.
+  if (group && !groupRow)
+    return {
+      ...unavailableScene(t`Per questo anno la fonte non pubblica le medie di questa fascia.`, wealthSource(ctx)),
+      controls: bandControl,
+      year: yearRow
+    };
   const values: WealthGroupPerHousehold | WealthSeriesRowWithAssets = groupRow ? groupRow.perHousehold : row;
   const composition = wealthCompositionItems(values, factor);
   const items = composition.items;

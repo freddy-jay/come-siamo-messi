@@ -135,7 +135,24 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("inequality")?.render();
 }
 
+// L'elemento nominato dall'ancora dell'indirizzo, o null. querySelector con l'ancora «2024» lancia (un id
+// non può iniziare con una cifra, come selettore), e l'errore finiva nel catch di initialize():
+// la home mostrava il riquadro d'errore e il catalogo «non disponibile» a dati arrivati.
+// getElementById accetta qualunque id; decodeURIComponent lancia su un % spaiato.
+function hashTarget(): HTMLElement | null {
+  try {
+    return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
 function bindEvents(context: AppContext): void {
+  // Una volta sola per pagina: si chiama a dati arrivati e, se i dati non arrivano, dal catch di
+  // initialize(), che prima lasciava menu e tema senza ascoltatori (sul telefono non si usciva
+  // dalla pagina). L'attributo sull'elemento html è lo stato, non una variabile di modulo.
+  if (document.documentElement.hasAttribute("data-events-bound")) return;
+  document.documentElement.setAttribute("data-events-bound", "");
   const { elements } = context;
   // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
   // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
@@ -331,7 +348,7 @@ async function initializeHome(context: AppContext): Promise<void> {
   renderAccounts(context);
   bindEvents(context);
   if (window.location.hash) {
-    const anchor = document.querySelector(window.location.hash);
+    const anchor = hashTarget();
     if (anchor)
       requestAnimationFrame(() => {
         anchor.scrollIntoView({ block: "start" });
@@ -386,7 +403,7 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   bindEvents(context);
   bindCatalog(context, loadFullCatalog);
   if (window.location.hash) {
-    const anchor = document.querySelector(window.location.hash);
+    const anchor = hashTarget();
     if (anchor)
       requestAnimationFrame(() => {
         anchor.scrollIntoView({ block: "start" });
@@ -728,6 +745,8 @@ async function initialize(context: AppContext): Promise<void> {
     }
   } catch (error) {
     console.error(error);
+    // Menu, hamburger, Esc e tema funzionano anche quando i dati non arrivano.
+    bindEvents(context);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
     // contatori sopra una griglia vuota: chi ha la connessione lenta non distingue "sta
     // caricando" da "è rotto", e il riquadro non dice cosa fare. Il messaggio va dentro la

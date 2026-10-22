@@ -2315,6 +2315,9 @@ dialog h3 { margin-top: 32px; }
 .europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
 .europe-details-output > p { margin: 0; }
+/* Senza un anno con il dato europe.ts nasconde palco e dettagli con hidden, ma i display qui sopra
+   vincevano sull'attributo e restava un riquadro vuoto alto 403px (scripts/check-europe-browser.ts). */
+.europe-stage[hidden], .europe-details-output[hidden] { display: none; }
 .europe-table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; font-variant-numeric: tabular-nums; }
 .europe-table caption { text-align: left; color: var(--muted); padding-bottom: 8px; font-size: 14px; }
 .europe-table td, .europe-table th { padding: 12px 4px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: break-word; }

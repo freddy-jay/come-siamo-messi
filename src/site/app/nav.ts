@@ -314,9 +314,18 @@ function flashShareButton(button: ShareButton, message: string): void {
 // che cosa fare, invece di tacere. La usa il piede delle schede.
 export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
-    void navigator.share({ url });
+    // Chi chiude il foglio di condivisione (AbortError) ha deciso lui: niente da dire. Ogni altro
+    // rifiuto (permesso negato, foglio già aperto) prima restava senza risposta: si passa alla copia.
+    void navigator.share({ url }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      copyLink(url, button);
+    });
     return;
   }
+  copyLink(url, button);
+}
+
+function copyLink(url: string, button: ShareButton | null): void {
   // Dentro then: dove gli appunti non esistono l'errore diventa un rifiuto, e finisce nel ramo che lo
   // dice al lettore invece di fermare la pagina.
   void Promise.resolve()

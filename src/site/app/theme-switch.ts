@@ -95,7 +95,7 @@ function announceThemeChange(): void {
 // resterebbe del tema di prima sopra una pagina dell'altro. Con una scelta salvata, quindi, tutte
 // e due prendono il fondo della pagina del tema scelto; senza, restano come le scrive l'HTML.
 function syncStatusBar(): void {
-  if (storedTheme() === null) return;
+  if (storedTheme() === null && !document.documentElement.hasAttribute("data-theme-chosen")) return;
   for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
     meta.content = siteTheme().paper;
   }
@@ -194,7 +194,13 @@ export function bindThemeSwitch(): void {
   document.addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest("button[data-theme-toggle]")) return;
-    const theme = otherTheme(currentTheme());
+    // Si parte dal tema che la pagina mostra, non da quello in memoria: con la memoria bloccata
+    // (navigazione privata) currentTheme() tornava sempre al tema del dispositivo e dal secondo
+    // tocco in poi il bottone non cambiava più niente. data-theme-chosen ricorda la scelta per
+    // questa pagina, dove localStorage non può.
+    const shown = document.documentElement.dataset["theme"] ?? null;
+    const theme = otherTheme(isTheme(shown) ? shown : currentTheme());
+    document.documentElement.setAttribute("data-theme-chosen", "");
     saveTheme(theme);
     applyTheme(theme);
     markTheme(theme);
@@ -207,7 +213,7 @@ export function bindThemeSwitch(): void {
   // essere agganciato e sganciato: un ascoltatore che si toglie e si rimette è un posto in più
   // dove perdere un evento.
   window.matchMedia(DARK_QUERY).addEventListener("change", () => {
-    if (storedTheme() !== null) return;
+    if (storedTheme() !== null || document.documentElement.hasAttribute("data-theme-chosen")) return;
     const theme = systemTheme();
     applyTheme(theme);
     markTheme(theme);

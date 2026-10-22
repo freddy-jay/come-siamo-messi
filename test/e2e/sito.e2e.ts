@@ -1256,3 +1256,52 @@ check(run, "SITO-30", "/crescita: la frase d'apertura glossa il PIL fra parentes
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
   assert.match(text.slice(first), /^PIL italiano \(prodotto interno lordo/, `la glossa fra parentesi alla prima volta: «${text.slice(0, 200)}»`);
 });
+
+check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {
+  const page = await open("/pensioni", {
+    waitForData: false,
+    prepare: async blocked => {
+      await blocked.route(
+        url => url.pathname === "/data/pensions.json",
+        route => route.abort("failed")
+      );
+    }
+  });
+  await page.locator("#error-toast").waitFor({ state: "visible" });
+  await page.locator(".nav-toggle").click();
+  assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"), "true", "l'hamburger apre il menu");
+  assert.ok(await page.locator("#primary-nav.open").isVisible(), "il pannello del menu è aperto");
+});
+
+for (const path of ["/#2024", "/catalogo#2024"] as const) {
+  check(run, "SITO-91", `${path}: un'ancora che non è un selettore valido non fa fallire la pagina`, async ({ open }) => {
+    const page = await open(path);
+    await settle(page);
+    assert.equal(await page.locator("#error-toast").isVisible(), false, "nessun riquadro d'errore");
+    assert.equal(await page.locator(".grid-error").count(), 0, "il catalogo non dice «non disponibile»");
+  });
+}
+
+check(run, "SITO-92", "con la memoria del browser bloccata il bottone del tema alterna scuro e chiaro", async ({ open }) => {
+  const page = await open("/pensioni", {
+    theme: "none",
+    colorScheme: "light",
+    ...sizeFor(1280),
+    prepare: async blocked => {
+      await blocked.addInitScript(() => {
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("memoria bloccata", "SecurityError");
+          }
+        });
+      });
+    }
+  });
+  const button = page.locator("button.theme-switch-header");
+  const seen: string[] = [];
+  for (let press = 0; press < 3; press++) {
+    await button.click();
+    seen.push((await page.locator("html").getAttribute("data-theme")) ?? "nessuno");
+  }
+  assert.deepEqual(seen, ["dark", "light", "dark"]);
+});

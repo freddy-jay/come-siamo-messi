@@ -268,12 +268,14 @@ export interface CardAnswer {
   readonly sentence: string;
 }
 
-export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardAnswer | null {
+export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardAnswer | null {
   const last = data.stock.at(-1);
   if (!last) return null;
+  // L'articolo segue il numero («l’80%», «il 135%»): era scritto «il» per tutti.
+  const share = Math.round(last.gdpShare);
   return {
     value: billions(t, formatters, last.euro),
-    sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`
+    sentence: t`a fine ${last.year}: ${percentArticle(lang, share)}${share}% di quello che l’Italia produce in un anno.`
   };
 }
 
@@ -626,12 +628,13 @@ export function debtHolderShort(t: Translate, key: DebtHolderKey): string {
 
 // La risposta: il detentore più grande dell'anno e la sua quota sulla somma dei sei (calcolo del
 // portale, lo stesso cento per cento delle righe). Il nome sta nell'etichetta, minuscolo dopo l'anno.
-export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row: DebtHoldersRow): CardFigure {
+export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lang: string, row: DebtHoldersRow): CardFigure {
   const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
   const largest = DEBT_HOLDER_KEYS.reduce<DebtHolderKey>((best, key) => (row[key] > row[best] ? key : best), "restOfWorld");
-  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia.
+  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia; in
+  // inglese la tiene, perché «Italian banks» è un aggettivo di nazionalità.
   const name = debtHolderShort(t, largest);
-  const inSentence = largest === "centralBank" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
+  const inSentence = largest === "centralBank" || lang !== "it" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
   return {
     label: t`${row.year}, ${inSentence}: il gruppo più grande`,
     value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,
@@ -639,9 +642,9 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row
   };
 }
 
-export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
+export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardFigure | null {
   const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
-  return row === undefined ? null : debtHoldersFigure(t, formatters, row);
+  return row === undefined ? null : debtHoldersFigure(t, formatters, lang, row);
 }
 
 // La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le

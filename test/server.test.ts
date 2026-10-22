@@ -87,6 +87,7 @@ void test("serve index.html con ETag, Content-Length e nessuna compressione non 
 });
 
 interface RawResponse {
+  status: number | undefined;
   headers: IncomingHttpHeaders;
   body: Buffer;
 }
@@ -99,7 +100,7 @@ function rawGet(path: string, headers: OutgoingHttpHeaders): Promise<RawResponse
       const chunks: Buffer[] = [];
       response.on("data", (chunk: Buffer) => chunks.push(chunk));
       response.on("end", () => {
-        resolve({ headers: response.headers, body: Buffer.concat(chunks) });
+        resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) });
       });
     });
     request.on("error", reject);
@@ -137,6 +138,24 @@ void test("gli indirizzi .html reindirizzano alla versione pulita, che viene ser
   const clean = await fetch(`${origin()}/ricchezza`);
   assert.equal(clean.status, 200);
   assert.match(must(clean.headers.get("content-type"), "content-type"), /text\/html/);
+});
+
+// "//evil.com/a.html" rimandava a Location "//evil.com/a": senza schema, il browser la legge come
+// un altro sito. La richiesta è grezza perché fetch normalizzerebbe le barre rovesciate.
+void test("il rinvio da .html resta sullo stesso sito anche con barre doppie o rovesciate in testa", async () => {
+  const cases: readonly (readonly [string, string])[] = [
+    ["//evil.com/a.html", "/evil.com/a"],
+    ["///evil.com/a.html?x=1", "/evil.com/a?x=1"],
+    ["/\\evil.com/a.html", "/evil.com/a"],
+    ["/\\\\/evil.com/a.html", "/evil.com/a"],
+    ["//index.html", "/"]
+  ];
+  for (const [path, location] of cases) {
+    const raw = await rawGet(path, {});
+    assert.equal(raw.status, 308, path);
+    assert.equal(raw.headers.location, location, path);
+    assert.ok(!/^[/\\]{2}/.test(raw.headers.location ?? ""), `${path}: Location senza schema verso un altro host`);
+  }
 });
 
 void test("gzip e identità non condividono lo stesso ETag", async () => {

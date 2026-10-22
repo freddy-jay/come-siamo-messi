@@ -452,10 +452,17 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
       // La finestra è già aperta con quello che dice l'indice; le pubblicazioni del gruppo si
       // aggiungono appena arriva catalog.json, se la stessa famiglia è ancora quella aperta.
       if (state.catalog === null) {
-        void loadFullCatalog(ctx).then(() => {
-          const dialog = must(elements.dialog, "#dataset-dialog");
-          if (dialog.open && must(elements.dialogContent, "#dialog-content").dataset["family"] === familyId) openFamily(ctx, familyId);
-        });
+        void loadFullCatalog(ctx).then(
+          () => {
+            const dialog = must(elements.dialog, "#dataset-dialog");
+            if (dialog.open && must(elements.dialogContent, "#dialog-content").dataset["family"] === familyId) openFamily(ctx, familyId);
+          },
+          // Senza catalog.json la finestra restava per sempre su «stanno arrivando»: lo dice.
+          () => {
+            const note = must(elements.dialogContent, "#dialog-content").querySelector(".edition-note");
+            if (note) note.textContent = t`Le pubblicazioni della famiglia non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+          }
+        );
       }
       return;
     }
@@ -479,9 +486,16 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
       // Le pubblicazioni stanno in catalog.json: la vista aspetta (renderCatalog lo dice) e si
       // ridisegna appena arrivano, con i filtri che il lettore ha nel frattempo.
       if (state.mode === "datasets" && state.catalog === null) {
-        void loadFullCatalog(ctx).then(() => {
-          renderCatalog(ctx);
-        });
+        void loadFullCatalog(ctx).then(
+          () => {
+            renderCatalog(ctx);
+          },
+          () => {
+            const grid = must(elements.grid, "#dataset-grid");
+            grid.setAttribute("aria-busy", "false");
+            grid.innerHTML = `<p class="grid-error" role="alert">${t`Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`}</p>`;
+          }
+        );
       }
     });
   });

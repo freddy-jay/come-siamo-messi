@@ -736,10 +736,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Usa il patrimonio mediano ({0})": "Use the median wealth ({0})",
   "Patrimonio mediano non pubblicato per l’ultimo anno": "Median wealth not published for the latest year",
   "La tua famiglia è nel 10% più ricco": "Your family is in the richest 10%",
-  "Possiede più del 90% delle famiglie italiane, circa {0}\u00a0milioni. Oltre la soglia dei {1} i dati pubblici non distinguono di più.":
-    "It owns more than 90% of Italian households, about {0}\u00a0million. Above the {1} threshold, the public data doesn’t break it down any further.",
-  "Possiede più del 90% delle famiglie italiane. Oltre la soglia dei {0} i dati pubblici non distinguono di più.":
-    "It owns more than 90% of Italian households. Above the {0} threshold, the public data doesn’t break it down any further.",
+  "Ha un patrimonio più alto del 90% delle famiglie italiane, circa {0}\u00a0milioni. Oltre la soglia dei {1} i dati pubblici non distinguono di più.":
+    "It has more wealth than 90% of Italian households, about {0}\u00a0million of them. Above the {1} threshold, the public data doesn’t break it down any further.",
+  "Ha un patrimonio più alto del 90% delle famiglie italiane. Oltre la soglia dei {0} i dati pubblici non distinguono di più.":
+    "It has more wealth than 90% of Italian households. Above the {0} threshold, the public data doesn’t break it down any further.",
   "La tua famiglia è nel 20% meno ricco": "Your family is in the less wealthy 20%",
   "Almeno l’80% delle famiglie, circa {0}\u00a0milioni, possiede più della tua. Sotto la soglia dei {1} i dati pubblici non distinguono di più.":
     "At least 80% of households, about {0}\u00a0million, own more than yours. Below the {1} threshold, the public data doesn’t break it down any further.",
@@ -1466,7 +1466,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Pensioni · Eurostat": "Pensions · Eurostat",
   "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
   "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
-  "a fine {0}: il {1}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}% of what Italy produces in a year.",
+  "a fine {0}: {1}{2}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}{2}% of what Italy produces in a year.",
   "da {0} a {1}\u00a0€": "€{0} to €{1}",
   "oltre {0}\u00a0€": "over €{0}",
   "{0}\u00a0€": "€{0}",
@@ -2198,8 +2198,16 @@ export const EN: Readonly<Record<string, string>> = {
   "La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.":
     "The short ranking shows the top three, Italy and the last one; the full ranking is in the table.",
   "Le note di Eurostat accanto alle cifre: {0}.": "Eurostat notes next to the figures: {0}.",
-  "{0} Stati senza dato nel {1}: la classifica conta solo quelli con il dato.":
-    "{0} countries without a figure in {1}: the ranking only counts those with one.",
+  "{0} nel {1}: la classifica conta solo quelli con il dato.": "{0} in {1}: the ranking only counts those with one.",
+  "Stato senza dato": "country without a figure",
+  "Le pubblicazioni della famiglia non sono disponibili in questo momento. Riprova ricaricando la pagina.":
+    "This family’s publications are not available right now. Reload the page to try again.",
+  "Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
+    "The publications are not available right now. Reload the page to try again.",
+  "Stati senza dato": "countries without a figure",
+  "Uno dei due anni vale zero: una variazione percentuale da zero o verso zero non direbbe nulla.":
+    "One of the two years is zero: a percentage change from or to zero would say nothing.",
+  "Per questo anno la fonte non pubblica le medie di questa fascia.": "The source does not publish this band’s averages for this year.",
   Disuguaglianza: "Inequality",
   "Quanto è diseguale l’Italia?": "How unequal is Italy?",
   "Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).":

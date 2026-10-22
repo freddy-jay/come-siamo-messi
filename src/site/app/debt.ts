@@ -472,7 +472,7 @@ function renderDebtHolderScene(ctx: AppContext): SceneView {
     stage: list.stage,
     readout:
       // La stessa funzione scrive la risposta nell'HTML per la prima resa (scripts/build-leads.ts).
-      metricFigure(debtHoldersFigure(t, MONEY_FORMATTERS, row)) +
+      metricFigure(debtHoldersFigure(t, MONEY_FORMATTERS, LANG, row)) +
       list.detail +
       // Eurostat pubblica le sei controparti, non un aggregato interno/estero: la somma delle cinque
       // italiane la fa il portale.

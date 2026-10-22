@@ -6,7 +6,7 @@
 
 import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
 import { formatBillions, formatPersonCount, formatPersonRound, MONEY_FORMATTERS, numberFormatter } from "./format.ts";
-import { localHref, t } from "./i18n.ts";
+import { LANG, localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
 import { escapeLabel } from "../text.ts";
 import { bandCounts, debtCardAnswer, euroAmount, incomeCardAnswer, labourCardAnswer, pensionsCardAnswer, wealthCardAnswer, type CardAnswer } from "../leads.ts";
@@ -81,7 +81,7 @@ const CARD_SPARK_YEARS = 7;
 
 function debtCard(): QuestionCard {
   return questionCard("debt", "/debito-pubblico", t`Debito pubblico · Eurostat`, "/data/debt.json", isDebtSnapshot, (snapshot: DebtSnapshot) => {
-    const answer = debtCardAnswer(t, MONEY_FORMATTERS, snapshot);
+    const answer = debtCardAnswer(t, MONEY_FORMATTERS, LANG, snapshot);
     if (!answer) return null;
     return { ...answer, bars: snapshot.stock.map(row => ({ label: String(row.year), value: row.euro })), formatValue: formatBillions, shape: "line" };
   });

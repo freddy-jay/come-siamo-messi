@@ -702,6 +702,14 @@ check(run, "REG-11", "«Quanto spende lo Stato in ogni regione?» disegna il gra
   await checkMeasure("gdpShare", earlier);
   const url = new URL(page.url()).searchParams;
   assert.equal(url.get("misura"), "gdpShare", "la misura scelta va nell'indirizzo (D30)");
+  assert.equal(url.get("anno-stato"), String(earlier), "l'anno scelto va nell'indirizzo (D30)");
+  // Il link riapre la stessa lettura: misura e anno della spesa dello Stato.
+  // Con le scelte nell'indirizzo il dettaglio si apre da solo (regioni.ts), quindi niente clic.
+  const reopened = await open(`/regioni?misura=gdpShare&anno-stato=${earlier}`);
+  await reopened.locator("#regions-state-card [data-chart] svg").waitFor();
+  await settle(reopened);
+  const again = reopened.locator("#regions-state-card");
+  assert.ok(plain(await again.locator("[data-answer]").innerText()).includes(String(earlier)), "il link riapre l'anno scelto");
 });
 
 // D38 (caadc4cc): l'asse non ha più etichette, le cifre stanno sulle barre; le «tacche intere» sono
@@ -2117,6 +2125,14 @@ check(
       assert.doesNotMatch(headline, /circa \d+%/, `${probe.label}: nessuna posizione più fine`);
       assert.match(headline, /non distinguono di più/, probe.label);
     }
+    // Sopra l'ultima soglia la famiglia ha più patrimonio del 90% delle famiglie: non «possiede» il
+    // 90% delle famiglie, come diceva la frase (e, in inglese, «It owns more than 90% of Italian
+    // households»).
+    // L'ultimo importo del giro qui sopra è già quello sopra l'ultima soglia: riscriverlo uguale non
+    // cambierebbe la frase, e typeWealth aspetta un cambio.
+    assert.match(plain(await page.locator("#wealth-placement-headline").innerText()), /Ha un patrimonio più alto del 90% delle famiglie italiane/);
+    const english = await open("/ricchezza", { lang: "en" });
+    assert.match(await typeWealth(english, 2_000_000), /It has more wealth than 90% of Italian households/);
   }
 );
 

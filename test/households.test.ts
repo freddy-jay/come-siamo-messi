@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseEurostatCsv, mergeSeries, buildSnapshot, spliceAtBreak, SOURCE_DATASETS, MEASURES } from "../scripts/sync-households.ts";
+import { parseEurostatCsv, mergeSeries, buildSnapshot, spliceAtBreak, SOURCE_DATASETS, MEASURES, type EurostatRow } from "../scripts/sync-households.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
-import { isHouseholdsSnapshot } from "../src/site/types.ts";
+import { isHouseholdsSnapshot, type HouseholdMeasureId } from "../src/site/types.ts";
 
 const SAMPLE_CSV = [
   "DATAFLOW,LAST UPDATE,freq,unit,sex,age,citizen,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS",
@@ -57,12 +57,32 @@ void test("spliceAtBreak preferisce la serie legacy prima della rottura e quella
   ]);
 });
 
+// Una serie di un anno per ogni misura dichiarata: il minimo che buildSnapshot accetta.
+function oneYearPerMeasure(): Partial<Record<HouseholdMeasureId, EurostatRow[]>> {
+  return Object.fromEntries(MEASURES.map(measure => [measure.id, [{ year: 2020, value: 33, flag: null }]]));
+}
+
 void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
-  const snapshot = buildSnapshot({ gini: [{ year: 2020, value: 33, flag: null }] });
+  const snapshot = buildSnapshot(oneYearPerMeasure());
   assert.equal(snapshot.coverage.startYear, 2020);
   assert.equal(snapshot.coverage.latestYear, 2020);
   assert.equal(snapshot.source.datasets.length, SOURCE_DATASETS.length);
   for (const dataset of snapshot.source.datasets) assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
+});
+
+void test("buildSnapshot si ferma se una misura dichiarata non ha righe, invece di toglierla in silenzio", () => {
+  const series = oneYearPerMeasure();
+  // Il CSV della disoccupazione con la sola intestazione: parseEurostatCsv restituisce [].
+  series.unemploymentRate = parseEurostatCsv("DATAFLOW,LAST UPDATE,freq,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG\n");
+  assert.throws(
+    () => buildSnapshot(series),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("unemploymentRate")
+  );
+  delete series.gini;
+  assert.throws(
+    () => buildSnapshot(series),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("gini, unemploymentRate")
+  );
 });
 
 void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {

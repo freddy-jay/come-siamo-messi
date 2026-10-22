@@ -150,8 +150,10 @@ export function comeVaWords(t: Translate, locale: string): ComeVaWords {
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
   // L'articolo segue la pronuncia del numero: «dallo 0,9%», «dall’8%», «dal 41,7%», e così «al» e
   // «del». In inglese resta il numero e la preposizione sta nella traduzione.
+  // Si guarda il numero come verrà scritto, a un decimale: 0,96 si legge «1,0» e vuole «dall’1,0%»,
+  // non «dallo».
   const elided = (value: number): "o" | "elided" | "plain" => {
-    const n = Math.floor(Math.abs(value));
+    const n = Math.floor(Math.round(Math.abs(value) * 10) / 10);
     if (n === 0) return "o";
     return n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899) ? "elided" : "plain";
   };

@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isIncomeSnapshot, type IncomeBand, type IncomeGroup, type IncomeSnapshot } from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+import { fetchOfficialBody, readText } from "./official-fetch.ts";
 
 export const SOURCES = {
   distribution: "https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800",
@@ -167,13 +168,16 @@ export function validateIncomeSnapshot(data: unknown): void {
   for (const key of Object.keys(data.sources)) if (!isSourceKey(key)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Fonte non autorizzata: ${key}`);
 }
 
+// Un CSV del Dipartimento delle Finanze. I reindirizzamenti si seguono a mano e ogni indirizzo
+// d'arrivo ripassa dal controllo di OFFICIAL_HOST (official-fetch.ts): con il fetch di partenza
+// un redirect portava il download fuori da finanze.gov.it senza che nessuno lo vedesse. Un solo
+// tentativo, come prima.
+export function fetchFinanceText(url: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return fetchOfficialBody(officialFinanceUrl(url), readText, { host: OFFICIAL_HOST, timeoutMs: 30_000, attempts: 1, fetchImpl });
+}
+
 export async function syncIncome(): Promise<void> {
-  const fetchText = async (url: string): Promise<string> => {
-    const response = await fetch(officialFinanceUrl(url), { signal: AbortSignal.timeout(30000) });
-    if (!response.ok) throw new ScriptError(`MEF: HTTP ${response.status}`);
-    return response.text();
-  };
-  const [csv, ageCsv] = await Promise.all([fetchText(SOURCES.distribution), fetchText(SOURCES.ageTotals)]);
+  const [csv, ageCsv] = await Promise.all([fetchFinanceText(SOURCES.distribution), fetchFinanceText(SOURCES.ageTotals)]);
   const rows = parseIncomeCsv(csv);
   const totals = parseAgeTotals(ageCsv);
   const labels = [...new Set(rows.map(row => row.band))];

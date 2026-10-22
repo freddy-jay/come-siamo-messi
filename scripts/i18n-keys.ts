@@ -55,6 +55,10 @@ function readTemplate(source: string, start: number, keys: string[]): TemplateRe
       const escaped = unescape(source, index + 1);
       key += escaped.text;
       index = escaped.end;
+    } else if (char === "\r") {
+      // Nel valore cotto di un template ogni a capo è \n, anche se il file ha \r\n o \r.
+      key += "\n";
+      index += source.charAt(index + 1) === "\n" ? 2 : 1;
     } else if (char === "`") {
       return { key, end: index + 1 };
     } else if (char === "$" && source.charAt(index + 1) === "{") {
@@ -78,13 +82,45 @@ interface EscapeRead {
   readonly end: number;
 }
 
+// Gli escape di un carattere solo, come li cuoce JavaScript in un template.
+const SINGLE_ESCAPES: Readonly<Record<string, string>> = { n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v" };
+const DIGIT = /[0-9]/;
+
+// Il valore "cotto" della sequenza, quello che t() riceve a runtime, secondo la grammatica di
+// TemplateEscapeSequence: \xHH, \uHHHH, \u{…} fino a 10FFFF, \0 non seguito da una cifra, il
+// backslash prima di un a capo (continuazione di riga: non produce nulla) e, per ogni altro
+// carattere, il carattere stesso. Le forme che in un template non hanno valore cotto (\1, \x4,
+// \u{110000}) fermano l'estrazione: a runtime t riceverebbe undefined, non una chiave.
 function unescape(source: string, start: number): EscapeRead {
   const char = source.charAt(start);
-  if (char === "n") return { text: "\n", end: start + 1 };
-  if (char === "t") return { text: "\t", end: start + 1 };
-  const hex = char === "u" ? /^[0-9a-fA-F]{4}/.exec(source.slice(start + 1, start + 5)) : null;
-  if (hex) return { text: String.fromCharCode(Number.parseInt(hex[0], 16)), end: start + 5 };
+  const single = SINGLE_ESCAPES[char];
+  if (single !== undefined) return { text: single, end: start + 1 };
+  if (char === "\r") return { text: "", end: source.charAt(start + 1) === "\n" ? start + 2 : start + 1 };
+  if (char === "\n" || char === "\u2028" || char === "\u2029") return { text: "", end: start + 1 };
+  if (char === "0" && !DIGIT.test(source.charAt(start + 1))) return { text: "\0", end: start + 1 };
+  if (DIGIT.test(char)) throw new ScriptError(`escape numerico \\${char} non ammesso in un template alla posizione ${start}`);
+  if (char === "x") {
+    const hex = /^[0-9a-fA-F]{2}/.exec(source.slice(start + 1, start + 3));
+    if (!hex) throw new ScriptError(`escape \\x incompleto alla posizione ${start}`);
+    return { text: String.fromCharCode(Number.parseInt(hex[0], 16)), end: start + 3 };
+  }
+  if (char === "u") return unicodeEscape(source, start);
   return { text: char, end: start + 1 };
+}
+
+// \uHHHH oppure \u{H…}: la seconda forma arriva fino a 10FFFF e può stare fuori dal piano base
+// (un'emoji è una coppia di surrogati nella stringa, come la scrive String.fromCodePoint).
+function unicodeEscape(source: string, start: number): EscapeRead {
+  const braced = /^\{([0-9a-fA-F]+)\}/.exec(source.slice(start + 1));
+  const digits = braced?.[1];
+  if (braced && digits !== undefined) {
+    const codePoint = Number.parseInt(digits, 16);
+    if (codePoint > 0x10ffff) throw new ScriptError(`escape \\u{${digits}} oltre 10FFFF alla posizione ${start}`);
+    return { text: String.fromCodePoint(codePoint), end: start + 1 + braced[0].length };
+  }
+  const hex = /^[0-9a-fA-F]{4}/.exec(source.slice(start + 1, start + 5));
+  if (!hex) throw new ScriptError(`escape \\u incompleto alla posizione ${start}`);
+  return { text: String.fromCharCode(Number.parseInt(hex[0], 16)), end: start + 5 };
 }
 
 // Salta un'espressione ${…} (parentesi graffe, stringhe e template annidati

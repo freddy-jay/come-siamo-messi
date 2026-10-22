@@ -277,7 +277,14 @@ function compareSummary(
     `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`
   ];
   if (bothNegative) lines.push(`<small>${t`La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.`}</small>`);
-  if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
+  // Da zero o verso zero il segno non cambia: la percentuale manca per un'altra ragione, e il
+  // pannello la dice.
+  if (percent === null)
+    lines.push(
+      start.value * end.value < 0
+        ? `<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`
+        : `<small>${t`Uno dei due anni vale zero: una variazione percentuale da zero o verso zero non direbbe nulla.`}</small>`
+    );
   if (projectedNote) lines.push(projectedNote);
   if (money) {
     if (ctx.state.valueMode === "real" && realFactor(ctx, start.year) !== null) {
@@ -896,6 +903,8 @@ export function renderEchartsTimeLine(
         }
         if (event.shiftKey && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
           event.preventDefault();
+          // Senza un anno scelto il confronto partirebbe dall'anno -1, che non esiste.
+          if (!compare && index < 0) return;
           const from = compare?.from ?? index;
           const current = compare?.to ?? index;
           const to = event.key === "ArrowLeft" ? Math.max(0, current - 1) : Math.min(meta.years.length - 1, current + 1);
@@ -1271,7 +1280,7 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(buttonText(item))}</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeLabel(item.short ?? item.label)}</b><span>${escapeHtml(buttonText(item))}</span></button>`
     )
     .join("");
   // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.

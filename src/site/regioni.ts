@@ -219,6 +219,10 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   if (askedRegion !== null && byCode.has(askedRegion)) state.region = askedRegion;
   const askedMeasure = STATE_MEASURES.find(item => item === asked.get("misura"));
   if (askedMeasure !== undefined) state.measure = askedMeasure;
+  // L'anno della spesa dello Stato ha un parametro suo: «anno» è già quello dei CPT, e le due serie
+  // non coprono gli stessi anni. Senza, un link condiviso riapriva la scheda sull'ultimo anno (REG-11).
+  const askedStateYear = Number(asked.get("anno-stato"));
+  if (stateSpending?.years.includes(askedStateYear)) state.stateYear = askedStateYear;
   // Nomi abbreviati, margini stretti e meno tacche seguono la larghezza del GRAFICO, non della
   // finestra (--chart-compact): prima era window.innerWidth < 600, cioè una soglia sulla finestra
   // diversa da tutte le altre del sito. Lo spessore delle barre lo decide chart-theme.ts.
@@ -907,6 +911,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     write("anno", String(state.year), String(lastYear));
     write("regione", state.region, "03");
     write("misura", state.measure, "perCapita");
+    const lastStateYear = stateSpending?.years.at(-1);
+    if (state.stateYear !== null && lastStateYear !== undefined) write("anno-stato", String(state.stateYear), String(lastStateYear));
     if (anchor !== null) url.hash = anchor;
     window.history.replaceState(null, "", url);
     return url.href;
