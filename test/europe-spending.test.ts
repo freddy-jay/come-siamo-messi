@@ -146,8 +146,9 @@ void test("sui dati veri: anno, ordine, scarti e risposta ricalcolati dai valori
   assert.ok(figure.label.startsWith(`${expectedYear}, `));
   assert.match(figure.label, /calcolo del portale/);
   assert.match(spendingCaption(it, comparison), new RegExp(`nel ${expectedYear}.*calcolo del portale`));
-  // Con i dati del 5 settembre 2026: protezione sociale, 21,3% contro 19,6% nel 2024.
-  if (expectedYear === 2024 && top.fn === "GF10") assert.equal(figure.value, `Protezione sociale: +1,7${NBSP}punti`);
+  // Con i dati del 22 ottobre 2026: protezione sociale, 21,3% contro 19,5% nel 2024 (il 5 settembre
+  // la UE-27 era al 19,6%, poi Eurostat ha rivisto la serie).
+  if (expectedYear === 2024 && top.fn === "GF10") assert.equal(figure.value, `Protezione sociale: +1,8${NBSP}punti`);
   // In inglese la stessa cifra, con il punto decimale.
   assert.ok(must(spendingCardFigure(en, "en-GB", comparison), "risposta inglese").value.endsWith(`${sign}${digits.replace(",", ".")}${NBSP}points`));
 });
