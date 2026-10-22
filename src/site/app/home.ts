@@ -549,7 +549,12 @@ export function renderSankey(ctx: AppContext): void {
     const usableHeight = containerHeight - 30 - 16 * Math.max(0, maximumItems - 1);
     const layoutFloor = (total * floorHeight) / usableHeight;
     const layoutValue = (item: SankeyItem): number => Math.max(item.value, layoutFloor, 1);
-    container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}`);
+    // Il nome dice l'anno e i tasti a ogni disegno: scritto una volta sola, al primo, il cambio d'anno
+    // lo riscriveva senza i tasti.
+    container.setAttribute(
+      "aria-label",
+      t`Flusso dalle entrate alle spese dello Stato nel ${selected.year}. Frecce per scorrere le voci, Invio per aprire il dettaglio.`
+    );
     chart.resize();
     // Il nome della voce in Titillium 700, la cifra sotto in Titillium 600 come le colonne di valori:
     // prima tutte e due le righe finivano nel carattere di ripiego del browser.
@@ -699,7 +704,6 @@ export function renderSankey(ctx: AppContext): void {
       container.tabIndex = 0;
       container.setAttribute("role", "slider");
       container.setAttribute("aria-valuemin", "1");
-      container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato. Frecce per scorrere le voci, Invio per aprire il dettaglio.`);
       chart.on("click", params => {
         const meta = params.data?._meta;
         if (!meta) return;

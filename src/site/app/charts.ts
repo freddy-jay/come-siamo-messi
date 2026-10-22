@@ -498,12 +498,11 @@ export function renderEchartsTimeLine(
     firstPlotted && lastPlotted
       ? ` ${t`Grafico a linee dal ${firstPlotted.year} al ${lastPlotted.year}, valori fra ${formatValue(Math.min(...plottedValues))} e ${formatValue(Math.max(...plottedValues))}.`}`
       : "";
-  container.setAttribute(
-    "aria-label",
-    tools
-      ? `${ariaTitle}.${overview} ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».`}${noteAria}`
-      : `${ariaTitle}.${overview} ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.`}${noteAria}`
-  );
+  // I tasti si nominano solo dove ci sono: senza onSelectYear il grafico non prende il fuoco.
+  const keys = onSelectYear
+    ? ` ${tools ? t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».` : t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.`}`
+    : "";
+  container.setAttribute("aria-label", `${ariaTitle}.${overview}${keys}${noteAria}`);
   // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
   // qualcosa (un anno di previsione, un'interruzione di serie).
   const pointRole = (item: TimeLinePoint): PointRole => (item.year === selectedYear ? "selected" : tools && !item.projected && !item.flag ? "quiet" : "series");

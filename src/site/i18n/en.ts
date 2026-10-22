@@ -38,7 +38,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Altre entrate": "Other revenue",
   "Spesa corrente": "Current spending",
   "Spesa in conto capitale": "Capital spending",
-  "Flusso dalle entrate alle spese dello Stato nel {0}": "Flow from the State’s revenue to spending in {0}",
   "Conto dello Stato": "State account",
   "Rendiconto {0}": "Final accounts {0}",
   "← Torna alle categorie": "← Back to categories",
@@ -1316,8 +1315,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
     "Expected revenue exceeds authorised spending: the difference is the surplus.",
   "Quanto passa\ndal conto": "What flows\nthrough the account",
-  "Flusso dalle entrate alle spese dello Stato. Frecce per scorrere le voci, Invio per aprire il dettaglio.":
-    "Flow from the State’s revenue to its spending. Arrow keys to move through the items, Enter to open the detail.",
+  "Flusso dalle entrate alle spese dello Stato nel {0}. Frecce per scorrere le voci, Invio per aprire il dettaglio.":
+    "Flow from the State’s revenue to its spending in {0}. Arrow keys to move through the items, Enter to open the detail.",
   "Com’è divisa la spesa": "How the spending is split",
   "Spese autorizzate, entrate previste e differenza": "Authorised spending, expected revenue and the difference",
   "Le quote sono calcolate dal portale sul totale della voce aperta.": "The shares are calculated by this site on the total of the item you opened.",
