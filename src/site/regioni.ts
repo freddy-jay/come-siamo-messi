@@ -417,7 +417,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     // prima domanda davanti al Lazio (la didascalia rimanda qui). La nota sul Lazio dice la regola
     // della guida con la sua data e la sua conseguenza diretta, poi che cosa ha cambiato
     // l'aggiornamento del 2022; non quanto pesa: quello la fonte non lo pubblica.
-    residualCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${escapeHtml(t`Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.`)}</p>
+    residualCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Scegli una regione`)}</b> ${escapeHtml(t`per vedere com’è cambiata dal ${firstYear}.`)} ${escapeHtml(t`Sono importi totali: i territori con più abitanti stanno in cima e in fondo anche per questo.`)}</p>
       <p class="chart-note">${escapeHtml(t`Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafo 5.1`)}\u00a0↗</a> ${escapeHtml(t`Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato (la Spesa Statale Regionalizzata) e hanno rivisto i criteri per la parte che la Ragioneria non attribuisce a una regione.`)} <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)}\u00a0↗</a></p>`;
     residualCard.chart.className = "regions-chart tall";
     residualCard.chart.setAttribute("aria-label", t`Residuo fiscale per territorio nel ${year}. I valori sono nella tabella.`);
@@ -543,7 +543,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
         }
       ]
     );
-    historyCard.caption.textContent = t`Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.`;
+    historyCard.caption.textContent = t`Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Scegli un anno.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     historyCard.chart.setAttribute("aria-label", t`${region.name}: residuo fiscale dal ${firstYear} al ${lastYear}. I valori sono nella tabella.`);
     // L'asse dei valori e gli anni da chart-theme.ts: 3 o 4 righe con lo zero, «mld €» una volta in
@@ -964,7 +964,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     historyDetail.open = true;
     render();
     syncUrl();
-    historyCard.article.scrollIntoView({ block: "start", behavior: "smooth" });
+    // Senza behavior: segue scroll-behavior di styles.css, che con «Riduci movimento» non anima.
+    historyCard.article.scrollIntoView({ block: "start" });
   }
   function bindResidualChart(residualChart: EChartsInstance): void {
     // Il nome sull'asse sta fuori dalla griglia, quindi lo raccoglie l'evento di ECharts.

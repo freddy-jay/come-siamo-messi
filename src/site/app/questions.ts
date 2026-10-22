@@ -252,8 +252,18 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
   }
   // Con l'asse: nella scheda c'è posto per le due etichette estreme e per il tooltip, e un
   // grafico che si interroga è un grafico, non un fregio sotto il numero.
+  // Il nome dice anche da dove parte e dove arriva la serie: senza, i valori stavano solo nel
+  // tooltip (HIG Charts, «it's rarely enough to merely report a data value unless you also include
+  // context»).
+  const valued = bars.flatMap(bar => (bar.value === null ? [] : [{ label: bar.label, value: bar.value }]));
+  const firstBar = valued[0];
+  const lastBar = valued.at(-1);
+  const span =
+    firstBar && lastBar && firstBar !== lastBar
+      ? ` ${t`Dal ${firstBar.label} (${answer.formatValue(firstBar.value)}) al ${lastBar.label} (${answer.formatValue(lastBar.value)}).`}`
+      : "";
   renderEchartsSparkline(spark, bars, {
-    ariaTitle: question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`,
+    ariaTitle: `${question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`}${span}`,
     formatValue: answer.formatValue,
     axis: true,
     highlight: answer.highlight,

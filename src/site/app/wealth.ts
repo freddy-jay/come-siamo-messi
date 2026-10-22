@@ -24,7 +24,7 @@ import type {
   WealthThresholdsRow
 } from "../types.ts";
 import { isPublishedWealthShare, wealthGroupShare, wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
-import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
+import { hasCompleteWealthGroups, parseTypedAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
 import {
@@ -203,7 +203,7 @@ export function wealthAmountText(value: number): string {
 function tidyWealthAmountField(ctx: AppContext): void {
   const field = ctx.elements.wealthAmount;
   if (!field) return;
-  const amount = parseWealthAmount(field.value);
+  const amount = parseTypedAmount(field.value);
   if (amount !== null) field.value = wealthAmountText(amount);
 }
 
@@ -243,6 +243,13 @@ function bindWealthLocator(ctx: AppContext): void {
   // Lasciando il campo, il numero torna con i separatori delle migliaia («178.112»).
   wealthAmount.addEventListener("change", () => {
     tidyWealthAmountField(ctx);
+  });
+  // Invio non invia nulla (la posizione si ricalcola da sola): il tasto della tastiera dice «Fine»
+  // (enterkeyhint="done" nell'HTML) e chiude la tastiera. La tastiera resta numerica anche se non ha
+  // il meno: ogni patrimonio sotto la soglia del 20% ha la stessa risposta, e la nota sotto il campo
+  // dice di scrivere 0 quando i debiti superano i beni (Apple HIG, Virtual keyboards).
+  wealthAmount.addEventListener("keydown", event => {
+    if (event.key === "Enter") wealthAmount.blur();
   });
   must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
     // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto la soglia
@@ -285,9 +292,9 @@ export function renderWealthPlacement(ctx: AppContext): void {
   medianButton.textContent =
     median === null ? t`Patrimonio mediano non pubblicato per l’ultimo anno` : t`Usa il patrimonio mediano (${formatCompactMoney(median)})`;
   if (median !== null && !ctx.state.wealthAmountTouched && amountField.value === "") amountField.value = wealthAmountText(median);
-  // Il campo è testo, con i separatori delle migliaia: parseWealthAmount (wealth-model.ts) lo legge
+  // Il campo è testo, con i separatori delle migliaia: parseTypedAmount (wealth-model.ts) lo legge
   // con o senza. Un testo che non è un numero vale come campo vuoto.
-  const amount = parseWealthAmount(amountField.value) ?? Number.NaN;
+  const amount = parseTypedAmount(amountField.value) ?? Number.NaN;
   // Un pulsante che riscrive il numero già presente nel campo non fa niente: resta in
   // pagina, perché è anche il modo in cui il lettore legge la mediana, ma disattivato.
   medianButton.disabled = median === null || amount === median;

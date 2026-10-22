@@ -1631,7 +1631,7 @@ check(
     assert.equal((await bandBoxes(page, "--band-selected")).length, 1, "un pannello solo, con la fascia del governo scelto");
     const captions: Readonly<Record<LabourKey, string>> = {
       // Sugli occupati la didascalia è la riga corta su due righe (66c326a7), che include anche la nota sul salto.
-      employed: "Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.",
+      employed: "Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.",
       unemployed: "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.",
       inactive: "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati."
     };

@@ -329,6 +329,14 @@ function createComparePanel(ctx: AppContext, container: HTMLElement, tools: HTML
     const start = ctx.chartTimeLines.get(container)?.controls?.querySelector("[data-compare-start]");
     if (start instanceof HTMLElement) start.focus();
   });
+  // Chi confronta con Maiuscolo e frecce non vede il pannello comparire: lo sente da qui. Una
+  // regione a parte, accanto al pannello, perché il pannello si riscrive a ogni disegno con dentro
+  // il ×, e ripeterebbe anche quello (HIG Charts: «Help people notice important changes»).
+  const status = document.createElement("span");
+  status.className = "visually-hidden";
+  status.setAttribute("role", "status");
+  status.dataset["compareStatus"] = "";
+  panel.insertAdjacentElement("afterend", status);
   return panel;
 }
 
@@ -472,11 +480,22 @@ export function renderEchartsTimeLine(
   const noteValue = points[noteIndex]?.value;
   const noteShown = annotation !== null && isFiniteValue(noteValue) && !uncovered(annotation.year);
   const noteAria = noteShown ? ` ${annotation.aria}` : "";
+  // Prima di esplorarlo, chi non vede il grafico sa che tipo è, che anni copre e fra quali valori si
+  // muove (HIG Charts, «identify the chart's type… describe details like the upper and lower axis
+  // bounds»); poi come si usa con la tastiera, anche dove non c'è la tabella dei dettagli.
+  const plotted = points.flatMap(item => (isFiniteValue(item.value) ? [{ year: item.year, value: item.value }] : []));
+  const firstPlotted = plotted[0];
+  const lastPlotted = plotted.at(-1);
+  const plottedValues = plotted.map(item => item.value);
+  const overview =
+    firstPlotted && lastPlotted
+      ? ` ${t`Grafico a linee dal ${firstPlotted.year} al ${lastPlotted.year}, valori fra ${formatValue(Math.min(...plottedValues))} e ${formatValue(Math.max(...plottedValues))}.`}`
+      : "";
   container.setAttribute(
     "aria-label",
     tools
-      ? `${ariaTitle}. ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».`}${noteAria}`
-      : `${ariaTitle}${noteAria}`
+      ? `${ariaTitle}.${overview} ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».`}${noteAria}`
+      : `${ariaTitle}.${overview} ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.`}${noteAria}`
   );
   // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
   // qualcosa (un anno di previsione, un'interruzione di serie).
@@ -746,6 +765,10 @@ export function renderEchartsTimeLine(
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
+    // Si scrive solo quando la frase cambia: renderCompare gira anche al passaggio del puntatore.
+    const status = panel.nextElementSibling;
+    const spoken = summary ? (panel.firstElementChild?.textContent ?? "") : "";
+    if (status instanceof HTMLElement && status.matches("[data-compare-status]") && status.textContent !== spoken) status.textContent = spoken;
     if (chartState.controls)
       mountYearControls(chartState.controls, {
         years: meta.years,
@@ -1038,7 +1061,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
 // anni: sul telefono il grafico entra nella prima schermata, e il suggerimento spiega i comandi
 // che il lettore ha appena visto invece di anticiparli.
 export function echartsStage(ariaLabel: string, anatomy = false): string {
-  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
+  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Scegli un anno · trascina da un anno all’altro per confrontarli`}</p>`;
   const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
   return anatomy ? chart + hint : hint + chart;
 }
@@ -1086,7 +1109,7 @@ export interface CategoryBarItem {
 }
 
 export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus"): string {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`scegli un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" aria-pressed="${item.key === selected}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
 export function mountStackedBar(

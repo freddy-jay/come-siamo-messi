@@ -37,10 +37,6 @@ export function renderSummary(ctx: AppContext): void {
   const answer = document.getElementById("catalog-answer");
   const lead = catalogLead(t, LANG, index);
   if (answer && lead !== null && answer.textContent !== lead) answer.textContent = lead;
-  // La scorciatoia per la ricerca è ⌘ K sul Mac e Ctrl K altrove (app.ts ascolta tutte e due);
-  // sui telefoni il CSS la nasconde.
-  const shortcut = elements.search?.parentElement?.querySelector("kbd");
-  if (shortcut) shortcut.textContent = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ K" : "Ctrl K";
   populateSelect(must(elements.contentFilter, "#content-filter"), stats.contentTypes);
   populateSelect(must(elements.themeFilter, "#theme-filter"), stats.themes);
 
@@ -417,7 +413,7 @@ export function readFilters(ctx: AppContext): void {
 const CATALOG_MODES = ["families", "datasets"] as const satisfies readonly CatalogMode[];
 
 // I comandi del catalogo: ricerca e filtri, «Mostra altre», temi, famiglie e pubblicazioni, la
-// finestra di dettaglio, ⌘K. Stanno qui e non in app.ts perché questo modulo lo carica solo /catalogo
+// finestra di dettaglio, il tasto «/». Stanno qui e non in app.ts perché questo modulo lo carica solo /catalogo
 // (import() dinamico, precaricato da page-start.ts). loadFullCatalog arriva da app.ts, che ha fetchJson.
 export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) => Promise<CatalogSnapshot>): void {
   const { elements, state } = ctx;
@@ -444,7 +440,8 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
     if (!node) return;
     must(elements.themeFilter, "#theme-filter").value = must(mustBe(node, HTMLElement, "[data-theme]").dataset["theme"], "data-theme");
     readFilters(ctx);
-    grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Senza behavior: decide scroll-behavior di styles.css, morbido tranne che con «Riduci movimento».
+    grid.scrollIntoView({ block: "start" });
   });
   grid.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sulla griglia");
@@ -499,10 +496,18 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
+  // La scorciatoia per la ricerca è «/», scritta nel <kbd> accanto al campo (sui telefoni il CSS la
+  // nasconde). Era ⌘K / Ctrl+K, che su Windows e Linux è la ricerca del browser: una scorciatoia del
+  // sistema non si prende (Apple HIG, Accessibility: «Avoid overriding system-defined keyboard
+  // shortcuts», https://developer.apple.com/design/human-interface-guidelines/accessibility). La
+  // barra vale solo fuori dai campi di testo, dove resta un carattere da scrivere, senza tasti
+  // modificatori e con la finestra di dettaglio chiusa.
   document.addEventListener("keydown", event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === "k") {
-      event.preventDefault();
-      must(elements.search, "#search").focus();
-    }
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+    if (dialog.open) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select"))) return;
+    event.preventDefault();
+    must(elements.search, "#search").focus();
   });
 }

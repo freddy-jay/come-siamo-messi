@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Employed, unemployed and inactive people in Italy quarter by quarter since 2009, with the governments in office in the background. Eurostat data, changes per government computed by the portal.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/lavoro">
@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -78,7 +78,7 @@
           <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
             <header class="playground-head"><div><h2 id="come-va-skeleton-title">How many people work, look for work or do not look for it?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Employed, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="labour-card-value">+1.1 million</b><small data-lead="labour-card-note">+4.8% vs Q3 2022</small></div></div></div><div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="Which group of people"><button type="button" class="active" aria-pressed="true" disabled>Employed</button><button type="button" aria-pressed="false" disabled>Unemployed</button><button type="button" aria-pressed="false" disabled>Inactive</button></div></div></header>
             <div class="playground-stage come-va-stage"></div>
-            <p class="card-caption" data-lead="labour-caption">Employed, 15-64 (Eurostat). Tap a band for the government; change and note: portal calculations.</p>
+            <p class="card-caption" data-lead="labour-caption">Employed, 15-64 (Eurostat). Pick a band for the government; change and note: portal calculations.</p>
             <details class="card-details"><summary>Details, method and source</summary></details>
           </article>
         </div>
@@ -96,7 +96,7 @@
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>The labour data could not be loaded.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the labour data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -133,7 +133,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

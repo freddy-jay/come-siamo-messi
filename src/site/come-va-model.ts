@@ -416,8 +416,8 @@ export function labourCaption(t: Translate, key: LabourKey): string {
   // che anche quella è un calcolo del portale, in due righe a 390px (la scheda resta sotto i 660px);
   // «destagionalizzati» sta nel metodo dei dettagli.
   return key === "employed"
-    ? t`Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.`
-    : `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
+    ? t`Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.`
+    : `${who} ${t`Scegli la fascia di un governo; la variazione è un calcolo del portale.`}`;
 }
 
 // /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie

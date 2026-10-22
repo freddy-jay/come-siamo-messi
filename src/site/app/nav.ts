@@ -200,14 +200,18 @@ export function renderSiteHeader(): void {
   const switchHref = escapeHtml(otherLanguageHref(languagePath()) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
+  // Il gruppo della pagina aperta è segnato da is-current, che si vede soltanto: un testo nascosto
+  // nel pulsante lo dice anche a chi usa un lettore di schermo (Apple HIG, Tab bars e Sidebars: il
+  // menu indica dove ci si trova, https://developer.apple.com/design/human-interface-guidelines/sidebars).
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
   // Nel pannello del telefono lo stesso pulsante è una riga alta 56px con il numero delle
   // pagine a destra, e ogni pagina mostra solo la sua domanda: il nome la ripeterebbe.
   const groups = NAV_GROUPS.map(group => {
     const links = NAV_LINKS.filter(link => link.group === group.id);
+    const current = links.some(isCurrent);
     return `<div class="nav-group">
-        <button type="button" class="nav-group-toggle${links.some(isCurrent) ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}"><span class="nav-group-label">${group.label}</span> <span class="nav-group-count">${countLabel(links.length, t`pagina`, t`pagine`)}</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="nav-group-toggle${current ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}"><span class="nav-group-label">${group.label}</span>${current ? `<span class="visually-hidden">${t` (sezione attuale)`}</span>` : ""} <span class="nav-group-count">${countLabel(links.length, t`pagina`, t`pagine`)}</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
         <div class="nav-group-links" id="nav-group-${group.id}" hidden>
           ${links.map(link => `<a href="${navHref(link)}"${isCurrent(link) ? ' aria-current="page"' : ""}><strong>${link.label}</strong><span>${link.question}</span></a>`).join("\n          ")}
         </div>
@@ -262,31 +266,71 @@ export function renderSiteHeader(): void {
 // Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.
 export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
 
+// La regione che annuncia l'esito della copia ai lettori di schermo. Il pulsante che cambia testo
+// non basta: un cambio di etichetta non viene letto, e chi non vede il pulsante non sa se il tocco è
+// servito (Apple HIG, Feedback: «Make sure all feedback is accessible»,
+// https://developer.apple.com/design/human-interface-guidelines/feedback). Nasce una volta sola, al
+// primo tocco, in fondo al body; il testo arriva un attimo dopo, perché una regione appena creata
+// non annuncia quello che ha già dentro.
+function shareStatus(): HTMLElement {
+  const existing = document.getElementById("share-status");
+  if (existing) return existing;
+  const region = document.createElement("span");
+  region.id = "share-status";
+  region.className = "visually-hidden";
+  region.setAttribute("role", "status");
+  document.body.append(region);
+  return region;
+}
+
+function announceShare(message: string): void {
+  const region = shareStatus();
+  region.textContent = "";
+  window.setTimeout(() => {
+    region.textContent = message;
+  }, 100);
+}
+
+// Il pulsante dice l'esito per due secondi, poi torna com'era. L'etichetta di prima si ricorda una
+// volta sola, e un secondo tocco rinvia il ritorno invece di aggiungerne un altro: letta di nuovo al
+// secondo tocco sarebbe stata «Link copiato», e il pulsante sarebbe rimasto così.
+function flashShareButton(button: ShareButton, message: string): void {
+  const label = (button.dataset["shareLabel"] ??= button.textContent);
+  window.clearTimeout(Number(button.dataset["shareTimer"]));
+  button.textContent = message;
+  button.dataset["shareTimer"] = String(
+    window.setTimeout(() => {
+      button.textContent = label;
+      delete button.dataset["shareLabel"];
+      delete button.dataset["shareTimer"];
+    }, 2000)
+  );
+}
+
 // Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
-// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
-// c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
-// lo ripete. La usa il piede delle schede.
+// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia, il
+// pulsante lo dice per due secondi e la regione di stato lo annuncia: senza, il tocco non risponde e
+// il lettore lo ripete. Se la copia non riesce (appunti negati, pagina non sicura) lo si dice, con
+// che cosa fare, invece di tacere. La usa il piede delle schede.
 export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
     void navigator.share({ url });
     return;
   }
-  void navigator.clipboard.writeText(url).then(() => {
-    if (!button) return;
-    // L'etichetta di prima si ricorda una volta sola, e un secondo tocco rinvia il ritorno invece
-    // di aggiungerne un altro: letta di nuovo al secondo tocco sarebbe stata «Link copiato», e il
-    // pulsante sarebbe rimasto così.
-    const label = (button.dataset["shareLabel"] ??= button.textContent);
-    window.clearTimeout(Number(button.dataset["shareTimer"]));
-    button.textContent = t`Link copiato`;
-    button.dataset["shareTimer"] = String(
-      window.setTimeout(() => {
-        button.textContent = label;
-        delete button.dataset["shareLabel"];
-        delete button.dataset["shareTimer"];
-      }, 2000)
+  // Dentro then: dove gli appunti non esistono l'errore diventa un rifiuto, e finisce nel ramo che lo
+  // dice al lettore invece di fermare la pagina.
+  void Promise.resolve()
+    .then(() => navigator.clipboard.writeText(url))
+    .then(
+      () => {
+        if (button) flashShareButton(button, t`Link copiato`);
+        announceShare(t`Link copiato`);
+      },
+      () => {
+        if (button) flashShareButton(button, t`Copia non riuscita`);
+        announceShare(t`Non è stato possibile copiare il link. Copialo dalla barra degli indirizzi.`);
+      }
     );
-  });
 }
 
 // La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a

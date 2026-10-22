@@ -222,8 +222,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
     "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
   "Lo sapevi?": "Did you know?",
-  "Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.":
-    "Split like State spending: portal calculation. Tap an item to see what it contains.",
+  "Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.":
+    "Split like State spending: portal calculation. Pick an item to see what it contains.",
   "L’IRPEF scritta da te, sul rendiconto {0}": "The IRPEF you entered, on the {0} final accounts",
   "La tua IRPEF stimata, sul rendiconto {0}": "Your estimated IRPEF, on the {0} final accounts",
   "Lo scontrino di questa pagina riguarda solo l’IRPEF. I {0} sono un’altra cosa: vanno all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.":
@@ -310,7 +310,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: dato non disponibile": "{0}: figure not available",
   "previsione, non dato osservato": "forecast, not an observed figure",
   "Azzera il confronto": "Clear the comparison",
-  "Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli": "Tap a year to select it · drag from one year to another to compare them",
+  "Scegli un anno · trascina da un anno all’altro per confrontarli": "Pick a year · drag from one year to another to compare them",
   "Tutte le altre voci": "All other items",
   aumentate: "increased",
   diminuite: "decreased",
@@ -375,7 +375,7 @@ export const EN: Readonly<Record<string, string>> = {
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
   "passaggio successivo": "next step",
   "dato osservato": "observed data",
-  "tocca un colore per aprirlo": "tap a colour to open it",
+  "scegli un colore per aprirlo": "pick a colour to open it",
   "Composizione per voce": "Breakdown by item",
   "Stipendi dei dipendenti pubblici": "Public employees’ salaries",
   "Acquisti di beni e servizi": "Purchases of goods and services",
@@ -1071,7 +1071,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri i dettagli": "Open details",
   Tutti: "All",
   persone: "people",
-  "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.":
+  "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Scegli una fascia per conteggi e percentuali dettagliate.":
     "{0} income distribution: each column adds up to 100%. Open an income band for counts and detailed percentages.",
   "Chiudi i dettagli della fascia": "Close band details",
   "Quota e numero di contribuenti in questa fascia di reddito, per età.": "Share and number of taxpayers in this income band, by age.",
@@ -1090,8 +1090,8 @@ export const EN: Readonly<Record<string, string>> = {
   "La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.":
     "The highlighted band is the possible range: within your band we do not know who is above and who is below, and cells not published by the source widen it.",
   metà: "half",
-  "Non siamo riusciti a caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.":
-    "We could not load the MEF data for this page. Reload the page to try again, or download the original files from the Department of Finance.",
+  "Non è stato possibile caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.":
+    "Unable to load the MEF data for this page. Reload the page to try again, or download the original files from the Department of Finance.",
   "Fonte e metodo ↓": "Source and method ↓",
   "Cifre dell’ultimo aggiornamento pubblicato: lo snapshot non è stato caricato.": "Figures from the last published update: the snapshot did not load.",
   "E rispetto a tutta Italia?": "Compared with all of Italy?",
@@ -1116,16 +1116,16 @@ export const EN: Readonly<Record<string, string>> = {
     "Source: Territorial Public Accounts (CPT), Prime Minister’s Office, Department for Cohesion Policies. Tables {0}, consolidated general government, millions of euros at current prices, series from {1} to {2}, retrieved on {3}.",
   "Residuo = entrate meno spese: calcolo del portale.": "Residual = revenue minus spending: calculated by this portal.",
   "Catalogo open CPT": "Open CPT catalogue",
-  "Tocca una regione": "Tap a region",
+  "Scegli una regione": "Pick a region",
   "{0}: 19 regioni più Trento e Bolzano": "{0}: 19 regions plus Trento and Bolzano",
-  "Entrate meno spese, miliardi di euro, {0}: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.":
-    "Revenue minus spending, € bn, {0}: blue pays in more than it gets. Portal calculation on CPT data. Lazio includes the ministries in Rome: see Details.",
+  "Entrate meno spese, miliardi di euro, {0}: a destra dello zero, in blu, chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.":
+    "Revenue minus spending, € bn, {0}: right of zero, in blue, are those that pay in more than they get. Portal calculation on CPT data. Lazio includes the ministries in Rome: see Details.",
   "Quali territori versano più di quanto ricevono?": "Which territories pay in more than they receive?",
   "Di più: com’è cambiato ogni territorio dal {0}": "More: how each territory has changed since {0}",
   "Altre domande sulle regioni": "Other questions about the regions",
   "{0}, {1}: {2}": "{0}, {1}: {2}",
-  "Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Tocca un anno.":
-    "Residual by year, € bn of each year, portal calculation on CPT data. Tap a year.",
+  "Residuo per anno, miliardi di euro dell’anno, calcolo del portale sui CPT. Scegli un anno.":
+    "Residual by year, € bn of each year, portal calculation on CPT data. Pick a year.",
   "Solo il bilancio dello Stato (BDAP): non la spesa pubblica totale, quindi non si confronta con il residuo.":
     "Only the State budget (BDAP): not total public spending, so it cannot be compared with the residual.",
   "Le regioni grandi hanno più abitanti.": "Large regions have more inhabitants.",
@@ -1217,8 +1217,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Unemployed: people without work who are looking for it (aged 15 to 74), seasonally adjusted Eurostat data.",
   "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.":
     "Inactive: people without work who are not looking for it (aged 15 to 64), Eurostat data not seasonally adjusted.",
-  "Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.":
-    "Tap a band to choose the government; the change is a portal calculation.",
+  "Scegli la fascia di un governo; la variazione è un calcolo del portale.": "Pick a government’s band; the change is a portal calculation.",
   "Quale gruppo di persone": "Which group of people",
   "{0} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.":
     "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
@@ -1311,13 +1310,14 @@ export const EN: Readonly<Record<string, string>> = {
   "da finanziare": "to be financed",
   "Le entrate previste coprono {0} delle spese autorizzate: restano {1} “{2}”.": "Expected revenue covers {0} of authorised spending: {1} remain “{2}”.",
   "Le entrate previste superano le spese autorizzate: l’avanzo è di {0}.": "Expected revenue exceeds authorised spending: the surplus is {0}.",
-  "Tocca una voce di spesa per vedere che cosa c’è dentro.": "Tap a spending item to see what is inside.",
+  "Scegli una voce di spesa per vedere che cosa c’è dentro.": "Pick a spending item to see what is inside.",
   "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
     "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
   "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
     "Expected revenue exceeds authorised spending: the difference is the surplus.",
   "Quanto passa\ndal conto": "What flows\nthrough the account",
-  "{0}: {1}. Frecce per scorrere le voci, Invio per aprire il dettaglio.": "{0}: {1}. Arrow keys to move through the items, Enter to open the detail.",
+  "Flusso dalle entrate alle spese dello Stato. Frecce per scorrere le voci, Invio per aprire il dettaglio.":
+    "Flow from the State’s revenue to its spending. Arrow keys to move through the items, Enter to open the detail.",
   "Com’è divisa la spesa": "How the spending is split",
   "Spese autorizzate, entrate previste e differenza": "Authorised spending, expected revenue and the difference",
   "Le quote sono calcolate dal portale sul totale della voce aperta.": "The shares are calculated by this site on the total of the item you opened.",
@@ -1513,6 +1513,9 @@ export const EN: Readonly<Record<string, string>> = {
     "It is also the figure as published: {0} is the base year of the revaluation, which leaves it unchanged.",
   "Rivalutazione del portale con l’indice ISTAT dei prezzi, in euro del {0}.": "Revalued by this site with the ISTAT price index, in {0}\u00a0euros.",
   "Link copiato": "Link copied",
+  "Copia non riuscita": "Copy failed",
+  "Non è stato possibile copiare il link. Copialo dalla barra degli indirizzi.": "Unable to copy the link. Copy it from the address bar.",
+  " (sezione attuale)": " (current section)",
   "Metodo e limiti": "Method and limits",
   Condividi: "Share",
   "Nel {0} in Italia le pensioni sono costate {1}.": "In {0}, pensions in Italy cost {1}.",
@@ -1553,7 +1556,7 @@ export const EN: Readonly<Record<string, string>> = {
     "VAT rates are parameters curated by hand. Next to each is the law, linked to the official text:",
   "Fonte: {0}, aggiornato alla settimana del {1}.": "Source: {0}, updated to the week of {1}.",
   "Tabella: un litro di benzina, anno per anno": "Table: a litre of petrol, year by year",
-  "Tocca un anno per vederne il litro in cima alla scheda.": "Tap a year to see its litre at the top of the card.",
+  "Scegli un anno per vederne il litro in cima alla scheda.": "Pick a year to see its litre at the top of the card.",
   "Fonte: Eurostat, {0} · {1}; {2}; {3}.": "Source: Eurostat, {0} · {1}; {2}; {3}.",
   "Calcolo del portale: come se tutto il netto andasse in un solo tipo di spesa. Per pane e latte, bar e ristorante, vestiti e telefono conta solo l’IVA, alle aliquote di legge: le norme sono nell’elenco in fondo alla pagina.":
     "Portal calculation: as if all net pay went on one kind of spending. For bread and milk, bars and restaurants, clothes and a phone only VAT counts, at the statutory rates: the laws are listed at the bottom of the page.",
@@ -2025,7 +2028,10 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}, persone che compiono {1} anni": "{0}, people turning {1}",
   "previsione Eurostat, scenario base": "Eurostat projection, baseline scenario",
   "Persone che compiono {0} anni ogni anno (Eurostat); dopo il {1} è una previsione.": "People turning {0} each year (Eurostat); after {1} it is a projection.",
-  "Tocca il grafico per scegliere un anno.": "Tap the chart to pick a year.",
+  "Scegli un anno sul grafico.": "Pick a year on the chart.",
+  "Grafico a linee dal {0} al {1}, valori fra {2} e {3}.": "Line chart from {0} to {1}, values between {2} and {3}.",
+  "Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.": "Arrow keys change the year, Shift and arrows compare two years.",
+  "Dal {0} ({1}) al {2} ({3}).": "From {0} ({1}) to {2} ({3}).",
   "{0}, spesa pensionistica totale": "{0}, total pension spending",
   "{0}, occupati per pensionato": "{0}, employed per pensioner",
   "{0}, entrate della protezione sociale": "{0}, social protection revenue",
@@ -2117,8 +2123,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Note on the chart: from {0} to {1} the number of employed people falls by {2}, the largest change between two quarters in the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} il PIL dell’Italia scende {2}{3}%, il calo più forte fra due trimestri della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} Italy’s GDP falls by {2}{3}%, the sharpest fall between two quarters in the series (a portal calculation).",
-  "Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.":
-    "Employed, 15-64 (Eurostat). Tap a band for the government; change and note: portal calculations.",
+  "Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.":
+    "Employed, 15-64 (Eurostat). Pick a band for the government; change and note: portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
   "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La riga compare solo sul {5} e con «Come pubblicato».":
     "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The line appears only for {5} and with “As published”.",

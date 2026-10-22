@@ -179,7 +179,7 @@ export function taxReceiptFigure(
   return {
     label: manualAmount === null ? t`La tua IRPEF stimata, sul rendiconto ${year}` : t`L’IRPEF scritta da te, sul rendiconto ${year}`,
     value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
-    note: t`Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.`
+    note: t`Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.`
   };
 }
 

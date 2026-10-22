@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="The catalogue of open data on Italy’s public budget published by the MEF on BDAP: every publication with theme, period and link to the source, plus the atlas of the data systems.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/catalogo">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/catalog-families.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/atlas.en.json" as="fetch" crossorigin>
@@ -82,7 +82,7 @@
             <span class="visually-hidden">Search the catalogue</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
             <input id="search" type="search" placeholder="Search in Italian: rendiconto, sanità…" autocomplete="off">
-            <kbd>⌘ K</kbd>
+            <kbd>/</kbd>
           </label>
           <details class="catalog-filters">
             <summary>Filter by theme, content and coverage</summary>
@@ -249,7 +249,7 @@
       <button class="dialog-close" type="button" aria-label="Close">×</button>
       <div id="dialog-content"></div>
     </dialog>
-    <div class="toast" id="error-toast" role="alert" hidden>It was not possible to load the catalogue.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the catalogue. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -281,7 +281,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

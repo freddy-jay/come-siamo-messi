@@ -364,7 +364,7 @@ function renderAccountLedger(ctx: AppContext, selected: StateAccountRow, previou
       .map(item => rowMarkup(item, false))
       .join("") +
     `<p class="account-ledger-cover">${coverLine}</p>` +
-    `<p class="account-ledger-lead">${escapeHtml(t`Tocca una voce di spesa per vedere che cosa c’è dentro.`)}</p>`;
+    `<p class="account-ledger-lead">${escapeHtml(t`Scegli una voce di spesa per vedere che cosa c’è dentro.`)}</p>`;
   // Nei dettagli l'elenco completo: le due colonne con i loro nomi e la variazione sull'anno prima, le
   // tre righe delle entrate e tutte le voci di spesa, senza un altro «apri».
   full.innerHTML =
@@ -680,13 +680,19 @@ export function renderSankey(ctx: AppContext): void {
       const entry = must(keyboard.nodes[focusIndex], "voce del diagramma di flusso");
       chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
       chart.dispatchAction({ type: "highlight", seriesIndex: 0, dataIndex: entry.dataIndex });
-      container.setAttribute(
-        "aria-label",
-        t`${tidyLabel(entry.meta.fullLabel ?? entry.meta.label)}: ${formatBillions(entry.meta.value)}. Frecce per scorrere le voci, Invio per aprire il dettaglio.`
-      );
+      // Un cursore e non un'immagine: un lettore di schermo in modalità lettura tiene le frecce per sé
+      // davanti a role="img", e il cambio di etichetta su un'immagine non sempre viene letto. Il
+      // nome resta fisso, la voce scelta è il valore (HIG Charts, «Make an interactive chart easy to
+      // navigate when using keyboard commands»).
+      container.setAttribute("aria-valuemax", String(keyboard.nodes.length));
+      container.setAttribute("aria-valuenow", String(focusIndex + 1));
+      container.setAttribute("aria-valuetext", `${tidyLabel(entry.meta.fullLabel ?? entry.meta.label)}: ${formatBillions(entry.meta.value)}`);
     };
     if (!sankeyBound) {
       container.tabIndex = 0;
+      container.setAttribute("role", "slider");
+      container.setAttribute("aria-valuemin", "1");
+      container.setAttribute("aria-label", t`Flusso dalle entrate alle spese dello Stato. Frecce per scorrere le voci, Invio per aprire il dettaglio.`);
       chart.on("click", params => {
         const meta = params.data?._meta;
         if (!meta) return;

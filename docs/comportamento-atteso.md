@@ -517,7 +517,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **TAS-10.** Premere «Usa il reddito medio dichiarato (<importo>)» (i campi stanno in «Cambia il reddito», dentro la scheda dello scontrino, chiuso all'arrivo) → il reddito diventa quell'importo e tutto si aggiorna [README DS: il pulsante dice che cosa succede; pagina]. (selettore: `#tax-average`)
 - **TAS-11.** Correggere a mano «IRPEF stimata: puoi correggerla» (i campi stanno in «Cambia il reddito», dentro la scheda dello scontrino, chiuso all'arrivo) → la frase dice «… paghi <X> € di IRPEF, l'importo scritto da te.»; lo scontrino divide quell'importo e le righe sommano a quello; la nota del modulo dice qual era la stima del portale (da confermare) [#38; #38 c.7]. (selettore: `#tax-amount`)
 - **TAS-12.** Mettere il reddito a 0 → nessuno scontrino di righe a 0 €: la pagina chiede di scrivere un reddito o l'IRPEF, e la riga del prestito sparisce (da confermare le frasi) [#38 prova lo zero].
-- **TAS-13.** Scrivere un reddito oltre il massimo del campo (10.000.000 €) → (da confermare).
+- **TAS-13.** I due campi sono di testo con tastierino numerico (`type="text" inputmode="numeric"`), così «30.000» con il punto delle migliaia si legge 30.000 € e non 30; all'uscita dal campo il numero si riscrive con il separatore [HIG Text fields: «Validate fields when it makes sense»]. (selettore: `#tax-income`, `#tax-amount`)
 - **TAS-14.** Togliere dallo snapshot il dettaglio per missione (`page.route` su `state-account.json`) → frase e scontrino dicono che lo scontrino non si può compilare, invece di restare vuoti o «in caricamento» [#38 c.2].
 - **TAS-15.** Toccare una riga dello scontrino → la riga si apre e dice che cosa contiene, col nome ufficiale «Nel rendiconto: “…”»; `aria-expanded` segue; il fuoco resta sulla riga [CLAUDE.md]. (selettore: `[data-mission]`)
 - **TAS-16.** Le righe piegate si raggiungono solo a dettaglio «Altre 8 righe» aperto: toccarne una la apre, e il dettaglio resta come l'ha lasciato il lettore (TAS-17), senza aprirsi o chiudersi da solo [#38 c.2].
@@ -543,7 +543,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **RED-03.** A 390 px, sotto la frase → «Fonte e metodo ↓» e «Dove ti collochi? ↓» su una riga, tutti e due alti 44 px [#38 c.3].
 - **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il menu «Fascia d'età» sopra la tabella; il modulo del confronto («Confronta →») sta dopo la tabella [#48; integrazione aaf06e26]. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
 - **RED-05.** Sotto i 768 px → la tabella mostra una colonna d'età alla volta; da 768 px la tabella è intera e il menu «Fascia d'età» sparisce [#38 c.3].
-- **RED-06.** Sotto i 768 px → l'invito «Tocca una fascia.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
+- **RED-06.** Sotto i 768 px → l'invito «Scegli una fascia.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
 
 ### Controlli
 
@@ -615,7 +615,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 
 - **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato ; alla prima resa e dopo ogni filtro si vedono cinque schede [pagina; AGENTS.md p.4; D38]. (selettore: `#search`, `#result-count`, `#result-label`)
 - **CAT-05.** Cercare una parola che non c'è → «Nessuna pubblicazione trovata» con il suggerimento di allargare la ricerca [pagina]. (selettore: `#empty-state`)
-- **CAT-06.** Premere ⌘K (Ctrl+K su Windows e Linux) → il fuoco va nella ricerca (da confermare).
+- **CAT-06.** Premere «/» fuori da un campo → il fuoco va nella ricerca; dentro un campo «/» si scrive come un carattere qualsiasi. ⌘K e Ctrl+K restano al browser [HIG Accessibility: «Avoid overriding system-defined keyboard shortcuts»].
 - **CAT-07.** Aprire «Filtra per tema, contenuto e copertura» e toccare un tema o scegliere un contenuto, un tema MEF o una copertura → i risultati si filtrano [#38 c.4]. (selettore: `details.catalog-filters`, `#theme-strip`, `#content-filter`, `#theme-filter`, `#cadence-filter`)
 - **CAT-08.** Premere «Azzera filtri» → ricerca e filtri si svuotano e tornano tutti i risultati [#38]. (selettore: `#reset-filters`)
 - **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`)
@@ -808,7 +808,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - RIC-08: il campo che parte dalla mediana.
 - RIC-10: le frasi sotto la prima soglia e sopra l'ultima.
 - RIC-11: il campo vuoto.
-- CAT-06: ⌘K o Ctrl+K porta alla ricerca.
+- CAT-06: «/» porta alla ricerca.
 - CAT-11: la finestra del catalogo si chiude con × o Esc.
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.
