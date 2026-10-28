@@ -882,9 +882,9 @@ async function initializeComeVa(): Promise<void> {
 
 void initializeComeVa();
 
-// Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
-// petrolifero della Commissione europea). Si monta come Europa, Regioni e «Come va»: un modulo
-// suo, caricato solo qui.
+// Pagina «Busta paga» (/viaggio-di-un-euro): su 100 euro che l'azienda spende per te, quanti
+// arrivano sul tuo conto (Eurostat). Si monta come Europa, Regioni e «Come va»: un modulo suo,
+// caricato solo qui.
 async function initializeEuroJourney(): Promise<void> {
   const root = document.querySelector("[data-euro-journey]");
   if (!root) return;
@@ -909,7 +909,7 @@ async function initializeEuroJourney(): Promise<void> {
     });
   } catch (error) {
     console.error(error);
-    root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.textContent = t`I dati della busta paga non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
   } finally {
     // Le sagome dell'HTML tengono il posto finché la pagina non è disegnata, anche se fallisce.

@@ -48,15 +48,15 @@ void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un dat
   for (const page of ["viaggio-di-un-euro.html", "en/viaggio-di-un-euro.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    const gross = /data-lead-width="coins-bar-gross" style="width:(\d+)%"/.exec(html)?.[1];
-    assert.ok(gross !== undefined && Number(gross) > 50 && Number(gross) < 100, `${page}: la barra del lordo ha la sua larghezza nell'HTML`);
-    assert.equal(/data-lead="coins-mile-gross">(\d+)</.exec(html)?.[1], gross, `${page}: la barra del lordo è larga quanto la sua cifra`);
-    const stale = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross" style="width:1%"');
+    const gross = /data-lead-width="split-bar-employer" style="width:(\d+)%"/.exec(html)?.[1];
+    assert.ok(gross !== undefined && Number(gross) > 10 && Number(gross) < 50, `${page}: la barra dei contributi dell'azienda ha la sua larghezza nell'HTML`);
+    assert.equal(/data-lead="split-employer">(\d+)</.exec(html)?.[1], gross, `${page}: la barra è larga quanto la sua cifra`);
+    const stale = html.replace(`data-lead-width="split-bar-employer" style="width:${gross}%"`, 'data-lead-width="split-bar-employer" style="width:1%"');
     assert.notEqual(stale, html);
     assert.equal(withLeads(stale, lang), html, `${page}: la larghezza torna quella dello snapshot`);
-    const bare = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross"');
+    const bare = html.replace(`data-lead-width="split-bar-employer" style="width:${gross}%"`, 'data-lead-width="split-bar-employer"');
     assert.throws(() => withLeads(bare, lang), /data-lead-width senza style/);
-    const unknown = html.replace('data-lead-width="coins-bar-gross"', 'data-lead-width="senza-voce"');
+    const unknown = html.replace('data-lead-width="split-bar-employer"', 'data-lead-width="senza-voce"');
     assert.throws(() => withLeads(unknown, lang), /senza voce in LEAD_WIDTHS/);
   }
 });

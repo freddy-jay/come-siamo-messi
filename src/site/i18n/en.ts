@@ -1102,7 +1102,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Regional data are not available right now. Reload the page to try again.",
   "mld €": "bn €",
   "€ su 100": "€ per 100",
-  "€ al litro": "€ per litre",
   mln: "million",
   mila: "thousand",
   indice: "index",
@@ -1533,143 +1532,97 @@ export const EN: Readonly<Record<string, string>> = {
     "For {0} the breakdown by group is incomplete: we do not recalculate the shares on the groups that are available.",
   "L’indice di Gini, la misura ufficiale di concentrazione, da 0 (patrimoni tutti uguali) a 100 (tutto a una famiglia sola), nel {0} vale {1}.":
     "The Gini index, the official measure of concentration, from 0 (all wealth equal) to 100 (all held by a single household), was {1} in {0}.",
-  // Il viaggio di un euro (/viaggio-di-un-euro)
-  "I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.":
-    "The data on the journey of a euro are not available right now. Try reloading the page.",
-  "Il viaggio di un euro": "The journey of a euro",
-  "La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?":
-    "Your employer spends 100 euros on you. How many end up as shopping in your cart?",
-  "{0}.": "{0}.",
-  "Stipendio basso: {0} su 100. Stipendio alto: {1}.": "Low wage: {0} out of 100. High wage: {1}.",
-  "Sul tuo conto ne arrivano {0}; {1} sono IVA e accise in quello che compri.": "{0} reach your bank account; {1} are VAT and excise in what you buy.",
-  "Accisa {0}, IVA {1}: e {2} di quell’IVA si pagano sull’accisa, una tassa sulla tassa.":
-    "Excise {0}, VAT {1}: and {2} of that VAT is paid on the excise, a tax on a tax.",
-  "Euro di spesa nel carrello su 100 euro che l’azienda spende per te, dal {0} al {1}, per stipendio basso, medio e alto. I valori sono nella tabella.":
-    "Euros of shopping in the cart out of 100 euros your employer spends on you, from {0} to {1}, for the low, average and high wage. The values are in the table.",
-  "Se contributi e tasse si pagassero per primi, con lo stipendio medio si lavorerebbe per loro dal 1° gennaio al {0}: il {1} di quello che l’azienda spende per te. È un modo di leggere la stessa quota, calcolato dal portale; i contributi finanziano anche la pensione di chi li versa.":
-    "If contributions and taxes were paid first, on the average wage you would work for them from 1 January to {0}: {1} of what your employer spends on you. It is another way of reading the same share, computed by the portal; contributions also fund the pension of whoever pays them.",
-  "Eurostat · Commissione europea": "Eurostat · European Commission",
-  "Le aliquote IVA sono parametri curati a mano. Accanto a ciascuna c’è la norma, con il link al testo ufficiale:":
-    "VAT rates are parameters curated by hand. Next to each is the law, linked to the official text:",
-  "Fonte: {0}, aggiornato alla settimana del {1}.": "Source: {0}, updated to the week of {1}.",
-  "Tabella: un litro di benzina, anno per anno": "Table: a litre of petrol, year by year",
-  "Tocca un anno per vederne il litro in cima alla scheda.": "Tap a year to see its litre at the top of the card.",
-  "Fonte: Eurostat, {0} · {1}; {2}; {3}.": "Source: Eurostat, {0} · {1}; {2}; {3}.",
-  "Calcolo del portale: come se tutto il netto andasse in un solo tipo di spesa. Per pane e latte, bar e ristorante, vestiti e telefono conta solo l’IVA, alle aliquote di legge: le norme sono nell’elenco in fondo alla pagina.":
-    "Portal calculation: as if all net pay went on one kind of spending. For bread and milk, bars and restaurants, clothes and a phone only VAT counts, at the statutory rates: the laws are listed at the bottom of the page.",
-  "Tabella dei carrelli": "Table of the carts",
-  "Fonte: Eurostat, {0} · {1} · {2}; {3}.": "Source: Eurostat, {0} · {1} · {2}; {3}.",
-  "Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): {0} Sul grafico ogni interruzione è una linea tratteggiata.":
-    "Up to 2023 the estimates are the OECD’s, from 2024 the Commission’s Joint Research Centre’s (EUROMOD): {0} On the chart each break is a dashed line.",
-  "La pagina segue tre single: stipendio basso (67% del medio), medio e alto (167%). Eurostat pubblica anche una famiglia con due figli, ma gli assegni per i figli non vengono da quello che spende l’azienda: sugli stessi 100 euro la sua risposta non si confronta con le altre, e qui non c’è.":
-    "The page follows three single people: low wage (67% of the average), average and high (167%). Eurostat also publishes a family with two children, but child benefits do not come from what the employer spends: on the same 100 euros its answer cannot be compared with the others, so it is not shown here.",
-  "IVA e accise della spesa media sono il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche ({0}) diviso la spesa per consumi finali delle famiglie ({1}): una stima del portale, un po’ per eccesso perché parte di IVA e accise la pagano imprese ed enti pubblici, un po’ per difetto perché altre imposte sui consumi restano fuori. I contributi pagano anche la pensione di chi li versa.":
-    "VAT and excise on average spending are the revenue from VAT, excise and consumption taxes of all general government ({0}) divided by household final consumption expenditure ({1}): a portal estimate, slightly too high because businesses and public bodies pay part of VAT and excise, slightly too low because other consumption taxes are left out. Contributions also pay for the pension of whoever pays them.",
-  "Quello che l’azienda spende per te (per Eurostat è il costo del lavoro), stipendio lordo, contributi a carico del lavoratore, imposte sul reddito e netto sono di Eurostat ({0}): il modello fiscale con cui la Commissione europea confronta i paesi. Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). I contributi che versa l’azienda sono la differenza fra quel costo e il lordo. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat ({1}).":
-    "What your employer spends on you (Eurostat calls it labour cost), gross wage, employee contributions, income tax and net pay come from Eurostat ({0}): the tax model the European Commission uses to compare countries. The average wage is the average gross wage of people working in industry and services (NACE sections B to N; up to 2007, C to K). The contributions your employer pays are the difference between that cost and the gross wage. Check: the tax wedge recomputed by the portal matches the one Eurostat publishes ({1}).",
-  "Tabella: euro nel carrello su 100, anno per anno": "Table: euros in the cart out of 100, year by year",
+  // Busta paga (/viaggio-di-un-euro)
+  "I dati della busta paga non sono disponibili in questo momento. Riprova ricaricando la pagina.":
+    "The payslip data are not available right now. Try reloading the page.",
+  "Busta paga": "Payslip",
+  "Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto?": "Of 100 euros your employer spends on you, how many reach your bank account?",
+  "Contributi dell’azienda e tuoi, imposte sul reddito e netto, per uno stipendio basso, medio e alto, dal 2002 a oggi. Dati Eurostat.":
+    "Employer and employee social contributions, income tax and net pay, for a low, average and high wage, from 2002 to today. Eurostat data.",
+  "allo stipendio basso": "on the low wage",
+  "allo stipendio medio": "on the average wage",
+  "allo stipendio alto": "on the high wage",
+  "Stipendio medio di {0} lordi l’anno, lavoratore single. I contributi pagati dall’azienda ({1}) non compaiono in busta paga: il lordo che leggi è {2}.":
+    "Average wage of {0} gross a year, single worker. The contributions your employer pays ({1}) do not appear on the payslip: the gross pay you read there is {2}.",
+  "Sul conto arrivano anche {0} di trasferimenti, che Eurostat conta a parte.": "{0} of transfers, which Eurostat counts separately, also reach the account.",
+  "Sul tuo conto, con lo stipendio medio, nel {0}": "In your account, on the average wage, in {0}",
+  "I contributi sono {0} su 100 per tutti e tre: a cambiare sono le imposte sul reddito, da {1} a {2}.":
+    "Contributions are {0} out of 100 for all three: what changes is income tax, from {1} to {2}.",
+  "I contributi vanno da {0} a {1} su 100, le imposte sul reddito da {2} a {3}.": "Contributions range from {0} to {1} out of 100, income tax from {2} to {3}.",
+  "Nel netto ci sono anche trasferimenti che Eurostat conta a parte: {0}.": "Net pay also includes transfers that Eurostat counts separately: {0}.",
+  "Sul tuo conto, dallo stipendio basso a quello alto, nel {0}": "In your account, from the low wage to the high one, in {0}",
+  "Da {0} a {1} su 100": "From {0} to {1} out of 100",
+  "{0} lordi l’anno": "{0} gross a year",
+  "lo stesso": "the same",
+  "Rispetto al {0}, lo stipendio basso tiene {1}, il medio {2}, l’alto {3}.":
+    "Compared with {0}, the low wage keeps {1}, the average wage {2}, the high wage {3}.",
+  "Dal {0} Eurostat calcola con un altro modello: la serie anno per anno è nei dettagli.":
+    "From {0} Eurostat calculates with a different model: the year-by-year series is in the details.",
+  "Quanto tiene in più lo stipendio basso rispetto a quello alto, su 100": "How much more the low wage keeps than the high one, out of 100",
+  "{0} nel {1}, {2} nel {3}": "{0} in {1}, {2} in {3}",
+  "Fonte: Eurostat, {0}; {1}.": "Source: Eurostat, {0}; {1}.",
+  "La busta paga dello stipendio medio nel {0}, euro l’anno": "The payslip of the average wage in {0}, euros a year",
+  "Contributi pagati dall’azienda": "Contributions paid by your employer",
+  "Contributi pagati da te": "Contributions paid by you",
+  "Imposte sul reddito": "Income tax",
+  "Sul tuo conto": "In your account",
+  "Trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a stipendio, contributi o imposte.":
+    "Transfers: the part of published net pay that Eurostat does not attribute to wages, contributions or taxes.",
+  "I 100 euro sono tutto quello che l’azienda spende per te: il tuo stipendio lordo più i contributi che versa lei (per Eurostat è il costo del lavoro). Lordo, contributi a carico del lavoratore, imposte sul reddito e netto sono di Eurostat ({0}): il modello fiscale con cui la Commissione europea confronta i paesi. I contributi che versa l’azienda sono la differenza fra quel costo e il lordo. Verifica: il cuneo fiscale ricalcolato dal portale coincide con quello pubblicato da Eurostat ({1}).":
+    "The 100 euros are everything your employer spends on you: your gross pay plus the contributions it pays itself (for Eurostat this is the labour cost). Gross pay, employee contributions, income tax and net pay come from Eurostat ({0}): the tax model the European Commission uses to compare countries. The contributions your employer pays are the difference between that cost and gross pay. Check: the tax wedge recalculated by this site matches the one Eurostat publishes ({1}).",
+  "Le quote su 100 sono un calcolo del portale. Quello che arriva sul conto si arrotonda all’intero; contributi e imposte si dividono il resto, ognuno a meno di un punto dalla sua quota vera, così le righe fanno 100. Nello scontrino hanno un decimale.":
+    "The shares out of 100 are this site’s calculation. What reaches your account is rounded to a whole number; contributions and taxes share the rest, each less than one point from its true share, so the rows add up to 100. In the receipt they have one decimal.",
+  "Tabella dei tre stipendi": "Table of the three wages",
+  "Eurostat segue tre lavoratori single senza figli: con lo stipendio basso (il 67% del medio), con quello medio e con quello alto (il 167%). Lo stipendio medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). I contributi sono quasi una quota fissa del lordo; le imposte sul reddito crescono più che in proporzione, perché l’IRPEF ha aliquote che salgono per scaglioni.":
+    "Eurostat follows three single workers without children: on the low wage (67% of the average), on the average wage and on the high wage (167%). The average wage is the average gross pay of people working in industry and services (sections B to N of the NACE classification; up to 2007 C to K). Contributions are almost a fixed share of gross pay; income tax grows more than proportionally, because IRPEF has rates that rise by bracket.",
+  "Eurostat pubblica anche una famiglia con due figli, ma gli assegni per i figli non vengono da quello che spende l’azienda: sugli stessi 100 euro la sua risposta non si confronta con le altre, e qui non c’è.":
+    "Eurostat also publishes a family with two children, but child allowances do not come from what the employer spends: on the same 100 euros its answer cannot be compared with the others, so it is not shown here.",
+  "Lordo l’anno": "Gross a year",
+  "L’azienda spende": "Employer spends",
+  Imposte: "Taxes",
+  "Sul conto": "In your account",
+  "{0}: euro l’anno, poi su 100 euro che l’azienda spende per te (contributi dell’azienda e tuoi insieme). Le quote sono un calcolo del portale su dati Eurostat.":
+    "{0}: euros a year, then out of 100 euros your employer spends on you (employer and employee contributions together). The shares are this site’s calculation on Eurostat data.",
+  Stipendio: "Wage",
+  "Tabella: euro sul conto su 100, anno per anno": "Table: euros in your account out of 100, year by year",
+  "I tre profili sono ridefiniti ogni anno sul salario medio di quell’anno: lo stipendio basso del {0} e quello di oggi stanno nello stesso punto della scala dei salari, non sono la stessa cifra in euro.":
+    "The three profiles are redefined every year on that year’s average wage: the low wage of {0} and today’s sit at the same point on the wage scale, they are not the same amount in euros.",
+  "Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): {0} Sul grafico ogni interruzione è una linea tratteggiata, e il confronto con il {1} la attraversa.":
+    "Up to 2023 the estimates are the OECD’s, from 2024 the Commission’s Joint Research Centre’s (EUROMOD): {0} On the chart each break is a dashed line, and the comparison with {1} crosses it.",
+  "Dati acquisiti il {0}. Non sono dati BDAP: Eurostat è una fonte esterna dichiarata.":
+    "Data retrieved on {0}. These are not BDAP data: Eurostat is a declared external source.",
+  "Euro che arrivano sul conto su 100 euro che l’azienda spende per te, dal {0} al {1}, per stipendio basso, medio e alto. I valori sono nella tabella.":
+    "Euros that reach your account out of 100 euros your employer spends on you, from {0} to {1}, for the low, average and high wage. The values are in the table.",
+  "Euro che arrivano sul conto su 100 euro che l’azienda spende per te: calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.":
+    "Euros that reach your account out of 100 euros your employer spends on you: this site’s calculation on Eurostat data; (b) marks the years in which Eurostat breaks the series because the calculation model changes.",
+  "{0} su 100 arrivano sul tuo conto.": "{0} out of 100 reach your bank account.",
+  "Con lo stipendio medio, nel {0}: il resto va in contributi ({1}, soprattutto per la pensione) e imposte sul reddito ({2}).":
+    "On the average wage, in {0}: the rest goes to social contributions ({1}, mostly for pensions) and income tax ({2}).",
   "Dal {0} a oggi": "From {0} to today",
   "I contributi, i tuoi e quelli dell’azienda, non spariscono: servono soprattutto a pagare le pensioni di oggi e costruiscono il tuo diritto alla pensione di domani. Le imposte pagano i servizi pubblici.":
     "Contributions, yours and your employer’s, do not vanish: they mostly pay today’s pensions and build your right to tomorrow’s pension. Taxes pay for public services.",
-  "I 100 euro sono tutto quello che l’azienda spende per te: il tuo stipendio lordo più i contributi che versa lei. Il netto è quello che arriva sul tuo conto. La spesa nel carrello non sono soldi che ricevi: è quanto valgono le cose che compri se spendi tutto il netto nella spesa media, tolte IVA e accise, che stanno nel prezzo. Lo stipendio medio è di {0} lordi l’anno nel {1}: la media di chi lavora nell’industria e nei servizi, qui per un lavoratore single.":
-    "The 100 euros are everything your employer spends on you: your gross pay plus the contributions it pays itself. Net pay is what reaches your bank account. The shopping in your cart is not money you receive: it is what the things you buy are worth if you spend all your net pay on the average basket, without the VAT and excise that are inside the price. The average wage is {0} gross a year in {1}: the average of people working in industry and services, here for a single worker.",
-  "accisa e IVA, dai prezzi del Bollettino petrolifero": "excise and VAT, from the Weekly Oil Bulletin prices",
-  "IVA e accise di tutto quello che comprano le famiglie, stima del portale": "VAT and excise on everything households buy, portal estimate",
-  "{0} di tasse su {1}": "{0} of taxes out of {1}",
-  "Benzina, {0}, media dell’anno": "Petrol, {0}, yearly average",
-  "Da {0} {1} a {2} {3}": "From {0} {1} to {2} {3}",
-  "{0}, {1}: euro nel carrello su 100": "{0}, {1}: euros in the cart out of 100",
-  "{0}, {1}: spesa nel carrello su 100 euro che l’azienda spende per te": "{0}, {1}: shopping in the cart out of 100 euros your employer spends on you",
-  "con vestiti e telefono": "with clothes and a phone",
-  "al bar e al ristorante": "at bars and restaurants",
-  "con pane e latte": "with bread and milk",
-  "con la benzina": "with petrol",
-  "con la spesa media": "with average spending",
-  "Da quello che l’azienda spende per te al carrello, passando per lordo e netto: contributi, imposte, IVA e accise, dal 2002 a oggi. Dati Eurostat e Commissione europea.":
-    "From what your employer spends on you to the shopping cart, by way of gross and net pay: contributions, taxes, VAT and excise, from 2002 to today. Eurostat and European Commission data.",
-  "già nel {0}": "already in {0}",
   "Stipendio basso": "Low wage",
   "Stipendio medio": "Average wage",
   "Stipendio alto": "High wage",
   Famiglia: "Family",
-  "Spesa media": "Average spending",
-  Benzina: "Petrol",
-  "Pane e latte": "Bread and milk",
-  "Bar e ristorante": "Café and restaurant",
-  "Vestiti e telefono": "Clothes and a phone",
-  "IVA al {0}": "{0} VAT",
-  "IVA al {0}, al {1} dal {2}": "{0} VAT, {1} from {2}",
-  "IVA e accise": "VAT and excise",
-  IVA: "VAT",
   basso: "low",
   medio: "average",
   alto: "high",
-  "Contributi che versa l’azienda": "Contributions your employer pays",
-  "Contributi che versi tu": "Contributions you pay",
-  "Imposte sul tuo reddito": "Taxes on your income",
-  "Spesa nel carrello": "Shopping in your cart",
-  "Nel carrello": "In the cart",
-  "Bollettino petrolifero della Commissione europea": "European Commission Weekly Oil Bulletin",
-  "Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno. La benzina paga l’IVA ordinaria ({0}), calcolata sul prezzo che comprende già l’accisa ({1}): per questo l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse, e una parte dell’IVA cade sull’accisa.":
-    "For petrol the portal uses the weekly prices with and without taxes from the European Commission Weekly Oil Bulletin, averaged over the year. Petrol pays the standard VAT rate ({0}), charged on a price that already includes excise ({1}): that is why excise is the difference between the price without VAT and the price without taxes, and part of the VAT falls on the excise.",
   "Fonte: {0}": "Source: {0}",
   "{0} su 100": "{0} out of 100",
   "Per 100 euro di lordo in busta paga": "For 100 euros of gross pay on the payslip",
   "è quanto spende l’azienda: il tuo lordo più i contributi che versa lei":
     "is what your employer spends: your gross pay plus the contributions it pays itself",
   "{0}\u00a0euro": "{0}\u00a0euros",
-  "Per mettere 1 euro di spesa nel carrello": "To put 1 euro of shopping in the cart",
-  "è quanto deve spendere l’azienda per te": "is what your employer has to spend on you",
-  "Ultima settimana pubblicata, {0}": "Latest published week, {0}",
-  "{0} al litro": "{0} a litre",
-  "di cui {0} di tasse": "of which {0} in taxes",
   "Il grafico non è disponibile: i valori sono nella tabella qui sotto.": "The chart is not available: the values are in the table below.",
   "Quello che l’azienda spende per te": "What your employer spends on you",
   "Il tuo lordo in busta paga": "Your gross pay, on the payslip",
-  "Altri trasferimenti": "Other transfers",
-  "Il tuo netto, sul conto": "Your net pay, in your account",
-  "Netto più trasferimenti": "Net pay plus transfers",
-  "Altri trasferimenti: la parte del netto pubblicato che Eurostat non attribuisce a imposte, contributi o assegni per i figli.":
-    "Other transfers: the part of the published net pay that Eurostat does not assign to taxes, contributions or child allowances.",
-  "IVA e accise: stima del portale, il {0} della spesa, cioè il gettito di IVA e accise diviso i consumi delle famiglie nel {1}.":
-    "VAT and excise: the portal's estimate, {0} of spending, that is VAT and excise revenue divided by household consumption in {1}.",
-  "Lo scontrino del tuo euro: {0}, {1}, euro l’anno": "Your euro's receipt: {0}, {1}, euros a year",
   "Euro l’anno": "Euros a year",
   "Su 100\u00a0€": "Per €100",
-  "Il giorno di liberazione": "Tax freedom day",
-  "Dal 1° gennaio al {0} per contributi e tasse, poi per te": "From 1 January to {0} for contributions and taxes, then for you",
-  "Contributi e tasse": "Contributions and taxes",
-  "Per te": "For you",
   "nuovo modello": "new model",
-  "Prodotto e distribuzione": "Product and distribution",
-  Accisa: "Excise",
-  "IVA sul prodotto": "VAT on the product",
-  "IVA sull’accisa": "VAT on the excise",
-  "Accisa e IVA": "Excise and VAT",
-  "Prezzo medio di un litro di benzina e tasse, anno per anno dal {0}": "Average price of a litre of petrol and its taxes, year by year from {0}",
-  Prezzo: "Price",
-  "Benzina, media delle settimane dell’anno, euro al litro. Accisa e IVA sull’accisa sono calcoli del portale.":
-    "Petrol, average of the year's weeks, euros per litre. Excise and VAT on the excise are the portal's calculations.",
-  "Senza tasse": "Without taxes",
-  "Tasse sul prezzo": "Taxes in the price",
   Inflazione: "Inflation",
-  "IVA ordinaria {0} ({1})": "Standard VAT {0} ({1})",
-  "IVA ridotta {0}": "Reduced VAT {0}",
-  "IVA minima {0}": "Super-reduced VAT {0}",
-  "Dati acquisiti il {0}; Bollettino petrolifero aggiornato alla settimana del {1}. Non sono dati BDAP: sono fonti esterne dichiarate.":
-    "Data retrieved on {0}; Oil Bulletin updated to the week of {1}. These are not BDAP data: they are declared external sources.",
-  "Su 100\u00a0€ che l’azienda spende per te: {0}, {1}. Calcolo del portale su dati Eurostat e del Bollettino petrolifero della Commissione europea.":
-    "Out of €100 your employer spends on you: {0}, {1}. Portal calculation on Eurostat and European Commission Oil Bulletin data.",
-  Carrello: "Cart",
-  "Costo per 1\u00a0€": "Cost per €1",
-  "La spesa media usa la stima di IVA e accise del portale, il {0} della spesa nel {1}; la benzina il prezzo medio dell’anno con e senza tasse; gli altri carrelli la sola IVA di legge.":
-    "Average spending uses the portal's estimate of VAT and excise, {0} of spending in {1}; petrol uses the year's average price with and without taxes; the other carts use statutory VAT only.",
-  "Dal {0} a oggi, anno per anno": "From {0} to today, year by year",
-  "Euro di spesa nel carrello su 100 euro che l’azienda spende per te (spesa media). Calcolo del portale su dati Eurostat; (b) segna gli anni in cui Eurostat interrompe la serie perché cambia il modello di calcolo.":
-    "Euros of shopping in the cart out of 100 euros your employer spends on you (average spending). Portal calculation on Eurostat data; (b) marks the years in which Eurostat breaks the series because the calculation model changes.",
   "Eurostat segnala il {0} come interruzione di serie.": "Eurostat flags {0} as a break in the series.",
   "Eurostat segnala come interruzioni di serie gli anni {0}.": "Eurostat flags the years {0} as breaks in the series.",
-  "{0}: {1} di tasse su {2} al litro": "{0}: {1} of taxes on {2} a litre",
   "previsione definitiva": "final forecast",
   impegni: "commitments",
   accertato: "assessed",

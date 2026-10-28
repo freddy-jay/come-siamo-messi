@@ -207,7 +207,7 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
       return {
         file,
         acquiredAt: value.source.retrievedAt,
-        period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}, benzina fino alla settimana del ${value.fuel.latest.date}`
+        period: `redditi ${value.coverage.startYear}-${value.coverage.latestYear}`
       };
     }
     case "territorial-accounts.json": {

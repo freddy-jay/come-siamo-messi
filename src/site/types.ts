@@ -1310,8 +1310,8 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
 }
 
 // ---------------------------------------------------------------------------
-// public/data/euro-journey.json — il viaggio di un euro, dal costo del lavoro al carrello
-// (Eurostat, Bollettino petrolifero della Commissione europea, aliquote di legge curate a mano)
+// public/data/euro-journey.json — dall'azienda al tuo conto: costo del lavoro, contributi,
+// imposte e netto (Eurostat)
 // ---------------------------------------------------------------------------
 
 // I quattro casi standard del modello fiscale che Eurostat pubblica: single senza figli al 67%,
@@ -1327,32 +1327,10 @@ export interface EuroJourneyDataset {
   readonly updated: string;
 }
 
-// Il Bollettino petrolifero settimanale della Commissione europea (DG Energia): la pagina da cui
-// si ricava il file, il file letto e la settimana più recente che contiene.
-export interface EuroJourneyOilBulletin {
-  readonly pageUrl: string;
-  readonly fileUrl: string;
-  readonly latestWeek: string;
-}
-
-// Le due regole di legge che la scomposizione del litro usa senza essere aliquote della serie: la
-// benzina paga l'IVA ordinaria (non è fra i beni ad aliquota ridotta) e l'IVA si calcola sul prezzo
-// che comprende l'accisa.
-export type EuroJourneyLawId = "petrolVat" | "vatOnExcise";
-
-// Una regola di legge: la norma con articolo e comma, e l'indirizzo del testo ufficiale.
-export interface EuroJourneyLaw {
-  readonly id: EuroJourneyLawId;
-  readonly reference: string;
-  readonly url: string;
-}
-
 export interface EuroJourneySource {
   readonly label: string;
   readonly retrievedAt: string;
   readonly datasets: readonly EuroJourneyDataset[];
-  readonly oilBulletin: EuroJourneyOilBulletin;
-  readonly laws: readonly EuroJourneyLaw[];
 }
 
 // Un anno di uno dei casi: importi annui in euro, come li pubblica Eurostat (earn_nt_net).
@@ -1377,69 +1355,8 @@ export interface EuroJourneyCase {
   readonly years: readonly EuroJourneyEarnings[];
 }
 
-// Un anno dei consumi: gettito di IVA (D211) e di accise e imposte di consumo (D214A) di tutte le
-// amministrazioni pubbliche, e spesa per consumi finali delle famiglie (P31_S14). Milioni di euro
-// correnti, come pubblicati.
-export interface EuroJourneyConsumption {
-  readonly year: number;
-  readonly vat: number;
-  readonly excise: number;
-  readonly householdSpending: number;
-}
-
-// Il prezzo medio di un litro di benzina, con e senza tasse, in euro al litro. La pagina chiede
-// quante tasse ci sono in un litro di benzina: il gasolio non entra nello snapshot.
-export interface EuroJourneyFuelPrice {
-  readonly withTaxes: number;
-  readonly withoutTaxes: number;
-}
-
-// La media delle settimane di un anno solare completo: weeks dice quante ne ha pubblicate la fonte.
-export interface EuroJourneyFuelYear {
-  readonly year: number;
-  readonly weeks: number;
-  readonly petrol: EuroJourneyFuelPrice;
-}
-
-// L'ultima settimana pubblicata, che può cadere in un anno non ancora concluso.
-export interface EuroJourneyFuelWeek {
-  readonly date: string;
-  readonly petrol: EuroJourneyFuelPrice;
-}
-
-export interface EuroJourneyFuel {
-  readonly years: readonly EuroJourneyFuelYear[];
-  readonly latest: EuroJourneyFuelWeek;
-}
-
-// Il rendimento medio annuo del titolo di Stato decennale (criterio di convergenza), in percento.
-export interface EuroJourneyYield {
-  readonly year: number;
-  readonly value: number;
-}
-
-// Un'aliquota di legge: la data da cui vale (null se era già in vigore all'inizio della serie),
-// la misura in percento, la norma che la fissa (con articolo e comma) e l'indirizzo del testo
-// ufficiale su cui la si ritrova. Sono parametri curati a mano, non una serie scaricata.
-export interface EuroJourneyRate {
-  readonly since: string | null;
-  readonly rate: number;
-  readonly reference: string;
-  readonly url: string;
-}
-
-export interface EuroJourneyRates {
-  readonly vatStandard: readonly EuroJourneyRate[];
-  readonly vatReduced: readonly EuroJourneyRate[];
-  readonly vatSuperReduced: readonly EuroJourneyRate[];
-  readonly governmentBonds: readonly EuroJourneyRate[];
-  readonly otherInvestments: readonly EuroJourneyRate[];
-  readonly stampDuty: readonly EuroJourneyRate[];
-}
-
-// Gli anni che la pagina può raccontare: quelli in cui ci sono sia i redditi sia i consumi.
-// breakYears sono tutti gli anni segnati "b" nei redditi di almeno un caso, in ordine: la pagina
-// li segna tutti, e ferma i confronti prima del primo.
+// Gli anni che la pagina può raccontare: quelli che hanno tutti e quattro i casi. breakYears sono
+// tutti gli anni segnati "b" nei redditi di almeno un caso, in ordine: la pagina li segna tutti.
 export interface EuroJourneyCoverage {
   readonly startYear: number;
   readonly latestYear: number;
@@ -1450,54 +1367,20 @@ export interface EuroJourneySnapshot {
   readonly source: EuroJourneySource;
   readonly coverage: EuroJourneyCoverage;
   readonly cases: readonly EuroJourneyCase[];
-  readonly consumption: readonly EuroJourneyConsumption[];
-  readonly fuel: EuroJourneyFuel;
-  readonly bondYields: readonly EuroJourneyYield[];
-  readonly rates: EuroJourneyRates;
-}
-
-const EURO_JOURNEY_RATE_KEYS = ["vatStandard", "vatReduced", "vatSuperReduced", "governmentBonds", "otherInvestments", "stampDuty"] as const;
-
-// Ogni riga di un elenco è un oggetto con i numeri indicati.
-function rowsHaveNumbers(list: unknown, keys: readonly string[]): boolean {
-  return Array.isArray(list) && list.every(row => isRecord(row) && hasNumbers(row, keys));
-}
-
-const EURO_JOURNEY_LAW_IDS = ["petrolVat", "vatOnExcise"] as const satisfies readonly EuroJourneyLawId[];
-
-// La benzina, con il prezzo al litro con e senza tasse.
-function hasFuelPrices(value: Readonly<Record<string, unknown>>): boolean {
-  const price = recordAt(value, "petrol");
-  return price !== undefined && hasNumbers(price, ["withTaxes", "withoutTaxes"]);
-}
-
-// Un'aliquota di legge: data di partenza (o null), misura, norma e indirizzo del testo ufficiale.
-function isJourneyRate(value: unknown): boolean {
-  return (
-    isRecord(value) && (value["since"] === null || typeof value["since"] === "string") && hasNumbers(value, ["rate"]) && hasStrings(value, ["reference", "url"])
-  );
-}
-
-// Le regole di legge della fonte: le due attese, ciascuna con norma e indirizzo.
-function hasJourneyLaws(source: Readonly<Record<string, unknown>>): boolean {
-  const laws = source["laws"];
-  return Array.isArray(laws) && EURO_JOURNEY_LAW_IDS.every(id => laws.some(law => isRecord(law) && law["id"] === id && hasStrings(law, ["reference", "url"])));
 }
 
 export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["cases", "consumption", "bondYields"])) return false;
+  if (!isRecord(value) || !hasRecordArrays(value, ["cases"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
   const datasets = source["datasets"];
   if (!Array.isArray(datasets) || !datasets.every(dataset => isRecord(dataset) && hasStrings(dataset, ["id", "code", "apiUrl", "updated"]))) return false;
-  const bulletin = recordAt(source, "oilBulletin");
-  if (bulletin === undefined || !hasStrings(bulletin, ["pageUrl", "fileUrl", "latestWeek"])) return false;
-  if (!hasJourneyLaws(source)) return false;
   const coverage = recordAt(value, "coverage");
   if (coverage === undefined || !hasNumbers(coverage, ["startYear", "latestYear"])) return false;
   const breakYears = coverage["breakYears"];
   if (!Array.isArray(breakYears) || !breakYears.every(year => typeof year === "number")) return false;
-  // Ogni caso ha i suoi anni, e ogni anno i sei importi che la pagina legge riga per riga.
+  // Ogni caso ha i suoi anni, e ogni anno i sei importi che la pagina legge riga per riga: un campo
+  // mancante diventerebbe un NaN a valle invece di un errore sullo snapshot.
   const cases = value["cases"];
   if (!Array.isArray(cases)) return false;
   for (const item of cases) {
@@ -1509,24 +1392,7 @@ export function isEuroJourneySnapshot(value: unknown): value is EuroJourneySnaps
       if (!hasStrings(row, ["flag"])) return false;
     }
   }
-  // Consumi, rendimenti e carburante entrano nei calcoli della pagina: un campo mancante
-  // diventerebbe un NaN a valle invece di un errore sullo snapshot.
-  if (!rowsHaveNumbers(value["consumption"], ["year", "vat", "excise", "householdSpending"])) return false;
-  if (!rowsHaveNumbers(value["bondYields"], ["year", "value"])) return false;
-  const fuel = recordAt(value, "fuel");
-  if (fuel === undefined || !rowsHaveNumbers(fuel["years"], ["year", "weeks"])) return false;
-  const fuelYears = fuel["years"];
-  if (!Array.isArray(fuelYears) || !fuelYears.every(row => isRecord(row) && hasFuelPrices(row))) return false;
-  const latest = recordAt(fuel, "latest");
-  if (latest === undefined || !hasStrings(latest, ["date"]) || !hasFuelPrices(latest)) return false;
-  const rates = recordAt(value, "rates");
-  return (
-    rates !== undefined &&
-    EURO_JOURNEY_RATE_KEYS.every(key => {
-      const list = rates[key];
-      return Array.isArray(list) && list.every(isJourneyRate);
-    })
-  );
+  return true;
 }
 
 // ---------------------------------------------------------------------------

@@ -137,9 +137,9 @@ export const NAV_LINKS = [
   {
     href: "/viaggio-di-un-euro",
     group: "tu",
-    label: t`Il viaggio di un euro`,
-    question: t`La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?`,
-    blurb: t`Da quello che l’azienda spende per te al carrello, passando per lordo e netto: contributi, imposte, IVA e accise, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
+    label: t`Busta paga`,
+    question: t`Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto?`,
+    blurb: t`Contributi dell’azienda e tuoi, imposte sul reddito e netto, per uno stipendio basso, medio e alto, dal 2002 a oggi. Dati Eurostat.`
   },
   {
     href: "/redditi",

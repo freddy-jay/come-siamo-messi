@@ -37,21 +37,6 @@ void test("ogni variabile dichiarata la legge qualcuno", async () => {
 const BUILT: ReadonlyMap<string, string> = new Map([
   ["theme-switch-header", "src/site/app/theme-switch.ts: theme-switch-${place}"],
   ["theme-switch-panel", "src/site/app/theme-switch.ts: theme-switch-${place}"],
-  // Il viaggio di un euro: le righe dello scontrino, le quattro parti del litro e la sua legenda,
-  // le quattro linee del risparmio nella legenda in HTML.
-  ["is-total", "src/site/euro-journey.ts: is-${kind}"],
-  ["is-sum", "src/site/euro-journey.ts: is-${kind}"],
-  ["journey-litre-product", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-excise", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-vat", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-vat-excise", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-key-product", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-excise", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-vat", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-vat-excise", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["is-needed", "src/site/euro-journey.ts: is-${key}"],
-  ["is-bondGross", "src/site/euro-journey.ts: is-${key}"],
-  ["is-bondNet", "src/site/euro-journey.ts: is-${key}"],
   // Il vocabolario: i tre scaglioni IRPEF dell'esempio.
   ["slice-1", "src/site/vocabolario.ts: slice-${index + 1}"],
   ["slice-2", "src/site/vocabolario.ts: slice-${index + 1}"],

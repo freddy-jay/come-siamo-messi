@@ -16,7 +16,7 @@
 //
 // Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
-// LEAD_WIDTHS con quel nome (le quattro tappe della scala di /viaggio-di-un-euro).
+// LEAD_WIDTHS con quel nome (le barre e i punti delle schede di /viaggio-di-un-euro).
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
@@ -31,7 +31,7 @@ import {
   taxFigures,
   taxLead
 } from "../src/site/come-va-model.ts";
-import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
+import { PAGE_CASE_IDS, PART_IDS, euroJourneyLeadInput, journeyFigures as pageJourneyFigures, type JourneyFigures } from "../src/site/euro-journey-model.ts";
 import {
   accountLatestCardFigure,
   type CardFigure,
@@ -117,14 +117,13 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
 }
 
 // La frase del viaggio di un euro: i numeri dal modello, il testo da leads.ts.
-function journeyLead(t: Translate): EuroJourneyLead | null {
-  const input = euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot));
-  return input === null ? null : euroJourneyLead(t, input);
+function journeyLead(t: Translate): EuroJourneyLead {
+  return euroJourneyLead(t, euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot)));
 }
 
-// Le tre schede del viaggio, intere alla prima resa: risposte, scala, carrelli e litro.
-function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFirstFigures | null {
-  return defaultJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
+// Le tre schede di /viaggio-di-un-euro, intere alla prima resa: risposte, righe, didascalie.
+function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFigures {
+  return pageJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
 }
 
 interface LeadContext {
@@ -207,8 +206,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
   "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
   "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null,
-  "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
-  "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
+  "euro-journey": ({ t }) => journeyLead(t).answer,
+  "euro-journey-detail": ({ t }) => journeyLead(t).detail,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
   ...lightCardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
   // /pensioni: le risposte delle altre due schede leggere, così nessuna scheda aspetta il JSON.
@@ -252,24 +251,21 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;
     return year === undefined ? null : taxReceiptFigure(t, locale, year);
   }),
-  // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
-  // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
-  // delle barre sta in LEAD_WIDTHS.
-  ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
-  ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-mile-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].value ?? null])),
-  ...Object.fromEntries(OUTFLOW_IDS.map(id => [`coins-step-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.outflows[id] ?? null])),
-  "coins-range": context => journeyFigures(context)?.range ?? null,
-  ...lightCardLeads("carts-card", context => journeyFigures(context)?.carts.answer ?? null),
-  ...Object.fromEntries(
-    (["food", "bar", "average", "goods", "fuel"] as const).map(basket => [
-      `carts-${basket}`,
-      (context: LeadContext) => journeyFigures(context)?.carts.values[basket] ?? null
-    ])
-  ),
-  "carts-withheld": context => journeyFigures(context)?.carts.withheld ?? null,
-  ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
-  "litre-product": context => journeyFigures(context)?.litre.product ?? null,
-  "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
+  // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima le quattro righe dei 100 euro,
+  // nella seconda i tre stipendi col loro lordo, nella terza il primo e l'ultimo anno; le larghezze
+  // delle barre e la posizione dei punti stanno in LEAD_WIDTHS.
+  ...lightCardLeads("split-card", context => journeyFigures(context).split.answer),
+  ...Object.fromEntries(PART_IDS.map(id => [`split-${id}`, (context: LeadContext) => journeyFigures(context).split.parts[id].value])),
+  "split-caption": context => journeyFigures(context).split.caption,
+  ...lightCardLeads("wages-card", context => journeyFigures(context).wages.answer),
+  ...Object.fromEntries(PAGE_CASE_IDS.map(id => [`wages-${id}`, (context: LeadContext) => journeyFigures(context).wages.rows[id].value])),
+  ...Object.fromEntries(PAGE_CASE_IDS.map(id => [`wages-gross-${id}`, (context: LeadContext) => journeyFigures(context).wages.rows[id].gross])),
+  "wages-caption": context => journeyFigures(context).wages.caption,
+  ...lightCardLeads("then-card", context => journeyFigures(context).then.answer),
+  ...Object.fromEntries(PAGE_CASE_IDS.map(id => [`then-${id}`, (context: LeadContext) => journeyFigures(context).then.rows[id].value])),
+  "then-first": context => journeyFigures(context).then.first,
+  "then-last": context => journeyFigures(context).then.last,
+  "then-caption": context => journeyFigures(context).then.caption,
   // /lavoro, /crescita, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "labour-caption": ({ t }) => labourCaption(t, "employed"),
@@ -316,11 +312,15 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
 };
 
-// Le larghezze scritte nello stile, una per nome: la barra di ogni tappa della scala del viaggio, in
-// percento di quello che l'azienda spende.
-export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = Object.fromEntries(
-  MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])
-);
+// Le larghezze scritte nello stile, una per nome, in percento dei 100 euro che l'azienda spende
+// (/viaggio-di-un-euro): la barra di ogni riga della prima e della seconda scheda, e nella terza il
+// tratto che va dallo zero a ciascuno dei due punti, che stanno sulla sua estremità.
+export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = Object.fromEntries([
+  ...PART_IDS.map(id => [`split-bar-${id}`, (context: LeadContext) => journeyFigures(context).split.parts[id].width] as const),
+  ...PAGE_CASE_IDS.map(id => [`wages-bar-${id}`, (context: LeadContext) => journeyFigures(context).wages.rows[id].width] as const),
+  ...PAGE_CASE_IDS.map(id => [`then-from-${id}`, (context: LeadContext) => journeyFigures(context).then.rows[id].from] as const),
+  ...PAGE_CASE_IDS.map(id => [`then-to-${id}`, (context: LeadContext) => journeyFigures(context).then.rows[id].to] as const)
+]);
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {
   return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));

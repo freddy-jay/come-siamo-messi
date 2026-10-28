@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta name="description" content="Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto: contributi dell’azienda e tuoi, imposte sul reddito e netto, per uno stipendio basso, medio e alto, dal 2002 a oggi. Dati Eurostat.">
     <link rel="canonical" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?">
-    <meta property="og:description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta property="og:title" content="Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto? Busta paga · Come siamo messi?">
+    <meta property="og:description" content="Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto: contributi dell’azienda e tuoi, imposte sul reddito e netto, per uno stipendio basso, medio e alto, dal 2002 a oggi. Dati Eurostat.">
     <meta property="og:url" content="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?</title>
+    <title>Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto? Busta paga · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,7 +47,7 @@
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
-        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
+        <a href="/viaggio-di-un-euro">Busta paga</a>
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
@@ -66,51 +66,48 @@
       <section class="analysis-section come-va-page journey-page" id="viaggio-di-un-euro">
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span></span> Eurostat · Commissione europea</p>
-            <h1>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h1>
+            <p class="eyebrow"><span></span> Eurostat</p>
+            <h1>Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto?</h1>
           </div>
           <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
-          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">53 su 100 arrivano sul tuo conto.</b> <span data-lead="euro-journey-detail">Con lo stipendio medio, nel 2025: il resto va in contributi (31, soprattutto per la pensione) e imposte sul reddito (16).</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
-          <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
-            <header class="playground-head"><div><h2 id="journey-coins-title">Il viaggio di 100 euro</h2><div class="playground-answer"><div><span data-lead="coins-card-label">Stipendio medio, 2025: spesa nel carrello su 100 euro che l’azienda spende per te</span><b data-lead="coins-card-value">45 su 100</b></div></div></div></header>
-            <div class="playground-stage"><ol class="bar-rows journey-stairs" aria-label="La scala di 100 euro che l’azienda spende per te: il lordo, il netto e la spesa nel carrello, con le uscite fra una tappa e l’altra">
-              <li class="bar-row bar-row-static journey-stair" data-milestone="company"><span class="bar-row-name">L’azienda spende per te</span><span class="bar-row-figure" data-lead="coins-mile-company">100</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-company" style="width:100%"></span></span><span class="journey-stair-note">il tuo lordo più i contributi che versa lei</span></li>
-              <li class="journey-cut" data-step="employer"><span>contributi che versa l’azienda</span><b data-lead="coins-step-employer">−24</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="gross"><span class="bar-row-name">Il tuo lordo in busta paga</span><span class="bar-row-figure" data-lead="coins-mile-gross">76</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-gross" style="width:76%"></span></span></li>
-              <li class="journey-cut" data-step="employee"><span>contributi che versi tu</span><b data-lead="coins-step-employee">−7</b></li>
-              <li class="journey-cut" data-step="incomeTax"><span>imposte sul tuo reddito</span><b data-lead="coins-step-incomeTax">−16</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="net"><span class="bar-row-name">Il tuo netto, sul conto</span><span class="bar-row-figure" data-lead="coins-mile-net">53</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-net" style="width:53%"></span></span></li>
-              <li class="journey-cut" data-step="consumption"><span>IVA e accise in quello che compri</span><b data-lead="coins-step-consumption">−8</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="cart"><span class="bar-row-name">Spesa nel carrello</span><span class="bar-row-figure" data-lead="coins-mile-cart">45</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="coins-bar-cart" style="width:45%"></span></span></li>
-            </ol></div>
-            <p class="card-caption"><span data-lead="coins-range">Stipendio basso: 52 su 100. Stipendio alto: 39.</span> Lavoratore single che spende tutto il netto nella spesa media; calcolo del portale su dati Eurostat.</p>
-            <details class="card-details" id="journey-coins-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-coins-details></div></details>
-          </article>
-          <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">
-            <header class="playground-head"><div><h2 id="journey-carts-title">Dipende da che cosa compri</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Stipendio medio, 2025: euro nel carrello su 100</span><b data-lead="carts-card-value">Da 50,5 € con pane e latte a 21,3 € con la benzina</b></div></div></div></header>
-            <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euro di spesa nel carrello su 100 euro che l’azienda spende per te, per tipo di spesa" data-carts>
-              <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Pane e latte</span><span class="bar-row-figure" data-lead="carts-food">50,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="carts-bar">47,7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Spesa media</span><span class="bar-row-figure" data-lead="carts-average">44,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="goods"><span class="bar-row-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="carts-goods">43,1 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:82.1%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="fuel"><span class="bar-row-name">Benzina</span><span class="bar-row-figure" data-lead="carts-fuel">21,3 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:40.6%"></span></span></li>
+          <article class="analysis-playground playground-split playground-light" id="journey-split" aria-labelledby="journey-split-title">
+            <header class="playground-head"><div><h2 id="journey-split-title">Dove vanno i 100 euro</h2><div class="playground-answer"><div><span data-lead="split-card-label">Sul tuo conto, con lo stipendio medio, nel 2025</span><b data-lead="split-card-value">53 su 100</b></div></div></div></header>
+            <div class="playground-stage"><ul class="bar-rows journey-parts" aria-label="I 100 euro che l’azienda spende per te con lo stipendio medio: quanti arrivano sul tuo conto, quanti vanno in contributi e quanti in imposte sul reddito">
+              <li class="bar-row bar-row-static" data-part="net"><span class="bar-row-name">Sul tuo conto</span><span class="bar-row-figure" data-lead="split-net">53</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="split-bar-net" style="width:53%"></span></span></li>
+              <li class="bar-row bar-row-static" data-part="employer"><span class="bar-row-name">Contributi pagati dall’azienda</span><span class="bar-row-figure" data-lead="split-employer">24</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="split-bar-employer" style="width:24%"></span></span></li>
+              <li class="bar-row bar-row-static" data-part="incomeTax"><span class="bar-row-name">Imposte sul reddito</span><span class="bar-row-figure" data-lead="split-incomeTax">16</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="split-bar-incomeTax" style="width:16%"></span></span></li>
+              <li class="bar-row bar-row-static" data-part="employee"><span class="bar-row-name">Contributi pagati da te</span><span class="bar-row-figure" data-lead="split-employee">7</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="split-bar-employee" style="width:7%"></span></span></li>
             </ul></div>
-            <p class="card-caption">In blu il carrello, in grigio IVA e accise: calcolo del portale. Contributi e imposte (<span data-lead="carts-withheld">47,5 €</span>), uguali per tutti, non sono disegnati.</p>
-            <details class="card-details" id="journey-carts-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-carts-details></div></details>
+            <p class="card-caption"><span data-lead="split-caption">Stipendio medio di 40.056 € lordi l’anno, lavoratore single. I contributi pagati dall’azienda (24) non compaiono in busta paga: il lordo che leggi è 76.</span> Quote su 100 arrotondate: calcolo del portale su dati Eurostat.</p>
+            <details class="card-details" id="journey-split-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-split-details></div></details>
           </article>
-          <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
-            <header class="playground-head"><div><h2 id="journey-fuel-title">In un litro di benzina</h2><div class="playground-answer"><div><span data-lead="litre-card-label">Benzina, 2025, media dell’anno</span><b data-lead="litre-card-value">1,03 € di tasse su 1,73 €</b></div></div></div></header>
-            <div class="playground-stage"><div class="journey-litre-split">
-              <p class="journey-litre-label"><span>Prodotto e distribuzione</span><b data-lead="litre-product">0,70 €</b></p>
-              <p class="journey-litre-label is-taxes"><span>Accisa e IVA</span><b data-lead="litre-taxes">1,03 €</b></p>
-              <div class="journey-litre-track" aria-hidden="true"><span class="journey-litre-taxes" data-litre-taxes style="width:59.5%"></span></div>
-            </div></div>
-            <p class="card-caption">Prezzi con e senza tasse: Bollettino petrolifero della Commissione europea. La divisione fra accisa e IVA è del portale.</p>
-            <details class="card-details" id="journey-fuel-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-fuel-details></div></details>
+          <article class="analysis-playground playground-split playground-light" id="journey-wages" aria-labelledby="journey-wages-title">
+            <header class="playground-head"><div><h2 id="journey-wages-title">Dipende da quanto guadagni</h2><div class="playground-answer"><div><span data-lead="wages-card-label">Sul tuo conto, dallo stipendio basso a quello alto, nel 2025</span><b data-lead="wages-card-value">Da 62 a 46 su 100</b></div></div></div></header>
+            <div class="playground-stage"><ul class="bar-rows journey-wages" aria-label="Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto con uno stipendio basso, medio e alto">
+              <li class="bar-row bar-row-static" data-case="low"><span class="bar-row-name">Stipendio basso <small data-lead="wages-gross-low">26.838 € lordi l’anno</small></span><span class="bar-row-figure" data-lead="wages-low">62</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="wages-bar-low" style="width:62%"></span></span></li>
+              <li class="bar-row bar-row-static" data-case="average"><span class="bar-row-name">Stipendio medio <small data-lead="wages-gross-average">40.056 € lordi l’anno</small></span><span class="bar-row-figure" data-lead="wages-average">53</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="wages-bar-average" style="width:53%"></span></span></li>
+              <li class="bar-row bar-row-static" data-case="high"><span class="bar-row-name">Stipendio alto <small data-lead="wages-gross-high">66.894 € lordi l’anno</small></span><span class="bar-row-figure" data-lead="wages-high">46</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="wages-bar-high" style="width:46%"></span></span></li>
+            </ul></div>
+            <p class="card-caption"><span data-lead="wages-caption">I contributi sono 31 su 100 per tutti e tre: a cambiare sono le imposte sul reddito, da 8 a 23. Nel netto ci sono anche trasferimenti che Eurostat conta a parte: 1 allo stipendio basso.</span> Quote su 100 arrotondate: calcolo del portale su dati Eurostat.</p>
+            <details class="card-details" id="journey-wages-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-wages-details></div></details>
           </article>
-          <details class="page-detail" id="journey-laws-more"><summary>Le aliquote di legge e i dati della pagina</summary><div data-laws></div></details>
+          <article class="analysis-playground playground-split playground-light" id="journey-then" aria-labelledby="journey-then-title">
+            <header class="playground-head"><div><h2 id="journey-then-title">Com’era nel 2002?</h2><div class="playground-answer"><div><span data-lead="then-card-label">Quanto tiene in più lo stipendio basso rispetto a quello alto, su 100</span><b data-lead="then-card-value">8 nel 2002, 16 nel 2025</b></div></div></div></header>
+            <div class="playground-stage">
+              <p class="journey-then-key" aria-hidden="true"><span class="is-first"><i></i><span data-lead="then-first">2002</span></span><span class="is-last"><i></i><span data-lead="then-last">2025</span></span></p>
+              <ul class="bar-rows journey-then" aria-label="Su 100 euro che l’azienda spende per te, quanti arrivavano sul tuo conto nel 2002 e quanti oggi, con uno stipendio basso, medio e alto">
+                <li class="bar-row bar-row-static" data-case="low"><span class="bar-row-name">Stipendio basso</span><span class="bar-row-figure" data-lead="then-low">57 → 62</span><span class="bar-row-track journey-then-track" aria-hidden="true"><span class="journey-then-dot is-first" data-lead-width="then-from-low" style="width:57%"></span><span class="journey-then-dot is-last" data-lead-width="then-to-low" style="width:62%"></span></span></li>
+                <li class="bar-row bar-row-static" data-case="average"><span class="bar-row-name">Stipendio medio</span><span class="bar-row-figure" data-lead="then-average">53 → 53</span><span class="bar-row-track journey-then-track" aria-hidden="true"><span class="journey-then-dot is-first" data-lead-width="then-from-average" style="width:53%"></span><span class="journey-then-dot is-last" data-lead-width="then-to-average" style="width:53%"></span></span></li>
+                <li class="bar-row bar-row-static" data-case="high"><span class="bar-row-name">Stipendio alto</span><span class="bar-row-figure" data-lead="then-high">49 → 46</span><span class="bar-row-track journey-then-track" aria-hidden="true"><span class="journey-then-dot is-first" data-lead-width="then-from-high" style="width:49%"></span><span class="journey-then-dot is-last" data-lead-width="then-to-high" style="width:46%"></span></span></li>
+              </ul>
+            </div>
+            <p class="card-caption"><span data-lead="then-caption">Rispetto al 2002, lo stipendio basso tiene 5 in più, il medio lo stesso, l’alto 3 in meno. Dal 2024 Eurostat calcola con un altro modello: la serie anno per anno è nei dettagli.</span> Quote su 100 arrotondate: calcolo del portale su dati Eurostat.</p>
+            <details class="card-details" id="journey-then-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-then-details></div></details>
+          </article>
+          <details class="page-detail" id="journey-data-more"><summary>I dati della pagina</summary><div data-sources></div></details>
         </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
         <p class="next-chapter"><a href="/le-mie-tasse">Continua: le imposte che paghi, dove finiscono? Il tuo scontrino fiscale&nbsp;→</a></p>
@@ -118,7 +115,7 @@
     </main>
 
     <footer data-footer>
-      <p>Redditi, cuneo fiscale, gettito di IVA e accise e consumi delle famiglie: Eurostat. Prezzi della benzina con e senza tasse: Bollettino petrolifero settimanale della Commissione europea. Aliquote IVA curate a mano, ciascuna con il link al testo ufficiale; quote e giorno di liberazione sono calcoli del portale, dichiarati come tali.</p>
+      <p>Costo del lavoro, lordo, contributi, imposte sul reddito, netto e cuneo fiscale: Eurostat. Le quote su 100 euro sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -126,7 +123,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul viaggio di un euro.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati della busta paga.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -159,7 +156,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

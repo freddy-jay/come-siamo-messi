@@ -667,38 +667,45 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **VOC-21.** Un grafico ECharts negli esempi: sono barre HTML e un cursore [#33].
 - **VOC-22.** Cifre come «7100 €» senza separatore negli esempi [integrazione 3d7844e; #35 c.1].
 
-## Il viaggio di un euro (`/viaggio-di-un-euro`)
+## Busta paga (`/viaggio-di-un-euro`)
+
+Il 28 ottobre 2026 la pagina ha cambiato domanda: da «quanti diventano spesa nel carrello?» a «quanti arrivano sul tuo conto?». IVA, accise, i carrelli, il litro di benzina e il giorno di liberazione sono usciti; i controlli che li riguardavano sono ritirati, e quelli nuovi partono da VIA-23 [riscontro del proprietario, 28 ottobre 2026].
 
 ### All'apertura
 
-- **VIA-01.** Aprire la pagina → l'`h1` è «La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?» (dice chi paga, e non chiama il carrello denaro che «arriva»); nel menu la pagina sta nel gruppo «Dove ti collochi?», accanto a Le mie tasse [#30; riscontro del proprietario, 7 ottobre 2026].
-- **VIA-02.** Leggere la prima frase → apre, in grassetto, con la risposta: «45.» (quanti dei 100 € che l'azienda spende per te diventano spesa nel carrello, per lo stipendio medio), poi passa dalla cifra che il lettore conosce: «Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.» Le tre cifre sono quelle del modello, e 53 − 8 = 45. Il carrello non è denaro ricevuto: la frase non dice mai che «arrivano 45» [#48; D33; D38; riscontro del proprietario, 7 ottobre 2026]. (selettore: `[data-euro-lead]`)
+- **VIA-01.** Aprire la pagina → l'`h1` è «Su 100 euro che l’azienda spende per te, quanti arrivano sul tuo conto?» («Of 100 euros your employer spends on you, how many reach your bank account?»), uguale alla domanda del menu; nel menu la pagina si chiama «Busta paga» e sta nel gruppo «Dove ti collochi?», accanto a Le mie tasse [#30; riscontro del proprietario, 28 ottobre 2026].
+- **VIA-02.** Leggere la prima frase → apre, in grassetto e da sola, con la risposta: «N su 100 arrivano sul tuo conto.», poi «Con lo stipendio medio, nel <anno>: il resto va in contributi (C, soprattutto per la pensione) e imposte sul reddito (I).» Le tre cifre sono quelle del modello (`sharesOf` sullo stipendio medio dell'ultimo anno), sono le stesse della prima scheda e C + I = 100 − N [#48; D33; D38; riscontro del proprietario, 28 ottobre 2026]. (selettore: `[data-euro-lead]`)
 - **VIA-03.** Guardare la pagina → il lettore non deve scrivere nulla: un'unità sola (100 € che l'azienda spende per te), nessun comando sopra le figure e l'ultimo anno pubblicato [#30].
-- **VIA-04.** Guardare le tre schede → ognuna è la scheda leggera (D38): la domanda, una cifra (che cosa misura e l'anno), la figura, una didascalia, un solo «Dettagli, metodo e fonte» con metodo, fonte ↗ e «Condividi»; ogni calcolo del portale è etichettato [#48; D38].
+- **VIA-04.** Guardare le tre schede → ognuna è la scheda leggera (D38): la domanda, una cifra (che cosa misura e l'anno), la figura, una didascalia che dice «calcolo del portale», un solo «Dettagli, metodo e fonte» con metodo, fonte ↗ e «Condividi». Nell'ordine: «Dove vanno i 100 euro» (`#journey-split`), «Dipende da quanto guadagni» (`#journey-wages`), «Com’era nel 2002?» (`#journey-then`) [#48; D38].
 
 ### Controlli
 
-- **VIA-05.** Ritirato con D38: il comando «Chi lavora» è stato tolto, la pagina segue solo lo stipendio medio.
-- **VIA-06.** Prima scheda, «Il viaggio di 100 euro» → una scala di quattro tappe, ognuna con la sua barra su un binario lungo 100: «L’azienda spende per te» 100 (sotto: «il tuo lordo più i contributi che versa lei»), «Il tuo lordo in busta paga», «Il tuo netto, sul conto», «Spesa nel carrello»; fra una tappa e l'altra le uscite col meno («contributi che versa l’azienda», «contributi che versi tu», «imposte sul tuo reddito», «IVA e accise in quello che compri»). Ogni tappa è la precedente meno le uscite scritte in mezzo, le cifre sono quelle del modello (`coinMilestones` sulle monete di `allocateCoins`) e ogni barra è lunga quanto la sua cifra; la risposta «N su 100» con l'etichetta «Stipendio medio, <anno>: spesa nel carrello su 100 euro che l’azienda spende per te»; la didascalia dice «Stipendio basso: N su 100. Stipendio alto: M.», poi «Lavoratore single che spende tutto il netto nella spesa media» e che è un calcolo del portale su dati Eurostat; fuori dai dettagli non compare «costo del lavoro». I dettagli aprono con la frase sui contributi («non spariscono»: pagano soprattutto le pensioni; le imposte i servizi pubblici), poi le due cifre di contorno (quanto deve spendere l'azienda per 1 € di spesa nel carrello; quanto spende per 100 € di lordo in busta paga), poi che cosa sono i 100 euro, che il netto è quello che arriva sul conto e che la spesa nel carrello «non sono soldi che ricevi»; il metodo dice che IVA e accise sono una stima e nomina una volta sola il nome tecnico («per Eurostat è il costo del lavoro»); la barra e la cifra del carrello hanno il colore della risposta [#48; D38; D39; riscontro del proprietario, 7 ottobre 2026].
+- **VIA-05.** Ritirato con D38: il comando «Chi lavora» è stato tolto.
+- **VIA-06.** Ritirato il 28 ottobre 2026: la scala da 100 al carrello. Al suo posto VIA-23.
 - **VIA-07.** Ritirato con D38: niente pulsante di animazione (D23).
-- **VIA-08.** Aprire i dettagli della prima scheda → lo scontrino in euro e il giorno di liberazione dello stipendio medio; lo scontrino usa i nomi della scala («Quello che l’azienda spende per te», «Il tuo lordo in busta paga», «Spesa nel carrello») [#48; D38].
-- **VIA-09.** Seconda scheda, «Dipende da che cosa compri» → i carrelli, in ordine decrescente, dall'alto, da pane e latte a benzina, una barra sola per carrello; la risposta «Da X € con pane e latte a Y € con la benzina»; la didascalia dice che contributi e imposte, uguali per tutti, non sono disegnati; tabella e metodo nei dettagli [#48; D38].
-- **VIA-10.** Terza scheda, «In un litro di benzina» → «X € di tasse su Y €» e la barra delle tasse sul prezzo; nei dettagli la parte di IVA pagata sull'accisa; la didascalia dice che la divisione fra accisa e IVA è del portale [#48; D38].
-- **VIA-11.** Aprire i dettagli della benzina e toccare un anno sul grafico → la risposta e il litro passano a quell'anno; nei dettagli l'ultima settimana del Bollettino e la tabella [#30; D26; D38].
-- **VIA-12.** Aprire i dettagli della prima scheda → «Dal 2002 a oggi»: il grafico per i tre stipendi, la tabella con «(b)» sugli anni di interruzione; il metodo spiega il cambio di modello (OCSE fino al 2023, EUROMOD dal 2024, linea tratteggiata sul grafico) [#48; D38].
+- **VIA-08.** Ritirato il 28 ottobre 2026: il giorno di liberazione. Lo scontrino è in VIA-24.
+- **VIA-09.** Ritirato il 28 ottobre 2026: i cinque carrelli. Al loro posto VIA-25.
+- **VIA-10.** Ritirato il 28 ottobre 2026: la scheda del litro di benzina.
+- **VIA-11.** Ritirato il 28 ottobre 2026: il grafico della benzina.
+- **VIA-12.** Aprire i dettagli della terza scheda → «Dal 2002 a oggi»: il grafico per i tre stipendi, la tabella con «(b)» sugli anni di interruzione; il metodo spiega il cambio di modello (OCSE fino al 2023, EUROMOD dal 2024, linea tratteggiata sul grafico) e che il confronto con il 2002 la attraversa [#48; D38].
 - **VIA-13.** Ritirato con D38: la scheda del risparmio in BTP è stata tagliata.
-- **VIA-14.** Aprire «Le aliquote di legge e i dati della pagina» in fondo e il metodo nei dettagli delle schede → che cosa viene dalla fonte e che cosa è calcolo del portale; ogni aliquota con la sua norma e il link al testo ufficiale, su Normattiva (nella versione in vigore al 31 dicembre 2025) o su EUR-Lex [#30].
+- **VIA-14.** Ritirato il 28 ottobre 2026: l'elenco delle aliquote IVA. I dati della pagina sono in VIA-27.
 - **VIA-15.** Aprire tutti gli «apri» a 390 px, chiaro e scuro → nessuno scorrimento orizzontale, nessuna didascalia tagliata [#30].
-- **VIA-16.** Toccare un anno sul grafico della benzina e premere EN → l'anno sta nell'indirizzo (`?anno=`) e la pagina inglese riparte da quell'anno, coi dettagli della benzina aperti [#48; D30] (da confermare).
+- **VIA-16.** Ritirato il 28 ottobre 2026: l'anno della benzina nell'indirizzo.
+- **VIA-23.** Prima scheda, «Dove vanno i 100 euro» → quattro righe, in quest'ordine: «Sul tuo conto», «Contributi pagati dall’azienda», «Imposte sul reddito», «Contributi pagati da te», ognuna con la cifra del modello e una barra su un binario lungo 100, larga quanto la sua cifra; le quattro cifre fanno 100 (più i trasferimenti, quando ci sono, detti nella didascalia). La barra e la cifra del conto hanno il colore della risposta, le altre tre barre sono grigie. La risposta «N su 100» con l'etichetta «Sul tuo conto, con lo stipendio medio, nel <anno>»; la didascalia dice il lordo dello stipendio medio in euro, che i contributi pagati dall'azienda non compaiono in busta paga e che il lordo è 100 meno quei contributi. Fuori dai dettagli non compare «costo del lavoro» [riscontro del proprietario, 28 ottobre 2026].
+- **VIA-24.** Aprire i dettagli della prima scheda → la frase sui contributi («non spariscono»: pagano soprattutto le pensioni; le imposte i servizi pubblici), quanto spende l'azienda per 100 € di lordo in busta paga, lo scontrino in euro dello stipendio medio con i nomi della scheda («Quello che l’azienda spende per te», «Contributi pagati dall’azienda», «Il tuo lordo in busta paga», «Contributi pagati da te», «Imposte sul reddito», «Sul tuo conto»), il metodo con «costo del lavoro» una volta sola e la verifica sul cuneo fiscale pubblicato [#48; D38].
+- **VIA-25.** Seconda scheda, «Dipende da quanto guadagni» → tre righe, stipendio basso, medio e alto, ognuna col suo lordo in euro sotto il nome («26.838 € lordi l’anno»), con la cifra del modello e una barra larga quanto la cifra; dal basso all'alto la cifra scende; la risposta «Da X a Y su 100»; la didascalia dice quanto pesano i contributi e fra quali valori vanno le imposte sul reddito; la tabella dei tre stipendi e il metodo (67%, 100% e 167% del salario medio; la famiglia con due figli non c'è, e perché) nei dettagli [riscontro del proprietario, 28 ottobre 2026].
+- **VIA-26.** Terza scheda, «Com’era nel 2002?» → una legenda con i due anni (il primo vuoto e grigio, l'ultimo pieno nel colore della risposta), tre righe con «A → B» e due punti sullo stesso binario di 100, ognuno dove dice la sua cifra; la risposta «D nel 2002, E nel <anno>» è la distanza fra stipendio basso e alto nei due anni; la didascalia dice di quanto è cambiato ogni stipendio e che dal 2024 Eurostat calcola con un altro modello [riscontro del proprietario, 28 ottobre 2026].
+- **VIA-27.** Aprire «I dati della pagina» in fondo → Eurostat come fonte, il giorno in cui i dati sono stati letti, che non sono dati BDAP, e il link per scaricare il JSON della pagina [#30].
 
 ### Da non vedere mai
 
 - **VIA-17.** Un modulo da compilare o un campo in cui scrivere [#30].
-- **VIA-18.** Il gasolio in qualunque scheda [#30].
+- **VIA-18.** Il carrello, la benzina, il gasolio, IVA o accise in qualunque scheda: la pagina parla di quello che arriva sul conto [#30; riscontro del proprietario, 28 ottobre 2026].
 - **VIA-19.** «a tempo pieno» nella definizione dello stipendio medio [#30].
 - **VIA-20.** Cifre da quattro numeri senza il punto delle migliaia («1962 €») o separate da «€» su due righe [#30; integrazione 162603a].
 - **VIA-21.** L'indicazione ↔ del trascinamento sui grafici della pagina [#30].
-- **VIA-22.** «100 euro di lavoro» o «100 euro del tuo lavoro» in qualunque punto; «costo del lavoro» fuori dai dettagli (dentro resta una volta sola, nel metodo, come nome tecnico di Eurostat); il carrello detto come denaro che «arriva» («arrivano nel carrello»). In inglese: «labour cost» fuori dai dettagli, «euros of work», «reach the cart» [riscontro del proprietario, 7 ottobre 2026].
+- **VIA-22.** «100 euro di lavoro» o «100 euro del tuo lavoro» in qualunque punto; «costo del lavoro» fuori dai dettagli (dentro resta una volta sola, nel metodo, come nome tecnico di Eurostat). In inglese: «labour cost» fuori dai dettagli e «euros of work» [riscontro del proprietario, 7 ottobre 2026].
 
 ## Disuguaglianza (`/disuguaglianza`)
 
@@ -812,7 +819,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - CAT-11: la finestra del catalogo si chiude con × o Esc.
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.
-- VIA-16: l'anno della benzina passa alla pagina inglese con `?anno=`.
 - SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
 - SITO-38: che cosa conta come numero elaborato dal portale e come «frase equivalente» all'etichetta «calcolo del portale»: non misurabile in modo certo (visto: la scheda «Politiche previdenziali» di /pensioni dice una quota, una variazione e una rivalutazione senza l'etichetta) [#35; #39].
 - SITO-42: se, scegliendo un anno dopo aver scelto una voce, la voce deve restare: su /pensioni, scheda del finanziamento, la voce torna a «Contributi» e `voce` esce dall'indirizzo [#35].

@@ -104,13 +104,6 @@
   --accent: var(--it-color-teal-32);         /* teal-32. Su --card 3,50:1: inattivi di /lavoro, spese di /regioni,
                                 terzo gradino del conto capitale. --ink sopra sta a 4,97:1 */
 
-  /* ---------------------------------------------------------------- tema secondario (seagreen)
-     Una seconda famiglia di dati, né blu né teal: la usano i contributi del viaggio di un euro
-     (--secondary-deep per il datore, --secondary-light per il lavoratore). Nel tema scuro i due
-     gradini salgono di luminanza, vedi il blocco :root[data-theme="dark"]. */
-  --secondary-deep: var(--it-color-seagreen-19);    /* seagreen-19. Su --card 7,43:1 */
-  --secondary-light: var(--it-color-seagreen-39);   /* seagreen-39. Su --card 3,69:1: grafica */
-
   /* ---------------------------------------------------------------- colori di sistema
      Testo scuro sul fondo chiaro della stessa famiglia: il sistema vieta --muted e --ink-secondary
      sopra i fondi di successo, allerta ed errore. */
@@ -262,33 +255,6 @@
   --unemployed: var(--negative);
   --inactive: var(--accent); /* teal-32: pallino di legenda e linea, entrambi grafica (3:1).
                                 Il nome accanto al pallino resta in --muted, 7,03:1 */
-
-  /* ---------------------------------------------------------------- il viaggio di un euro
-     Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro, in due famiglie
-     e un colore solo per quello che resta a chi lavora.
-     DEROGA DICHIARATA alla regola del design system «una sola scala blu per gli importi». Le
-     monete sono importi, ma qui il blu vuol dire una cosa sola: quello che arriva nel carrello, lo
-     stesso colore del numero della risposta. Se anche contributi e imposte fossero blu, il lettore
-     non vedrebbe a colpo d'occhio che cosa resta a lui. Non è una questione di distanza: cinque
-     gradini del primario si separerebbero abbastanza (blue-20, 30, 40, 48 e 57 misurati con
-     scripts/contrast.ts --separazione: peggior coppia 8,7 in deuteranopia, sopra la soglia di 8);
-     è una questione di significato. Quindi:
-     - il primario per la merce nel carrello (--primary, il colore della risposta in tutto il sito);
-     - la famiglia seagreen per i contributi, che vanno all'INPS: sono i ruoli --secondary-deep
-       (datore) e --secondary-light (lavoratore), la seconda famiglia di dati del sistema;
-     - due grigi per le imposte, che vanno allo Stato: gray-15 per quelle sul reddito, quasi nero,
-       e gray-45 per IVA e accise. Nessun ruolo di dati ha questi due passi, per questo restano
-       scritti qui; i ruoli di testo e di assi con lo stesso passo non si prendono in prestito.
-     Nessun arancio e nessun rosso: le tasse non sono un'allerta né un valore negativo, e
-     dipingerle cosi' darebbe un giudizio che i dati non danno.
-     Ogni tinta sta sopra 3:1 sul fondo --card, e ogni coppia sta sopra 10 di distanza in visione
-     normale e sopra 8 in deuteranopia, protanopia e tritanopia, nei due temi.
-     test/contrast.test.ts tiene le due promesse. */
-  --journey-employer: var(--secondary-deep);
-  --journey-employee: var(--secondary-light);
-  --journey-income-tax: var(--it-color-gray-15);
-  --journey-consumption: var(--it-color-gray-45);
-  --journey-goods: var(--primary);
 
   /* ---------------------------------------------------------------- sankey del conto dello Stato
      Una scala sola, quella del primario. Entrate e uscite NON si distinguono per tinta: in un
@@ -620,18 +586,6 @@
      usata altrove nel sito, e sul fondo scuro sta a 20,6 dall'azzurro e a 31,3 dal rosso.
      --inactive resta var(--accent), quindi la terna di /lavoro si sistema da sola. */
   --accent: var(--it-color-seagreen-69);        /* su --card 8,25:1 */
-
-  /* ---------------------------------------------------------------- tema secondario e viaggio di un euro
-     Sul fondo scuro le due famiglie del viaggio di un euro salgono di luminanza (la deroga e le
-     sue ragioni sono nel blocco chiaro). Il seagreen lo fanno salire i suoi ruoli: --secondary-deep
-     e --secondary-light prendono i passi 39 e 69, e i contributi li seguono senza una riga loro.
-     Le imposte sul reddito prendono il grigio quasi bianco (il capo opposto della scala, come nel
-     chiaro stavano quasi nere), IVA e accise restano gray-45. La merce segue --primary, che qui e'
-     gia' blue-67. Stesse soglie del tema chiaro, verificate dallo stesso test. */
-  --secondary-deep: var(--it-color-seagreen-39);  /* su --card 4,10:1 */
-  --secondary-light: var(--it-color-seagreen-69); /* su --card 8,25:1 */
-  --journey-income-tax: var(--it-color-gray-96);
-  --journey-consumption: var(--it-color-gray-45);
 
   /* ---------------------------------------------------------------- colori di sistema
      Le pastiglie si capovolgono: fondo scuro della famiglia, testo chiaro della stessa famiglia.
@@ -2522,7 +2476,8 @@ dialog h3 { margin-top: 32px; }
    La maschera usa solo l'opacità del colore. */
 .come-va-card .europe-table th[scope="row"], .come-va-card .europe-table thead th:first-child { position: sticky; left: 0; background: var(--card); }
 .come-va-card .europe-table thead th:first-child { z-index: 2; }
-/* Vale per ogni tabella che lo dichiara: le schede di /lavoro, /crescita, /pressione-fiscale e la
+/* Vale per ogni tabella che lo dichiara: le schede di /lavoro, /crescita, /pressione-fiscale, i
+   dettagli di /viaggio-di-un-euro (euro-journey.ts) e la
    tabella storica di /europa e /debito-pubblico (europe.ts). */
 .europe-table-scroll[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
@@ -2951,45 +2906,40 @@ i.mix-financial { background: var(--accent); }
 .playground-answer small { max-width: var(--measure); }
 .playground-head > .playground-answer { margin-top: 0; }
 
-/* Il viaggio di un euro (/viaggio-di-un-euro): tre schede leggere (D38), già intere nell'HTML
-   (scripts/build-leads.ts scrive anche scala, carrelli e litro). La scala di 100 euro (azienda,
-   lordo, netto, carrello), i carrelli, il litro di benzina; lo scontrino, il giorno di liberazione, le serie e le
-   tabelle stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda. Nelle figure in cima alla
-   scheda il blu è la risposta (la spesa nel carrello, le tasse nel litro) e il grigio è il
-   resto; le tinte delle cinque destinazioni (--journey-*) restano allo scontrino dei dettagli. */
+/* Busta paga (/viaggio-di-un-euro): tre schede leggere (D38), già intere nell'HTML
+   (scripts/build-leads.ts scrive anche cifre, larghezze e didascalie). Dove vanno i 100 euro, i tre
+   stipendi, il primo anno contro l'ultimo; lo scontrino in euro, la tabella dei tre stipendi, la
+   serie e la sua tabella stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda. Nelle figure
+   il blu è quello che arriva sul conto, che è la risposta, e il grigio è il resto. */
 [data-euro-journey] { min-width: 0; display: grid; gap: 24px; }
 [data-euro-journey] .playground-stage { min-height: 0; display: grid; gap: 16px; place-items: stretch; overflow: visible; }
 [data-euro-journey] .playground-stage > * { min-width: 0; margin: 0; }
-.page-detail > div > .journey-laws, .page-detail > div > p { max-width: var(--measure); color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 [data-euro-journey] :is(button, summary, a, .journey-chart):focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
-/* Lo scontrino prende la tinta di ogni riga dal suo data-step. */
-[data-euro-journey] [data-step="employer"] { --coin: var(--journey-employer); }
-[data-euro-journey] [data-step="employee"] { --coin: var(--journey-employee); }
-[data-euro-journey] [data-step="incomeTax"] { --coin: var(--journey-income-tax); }
-[data-euro-journey] [data-step="consumption"] { --coin: var(--journey-consumption); }
-[data-euro-journey] [data-step="goods"] { --coin: var(--journey-goods); }
 
-/* La scala della prima scheda: quattro tappe con la riga del sito (.bar-row: nome, cifra, barra su
-   un binario lungo 100, cioè quello che l'azienda spende) e, fra una tappa e l'altra, le uscite
-   che le separano, con la cifra nella stessa colonna: si legge come una sottrazione in colonna.
-   Grigie le tappe di passaggio, blu la spesa nel carrello, che è la risposta. Cifre e larghezze le
-   scrive build-leads nell'HTML, e la scheda ha la sua altezza vera già alla prima resa. */
-.journey-stairs { width: min(100%, 640px); }
-.journey-stair-note, .journey-cut { color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
-.journey-stair-note { grid-column: 1 / -1; }
-.journey-cut { padding: 0 0 2px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; }
-.journey-cut b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.journey-stair[data-milestone="cart"] .bar-row-figure { color: var(--primary); font-weight: 700; }
+/* Le tre figure sono la riga del sito (.bar-row: nome, cifra, barra su un binario lungo 100, cioè
+   quello che l'azienda spende), ferma perché non c'è niente da scegliere, larga quanto le righe
+   delle altre pagine. Nella prima il netto è
+   blu e le tre uscite grigie (.is-context), e la sua cifra ha il colore della risposta; nella
+   seconda il lordo in euro sta sotto il nome del profilo. */
+.journey-parts [data-part="net"] .bar-row-figure { color: var(--primary); font-weight: 700; }
+.journey-wages .bar-row-name small { display: block; color: var(--muted); font-weight: 400; }
 
-/* I carrelli: la riga del sito (.bar-row) senza il bottone. Il binario è il netto, uguale in ogni
-   carrello: il blu è quello che arriva nel carrello, il grigio del binario è IVA e accise. */
-.journey-carts .bar-row { cursor: default; }
-.journey-carts .bar-row:hover .bar-row-name { color: inherit; }
-.journey-cart-track { background: var(--aggregate-grey); }
-.journey-cart-track .bar-row-bar { border-radius: 0; }
+/* La terza figura: due punti per riga sullo stesso binario di 100, il primo anno vuoto e grigio,
+   l'ultimo pieno e blu. Ogni punto sta in cima a un tratto invisibile che parte dallo zero e che
+   build-leads allunga fino alla sua cifra (data-lead-width), come le barre. */
+.journey-then-track { position: relative; overflow: visible; }
+.journey-then-dot { position: absolute; top: 0; bottom: 0; left: 0; display: block; }
+.journey-then-dot::after { content: ""; position: absolute; top: 50%; right: 0; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; transform: translate(50%, -50%); }
+.journey-then-dot.is-first::after { border: 2px solid var(--aggregate-grey); background: var(--card); }
+.journey-then-dot.is-last::after { background: var(--primary); box-shadow: 0 0 0 2px var(--card); }
+.journey-then-key { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.journey-then-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.journey-then-key i { width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; }
+.journey-then-key .is-first i { border: 2px solid var(--aggregate-grey); }
+.journey-then-key .is-last i { background: var(--primary); }
 
 /* /disuguaglianza: la classifica breve dei 27 Stati per indice di Gini. Le righe di .bar-row senza
-   bottone, come i carrelli qui sopra: l'Italia in blu, gli altri Stati in grigio (D21, D22); la
+   bottone, come le schede di /viaggio-di-un-euro qui sopra: l'Italia in blu, gli altri Stati in grigio (D21, D22); la
    posizione in cifre a larghezza fissa prima del nome; la riga «…» dice quante posizioni salta. */
 .inequality-ranking .bar-row { cursor: default; }
 .inequality-ranking .bar-row:hover .bar-row-name { color: inherit; }
@@ -2999,16 +2949,6 @@ i.mix-financial { background: var(--accent); }
 .bar-row-figure small { color: var(--muted); font-weight: 400; }
 .inequality-gap { color: var(--muted); font-size: 14px; line-height: 20px; }
 .inequality-ranking-table tr.is-italy :is(th, td) { font-weight: 700; }
-
-/* Il litro: a sinistra il prodotto, a destra le tasse, sopra una barra sola. */
-.journey-litre-split { width: min(100%, 1020px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-.journey-litre-label { min-width: 0; margin: 0; display: grid; color: var(--ink); font-size: 14px; line-height: 20px; }
-.journey-litre-label span { font-weight: 700; }
-.journey-litre-label b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.journey-litre-label.is-taxes { text-align: right; }
-.journey-litre-label.is-taxes b { color: var(--primary); font-weight: 700; }
-.journey-litre-track { grid-column: 1 / -1; height: 32px; display: flex; justify-content: flex-end; overflow: hidden; border-radius: var(--radius); background: var(--aggregate-grey); }
-.journey-litre-taxes { height: 100%; display: block; border-left: 2px solid var(--card); background: var(--primary); }
 
 /* Dentro i dettagli: un titolo piccolo sopra la serie, nel corpo dei dettagli. */
 .card-details-title { margin: 8px 0 0; color: var(--ink); font-family: var(--font-sans); font-size: 16px; font-weight: 700; letter-spacing: 0; }
@@ -3023,52 +2963,19 @@ i.mix-financial { background: var(--accent); }
 .journey-receipt tr:is(.is-total, .is-sum) th[scope="row"] { font-weight: 700; }
 .journey-receipt tr:is(.is-total, .is-sum) td { font-weight: 500; }
 .journey-receipt tr.is-sum > * { border-bottom-color: var(--line); }
-.journey-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--coin); vertical-align: -1px; }
 /* Le tabelle dei valori, nei dettagli: scorrono dentro la loro scatola (D32), alta al più 320px,
    con l'intestazione ferma in cima; sul telefono la tabella larga scorre anche di lato, dentro. */
 .journey-table { max-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); }
 .journey-table .europe-table { margin: 0; }
 .journey-table .europe-table :is(th, td) { padding: 8px; }
-.journey-table .europe-table th small { display: block; color: var(--muted); font-weight: 400; white-space: normal; }
 .journey-receipt-note { max-width: 640px; margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
-
-.journey-calendar-title { margin: 0 0 12px; color: var(--ink); font-size: 16px; }
-.journey-calendar-title b { font-family: var(--font-display); font-size: var(--type-figure); letter-spacing: var(--tracking-short); }
-/* L'anno è il binario (--surface-track), i giorni per te sono il pieno (--journey-goods). */
-.journey-calendar-bar { position: relative; height: 20px; display: flex; border-radius: var(--radius); background: var(--surface-track); }
-.journey-calendar-taxes { width: var(--free); }
-.journey-calendar-you { flex: 1 1 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--journey-goods); }
-.journey-calendar-mark { position: absolute; top: -5px; bottom: -5px; left: var(--free); width: 3px; margin-left: -1.5px; background: var(--ink); }
-.journey-calendar-months { margin-top: 4px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); color: var(--muted); font-family: var(--font-mono); font-size: 12px; text-align: center; }
-.journey-calendar-key { margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
-.journey-calendar-key span { display: inline-flex; align-items: center; gap: 8px; }
-.journey-calendar-key i { width: 12px; height: 12px; border-radius: 50%; }
-.journey-calendar-key .is-taxes i { background: var(--surface-track); box-shadow: var(--inset-legend); }
-.journey-calendar-key .is-you i { background: var(--journey-goods); }
-.journey-calendar-note { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
-
-/* Il litro tassa per tassa, nei dettagli: l'IVA è la stessa famiglia dell'accisa, vuota invece che
-   piena; la parte pagata sopra l'accisa è vuota e tratteggiata (il tratteggio del sito vuol dire
-   «non è un'osservazione ordinaria»: questa quota la isola il portale). */
-.journey-litre { margin: 0; }
-.journey-litre-bar { height: 24px; display: flex; gap: 2px; overflow: hidden; border-radius: var(--radius); }
-.journey-litre-bar span { flex-basis: 0; min-width: 2px; }
-.journey-litre-product, .journey-litre-key-product i { background: var(--aggregate-grey); }
-.journey-litre-excise, .journey-litre-key-excise i { background: var(--primary); }
-.journey-litre-vat, .journey-litre-key-vat i { background: var(--card); box-shadow: inset 0 0 0 2px var(--primary); }
-.journey-litre-vat-excise, .journey-litre-key-vat-excise i { border: 2px dashed var(--primary); background: var(--card); }
-.journey-litre-parts { margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 16px; list-style: none; }
-.journey-litre-parts li { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; }
-.journey-litre-parts i { width: 12px; height: 12px; border-radius: 50%; }
-.journey-litre-parts b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .journey-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--dot); }
 .journey-chart { height: clamp(260px, 32vw, 360px); }
 .journey-chart.is-empty { height: auto; }
 
-.journey-laws { margin: 0 0 16px; padding-left: 18px; }
-/* Nel metodo i link sono norme lunghe: vanno a capo. */
-.journey-laws a, [data-euro-journey] .card-method-text a { white-space: normal; overflow-wrap: anywhere; }
+/* Nel metodo i link sono indirizzi lunghi: vanno a capo. */
+[data-euro-journey] .card-method-text a { white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
   /* Sul telefono il grafico prende 12px per lato dal margine dei dettagli. */
   [data-euro-journey] .journey-chart { width: calc(100% + 24px); height: 300px; margin-inline: -12px; }

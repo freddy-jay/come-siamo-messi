@@ -361,20 +361,20 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
   };
 }
 
-// /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede
-// quanti diventano spesa nel carrello; la frase risponde con il numero e poi passa dalla cifra che
-// il lettore conosce, il netto: «45. Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che
-// compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
-// tasse che stanno nel prezzo. Per lo stipendio medio e la spesa media, nell'ultimo anno
-// pubblicato, come la prima scheda. Due elementi: la risposta in neretto (data-lead="euro-journey")
-// e il resto (data-lead="euro-journey-detail"). I numeri li calcola euroJourneyLeadInput
-// (euro-journey-model.ts): leads.ts sta nel percorso critico di ogni pagina e non si porta dietro
-// il modello del viaggio.
+// /viaggio-di-un-euro: il titolo chiede quanti dei 100 euro che l'azienda spende per te arrivano
+// sul tuo conto; la frase risponde con il numero, in neretto e da sola («53 su 100 arrivano sul tuo
+// conto.»), poi dice di chi si parla e dove va il resto: contributi e imposte sul reddito. Per lo
+// stipendio medio, nell'ultimo anno pubblicato, con le cifre della prima scheda. Due elementi: la
+// risposta in neretto (data-lead="euro-journey") e il resto (data-lead="euro-journey-detail"). I
+// numeri li calcola euroJourneyLeadInput (euro-journey-model.ts): leads.ts sta nel percorso critico
+// di ogni pagina e non si porta dietro il modello.
 export interface EuroJourneyLeadInput {
-  // Su 100 euro spesi dall'azienda: la spesa nel carrello, il netto sul conto, IVA e accise.
-  readonly goods: number;
+  // Su 100 euro spesi dall'azienda: il netto sul conto, i contributi (dell'azienda e tuoi) e le
+  // imposte sul reddito; l'anno.
   readonly net: number;
-  readonly consumption: number;
+  readonly contributions: number;
+  readonly incomeTax: number;
+  readonly year: number;
 }
 
 export interface EuroJourneyLead {
@@ -382,10 +382,10 @@ export interface EuroJourneyLead {
   readonly detail: string;
 }
 
-export function euroJourneyLead(t: Translate, { goods, net, consumption }: EuroJourneyLeadInput): EuroJourneyLead {
+export function euroJourneyLead(t: Translate, { net, contributions, incomeTax, year }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}.`,
-    detail: t`Sul tuo conto ne arrivano ${net}; ${consumption} sono IVA e accise in quello che compri.`
+    answer: t`${net} su 100 arrivano sul tuo conto.`,
+    detail: t`Con lo stipendio medio, nel ${year}: il resto va in contributi (${contributions}, soprattutto per la pensione) e imposte sul reddito (${incomeTax}).`
   };
 }
 
