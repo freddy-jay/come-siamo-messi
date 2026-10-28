@@ -179,7 +179,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
   regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
   "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
-  // /europa: la risposta della prima scheda (D9), dove l'Italia spende più e meno della UE-27.
+  // /europa: la risposta della prima scheda (D9), dove l'Italia spende più e meno dell’UE-27.
   europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
   "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null,
   execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
@@ -274,7 +274,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
   "europe-caption": ({ t }) => europeCaptionFor(t),
-  // /europa, prima scheda: la voce di spesa più lontana dalla UE-27 e la didascalia del grafico a punti.
+  // /europa, prima scheda: la voce di spesa più lontana dall’UE-27 e la didascalia del grafico a punti.
   ...lightCardLeads("europe-spending-card", ({ t, locale }) => {
     const comparison = europeSpendingFor();
     return comparison === null ? null : spendingCardFigure(t, locale, comparison);

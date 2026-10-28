@@ -867,11 +867,11 @@ check(run, "RED-05", "sotto i 768 px una colonna d'età alla volta, da 768 px la
 
 for (const width of [390, 767]) {
   // D38: l'invito a toccare una fascia chiude l'unica didascalia sotto la tabella.
-  check(run, "RED-06", `a ${width} px «Scegli una fascia» sta nella didascalia sotto la tabella`, async ({ open }) => {
+  check(run, "RED-06", `a ${width} px «Scegli una fascia di reddito» sta nella didascalia sotto la tabella`, async ({ open }) => {
     const page = await open(INCOME, { width });
     const hint = page.locator(".income-reading");
     // Dopo l'invito la didascalia dichiara la fascia «> 100» del portale (integrazione 055691b3).
-    assert.match(await textOf(page, ".income-reading"), /Scegli una fascia\./);
+    assert.match(await textOf(page, ".income-reading"), /Scegli una fascia di reddito\./);
     assert.ok(await isShown(hint));
     const table = await boxOf(page.locator("#income-distribution"));
     assert.ok((await boxOf(hint)).top >= table.bottom - 1, "sta sotto la tabella");

@@ -1658,6 +1658,9 @@ a.term-link { padding-block: 12px; }
 .home-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 @media (min-width: 992px) {
   .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .step-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .step-card > .answer-bars { margin-top: 0; }
+  .step-card > :is(.card-caption, .card-details) { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
   .question-thread { padding-left: 24px; gap: 48px; }
@@ -2254,9 +2257,9 @@ dialog h3 { margin-top: 32px; }
 
 
 @media (max-width: 767px) {
-  
-  
-  
+
+
+
   .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
@@ -2269,18 +2272,18 @@ dialog h3 { margin-top: 32px; }
   .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
-  
+
   .analysis-section, .taxes-section, .catalog-section { padding-top: 0; }
-  
-  
-  
-  
-  
+
+
+
+
+
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
-  
-  
-  
-  
+
+
+
+
   .inflation-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { margin: 16px 16px; padding: 24px 40px 24px 20px; max-height: 1000px; }
   .driver-head { padding: 24px 20px 20px; align-items: stretch; flex-direction: column; }
@@ -2432,18 +2435,18 @@ dialog h3 { margin-top: 32px; }
 
 
 @media (max-width: 767px) {
-  
-  
+
+
   /* Sul telefono il conto è il solo elenco (D38): il diagramma di flusso e la frase sotto di lui
      non si mostrano, la stessa frase chiude l'elenco. */
-  
+
   .account-ledger-group + .account-ledger-group { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
   .account-ledger-group h3 { margin: 0; }
   .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
-  
+
   .account-ledger-cover { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
-  
+
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
   /* Home, elenco del conto su telefono: una tinta sola per le barre (il primario del sito),
@@ -2456,7 +2459,7 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-bar i { display: block; min-width: 3px; height: 100%; border-radius: inherit; background: var(--primary); }
   .account-ledger-bar.uncovered i { background: var(--negative); }
   .account-ledger-bar.surplus i { background: var(--success); }
-  
+
   .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: 14px; }
   #sankey-detail { scroll-margin-top: 64px; }

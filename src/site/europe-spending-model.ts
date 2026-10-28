@@ -1,5 +1,5 @@
-// «Dove spendiamo più e meno degli altri?»: la spesa pubblica italiana per funzione (COFOG, le dieci
-// voci GF01-GF10 di Eurostat gov_10a_exp) contro la UE-27 e gli altri Stati, in % del PIL. Modello
+// «In quali voci l’Italia spende più e meno dell’UE-27?»: la spesa pubblica italiana per funzione (COFOG, le dieci
+// voci GF01-GF10 di Eurostat gov_10a_exp) contro l’UE-27 e gli altri Stati, in % del PIL. Modello
 // puro, senza DOM: lo usano la scheda (europe-spending.ts), scripts/build-leads.ts per scrivere la
 // risposta nell'HTML e i test. Sta fuori da europe-model.ts perché quello è anche sul percorso
 // critico delle pagine "Come va l'Italia?", che questa scheda non la mostrano.
@@ -18,19 +18,19 @@ import type { EuropeMetric, Translate } from "./types.ts";
 export const SPENDING_FUNCTIONS = ["GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const satisfies readonly EuropeMetric[];
 export type SpendingFunction = (typeof SPENDING_FUNCTIONS)[number];
 
-// Il riferimento: la UE a 27 nel suo complesso (un totale europeo, non la media dei paesi).
+// Il riferimento: l’UE a 27 nel suo complesso (un totale europeo, non la media dei paesi).
 export const SPENDING_AGGREGATE = "EU27_2020";
 
 const isFiniteNumber = (value: number | null): value is number => Number.isFinite(value);
 
-// Un punto del grafico: un paese (o la UE-27) con la quota pubblicata e la sua segnalazione.
+// Un punto del grafico: un paese (o l’UE-27) con la quota pubblicata e la sua segnalazione.
 export interface SpendingDot {
   readonly geo: string;
   readonly value: number;
   readonly flag: string;
 }
 
-// Una riga: la funzione, l'Italia, la UE-27, lo scarto in punti (calcolo del portale) e gli altri
+// Una riga: la funzione, l'Italia, l’UE-27, lo scarto in punti (calcolo del portale) e gli altri
 // Stati con un dato nello stesso anno; chi non ce l'ha sta in `missing`, mai come zero.
 export interface SpendingRow {
   readonly fn: SpendingFunction;
@@ -56,7 +56,7 @@ const dot = (snapshot: EuropeSeriesHolder, fn: SpendingFunction, geo: string, ye
   return isFiniteNumber(cell.value) ? { geo, value: cell.value, flag: cell.flag } : null;
 };
 
-// L'anno della scheda: l'ultimo in cui l'Italia e la UE-27 hanno tutte e dieci le voci. Lo stesso
+// L'anno della scheda: l'ultimo in cui l'Italia e l’UE-27 hanno tutte e dieci le voci. Lo stesso
 // anno per ogni paese: uno Stato che quell'anno non ha ancora pubblicato una voce non si disegna in
 // quella riga (e i dettagli lo dicono), non si prende il suo anno prima.
 export function spendingYear(snapshot: EuropeSeriesHolder): number | null {
@@ -68,7 +68,7 @@ export function spendingYear(snapshot: EuropeSeriesHolder): number | null {
   return complete.at(-1) ?? null;
 }
 
-// Le righe, dalla voce in cui l'Italia sta più sopra la UE-27 a quella in cui sta più sotto. A pari
+// Le righe, dalla voce in cui l'Italia sta più sopra l’UE-27 a quella in cui sta più sotto. A pari
 // scarto decide l'ordine dei codici COFOG, così l'ordine non cambia da un disegno all'altro.
 export function spendingComparison(snapshot: EuropeSeriesHolder, year: number | null = spendingYear(snapshot)): SpendingComparison | null {
   if (year === null) return null;
@@ -91,7 +91,7 @@ export function spendingComparison(snapshot: EuropeSeriesHolder, year: number | 
   return { year, rows };
 }
 
-// La voce (o le voci, a pari merito) più lontana dalla UE-27, in valore assoluto. Fra uno scarto
+// La voce (o le voci, a pari merito) più lontana dall’UE-27, in valore assoluto. Fra uno scarto
 // positivo e uno negativo della stessa misura vince quello positivo, che sta in cima al grafico.
 export function largestSpendingGap(comparison: SpendingComparison): readonly SpendingRow[] {
   const widest = Math.max(...comparison.rows.map(row => Math.abs(row.gap)));
@@ -121,7 +121,7 @@ function joinNames(t: Translate, locale: string, names: readonly string[]): stri
 }
 
 // La frase d'apertura di /europa (D9: la risposta della prima scheda). In grassetto le due estremità:
-// dove l'Italia spende di più rispetto alla UE-27 (lo scarto positivo più grande) e dove di meno (il
+// dove l'Italia spende di più rispetto all’UE-27 (lo scarto positivo più grande) e dove di meno (il
 // più negativo), a pari merito tutte le voci; una parte manca se nessuna voce sta da quel lato. Dopo,
 // chi ha calcolato gli scarti e dove sta la classifica. La scrive scripts/build-leads.ts nell'HTML, e
 // la pagina (europe-spending.ts) la riscrive dallo snapshot appena arriva, se è diversa: come sulle
@@ -145,8 +145,8 @@ export function spendingLead(t: Translate, locale: string, comparison: SpendingC
   const more =
     top > 0
       ? many(top)
-        ? t`più della UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
-        : t`più della UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
+        ? t`più dell’UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
+        : t`più dell’UE-27 soprattutto in ${side(top)}, ${format.gap(top)}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
       : "";
   const lessAfterMore = many(bottom)
     ? t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti ciascuna`
@@ -155,12 +155,12 @@ export function spendingLead(t: Translate, locale: string, comparison: SpendingC
     ? t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)`
     : t`meno soprattutto in ${side(bottom)}, ${format.gap(bottom)}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)`;
   if (!more && bottom >= 0) return null;
-  // Senza la parte "più" il riferimento alla UE-27 va scritto nella parte "meno".
+  // Senza la parte "più" il riferimento all’UE-27 va scritto nella parte "meno".
   const answer = more
     ? bottom < 0
       ? t`Nel ${comparison.year} l’Italia spende ${more}, e ${lessAfterMore}.`
       : t`Nel ${comparison.year} l’Italia spende ${more}.`
-    : t`Nel ${comparison.year} l’Italia spende rispetto alla UE-27 ${lessAlone}.`;
+    : t`Nel ${comparison.year} l’Italia spende rispetto all’UE-27 ${lessAlone}.`;
   return {
     answer,
     context: t`Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.`
@@ -178,8 +178,8 @@ export function spendingCardFigure(t: Translate, locale: string, comparison: Spe
   const format = spendingFormatters(locale);
   const label =
     head.gap >= 0
-      ? t`${comparison.year}, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)`
-      : t`${comparison.year}, la voce più sotto la UE-27, in punti percentuali di PIL (calcolo del portale)`;
+      ? t`${comparison.year}, la voce più sopra l’UE-27, in punti percentuali di PIL (calcolo del portale)`
+      : t`${comparison.year}, la voce più sotto l’UE-27, in punti percentuali di PIL (calcolo del portale)`;
   return {
     label,
     value: t`${joinNames(
@@ -202,7 +202,7 @@ export function spendingCaption(t: Translate, comparison: SpendingComparison): s
       ? t`I punti vuoti sono dati provvisori.`
       : t`I punti vuoti sono segnalati dalla fonte.`;
   return [
-    t`Spesa pubblica in % del PIL nel ${comparison.year}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale.`,
+    t`Spesa pubblica in % del PIL nel ${comparison.year}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dall’UE-27: calcolo del portale.`,
     hollow
   ]
     .filter(Boolean)

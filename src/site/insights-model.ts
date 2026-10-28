@@ -320,7 +320,7 @@ export function growthInsight(t: Translate, locale: string, data: ComeVaSnapshot
       figures.italy > 0 && figures.eu > 0
         ? t`Dal ${startYear} il PIL italiano è cresciuto ${ofArticle(locale, figures.italy)}${percentOne(locale, figures.italy)}, quello dell’UE ${ofArticle(locale, figures.eu)}${percentOne(locale, figures.eu)}`
         : t`Dal ${startYear} il PIL italiano è cambiato di ${signedPercent(locale, figures.italy)}, quello dell’UE di ${signedPercent(locale, figures.eu)}`,
-    caption: t`PIL in volume (al netto dei prezzi), ${from} = 100: calcolo del portale sull’indice Eurostat, fino al ${to}. Tratteggiata la UE-27.`,
+    caption: t`PIL in volume (al netto dei prezzi), ${from} = 100: calcolo del portale sull’indice Eurostat, fino al ${to}. Tratteggiata l’UE-27.`,
     ariaLabel: t`PIL in volume dal ${from} al ${to}, ${from} uguale a 100: Italia ${index(figures.italy)}, UE-27 ${index(figures.eu)}. I valori anno per anno sono nei dettagli.`,
     chart: {
       kind: "lines",
@@ -410,7 +410,7 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
   const data = decodeEuropeSnapshot(wire);
   const rows = ranking(data, "debt", "gdp", figures.year).rows;
   // I cinque valori più alti; se l'Italia non c'è, prende il quinto posto (con la sua posizione vera
-  // scritta nel nome). Poi la UE-27 come riferimento.
+  // scritta nel nome). Poi l’UE-27 come riferimento.
   const top = rows.slice(0, 5);
   const shown = top.some(row => row.geo === "IT")
     ? top
@@ -437,7 +437,7 @@ export function debtRankInsight(t: Translate, locale: string, wire: EuropeWireSn
   return {
     id: "debtRank",
     title: t`L’Italia ha ${position} dell’UE${tie}: ${article}${percentOne(locale, figures.value)} del PIL nel ${figures.year}`,
-    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.`,
+    caption: t`Debito pubblico in % del PIL a fine ${figures.year}: i cinque valori più alti fra i ${figures.count} Stati UE e l’UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.`,
     ariaLabel: t`Debito pubblico in % del PIL nel ${figures.year}: ${bars.map(bar => `${bar.label} ${bar.figure}`).join(", ")}. La classifica intera è nei dettagli.`,
     chart: { kind: "bars", bars, scale: Math.max(...bars.map(bar => bar.value)) },
     method: [
@@ -540,8 +540,8 @@ export function incomeInsight(t: Translate, locale: string, data: IncomeSnapshot
   const share = (value: number): string => `${money.integer.format(value)}%`;
   return {
     id: "income",
-    title: t`Nel ${figures.taxYear} ${percentArticle(lang(locale), figures.underShare)}${share(figures.underShare)} di chi ha dichiarato un reddito è rimasto entro i ${threshold}`,
-    caption: t`Persone per reddito complessivo dichiarato, anno d’imposta ${figures.taxYear}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfettari.`,
+    title: t`Nel ${figures.taxYear} ${percentArticle(lang(locale), figures.underShare)}${share(figures.underShare)} di chi ha dichiarato un reddito non ha superato i ${threshold}`,
+    caption: t`Persone per reddito complessivo dichiarato, anno d’imposta ${figures.taxYear}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfetari.`,
     ariaLabel: t`Anno d’imposta ${figures.taxYear}: fino a ${threshold} ${share(figures.underShare)}, oltre ${share(figures.overShare)} di chi ha dichiarato un reddito.`,
     chart: {
       kind: "bars",

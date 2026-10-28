@@ -96,7 +96,7 @@ figures, on the chart's picked point and in the sentence:
 | --- | --- | --- |
 | /pensioni | «2024, spesa pensionistica totale · 350,4 mld €» | «Dal 1990 al 2024, spesa pensionistica · +260,2 mld €» |
 | /debito-pubblico | «2025, debito in % del PIL · 137,1%» | «Dal 1995 al 2025, debito in % del PIL · +18,0 punti» |
-| /ricchezza | «1° trimestre 2026, patrimonio della famiglia di mezzo · 178.262 €» | «Dal 2010 al 1° trimestre 2026 … · −21.842 €» |
+| /ricchezza | «1° trimestre 2026, patrimonio della famiglia a metà classifica · 178.262 €» | «Dal 2010 al 1° trimestre 2026 … · −21.842 €» |
 | /disuguaglianza | «2025, indice di Gini del reddito in Italia · 31,0» | «Dal 2014 al 2025 … · −1,4 punti» |
 
 Choosing the first year makes the change zero, and the figure goes back to that year's level. The

@@ -30,3 +30,6 @@ marketing/
 # fallimenti, da-confermare.json) e npm run verifica:visiva le misure prima del merge. Si rifanno a
 # ogni giro: vanno guardate, non committate.
 /verifica/
+
+# Fascicoli, registri di esecuzione e schermate locali dei tornei Arena.
+/.arena/

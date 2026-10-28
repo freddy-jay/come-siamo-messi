@@ -299,7 +299,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "famiglie",
       term: t`Mediana`,
       official: "mediana",
-      definition: t`Il valore della famiglia di mezzo: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.`,
+      definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.`,
       pages: ["/ricchezza"],
       source: eurostatSource("Median"),
       example: "median"
@@ -840,7 +840,7 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
                 : "";
       return {
         html:
-          answerMarkup(euro0.format(row.median), t`è la mediana del ${year}: il patrimonio netto della famiglia di mezzo.`) +
+          answerMarkup(euro0.format(row.median), t`è la mediana del ${year}: il patrimonio netto della famiglia a metà classifica.`) +
           barsMarkup([
             { label: t`Mediana`, share: (row.median / scale) * 100, value: euro0.format(row.median), strong: true },
             { label: t`Media`, share: (row.mean / scale) * 100, value: euro0.format(row.mean), strong: false }

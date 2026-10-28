@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
-    <link rel="stylesheet" href="/styles.css?v=277">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=280">
+    <link rel="stylesheet" href="/styles.css?v=280">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -89,7 +89,7 @@
             <details class="card-details" id="journey-coins-details"><summary>Details, method and source</summary><div class="card-details-body" data-coins-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">
-            <header class="playground-head"><div><h2 id="journey-carts-title">It depends on what you buy</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Average wage, 2025: euros in the cart out of 100</span><b data-lead="carts-card-value">From 50.5 € with bread and milk to 21.3 € with petrol</b></div></div></div></header>
+            <header class="playground-head"><div><h2 id="journey-carts-title">How much ends up in the cart, depending on what you buy?</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Average wage, 2025: euros in the cart out of 100</span><b data-lead="carts-card-value">From 50.5 € with bread and milk to 21.3 € with petrol</b></div></div></div></header>
             <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euros of shopping in the cart out of 100 euros your employer spends on you, by kind of spending" data-carts>
               <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Bread and milk</span><span class="bar-row-figure" data-lead="carts-food">50.5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bars and restaurants</span><span class="bar-row-figure" data-lead="carts-bar">47.7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
@@ -101,7 +101,7 @@
             <details class="card-details" id="journey-carts-details"><summary>Details, method and source</summary><div class="card-details-body" data-carts-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
-            <header class="playground-head"><div><h2 id="journey-fuel-title">In a litre of petrol</h2><div class="playground-answer"><div><span data-lead="litre-card-label">Petrol, 2025, yearly average</span><b data-lead="litre-card-value">1.03 € of taxes out of 1.73 €</b></div></div></div></header>
+            <header class="playground-head"><div><h2 id="journey-fuel-title">How much tax is in a litre of petrol?</h2><div class="playground-answer"><div><span data-lead="litre-card-label">Petrol, 2025, yearly average</span><b data-lead="litre-card-value">1.03 € of taxes out of 1.73 €</b></div></div></div></header>
             <div class="playground-stage"><div class="journey-litre-split">
               <p class="journey-litre-label"><span>Product and distribution</span><b data-lead="litre-product">0.70 €</b></p>
               <p class="journey-litre-label is-taxes"><span>Excise and VAT</span><b data-lead="litre-taxes">1.03 €</b></p>
@@ -159,7 +159,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=280" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -177,7 +177,7 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
     controls: budgetControls({ rows, year: row.year, categories, isSpesa: true, selection }),
     caption: t`Legge di bilancio e variazioni in corso d’anno, dal rendiconto MEF; la percentuale è un calcolo del portale.`,
-    // «Le previsioni erano corrette?»: quanto il piano votato a inizio anno è cambiato strada facendo
+    // «Quanto sono cambiate le previsioni durante l’anno?»: quanto il piano votato a inizio anno è cambiato strada facendo
     // (D38, una cifra e un grafico). Previsione definitiva e pagato, che la frase d'apertura e la
     // prima scheda dicono già, stanno nei dettagli: la pagina non li stampa una terza volta.
     stage: flowMarkup(

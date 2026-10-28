@@ -137,7 +137,7 @@ export function giniCardFigure(t: Translate, locale: string, data: InequalitySna
     : giniChangeFigure(t, format, first.year, latest.year, gapPoints(latest.value, first.value));
 }
 
-// Scheda 2, «Quante persone sono a rischio di povertà?»: la quota dell'anno scelto, come la pubblica
+// Scheda 2, «Quante persone su 100 sono a rischio di povertà?»: la quota dell'anno scelto, come la pubblica
 // Eurostat (non è un calcolo del portale).
 export function povertyFigure(t: Translate, format: NumberFormat, year: number, value: number | null): CardFigure {
   return {

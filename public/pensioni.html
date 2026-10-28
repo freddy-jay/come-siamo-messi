@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
-    <link rel="stylesheet" href="/styles.css?v=277">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=280">
+    <link rel="stylesheet" href="/styles.css?v=280">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
@@ -112,7 +112,7 @@
         <article class="analysis-playground playground-split playground-light" id="pensions-funding" data-skeleton="list" data-skeleton-bars="3" aria-labelledby="pensions-funding-title" aria-busy="true">
           <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
-            <div><h2 id="pensions-funding-title">Da dove arrivano i soldi?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-funding-card-label">2024, entrate della protezione sociale</span><b class="wordy" data-lead="pensions-funding-card-value">Metà dai contributi, metà dalle tasse di tutti</b></div></div></div>
+            <div><h2 id="pensions-funding-title">Da dove arrivano i soldi della protezione sociale?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-funding-card-label">2024, entrate della protezione sociale</span><b class="wordy" data-lead="pensions-funding-card-value">Metà dai contributi, metà dalle tasse di tutti</b></div></div></div>
             <div class="playground-controls" id="pensions-funding-controls"></div>
           </header>
           <div class="playground-stage" id="pensions-funding-stage"></div>
@@ -130,7 +130,7 @@
           <summary>Altre domande sulle pensioni</summary>
           <article class="analysis-playground playground-split playground-light" id="pension-budget" aria-labelledby="pension-title">
             <header class="playground-head">
-              <div><h2 id="pension-title">Quanto costano le pensioni nel bilancio dello Stato?</h2><div class="playground-answer" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><p class="visually-hidden loading-note">Caricamento dei dati…</p></div></div>
+              <div><h2 id="pension-title">Quanto stanzia il bilancio dello Stato per le pensioni?</h2><div class="playground-answer" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><p class="visually-hidden loading-note">Caricamento dei dati…</p></div></div>
             </header>
             <div class="playground-stage" id="pension-budget-stage">
               <div class="chart-units" id="pension-units"></div>
@@ -212,7 +212,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=280" }));
     </script>
     <!-- caricatore:fine -->
   </body>

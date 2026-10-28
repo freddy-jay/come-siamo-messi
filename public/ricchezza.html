@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
-    <link rel="stylesheet" href="/styles.css?v=277">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=280">
+    <link rel="stylesheet" href="/styles.css?v=280">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -71,7 +71,7 @@
             <h1 id="ricchezza-title">Quanto sono ricche le famiglie italiane?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
-          <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">Nel primo trimestre 2026 la famiglia italiana di mezzo possiede 178.262 € fra casa, conti e titoli, tolti i debiti.</b> <span id="ricchezza-intro-context">È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).</span></p>
+          <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">Nel primo trimestre 2026 la famiglia italiana a metà classifica possiede 178.262 € fra casa, conti e titoli, tolti i debiti.</b> <span id="ricchezza-intro-context">È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).</span></p>
           <div class="view-switch value-switch opener-switch" id="value-mode-switch" role="group" aria-label="Le cifre in euro della pagina: come pubblicate o rivalutate a oggi">
             <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
             <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
@@ -81,7 +81,7 @@
         <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
           <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
-            <div><h2 id="wealth-playground-title">Quanto possiede la famiglia di mezzo?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Dal 2010 al 1° trimestre 2026, patrimonio della famiglia di mezzo</span><b data-lead="wealth-median-card-value">−21.842 €</b></div></div></div>
+            <div><h2 id="wealth-playground-title">Quanto possiede la famiglia a metà classifica?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Dal 2010 al 1° trimestre 2026, patrimonio della famiglia a metà classifica</span><b data-lead="wealth-median-card-value">−21.842 €</b></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
@@ -96,7 +96,7 @@
         </article>
 
         <article class="analysis-card analysis-card-dark" id="wealth-locator" aria-labelledby="wealth-locator-title">
-          <h2 id="wealth-locator-title">Dove ti collochi?</h2>
+          <h2 id="wealth-locator-title">Dove si colloca la tua famiglia?</h2>
           <div class="wealth-locator">
             <form class="wealth-inputs" id="wealth-form" novalidate>
               <label for="wealth-amount" class="field-box">
@@ -120,7 +120,7 @@
         <article class="analysis-playground playground-split playground-light" id="wealth-distribuzione" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
           <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
-            <div><h2 id="wealth-distribuzione-title">Quanto ne ha il 10% più ricco?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">1° trimestre 2026, quota di tutta la ricchezza netta</span><b data-lead="wealth-top-card-value">60,4%</b></div></div></div>
+            <div><h2 id="wealth-distribuzione-title">Quanta ricchezza ha il 10% più ricco?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">1° trimestre 2026, quota di tutta la ricchezza netta</span><b data-lead="wealth-top-card-value">60,4%</b></div></div></div>
             <div class="playground-controls" id="wealth-distribuzione-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-distribuzione-stage"></div>
@@ -138,7 +138,7 @@
           <summary>Altre domande sulla ricchezza</summary>
           <article class="analysis-playground playground-split playground-light" id="wealth-composizione" aria-labelledby="wealth-composizione-title">
             <header class="playground-head">
-              <div><h2 id="wealth-composizione-title">Com’è fatta questa ricchezza?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-composizione-title">Di che cosa è fatta la ricchezza delle famiglie?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-composizione-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-composizione-stage"></div>
@@ -154,7 +154,7 @@
 
           <article class="analysis-playground playground-split playground-light" id="wealth-distanza" aria-labelledby="wealth-distanza-title">
             <header class="playground-head">
-              <div><h2 id="wealth-distanza-title">Quanto è lontana la cima?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-distanza-title">Quanta distanza c’è fra il 10% più ricco e la metà meno ricca?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-distanza-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-distanza-stage"></div>
@@ -170,7 +170,7 @@
 
           <article class="analysis-playground playground-split playground-light" id="wealth-scenario" aria-labelledby="wealth-scenario-title">
             <header class="playground-head">
-              <div><h2 id="wealth-scenario-title">E se le case valessero di più?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-scenario-title">Chi guadagnerebbe se le case valessero di più?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-scenario-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-scenario-stage"></div>
@@ -186,7 +186,7 @@
 
           <article class="analysis-playground playground-split playground-light" id="wealth-gradino" aria-labelledby="wealth-gradino-title">
             <header class="playground-head">
-              <div><h2 id="wealth-gradino-title">Chi fatica a pagare la casa?</h2><div class="playground-answer" data-playground-answer></div></div>
+              <div><h2 id="wealth-gradino-title">Chi spende per la casa più del 40% del reddito?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="wealth-gradino-controls"></div>
             </header>
             <div class="playground-stage" id="wealth-gradino-stage"></div>
@@ -261,7 +261,7 @@
         "/types.js",
         "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=280" }));
     </script>
     <!-- caricatore:fine -->
   </body>

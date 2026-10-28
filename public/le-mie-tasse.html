@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
-    <link rel="stylesheet" href="/styles.css?v=277">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=280">
+    <link rel="stylesheet" href="/styles.css?v=280">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -77,7 +77,7 @@
                L'aria-live non sta qui: annuncia solo il totale, in #tax-live. -->
           <div class="tax-receipt-column">
             <article class="tax-receipt-card" aria-labelledby="tax-card-title">
-              <header class="tax-receipt-head"><h2 id="tax-card-title">Dove vanno le tue tasse?</h2><div class="playground-answer"><div><span data-lead="tax-receipt-label">La tua IRPEF stimata, sul rendiconto 2025</span><b id="tax-total" data-lead="tax-receipt-value">7.100 €</b></div></div></header>
+              <header class="tax-receipt-head"><h2 id="tax-card-title">Come si divide la tua IRPEF fra le spese dello Stato?</h2><div class="playground-answer"><div><span data-lead="tax-receipt-label">La tua IRPEF stimata, sul rendiconto 2025</span><b id="tax-total" data-lead="tax-receipt-value">7.100 €</b></div></div></header>
               <details class="card-choose tax-change" id="tax-change">
                 <summary>Cambia il reddito</summary>
                 <form class="tax-inputs" id="tax-form">
@@ -153,7 +153,7 @@
         "/types.js",
         "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=280" }));
     </script>
     <!-- caricatore:fine -->
   </body>

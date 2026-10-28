@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
-    <link rel="stylesheet" href="/styles.css?v=277">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=280">
+    <link rel="stylesheet" href="/styles.css?v=280">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,17 +69,17 @@
           </div>
           <!-- La risposta è quella della prima scheda: la scrive npm run build:leads da europe.json
                (spendingLead, europe-spending-model.ts) e la pagina non la riscrive. -->
-          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale, +1,8 punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce), e meno soprattutto in sanità e istruzione, −0,7 punti ciascuna.</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
+          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più dell’UE-27 soprattutto in protezione sociale, +1,8 punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce), e meno soprattutto in sanità e istruzione, −0,7 punti ciascuna.</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
         </div>
-        <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
+        <!-- La prima scheda: la spesa per funzione contro l’UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il
              grafico ha già la sua altezza nel foglio di stile, così il primo disegno non sposta niente. -->
         <article class="analysis-playground playground-split playground-light europe-panel europe-spending" id="europa-spesa" data-europe-spending aria-labelledby="europa-spesa-title" aria-busy="true">
           <header class="playground-head">
-            <div><h2 id="europa-spesa-title">Dove spendiamo più e meno degli altri?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)</span><b class="wordy" data-lead="europe-spending-card-value">Protezione sociale: +1,8 punti</b></div></div></div>
+            <div><h2 id="europa-spesa-title">In quali voci l’Italia spende più e meno dell’UE-27?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, la voce più sopra l’UE-27, in punti percentuali di PIL (calcolo del portale)</span><b class="wordy" data-lead="europe-spending-card-value">Protezione sociale: +1,8 punti</b></div></div></div>
           </header>
           <div class="playground-stage europe-stage"><div class="europe-dots" data-spending-chart role="img"></div></div>
-          <p class="card-caption" data-lead="europe-spending-caption">Spesa pubblica in % del PIL nel 2024, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale. I punti vuoti sono dati provvisori.</p>
+          <p class="card-caption" data-lead="europe-spending-caption">Spesa pubblica in % del PIL nel 2024, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dall’UE-27: calcolo del portale. I punti vuoti sono dati provvisori.</p>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body" data-spending-details></div>
@@ -91,7 +91,7 @@
                didascalia scritta da npm run build:leads, dettagli) e la serie storica chiusa; il primo disegno
                la sostituisce senza spostare lo schermo. -->
           <div aria-hidden="true" inert>
-            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Dove si colloca l’Italia?</h2></div><div class="playground-controls"><label><span>Voce</span><select disabled><option>Debito pubblico</option></select></label></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Debito pubblico, % del PIL, 2025: dal valore più alto al più basso, non dal migliore al peggiore.</p><details class="card-details"><summary>Dettagli, metodo e fonte</summary></details></article>
+            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Dove si colloca l’Italia fra i 27 Stati UE?</h2></div><div class="playground-controls"><label><span>Voce</span><select disabled><option>Debito pubblico</option></select></label></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Debito pubblico, % del PIL, 2025: dal valore più alto al più basso, non dal migliore al peggiore.</p><details class="card-details"><summary>Dettagli, metodo e fonte</summary></details></article>
             <details class="page-detail europe-panel europe-history-panel"><summary>Come è cambiato nel tempo?</summary></details>
           </div>
         </div>
@@ -143,7 +143,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=280" }));
     </script>
     <!-- caricatore:fine -->
   </body>

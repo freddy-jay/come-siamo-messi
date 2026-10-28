@@ -302,7 +302,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     };
     tableRoot.innerHTML =
       '<table class="income-table"><caption class="visually-hidden">' +
-      t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Scegli una fascia per conteggi e percentuali dettagliate.` +
+      t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Scegli una fascia di reddito per conteggi e percentuali dettagliate.` +
       '</caption><thead><tr><th scope="col" class="income-corner"></th>' +
       cohorts.map(header).join("") +
       "</tr></thead><tbody>" +

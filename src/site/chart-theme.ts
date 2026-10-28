@@ -751,7 +751,7 @@ export function zeroLine(theme: Theme, axis: ValueAxis): EChartsMarkLine {
   return { silent: true, symbol: "none", label: { show: false }, data: [zeroLineItem(theme, axis)] };
 }
 
-// Il riferimento (la UE-27 in classifica, il valore Italia fra le regioni): grigio perché è un
+// Il riferimento (l’UE-27 in classifica, il valore Italia fra le regioni): grigio perché è un
 // aggregato e non un paese, tratteggiato perché non è un dato come gli altri, sopra le barre su un
 // alone del fondo, con il nome su una pastiglia. position è dove sta il nome sulla linea.
 export function referenceLine(theme: Theme, axis: ValueAxis, value: number, name: string, position: string): EChartsMarkLine {

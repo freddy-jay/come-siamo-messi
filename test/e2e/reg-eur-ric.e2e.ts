@@ -524,14 +524,14 @@ check(run, "REG-08", "toccare una regione nella classifica, sul nome o in un pun
   const page = await open("/regioni", FIRST_SCREEN);
   const rows = regionRows(REG_LAST);
   const target = must(rows[3], "una regione");
-  // La storia è una domanda sola («Com'è cambiata dal 2000?», 7ae503b3): il territorio lo dicono il
+  // La storia è una domanda sola («Com'è cambiato il residuo dal 2000?», 7ae503b3): il territorio lo dicono il
   // nome accessibile del grafico («<regione>: residuo fiscale …») e il menu «Territorio».
   const title = page.locator("#regions-history [data-chart]");
   const regionOf = async (): Promise<string> => ((await title.getAttribute("aria-label")) ?? "").split(":")[0] ?? "";
   // D38: la storia sta in «Di più», chiuso; il tocco lo apre sul territorio toccato.
   const more = page.locator("#regions-more");
   assert.equal(await more.evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)), false, "«Di più» parte chiuso");
-  assert.equal(await page.locator("#regions-history [data-title]").evaluate(element => element.textContent), `Com’è cambiata dal ${REG_FIRST}?`);
+  assert.equal(await page.locator("#regions-history [data-title]").evaluate(element => element.textContent), `Com’è cambiato il residuo dal ${REG_FIRST}?`);
   assert.equal(await regionOf(), "Lombardia", "all'inizio la storia è quella della Lombardia");
   // Sul nome nell'asse.
   await page.locator("#regions-residual [data-chart] svg text", { hasText: new RegExp(`^${chartName(target.name)}$`) }).click();
@@ -606,7 +606,7 @@ check(
     assert.equal(await pickedYear(page, "#regions-history"), 2015, "la fila degli anni dice il 2015");
     const revenue = must(sicilia.revenue.total[index], "entrate");
     const spending = must(sicilia.spending.total[index], "spese");
-    assert.equal(await history.locator("[data-title]").innerText(), `Com’è cambiata dal ${REG_FIRST}?`);
+    assert.equal(await history.locator("[data-title]").innerText(), `Com’è cambiato il residuo dal ${REG_FIRST}?`);
     assert.ok(((await history.locator("[data-chart]").getAttribute("aria-label")) ?? "").startsWith("Sicilia: residuo fiscale"), "il grafico è della Sicilia");
     const answer = plain(await history.locator("[data-answer]").innerText());
     assert.ok(answer.includes(`${billionsText(revenue - spending, true)} mld €`) && answer.includes("2015"), `risposta: ${answer}`);
@@ -1019,8 +1019,8 @@ const EUR_DEBT_YEAR = latestFullYear("debt", "PC_GDP");
 const EUR_DEBT = italyRank("debt", "PC_GDP", EUR_DEBT_YEAR);
 const EUR_DEBT_EU = must(europeValue("debt", "PC_GDP", "EU27_2020", EUR_DEBT_YEAR), "debito UE-27");
 
-// La frase d'apertura (66c326a7) è la risposta della prima scheda, «Dove spendiamo più e meno degli altri?»:
-// dove l'Italia spende più e dove meno della UE-27, in punti di PIL, sull'ultimo anno in cui l'Italia e la
+// La frase d'apertura (66c326a7) è la risposta della prima scheda, «In quali voci l’Italia spende più e meno dell’UE-27?»:
+// dove l'Italia spende più e dove meno dell’UE-27, in punti di PIL, sull'ultimo anno in cui l'Italia e la
 // UE-27 hanno tutte e dieci le voci COFOG. Lo scarto è Italia meno UE-27 sulle cifre a un decimale.
 const SPENDING_FUNCTIONS = ["GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
 type SpendingFunction = (typeof SPENDING_FUNCTIONS)[number];
@@ -1075,7 +1075,7 @@ function expectedLead(): LeadSentence {
   };
   const pil = " (prodotto interno lordo: il valore di tutto ciò che il paese produce)";
   return {
-    answer: `Nel ${year} l’Italia spende più della UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL", pil)}, e ${part(bottom, "meno soprattutto in", "punti", "")}.`,
+    answer: `Nel ${year} l’Italia spende più dell’UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL", pil)}, e ${part(bottom, "meno soprattutto in", "punti", "")}.`,
     context: "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico."
   };
 }
@@ -1097,7 +1097,7 @@ check(run, "EUR-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in 
   }
 });
 
-check(run, "EUR-02", "la prima frase è la risposta in grassetto (dove spendiamo più e meno della UE-27), scritta dai dati già nell'HTML", async ({ open }) => {
+check(run, "EUR-02", "la prima frase è la risposta in grassetto (dove spendiamo più e meno dell’UE-27), scritta dai dati già nell'HTML", async ({ open }) => {
   const page = await open("/europa");
   const lead = plain(await page.locator("[data-europe-lead]").innerText());
   assert.ok(lead.startsWith(EUR_LEAD.answer), `attesa «${EUR_LEAD.answer}», letta «${lead}»`);
@@ -1619,11 +1619,11 @@ check(
       "la serie parte chiusa"
     );
     await openEuropeHistory(page);
-    // D38: di partenza l'Italia e la UE-27, gli altri paesi li aggiunge il lettore.
+    // D38: di partenza l'Italia e l’UE-27, gli altri paesi li aggiunge il lettore.
     assert.deepEqual(
       await page.locator("[data-history-remove]").evaluateAll(buttons => buttons.map(button => button.getAttribute("data-history-remove"))),
       ["EU27_2020"],
-      "di partenza solo la UE-27 oltre all'Italia"
+      "di partenza solo l’UE-27 oltre all'Italia"
     );
     const before = await historyLines(page);
     await addHistoryCountry(page, "FR");
@@ -1841,13 +1841,13 @@ const QUARTER_WORDS: Readonly<Record<number, string>> = { 1: "primo", 2: "second
 const WEALTH_QUARTER = wealth.coverage.latestQuarter === null ? undefined : QUARTER_WORDS[wealth.coverage.latestQuarter];
 const WEALTH_PERIOD =
   WEALTH_YEAR === wealth.coverage.latestYear && WEALTH_QUARTER !== undefined ? `Nel ${WEALTH_QUARTER} trimestre ${WEALTH_YEAR}` : `A fine ${WEALTH_YEAR}`;
-const WEALTH_LEAD_ANSWER = `${WEALTH_PERIOD} la famiglia italiana di mezzo possiede ${euros(WEALTH_MEDIAN)} fra casa, conti e titoli, tolti i debiti.`;
+const WEALTH_LEAD_ANSWER = `${WEALTH_PERIOD} la famiglia italiana a metà classifica possiede ${euros(WEALTH_MEDIAN)} fra casa, conti e titoli, tolti i debiti.`;
 const WEALTH_LEAD_GLOSS = "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).";
 
 check(
   run,
   "RIC-02",
-  "la prima frase dà la mediana, spiegata fra parentesi, senza promesse; la prima scheda è la mediana, le quote delle fasce sono la risposta e le righe di «Quanto ne ha il 10% più ricco?»",
+  "la prima frase dà la mediana, spiegata fra parentesi, senza promesse; la prima scheda è la mediana, le quote delle fasce sono la risposta e le righe di «Quanta ricchezza ha il 10% più ricco?»",
   async ({ open }) => {
     const page = await open("/ricchezza");
     const lead = plain(await page.locator("[data-wealth-lead]").innerText());
@@ -1856,14 +1856,14 @@ check(
     assert.ok(lead.includes(WEALTH_LEAD_GLOSS), "la mediana è spiegata fra parentesi");
     assert.doesNotMatch(lead, /Qui puoi|Qui vedi|Qui potrai|scopri|esplora/i);
     // D38: la prima scheda risponde alla domanda della frase, la famiglia di mezzo.
-    assert.equal(plain(await page.locator("#wealth-playground-title").innerText()), "Quanto possiede la famiglia di mezzo?");
+    assert.equal(plain(await page.locator("#wealth-playground-title").innerText()), "Quanto possiede la famiglia a metà classifica?");
     assert.equal(
       plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
       WEALTH_CHANGE,
       "la prima scheda dice quanto è cambiata la mediana dal primo anno"
     );
     // Le quote del 10% più ricco e della metà meno ricca non si ripetono nella frase (D27): la prima
-    // la dice la risposta di «Quanto ne ha il 10% più ricco?», la seconda la sua riga.
+    // la dice la risposta di «Quanta ricchezza ha il 10% più ricco?», la seconda la sua riga.
     assert.ok(!lead.includes(`${italian(WEALTH_TOP, 1)}%`), `la quota del 10% più ricco non è nella frase: ${lead}`);
     const topAnswer = plain(await page.locator("#wealth-distribuzione [data-playground-answer] b").innerText());
     assert.equal(topAnswer, `${italian(WEALTH_TOP, 1)}%`);
@@ -1926,7 +1926,7 @@ check(
 
 check(run, "RIC-04", "tre domande in vista nell'ordine giusto, poi un dettaglio chiuso, in fondo «Continua» e le altre domande", async ({ open }) => {
   const page = await open("/ricchezza");
-  // D38: la mediana, «Dove ti collochi?», il 10% più ricco; il resto in «Altre domande sulla ricchezza».
+  // D38: la mediana, «Dove si colloca la tua famiglia?», il 10% più ricco; il resto in «Altre domande sulla ricchezza».
   const order = await page.evaluate(() => {
     const top = (selector: string): number => (document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY;
     const more = document.querySelector("#wealth-more");
@@ -1952,11 +1952,15 @@ check(run, "RIC-04", "tre domande in vista nell'ordine giusto, poi un dettaglio 
     JSON.stringify(order)
   );
   assert.equal(order.moreOpen, false);
-  assert.deepEqual(order.titles, ["Quanto possiede la famiglia di mezzo?", "Dove ti collochi?", "Quanto ne ha il 10% più ricco?"]);
+  assert.deepEqual(order.titles, [
+    "Quanto possiede la famiglia a metà classifica?",
+    "Dove si colloca la tua famiglia?",
+    "Quanta ricchezza ha il 10% più ricco?"
+  ]);
   assert.equal(order.summary.trim(), "Altre domande sulla ricchezza");
 });
 
-// La scheda «Quanto ne ha il 10% più ricco?» (D38): un elenco solo, una riga per fascia.
+// La scheda «Quanta ricchezza ha il 10% più ricco?» (D38): un elenco solo, una riga per fascia.
 const WEALTH_TOP_CARD = "#wealth-distribuzione";
 
 // La cifra di una riga dell'elenco: «60,4% · 6.822,0 mld €».
@@ -2272,10 +2276,10 @@ check(run, "RIC-15", "«Altre domande sulla ricchezza» disegna le cinque schede
   await openMore(page);
   const titles = await textsOf(page.locator("#wealth-more article h2"));
   assert.deepEqual(titles.map(plain), [
-    "Com’è fatta questa ricchezza?",
-    "Quanto è lontana la cima?",
-    "E se le case valessero di più?",
-    "Chi fatica a pagare la casa?",
+    "Di che cosa è fatta la ricchezza delle famiglie?",
+    "Quanta distanza c’è fra il 10% più ricco e la metà meno ricca?",
+    "Chi guadagnerebbe se le case valessero di più?",
+    "Chi spende per la casa più del 40% del reddito?",
     "Quanto c’è su conti e depositi?"
   ]);
   // Ogni scheda ha il suo grafico disegnato: una serie (SVG di ECharts) o un elenco di righe (D38).
@@ -2300,7 +2304,7 @@ check(run, "RIC-15", "«Altre domande sulla ricchezza» disegna le cinque schede
 check(
   run,
   "RIC-16",
-  "«Quanto possiede la famiglia di mezzo?» disegna la mediana, dà media e totale nei dettagli e si rivaluta con «Rivalutato a oggi»; la mediana porta al vocabolario",
+  "«Quanto possiede la famiglia a metà classifica?» disegna la mediana, dà media e totale nei dettagli e si rivaluta con «Rivalutato a oggi»; la mediana porta al vocabolario",
   async ({ open }) => {
     const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#wealth-playground");
@@ -2323,33 +2327,38 @@ check(
   }
 );
 
-check(run, "RIC-17", "in «E se le case valessero di più?» il rincaro (10, 20, 30%) cambia la simulazione, detta simulazione del portale", async ({ open }) => {
-  const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
-  await openMore(page);
-  const card = page.locator("#wealth-scenario");
-  // D38: la didascalia sotto le righe dice che è una simulazione del portale.
-  assert.match(plain(await card.locator(".card-caption").innerText()), /^Simulazione del portale/);
-  const housing = must(wealthGroup("b50").years.find(row => row.year === WEALTH_YEAR)?.perHousehold.housing, "case della metà meno ricca");
-  const seen: string[] = [];
-  for (const percentValue of [10, 20, 30]) {
-    // Il rincaro è una fila di tre pillole sopra l'elenco (f4b0ef64: la scheda entra in un telefono).
-    const pill = card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`);
-    await pill.click();
-    await settle(page);
-    assert.equal(
-      await card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`).getAttribute("aria-pressed"),
-      "true",
-      `+${percentValue}% è scelto`
-    );
-    const answer = plain(await card.locator("[data-playground-answer]").innerText());
-    seen.push(answer);
-    assert.ok(
-      answer.includes(`+${italian((housing * percentValue) / 100, 0)} €`),
-      `con +${percentValue}% la metà meno ricca guadagna ${italian((housing * percentValue) / 100, 0)} €: ${answer}`
-    );
+check(
+  run,
+  "RIC-17",
+  "in «Chi guadagnerebbe se le case valessero di più?» il rincaro (10, 20, 30%) cambia la simulazione, detta simulazione del portale",
+  async ({ open }) => {
+    const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
+    await openMore(page);
+    const card = page.locator("#wealth-scenario");
+    // D38: la didascalia sotto le righe dice che è una simulazione del portale.
+    assert.match(plain(await card.locator(".card-caption").innerText()), /^Simulazione del portale/);
+    const housing = must(wealthGroup("b50").years.find(row => row.year === WEALTH_YEAR)?.perHousehold.housing, "case della metà meno ricca");
+    const seen: string[] = [];
+    for (const percentValue of [10, 20, 30]) {
+      // Il rincaro è una fila di tre pillole sopra l'elenco (f4b0ef64: la scheda entra in un telefono).
+      const pill = card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`);
+      await pill.click();
+      await settle(page);
+      assert.equal(
+        await card.locator(`[data-stage-key="pct"][data-stage-value="${percentValue}"]`).getAttribute("aria-pressed"),
+        "true",
+        `+${percentValue}% è scelto`
+      );
+      const answer = plain(await card.locator("[data-playground-answer]").innerText());
+      seen.push(answer);
+      assert.ok(
+        answer.includes(`+${italian((housing * percentValue) / 100, 0)} €`),
+        `con +${percentValue}% la metà meno ricca guadagna ${italian((housing * percentValue) / 100, 0)} €: ${answer}`
+      );
+    }
+    assert.equal(new Set(seen).size, 3, "tre risposte diverse");
   }
-  assert.equal(new Set(seen).size, 3, "tre risposte diverse");
-});
+);
 
 interface SceneProbe {
   readonly path: string;

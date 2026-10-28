@@ -82,8 +82,13 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
     value: (row.actual.finalSpending - row.actual.finalRevenue) * inflationFactor(ctx, row.year)
   }));
   selected.year ??= points.at(-1)?.year ?? null;
+  const chart = document.getElementById("home-history-chart");
+  if (!chart) return;
+  const stage = chart.parentElement;
+  const details = stage?.querySelector(":scope > .card-details > .card-details-body");
+  if (stage && details instanceof HTMLElement) ctx.cardDetails.set(stage, details);
   // Scegliere un anno sposta solo il punto segnato: la frase in cima dice la serie intera.
-  renderEchartsTimeLine(ctx, document.getElementById("home-history-chart"), points, selected.year, {
+  renderEchartsTimeLine(ctx, chart, points, selected.year, {
     onSelectYear: year => {
       selected.year = year;
       renderHistory(ctx, selected);
@@ -93,6 +98,7 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
     ariaTitle: t`Da finanziare, anno per anno`,
     valueLabel: t`Da finanziare`,
     dark: true,
+    anatomy: true,
     money: true,
     zeroBased: true
   });

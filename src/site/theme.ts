@@ -72,7 +72,7 @@ export interface ChartGeometry {
   readonly pointSelected: number;
   readonly pointFocus: number;
   readonly pointPeer: number;
-  // La UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
+  // L’UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
   readonly pointAggregate: number;
   readonly ring: number;
   readonly bar: number;
@@ -174,7 +174,7 @@ export interface Theme {
   readonly rowItaly: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
-  // Gli altri Stati come contesto: linee sottili e punti chiari, sotto l'Italia e la UE-27.
+  // Gli altri Stati come contesto: linee sottili e punti chiari, sotto l'Italia e l’UE-27.
   readonly contextMark: string;
   readonly countryPalette: CountryPalette;
   readonly countryColors: Readonly<Record<CountryCode, string>>;

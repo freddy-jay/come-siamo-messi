@@ -119,7 +119,7 @@ export function wealthPartialQuarter(t: Translate, coverage: WealthCoverage, yea
   return words[coverage.latestQuarter] ?? null;
 }
 
-// /ricchezza: la famiglia di mezzo (il patrimonio mediano) nell'ultimo periodo pubblicato dalla
+// /ricchezza: la famiglia a metà classifica (il patrimonio mediano) nell'ultimo periodo pubblicato dalla
 // Banca d'Italia, come pubblicato. null se l'ultimo anno non ha la mediana: allora la pagina dice
 // che manca (app/wealth.ts), e lo script si ferma invece di scrivere un numero vecchio.
 export function wealthLead(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): string | null {
@@ -129,8 +129,8 @@ export function wealthLead(t: Translate, formatters: MoneyFormatters, data: Weal
   const quarter = wealthPartialQuarter(t, data.coverage, latest.year);
   const median = compactMoney(t, formatters, medianWealth);
   return quarter === null
-    ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
-    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
+    ? t`A fine ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`
+    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
 }
 
 // /previsto-e-speso: quanto il bilancio autorizzava e quanto è uscito nell'anno, sulle spese finali
@@ -424,7 +424,7 @@ export function pensionsWorkersFigure(t: Translate, ratio: NumberFormat, year: n
 const HALF_LOW = 40;
 const HALF_HIGH = 60;
 
-// /pensioni, «Da dove arrivano i soldi?»: la risposta in parole, con le quote dello snapshot. Le quote
+// /pensioni, «Da dove arrivano i soldi della protezione sociale?»: la risposta in parole, con le quote dello snapshot. Le quote
 // sono un calcolo del portale e non cambiano con la rivalutazione (un rapporto fra euro dello stesso anno).
 export function pensionsFundingFigure(
   t: Translate,
@@ -496,7 +496,7 @@ export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: 
     : `${year}`;
 }
 
-// /ricchezza, «Quanto possiede la famiglia di mezzo?»: il patrimonio mediano del periodo scelto, come
+// /ricchezza, «Quanto possiede la famiglia a metà classifica?»: il patrimonio mediano del periodo scelto, come
 // la Banca d'Italia lo pubblica. La nota resta solo con «Rivalutato a oggi», per dire in quali euro.
 export function wealthMedianFigure(
   t: Translate,
@@ -506,10 +506,14 @@ export function wealthMedianFigure(
   value: number,
   valueNote: string
 ): CardFigure {
-  return { label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`, value: euroAmount(t, formatters, value), note: valueNote };
+  return {
+    label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia a metà classifica`,
+    value: euroAmount(t, formatters, value),
+    note: valueNote
+  };
 }
 
-// Il patrimonio della famiglia di mezzo cambiato dal primo periodo del grafico (vedi
+// Il patrimonio della famiglia a metà classifica cambiato dal primo periodo del grafico (vedi
 // pensionsChangeFigure).
 export function wealthMedianChangeFigure(
   t: Translate,
@@ -522,7 +526,7 @@ export function wealthMedianChangeFigure(
 ): CardFigure {
   const sign = delta > 0 ? "+" : "";
   return {
-    label: t`Dal ${firstYear} al ${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`,
+    label: t`Dal ${firstYear} al ${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia a metà classifica`,
     value: `${sign}${euroAmount(t, formatters, delta)}`,
     note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
   };
@@ -538,7 +542,7 @@ export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters
     : wealthMedianChangeFigure(t, formatters, data.coverage, first.year, row.year, row.medianWealth - first.medianWealth, "");
 }
 
-// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
+// /ricchezza, «Quanta ricchezza ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
 // totali pubblicati dalla Banca d'Italia, scripts/sync-wealth.ts) sul
 // patrimonio di tutte le famiglie.
 export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {
