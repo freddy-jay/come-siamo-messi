@@ -277,7 +277,14 @@ function compareSummary(
     `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>${percent === null ? "" : `<span>${escapeHtml(formatPercent(percent))}</span>`}`
   ];
   if (bothNegative) lines.push(`<small>${t`La percentuale misura quanto è cresciuto o calato il saldo negativo, non un guadagno.`}</small>`);
-  if (percent === null) lines.push(`<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`);
+  // Da zero o verso zero il segno non cambia: la percentuale manca per un'altra ragione, e il
+  // pannello la dice.
+  if (percent === null)
+    lines.push(
+      start.value * end.value < 0
+        ? `<small>${t`Il valore cambia segno tra i due anni: una variazione percentuale qui non direbbe nulla.`}</small>`
+        : `<small>${t`Uno dei due anni vale zero: una variazione percentuale da zero o verso zero non direbbe nulla.`}</small>`
+    );
   if (projectedNote) lines.push(projectedNote);
   if (money) {
     if (ctx.state.valueMode === "real" && realFactor(ctx, start.year) !== null) {
@@ -329,6 +336,14 @@ function createComparePanel(ctx: AppContext, container: HTMLElement, tools: HTML
     const start = ctx.chartTimeLines.get(container)?.controls?.querySelector("[data-compare-start]");
     if (start instanceof HTMLElement) start.focus();
   });
+  // Chi confronta con Maiuscolo e frecce non vede il pannello comparire: lo sente da qui. Una
+  // regione a parte, accanto al pannello, perché il pannello si riscrive a ogni disegno con dentro
+  // il ×, e ripeterebbe anche quello (HIG Charts: «Help people notice important changes»).
+  const status = document.createElement("span");
+  status.className = "visually-hidden";
+  status.setAttribute("role", "status");
+  status.dataset["compareStatus"] = "";
+  panel.insertAdjacentElement("afterend", status);
   return panel;
 }
 
@@ -472,12 +487,22 @@ export function renderEchartsTimeLine(
   const noteValue = points[noteIndex]?.value;
   const noteShown = annotation !== null && isFiniteValue(noteValue) && !uncovered(annotation.year);
   const noteAria = noteShown ? ` ${annotation.aria}` : "";
-  container.setAttribute(
-    "aria-label",
-    tools
-      ? `${ariaTitle}. ${t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».`}${noteAria}`
-      : `${ariaTitle}${noteAria}`
-  );
+  // Prima di esplorarlo, chi non vede il grafico sa che tipo è, che anni copre e fra quali valori si
+  // muove (HIG Charts, «identify the chart's type… describe details like the upper and lower axis
+  // bounds»); poi come si usa con la tastiera, anche dove non c'è la tabella dei dettagli.
+  const plotted = points.flatMap(item => (isFiniteValue(item.value) ? [{ year: item.year, value: item.value }] : []));
+  const firstPlotted = plotted[0];
+  const lastPlotted = plotted.at(-1);
+  const plottedValues = plotted.map(item => item.value);
+  const overview =
+    firstPlotted && lastPlotted
+      ? ` ${t`Grafico a linee dal ${firstPlotted.year} al ${lastPlotted.year}, valori fra ${formatValue(Math.min(...plottedValues))} e ${formatValue(Math.max(...plottedValues))}.`}`
+      : "";
+  // I tasti si nominano solo dove ci sono: senza onSelectYear il grafico non prende il fuoco.
+  const keys = onSelectYear
+    ? ` ${tools ? t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni; i valori sono nella tabella in «Dettagli, metodo e fonte».` : t`Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.`}`
+    : "";
+  container.setAttribute("aria-label", `${ariaTitle}.${overview}${keys}${noteAria}`);
   // Nella scheda leggera la linea non ha i suoi punti: restano il punto scelto e quelli che dicono
   // qualcosa (un anno di previsione, un'interruzione di serie).
   const pointRole = (item: TimeLinePoint): PointRole => (item.year === selectedYear ? "selected" : tools && !item.projected && !item.flag ? "quiet" : "series");
@@ -748,6 +773,10 @@ export function renderEchartsTimeLine(
     const summary = compare ? compareSummary(ctx, meta.points, compare.from, compare.to, meta) : null;
     panel.hidden = !summary;
     if (summary) panel.innerHTML = `<div>${summary}</div><button type="button" data-compare-clear aria-label="${t`Azzera il confronto`}">×</button>`;
+    // Si scrive solo quando la frase cambia: renderCompare gira anche al passaggio del puntatore.
+    const status = panel.nextElementSibling;
+    const spoken = summary ? (panel.firstElementChild?.textContent ?? "") : "";
+    if (status instanceof HTMLElement && status.matches("[data-compare-status]") && status.textContent !== spoken) status.textContent = spoken;
     if (chartState.controls)
       mountYearControls(chartState.controls, {
         years: meta.years,
@@ -875,6 +904,8 @@ export function renderEchartsTimeLine(
         }
         if (event.shiftKey && ["ArrowLeft", "ArrowRight"].includes(event.key)) {
           event.preventDefault();
+          // Senza un anno scelto il confronto partirebbe dall'anno -1, che non esiste.
+          if (!compare && index < 0) return;
           const from = compare?.from ?? index;
           const current = compare?.to ?? index;
           const to = event.key === "ArrowLeft" ? Math.max(0, current - 1) : Math.min(meta.years.length - 1, current + 1);
@@ -1040,7 +1071,7 @@ export function renderEchartsSparkline(container: HTMLElement | null, bars: read
 // anni: sul telefono il grafico entra nella prima schermata, e il suggerimento spiega i comandi
 // che il lettore ha appena visto invece di anticiparli.
 export function echartsStage(ariaLabel: string, anatomy = false): string {
-  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Tocca un anno per sceglierlo · trascina da un anno all’altro per confrontarli`}</p>`;
+  const hint = `<p class="analysis-play-hint"><span aria-hidden="true">↔</span> ${t`Scegli un anno · trascina da un anno all’altro per confrontarli`}</p>`;
   const chart = `<div class="stage-echart analysis-echart" role="img" aria-label="${escapeHtml(ariaLabel)}"></div>`;
   return anatomy ? chart + hint : hint + chart;
 }
@@ -1088,7 +1119,7 @@ export interface CategoryBarItem {
 }
 
 export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus"): string {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`tocca un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`scegli un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" aria-pressed="${item.key === selected}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
 }
 
 export function mountStackedBar(
@@ -1250,7 +1281,7 @@ export function categoryBarStage(items: readonly CategoryBarItem[], selected: Ca
   const legend = items
     .map(
       item =>
-        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeHtml(item.short)}</b><span>${escapeHtml(buttonText(item))}</span></button>`
+        `<button type="button" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected.key}"><b>${escapeLabel(item.short ?? item.label)}</b><span>${escapeHtml(buttonText(item))}</span></button>`
     )
     .join("");
   // Chi usa uno screen reader sente le quote dall'immagine, come chi guarda le legge sulle barre.

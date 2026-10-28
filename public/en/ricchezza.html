@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="How wealthy Italian households are: net wealth, breakdown by decile, accounts and deposits, from Banca d’Italia’s distributional wealth accounts. Find out where you stand.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/ricchezza">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -79,12 +79,13 @@
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
-            <div><h2 id="wealth-playground-title">How much does the middle household own?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Q1 2026, wealth of the middle household</span><b data-lead="wealth-median-card-value">€178,262</b></div></div></div>
+            <div><h2 id="wealth-playground-title">How much does the middle household own?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">2010 to Q1 2026, wealth of the middle household</span><b data-lead="wealth-median-card-value">€−21,842</b></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
-          <p class="card-caption" id="wealth-playground-boundary">The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value. Tap the chart to pick a year.</p>
+          <p class="card-caption" id="wealth-playground-boundary">The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value. Pick a year on the chart.</p>
           <details class="card-details" id="wealth-playground-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body">
@@ -100,9 +101,9 @@
             <form class="wealth-inputs" id="wealth-form" novalidate>
               <label for="wealth-amount" class="field-box">
                 <span>Your household’s net wealth</span>
-                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
+                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="wealth-amount-note"><b>€</b></div>
               </label>
-              <p class="tax-field-note wealth-field-note">This includes everything the household owns (home at market value, accounts, securities, businesses) minus mortgages and other debts.</p>
+              <p class="tax-field-note wealth-field-note" id="wealth-amount-note">This includes everything the household owns (home at market value, accounts, securities, businesses) minus mortgages and other debts. Debts larger than what you own? Enter 0: the answer is the same, the less wealthy 20%.</p>
               <button type="button" class="tax-average" id="wealth-median"></button>
             </form>
             <div class="wealth-placement" id="wealth-placement">
@@ -117,6 +118,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="wealth-distribuzione" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
             <div><h2 id="wealth-distribuzione-title">How much do the richest 10% hold?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">Q1 2026, share of all net wealth</span><b data-lead="wealth-top-card-value">60.4%</b></div></div></div>
             <div class="playground-controls" id="wealth-distribuzione-controls"></div>
@@ -227,7 +229,7 @@
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>It was not possible to load the data on household wealth.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the data on household wealth. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -260,7 +262,7 @@
         "/types.js",
         "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

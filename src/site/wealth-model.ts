@@ -12,12 +12,15 @@ export function hasCompleteWealthGroups(items: readonly { readonly key: string }
   return items.length === WEALTH_GROUP_KEYS.length && WEALTH_GROUP_KEYS.every(key => items.some(item => item.key === key));
 }
 
-// Il patrimonio scritto nel campo di «Dove ti collochi?», come lo scrive una persona: con o senza i
+// Un importo in euro scritto in un campo di testo, come lo scrive una persona: con o senza i
 // separatori delle migliaia (punto, virgola, apostrofo, spazio), con «€», con il meno tipografico
 // (il patrimonio netto può essere negativo). Un separatore seguito da tre cifre è delle migliaia;
 // una virgola o un punto finali seguiti da una o due cifre sono i decimali. Null se non è un numero:
-// la scheda allora chiede di scriverlo, invece di collocare un patrimonio inventato.
-export function parseWealthAmount(text: string): number | null {
+// la scheda allora chiede di scriverlo, invece di usare un importo inventato. Lo leggono il campo di
+// «Dove ti collochi?» (app/wealth.ts) e i due campi di /le-mie-tasse (app/tax-receipt.ts), dove un
+// campo number leggeva «30.000» come 30: il nome è generico per questo, e sta qui perché questo è il
+// modulo senza DOM che le due pagine possono già caricare.
+export function parseTypedAmount(text: string): number | null {
   const cleaned = text.replace(/[\s\u00a0\u202f€]/g, "").replace(/[\u2212\u2013]/g, "-");
   if (!/^-?[\d.,']+$/.test(cleaned)) return null;
   const negative = cleaned.startsWith("-");

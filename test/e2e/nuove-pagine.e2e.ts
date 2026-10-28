@@ -12,6 +12,8 @@ import type { Locator, Page } from "playwright";
 import { must } from "../../src/site/errors.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import {
+  gapPoints,
+  giniChangeFigure,
   giniFigure,
   giniRanking,
   inequalityFormat,
@@ -230,6 +232,13 @@ function seriesAnswer(lang: Lang, scene: "gini" | "poverty", year: number): Card
     `${scene} ${year}`
   );
   const format = inequalityFormat(LOCALE[lang]);
+  // La scheda del Gini dà quanto l'indice è cambiato dal primo anno della serie; scelto il primo anno,
+  // l'indice di quell'anno.
+  const first = must(series[0], `primo anno di ${scene}`);
+  if (scene === "gini" && year !== first.year) {
+    const change = giniChangeFigure(TRANSLATE[lang], format, first.year, year, gapPoints(point.value, first.value));
+    return { label: change.label, value: change.value };
+  }
   const label = (scene === "gini" ? giniFigure(TRANSLATE[lang], format, year, point.value) : povertyFigure(TRANSLATE[lang], format, year, point.value)).label;
   return { label, value: `${oneDecimal(lang, point.value)}${scene === "poverty" ? "%" : ""}` };
 }

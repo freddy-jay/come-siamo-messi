@@ -3,7 +3,8 @@ import { inflateRawSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type { WealthGroup, WealthGroupPerHousehold, WealthGroupYear, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "../src/site/types.ts";
-import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
+import { ScriptError, SnapshotShapeError } from "./errors.ts";
+import { fetchOfficialBody, readBuffer, readText, type BodyReader } from "./official-fetch.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/wealth.json");
 
@@ -507,31 +508,11 @@ export function validateSnapshot(snapshot: WealthSnapshotCheck): void {
   }
 }
 
-// Il corpo della risposta si legge come testo o come byte: il lettore lo dice al
-// chiamante, così i tentativi ripetuti coprono anche la lettura del corpo.
-type BodyReader<T> = (response: Response) => Promise<T>;
-
-const readText: BodyReader<string> = response => response.text();
-const readBuffer: BodyReader<Buffer> = async response => Buffer.from(await response.arrayBuffer());
-
-async function fetchOfficial<T>(url: string, readBody: BodyReader<T>): Promise<T> {
-  const parsed = new URL(url);
-  if (!OFFICIAL_HOST.test(parsed.hostname)) throw new OfficialHostError(url, `Host non ufficiale rifiutato: ${parsed.hostname}`);
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      const response = await fetch(parsed, {
-        headers: { Accept: "*/*", "User-Agent": "come-siamo-messi/0.2" },
-        signal: AbortSignal.timeout(60_000)
-      });
-      if (!response.ok) throw new ScriptError(`HTTP ${response.status} da ${url}`);
-      return await readBody(response);
-    } catch (error) {
-      if (attempt >= 3) throw error;
-      await new Promise<void>(resolvePromise => {
-        setTimeout(resolvePromise, attempt * 800);
-      });
-    }
-  }
+// Scarica dalla Banca d'Italia: i reindirizzamenti si seguono a mano e ogni indirizzo d'arrivo
+// ripassa dal controllo di OFFICIAL_HOST (official-fetch.ts), così il file non può arrivare
+// da un altro host.
+export function fetchOfficial<T>(url: string, readBody: BodyReader<T>, fetchImpl: typeof fetch = fetch): Promise<T> {
+  return fetchOfficialBody(url, readBody, { host: OFFICIAL_HOST, timeoutMs: 60_000, fetchImpl });
 }
 
 // Il nome del file cambia a ogni trimestre (…2010q4-2025q4.xlsx): lo ricaviamo

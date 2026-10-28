@@ -2,6 +2,7 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
+import { fetchOfficialBody, readText } from "./official-fetch.ts";
 import type { EurostatDatasetRef, HouseholdMeasure, HouseholdMeasureId, HouseholdsRow, HouseholdsSnapshot } from "../src/site/types.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/households.json");
@@ -210,6 +211,8 @@ export interface HouseholdsSeriesDraftRow {
   flags?: Partial<Record<HouseholdMeasureId, string>>;
 }
 
+const EUROSTAT_HOST = /(^|\.)ec\.europa\.eu$/i;
+
 function eurostatUrl({ code, key }: EurostatQuery): string {
   return `https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/${code}/${key}?format=SDMX-CSV`;
 }
@@ -275,6 +278,11 @@ export function mergeSeries(seriesByMeasure: SeriesByMeasure): HouseholdsSeriesD
 }
 
 export function buildSnapshot(seriesByMeasure: SeriesByMeasure): HouseholdsSnapshot {
+  // Ogni misura dichiarata deve avere almeno un anno: un CSV Eurostat con la sola intestazione
+  // dà zero righe, e senza questo controllo la misura spariva dallo snapshot in silenzio mentre
+  // measures continuava a dichiararla.
+  const empty = MEASURES.filter(measure => (seriesByMeasure[measure.id]?.length ?? 0) === 0).map(measure => measure.id);
+  if (empty.length > 0) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Misure senza anni letti da Eurostat: ${empty.join(", ")}`);
   const series: readonly HouseholdsRow[] = mergeSeries(seriesByMeasure);
   const first = series[0];
   const last = series.at(-1);
@@ -296,19 +304,11 @@ export function buildSnapshot(seriesByMeasure: SeriesByMeasure): HouseholdsSnaps
   };
 }
 
-async function fetchEurostatCsv(url: string, attempt = 1): Promise<string> {
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "*/*", "User-Agent": "come-siamo-messi/0.2" },
-      signal: AbortSignal.timeout(20_000)
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status} da ${url}`);
-    return await response.text();
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, attempt * 800));
-    return fetchEurostatCsv(url, attempt + 1);
-  }
+// Il CSV di una serie Eurostat, per famiglie, pensioni e debito: un solo download, con i
+// reindirizzamenti seguiti a mano e ogni indirizzo d'arrivo ricontrollato su EUROSTAT_HOST
+// (official-fetch.ts). Prima c'erano tre copie di fetch che seguivano qualunque redirect.
+export function fetchEurostatCsv(url: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return fetchOfficialBody(url, readText, { host: EUROSTAT_HOST, timeoutMs: 20_000, fetchImpl });
 }
 
 // Le serie appena scaricate: qui la mappa è scrivibile perché la serie AROPE viene

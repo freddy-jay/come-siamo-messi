@@ -971,7 +971,7 @@ check(run, "PEN-32", "/pensioni: con «Rivalutato a oggi» la nota sul salto spa
 check(
   run,
   "PEN-33",
-  "/pensioni: la spesa è in moneta nazionale (MIO_NAC) e la scheda dice «Dal 1990 al 2024: +260,2 mld €» calcolato sul primo e sull'ultimo totale dello snapshot",
+  "/pensioni: la spesa è in moneta nazionale (MIO_NAC) e la cifra grande della scheda dice «Dal 1990 al 2024 … +260,2 mld €» calcolato sul primo e sull'ultimo totale dello snapshot",
   async ({ open }) => {
     const datasets = pensions.source.datasets.filter(item => item.id.startsWith("expenditure"));
     assert.ok(datasets.length >= 4, "i quattro dataset della spesa");
@@ -985,10 +985,11 @@ check(
       if (element instanceof HTMLDetailsElement) element.open = true;
     });
     await settle(page);
-    const readout = plain(await page.locator("#pensions-playground .playground-readout").innerText());
+    // La variazione dal primo anno è la cifra grande della scheda (docs/storia-e-focus.md, punto 1).
+    const answer = plain(await page.locator("#pensions-playground [data-playground-answer]").first().innerText());
     const delta = `${sign(last.total - first.total)}${italian(Math.abs(last.total - first.total) / 1e9, 1)} mld €`;
-    assert.ok(readout.includes(`Dal ${first.year} al ${last.year}`), `la cifra di contorno è «Dal ${first.year} al ${last.year}»: «${readout}»`);
-    assert.ok(readout.includes(plain(delta)), `la differenza è ${delta}: «${readout}»`);
+    assert.ok(answer.includes(`Dal ${first.year} al ${last.year}`), `la cifra grande è «Dal ${first.year} al ${last.year}»: «${answer}»`);
+    assert.ok(answer.includes(plain(delta)), `la differenza è ${delta}: «${answer}»`);
     const method = plain(await page.locator("#pensions-playground .card-method-text").innerText());
     assert.ok(
       method.includes("Gli anni della lira sono convertiti in euro al cambio fisso"),

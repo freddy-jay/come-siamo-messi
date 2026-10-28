@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="I dati del bilancio dello Stato italiano, spiegati in modo semplice: entrate e spese, debito pubblico, tasse e ricchezza delle famiglie. Solo fonti ufficiali: MEF, ISTAT, Eurostat, Banca d’Italia.">
     <link rel="canonical" href="https://www.comesiamomessi.it/">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -187,7 +187,7 @@
               <p class="account-interest-note" data-account-interest-note></p>
               <div class="account-source-note">
                 <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
-                <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 14 agosto 2026, letta il 5 settembre 2026), arrotondate alle decine di euro. La riga compare solo sul 2025 e con «Come pubblicato».</p>
+                <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 25 settembre 2026, letta il 22 ottobre 2026), arrotondate alle decine di euro. La riga compare solo sul 2025 e con «Come pubblicato».</p>
                 <div id="account-source-links"></div>
               </div>
             </div>
@@ -227,7 +227,7 @@
       </nav>
     </footer>
 
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -263,7 +263,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

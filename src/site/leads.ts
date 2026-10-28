@@ -10,7 +10,7 @@
 // parametri, come nei moduli di europa, regioni e come-va.
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
-import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
+import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
   ComeVaSnapshot,
@@ -163,7 +163,7 @@ export function taxReceiptFigure(
   return {
     label: manualAmount === null ? t`La tua IRPEF stimata, sul rendiconto ${year}` : t`L’IRPEF scritta da te, sul rendiconto ${year}`,
     value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
-    note: t`Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.`
+    note: t`Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.`
   };
 }
 
@@ -252,12 +252,14 @@ export interface CardAnswer {
   readonly sentence: string;
 }
 
-export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardAnswer | null {
+export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardAnswer | null {
   const last = data.stock.at(-1);
   if (!last) return null;
+  // L'articolo segue il numero («l’80%», «il 135%»): era scritto «il» per tutti.
+  const share = Math.round(last.gdpShare);
   return {
     value: billions(t, formatters, last.euro),
-    sentence: t`a fine ${last.year}: il ${Math.round(last.gdpShare)}% di quello che l’Italia produce in un anno.`
+    sentence: t`a fine ${last.year}: ${percentArticle(lang, share)}${share}% di quello che l’Italia produce in un anno.`
   };
 }
 
@@ -347,8 +349,8 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
 
 // /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede
 // quanti diventano spesa nel carrello; la frase risponde con il numero e poi passa dalla cifra che
-// il lettore conosce, il netto: «45. Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che
-// compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
+// il lettore conosce, il netto: «45 su 100 finiscono nel carrello. Sul tuo conto ne arrivano 53; 8 sono
+// IVA e accise in quello che compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
 // tasse che stanno nel prezzo. Per lo stipendio medio e la spesa media, nell'ultimo anno
 // pubblicato, come la prima scheda. Due elementi: la risposta in neretto (data-lead="euro-journey")
 // e il resto (data-lead="euro-journey-detail"). I numeri li calcola euroJourneyLeadInput
@@ -368,7 +370,10 @@ export interface EuroJourneyLead {
 
 export function euroJourneyLead(t: Translate, { goods, net, consumption }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}.`,
+    // Una frase che si regge da sola, letta anche fuori dalla pagina: «45.» da solo era una cifra senza
+    // soggetto (WWDC22, «Design app experiences with charts»: «If read in isolation, it should be
+    // informative»).
+    answer: t`${goods} su 100 finiscono nel carrello.`,
     detail: t`Sul tuo conto ne arrivano ${net}; ${consumption} sono IVA e accise in quello che compri.`
   };
 }
@@ -401,9 +406,27 @@ export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, y
   };
 }
 
+// La prima scheda di /pensioni, /debito-pubblico, /ricchezza e /disuguaglianza non ripete la cifra della
+// frase d'apertura: dice di quanto è cambiata dal primo anno del grafico all'anno scelto, cioè il
+// passo dopo della storia che la linea racconta (WWDC26, «Principles of great design»: «every element
+// earns its place»; WWDC22, «Design app experiences with charts»: titoli che interpretano, «up 12%»).
+// Calcolo del portale, e la nota lo dice; l'anno scelto resta sul grafico e fra le cifre dei dettagli.
+export function pensionsChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number, valueNote: string): CardFigure {
+  return {
+    label: t`Dal ${firstYear} al ${year}, spesa pensionistica`,
+    value: compactMoney(t, formatters, delta, true),
+    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
+  };
+}
+
 export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
-  const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
-  return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, "");
+  const rows = data.expenditure.filter(row => published(row.total) !== null);
+  const first = rows[0];
+  const latest = rows.at(-1);
+  if (first === undefined || latest === undefined) return null;
+  return first.year === latest.year
+    ? pensionsSpendFigure(t, formatters, latest.year, latest.total, "")
+    : pensionsChangeFigure(t, formatters, first.year, latest.year, latest.total - first.total, "");
 }
 
 // Il rapporto fra occupati e pensionati: due decimali, perché da un anno all'altro cambia di qualche
@@ -465,9 +488,25 @@ export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year:
   return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
 }
 
+// La quota sul PIL cambiata dal primo anno del grafico (vedi pensionsChangeFigure): punti percentuali,
+// perché una quota fra due anni si confronta in punti, non in percentuale di se stessa.
+export function debtChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number): CardFigure {
+  const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
+  return {
+    label: t`Dal ${firstYear} al ${year}, debito in % del PIL`,
+    value: t`${sign}${formatters.decimal.format(Math.abs(delta))}\u00a0punti`,
+    note: t`variazione della quota sul PIL, calcolo del portale`
+  };
+}
+
 export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
-  const row = data.stock.filter(item => Number.isFinite(item.gdpShare)).at(-1);
-  return row === undefined ? null : debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]));
+  const rows = data.stock.filter(item => Number.isFinite(item.gdpShare));
+  const first = rows[0];
+  const row = rows.at(-1);
+  if (first === undefined || row === undefined) return null;
+  return first.year === row.year
+    ? debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]))
+    : debtChangeFigure(t, formatters, first.year, row.year, row.gdpShare - first.gdpShare);
 }
 
 // /ricchezza: il nome corto della fascia più alta, che la Banca d'Italia pubblica come decile.
@@ -496,9 +535,33 @@ export function wealthMedianFigure(
   return { label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`, value: euroAmount(t, formatters, value), note: valueNote };
 }
 
+// Il patrimonio della famiglia di mezzo cambiato dal primo periodo del grafico (vedi
+// pensionsChangeFigure).
+export function wealthMedianChangeFigure(
+  t: Translate,
+  formatters: MoneyFormatters,
+  coverage: WealthCoverage,
+  firstYear: number,
+  year: number,
+  delta: number,
+  valueNote: string
+): CardFigure {
+  const sign = delta > 0 ? "+" : "";
+  return {
+    label: t`Dal ${firstYear} al ${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`,
+    value: `${sign}${euroAmount(t, formatters, delta)}`,
+    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
+  };
+}
+
 export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
-  const row = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth)).at(-1);
-  return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
+  const rows = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth));
+  const first = rows[0];
+  const row = rows.at(-1);
+  if (first?.medianWealth == null || row?.medianWealth == null) return null;
+  return first.year === row.year
+    ? wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "")
+    : wealthMedianChangeFigure(t, formatters, data.coverage, first.year, row.year, row.medianWealth - first.medianWealth, "");
 }
 
 // /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
@@ -567,12 +630,15 @@ export function debtHolderShort(t: Translate, key: DebtHolderKey): string {
 
 // La risposta: il detentore più grande dell'anno e la sua quota sulla somma dei sei (calcolo del
 // portale, lo stesso cento per cento delle righe). Il nome sta nell'etichetta, minuscolo dopo l'anno.
-export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row: DebtHoldersRow): CardFigure {
+export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, lang: string, row: DebtHoldersRow): CardFigure {
   const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
   const largest = DEBT_HOLDER_KEYS.reduce<DebtHolderKey>((best, key) => (row[key] > row[best] ? key : best), "restOfWorld");
-  // Dentro la frase il nome perde la maiuscola («investitori esteri»), tranne la Banca d'Italia.
+  // Dentro la frase il nome perde la maiuscola («investitori esteri», «foreign investors»), tranne
+  // la Banca d'Italia e, in inglese, i nomi che cominciano con l'aggettivo di nazionalità («Italian
+  // banks»), che in inglese la maiuscola la tiene sempre.
   const name = debtHolderShort(t, largest);
-  const inSentence = largest === "centralBank" ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
+  const keepCapital = largest === "centralBank" || (lang !== "it" && /^Italian\b/.test(name));
+  const inSentence = keepCapital ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
   return {
     label: t`${row.year}, ${inSentence}: il gruppo più grande`,
     value: `${formatters.decimal.format((row[largest] / total) * 100)}%`,
@@ -580,9 +646,9 @@ export function debtHoldersFigure(t: Translate, formatters: MoneyFormatters, row
   };
 }
 
-export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
+export function debtHoldersCardFigure(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardFigure | null {
   const row = data.holders.filter(item => DEBT_HOLDER_KEYS.every(key => Number.isFinite(item[key]))).at(-1);
-  return row === undefined ? null : debtHoldersFigure(t, formatters, row);
+  return row === undefined ? null : debtHoldersFigure(t, formatters, lang, row);
 }
 
 // La home, «Da dove arrivano i soldi e dove finiscono?»: la risposta della scheda del conto (D38), le

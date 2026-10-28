@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Confronta l’Italia con tutti i 27 Stati UE e il riferimento UE-27: debito pubblico, spesa pubblica e pensioni, in percentuale o euro per abitante. Dati ufficiali Eurostat.">
     <link rel="canonical" href="https://www.comesiamomessi.it/europa">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,14 +69,14 @@
           </div>
           <!-- La risposta è quella della prima scheda: la scrive npm run build:leads da europe.json
                (spendingLead, europe-spending-model.ts) e la pagina non la riscrive. -->
-          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale, +1,7 punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce), e meno soprattutto in sanità e istruzione, −0,8 punti ciascuna.</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
+          <p data-europe-lead><b data-lead="europe">Nel 2024 l’Italia spende più della UE-27 soprattutto in protezione sociale, +1,8 punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce), e meno soprattutto in sanità e istruzione, −0,7 punti ciascuna.</b> <span data-lead="europe-context">Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.</span></p>
         </div>
         <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
              didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il
              grafico ha già la sua altezza nel foglio di stile, così il primo disegno non sposta niente. -->
         <article class="analysis-playground playground-split playground-light europe-panel europe-spending" id="europa-spesa" data-europe-spending aria-labelledby="europa-spesa-title" aria-busy="true">
           <header class="playground-head">
-            <div><h2 id="europa-spesa-title">Dove spendiamo più e meno degli altri?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)</span><b class="wordy" data-lead="europe-spending-card-value">Protezione sociale: +1,7 punti</b></div></div></div>
+            <div><h2 id="europa-spesa-title">Dove spendiamo più e meno degli altri?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)</span><b class="wordy" data-lead="europe-spending-card-value">Protezione sociale: +1,8 punti</b></div></div></div>
           </header>
           <div class="playground-stage europe-stage"><div class="europe-dots" data-spending-chart role="img"></div></div>
           <p class="card-caption" data-lead="europe-spending-caption">Spesa pubblica in % del PIL nel 2024, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale. I punti vuoti sono dati provvisori.</p>
@@ -108,7 +108,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare il confronto europeo.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare il confronto europeo. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -143,7 +143,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -1,7 +1,7 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseEurostatCsv } from "./sync-households.ts";
+import { fetchEurostatCsv, parseEurostatCsv } from "./sync-households.ts";
 import type {
   EurostatDatasetRef,
   EurostatFlags,
@@ -400,21 +400,6 @@ export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): Pensions
     cohorts,
     workersAndPensioners
   };
-}
-
-async function fetchEurostatCsv(url: string, attempt = 1): Promise<string> {
-  try {
-    const response = await fetch(url, {
-      headers: { Accept: "*/*", "User-Agent": "come-siamo-messi/0.2" },
-      signal: AbortSignal.timeout(20_000)
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status} da ${url}`);
-    return await response.text();
-  } catch (error) {
-    if (attempt >= 3) throw error;
-    await new Promise(resolvePromise => setTimeout(resolvePromise, attempt * 800));
-    return fetchEurostatCsv(url, attempt + 1);
-  }
 }
 
 export interface SyncPensionsOptions {

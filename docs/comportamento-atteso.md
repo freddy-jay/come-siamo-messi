@@ -89,10 +89,10 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ### Piè di pagina e navigazione
 
-- **SITO-26.** In fondo a ogni pagina → il piè di pagina elenca tutte le pagine del menu per gruppo, con la loro domanda, e i link «Vocabolario», «Catalogo dei dati», «Atlante dei sistemi» (`/catalogo#atlante`), «Quali domande reggono i dati» (`/catalogo#copertura`) e la fonte della pagina ↗ [CLAUDE.md; #33; richiesta]. (selettore: `footer[data-footer]`, `.footer-pages`)
+- **SITO-26.** In fondo a ogni pagina → il piè di pagina elenca tutte le pagine del menu per gruppo, con la loro domanda, e i link «Vocabolario», «Catalogo dei dati», «Atlante dei sistemi» (`/catalogo#atlante`), «Quali domande reggono i dati» (`/catalogo#copertura`) e la fonte della pagina ↗ [CLAUDE.md; #33; richiesta]. (selettore: `footer[data-footer]`, `.footer-pages`) Sul telefono l'elenco delle pagine sta piegato sotto «Tutte le pagine» (aperto da 768 px): le pagine restano nel documento.
 - **SITO-27.** Seguire ogni link interno di intestazione e piè di pagina, in italiano e in inglese → nessun 404; i link delle pagine inglesi restano sotto `/en/` [CLAUDE.md; richiesta]. Lo stesso giro va fatto anche sulla cartella `dist/`, quella che Vercel serve: una pagina o un file che manca da `site-assets.json` lì risponde 404 [CLAUDE.md].
 - **SITO-28.** Aprire una pagina con JavaScript spento → intestazione e piè di pagina hanno le copie statiche dei link; si leggono l'`h1` e, dove c'è, la frase di riserva [CLAUDE.md; #40].
-- **SITO-29.** Arrivare in fondo a ogni pagina del menu, tranne la home → il blocco «Altre domande · <gruppo>» elenca le altre pagine dello stesso gruppo con la loro domanda [rev. #24; #35; #37]. Su /catalogo e /vocabolario il blocco non c'è (da confermare). (selettore: `.related-questions`)
+- **SITO-29.** Arrivare in fondo a ogni pagina del menu, tranne la home → un blocco solo, «Dove andare adesso»: prima la prossima tappa (la striscia «Il bilancio in 4 domande» e il link al capitolo dopo, se la pagina li ha), poi «Altre domande · <gruppo>» con al più tre altre pagine dello stesso gruppo, nell'ordine del menu, senza quelle che la tappa nomina già [WWDC17 «Essential Design Principles»: una sola risposta a «where can I go?»; docs/storia-e-focus.md; sostituisce l'elenco completo, 28 ottobre 2026]. Su /catalogo e /vocabolario il blocco non c'è (da confermare). (selettore: `.related-questions`)
 - **SITO-30.** Seguire un collegamento al vocabolario da qualunque pagina (`/vocabolario#<parola>`, in inglese `/en/vocabolario#<parola>`) → si arriva a una parola che esiste, nella lingua della pagina; nel testo di partenza la glossa fra parentesi resta [#33].
 
 ### Comandi, tastiera, bersagli
@@ -175,6 +175,9 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 
 - **SITO-88.** A 390 e a 1280 px, con i dettagli aperti, guardare ogni asse dei valori con le etichette accese → l'unità («mld €», «%», «punti», …) è scritta una volta sola, sulla tacca più alta; le altre tacche sono numeri nudi, senza unità [D39; #56].
 - **SITO-89.** In italiano e in inglese, guardare le tacche negative degli assi dei valori → il meno è quello vero (U+2212), mai il trattino [AGENTS.md p.4; D39; #56].
+- **SITO-90.** A 390 px, con i dati della pagina che non arrivano (richiesta fallita) → compare il riquadro d'errore e il menu si apre lo stesso, così il lettore può lasciare la pagina [cacciatore di difetti, 22 ottobre 2026].
+- **SITO-91.** Aprire la home o il catalogo con un'ancora che non è un id valido come selettore (`/#2024`, `/catalogo#2024`) → la pagina si disegna come senza ancora: nessun riquadro d'errore, il catalogo non dice «non disponibile» [cacciatore di difetti, 22 ottobre 2026].
+- **SITO-92.** Con la memoria del browser bloccata (navigazione privata) premere tre volte il bottone del tema → la pagina passa a scuro, chiaro, scuro: il bottone non si blocca su un tema [cacciatore di difetti, 22 ottobre 2026].
 
 ### Da non vedere mai
 
@@ -326,7 +329,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 - **PEN-03.** Subito dopo → ESSPROS spiegato fra parentesi (le statistiche europee sulla protezione sociale) e la frase che nel bilancio dello Stato ne passa solo una parte [#35; rev. #24].
 - **PEN-04.** Prima schermata a 390×844 → sopra la piega l'intestazione, l'occhiello, la domanda, la frase-risposta e la cifra della prima scheda; del grafico della spesa si vede l'inizio (non serve che stia tutto intero); prima della frase nessun comando; l'unico comando ammesso nella prima schermata è il commutatore «Come pubblicato / Rivalutato a oggi» della pagina, sotto la frase e prima della prima scheda; l'anno si sceglie sul grafico (misurato a 390: cifra fino a 598 px, grafico da 614) [#35; #36; D38; design system, 03-page-anatomy «The first screen»].
 - **PEN-05.** Scorrere la pagina → tre schede aperte, in quest'ordine: «Quanto spendiamo per le pensioni?», «Quante persone lavorano per ogni pensionato?», «Da dove arrivano i soldi?»; poi «Altre domande sulle pensioni», chiuso, con «Quanto costano le pensioni nel bilancio dello Stato?» e «Quante persone si avvicinano alla pensione?»; «Quanti beneficiari» non c'è più (D38); in fondo «Continua» e le altre domande del gruppo [#35; #36]. (selettore: `#pensions-playground`, `#pensions-workers`, `#pensions-funding`, `#pension-more`)
-- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola da 1020 px, centrata: risposta, didascalia, sommario «Dettagli, metodo e fonte», cifre di contorno e piede partono tutti dal bordo sinistro del grafico (bordo del contenuto); una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
+- **PEN-06.** Da 992 px → ogni scheda sta in una colonna sola e il grafico è largo quanto la scheda meno i 24 px di rientro per lato (nessuna fascia vuota a destra): risposta, didascalia, sommario «Dettagli, metodo e fonte», cifre di contorno e piede partono tutti dal bordo sinistro del grafico (bordo del contenuto); una scheda su due colonne (risposta e grafico affiancati) è un errore [#35 c.8].
 
 ### Controlli
 
@@ -394,7 +397,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 - **REG-02.** Leggere la prima frase → «Nel <anno>, <n> territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.» in grassetto, poi «In cima <regione>, con un residuo di +<x> mld €; in fondo <regione>, con −<y> mld €.», per l'anno scelto [#40]. (selettore: `[data-regions-lead]`, `[data-lead="regions-ends"]`)
 - **REG-03.** Subito dopo → la definizione del residuo fiscale, detto calcolo del portale sui Conti Pubblici Territoriali (CPT); la definizione si legge anche con JavaScript spento [#40]; «residuo fiscale» porta al vocabolario, in italiano e in inglese [#33; integrazione 903cd4a].
 - **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; la scheda della classifica non ha comandi sopra il grafico; il primo comando è «Dettagli, metodo e fonte», sotto la didascalia [D38]; la classifica parte sotto la frase [#40].
-- **REG-05.** A 1280 px → l'apertura del sito su due colonne (occhiello e titolo, frase), allineate in alto entro 8 px [#40; D9].
+- **REG-05.** A 1280 px → l'apertura del sito è una colonna: occhiello, titolo e sotto la frase-risposta, sullo stesso bordo sinistro della prima scheda [linee guida di Apple, Layout: «place the most important items near the top and leading side»; sostituisce D9, 28 ottobre 2026].
 
 ### Controlli
 
@@ -403,7 +406,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 - **REG-08.** Toccare una regione nella classifica, sul nome o in un punto qualsiasi della riga → «Di più: com'è cambiato ogni territorio dal 2000», chiuso, si apre sulla storia di quella regione e la pagina ci arriva [D38] [#40].
 - **REG-09.** Sotto la classifica la didascalia chiude con «Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.»; nei dettagli la nota sul Lazio (i CPT assegnano la spesa per personale, acquisti e investimenti alla regione dove stanno uffici e opere, quindi le sedi centrali dei ministeri a Roma contano come spesa del Lazio), col collegamento alla Guida ai Conti Pubblici Territoriali, paragrafo 5.1, che si apre in una scheda nuova. La riga dice la regola, non quanto pesa [#40].
 - **REG-10.** Nella storia di una regione (in «Di più») cambiare «Territorio» o l'anno → grafico, risposta e cifre seguono; il menu del territorio è l'unica fila di comandi, sopra il grafico; entrate e spese stanno fra le cifre dei dettagli. «Mostra» ritirato con D38: una serie per grafico [#40]. (selettore: `#regions-history [data-control="region"]`, la fila degli anni `.year-chip[data-year]`, `[data-regions-show]`)
-- **REG-11.** Aprire «Altre domande sulle regioni», dove sta «Quanto spende lo Stato in ogni regione?» → il grafico nasce all'apertura, con la spesa dello Stato per regione (BDAP); cambiare «Misura» («Per abitante», «In miliardi», «% del PIL») o «Anno» → il grafico segue [#40]. Misura e anno vanno nell'indirizzo (`?misura`, `?anno`) [D30]. (selettore: `#regions-state`, `[data-regions-measure]`, la fila degli anni)
+- **REG-11.** Aprire «Altre domande sulle regioni», dove sta «Quanto spende lo Stato in ogni regione?» → il grafico nasce all'apertura, con la spesa dello Stato per regione (BDAP); cambiare «Misura» («Per abitante», «In miliardi», «% del PIL») o «Anno» → il grafico segue [#40]. Misura e anno vanno nell'indirizzo (`?misura`, `?anno-stato`: `?anno` è l'anno dei CPT) e un link li riapre [D30]. (selettore: `#regions-state`, `[data-regions-measure]`, la fila degli anni)
 - **REG-12.** Nella spesa dello Stato in miliardi → l'asse si ferma alla regione più alta, non al totale Italia [#40]. Ritirato con D38: «con tacche intere», l'asse non ha più etichette e le cifre stanno sulle barre.
 - **REG-13.** Nella spesa dello Stato → la didascalia avverte: «Solo il bilancio dello Stato (BDAP): non la spesa pubblica totale, quindi non si confronta con il residuo.» (da confermare la frase) [integrazione aaf06e26].
 - **REG-14.** Aprire «Dettagli, metodo e fonte» in una scheda → la tabella scorre dentro il suo riquadro e il piede della scheda resta dentro la scheda [#40 c.6].
@@ -519,7 +522,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 - **TAS-10.** Premere «Usa il reddito medio dichiarato (<importo>)» (i campi stanno in «Cambia il reddito», dentro la scheda dello scontrino, chiuso all'arrivo) → il reddito diventa quell'importo e tutto si aggiorna [README DS: il pulsante dice che cosa succede; pagina]. (selettore: `#tax-average`)
 - **TAS-11.** Correggere a mano «IRPEF stimata: puoi correggerla» (i campi stanno in «Cambia il reddito», dentro la scheda dello scontrino, chiuso all'arrivo) → la frase dice «… paghi <X> € di IRPEF, l'importo scritto da te.»; lo scontrino divide quell'importo e le righe sommano a quello; la nota del modulo dice qual era la stima del portale (da confermare) [#38; #38 c.7]. (selettore: `#tax-amount`)
 - **TAS-12.** Mettere il reddito a 0 → nessuno scontrino di righe a 0 €: la pagina chiede di scrivere un reddito o l'IRPEF, e la riga del prestito sparisce (da confermare le frasi) [#38 prova lo zero].
-- **TAS-13.** Scrivere un reddito oltre il massimo del campo (10.000.000 €) → (da confermare).
+- **TAS-13.** I due campi sono di testo con tastierino numerico (`type="text" inputmode="numeric"`), così «30.000» con il punto delle migliaia si legge 30.000 € e non 30; all'uscita dal campo il numero si riscrive con il separatore [HIG Text fields: «Validate fields when it makes sense»]. (selettore: `#tax-income`, `#tax-amount`)
 - **TAS-14.** Togliere dallo snapshot il dettaglio per missione (`page.route` su `state-account.json`) → frase e scontrino dicono che lo scontrino non si può compilare, invece di restare vuoti o «in caricamento» [#38 c.2].
 - **TAS-15.** Toccare una riga dello scontrino → la riga si apre e dice che cosa contiene, col nome ufficiale «Nel rendiconto: “…”»; `aria-expanded` segue; il fuoco resta sulla riga [CLAUDE.md]. (selettore: `[data-mission]`)
 - **TAS-16.** Le righe piegate si raggiungono solo a dettaglio «Altre 8 righe» aperto: toccarne una la apre, e il dettaglio resta come l'ha lasciato il lettore (TAS-17), senza aprirsi o chiudersi da solo [#38 c.2].
@@ -545,7 +548,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 - **RED-03.** A 390 px, sotto la frase → «Fonte e metodo ↓» e «Dove ti collochi? ↓» su una riga, tutti e due alti 44 px [#38 c.3].
 - **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il menu «Fascia d'età» sopra la tabella; il modulo del confronto («Confronta →») sta dopo la tabella [#48; integrazione aaf06e26]. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
 - **RED-05.** Sotto i 768 px → la tabella mostra una colonna d'età alla volta; da 768 px la tabella è intera e il menu «Fascia d'età» sparisce [#38 c.3].
-- **RED-06.** Sotto i 768 px → l'invito «Tocca una fascia.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
+- **RED-06.** Sotto i 768 px → l'invito «Scegli una fascia.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
 
 ### Controlli
 
@@ -617,7 +620,7 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 
 - **CAT-04.** Scrivere nella ricerca → le schede si filtrano e la riga dei risultati dice quante sono, con il contatore concordato ; alla prima resa e dopo ogni filtro si vedono cinque schede [pagina; AGENTS.md p.4; D38]. (selettore: `#search`, `#result-count`, `#result-label`)
 - **CAT-05.** Cercare una parola che non c'è → «Nessuna pubblicazione trovata» con il suggerimento di allargare la ricerca [pagina]. (selettore: `#empty-state`)
-- **CAT-06.** Premere ⌘K (Ctrl+K su Windows e Linux) → il fuoco va nella ricerca (da confermare).
+- **CAT-06.** Premere «/» fuori da un campo → il fuoco va nella ricerca; dentro un campo «/» si scrive come un carattere qualsiasi. ⌘K e Ctrl+K restano al browser [HIG Accessibility: «Avoid overriding system-defined keyboard shortcuts»].
 - **CAT-07.** Aprire «Filtra per tema, contenuto e copertura» e toccare un tema o scegliere un contenuto, un tema MEF o una copertura → i risultati si filtrano [#38 c.4]. (selettore: `details.catalog-filters`, `#theme-strip`, `#content-filter`, `#theme-filter`, `#cadence-filter`)
 - **CAT-08.** Premere «Azzera filtri» → ricerca e filtri si svuotano e tornano tutti i risultati [#38]. (selettore: `#reset-filters`)
 - **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`)
@@ -810,7 +813,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - RIC-08: il campo che parte dalla mediana.
 - RIC-10: le frasi sotto la prima soglia e sopra l'ultima.
 - RIC-11: il campo vuoto.
-- CAT-06: ⌘K o Ctrl+K porta alla ricerca.
+- CAT-06: «/» porta alla ricerca.
 - CAT-11: la finestra del catalogo si chiude con × o Esc.
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.

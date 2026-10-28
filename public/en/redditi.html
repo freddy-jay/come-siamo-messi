@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Explore declared income in Italy by age group. Browse official MEF data and compare your income with other taxpayers.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/redditi">
@@ -22,8 +22,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,7 +61,7 @@
           <p class="income-axis-y" aria-hidden="true">Income<small>thousand €</small></p>
           <div id="income-distribution" class="income-table-scroll" role="region" aria-label="Income distribution by age" aria-busy="true"><p>Loading MEF data…</p></div>
         </div>
-        <p class="card-caption income-reading">Each column adds up to 100. Tap a band. The portal merges the MEF classes above €100,000 into «&gt;&nbsp;100».</p>
+        <p class="card-caption income-reading">Each column adds up to 100. Pick a band. The portal merges the MEF classes above €100,000 into «&gt;&nbsp;100».</p>
         <details class="card-details income-overview-details" id="fonti-redditi">
           <summary>Details, method and source</summary>
           <div class="card-details-body"><p class="income-source-note">Source: MEF, Department of Finance, 2024 tax year (2025 returns). The source publishes 34 income bands with their official names: the percentages and the grouping into 8 bands are portal calculations. The table’s percentages are rounded; an asterisk (*) marks a range, where the source does not publish some cells.</p><div class="income-overview-tools"><button type="button" id="income-detail" class="button" aria-pressed="false" aria-controls="income-distribution" disabled>Show all 34 MEF bands</button></div><h3 class="card-details-title">People reporting income</h3><p>The comparison covers IRPEF taxpayers, including those recorded through the Certificazione Unica (the annual statement sent by the employer or the pension provider). It does not cover all residents or only workers: it also includes pensioners and people with other income sources.</p><h3 class="card-details-title">Age groups, not individual ages</h3><p>The source uses ages 0-14, 15-24, 25-44, 45-64 and 65+. A 30-year-old is compared with ages 25-44. This table cannot provide a ranking specifically for people under 35.</p><h3 class="card-details-title">A range, with no invented precision</h3><p>MEF publishes income bands, not individual amounts. We know the counts in lower and higher bands, but not the order within your band. The result therefore shows a minimum and maximum, without interpolation.</p><h3 class="card-details-title">Declared income and wealth differ</h3><p>The MEF total includes rental income taxed under cedolare secca, but excludes income reported in quadro LM under forfetario and regime di vantaggio. It therefore differs from the total excluding cedolare secca on the tax return, and does not measure accumulated wealth. The comparison describes these declared figures and does not estimate unreported amounts.</p><h3 class="card-details-title">People with flat-rate income only</h3><p>People under the forfetario or vantaggio regime with no other income sit in the lowest band, because quadro LM income is not part of total income: MEF says so in its method notes (<a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">Analisi dei dati IRPEF, anno d’imposta 2024, p. 7 note 9 and p. 34 ↗</a>). The lowest band and the comparison’s «less than you» therefore count declared IRPEF income, not all income.</p><h3 class="card-details-title">How do we handle unpublished cells?</h3><p>For each age group, we subtract published counts from the official total. The remainder stays unallocated: for a set of bands, the minimum includes known counts, while the maximum may include the remainder. If the set contains every missing cell, the whole remainder belongs to it. We do not reconstruct individual cells.</p><div class="income-sources"><strong>MEF · Dipartimento delle Finanze</strong><p>Tax year 2024 · tax returns filed in 2025 · source updated 23 April 2026. This source is separate from the BDAP catalogue.</p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800">Income × age: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104">Age totals: original CSV ↗</a><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf">MEF definitions and analysis (PDF) ↗</a><a href="/data/income.json" download>Download this page’s data (JSON) ↓</a></div></div>
@@ -71,7 +71,7 @@
       <section class="income-personal" aria-labelledby="personal-title">
         <div class="income-section-head"><div><p class="eyebrow">Your comparison</p><h2 id="personal-title">Where does your income fit?</h2></div><p>Compare with all taxpayers<br>or with your age group.</p></div>
         <form id="income-form" class="income-form">
-          <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" inputmode="decimal" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
+          <label for="income-amount" class="field-box"><span>Annual total declared income</span><div class="field-number"><input id="income-amount" type="number" step="any" enterkeyhint="go" placeholder="e.g. 30000" aria-describedby="income-help income-input-error" required disabled><b>€/year</b></div></label>
           <label for="income-age" class="field-box"><span>Who would you like to compare with?</span><select id="income-age" disabled><option value="all">All ages</option><option value="0 - 14">Ages 0&ndash;14</option><option value="15 - 24">Ages 15&ndash;24</option><option value="25 - 44">Ages 25&ndash;44</option><option value="45 - 64">Ages 45&ndash;64</option><option value="oltre 64">Ages 65+</option></select></label>
           <button type="submit" class="button button-primary" id="income-submit" disabled>Compare →</button>
         </form>
@@ -82,7 +82,7 @@
       </section>
     </main>
     <footer data-footer><p>Distribution of declared income for IRPEF: MEF, Department of Finance. Aggregations, percentages and ranges are calculated by this website.</p><nav class="footer-links" data-static-links><a href="/en/vocabolario">Glossary</a><a href="/en/catalogo">Data catalogue</a><a href="/en/catalogo#atlante">Systems atlas</a><a href="/en/catalogo#copertura">What the data can answer</a></nav></footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Income data could not be loaded. Reload the page to try again.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the income data. Reload the page to try again.</div>
     <noscript><p class="income-noscript">Enable JavaScript to explore the distribution and compare income. Original MEF files are available in the Sources section.</p></noscript>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
@@ -114,7 +114,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

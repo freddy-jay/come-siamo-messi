@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Dove finiscono le tue tasse: stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato italiano, con i dati del rendiconto MEF.">
     <link rel="canonical" href="https://www.comesiamomessi.it/le-mie-tasse">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -83,19 +83,19 @@
                 <form class="tax-inputs" id="tax-form">
                   <label for="tax-income" class="field-box">
                     <span>Reddito imponibile annuo</span>
-                    <div class="field-number"><input type="number" id="tax-income" min="0" max="10000000" step="500" value="30000" inputmode="numeric"><b>€</b></div>
+                    <div class="field-number"><input type="text" id="tax-income" value="30.000" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="tax-income-note"><b>€</b></div>
                   </label>
-                  <p class="tax-field-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
+                  <p class="tax-field-note" id="tax-income-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
                   <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
                   <label for="tax-amount" class="field-box">
                     <span>IRPEF stimata: puoi correggerla</span>
-                    <div class="field-number"><input type="number" id="tax-amount" min="0" max="10000000" step="50" inputmode="numeric"><b>€</b></div>
+                    <div class="field-number"><input type="text" id="tax-amount" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="tax-note"><b>€</b></div>
                   </label>
                   <p class="tax-inputs-note" id="tax-note"></p>
                 </form>
               </details>
               <div class="tax-receipt" id="tax-receipt"><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
-              <p class="card-caption" id="tax-caption" data-lead="tax-receipt-note">Divisa come la spesa dello Stato: calcolo del portale. Tocca una voce per vedere che cosa contiene.</p>
+              <p class="card-caption" id="tax-caption" data-lead="tax-receipt-note">Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.</p>
               <details class="card-details" id="tax-details">
                 <summary>Dettagli, metodo e fonte</summary>
                 <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Tabella dello scontrino: euro e quota di ogni voce"></div><div class="tax-boundary" id="tax-boundary"></div></div>
@@ -119,7 +119,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati del rendiconto.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati del rendiconto. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -150,9 +150,10 @@
         "/page-start.js",
         "/text.js",
         "/theme.js",
-        "/types.js"
+        "/types.js",
+        "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Taxes and social contributions as a share of GDP since 1995, Italy against the EU-27 average and the other countries, with the governments in office in the background. Eurostat data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/pressione-fiscale">
@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,13 +70,13 @@
             <h1>How much do taxes and contributions weigh on GDP?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.7% in 2022</span> <b data-lead="tax">to 42.4% in 2024: 0.7 percentage points more.</b> <span data-lead="tax-more">In the EU-27, over the same years, from 40.4% to 40.2%: 2024 is the last year with data for both.</span> <span>The <a class="term-link" href="/en/vocabolario#pressione-fiscale">tax burden</a> is all taxes and contributions divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything the country produces).</span></p>
+          <p data-come-va-lead><span data-lead="tax-intro">Under the Meloni government the tax burden went from 41.6% in 2022</span> <b data-lead="tax">to 42.2% in 2024: 0.6 percentage points more.</b> <span data-lead="tax-more">In the EU-27, over the same years, from 40.4% to 40.0%: 2024 is the last year with data for both.</span> <span>The <a class="term-link" href="/en/vocabolario#pressione-fiscale">tax burden</a> is all taxes and contributions divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything the country produces).</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
                (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
           <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has the tax burden changed under this government?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italy, Meloni government, from 2022 to 2024</span><b data-lead="tax-card-value">+0.7 points</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has the tax burden changed under this government?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italy, Meloni government, from 2022 to 2024</span><b data-lead="tax-card-value">+0.6 points</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
             <div class="playground-stage come-va-stage"></div>
             <p class="card-caption" data-lead="tax-caption">Taxes and contributions as % of GDP (Eurostat); the difference in points is the portal’s. Italy and EU-27 up to 2024, the last year with data for both. Italy’s 2025 figure is in the details.</p>
             <details class="card-details"><summary>Details, method and source</summary></details>
@@ -96,7 +96,7 @@
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>The tax burden data could not be loaded.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the tax burden data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -132,7 +132,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

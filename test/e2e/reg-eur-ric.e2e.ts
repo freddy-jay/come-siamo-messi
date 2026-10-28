@@ -339,26 +339,40 @@ check(
   }
 );
 
-check(run, "REG-05", "a 1280 px l'apertura sta su due colonne: occhiello e titolo a sinistra, frase a destra, allineati in alto", async ({ open }) => {
+// L'apertura a una colonna (linee guida di Apple, Layout: la cosa più importante in alto e sul lato
+// da cui si comincia a leggere): titolo, poi la frase-risposta sotto, sullo stesso bordo sinistro
+// delle schede. Prima, a 1280 px, la frase stava in una colonna a destra (D9).
+check(run, "REG-05", "a 1280 px l'apertura è una colonna: occhiello, titolo e sotto la frase, sullo stesso bordo sinistro delle schede", async ({ open }) => {
   const page = await open("/regioni", { width: 1280, height: HEIGHTS[1280] });
   const tracks = await page.evaluate(() => {
     const heading = document.querySelector(".section-heading");
     return heading === null ? "" : getComputedStyle(heading).gridTemplateColumns;
   });
-  const widths = tracks.split(" ").map(Number.parseFloat);
-  assert.equal(widths.length, 2, `titolo e frase sono due colonne: ${tracks}`);
-  const tops = await page.evaluate(() => {
-    const top = (selector: string): number => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-    return {
-      title: top(".section-heading > div"),
-      lead: top(".section-heading > p"),
-      h1: top(".section-heading h1"),
-      eyebrow: top(".section-heading .eyebrow")
-    };
+  assert.equal(tracks.split(" ").length, 1, `titolo e frase stanno in una colonna: ${tracks}`);
+  const box = await page.evaluate(() => {
+    const rect = (selector: string): DOMRect | null => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+    const title = rect(".section-heading > div");
+    const lead = rect(".section-heading > p");
+    const eyebrow = rect(".section-heading .eyebrow");
+    const h1 = rect(".section-heading h1");
+    const card = rect("main article");
+    return title && lead && eyebrow && h1 && card
+      ? {
+          titleLeft: title.left,
+          titleBottom: title.bottom,
+          leadLeft: lead.left,
+          leadTop: lead.top,
+          eyebrowTop: eyebrow.top,
+          h1Top: h1.top,
+          cardLeft: card.left
+        }
+      : null;
   });
-  // Apertura allineata in alto (D9): il blocco del titolo, che parte dall'occhiello, e la frase partono insieme.
-  assert.ok(Math.abs(tops.title - tops.lead) <= 8, `titolo e frase partono alla stessa altezza: ${Math.round(tops.title)} e ${Math.round(tops.lead)} px`);
-  assert.ok(tops.eyebrow < tops.h1, "l'occhiello sta sopra l'h1");
+  const found = must(box, "apertura e prima scheda");
+  assert.ok(found.eyebrowTop < found.h1Top, "l'occhiello sta sopra l'h1");
+  assert.ok(found.leadTop >= found.titleBottom - 1, "la frase sta sotto il titolo");
+  assert.ok(Math.abs(found.leadLeft - found.titleLeft) <= 1, "frase e titolo partono dallo stesso bordo");
+  assert.ok(Math.abs(found.cardLeft - found.titleLeft) <= 1, "la prima scheda parte dallo stesso bordo del titolo");
 });
 
 check(run, "REG-06", "cambiare l'anno nella classifica porta classifica, frase in cima, cifre e indirizzo a quell'anno", async ({ open }) => {
@@ -702,6 +716,14 @@ check(run, "REG-11", "«Quanto spende lo Stato in ogni regione?» disegna il gra
   await checkMeasure("gdpShare", earlier);
   const url = new URL(page.url()).searchParams;
   assert.equal(url.get("misura"), "gdpShare", "la misura scelta va nell'indirizzo (D30)");
+  assert.equal(url.get("anno-stato"), String(earlier), "l'anno scelto va nell'indirizzo (D30)");
+  // Il link riapre la stessa lettura: misura e anno della spesa dello Stato.
+  // Con le scelte nell'indirizzo il dettaglio si apre da solo (regioni.ts), quindi niente clic.
+  const reopened = await open(`/regioni?misura=gdpShare&anno-stato=${earlier}`);
+  await reopened.locator("#regions-state-card [data-chart] svg").waitFor();
+  await settle(reopened);
+  const again = reopened.locator("#regions-state-card");
+  assert.ok(plain(await again.locator("[data-answer]").innerText()).includes(String(earlier)), "il link riapre l'anno scelto");
 });
 
 // D38 (caadc4cc): l'asse non ha più etichette, le cifre stanno sulle barre; le «tacche intere» sono
@@ -1793,6 +1815,13 @@ function euros(value: number): string {
   return `${italian(value, 0)} €`;
 }
 
+// La cifra grande della prima scheda: quanto è cambiata la mediana dal primo anno del grafico.
+const WEALTH_FIRST = must(
+  wealth.series.find(row => row.medianWealth !== null),
+  "primo anno con la mediana"
+);
+const WEALTH_CHANGE = `${signed(WEALTH_MEDIAN - must(WEALTH_FIRST.medianWealth, "prima mediana"), 0)} €`;
+
 const WEALTH_TOP = must(wealthShare("d10", WEALTH_YEAR), "quota del 10% più ricco");
 const WEALTH_BOTTOM = must(wealthShare("b50", WEALTH_YEAR), "quota della metà meno ricca");
 
@@ -1830,8 +1859,8 @@ check(
     assert.equal(plain(await page.locator("#wealth-playground-title").innerText()), "Quanto possiede la famiglia di mezzo?");
     assert.equal(
       plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
-      euros(WEALTH_MEDIAN),
-      "la prima scheda dice la mediana"
+      WEALTH_CHANGE,
+      "la prima scheda dice quanto è cambiata la mediana dal primo anno"
     );
     // Le quote del 10% più ricco e della metà meno ricca non si ripetono nella frase (D27): la prima
     // la dice la risposta di «Quanto ne ha il 10% più ricco?», la seconda la sua riga.
@@ -1891,7 +1920,7 @@ check(
       `nella scheda il primo comando (a ${Math.round(boxes.firstInCardTop)} px) viene dopo il grafico (${Math.round(boxes.chartBottom)} px)`
     );
     assert.equal(boxes.yearsAboveChart, false, "nessuna fila degli anni in vista: «Tutti gli anni ▾» sta nei dettagli");
-    assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), euros(WEALTH_MEDIAN));
+    assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), WEALTH_CHANGE);
   }
 );
 
@@ -1918,8 +1947,8 @@ check(run, "RIC-04", "tre domande in vista nell'ordine giusto, poi un dettaglio 
     order.first < order.locator &&
       order.locator < order.distribution &&
       order.distribution < order.more &&
-      order.more < order.next &&
-      order.next < order.related,
+      order.more < order.related &&
+      order.related <= order.next,
     JSON.stringify(order)
   );
   assert.equal(order.moreOpen, false);
@@ -2117,6 +2146,14 @@ check(
       assert.doesNotMatch(headline, /circa \d+%/, `${probe.label}: nessuna posizione più fine`);
       assert.match(headline, /non distinguono di più/, probe.label);
     }
+    // Sopra l'ultima soglia la famiglia ha più patrimonio del 90% delle famiglie: non «possiede» il
+    // 90% delle famiglie, come diceva la frase (e, in inglese, «It owns more than 90% of Italian
+    // households»).
+    // L'ultimo importo del giro qui sopra è già quello sopra l'ultima soglia: riscriverlo uguale non
+    // cambierebbe la frase, e typeWealth aspetta un cambio.
+    assert.match(plain(await page.locator("#wealth-placement-headline").innerText()), /Ha un patrimonio più alto del 90% delle famiglie italiane/);
+    const english = await open("/ricchezza", { lang: "en" });
+    assert.match(await typeWealth(english, 2_000_000), /It has more wealth than 90% of Italian households/);
   }
 );
 
@@ -2268,7 +2305,7 @@ check(
     const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#wealth-playground");
     const answer = async (): Promise<string> => plain(await card.locator("[data-playground-answer]").innerText());
-    assert.ok((await answer()).endsWith(euros(WEALTH_MEDIAN)), await answer());
+    assert.ok((await answer()).includes(WEALTH_CHANGE), await answer());
     assert.equal(await card.locator("[data-stage-value]").count(), 0, "nessun commutatore di misura");
     await openCardDetails(page, "#wealth-playground");
     const readout = plain(await card.locator(".playground-readout").innerText());

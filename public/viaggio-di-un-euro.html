@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
     <link rel="canonical" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,7 +70,7 @@
             <h1>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h1>
           </div>
           <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
-          <p data-euro-lead><b data-lead="euro-journey">45.</b> <span data-lead="euro-journey-detail">Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.</span></p>
+          <p data-euro-lead><b data-lead="euro-journey">45 su 100 finiscono nel carrello.</b> <span data-lead="euro-journey-detail">Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.</span></p>
         </div>
         <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
@@ -93,11 +93,11 @@
             <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euro di spesa nel carrello su 100 euro che l’azienda spende per te, per tipo di spesa" data-carts>
               <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Pane e latte</span><span class="bar-row-figure" data-lead="carts-food">50,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="carts-bar">47,7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Spesa media</span><span class="bar-row-figure" data-lead="carts-average">44,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
+              <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Spesa media</span><span class="bar-row-figure" data-lead="carts-average">44,6 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="goods"><span class="bar-row-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="carts-goods">43,1 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:82.1%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="fuel"><span class="bar-row-name">Benzina</span><span class="bar-row-figure" data-lead="carts-fuel">21,3 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:40.6%"></span></span></li>
-            </ul></div>
-            <p class="card-caption">In blu il carrello, in grigio IVA e accise: calcolo del portale. Contributi e imposte (<span data-lead="carts-withheld">47,5 €</span>), uguali per tutti, non sono disegnati.</p>
+            </ul><p class="journey-calendar-key journey-carts-key" aria-hidden="true"><span class="is-cart"><i></i>Nel carrello</span><span class="is-cart-taxes"><i></i>IVA e accise</span></p></div>
+            <p class="card-caption">Calcolo del portale. Contributi e imposte (<span data-lead="carts-withheld">47,5 €</span>), uguali per tutti, non sono disegnati.</p>
             <details class="card-details" id="journey-carts-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-carts-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
@@ -126,7 +126,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul viaggio di un euro.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul viaggio di un euro. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -158,7 +158,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

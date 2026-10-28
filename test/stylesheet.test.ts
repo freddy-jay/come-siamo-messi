@@ -113,7 +113,10 @@ const CHROME = [
   '.nav-toggle[aria-expanded="true"] span:nth-child(1)',
   '.nav-toggle[aria-expanded="true"] span:nth-child(3)',
   ".income-axis-y",
-  "from"
+  "from",
+  // Lo stato premuto dei comandi compatti (HIG Buttons, «Always include a press state»): sono
+  // bottoni, non dati, e si stringono appena per il tempo del tocco.
+  ":where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle):not(:disabled):active"
 ] as const;
 
 void test("si inclinano e si ingrandiscono solo le cose della cornice, mai i dati", async () => {

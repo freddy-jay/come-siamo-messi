@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Tasse e contributi in rapporto al PIL dal 1995, Italia contro la media UE-27 e gli altri paesi, con i governi in carica sullo sfondo. Dati Eurostat.">
     <link rel="canonical" href="https://www.comesiamomessi.it/pressione-fiscale">
@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,13 +70,13 @@
             <h1>Quanto pesano tasse e contributi sul PIL?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><span data-lead="tax-intro">Con il governo Meloni la pressione fiscale è passata dal 41,7% del 2022</span> <b data-lead="tax">al 42,4% del 2024: 0,7 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27, negli stessi anni, dal 40,4% al 40,2%: il 2024 è l’ultimo anno con i dati di tutti e due.</span> <span>La <a class="term-link" href="/vocabolario#pressione-fiscale">pressione fiscale</a> è il totale di tasse e contributi diviso per il <a class="term-link" href="/vocabolario#pil">PIL</a> (prodotto interno lordo: il valore di tutto ciò che il paese produce).</span></p>
+          <p data-come-va-lead><span data-lead="tax-intro">Con il governo Meloni la pressione fiscale è passata dal 41,6% del 2022</span> <b data-lead="tax">al 42,2% del 2024: 0,6 punti percentuali in più.</b> <span data-lead="tax-more">Nella UE-27, negli stessi anni, dal 40,4% al 40,0%: il 2024 è l’ultimo anno con i dati di tutti e due.</span> <span>La <a class="term-link" href="/vocabolario#pressione-fiscale">pressione fiscale</a> è il totale di tasse e contributi diviso per il <a class="term-link" href="/vocabolario#pil">PIL</a> (prodotto interno lordo: il valore di tutto ciò che il paese produce).</span></p>
         </div>
         <div id="come-va" data-come-va="fisco" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
                (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
           <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Di quanto è cambiata la pressione fiscale con questo governo?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italia, governo Meloni, dal 2022 al 2024</span><b data-lead="tax-card-value">+0,7 punti</b></div></div></div><div class="playground-controls"><label><span>Governo</span><select disabled><option>Meloni (dal 2022)</option></select></label></div></header>
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Di quanto è cambiata la pressione fiscale con questo governo?</h2><div class="playground-answer"><div><span data-lead="tax-card-label">Italia, governo Meloni, dal 2022 al 2024</span><b data-lead="tax-card-value">+0,6 punti</b></div></div></div><div class="playground-controls"><label><span>Governo</span><select disabled><option>Meloni (dal 2022)</option></select></label></div></header>
             <div class="playground-stage come-va-stage"></div>
             <p class="card-caption" data-lead="tax-caption">Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al 2024, ultimo anno con i dati di tutte e due. Il 2025 italiano è nei dettagli.</p>
             <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
@@ -96,7 +96,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulla pressione fiscale.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulla pressione fiscale. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -131,7 +131,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

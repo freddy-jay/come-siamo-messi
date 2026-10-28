@@ -200,14 +200,18 @@ export function renderSiteHeader(): void {
   const switchHref = escapeHtml(otherLanguageHref(languagePath()) + window.location.search + window.location.hash);
   const isCurrent = (link: NavLink): boolean => link.href === path || (isHome && link.href === "/#conti");
   const navHref = (link: NavLink): string => (isHome && link.href.startsWith("/#") ? link.href.slice(1) : localHref(link.href));
+  // Il gruppo della pagina aperta è segnato da is-current, che si vede soltanto: un testo nascosto
+  // nel pulsante lo dice anche a chi usa un lettore di schermo (Apple HIG, Tab bars e Sidebars: il
+  // menu indica dove ci si trova, https://developer.apple.com/design/human-interface-guidelines/sidebars).
   // Il menu è a gruppi: ogni gruppo è un pulsante che apre l'elenco delle sue pagine,
   // con la domanda accanto al nome. Così la barra resta corta anche quando le pagine crescono.
   // Nel pannello del telefono lo stesso pulsante è una riga alta 56px con il numero delle
   // pagine a destra, e ogni pagina mostra solo la sua domanda: il nome la ripeterebbe.
   const groups = NAV_GROUPS.map(group => {
     const links = NAV_LINKS.filter(link => link.group === group.id);
+    const current = links.some(isCurrent);
     return `<div class="nav-group">
-        <button type="button" class="nav-group-toggle${links.some(isCurrent) ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}"><span class="nav-group-label">${group.label}</span> <span class="nav-group-count">${countLabel(links.length, t`pagina`, t`pagine`)}</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
+        <button type="button" class="nav-group-toggle${current ? " is-current" : ""}" aria-expanded="false" aria-controls="nav-group-${group.id}"><span class="nav-group-label">${group.label}</span>${current ? `<span class="visually-hidden">${t` (sezione attuale)`}</span>` : ""} <span class="nav-group-count">${countLabel(links.length, t`pagina`, t`pagine`)}</span><span class="nav-group-caret" aria-hidden="true">▾</span></button>
         <div class="nav-group-links" id="nav-group-${group.id}" hidden>
           ${links.map(link => `<a href="${navHref(link)}"${isCurrent(link) ? ' aria-current="page"' : ""}><strong>${link.label}</strong><span>${link.question}</span></a>`).join("\n          ")}
         </div>
@@ -262,31 +266,80 @@ export function renderSiteHeader(): void {
 // Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.
 export type ShareButton = Pick<HTMLButtonElement, "textContent" | "dataset">;
 
+// La regione che annuncia l'esito della copia ai lettori di schermo. Il pulsante che cambia testo
+// non basta: un cambio di etichetta non viene letto, e chi non vede il pulsante non sa se il tocco è
+// servito (Apple HIG, Feedback: «Make sure all feedback is accessible»,
+// https://developer.apple.com/design/human-interface-guidelines/feedback). Nasce una volta sola, al
+// primo tocco, in fondo al body; il testo arriva un attimo dopo, perché una regione appena creata
+// non annuncia quello che ha già dentro.
+function shareStatus(): HTMLElement {
+  const existing = document.getElementById("share-status");
+  if (existing) return existing;
+  const region = document.createElement("span");
+  region.id = "share-status";
+  region.className = "visually-hidden";
+  region.setAttribute("role", "status");
+  document.body.append(region);
+  return region;
+}
+
+function announceShare(message: string): void {
+  const region = shareStatus();
+  region.textContent = "";
+  window.setTimeout(() => {
+    region.textContent = message;
+  }, 100);
+}
+
+// Il pulsante dice l'esito per due secondi, poi torna com'era. L'etichetta di prima si ricorda una
+// volta sola, e un secondo tocco rinvia il ritorno invece di aggiungerne un altro: letta di nuovo al
+// secondo tocco sarebbe stata «Link copiato», e il pulsante sarebbe rimasto così.
+function flashShareButton(button: ShareButton, message: string): void {
+  const label = (button.dataset["shareLabel"] ??= button.textContent);
+  window.clearTimeout(Number(button.dataset["shareTimer"]));
+  button.textContent = message;
+  button.dataset["shareTimer"] = String(
+    window.setTimeout(() => {
+      button.textContent = label;
+      delete button.dataset["shareLabel"];
+      delete button.dataset["shareTimer"];
+    }, 2000)
+  );
+}
+
 // Condividi un indirizzo: navigator.share dove c'è (telefono), altrimenti la copia negli appunti.
-// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia e
-// c'è un pulsante, il pulsante lo dice per due secondi: senza, il tocco non risponde e il lettore
-// lo ripete. La usa il piede delle schede.
+// In nessuno dei due casi si apre una finestra che il lettore non ha chiesto. Quando si copia, il
+// pulsante lo dice per due secondi e la regione di stato lo annuncia: senza, il tocco non risponde e
+// il lettore lo ripete. Se la copia non riesce (appunti negati, pagina non sicura) lo si dice, con
+// che cosa fare, invece di tacere. La usa il piede delle schede.
 export function sharePage(url: string, button: ShareButton | null = null): void {
   if (typeof navigator.share === "function") {
-    void navigator.share({ url });
+    // Chi chiude il foglio di condivisione (AbortError) ha deciso lui: niente da dire. Ogni altro
+    // rifiuto (permesso negato, foglio già aperto) prima restava senza risposta: si passa alla copia.
+    void navigator.share({ url }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      copyLink(url, button);
+    });
     return;
   }
-  void navigator.clipboard.writeText(url).then(() => {
-    if (!button) return;
-    // L'etichetta di prima si ricorda una volta sola, e un secondo tocco rinvia il ritorno invece
-    // di aggiungerne un altro: letta di nuovo al secondo tocco sarebbe stata «Link copiato», e il
-    // pulsante sarebbe rimasto così.
-    const label = (button.dataset["shareLabel"] ??= button.textContent);
-    window.clearTimeout(Number(button.dataset["shareTimer"]));
-    button.textContent = t`Link copiato`;
-    button.dataset["shareTimer"] = String(
-      window.setTimeout(() => {
-        button.textContent = label;
-        delete button.dataset["shareLabel"];
-        delete button.dataset["shareTimer"];
-      }, 2000)
+  copyLink(url, button);
+}
+
+function copyLink(url: string, button: ShareButton | null): void {
+  // Dentro then: dove gli appunti non esistono l'errore diventa un rifiuto, e finisce nel ramo che lo
+  // dice al lettore invece di fermare la pagina.
+  void Promise.resolve()
+    .then(() => navigator.clipboard.writeText(url))
+    .then(
+      () => {
+        if (button) flashShareButton(button, t`Link copiato`);
+        announceShare(t`Link copiato`);
+      },
+      () => {
+        if (button) flashShareButton(button, t`Copia non riuscita`);
+        announceShare(t`Non è stato possibile copiare il link. Copialo dalla barra degli indirizzi.`);
+      }
     );
-  });
 }
 
 // La pagina a cui porta il link dell'altra lingua. La 404 (main con data-static-page) risponde a
@@ -333,7 +386,11 @@ export function renderSiteFooter(): void {
   ).join("");
   footer.insertAdjacentHTML(
     "afterbegin",
-    `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`
+    // Sul telefono l'elenco di tutte le pagine sta piegato sotto «Tutte le pagine»: il menu in cima le
+    // elenca già, e aperto occupava una schermata e mezza in fondo a ogni pagina (WWDC17, «Essential
+    // Design Principles»: «Too much visibility is distracting»). Da 768px parte aperto. Le pagine
+    // restano nel documento, piegate o no.
+    `<details class="footer-fold"${window.matchMedia("(min-width: 768px)").matches ? " open" : ""}><summary>${t`Tutte le pagine`}</summary><nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav></details><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`
   );
   footer.insertAdjacentHTML(
     "beforeend",
@@ -354,6 +411,16 @@ export function renderSiteFooter(): void {
 // raccoglie i dati che il MEF pubblica sui conti pubblici, quindi le domande su «Lo Stato».
 const HUB_GROUPS: Readonly<Partial<Record<string, NavGroupId>>> = { "/catalogo": "stato" };
 
+// Il numero massimo di altre domande in fondo alla pagina: dopo la prossima tappa del percorso,
+// tre bastano per dire «dove andare adesso» senza ripetere l'elenco del menu.
+const RELATED_MAX = 3;
+
+// Un blocco solo, «Dove andare adesso», fra l'ultima scheda e il piè di pagina: prima la prossima
+// tappa (la striscia «Il bilancio in 4 domande» e il link al capitolo dopo, se la pagina li ha),
+// poi al più tre altre domande dello stesso gruppo che quei link non nominano già. Prima erano
+// tre blocchi uno dopo l'altro e un elenco di cinque pagine (WWDC17, «Essential Design Principles»:
+// ogni schermata risponde una volta a «where can I go?»; WWDC26, «Principles of great design»:
+// «the most important item on the screen is always the most obvious one»).
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
@@ -361,13 +428,30 @@ export function renderRelatedQuestions(): void {
   const groupId = NAV_LINKS.find(link => link.href === path)?.group ?? HUB_GROUPS[path];
   if (!groupId) return;
   const group = NAV_GROUPS.find(item => item.id === groupId);
-  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path);
-  if (!group || !others.length) return;
+  if (!group) return;
+  // Solo i blocchi di primo livello: il «Continua» dentro la striscia del percorso viaggia con lei, e
+  // spostarlo da solo lo strappava dalla striscia (SITO-82).
+  const next = [...document.querySelectorAll("main .budget-path, main .next-chapter")].filter(node => node.parentElement?.closest(".budget-path") === null);
+  const linked = new Set(
+    next.flatMap(node => [...node.querySelectorAll("a[href]")].map(anchor => new URL(anchor.getAttribute("href") ?? "", window.location.href).pathname))
+  );
+  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path && !linked.has(localHref(link.href))).slice(0, RELATED_MAX);
+  if (!others.length && !next.length) return;
   footer.insertAdjacentHTML(
     "beforebegin",
-    `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <h2 class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</h2>
-      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
+    `<section class="related-questions" aria-labelledby="related-title">
+      <h2 class="eyebrow" id="related-title"><span></span> ${t`Dove andare adesso`}</h2>
+      ${
+        others.length
+          ? `<p class="related-group">${t`Altre domande`} · ${group.label}</p><div class="next-grid">${others
+              .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`)
+              .join("")}</div>`
+          : ""
+      }
     </section>`
   );
+  // La prossima tappa entra in testa al blocco: stessi nodi, spostati, così chi li ha scritti
+  // nell'HTML (scripts/build-budget-path.ts) resta l'unica fonte.
+  const section = must(footer.previousElementSibling, "blocco «Dove andare adesso»");
+  must(section.querySelector("#related-title"), "titolo del blocco").after(...next);
 }

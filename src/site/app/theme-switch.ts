@@ -20,7 +20,7 @@
 // vedrebbe un lampo bianco a ogni caricamento. Le due copie devono restare d'accordo sulla chiave
 // STORAGE_KEY, e test/contrast.test.ts controlla che lo siano.
 
-import { refreshTheme } from "../theme.ts";
+import { refreshTheme, siteTheme } from "../theme.ts";
 import { t } from "./i18n.ts";
 
 // La chiave in localStorage. È scritta anche nello script in linea nel <head> delle 27 pagine:
@@ -33,6 +33,7 @@ const THEMES = ["light", "dark"] as const;
 export type ResolvedTheme = (typeof THEMES)[number];
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
+const CONTRAST_QUERY = "(prefers-contrast: more)";
 
 function isTheme(value: string | null): value is ResolvedTheme {
   return THEMES.some(name => name === value);
@@ -85,7 +86,19 @@ const THEME_CHANGE = "themechange";
 // tema di prima e nessuno saprebbe perché.
 function announceThemeChange(): void {
   refreshTheme();
+  syncStatusBar();
   document.dispatchEvent(new CustomEvent(THEME_CHANGE));
+}
+
+// Il colore della barra di stato del telefono. Le due <meta name="theme-color"> di ogni pagina
+// seguono prefers-color-scheme, cioè il dispositivo: dopo una scelta del lettore la barra
+// resterebbe del tema di prima sopra una pagina dell'altro. Con una scelta salvata, quindi, tutte
+// e due prendono il fondo della pagina del tema scelto; senza, restano come le scrive l'HTML.
+function syncStatusBar(): void {
+  if (storedTheme() === null && !document.documentElement.hasAttribute("data-theme-chosen")) return;
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.content = siteTheme().paper;
+  }
 }
 
 // Chi si iscrive qui viene richiamato dopo ogni cambio di tema, con i colori già riletti.
@@ -140,10 +153,11 @@ export function renderThemeSwitch(place: ThemeSwitchPlace): string {
   const next = otherTheme(currentTheme());
   // Nel pannello il bottone sta in una riga di parole, accanto a "Catalogo dei dati": un segno da
   // solo, lì, si legge come una decorazione. Prende quindi anche l'etichetta, che su schermo largo
-  // il CSS toglie. L'etichetta è corta ("Pagina scura") perché la riga sta in 358px; il nome
-  // intero resta aria-label ("Passa alla pagina scura") e contiene le parole che si vedono, come
-  // chiede WCAG 2.5.3 a chi comanda il sito con la voce.
-  const label = `<span class="theme-switch-label">${STATE_LABEL[next]()}</span>`;
+  // il CSS toglie. L'etichetta è il verbo intero, uguale ad aria-label ("Passa alla pagina scura"):
+  // "Pagina scura" da sola, su una pagina chiara, si leggeva come lo stato di adesso (HIG Menus,
+  // «Include a verb if a changeable label isn't clear enough»), e chi comanda il sito con la voce
+  // dice le parole che vede (WCAG 2.5.3).
+  const label = `<span class="theme-switch-label">${NEXT_LABEL[next]()}</span>`;
   // La regione che annuncia il tema nuovo esiste una volta sola, accanto alla copia
   // nell'intestazione: è un fratello del bottone, non il bottone, quindi il display:none che a
   // 991px nasconde quella copia non la tocca. Averne due vorrebbe dire farsi leggere due volte.
@@ -157,7 +171,7 @@ export function renderThemeSwitch(place: ThemeSwitchPlace): string {
 function markTheme(theme: ResolvedTheme): void {
   const next = otherTheme(theme);
   for (const button of document.querySelectorAll<HTMLElement>("button[data-theme-toggle]")) {
-    button.innerHTML = `${ICONS[next]}<span class="theme-switch-label">${STATE_LABEL[next]()}</span>`;
+    button.innerHTML = `${ICONS[next]}<span class="theme-switch-label">${NEXT_LABEL[next]()}</span>`;
     button.setAttribute("aria-label", NEXT_LABEL[next]());
     button.setAttribute("title", NEXT_LABEL[next]());
   }
@@ -171,6 +185,7 @@ function markTheme(theme: ResolvedTheme): void {
 // valore che l'interruttore mostra.
 export function applyStoredTheme(): void {
   applyTheme(currentTheme());
+  syncStatusBar();
 }
 
 // Un ascoltatore solo, sul documento: l'intestazione viene riscritta da renderSiteHeader e un
@@ -179,7 +194,13 @@ export function bindThemeSwitch(): void {
   document.addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
     if (!event.target.closest("button[data-theme-toggle]")) return;
-    const theme = otherTheme(currentTheme());
+    // Si parte dal tema che la pagina mostra, non da quello in memoria: con la memoria bloccata
+    // (navigazione privata) currentTheme() tornava sempre al tema del dispositivo e dal secondo
+    // tocco in poi il bottone non cambiava più niente. data-theme-chosen ricorda la scelta per
+    // questa pagina, dove localStorage non può.
+    const shown = document.documentElement.dataset["theme"] ?? null;
+    const theme = otherTheme(isTheme(shown) ? shown : currentTheme());
+    document.documentElement.setAttribute("data-theme-chosen", "");
     saveTheme(theme);
     applyTheme(theme);
     markTheme(theme);
@@ -192,10 +213,14 @@ export function bindThemeSwitch(): void {
   // essere agganciato e sganciato: un ascoltatore che si toglie e si rimette è un posto in più
   // dove perdere un evento.
   window.matchMedia(DARK_QUERY).addEventListener("change", () => {
-    if (storedTheme() !== null) return;
+    if (storedTheme() !== null || document.documentElement.hasAttribute("data-theme-chosen")) return;
     const theme = systemTheme();
     applyTheme(theme);
     markTheme(theme);
     announceThemeChange();
   });
+
+  // «Aumenta contrasto» cambia due ruoli del foglio di stile (@media (prefers-contrast: more)):
+  // le pagine si ridisegnano come a un cambio di tema, perché i grafici hanno i colori già cotti.
+  window.matchMedia(CONTRAST_QUERY).addEventListener("change", announceThemeChange);
 }

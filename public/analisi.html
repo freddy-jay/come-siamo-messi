@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="robots" content="noindex">
     <meta name="description" content="Domande sui conti pubblici italiani, una alla volta: grafici interattivi costruiti sui dati MEF, Eurostat e ISTAT.">
@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
-    <link rel="stylesheet" href="/styles.css?v=267">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=276">
+    <link rel="stylesheet" href="/styles.css?v=276">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -79,7 +79,7 @@
             <p>Scegli una domanda: il grafico e i numeri qui sotto cambiano per risponderti.</p>
           </div>
           <div class="question-deck" id="analysis-deck" role="tablist" aria-label="Domande sui dati pubblici"></div>
-          <article class="analysis-playground" id="analysis-playground" aria-live="polite">
+          <article class="analysis-playground" id="analysis-playground">
             <header class="playground-head">
               <div><p class="analysis-number" id="playground-number"></p><h3 id="playground-title"></h3><p id="playground-lead"></p><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="playground-controls"></div>
@@ -95,7 +95,7 @@
     <footer data-footer>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare le analisi.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare le analisi. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -131,7 +131,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=276" }));
     </script>
     <!-- caricatore:fine -->
   </body>

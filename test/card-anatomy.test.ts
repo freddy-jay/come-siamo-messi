@@ -43,6 +43,9 @@ class FakeElement {
   };
   hidden = false;
   onclick: unknown = null;
+  id = "";
+  className = "";
+  readonly attributes: Record<string, string> = {};
   #markup = "";
   #switch: FakeButton | null = null;
   get innerHTML(): string {
@@ -62,6 +65,9 @@ class FakeElement {
   replaceChildren(): void {
     this.#markup = "";
     this.#switch = null;
+  }
+  setAttribute(name: string, value: string): void {
+    this.attributes[name] = value;
   }
   querySelector(selector: string): FakeButton | null {
     return selector === ".euro-switch" ? this.#switch : null;
@@ -101,7 +107,21 @@ function install(name: string, value: unknown): void {
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true, enumerable: true });
 }
 
-install("document", { documentElement: { lang: "it" }, createElement: (): FakeElement => new FakeElement() });
+// Il body tiene solo quello che sharePage ci appende: la regione di stato che annuncia la copia.
+class FakeBody {
+  readonly children: FakeElement[] = [];
+  append(node: FakeElement): void {
+    this.children.push(node);
+  }
+}
+
+const body: Readonly<FakeBody> = new FakeBody();
+install("document", {
+  documentElement: { lang: "it" },
+  createElement: (): FakeElement => new FakeElement(),
+  getElementById: (id: string): FakeElement | null => body.children.find(node => node.id === id) ?? null,
+  body
+});
 install("getComputedStyle", () => ({ getPropertyValue: (): string => "1px" }));
 install("window", globalThis);
 install("HTMLButtonElement", FakeButton);
@@ -147,6 +167,35 @@ void test("Condividi premuto due volte torna a dire «Condividi», due secondi d
     clock.tick(1000);
     assert.equal(button.textContent, "Condividi", "prima il secondo tocco si ricordava «Link copiato» come etichetta, e restava così");
     assert.deepEqual(copied, [url, url]);
+    // L'esito arriva anche a chi non vede il pulsante: una sola regione role="status", che lo annuncia.
+    assert.equal(body.children.length, 1, "la regione di stato nasce una volta sola");
+    const status = body.children.find(node => node.id === "share-status");
+    assert.equal(status?.attributes["role"], "status");
+    assert.equal(status.textContent, "Link copiato");
+  } finally {
+    if (windowDescriptor) Object.defineProperty(globalThis, "window", windowDescriptor);
+    Reflect.deleteProperty(navigator, "clipboard");
+  }
+});
+
+void test("Condividi dice quando la copia non riesce, sul pulsante e nella regione di stato", async () => {
+  const clock = new FakeClock();
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  install("window", { setTimeout: clock.setTimeout, clearTimeout: clock.clearTimeout });
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText: (): Promise<void> => Promise.reject(new Error("appunti negati")) },
+    configurable: true
+  });
+  try {
+    const button = document.createElement("button");
+    button.textContent = "Condividi";
+    sharePage("https://example.test/pensioni", button);
+    await settle();
+    assert.equal(button.textContent, "Copia non riuscita");
+    clock.tick(100);
+    assert.match(body.children.find(node => node.id === "share-status")?.textContent ?? "", /Non è stato possibile copiare il link/);
+    clock.tick(2000);
+    assert.equal(button.textContent, "Condividi");
   } finally {
     if (windowDescriptor) Object.defineProperty(globalThis, "window", windowDescriptor);
     Reflect.deleteProperty(navigator, "clipboard");

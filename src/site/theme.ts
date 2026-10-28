@@ -119,6 +119,7 @@ export interface JourneyPalette {
 
 // La tavolozza del sito, in sola lettura: chi la riceve legge un colore, non lo cambia.
 export interface Theme {
+  readonly paper: string;
   readonly card: string;
   readonly ink: string;
   readonly muted: string;
@@ -227,6 +228,7 @@ function readTheme(): Theme {
 
   return Object.freeze({
     // Superfici e inchiostri.
+    paper: read("--paper"),
     card: read("--card"),
     ink: read("--ink"),
     muted: read("--muted"),
