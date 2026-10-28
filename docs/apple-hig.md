@@ -68,6 +68,28 @@ designing-for-ios, designing-for-ipados, designing-for-macos. Every URL is
 | --- | --- | --- |
 | Hints said «Tocca…» (tap) on desktop too | [writing](https://developer.apple.com/design/human-interface-guidelines/writing): «Make sure you describe gestures correctly on each device» | «Scegli…», which is true for a finger, a mouse and a keyboard |
 
+### Layout (second pass, after a review of /viaggio-di-un-euro at 1440px)
+
+The first pass checked rules one property at a time (contrast, sizes, motion, labels) and missed
+how the pages are laid out at desktop width. Measured at 1440px, dark theme:
+
+| What | Guideline | Change |
+| --- | --- | --- |
+| The answer sentence sat in a right-hand column (x 962px, 18px), the title alone on the left | [layout](https://developer.apple.com/design/human-interface-guidelines/layout): «place the most important items near the top and leading side» | the opener is one column at every width: title, then the answer under it, then the switch; capped at the cards' column (`--content-column`, 1068px) |
+| Every light card spanned 1320px and centred a 1020px column, so its content started 149px in | layout: «Align elements to make them easier to scan» | the card is as wide as its column and starts at the page's leading edge, with 24px padding |
+| On /viaggio-di-un-euro the staircase was 634px wide, the two lists below it 1010–1020px | [charting-data](https://developer.apple.com/design/human-interface-guidelines/charting-data): «Prefer consistency across multiple charts»; [charts](https://developer.apple.com/design/human-interface-guidelines/charts): «align the leading edge of a chart with the leading edge of other views» | all three are the full column |
+| «Dipende da che cosa compri» was explained as «In blu il carrello, in grigio IVA e accise» | charts: «Avoid relying solely on color…», «Describe what the chart's details represent, not what they look like» | a visible key («Nel carrello», «IVA e accise»), and the caption no longer names colours |
+
+Motion touched in the same pass, reviewed with Emil Kowalski's `emil-design-eng`:
+
+| Before | After | Why |
+| --- | --- | --- |
+| `animation: stage-in .32s ease-out` | `.24s var(--ease-out)` | UI animations stay under 300ms; the stage changes on every choice |
+| `transition: transform .25s ease` (header hiding on scroll) | `.2s var(--ease-out)` | entering and exiting motion uses ease-out, and the built-in curves are too weak |
+| inflation panel and press state on the built-in `ease-out` | `var(--ease-out)`, `cubic-bezier(0.23, 1, 0.32, 1)` | one strong curve for the whole site |
+| `.question-dot::before { transition: width .2s }` | unchanged | a 6→20px dot inside a fixed 44px box: the layout cost is negligible, and `scaleX` would squash its round ends |
+| `dialog::backdrop { backdrop-filter: blur(4px) }` in every setting | no blur under `prefers-reduced-transparency: reduce` | Apple design (WWDC, «Reduced motion & accessibility»): translucent surfaces turn solid for people who reduce transparency |
+
 ### Fields, feedback, loading and navigation
 
 | What | Guideline | Change |

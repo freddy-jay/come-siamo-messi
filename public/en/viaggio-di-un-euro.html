@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=268">
-    <link rel="stylesheet" href="/styles.css?v=268">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=269">
+    <link rel="stylesheet" href="/styles.css?v=269">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -96,8 +96,8 @@
               <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Average spending</span><span class="bar-row-figure" data-lead="carts-average">44.6 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="goods"><span class="bar-row-name">Clothes and phone</span><span class="bar-row-figure" data-lead="carts-goods">43.1 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:82.1%"></span></span></li>
               <li class="bar-row journey-cart-row" data-basket="fuel"><span class="bar-row-name">Petrol</span><span class="bar-row-figure" data-lead="carts-fuel">21.3 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:40.6%"></span></span></li>
-            </ul></div>
-            <p class="card-caption">Blue is the cart, grey is VAT and excise: portal calculation. Contributions and taxes (<span data-lead="carts-withheld">47.5 €</span>), the same for all, are not drawn.</p>
+            </ul><p class="journey-calendar-key journey-carts-key" aria-hidden="true"><span class="is-cart"><i></i>In the cart</span><span class="is-cart-taxes"><i></i>VAT and excise</span></p></div>
+            <p class="card-caption">Portal calculation. Contributions and taxes (<span data-lead="carts-withheld">47.5 €</span>), the same for all, are not drawn.</p>
             <details class="card-details" id="journey-carts-details"><summary>Details, method and source</summary><div class="card-details-body" data-carts-details></div></details>
           </article>
           <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
@@ -160,7 +160,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=268" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=269" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -30,6 +30,8 @@
    Il portale non è un servizio pubblico: adottare questi valori è una scelta di stile. Le
    deroghe volute sono dichiarate in fondo: fascia tricolore, marchio e le quattro tinte dei paesi. */
 :root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* l'uscita veloce delle linee guida di Emil Kowalski: parte subito, si posa piano */
+  --content-column: 1068px;   /* la colonna di titolo, risposta e schede: grafico (1020px) più 24px per lato */
   /* ---------------------------------------------------------------- superfici
      Dieci superfici verdine diventano quattro chiare più una scura. Meno superfici vuol dire
      gerarchia leggibile a 390px: la scheda è bianca, la pagina è grigia, il pannello interno
@@ -1395,7 +1397,8 @@ a.term-link { padding-block: 12px; }
 }
 .playground-stage { min-height: 430px; padding: 20px 16px; display: grid; place-items: center; background: var(--card); }
 .playground-stage:has(.flow-steps) { min-height: 0; }
-.playground-stage > * { animation: stage-in .32s ease-out both; }
+/* 240ms e la curva del sito: sopra i 300ms una scena che cambia a ogni scelta si fa aspettare. */
+.playground-stage > * { animation: stage-in .24s var(--ease-out) both; }
 /* Stessa scena, anno o voce diversi: il palco si aggiorna fermo (vedi render in playground.ts). */
 .playground-stage[data-stage-still] > * { animation: none; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: 16px; }
@@ -1513,9 +1516,14 @@ a.term-link { padding-block: 12px; }
    così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
    stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
    scheda, 80px a sinistra del grafico. */
+/* La scheda è larga quanto la sua colonna (il grafico più 24px per lato) e parte dal bordo sinistro
+   della pagina: prima la scheda prendeva tutta la larghezza e centrava la colonna, e a 1440px ogni
+   scheda apriva con 149px vuoti a sinistra (HIG Layout, «Align elements to make them easier to
+   scan»; Charts, «align the leading edge of a chart with the leading edge of other views»). */
 @media (min-width: 768px) {
+  .playground-split { max-width: var(--content-column); }
   .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-foot, .card-caption),
-  .playground-split > .card-details > :is(summary, .card-details-body) { padding-inline: max(24px, calc((100% - 1020px) / 2)); }
+  .playground-split > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
   .playground-split > .playground-readout > div { padding-inline: 0; }
 }
 /* Sul telefono lo stesso bordo per tutti: il palco e il piede avevano 8 e 20px, la risposta e le
@@ -1583,9 +1591,7 @@ a.term-link { padding-block: 12px; }
 .card-table td small { color: var(--muted); }
 /* La testa della pagina porta l'unico «Come pubblicato / Rivalutato a oggi» (D38): sotto la frase
    d'apertura, nella sua colonna. */
-.opener-switch { grid-column: -2; justify-self: start; }
-.section-heading:has(> .opener-switch) { row-gap: 20px; }
-.section-heading:has(> .opener-switch) > div:first-child { grid-row: span 2; }
+.opener-switch { justify-self: start; }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
    nome, cifra e barra, e la riga è il pulsante. Prima del tocco tutte le barre nel
@@ -1864,7 +1870,7 @@ i.mix-financial { background: var(--stack-3); }
 .inflation-panel {
   position: relative; margin: 0 24px; padding: 0 44px 0 40px; display: grid; grid-template-columns: .56fr .44fr; gap: 40px; align-items: center;
   max-height: 0; opacity: 0; overflow: hidden; border: 1px solid transparent; border-radius: var(--radius); background: var(--card);
-  visibility: hidden; transition: max-height .25s ease-out, opacity .2s ease-out, padding .25s ease-out, margin .25s ease-out, border-color .2s ease-out, visibility 0s .25s;
+  visibility: hidden; transition: max-height .25s var(--ease-out), opacity .2s var(--ease-out), padding .25s var(--ease-out), margin .25s var(--ease-out), border-color .2s var(--ease-out), visibility 0s .25s;
 }
 /* Chiuso, il pannello era alto 0 e trasparente ma la × e il link all'ISTAT restavano nel giro del
    tasto Tab: il fuoco finiva su due elementi che non si vedevano. visibility li toglie dal giro, e
@@ -1883,10 +1889,13 @@ i.mix-financial { background: var(--stack-3); }
 .inflation-note-demo .flow-steps { width: 100%; }
 
 .catalog-section { background: var(--card); }
-/* Allineata in alto (D9): il titolo parte alla stessa altezza su ogni pagina. In basso, con la
-   frase-risposta più alta del titolo, restava una fascia vuota sopra l'occhiello. */
-.section-heading { margin-bottom: 48px; display: grid; grid-template-columns: 1.35fr .65fr; gap: 56px; align-items: start; }
-.section-heading > p { max-width: 500px; margin: 0; color: var(--muted); }
+/* Una colonna a ogni larghezza: la frase-risposta sta sotto il titolo, sul lato da cui si comincia a
+   leggere. Su schermo largo stava nella colonna di destra, più piccola del titolo e lontana da lui,
+   cioè la cosa più importante della pagina sul lato che si legge per ultimo (HIG Layout, «place
+   the most important items near the top and leading side»). La colonna è quella delle schede
+   (--content-column), così titolo, risposta e schede partono e finiscono sugli stessi bordi. */
+.section-heading { max-width: var(--content-column); margin-bottom: 48px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+.section-heading > p { max-width: 68ch; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
    (/debito-pubblico, /europa): in grassetto e nell'inchiostro, il resto della frase resta attenuato. */
 .section-heading > p b { color: var(--ink); }
@@ -2037,6 +2046,11 @@ dialog {
   max-height: min(88dvh, 900px); /* tiene conto della barra degli indirizzi mobile */
 }
 dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
+/* «Riduci trasparenza»: il velo resta, la sfocatura sotto no (le linee guida di Apple su materiali e
+   accessibilità chiedono superfici piene a chi riduce la trasparenza). */
+@media (prefers-reduced-transparency: reduce) {
+  dialog::backdrop { backdrop-filter: none; }
+}
 #dialog-content { padding: 40px; }
 .dialog-close { position: sticky; z-index: 2; float: right; top: 16px; right: 16px; width: 44px; height: 44px; margin: 16px 16px -60px 0; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--ink); background: var(--card); font-size: 24px; cursor: pointer; }
 .dialog-theme { margin: 0 40px 12px 0; color: var(--primary); font-size: 12px; font-weight: 700; }
@@ -2107,7 +2121,7 @@ dialog h3 { margin-top: 32px; }
   .site-header {
     width: 100%; height: 70px; padding: 0 16px;
     position: sticky; top: 0; z-index: 90;
-    background: var(--paper); transition: transform .25s ease;
+    background: var(--paper); transition: transform .2s var(--ease-out);
   }
   .site-header.header-hidden { transform: translateY(-100%); }
   /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo. */
@@ -2649,6 +2663,9 @@ dialog h3 { margin-top: 32px; }
    il footer. Una colonna sul telefono, tante colonne quante le domande sul desktop. */
 .related-questions { width: min(1320px, calc(100% - 64px)); margin: 0 auto; padding: 8px 0 56px; }
 .related-questions .eyebrow { margin-bottom: 16px; }
+/* Le altre domande, il dettaglio della pagina e il link al capitolo dopo finiscono dove finiscono
+   le schede: la colonna è una sola per tutta la pagina (--content-column). */
+.related-questions > *, .page-detail, .next-chapter { max-width: var(--content-column); }
 .related-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .related-questions .next-grid h3 { margin-bottom: 0; }
 @media (max-width: 767px) {
@@ -3079,7 +3096,10 @@ i.mix-financial { background: var(--accent); }
    che le separano, con la cifra nella stessa colonna: si legge come una sottrazione in colonna.
    Grigie le tappe di passaggio, blu la spesa nel carrello, che è la risposta. Cifre e larghezze le
    scrive build-leads nell'HTML, e la scheda ha la sua altezza vera già alla prima resa. */
-.journey-stairs { width: min(100%, 640px); }
+/* I tre grafici della pagina hanno la stessa larghezza: la scala a 640px finiva a metà scheda,
+   sopra due elenchi larghi tutta la colonna (HIG Charting data, «Prefer consistency across multiple
+   charts»). */
+.journey-stairs { width: min(100%, 1020px); }
 .journey-stair-note, .journey-cut { color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
 .journey-stair-note { grid-column: 1 / -1; }
 .journey-cut { padding: 0 0 2px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; }
@@ -3157,6 +3177,8 @@ i.mix-financial { background: var(--accent); }
 /* La chiave delle barre del litro: i due pezzi erano detti solo nel tooltip, cioè solo dal colore a
    chi non tocca il grafico (HIG Charts, «Avoid relying solely on color»). Stessi colori delle barre. */
 .journey-fuel-key .is-product i { background: var(--aggregate-grey); }
+.journey-carts-key .is-cart i { background: var(--primary); }
+.journey-carts-key .is-cart-taxes i { background: var(--aggregate-grey); }
 .journey-fuel-key .is-fuel-taxes i { background: var(--primary); }
 .journey-calendar-note { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 
@@ -3322,7 +3344,7 @@ i.mix-financial { background: var(--accent); }
    «Riduci movimento» azzera la transizione (regola globale più su): resta lo stato, senza moto. */
 :where(button, .button, summary, select, label) { touch-action: manipulation; }
 :where(button, .button, summary) { -webkit-user-select: none; user-select: none; }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms ease-out; }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
 :where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
 :where(.tax-receipt li > button, button.bar-row, .income-cell-button, .income-band-button, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
 
