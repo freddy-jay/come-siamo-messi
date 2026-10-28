@@ -1,5 +1,7 @@
 # Storie delle pagine: confronto Arena del 28 ottobre 2026
 
+**[Domande, sequenze proposte e mockup](outcomes.md)**: il quadro leggibile degli esiti, con le correzioni editoriali rispetto ai vincitori e lo stato reale dei disegni. I mockup precedenti non sono nuovi elaborati prodotti dall’Arena.
+
 Obiettivo: un fatto iniziale comprensibile, poi le domande che quel fatto suscita. Il grafico risponde alla domanda: confronti, composizione e distribuzione, andamento storico quando la serie esiste. Le barre non sono un obbligo del modello A2.
 
 Esecuzione: `gpt-6-luna`, ragionamento `low`, due concorrenti per pagina, sette chiamate previste per torneo. Tutti i ruoli usano lo stesso modello; nessuna promozione automatica. Processi in sola lettura, al massimo tre attivi.
