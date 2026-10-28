@@ -194,12 +194,11 @@ export function renderWealthByAge(ctx: AppContext): void {
   node("answer").innerHTML =
     `<div><span>${escapeHtml(t`${survey.surveyYear}, patrimonio della famiglia di mezzo quando il capofamiglia ha ${ageSpan(peak.key)}`)}</span>` +
     `<b>${escapeHtml(money(peak.medianNetWealth))}</b>` +
-    `<small>${escapeHtml(t`È l’età con la mediana più alta. Con meno di 35 anni: ${money(youngest.medianNetWealth)}.`)}</small></div>`;
+    `<small>${escapeHtml(t`La mediana più alta. Sotto i 35 anni: ${money(youngest.medianNetWealth)}.`)}</small></div>`;
   const table = node("table");
   table.innerHTML = tableMarkup(survey);
   table.setAttribute("aria-busy", "false");
-  node("boundary").textContent =
-    t`Ogni colonna somma 100: se l’età non contasse, ogni casella varrebbe 10. Indagine della Banca d’Italia sul ${survey.surveyYear}, non i conti del resto della pagina.`;
+  node("boundary").textContent = t`Ogni colonna somma 100. Indagine della Banca d’Italia sul ${survey.surveyYear}, non i conti del resto della pagina.`;
 
   // La mediana dei conti distributivi per lo stesso anno: le due fonti non dicono lo stesso numero, e
   // la scheda lo scrive invece di lasciarlo scoprire confrontando questa scheda con la prima.
@@ -210,7 +209,7 @@ export function renderWealthByAge(ctx: AppContext): void {
       : t`Il resto della pagina usa i conti distributivi della Banca d’Italia, che riportano l’indagine europea ai totali dei conti nazionali (contano anche quello che le famiglie intervistate non dichiarano). Per il ${survey.surveyYear} la loro mediana è ${money(sameYear)}, contro i ${money(survey.medianNetWealth)} di questa indagine: sono due misure diverse, e le cifre di questa scheda non si confrontano con quelle delle altre.`;
   node("method").innerHTML = [
     `<p><strong>${escapeHtml(t`Che cosa dice la tabella.`)}</strong> ${escapeHtml(
-      t`La Banca d’Italia mette in fila le famiglie italiane dalla meno ricca alla più ricca e le divide in dieci gruppi uguali (decimi). Per ogni età del capofamiglia, cioè di chi porta a casa il reddito più alto, la tabella dice quante famiglie su 100 stanno in ciascun decimo. Il patrimonio netto è casa, terreni, aziende, depositi e titoli, meno mutui e altri debiti.`
+      t`La Banca d’Italia mette in fila le famiglie italiane dalla meno ricca alla più ricca e le divide in dieci gruppi uguali (decimi). Per ogni età del capofamiglia, cioè di chi porta a casa il reddito più alto, la tabella dice quante famiglie su 100 stanno in ciascun decimo: se l’età non contasse, ogni casella varrebbe 10. Il patrimonio netto è casa, terreni, aziende, depositi e titoli, meno mutui e altri debiti.`
     )}</p>`,
     `<p><strong>${escapeHtml(t`Un’indagine, non i conti distributivi.`)}</strong> ${escapeHtml(
       t`Queste cifre vengono dall’Indagine sui bilanci delle famiglie italiane: un campione di famiglie intervistate che dichiarano quello che possiedono. La Banca la fa ogni due anni; questa è l’edizione più recente, sul ${survey.surveyYear}, con le tavole aggiornate a ${monthYear(survey.tablesUpdated)}.`
