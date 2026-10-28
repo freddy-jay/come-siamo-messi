@@ -167,7 +167,7 @@ export function renderWorkersScene(ctx: AppContext): SceneView {
       // paid to non-residents are included in ESSPROS data». Si cita, non se ne stima il peso.
       t`Secondo la scheda di metadati ESSPROS di Eurostat (spr_esms, punto 3.6), i dati comprendono anche le prestazioni pagate a chi non risiede in Italia; gli occupati invece sono solo persone che vivono in Italia.`,
       ...breakSentences,
-      t`Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi?».`
+      t`Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi della protezione sociale?».`
     ].join("\n"),
     amounts: "count",
     source: workersSource(ctx)

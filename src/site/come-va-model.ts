@@ -103,7 +103,7 @@ export function governmentSpan(governments: readonly Government[], periods: read
 export const governmentAt = (governments: readonly Government[], time: number): Government | null =>
   governments.find(government => time >= date(government.start) && (government.end ? time < date(government.end) : true)) ?? null;
 // L'ultimo periodo pubblicato di una serie, fino a end (−1 se non ce n'è). Le serie dei paesi non
-// finiscono insieme: la pressione fiscale italiana ha già il 2025, la UE-27 si ferma al 2024. Ogni
+// finiscono insieme: la pressione fiscale italiana ha già il 2025, l’UE-27 si ferma al 2024. Ogni
 // linea del grafico arriva al suo ultimo dato; il confronto fra due paesi usa invece sharedEnd.
 export function lastObservedIndex(values: readonly (number | null)[], end: number): number {
   let index = end;
@@ -112,7 +112,7 @@ export function lastObservedIndex(values: readonly (number | null)[], end: numbe
 }
 // L'ultimo periodo in cui tutte le serie confrontate hanno un dato, fino a end (−1 se una non ne
 // ha). Il confronto Italia-UE-27 di /pressione-fiscale si fa sugli stessi anni (D38): prima l'Italia
-// arrivava al 2025 e la UE-27 al 2024, e l'anno in più cambiava il divario.
+// arrivava al 2025 e l’UE-27 al 2024, e l'anno in più cambiava il divario.
 export function sharedEnd(lines: readonly (readonly (number | null)[])[], end: number): number {
   return lines.length ? Math.min(...lines.map(line => lastObservedIndex(line, end))) : -1;
 }
@@ -208,7 +208,7 @@ export function gdpChange(snapshot: ComeVaSnapshot, geo: string, span: Governmen
   return end >= 0 && base != null ? { value: (must(values[end], `PIL del paese ${geo}`) / base - 1) * 100, end } : null;
 }
 
-// until: l'ultimo periodo da guardare, di solito la fine del governo; per il confronto con la UE-27
+// until: l'ultimo periodo da guardare, di solito la fine del governo; per il confronto con l’UE-27
 // l'ultimo anno che hanno tutti e due (taxComparisonEnd).
 export function taxChange(snapshot: ComeVaSnapshot, geo: string, span: GovernmentSpan, until: number = span.end): TaxChange | null {
   const values = must(snapshot.taxes.series[geo], `serie della pressione fiscale del paese ${geo}`);
@@ -250,7 +250,8 @@ export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   };
 }
 
-// /crescita: di quanto è cresciuto il PIL italiano durante il governo, e la media UE-27.
+// /crescita: di quanto è cresciuto il PIL italiano durante il governo, e quello dell'UE-27 (un
+// aggregato di Eurostat, non la media dei paesi).
 export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): Lead | null {
   const words = comeVaWords(t, locale);
   const periods = snapshot.gdp.quarters.map(quarterPeriod);
@@ -266,12 +267,6 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
       : value < 0
         ? t`è calato ${words.ofArticle(value)}${words.percent(Math.abs(value))}`
         : t`è rimasto fermo`;
-  const grewF = (value: number): string =>
-    value > 0
-      ? t`è cresciuta ${words.ofArticle(value)}${words.percent(Math.abs(value))}`
-      : value < 0
-        ? t`è calata ${words.ofArticle(value)}${words.percent(Math.abs(value))}`
-        : t`è rimasta ferma`;
   const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[it.end], "ultimo periodo"))}`;
   const intro = t`${range}, con il ${words.governmentName(government)},`;
   // Se la serie europea finisce in un altro trimestre lo si dice: la stessa frase farebbe
@@ -279,8 +274,8 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   const more = !eu
     ? ""
     : eu.end === it.end
-      ? t`Nello stesso periodo la media UE-27 ${grewF(eu.value)}.`
-      : t`La media UE-27, fino al ${words.periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grewF(eu.value)}.`;
+      ? t`Nello stesso periodo il PIL dell’UE-27 ${grew(eu.value)}.`
+      : t`Il PIL dell’UE-27, fino al ${words.periodLabel(must(periods[eu.end], "ultimo periodo UE"))}, ${grew(eu.value)}.`;
   return {
     intro: `${intro.charAt(0).toLocaleUpperCase(locale)}${intro.slice(1)}`,
     answer: t`il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) ${grew(it.value)}.`,
@@ -289,7 +284,7 @@ export function growthLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
 }
 
 // /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
-// «punti percentuali» la prima volta (D36), e la UE-27.
+// «punti percentuali» la prima volta (D36), e l’UE-27.
 export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): Lead | null {
   const words = comeVaWords(t, locale);
   const periods = snapshot.taxes.years.map(yearPeriod);
@@ -313,7 +308,7 @@ export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, 
     answer: t`${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
     more:
       eu?.end === it.end
-        ? t`Nella UE-27, negli stessi anni, ${words.fromPercent(eu.from)} ${words.toPercent(eu.to)}: il ${must(periods[it.end], "ultimo anno").year} è l’ultimo anno con i dati di tutti e due.`
+        ? t`Nell’UE-27, negli stessi anni, ${words.fromPercent(eu.from)} ${words.toPercent(eu.to)}: il ${must(periods[it.end], "ultimo anno").year} è l’ultimo anno con i dati di tutti e due.`
         : ""
   };
 }
@@ -418,11 +413,11 @@ export function labourCaption(t: Translate, key: LabourKey): string {
   // che anche quella è un calcolo del portale, in due righe a 390px (la scheda resta sotto i 660px);
   // «destagionalizzati» sta nel metodo dei dettagli.
   return key === "employed"
-    ? t`Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.`
-    : `${who} ${t`Scegli la fascia di un governo; la variazione è un calcolo del portale.`}`;
+    ? t`Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.`
+    : `${who} ${t`Scegli un governo dal menu o sul grafico; la variazione è un calcolo del portale.`}`;
 }
 
-// /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie
+// /crescita: la risposta è l'Italia; l’UE-27 è la cifra di contorno, con il suo periodo: se la serie
 // europea finisce in un altro trimestre, il periodo lo dice invece di far passare per stesso
 // periodo un confronto sbilanciato.
 export function growthFigures(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): ComeVaFigures {
@@ -444,7 +439,7 @@ export function growthFigures(t: Translate, locale: string, snapshot: ComeVaSnap
 }
 
 // /pressione-fiscale: Italia e UE-27 sugli stessi anni (D38), l'ultimo è quello che hanno tutti e
-// due (taxComparisonEnd): prima l'Italia arrivava al 2025 e la UE-27 si fermava al 2024, e l'anno
+// due (taxComparisonEnd): prima l'Italia arrivava al 2025 e l’UE-27 si fermava al 2024, e l'anno
 // in più cambiava il divario. Il numero grande è la differenza in punti; «punti percentuali» sta
 // nella frase in testa alla pagina, la prima volta, qui basta «punti».
 export function taxFigures(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): ComeVaFigures {

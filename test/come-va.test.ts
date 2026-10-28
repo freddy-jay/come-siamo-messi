@@ -187,7 +187,7 @@ void test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insed
 });
 
 // Ogni linea del grafico arriva al suo ultimo dato pubblicato, non all'ultimo anno che hanno tutti:
-// l'Italia ha già il 2025 anche se la UE-27 si ferma al 2024. Il confronto fra le due cifre invece
+// l'Italia ha già il 2025 anche se l’UE-27 si ferma al 2024. Il confronto fra le due cifre invece
 // si fa sugli stessi anni (test qui sotto).
 void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia all'ultimo anno pubblicato", async () => {
   assert.equal(lastObservedIndex([100, 101, null, null], 3), 1);
@@ -204,13 +204,13 @@ void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia a
     "tratto annuale del governo Meloni"
   );
   const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
-  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale della UE-27");
+  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale dell’UE-27");
   assert.equal(must(years[lastObservedIndex(italy, span.end)], "ultimo anno dell'Italia").key, snapshot.taxes.years.at(-1));
   const europeEnd = lastObservedIndex(europe, span.end);
-  assert.ok(europeEnd >= span.base, "la UE-27 ha almeno un dato nel tratto del governo");
+  assert.ok(europeEnd >= span.base, "l’UE-27 ha almeno un dato nel tratto del governo");
   assert.ok(
     europe.slice(europeEnd + 1, span.end + 1).every(value => value === null),
-    "la UE-27 si ferma dove si ferma il suo dato, senza riempire gli anni che mancano"
+    "l’UE-27 si ferma dove si ferma il suo dato, senza riempire gli anni che mancano"
   );
 });
 
@@ -218,7 +218,7 @@ void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia a
 const italian: Translate = (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "");
 
 // /pressione-fiscale (D38): Italia e UE-27 si confrontano sugli stessi anni, l'ultimo che hanno tutti
-// e due. Prima l'Italia arrivava al 2025 e la UE-27 al 2024, e l'anno in più cambiava il divario.
+// e due. Prima l'Italia arrivava al 2025 e l’UE-27 al 2024, e l'anno in più cambiava il divario.
 void test("pressione fiscale: Italia e UE-27 confrontate sugli stessi anni, e la frase lo dice", async () => {
   assert.equal(
     sharedEnd(
@@ -251,11 +251,11 @@ void test("pressione fiscale: Italia e UE-27 confrontate sugli stessi anni, e la
     if (!figures.answer || !eu) continue;
     const end = must(years[taxComparisonEnd(snapshot, span)], "ultimo anno del confronto").year;
     assert.ok(figures.answer.label.endsWith(`al ${end}`), `${government.id}: la risposta arriva al ${end} (${figures.answer.label})`);
-    assert.ok(eu.label.endsWith(`al ${end}`), `${government.id}: la UE-27 arriva allo stesso anno (${eu.label})`);
+    assert.ok(eu.label.endsWith(`al ${end}`), `${government.id}: l’UE-27 arriva allo stesso anno (${eu.label})`);
   }
   const lead = must(taxLead(italian, "it-IT", snapshot, "meloni"), "frase del governo Meloni");
   const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
-  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale della UE-27");
+  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale dell’UE-27");
   const common = must(years[sharedEnd([italy, europe], years.length - 1)], "ultimo anno comune").year;
   assert.ok(lead.answer.includes(`del ${common}`), `la frase sull'Italia si ferma al ${common}: ${lead.answer}`);
   assert.ok(lead.more.includes(`il ${common} è l’ultimo anno con i dati di tutti e due`), `la frase lo dice: ${lead.more}`);

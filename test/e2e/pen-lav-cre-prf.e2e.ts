@@ -349,9 +349,9 @@ check(
     assert.equal(await page.locator("#pensions-pensioners").count(), 0, "la scheda dei beneficiari è stata tolta (D38)");
     assert.equal(await readText(page.locator("#pensions-playground h2")), "Quanto spendiamo per le pensioni?");
     assert.equal(await readText(page.locator("#pensions-workers h2")), "Quante persone lavorano per ogni pensionato?");
-    assert.equal(await readText(page.locator("#pensions-funding h2")), "Da dove arrivano i soldi?");
+    assert.equal(await readText(page.locator("#pensions-funding h2")), "Da dove arrivano i soldi della protezione sociale?");
     assert.equal(await readText(page.locator("#pension-more > summary")), "Altre domande sulle pensioni");
-    assert.equal(await allText(page.locator("#pension-budget h2")), "Quanto costano le pensioni nel bilancio dello Stato?");
+    assert.equal(await allText(page.locator("#pension-budget h2")), "Quanto stanzia il bilancio dello Stato per le pensioni?");
     assert.equal(await allText(page.locator("#pensions-retirement h2")), "Quante persone si avvicinano alla pensione?");
     assert.equal(order.keepAfter, true, "«Continua» sta in fondo");
     assert.equal(order.keepText, "Continua:");
@@ -747,7 +747,7 @@ check(
 check(
   run,
   "PEN-19",
-  "«Quanto costano le pensioni nel bilancio dello Stato?» si disegna all'apertura: missione stanziata, euro/quota, «Tutti gli anni», testo di confine",
+  "«Quanto stanzia il bilancio dello Stato per le pensioni?» si disegna all'apertura: missione stanziata, euro/quota, «Tutti gli anni», testo di confine",
   async ({ open }) => {
     const page = await open("/pensioni", { width: 1280, height: 800 });
     await openMoreQuestions(page);
@@ -1207,7 +1207,7 @@ interface TaxChange {
 }
 
 // D38: Italia e UE-27 sugli stessi anni. L'ultimo anno del confronto è l'ultimo che hanno tutti e due
-// dentro il tratto del governo (se la UE-27 non ne ha, quello dell'Italia).
+// dentro il tratto del governo (se l’UE-27 non ne ha, quello dell'Italia).
 function commonTaxEnd(span: GovernmentSpan): number {
   const end = Math.min(...["IT", "EU27_2020"].map(geo => lastObservedIndex(must(comeVa.taxes.series[geo], `serie delle tasse ${geo}`), span.end)));
   return end > span.base ? end : span.end;
@@ -1236,7 +1236,7 @@ function taxLeadText(government: Government): string {
   const first = `Con il governo ${government.name} la pressione fiscale è passata ${withArticle(italy.from, ["dallo ", "dall’", "dal "])} del ${taxYear(span.base)} ${withArticle(italy.to, ["allo ", "all’", "al "])} del ${taxYear(italy.end)}: ${move}.`;
   const second =
     europe !== null && europe.end === italy.end
-      ? ` Nella UE-27, negli stessi anni, ${withArticle(europe.from, ["dallo ", "dall’", "dal "])} ${withArticle(europe.to, ["allo ", "all’", "al "])}: il ${taxYear(italy.end)} è l’ultimo anno con i dati di tutti e due.`
+      ? ` Nell’UE-27, negli stessi anni, ${withArticle(europe.from, ["dallo ", "dall’", "dal "])} ${withArticle(europe.to, ["allo ", "all’", "al "])}: il ${taxYear(italy.end)} è l’ultimo anno con i dati di tutti e due.`
       : "";
   return norm(`${first}${second}`);
 }
@@ -1299,7 +1299,7 @@ const FISCO: Readonly<PageSpec> = {
   datasets: ["taxes"],
   source: "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche",
   method: [
-    "La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia della UE-27 la calcola il portale."
+    "La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia dell’UE-27 la calcola il portale."
   ]
 };
 
@@ -1631,7 +1631,7 @@ check(
     assert.equal((await bandBoxes(page, "--band-selected")).length, 1, "un pannello solo, con la fascia del governo scelto");
     const captions: Readonly<Record<LabourKey, string>> = {
       // Sugli occupati la didascalia è la riga corta su due righe (66c326a7), che include anche la nota sul salto.
-      employed: "Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.",
+      employed: "Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.",
       unemployed: "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.",
       inactive: "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati."
     };
@@ -1786,7 +1786,7 @@ check(run, "CRE-01", "l'h1 è «Cresciamo quanto gli altri?» e in inglese è la
 check(
   run,
   "CRE-02",
-  "la prima frase dà la crescita del PIL italiano durante il governo in carica e quella della UE-27, calcolate sull'indice, col PIL glossato fra parentesi",
+  "la prima frase dà la crescita del PIL italiano durante il governo in carica e quella dell’UE-27, calcolate sull'indice, col PIL glossato fra parentesi",
   async ({ open }) => {
     for (const theme of THEMES) {
       const page = await open("/crescita", { theme });
@@ -1822,7 +1822,7 @@ check(
     assert.ok(Math.abs(layout.chart.top - 607) <= 80, `il grafico parte a ${layout.chart.top} px, misurato a 607 dopo D38`);
     assert.ok(layout.card.bottom - layout.card.top <= LIGHT_CARD_MAX, `la scheda è alta ${layout.card.bottom - layout.card.top} px a 390`);
     assert.equal(await answerText(page), gdpAnswer(CURRENT));
-    // La UE-27 non ha più una cifra sua: il suo valore sta in fondo alla sua linea (D38, etichette sul grafico).
+    // L’UE-27 non ha più una cifra sua: il suo valore sta in fondo alla sua linea (D38, etichette sul grafico).
     const span = spanOf(GDP_PERIODS, CURRENT);
     const europe = must(gdpChange("EU27_2020", span), "UE-27");
     const labels = (await page.locator("[data-chart] svg text").allTextContents()).map(norm);
@@ -2014,7 +2014,7 @@ check(run, "PRF-01", "l'h1 è «Quanto pesano tasse e contributi sul PIL?» e in
 check(
   run,
   "PRF-02",
-  "la prima frase dà la pressione fiscale italiana e quella della UE-27 sugli stessi anni, fino all'ultimo con i dati di tutti e due, e lo dice",
+  "la prima frase dà la pressione fiscale italiana e quella dell’UE-27 sugli stessi anni, fino all'ultimo con i dati di tutti e due, e lo dice",
   async ({ open }) => {
     for (const theme of THEMES) assert.equal(await leadText(await open("/pressione-fiscale", { theme })), taxLeadText(CURRENT));
     const english = await leadText(await open("/pressione-fiscale", { lang: "en" }));
@@ -2107,11 +2107,11 @@ check(
     const europe = must(comeVa.taxes.series["EU27_2020"], "serie UE-27");
     const lastItaly = lastObservedIndex(italy, italy.length - 1);
     const lastEurope = lastObservedIndex(europe, europe.length - 1);
-    assert.ok(lastItaly > lastEurope, "lo snapshot ha ancora un anno dell'Italia oltre l'ultimo della UE-27");
+    assert.ok(lastItaly > lastEurope, "lo snapshot ha ancora un anno dell'Italia oltre l'ultimo dell’UE-27");
     const lead = await leadText(page);
-    const italian = must(lead.split(" Nella UE-27")[0], "parte italiana della frase");
+    const italian = must(lead.split(" Nell’UE-27")[0], "parte italiana della frase");
     assert.ok(italian.endsWith(`del ${taxYear(lastEurope)}: ${/\d+,\d punti percentuali in (più|meno)/.exec(italian)?.[0] ?? "?"}.`), italian);
-    assert.ok(!italian.includes(`del ${taxYear(lastItaly)}`), "la parte italiana non va oltre l'ultimo anno della UE-27");
+    assert.ok(!italian.includes(`del ${taxYear(lastItaly)}`), "la parte italiana non va oltre l'ultimo anno dell’UE-27");
     assert.ok(lead.includes(`il ${taxYear(lastEurope)} è l’ultimo anno con i dati di tutti e due`), lead);
     assert.ok(
       (await readText(page.locator("[data-caption]"))).includes(

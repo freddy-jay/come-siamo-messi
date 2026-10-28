@@ -130,8 +130,8 @@ export function wealthLead(t: Translate, formatters: MoneyFormatters, data: Weal
   const quarter = wealthPartialQuarter(t, data.coverage, latest.year);
   const median = compactMoney(t, formatters, medianWealth);
   return quarter === null
-    ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
-    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
+    ? t`A fine ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`
+    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
 }
 
 // /previsto-e-speso: quanto il bilancio autorizzava e quanto è uscito nell'anno, sulle spese finali
@@ -291,6 +291,11 @@ export function quarterName(t: Translate, quarter: string): string {
   return year !== undefined && part !== undefined ? t`T${part} ${year}` : quarter;
 }
 
+function quarterOrdinal(t: Translate, quarter: string): string {
+  const [year, part] = quarter.split("-Q");
+  return year !== undefined && part !== undefined ? t`${part}° trimestre ${year}` : quarter;
+}
+
 export function labourCardAnswer(t: Translate, formatters: MoneyFormatters, data: ComeVaSnapshot): CardAnswer | null {
   const employed = data.labour.employed.at(-1);
   const quarter = data.labour.quarters.at(-1);
@@ -299,7 +304,9 @@ export function labourCardAnswer(t: Translate, formatters: MoneyFormatters, data
   // "23 mila occupati" invece di ventitré milioni.
   return {
     value: personRound(t, formatters, employed * 1000),
-    sentence: t`di persone al lavoro nel ${quarterName(t, quarter)}, fra dipendenti e autonomi.`
+    // Sulla home non c'è la glossa di «T2»: il trimestre si scrive per esteso, e l'età dice chi
+    // conta la serie (gli occupati da 15 a 64 anni di /lavoro).
+    sentence: t`di persone fra 15 e 64 anni al lavoro nel ${quarterOrdinal(t, quarter)}, fra dipendenti e autonomi.`
   };
 }
 
@@ -448,7 +455,7 @@ export function pensionsWorkersFigure(t: Translate, ratio: NumberFormat, year: n
 const HALF_LOW = 40;
 const HALF_HIGH = 60;
 
-// /pensioni, «Da dove arrivano i soldi?»: la risposta in parole, con le quote dello snapshot. Le quote
+// /pensioni, «Da dove arrivano i soldi della protezione sociale?»: la risposta in parole, con le quote dello snapshot. Le quote
 // sono un calcolo del portale e non cambiano con la rivalutazione (un rapporto fra euro dello stesso anno).
 export function pensionsFundingFigure(
   t: Translate,
@@ -504,7 +511,7 @@ export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: 
     : `${year}`;
 }
 
-// /ricchezza, «Quanto possiede la famiglia di mezzo?»: il patrimonio mediano del periodo scelto, come
+// /ricchezza, «Quanto possiede la famiglia a metà classifica?»: il patrimonio mediano del periodo scelto, come
 // la Banca d'Italia lo pubblica. La nota resta solo con «Rivalutato a oggi», per dire in quali euro.
 export function wealthMedianFigure(
   t: Translate,
@@ -522,7 +529,7 @@ export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters
   return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
 }
 
-// /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
+// /ricchezza, «Quanta ricchezza ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
 // totali pubblicati dalla Banca d'Italia, scripts/sync-wealth.ts) sul
 // patrimonio di tutte le famiglie.
 export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {

@@ -1,5 +1,5 @@
-// La scheda «Dove spendiamo più e meno degli altri?» di /europa: un grafico a punti, una riga per
-// funzione di spesa COFOG, l'Italia in blu, la UE-27 in grigio, gli altri Stati chiari. Il modello
+// La scheda «In quali voci l’Italia spende più e meno dell’UE-27?» di /europa: un grafico a punti, una riga per
+// funzione di spesa COFOG, l'Italia in blu, l’UE-27 in grigio, gli altri Stati chiari. Il modello
 // puro (anno, righe, scarti, risposta, didascalia) sta in europe-spending-model.ts e lo usa anche
 // scripts/build-leads.ts, che scrive risposta e didascalia nell'HTML: qui si riscrivono solo se
 // cambiano, così alla prima resa non si muove niente (D33). La scheda arriva con import() da app.ts
@@ -123,7 +123,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
   // «● UE-27»); poi una riga per voce, il nome sopra e i punti sotto; a destra due colonne di valori,
   // Italia e UE-27; in fondo i numeri dell'asse, nudi. Prima i valori stavano in pastiglie accanto ai
   // punti e si accavallavano («6,1% ◖●◗ 7,7%»): ora si leggono tutti, in colonna. L'Italia è il punto
-  // più grande (11px), la UE-27 9px, gli altri Stati 5px; vuoti i punti che la fonte segnala.
+  // più grande (11px), l’UE-27 9px, gli altri Stati 5px; vuoti i punti che la fonte segnala.
   function draw(target: EChartsInstance, data: SpendingComparison): void {
     const theme = siteTheme();
     const width = target.getWidth();
@@ -132,7 +132,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
     const italySize = pointSize(theme, "selected");
     const aggregateSize = theme.chart.pointAggregate;
     const otherSize = pointSize(theme, "peer");
-    // Le colonne dei valori, da destra: la UE-27 sul bordo, l'Italia una colonna e uno stacco prima;
+    // Le colonne dei valori, da destra: l’UE-27 sul bordo, l'Italia una colonna e uno stacco prima;
     // il disegno finisce uno stacco prima delle colonne e comincia dopo mezzo punto dell'Italia.
     const aggregateRight = width;
     const italyRight = width - dot.column - dot.columnGap;
@@ -162,7 +162,7 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
       const tip = (item: SpendingDot): string =>
         `<b>${escapeHtml(label(item.geo))}</b><br>${escapeHtml(names[row.fn])}: ${escapeHtml(format.share(item.value))}${item.flag ? ` [${escapeHtml(flagText(item.flag))}]` : ""}`;
       must(tips[0], "tooltip dell'Italia").push(tip(row.italy));
-      must(tips[1], "tooltip della UE-27").push(tip(row.aggregate));
+      must(tips[1], "tooltip dell’UE-27").push(tip(row.aggregate));
       for (const other of row.others) {
         otherPoints.push(other.flag ? { value: [other.value, y], ...flaggedPoint(theme, theme.contextMark, otherSize) } : { value: [other.value, y] });
         must(tips[2], "tooltip degli altri Stati").push(tip(other));
@@ -289,9 +289,9 @@ export function mountEuropeSpending(root: HTMLElement, wire: EuropeWireSnapshot,
       </div>
       ${flagNote || missingNote ? `<p class="europe-spending-note">${escapeHtml([flagNote, missingNote].filter(Boolean).join(" "))}</p>` : ""}
       <footer class="playground-foot"><div class="card-method-text">
-        <p>${escapeHtml(t`Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il ${data.year}, l’ultimo con tutte le voci per l’Italia e la UE-27.`)}</p>
-        <p>${escapeHtml(t`Lo scarto è la quota dell’Italia meno quella della UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.`)}</p>
-        <p>${escapeHtml(t`La UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.`)}</p>
+        <p>${escapeHtml(t`Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il ${data.year}, l’ultimo con tutte le voci per l’Italia e l’UE-27.`)}</p>
+        <p>${escapeHtml(t`Lo scarto è la quota dell’Italia meno quella dell’UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.`)}</p>
+        <p>${escapeHtml(t`L’UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.`)}</p>
         <p>${escapeHtml(t`Protezione sociale comprende le pensioni; servizi pubblici generali comprende anche gli interessi sul debito. Le categorie COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>
       </div>
       <p>${escapeHtml(t`Fonte: Eurostat`)} · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=${lang}" target="_blank" rel="noreferrer">gov_10a_exp <span aria-hidden="true">↗</span></a>${dataset ? ` · ${escapeHtml(t`aggiornato il ${longDate(dataset.updated)}`)}` : ""}</p>

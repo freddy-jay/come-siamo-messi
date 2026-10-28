@@ -51,12 +51,12 @@ import { shareOf } from "./state.ts";
 // pannello unico), e un link senza ?scene= riapre quella. Le schede leggere (D38) non hanno occhiello
 // sotto il titolo: quello che diceva sta nella didascalia e nei dettagli. Il titolo è anche nell'HTML.
 export const wealthScenes = [
-  { id: "quanto", title: t`Quanto possiede la famiglia di mezzo?` },
-  { id: "distribuzione", title: t`Quanto ne ha il 10% più ricco?` },
-  { id: "composizione", title: t`Com’è fatta questa ricchezza?` },
-  { id: "distanza", title: t`Quanto è lontana la cima?` },
-  { id: "scenario", title: t`E se le case valessero di più?` },
-  { id: "gradino", title: t`Chi fatica a pagare la casa?` },
+  { id: "quanto", title: t`Quanto possiede la famiglia a metà classifica?` },
+  { id: "distribuzione", title: t`Quanta ricchezza ha il 10% più ricco?` },
+  { id: "composizione", title: t`Di che cosa è fatta la ricchezza delle famiglie?` },
+  { id: "distanza", title: t`Quanta distanza c’è fra il 10% più ricco e la metà meno ricca?` },
+  { id: "scenario", title: t`Chi guadagnerebbe se le case valessero di più?` },
+  { id: "gradino", title: t`Chi spende per la casa più del 40% del reddito?` },
   { id: "conti", title: t`Quanto c’è su conti e depositi?` }
 ] as const satisfies readonly PlaygroundScene<WealthSceneId>[];
 
@@ -440,7 +440,7 @@ const WEALTH_TOTAL_VALUE = {
   total: (row: WealthSeriesRow): number | null => row.netWealth
 } as const;
 
-// «Quanto possiede la famiglia di mezzo?» (D38): una linea sola, il patrimonio mediano, la risposta
+// «Quanto possiede la famiglia a metà classifica?» (D38): una linea sola, il patrimonio mediano, la risposta
 // della frase d'apertura seguita nel tempo. La media per famiglia e il totale nazionale dello stesso
 // anno stanno nei dettagli: l'interruttore «Mediana / Media / Totale» sotto il grafico non c'è più
 // (?misura= dei link vecchi si ignora, la scheda apre sulla mediana).
@@ -482,7 +482,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     meanOverMedian === null
       ? ""
       : ` ${t`Nel ${selected.year} la media è ${decimalFormatter.format(meanOverMedian)} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.`}`;
-  const ariaTitle = t`Patrimonio della famiglia di mezzo (mediana) dal ${firstPoint.year} al ${latestPoint.year}`;
+  const ariaTitle = t`Patrimonio netto della famiglia a metà classifica (mediana) dal ${firstPoint.year} al ${latestPoint.year}`;
   return {
     controls: "",
     stage: lightChartStage(ariaTitle),
@@ -521,7 +521,7 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
         ? t`La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro rivalutati a oggi dal portale, su dati Banca d’Italia.`
         : t`La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato.`,
     boundary: t`Case e immobili sono contati a valore di mercato: quando i loro prezzi salgono, il patrimonio sale anche senza nuovi risparmi.`,
-    method: `${t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.`} ${t`Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
+    method: `${t`Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.`} ${t`Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia a metà classifica; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.`}${ratioNote}`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: row.medianWealth },
     source: wealthSource(ctx)
@@ -543,7 +543,7 @@ interface WealthInstrumentValues {
 }
 
 // Le sette voci della composizione, nell'ordine della fonte: sono anche i soli valori che ?voce= può
-// avere in «Com’è fatta questa ricchezza?».
+// avere in «Di che cosa è fatta la ricchezza delle famiglie?».
 const WEALTH_COMPOSITION_KEYS = ["housing", "business", "deposits", "funds", "insurance", "securities", "shares"] as const;
 
 // Una voce prima di diventare barra: l'importo è ancora nullabile, e il nome corto serve
@@ -737,7 +737,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     [
       { value: "all", label: t`Tutte le famiglie (totale)` },
       { value: "confronto", label: t`Confronta le fasce` },
-      ...data.groups.map(item => ({ value: item.key, label: item.label }))
+      ...data.groups.map(item => ({ value: item.key, label: wealthGroupShort(item) }))
     ],
     group ? group.key : band === "confronto" ? "confronto" : "all"
   );
@@ -804,7 +804,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     // In vista le quattro voci più grandi (D38: la scheda entra in un telefono); le altre stanno nei
     // dettagli, con la stessa quota sul totale delle sette voci (base: shown).
     stage: categoryListStage(visibleItems, {
-      ariaLabel: group ? t`Composizione del patrimonio, in media per famiglia: ${group.label}` : t`Composizione del patrimonio delle famiglie`,
+      ariaLabel: group ? t`Composizione del patrimonio, in media per famiglia: ${wealthGroupShort(group)}` : t`Composizione del patrimonio delle famiglie`,
       base: shown,
       // Premuta solo la voce toccata dal lettore; prima del tocco le barre hanno un colore solo.
       selected: selection["slice"] === undefined ? null : selected.key
@@ -832,7 +832,7 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
     boundary: t`“Imprese e partecipazioni” somma due voci della fonte; le altre voci sono come pubblicate.`,
     method: `${
       group
-        ? t`${housingTrend} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia.`
+        ? t`${housingTrend} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino alla fascia 80–90% la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «Chi guadagnerebbe se le case valessero di più?». I valori sono medie per famiglia della fascia.`
         : t`${housingTrend} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. I depositi comprendono conti correnti e depositi a risparmio.`
     } ${t`“Imprese e partecipazioni” unisce le partecipazioni finanziarie e la ricchezza d’impresa non finanziaria.`} ${t`Gli importi sono in ${euroValueModeNote(ctx, row.year)}; le percentuali sono il loro rapporto sul totale delle sette voci, calcolato dal portale.`}${missingNote}`,
     amounts: "euro",
@@ -849,7 +849,7 @@ interface WealthDistributionItem extends CategoryBarItem {
   readonly share: number;
 }
 
-// «Quanto ne ha il 10% più ricco?» (D38): un elenco solo, una riga per fascia con nome, barra e
+// «Quanta ricchezza ha il 10% più ricco?» (D38): un elenco solo, una riga per fascia con nome, barra e
 // «% · €». La risposta è la quota del 10% più ricco e non cambia toccando una riga: la riga toccata
 // dice la sua media per famiglia dentro «Dettagli». «Il 5% più ricco» non c'è più.
 function renderWealthDistributionScene(ctx: AppContext): SceneView {
@@ -1046,7 +1046,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
         ? metric(
             t`In titoli, fondi e polizze`,
             formatCompactMoney(bandInvestments),
-            t`la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»`
+            t`la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Di che cosa è fatta la ricchezza delle famiglie?»`
           )
         : metric(
             t`Nel 10% più ricco`,
@@ -1057,7 +1057,7 @@ function renderWealthDepositsScene(ctx: AppContext): SceneView {
         ? metric(t`Nel 10% più ricco`, formatCompactMoney(topDeposits), t`depositi medi per famiglia della fascia`)
         : metric(t`Nella metà meno ricca`, formatCompactMoney(bottomDeposits), t`depositi medi per famiglia della fascia`)),
     boundary: t`Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili.`,
-    method: t`È la voce “Depositi” dei conti finanziari. Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. ${inflationNote}`,
+    method: t`È la voce “Depositi” dei conti finanziari. Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Di che cosa è fatta la ricchezza delle famiglie?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. ${inflationNote}`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: baseRows.find(item => item.year === selected.year)?.value ?? null },
     source: wealthSource(ctx)
@@ -1123,9 +1123,13 @@ function renderWealthGapScene(ctx: AppContext): SceneView {
         ratio === null ? t`n.d.` : t`${decimalFormatter.format(ratio)} volte`,
         t`il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale`
       ) +
-      metric(t`Indice di Gini`, row?.gini == null ? t`n.d.` : decimalFormatter.format(row.gini), t`la misura ufficiale di concentrazione nello stesso anno`),
+      metric(
+        t`Indice di Gini`,
+        row?.gini == null ? t`n.d.` : decimalFormatter.format(row.gini),
+        t`la misura ufficiale di concentrazione nello stesso anno: 0 se i patrimoni sono tutti uguali, 100 se una famiglia ha tutto`
+      ),
     boundary: t`Gini e distanza in euro misurano cose diverse: se tutti i patrimoni raddoppiassero, il Gini resterebbe fermo e la distanza raddoppierebbe.`,
-    method: t`Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
+    method: t`Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato all’ultimo trimestre pubblicato dalla Banca d’Italia: il quarto, tranne l’anno più recente se la serie si ferma prima. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.`,
     amounts: "euro",
     money: { year: selected.year, nominalValue: topRow.perHousehold.netWealth - bottomRow.perHousehold.netWealth, derived: true },
     source: wealthSource(ctx)

@@ -188,8 +188,8 @@ type DisScene = (typeof DIS_SCENES)[number];
 const DIS_CARD: Readonly<Record<DisScene, string>> = { gini: "#inequality-gini", poverty: "#inequality-poverty", europe: "#inequality-europe" };
 const DIS_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto è diseguale l’Italia?", en: "How unequal is Italy?" };
 const DIS_CARD_QUESTIONS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come cambia la disuguaglianza dei redditi?", "Quante persone sono a rischio di povertà?", "Dove sta l’Italia fra i 27 Stati UE?"],
-  en: ["How is income inequality changing?", "How many people are at risk of poverty?", "Where does Italy stand among the 27 EU countries?"]
+  it: ["Come cambia la disuguaglianza dei redditi?", "Quante persone su 100 sono a rischio di povertà?", "Dove sta l’Italia fra i 27 Stati UE?"],
+  en: ["How is income inequality changing?", "How many people in 100 are at risk of poverty?", "Where does Italy stand among the 27 EU countries?"]
 };
 
 interface CardAnswer {

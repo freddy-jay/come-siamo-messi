@@ -795,7 +795,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
 
   // ============================================================================================
   // Crescita e pressione fiscale: la scheda leggera (D38). Il grafico disegna solo il governo
-  // scelto, dal suo punto zero all'ultimo periodo; l'Italia in evidenza, la UE-27 grigia, gli altri
+  // scelto, dal suo punto zero all'ultimo periodo; l'Italia in evidenza, l’UE-27 grigia, gli altri
   // paesi si aggiungono dai dettagli.
   // ============================================================================================
   const europeCard = ({
@@ -819,7 +819,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   }: EuropeCardOptions): void => {
     const series = block.series;
     const seriesOf = (geo: string): readonly (number | null)[] => must(series[geo], `serie del paese ${geo}`);
-    // Di partenza l'Italia e la UE-27 (guida 04: gli altri paesi li aggiunge il lettore, fino a
+    // Di partenza l'Italia e l’UE-27 (guida 04: gli altri paesi li aggiunge il lettore, fino a
     // quattro). L'Italia c'è sempre: è la risposta della scheda, e il selettore non la offre.
     const defaultGeos = ["IT", "EU27_2020"];
     // I paesi scelti tornano dall'indirizzo, solo quelli che lo snapshot conosce e al massimo
@@ -967,7 +967,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             ),
             { unit: axis.unit, tick: axis.tick }
           ),
-          // La linea dell'Italia è più spessa e passa sopra (z più alto); la UE-27 è tratteggiata e
+          // La linea dell'Italia è più spessa e passa sopra (z più alto); l’UE-27 è tratteggiata e
           // grigia, l'area euro punteggiata. Su /crescita il filo a 100 è il punto di partenza di
           // tutte le linee.
           series: drawn.map((geo): EChartsSeries => ({
@@ -1173,7 +1173,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       captionFor: governmentId => taxCaption(t, snapshot, governmentId),
       // La pressione fiscale è annuale e non ha un salto che stacchi dagli altri: nessuna nota.
       note: null,
-      methodNote: t`È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia della UE-27 la calcola il portale.`,
+      methodNote: t`È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia dell’UE-27 la calcola il portale.`,
       sourceName: t`Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche`,
       tableCaption: t`Pressione fiscale, % del PIL.`,
       comparisonEnd: span => taxComparisonEnd(snapshot, span),

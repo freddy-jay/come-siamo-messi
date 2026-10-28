@@ -253,8 +253,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
   "Interessi sul debito": "Interest on the debt",
   "{0} non comprano niente": "{0} buys nothing",
-  "Lo Stato paga {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.":
-    "The State pays {0} a year in interest on the debt: about €{1} a second. This part of your share doesn’t pay for roads, schools or salaries: it pays off loans already taken out.",
+  "Il bilancio dello Stato autorizza {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: paga il costo dei prestiti già fatti.":
+    "The State budget authorises {0} a year in interest on the debt: about €{1} a second. This part of your share doesn’t pay for roads, schools or salaries: it pays the cost of loans already taken out.",
   "Quanto debito abbiamo in tutto, e chi lo possiede": "How much debt we have in total, and who holds it",
   "Velocità della spesa": "Speed of spending",
   "Il tuo versamento dura {0}": "Your payment lasts {0}",
@@ -416,15 +416,15 @@ export const EN: Readonly<Record<string, string>> = {
   Entrate: "Revenue",
   Anno: "Year",
   Voce: "Item",
-  "Com’è cambiato dal {0}?": "How has it changed since {0}?",
-  "Com’è cambiato nel tempo?": "How has it changed over time?",
+  "Come si sono mossi l’Italia e gli altri Stati dal {0}?": "How have Italy and the other countries moved since {0}?",
+  "Come si sono mossi l’Italia e gli altri Stati?": "How have Italy and the other countries moved?",
   "{0}, {1}, {2}: dal valore più alto al più basso, non dal migliore al peggiore.":
     "{0}, {1}, {2}: from the highest value to the lowest, not from best to worst.",
   "Per abitante: calcolo del portale.": "Per inhabitant: portal calculation.",
   "Nessun anno disponibile per questa selezione.": "No year available for this selection.",
   "… un altro paese …": "… one more country …",
   "… altri {0} paesi …": "… {0} more countries …",
-  "Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.": "Values as Eurostat publishes them today; the EU-27 is dashed.",
+  "Valori come li pubblica Eurostat oggi; l’UE-27 è tratteggiata.": "Values as Eurostat publishes them today; the EU-27 is dashed.",
   "I punti vuoti sono segnalati dalla fonte ({0}).": "Hollow points are flagged by the source ({0}).",
   Entrata: "Revenue item",
   "Tutte le spese finali": "All final spending",
@@ -717,10 +717,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Oltre 30 anni": "Over 30 years",
   "Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.":
     "Issued with an original maturity of more than 30 years: the part furthest away in time at the moment of issue.",
-  "Com’è fatta questa ricchezza?": "What is this wealth made of?",
-  "Quanto è lontana la cima?": "How far away is the top?",
-  "E se le case valessero di più?": "What if homes were worth more?",
-  "Chi fatica a pagare la casa?": "Who struggles to pay for housing?",
+  "Di che cosa è fatta la ricchezza delle famiglie?": "What is household wealth made of?",
+  "Quanta distanza c’è fra il 10% più ricco e la metà meno ricca?": "How wide is the gap between the richest 10% and the less wealthy half?",
+  "Chi guadagnerebbe se le case valessero di più?": "Who would gain if homes were worth more?",
+  "Chi spende per la casa più del 40% del reddito?": "Who spends more than 40% of their income on housing?",
   "Conti e depositi": "Accounts and deposits",
   "Quanto c’è su conti e depositi?": "How much is held in accounts and deposits?",
   "apri i dati": "open the data",
@@ -810,7 +810,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Gap between the average wealth of the richest 10% and that of the less wealthy half, from {0} to {1}",
   "distanza fra il patrimonio medio delle due fasce": "gap between the average wealth of the two groups",
   "In proporzione": "In proportion",
-  "la misura ufficiale di concentrazione nello stesso anno": "the official measure of concentration in the same year",
+  "la misura ufficiale di concentrazione nello stesso anno: 0 se i patrimoni sono tutti uguali, 100 se una famiglia ha tutto":
+    "the official measure of concentration in the same year: 0 if all wealth is equal, 100 if one household has it all",
   "Le quote": "The shares",
   "la fetta del totale in mano al 10% più ricco scenderebbe un po’: in proporzione guadagna meno delle altre fasce":
     "the slice of the total held by the richest 10% would fall slightly: in proportion, it gains less than the other groups",
@@ -901,7 +902,7 @@ export const EN: Readonly<Record<string, string>> = {
   "% della spesa": "% of spending",
   "% della spesa pubblica totale": "% of total government expenditure",
   "Euro per abitante": "Euros per person",
-  "UE ({0} paesi)": "EU ({0} countries)",
+  "UE-{0}": "EU-{0}",
   "Area euro ({0} paesi, dal {1})": "Euro area ({0} countries, from {1})",
   provvisorio: "provisional",
   stimato: "estimated",
@@ -932,7 +933,7 @@ export const EN: Readonly<Record<string, string>> = {
     "Year changed from {0} to {1}: this is the latest common year available for this selection.",
   "Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore.":
     "Measure changed to % of GDP: the share of total expenditure does not apply to this indicator.",
-  "Dove si colloca l’Italia?": "Where does Italy rank?",
+  "Dove si colloca l’Italia fra i 27 Stati UE?": "Where does Italy rank among the 27 EU countries?",
   Italia: "Italy",
   "{0}ª su {1}": "Rank {0} of {1}",
   "a pari merito": "tied",
@@ -954,21 +955,21 @@ export const EN: Readonly<Record<string, string>> = {
     "ESSPROS pensions: public and private collective schemes, including old-age, disability, survivors and early retirement. The amount per person is not the average pension received by pensioners.",
   "Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.":
     "The same year and definition for every country: general government, including local government and social security. European COFOG categories differ from Italian State budget missions.",
-  "Il debito è lo stock lordo consolidato di Maastricht a fine anno: la stessa definizione Eurostat usata nella pagina Debito. Gli interessi BDAP sono invece una spesa annuale del bilancio dello Stato.":
-    "Debt is the consolidated gross Maastricht debt stock at year end: the same Eurostat definition used on the Debt page. BDAP interest is an annual expenditure flow in the State budget.",
+  "Il debito è quello di tutte le amministrazioni pubbliche a fine anno, senza contare due volte i debiti fra un ente e l’altro (in gergo, debito di Maastricht): la stessa misura di Eurostat usata in tutto il sito. Gli interessi della pagina Debito pubblico sono invece una spesa di un anno del bilancio dello Stato (BDAP).":
+    "Debt is that of all general government at year end, without counting twice what one body owes another (Maastricht debt, in the jargon): the same Eurostat measure used across the site. The interest on the Public debt page is instead one year of spending in the State budget (BDAP).",
   "Spesa annuale per pensioni pubblicata da Eurostat; il perimetro non coincide con la sola spesa delle amministrazioni pubbliche.":
     "Annual pension expenditure published by Eurostat; its coverage is not limited to general government.",
   "La spesa è un flusso annuale di contabilità nazionale. Protezione sociale comprende più delle sole pensioni; servizi pubblici generali comprende anche gli interessi.":
     "Expenditure is an annual flow recorded in the national accounts. Social protection covers more than pensions; the general public services category also includes interest payments.",
-  "Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte.":
-    "Aggregates include Italy and use European totals, not an arithmetic mean of country values. Historical series retain the fixed composition specified by the source.",
+  "Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte, che chiama questo aggregato «{0}».":
+    "Aggregates include Italy and use European totals, not an arithmetic mean of country values. Historical series retain the fixed composition specified by the source, which calls this aggregate “{0}”.",
   "Elaborazione del portale: importo Eurostat in milioni di euro × 1.000.000 ÷ popolazione dello stesso territorio. Euro nominali, senza correzione per il costo della vita.":
     "Portal calculation: Eurostat amount in millions of euros × 1,000,000 ÷ population of the same territory. Nominal euros, without cost-of-living adjustment.",
   "Per il debito di fine anno si usa la popolazione al 1° gennaio dell’anno successivo. Non è un debito personale di ciascun abitante.":
     "Year-end debt uses population on 1 January of the following year. It is not each resident’s personal debt.",
   "Per la spesa si usa la popolazione media dello stesso anno.": "Expenditure uses the average population of the same year.",
-  "Le percentuali sono pubblicate direttamente da Eurostat. Gli scarti sono in punti percentuali; il controllo di rivalutazione monetaria non si applica a questi rapporti.":
-    "Percentages are published directly by Eurostat. Differences are in percentage points; the ‘In today’s euros’ adjustment does not apply to these ratios.",
+  "Le percentuali sono pubblicate direttamente da Eurostat. Gli scarti sono in punti percentuali; «Rivalutato a oggi» non cambia queste percentuali, perché sono rapporti.":
+    "Percentages are published directly by Eurostat. Differences are in percentage points; ‘In today’s euros’ does not change these percentages, because they are ratios.",
   "La posizione segue i valori visualizzati: un decimale per le percentuali, euro interi per abitante. I pari merito condividono la posizione; gli aggregati non sono paesi in classifica.":
     "Ranks follow displayed values: one decimal for percentages, whole euros per person. Ties share a rank; aggregates are excluded from the country ranking.",
   "I dati possono essere rivisti. Le segnalazioni della fonte sono conservate accanto ai valori; le interruzioni di serie e le differenze nazionali vanno considerate nei confronti storici.":
@@ -1070,7 +1071,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Apri i dettagli": "Open details",
   Tutti: "All",
   persone: "people",
-  "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Scegli una fascia per conteggi e percentuali dettagliate.":
+  "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Scegli una fascia di reddito per conteggi e percentuali dettagliate.":
     "{0} income distribution: each column adds up to 100%. Open an income band for counts and detailed percentages.",
   "Chiudi i dettagli della fascia": "Close band details",
   "Quota e numero di contribuenti in questa fascia di reddito, per età.": "Share and number of taxpayers in this income band, by age.",
@@ -1119,7 +1120,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: 19 regioni più Trento e Bolzano": "{0}: 19 regions plus Trento and Bolzano",
   "Entrate meno spese, miliardi di euro, {0}: a destra dello zero, in blu, chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.":
     "Revenue minus spending, € bn, {0}: right of zero, in blue, are those that pay in more than they get. Portal calculation on CPT data. Lazio includes the ministries in Rome: see Details.",
-  "Quali territori versano più di quanto ricevono?": "Which territories pay in more than they receive?",
+  "Chi versa più di quanto riceve, territorio per territorio?": "Who pays in more than they receive, territory by territory?",
   "Di più: com’è cambiato ogni territorio dal {0}": "More: how each territory has changed since {0}",
   "Altre domande sulle regioni": "Other questions about the regions",
   "{0}, {1}: {2}": "{0}, {1}: {2}",
@@ -1131,7 +1132,7 @@ export const EN: Readonly<Record<string, string>> = {
   "per vedere com’è cambiata dal {0}.": "to see how it has changed since {0}.",
   Residuo: "Residual",
   "{0} su {1}": "{0} of {1}",
-  "Com’è cambiata dal {0}?": "How has it changed since {0}?",
+  "{0}: com’è cambiato il residuo dal {1}?": "{0}: how has the residual changed since {1}?",
   "Entrate pubbliche nella regione": "Public revenue in the region",
   "{0}, settore PA consolidato": "{0}, consolidated general government",
   "Spese pubbliche nella regione": "Public spending in the region",
@@ -1216,11 +1217,11 @@ export const EN: Readonly<Record<string, string>> = {
     "Unemployed: people without work who are looking for it (aged 15 to 74), seasonally adjusted Eurostat data.",
   "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.":
     "Inactive: people without work who are not looking for it (aged 15 to 64), Eurostat data not seasonally adjusted.",
-  "Scegli la fascia di un governo; la variazione è un calcolo del portale.": "Pick a government’s band; the change is a portal calculation.",
+  "Scegli un governo dal menu o sul grafico; la variazione è un calcolo del portale.": "Pick a government’s band; the change is a portal calculation.",
   "Quale gruppo di persone": "Which group of people",
   "{0} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.":
     "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
-  "Nella UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
+  "Nell’UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
     "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
   "Ogni linea parte da 100 al primo trimestre disponibile: 105 vuol dire +5%.": "Every line starts at 100 in the first available quarter: 105 means +5%.",
   "Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%.":
@@ -1244,16 +1245,13 @@ export const EN: Readonly<Record<string, string>> = {
     "The chart takes Eurostat’s GDP index (constant prices, seasonally adjusted, 2015 = 100) and the portal recalculates it so that every country equals 100 in the last full quarter before the chosen government took office: all lines start from the same point and the distance from 100 is the growth. The table shows the values as Eurostat publishes them.",
   "PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.": "GDP at constant prices, index 2015 = 100, as published by Eurostat.",
   "Di quanto è cambiata la pressione fiscale con questo governo?": "How much has the tax burden changed under this government?",
-  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia della UE-27 la calcola il portale.":
+  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia dell’UE-27 la calcola il portale.":
     "This is the tax burden computed by Eurostat with the same rules for every country: the ISTAT figure may differ by a few tenths. The portal computes the difference in points between the last full year before the government took office and the last year with data for both Italy and the EU-27.",
   "è cresciuto {0}{1}": "grew by {0}{1}",
   "è calato {0}{1}": "fell by {0}{1}",
   "è rimasto fermo": "was flat",
-  "è cresciuta {0}{1}": "grew by {0}{1}",
-  "è calata {0}{1}": "fell by {0}{1}",
-  "è rimasta ferma": "was flat",
-  "Nello stesso periodo la media UE-27 {0}.": "Over the same period the EU-27 average {0}.",
-  "La media UE-27, fino al {0}, {1}.": "The EU-27 average, up to {0}, {1}.",
+  "Nello stesso periodo il PIL dell’UE-27 {0}.": "Over the same period EU-27 GDP {0}.",
+  "Il PIL dell’UE-27, fino al {0}, {1}.": "EU-27 GDP, up to {0}, {1}.",
   "{0}, con il {1},": "{0}, under the {1},",
   "il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) {0}.":
     "Italian GDP (gross domestic product: the value of everything the country produces) {0}.",
@@ -1416,8 +1414,8 @@ export const EN: Readonly<Record<string, string>> = {
   "I valori sono già corretti per l’inflazione, in euro {0}: dal {1} al {2} la variazione è {3}.":
     "The values are already adjusted for inflation, in {0}\u00a0euros: from {1} to {2} the change is {3}.",
   "Conti e depositi delle famiglie dal {0} al {1} ({2})": "Household accounts and deposits from {0} to {1} ({2})",
-  "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Com’è fatta questa ricchezza?»":
-    "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is this wealth made of?»",
+  "la stessa famiglia media, oltre ai conti: somma di quattro voci della fonte (titoli di debito, azioni quotate, quote di fondi e riserve assicurative), calcolata dal portale. Il quadro completo è in «Di che cosa è fatta la ricchezza delle famiglie?»":
+    "the same average household, beyond accounts: the sum of four items from the source (debt securities, listed shares, fund units and insurance reserves), calculated by the portal. The full picture is in «What is household wealth made of?»",
   "il patrimonio medio del 10% più ricco rispetto a quello della metà meno ricca: divisione fra due medie pubblicate, calcolo del portale":
     "the average wealth of the richest 10% compared with that of the less wealthy half: a division between two published averages, a portal calculation",
   "gruppo di riferimento": "reference group",
@@ -1457,7 +1455,8 @@ export const EN: Readonly<Record<string, string>> = {
   // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
   // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
   "Andamento degli ultimi anni": "Recent years",
-  "Andamento degli ultimi anni: {0}": "Recent years: {0}",
+  "Contribuenti per classe di reddito": "Taxpayers by income class",
+  "Dalla classe «{0}» ({1}) alla classe «{2}» ({3}).": "From the class “{0}” ({1}) to the class “{2}” ({3}).",
   "Le domande, una scheda per volta": "The questions, one card at a time",
   "Apri la pagina": "Open the page",
   "Debito pubblico · Eurostat": "Public debt · Eurostat",
@@ -1473,7 +1472,7 @@ export const EN: Readonly<Record<string, string>> = {
   "è la classe del contribuente a metà classifica nell’anno d’imposta {0}: metà dei {1} che dichiarano sta sotto.":
     "is the band of the taxpayer in the middle for tax year {0}: half of the {1} who file are below it.",
   "di pensioni nel {0}: vecchiaia, superstiti e invalidità messe insieme.": "of pensions in {0}: old age, survivors and disability together.",
-  "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
+  "di persone fra 15 e 64 anni al lavoro nel {0}, fra dipendenti e autonomi.": "people aged 15 to 64 in work in {0}, employees and self-employed together.",
   "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":
     "is the net wealth of the household in the middle: half of households have less.",
   "{0} contribuenti": "{0} taxpayers",
@@ -1731,8 +1730,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Employed means having worked at least one hour in the survey week, or having a job and being only temporarily away from it; unemployed means not working, looking for work and able to start within two weeks; inactive means being neither.",
   "Il totale diviso per il numero di famiglie, o di persone. Bastano pochi patrimoni molto grandi per tirarla su: per questo, con la ricchezza, la media sta molto sopra la mediana.":
     "The total divided by the number of households, or of people. A few very large fortunes are enough to pull it up: that is why, for wealth, the average sits well above the median.",
-  "Il valore della famiglia di mezzo: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.":
-    "The value of the household in the middle: line up all households from the least to the most wealthy, and half are below it and half above. It does not change if the richest get even richer.",
+  "Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.":
+    "The value of the household in the middle of the ranking: line up all households from the least to the most wealthy, and half are below it and half above. It does not change if the richest get even richer.",
   Decile: "Decile",
   "Un decimo delle famiglie, messe in fila dalla meno alla più ricca: il primo decile è il 10% meno ricco, il decimo il 10% più ricco. Le soglie dicono quanto possiede la famiglia al confine fra un decile e l’altro.":
     "A tenth of households, lined up from the least to the most wealthy: the first decile is the least wealthy 10%, the tenth the wealthiest 10%. The thresholds say how much the household on the border between two deciles owns.",
@@ -1784,7 +1783,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Anno:": "Year:",
   "n.d.: la Banca d’Italia non pubblica media e mediana per il {0}.": "n/a: the Banca d’Italia does not publish the average and the median for {0}.",
   "Fra {0} e {1} delle famiglie possiede meno della media.": "Between {0} and {1} of households own less than the average.",
-  "è la mediana del {0}: il patrimonio netto della famiglia di mezzo.": "is the median for {0}: the net wealth of the household in the middle.",
+  "è la mediana del {0}: il patrimonio netto della famiglia a metà classifica.":
+    "is the median for {0}: the net wealth of the household in the middle of the ranking.",
   "La media è {0}, {1} volte la mediana: i patrimoni più grandi la tirano su.": "The average is {0}, {1} times the median: the largest fortunes pull it up.",
   "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
     "The average and median net wealth per household come from the Banca d’Italia (Distributional Wealth Accounts, experimental statistics). The ratio between the two and the comparison with the decile thresholds are portal calculations.",
@@ -1831,7 +1831,7 @@ export const EN: Readonly<Record<string, string>> = {
   "La cifra è come pubblicata, senza rivalutazione.": "The figure is as published, not revalued.",
   "Nei costi dell’abitazione Eurostat conta anche la manutenzione, ma non la parte di rata che ripaga il capitale. La curva dice solo quante persone spendono oltre il 40% del proprio reddito per abitare, e non scende in modo regolare: nel gruppo scelto sale fino al {0} e poi cambia strada più volte. Da questi dati non si legge il perché (redditi, canoni e tassi dei mutui si muovono insieme), e non significa che comprare la prima casa sia diventato più facile: il prezzo d’acquisto qui non entra. Questa scena usa Eurostat, non la Banca d’Italia: il patrimonio delle persone in affitto non si può incrociare con i decili delle altre domande di questa pagina.":
     "In housing costs Eurostat also counts upkeep, but not the part of the instalment that repays the capital. The curve says only how many people spend over 40% of their income on housing, and it doesn’t fall steadily: in the chosen group it rises up to {0} and then changes direction several times. This data doesn’t show why (incomes, rents and mortgage rates move together), and it doesn’t mean buying a first home has become easier: the purchase price doesn’t come into it here. This scene uses Eurostat, not Banca d’Italia: the wealth of people who rent can’t be cross-checked against the deciles from the other questions on this page.",
-  "Quanto possiede la famiglia di mezzo?": "How much does the middle household own?",
+  "Quanto possiede la famiglia a metà classifica?": "How much does the household in the middle of the ranking own?",
   "quota pubblicata dalla Banca d’Italia": "share published by Banca d’Italia",
   "quota calcolata dal portale sui totali della Banca d’Italia": "share calculated by the portal from Banca d’Italia totals",
   "{0}: in media {1} a famiglia; {2}.": "{0}: on average {1} per household; {2}.",
@@ -1860,8 +1860,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat: costi per abitare (affitto, mutuo, utenze), non il prezzo per comprare casa.":
     "Eurostat: costs of housing (rent, mortgage, utilities), not the price of buying a home.",
   "Mediana e media: l’esempio con i numeri nel vocabolario": "Median and average: the worked example in the glossary",
-  "Quanto ne ha il 10% più ricco?": "How much do the richest 10% hold?",
-  "Patrimonio della famiglia di mezzo (mediana) dal {0} al {1}": "Wealth of the middle household (median), {0} to {1}",
+  "Quanta ricchezza ha il 10% più ricco?": "How much wealth do the richest 10% hold?",
+  "Patrimonio netto della famiglia a metà classifica (mediana) dal {0} al {1}": "Net wealth of the household in the middle of the ranking (median), {0} to {1}",
   "Patrimonio mediano": "Median wealth",
   "Media per famiglia, {0}": "Average per household, {0}",
   "Tutte le famiglie, {0}": "All households, {0}",
@@ -1902,10 +1902,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Per l’ultimo anno la Banca d’Italia non pubblica il patrimonio della famiglia a metà classifica.":
     "For the latest year Banca d’Italia does not publish the wealth of the household halfway up the ranking.",
   "Come è divisa la ricchezza fra le famiglie lo dice la scheda qui sotto.": "How wealth is divided among households is in the card below.",
-  "A fine {0} la famiglia italiana di mezzo possiede {1} fra casa, conti e titoli, tolti i debiti.":
-    "At the end of {0} the Italian household in the middle owns {1} in home, accounts and securities, after debts.",
-  "Nel {0} trimestre {1} la famiglia italiana di mezzo possiede {2} fra casa, conti e titoli, tolti i debiti.":
-    "In the {0} quarter of {1} the Italian household in the middle owns {2} in home, accounts and securities, after debts.",
+  "A fine {0} la famiglia italiana a metà classifica possiede {1} fra casa, conti e titoli, tolti i debiti.":
+    "At the end of {0} the Italian household in the middle of the ranking owns {1} in home, accounts and securities, after debts.",
+  "Nel {0} trimestre {1} la famiglia italiana a metà classifica possiede {2} fra casa, conti e titoli, tolti i debiti.":
+    "In the {0} quarter of {1} the Italian household in the middle of the ranking owns {2} in home, accounts and securities, after debts.",
   "È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).": "This is the median wealth (half of households have less, half have more).",
   "Uno dei due anni è in euro come pubblicati e l’altro è rivalutato: fra due basi diverse la differenza non si calcola. Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato».":
     "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or go back to “As published”.",
@@ -1925,8 +1925,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
   "Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.":
     "Net wealth: everything households own (homes and property at market value, accounts, securities, businesses) minus mortgages and other debts.",
-  "Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia “di mezzo”; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.":
-    "Each year shows the year end value (the latest published quarter). The median shows how the household “in the middle” is doing; the average is pulled up by the largest fortunes, and the gap between the two is itself a measure of how concentrated wealth is.",
+  "Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia a metà classifica; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.":
+    "Each year shows the year end value (the latest published quarter). The median shows how the household in the middle of the ranking is doing; the average is pulled up by the largest fortunes, and the gap between the two is itself a measure of how concentrated wealth is.",
   "“Imprese e partecipazioni” somma due voci della fonte, dichiarandolo; “conti, titoli, fondi e assicurazioni” raggruppa le attività finanziarie restanti. I debiti qui non compaiono: si confrontano le attività, il patrimonio netto li sottrae. È il motivo per cui un rincaro delle case ridistribuisce le quote: la ricchezza di mezzo sta nel mattone, quella in cima nelle imprese e nella finanza. Sono quote, cioè rapporti fra voci dello stesso anno: «Rivalutato a oggi» non le cambia.":
     "“Businesses and holdings” adds together two items from the source, as declared; “accounts, securities, funds and insurance” groups the remaining financial assets. Debts don’t appear here: these are assets being compared, and net wealth is what subtracts them. That’s why a rise in house prices redistributes the shares: wealth in the middle sits in bricks and mortar, wealth at the top sits in businesses and finance. These are shares, that is ratios between items from the same year: “In today’s euros” does not change them.",
   "{0} Per questo la domanda “e senza la casa?” cambia così tanto le classifiche. I depositi comprendono conti correnti e depositi a risparmio.":
@@ -1937,8 +1937,8 @@ export const EN: Readonly<Record<string, string>> = {
     "The groups do not contain the same number of households: the less wealthy half groups fifty out of a hundred, the others ten each.",
   "Per questo la prima barra va confrontata con la somma delle altre cinque, non con una sola. Se la ricchezza fosse distribuita in parti uguali, la metà meno ricca ne avrebbe il 50% e il 10% più ricco il 10%: le barre mostrano quanto la realtà si discosta da lì.{0} Le fasce sono ordinate per patrimonio, non per reddito: una famiglia con stipendio alto e casa in affitto può stare in basso.":
     "That’s why the first bar has to be compared with the sum of the other five, not with a single one. If wealth were shared out equally, the less wealthy half would have 50% of it and the wealthiest 10% would have 10%: the bars show how far reality is from that.{0} The groups are ordered by wealth, not by income: a household with a high salary and a rented home can rank low.",
-  "Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato al quarto trimestre, come pubblica la Banca d’Italia. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.":
-    "That’s why they can tell different stories about the same year. In Italy, both have risen since 2010. Each year is a snapshot of the fourth quarter, as Banca d’Italia publishes it. The averages by group are published by the source; the subtraction and the ratio in times over are portal calculations.",
+  "Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato all’ultimo trimestre pubblicato dalla Banca d’Italia: il quarto, tranne l’anno più recente se la serie si ferma prima. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.":
+    "That’s why they can tell different stories about the same year. In Italy, both have risen since 2010. Each year is a snapshot of the latest quarter Banca d’Italia has published: the fourth, except the most recent year if the series stops earlier. The averages by group are published by the source; the subtraction and the ratio in times over are portal calculations.",
   "Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.":
     "The debt is the total built up over decades, not how much the State borrows this year.",
   "Non coincide con i titoli emessi nell’anno.": "It doesn’t match the bonds issued in the year.",
@@ -1954,18 +1954,18 @@ export const EN: Readonly<Record<string, string>> = {
     "The shares are ratios between the published items, calculated by the portal: each bar adds up to 100% of the group’s average assets.",
   "“Imprese e partecipazioni” somma due voci della fonte; le altre voci sono come pubblicate.":
     "“Businesses and holdings” adds together two items from the source; the other items are as published.",
-  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino al nono decile la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «E se le case valessero di più?». I valori sono medie per famiglia della fascia.":
-    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the ninth decile, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group.",
+  "{0} Il patrimonio cambia faccia lungo la classifica: dalla metà meno ricca fino alla fascia 80–90% la voce più grande è quella delle case, mentre per il 10% più ricco la maggior parte sta in imprese, partecipazioni e attività finanziarie. È la chiave della domanda «Chi guadagnerebbe se le case valessero di più?». I valori sono medie per famiglia della fascia.":
+    "{0} Wealth changes shape along the ranking: from the less wealthy half up to the 80-90% group, homes are the biggest item, while for the wealthiest 10% most of it sits in businesses, holdings and financial assets. That’s the key to the question “what if house prices were higher?”. The values are averages per household in the group.",
   "“Imprese e partecipazioni” unisce le partecipazioni finanziarie e la ricchezza d’impresa non finanziaria.":
     "“Businesses and holdings” combines financial holdings and non-financial business wealth.",
   "Qui si contano solo i soldi tenuti liquidi: conti correnti, depositi a risparmio e strumenti simili.":
     "This counts only money held as cash: current accounts, savings deposits and similar instruments.",
-  "È la voce “Depositi” dei conti finanziari. Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Com’è fatta questa ricchezza?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. {0}":
-    "It is the “Deposits” item in the financial accounts. Bonds, funds, shares and insurance policies aren’t included: they’re counted separately, and by group you can see them in «What is this wealth made of?» by choosing who to look at. The average hides big gaps: a household in the richest 10% holds many times more in accounts than a household in the less wealthy half. A “least wealthy 10%” doesn’t exist in this data: the source publishes the bottom of the ranking as the less wealthy half, as a single block. {0}",
+  "È la voce “Depositi” dei conti finanziari. Titoli, fondi, azioni e polizze non ci sono: sono contati a parte, e per le fasce si vedono in «Di che cosa è fatta la ricchezza delle famiglie?» scegliendo chi guardare. La media nasconde distanze grandi: una famiglia del 10% più ricco tiene sui conti molte volte quello che tiene una famiglia della metà meno ricca. Un “10% meno ricco” non esiste in questi dati: la fonte pubblica la parte bassa della classifica come metà meno ricca, in blocco unico. {0}":
+    "It is the “Deposits” item in the financial accounts. Bonds, funds, shares and insurance policies aren’t included: they’re counted separately, and by group you can see them in «What is household wealth made of?» by choosing who to look at. The average hides big gaps: a household in the richest 10% holds many times more in accounts than a household in the less wealthy half. A “least wealthy 10%” doesn’t exist in this data: the source publishes the bottom of the ranking as the less wealthy half, as a single block. {0}",
   "Gini e distanza in euro misurano cose diverse: se tutti i patrimoni raddoppiassero, il Gini resterebbe fermo e la distanza raddoppierebbe.":
     "The Gini index and the euro gap measure different things: if all wealth doubled, the Gini would stay put and the gap would double.",
   "È una simulazione del portale, non un dato pubblicato, fatta sull’ultimo anno disponibile. Chi ha quasi tutto in case guadagna pochi euro ma tanto in proporzione; chi ha molto altro guadagna molti euro ma pochi punti. Per questo un rincaro allarga le distanze in euro mentre avvicina le quote: lo stesso risultato trovato dal Tesoro della Nuova Zelanda, da cui viene l'idea. La percentuale è calcolata sul patrimonio netto, cioè dopo aver tolto mutui e altri debiti: per la metà meno ricca la casa da sola vale già più di tutto il patrimonio netto della fascia, quindi quel numero misura anche quanto la fascia è indebitata. Nella domanda «Com'è fatta questa ricchezza?» lo stesso rapporto è calcolato sulle attività totali, e viene più basso. E le fasce non distinguono chi la casa la possiede da chi è in affitto: per chi non possiede nulla, ogni rincaro allontana il primo gradino della scala.":
-    "This is a portal simulation, not published data, run on the latest available year. Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is this wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
+    "This is a portal simulation, not published data, run on the latest available year. Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is household wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
   "La curva conta quanto si spende per abitare (affitto, interessi del mutuo, utenze), non il prezzo per comprare casa.":
     "The curve counts what is spent on living in a home (rent, mortgage interest, utilities), not the price of buying one.",
   "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
@@ -1996,14 +1996,14 @@ export const EN: Readonly<Record<string, string>> = {
   "Occupati per pensionato": "Employed per pensioner",
   "Occupati da 15 a 64 anni diviso pensionati: calcolo del portale. Non dice quanto paga ciascun occupato.":
     "Employed people aged 15 to 64 divided by pensioners: a portal calculation. It does not say how much each worker pays.",
-  "Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi?».":
-    "Pensions are paid with contributions and general taxation, as the card “Where does the money come from?” shows.",
+  "Le pensioni si pagano con i contributi e con la fiscalità generale, come mostra la scheda «Da dove arrivano i soldi della protezione sociale?».":
+    "Pensions are paid with contributions and general taxation, as the card “Where does the money for social protection come from?” shows.",
   "Quota sulle spese finali": "Share of final spending",
   Stanziato: "Appropriated",
-  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} alla quota del {2}: le due letture si scelgono sopra il grafico.":
-    "In euros the item rises; as a share of final spending it goes from {0}% in {1} to the {2} share: you choose between the two readings above the chart.",
+  "In euro la voce sale; in quota sulle spese finali si passa dal {0}% del {1} al {2}% del {3}: le due letture si scelgono sopra il grafico.":
+    "In euros the item rises; as a share of final spending it goes from {0}% in {1} to {2}% in {3}: you choose between the two readings above the chart.",
   "Quanto spendiamo per le pensioni?": "How much do we spend on pensions?",
-  "Da dove arrivano i soldi?": "Where does the money come from?",
+  "Da dove arrivano i soldi della protezione sociale?": "Where does the money for social protection come from?",
   'Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT · <a href="{1}" target="_blank" rel="noreferrer">apri la serie ↗</a>{2}':
     'Source: {0}, data transmitted by Italy via ISTAT · <a href="{1}" target="_blank" rel="noreferrer">open the series ↗</a>{2}',
   "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.{1}": "Source: {0}, data transmitted by Italy via ISTAT.{1}",
@@ -2052,13 +2052,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Il bilancio in 4 domande": "The budget in 4 questions",
   "Capitolo {0} di {1}": "Chapter {0} of {1}",
   "Continua: {0}": "Continue: {0}",
-  // /europa: la spesa per funzione contro la UE-27 e l'Italia sopra tutti gli altri Stati.
-  "{0}, la voce più sopra la UE-27, in punti percentuali di PIL (calcolo del portale)":
+  // /europa: la spesa per funzione contro l’UE-27 e l'Italia sopra tutti gli altri Stati.
+  "{0}, la voce più sopra l’UE-27, in punti percentuali di PIL (calcolo del portale)":
     "{0}, the item furthest above the EU-27, in percentage points of GDP (a portal calculation)",
-  "{0}, la voce più sotto la UE-27, in punti percentuali di PIL (calcolo del portale)":
+  "{0}, la voce più sotto l’UE-27, in punti percentuali di PIL (calcolo del portale)":
     "{0}, the item furthest below the EU-27, in percentage points of GDP (a portal calculation)",
   "{0}: {1}\u00a0punti": "{0}: {1}\u00a0points",
-  "Spesa pubblica in % del PIL nel {0}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dalla UE-27: calcolo del portale.":
+  "Spesa pubblica in % del PIL nel {0}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dall’UE-27: calcolo del portale.":
     "Public spending as % of GDP in {0}, Eurostat data; the light dots are the other countries. Items sorted by gap from the EU-27: a portal calculation.",
   "I dati Eurostat della spesa per funzione non sono disponibili in questo momento.": "Eurostat data on spending by function are not available right now.",
   "Spesa pubblica per funzione in % del PIL nel {0}: Italia, UE-27 e gli altri Stati. I valori sono nella tabella dei dettagli.":
@@ -2071,9 +2071,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
     "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
   Scarto: "Gap",
-  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+  "più dell’UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
     "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
-  "più della UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
+  "più dell’UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
     "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
   "meno soprattutto in {0}, {1}\u00a0punti ciascuna": "less above all on {0}, {1}\u00a0points each",
   "meno soprattutto in {0}, {1}\u00a0punti": "less above all on {0}, {1}\u00a0points",
@@ -2083,16 +2083,16 @@ export const EN: Readonly<Record<string, string>> = {
     "less above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
   "Nel {0} l’Italia spende {1}, e {2}.": "In {0}, Italy spends {1}, and {2}.",
   "Nel {0} l’Italia spende {1}.": "In {0}, Italy spends {1}.",
-  "Nel {0} l’Italia spende rispetto alla UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
+  "Nel {0} l’Italia spende rispetto all’UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
   "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.":
     "Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.",
   "I punti vuoti sono dati provvisori.": "Hollow dots are provisional data.",
   "I punti vuoti sono segnalati dalla fonte.": "Hollow dots are flagged by the source.",
-  "Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e la UE-27.":
+  "Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e l’UE-27.":
     "The shares are total general government spending (central, state/regional and local government, social security funds) by COFOG function, as a percentage of gross domestic product, as published by Eurostat. Same year for every country: {0}, the latest with every item for Italy and the EU-27.",
-  "Lo scarto è la quota dell’Italia meno quella della UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.":
+  "Lo scarto è la quota dell’Italia meno quella dell’UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.":
     "The gap is Italy’s share minus the EU-27’s, in percentage points of GDP: a portal calculation on the published figures, with one decimal. The order of the items is also the portal’s and follows the gap.",
-  "La UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.":
+  "L’UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.":
     "The EU-27 is the European total published by Eurostat, not the average of the countries, and it includes Italy. A higher share does not mean spending better or worse: it also depends on how large GDP is.",
   "Protezione sociale comprende le pensioni; servizi pubblici generali comprende anche gli interessi sul debito. Le categorie COFOG non coincidono con le missioni del bilancio dello Stato.":
     "Social protection includes pensions; general public services also includes interest on the debt. The COFOG categories do not match the missions of the State budget.",
@@ -2122,8 +2122,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Note on the chart: from {0} to {1} the number of employed people falls by {2}, the largest change between two quarters in the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} il PIL dell’Italia scende {2}{3}%, il calo più forte fra due trimestri della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} Italy’s GDP falls by {2}{3}%, the sharpest fall between two quarters in the series (a portal calculation).",
-  "Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.":
-    "Employed, 15-64 (Eurostat). Pick a band for the government; change and note: portal calculations.",
+  "Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.":
+    "Employed, 15-64 (Eurostat). Pick a government from the menu or on the chart; change and note: portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
   "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La riga compare solo sul {5} e con «Come pubblicato».":
     "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The line appears only for {5} and with “As published”.",
@@ -2250,7 +2250,7 @@ export const EN: Readonly<Record<string, string>> = {
     "On the home page “Interest and charges on the debt” for {0} is {1}: that is the item “Oneri del debito pubblico” of current spending, while here it is the “Spese per Interessi” line of the balances. They are two tables of the same final accounts that classify items differently, both final appropriations for {2}.",
   "Dal {0} il PIL italiano è cresciuto {1}{2}, quello dell’UE {3}{4}": "Since {0} Italy’s GDP has grown by {1}{2}, the EU’s by {3}{4}",
   "Dal {0} il PIL italiano è cambiato di {1}, quello dell’UE di {2}": "Since {0} Italy’s GDP has changed by {1}, the EU’s by {2}",
-  "PIL in volume (al netto dei prezzi), {0} = 100: calcolo del portale sull’indice Eurostat, fino al {1}. Tratteggiata la UE-27.":
+  "PIL in volume (al netto dei prezzi), {0} = 100: calcolo del portale sull’indice Eurostat, fino al {1}. Tratteggiata l’UE-27.":
     "GDP in volume (net of price changes), {0} = 100: a portal calculation on the Eurostat index, up to {1}. The EU-27 is dashed.",
   "PIL in volume dal {0} al {1}, {2} uguale a 100: Italia {3}, UE-27 {4}. I valori anno per anno sono nei dettagli.":
     "GDP in volume from {0} to {1}, {2} equal to 100: Italy {3}, EU-27 {4}. The year-by-year values are in the details.",
@@ -2274,7 +2274,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} ({1}°)": "{0} (no. {1})",
   "UE-27 nel complesso": "EU-27 as a whole",
   "L’Italia ha {0} dell’UE{1}: {2}{3} del PIL nel {4}": "Italy has {0} in the EU{1}: {2}{3} of GDP in {4}",
-  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e la UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.":
+  "Debito pubblico in % del PIL a fine {0}: i cinque valori più alti fra i {1} Stati UE e l’UE-27 nel complesso. Classifica: calcolo del portale; più alto vuol dire solo più debito.":
     "Public debt as a % of GDP at the end of {0}: the five highest values among the {1} EU states and the EU-27 as a whole. Ranking: portal calculation; higher only means more debt.",
   "Debito pubblico in % del PIL nel {0}: {1}. La classifica intera è nei dettagli.":
     "Public debt as a % of GDP in {0}: {1}. The full ranking is in the details.",
@@ -2295,12 +2295,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Il portale divide gli occupati per i pensionati dello stesso anno. La serie degli occupati va da 15 a 64 anni: chi lavora a 65 anni o più non è contato, chi ha una pensione e lavora prima dei 65 anni conta in tutti e due.":
     "The portal divides the people in work by the pensioners of the same year. The employment series covers ages 15 to 64: people working at 65 or older are not counted, and a pensioner who works before 65 counts in both.",
   "dati acquisiti il {0}": "data retrieved on {0}",
-  "Nel {0} {1}{2} di chi ha dichiarato un reddito è rimasto entro i {3}": "In {0}, {1}{2} of those who declared an income stayed within {3}",
-  "Persone per reddito complessivo dichiarato, anno d’imposta {0}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfettari.":
+  "Nel {0} {1}{2} di chi ha dichiarato un reddito non ha superato i {3}": "In {0}, {1}{2} of those who declared an income did not go above {3}",
+  "Persone per reddito complessivo dichiarato, anno d’imposta {0}. Quote: calcolo del portale su dati MEF; senza il reddito dei forfetari.":
     "People by total declared income, tax year {0}. Shares: portal calculation on MEF data; flat-rate scheme income excluded.",
   "Anno d’imposta {0}: fino a {1} {2}, oltre {3} di chi ha dichiarato un reddito.": "Tax year {0}: up to {1} {2}, above {3} of those who declared an income.",
-  "Fino alla soglia": "Up to the threshold",
-  "Sopra la soglia": "Above the threshold",
+  "Fino a {0}": "Up to {0}",
+  "Oltre {0}": "Above {0}",
   "Reddito complessivo dichiarato ai fini IRPEF, con la cedolare secca; senza i redditi dei regimi forfetario e di vantaggio (quadro LM), come nei dati del MEF. Contano anche le dichiarazioni con reddito zero o negativo. Entro la soglia: {0} su {1}.":
     "Total income declared for IRPEF (personal income tax), including the flat tax on rents; without the income of the flat-rate and start-up schemes (section LM), as in the MEF data. Returns with zero or negative income count too. Within the threshold: {0} out of {1}.",
   "Il MEF non pubblica alcune celle con pochi contribuenti: la quota è calcolata sui due estremi possibili e arrotondata all’intero, che per tutti e due è lo stesso.":

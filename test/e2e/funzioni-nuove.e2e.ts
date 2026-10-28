@@ -420,25 +420,25 @@ interface ExpectedRow {
 
 const tenths = (value: number): number => Math.round(value * 10) / 10;
 
-// L'anno della scheda: l'ultimo in cui l'Italia e la UE-27 hanno tutte e dieci le voci.
+// L'anno della scheda: l'ultimo in cui l'Italia e l’UE-27 hanno tutte e dieci le voci.
 function expectedSpendingYear(): number {
   const years = Object.keys(europe.series.GF01?.PC_GDP?.["IT"] ?? {}).map(Number);
   const complete = years.filter(year =>
     SPENDING_FUNCTIONS.every(fn => spendingShare(fn, "IT", year) !== null && spendingShare(fn, "EU27_2020", year) !== null)
   );
   const latest = complete.sort((a, b) => a - b).at(-1);
-  if (latest === undefined) throw new E2EError("europe.json non ha un anno con tutte e dieci le voci per l'Italia e la UE-27");
+  if (latest === undefined) throw new E2EError("europe.json non ha un anno con tutte e dieci le voci per l'Italia e l’UE-27");
   return latest;
 }
 
 const SPENDING_YEAR = expectedSpendingYear();
 
-// Le righe dalla voce in cui l'Italia sta più sopra la UE-27 a quella in cui sta più sotto; a pari scarto l'ordine dei codici.
+// Le righe dalla voce in cui l'Italia sta più sopra l’UE-27 a quella in cui sta più sotto; a pari scarto l'ordine dei codici.
 function expectedSpendingRows(): readonly ExpectedRow[] {
   const rows = SPENDING_FUNCTIONS.map((fn): ExpectedRow => {
     const italy = spendingShare(fn, "IT", SPENDING_YEAR);
     const aggregate = spendingShare(fn, "EU27_2020", SPENDING_YEAR);
-    if (italy === null || aggregate === null) throw new E2EError(`manca ${fn} per l'Italia o la UE-27 nel ${SPENDING_YEAR}`);
+    if (italy === null || aggregate === null) throw new E2EError(`manca ${fn} per l'Italia o l’UE-27 nel ${SPENDING_YEAR}`);
     const others = COUNTRIES.filter(geo => geo !== "IT")
       .map(geo => spendingShare(fn, geo, SPENDING_YEAR))
       .filter((value): value is number => value !== null)
@@ -450,7 +450,7 @@ function expectedSpendingRows(): readonly ExpectedRow[] {
 
 const SPENDING_ROWS = expectedSpendingRows();
 
-// La voce (o le voci a pari merito) più lontana dalla UE-27, in valore assoluto; a pari distanza vince lo scarto positivo.
+// La voce (o le voci a pari merito) più lontana dall’UE-27, in valore assoluto; a pari distanza vince lo scarto positivo.
 function widestRows(): readonly ExpectedRow[] {
   const widest = Math.max(...SPENDING_ROWS.map(row => Math.abs(row.gap)));
   const first = SPENDING_ROWS.find(row => Math.abs(row.gap) === widest);
@@ -490,14 +490,17 @@ for (const lang of ["it", "en"] as const) {
   check(
     run,
     "EUR-22",
-    `/europa (${lang}): la prima scheda è «Dove spendiamo più e meno degli altri?» e la sua risposta dice la voce più lontana dalla UE-27, calcolata sullo snapshot`,
+    `/europa (${lang}): la prima scheda è «In quali voci l’Italia spende più e meno dell’UE-27?» e la sua risposta dice la voce più lontana dall’UE-27, calcolata sullo snapshot`,
     async ({ open }) => {
       const page = await open("/europa", { lang, width: 390, height: 844 });
       const reading = await page.evaluate(spendingCardIn);
       assert.equal(reading.firstArticle, "europa-spesa", "la prima scheda della pagina");
       assert.equal(reading.cardBeforeRanking, true, "prima della classifica");
       assert.equal(reading.cardBeforeHistory, true, "prima della serie storica");
-      assert.equal(reading.title, lang === "en" ? "Where do we spend more and less than the others?" : "Dove spendiamo più e meno degli altri?");
+      assert.equal(
+        reading.title,
+        lang === "en" ? "In which areas does Italy spend more and less than the EU-27?" : "In quali voci l’Italia spende più e meno dell’UE-27?"
+      );
       const head = SPENDING_ROWS.find(row => row === widestRows()[0]);
       assert.ok(head !== undefined);
       const gap = lang === "en" ? signed(head.gap, 1, "en-GB") : signed(head.gap, 1);
@@ -506,8 +509,8 @@ for (const lang of ["it", "en"] as const) {
         const names = widestRows().map(row => SPENDING_NAMES[row.fn]);
         assert.ok(plain(reading.label).includes("in punti percentuali di PIL (calcolo del portale)"), "l'etichetta dice che è un calcolo del portale");
         assert.ok(
-          plain(reading.label).includes(head.gap >= 0 ? "la voce più sopra la UE-27" : "la voce più sotto la UE-27"),
-          "l'etichetta dice se la voce sta sopra o sotto la UE-27"
+          plain(reading.label).includes(head.gap >= 0 ? "la voce più sopra l’UE-27" : "la voce più sotto l’UE-27"),
+          "l'etichetta dice se la voce sta sopra o sotto l’UE-27"
         );
         if (names.length === 1) assert.equal(plain(reading.value), plain(`${names[0]}: ${gap} punti`));
         else
@@ -595,7 +598,7 @@ function spendingChartIn(names: readonly string[]): SpendingChartReading {
 check(
   run,
   "EUR-23",
-  "/europa a 1280 px: il grafico a punti ha dieci righe in ordine di scarto, con i punti dell'Italia, della UE-27 e degli altri Stati alle quote di europe.json",
+  "/europa a 1280 px: il grafico a punti ha dieci righe in ordine di scarto, con i punti dell'Italia, dell’UE-27 e degli altri Stati alle quote di europe.json",
   async ({ open }) => {
     const page = await open("/europa", { width: 1280, height: 800 });
     await page.locator("#europa-spesa [data-spending-chart] svg").waitFor();
@@ -613,7 +616,7 @@ check(
     assert.deepEqual(
       byRow(chart.aggregate).map(point => point[0]),
       SPENDING_ROWS.map(row => row.aggregate),
-      "i punti della UE-27, riga per riga"
+      "i punti dell’UE-27, riga per riga"
     );
     assert.deepEqual(
       chart.italy.map(point => Math.floor(point[1] ?? -1)),
@@ -642,7 +645,7 @@ check(
     );
     // Italia in blu, UE-27 grigio scuro: i colori del tema, non una tinta scritta a mano.
     assert.equal(chart.italyColor, chart.css.italyBlue, "il punto dell'Italia è del blu del sito");
-    assert.equal(chart.aggregateColor, chart.css.aggregateGrey, "il punto della UE-27 è del grigio del sito");
+    assert.equal(chart.aggregateColor, chart.css.aggregateGrey, "il punto dell’UE-27 è del grigio del sito");
   }
 );
 
@@ -670,7 +673,7 @@ for (const width of [390, 820, 1280] as const) {
       const bare = (value: number): string => plain(share(value).replace("%", ""));
       for (const row of SPENDING_ROWS) {
         assert.ok(texts.includes(bare(row.italy)), `${SPENDING_NAMES[row.fn]}: il valore dell'Italia ${bare(row.italy)} è sul grafico`);
-        assert.ok(texts.includes(bare(row.aggregate)), `${SPENDING_NAMES[row.fn]}: il valore della UE-27 ${bare(row.aggregate)} è sul grafico`);
+        assert.ok(texts.includes(bare(row.aggregate)), `${SPENDING_NAMES[row.fn]}: il valore dell’UE-27 ${bare(row.aggregate)} è sul grafico`);
       }
       assert.deepEqual(chart.clipped, [], "nessuna etichetta fuori dal riquadro");
       // La tabella dei dettagli dà le stesse dieci voci con lo scarto.
@@ -767,7 +770,7 @@ check(
     assert.ok(italy.width > Math.max(...context.map(line => line.width)), "la linea dell'Italia è la più spessa");
     assert.ok(italy.z > Math.max(...context.map(line => line.z)), "e sta sopra");
     const aggregate = history.series.find(line => line.name === "UE-27");
-    assert.ok(aggregate?.dash === "dashed", "la UE-27 è tratteggiata");
+    assert.ok(aggregate?.dash === "dashed", "l’UE-27 è tratteggiata");
     assert.equal(history.series.length, context.length + 2, "contesto, Italia e UE-27: nessun altro Stato con una tinta propria");
   }
 );

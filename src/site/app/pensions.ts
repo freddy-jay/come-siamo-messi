@@ -189,12 +189,12 @@ function renderPensionAnalysis(ctx: AppContext, row: StateAccountRow): void {
         : t`Lo stanziamento del ${row.year} è spesa che il bilancio autorizza, non spesa già sostenuta.`;
     // Il titolo della scheda chiede quanto pesano le pensioni sul bilancio, ma la vista che si
     // apre per prima è in euro: la riga dice subito da dove parte la quota, senza obbligare a
-    // premere l'interruttore; la quota dell'anno scelto è nella risposta qui sopra. Serve la quota
+    // premere l'interruttore, con la quota dei due anni. Serve la quota
     // di entrambi gli anni: se ne manca una il confronto non si scrive, invece di confrontare un
     // numero con un buco.
     const bothViews =
       baseline !== null && baselineShare !== null && share !== null && baseline.row.year !== row.year
-        ? ` ${t`In euro la voce sale; in quota sulle spese finali si passa dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} alla quota del ${row.year}: le due letture si scelgono sopra il grafico.`}`
+        ? ` ${t`In euro la voce sale; in quota sulle spese finali si passa dal ${decimalFormatter.format(baselineShare)}% del ${baseline.row.year} al ${decimalFormatter.format(share)}% del ${row.year}: le due letture si scelgono sopra il grafico.`}`
         : "";
     ctx.elements.pensionStory.textContent = `${opening}${bothViews} ${t`Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico: quello è nella prima scheda, in cima alla pagina.`}`;
   }
@@ -218,7 +218,7 @@ export const pensionScenes = [
   { id: "workers", title: t`Quante persone lavorano per ogni pensionato?` },
   // Le entrate sono di tutta la protezione sociale, non delle sole pensioni: la domanda non lo
   // promette, la didascalia lo dice.
-  { id: "funding", title: t`Da dove arrivano i soldi?` },
+  { id: "funding", title: t`Da dove arrivano i soldi della protezione sociale?` },
   // "L'età della pensione" era un'inferenza del portale, smentita dalla nota di confine della
   // stessa scheda; il grafico mostra un decennio, non "i prossimi decenni".
   { id: "retirement", title: t`Quante persone si avvicinano alla pensione?` }

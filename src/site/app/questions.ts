@@ -258,12 +258,20 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
   const valued = bars.flatMap(bar => (bar.value === null ? [] : [{ label: bar.label, value: bar.value }]));
   const firstBar = valued[0];
   const lastBar = valued.at(-1);
+  // La scheda dei redditi non disegna anni ma le classi di reddito: il nome lo dice, invece di
+  // annunciare un «andamento» e leggere «dal minore di -1.000 al oltre 300.000».
+  const yearly = answer.shape === "line";
   const span =
     firstBar && lastBar && firstBar !== lastBar
-      ? ` ${t`Dal ${firstBar.label} (${answer.formatValue(firstBar.value)}) al ${lastBar.label} (${answer.formatValue(lastBar.value)}).`}`
+      ? ` ${
+          yearly
+            ? t`Dal ${firstBar.label} (${answer.formatValue(firstBar.value)}) al ${lastBar.label} (${answer.formatValue(lastBar.value)}).`
+            : t`Dalla classe «${firstBar.label}» (${answer.formatValue(firstBar.value)}) alla classe «${lastBar.label}» (${answer.formatValue(lastBar.value)}).`
+        }`
       : "";
+  const kind = yearly ? t`Andamento degli ultimi anni` : t`Contribuenti per classe di reddito`;
   renderEchartsSparkline(spark, bars, {
-    ariaTitle: `${question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`}${span}`,
+    ariaTitle: `${question ? `${kind}: ${question}` : kind}${span}`,
     formatValue: answer.formatValue,
     axis: true,
     highlight: answer.highlight,

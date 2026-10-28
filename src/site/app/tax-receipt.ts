@@ -338,7 +338,7 @@ export function renderTaxReceipt(ctx: AppContext): void {
         <article>
           <span>${t`Interessi sul debito`}</span>
           <h3>${t`${escapeHtml(euroFormatter.format(userInterest))} non comprano niente`}</h3>
-          <p>${t`Lo Stato paga ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: salda i prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`}&nbsp;→</a></p>
+          <p>${t`Il bilancio dello Stato autorizza ${escapeHtml(formatBillions(interest))} l’anno di interessi sul debito: circa ${escapeHtml(numberFormatter.format(Math.round(interest / secondsPerYear)))}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: paga il costo dei prestiti già fatti.`} <a href="${localHref("/debito-pubblico")}">${t`Quanto debito abbiamo in tutto, e chi lo possiede`}&nbsp;→</a></p>
         </article>
         <article>
           <span>${t`Dov’è la sanità?`}</span>

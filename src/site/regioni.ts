@@ -289,7 +289,7 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
   const host = document.createElement("div");
   root.replaceChildren(host);
   host.innerHTML = `
-    ${card("regions-residual", `<h2 id="regions-residual-title">${escapeHtml(t`Quali territori versano più di quanto ricevono?`)}</h2>`, "")}
+    ${card("regions-residual", `<h2 id="regions-residual-title">${escapeHtml(t`Chi versa più di quanto riceve, territorio per territorio?`)}</h2>`, "")}
     <details class="page-detail" id="regions-more" data-history-detail><summary>${escapeHtml(t`Di più: com’è cambiato ogni territorio dal ${firstYear}`)}</summary>${card(
       "regions-history",
       `<h2 id="regions-history-title" data-title></h2>`,
@@ -523,7 +523,8 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const theme = siteTheme();
-    el(historyCard.article, "[data-title]").textContent = t`Com’è cambiata dal ${firstYear}?`;
+    // Il titolo nomina il territorio scelto e la grandezza: «Com’è cambiata?» da solo non diceva che cosa.
+    el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato il residuo dal ${firstYear}?`;
     const value = residual(region, index);
     // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
     // spese, da cui esce il residuo, stanno nei dettagli.

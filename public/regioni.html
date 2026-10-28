@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=271">
-    <link rel="stylesheet" href="/styles.css?v=271">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=272">
+    <link rel="stylesheet" href="/styles.css?v=272">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
@@ -80,7 +80,7 @@
                senza spostare lo schermo. Risposta e didascalia le scrive npm run build:leads. -->
           <div aria-hidden="true" inert>
           <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
-            <header class="playground-head"><div><h2>Quali territori versano più di quanto ricevono?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regioni più Trento e Bolzano</span><b data-lead="regions-card-value">9 su 21</b></div></div></div></header>
+            <header class="playground-head"><div><h2>Chi versa più di quanto riceve, territorio per territorio?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regioni più Trento e Bolzano</span><b data-lead="regions-card-value">9 su 21</b></div></div></div></header>
             <div class="playground-stage regions-stage"><div class="regions-chart tall"></div></div>
             <p class="card-caption" data-lead="regions-caption">Entrate meno spese, miliardi di euro, 2023: a destra dello zero, in blu, chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
             <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
@@ -135,7 +135,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=271" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=272" }));
     </script>
     <!-- caricatore:fine -->
   </body>

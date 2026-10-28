@@ -335,7 +335,7 @@ void test("la pagina delle pensioni apre con la risposta e tiene schede e dettag
       assert.match(body, /<details class="card-details"/, `${page}: il dettaglio della scheda è «Dettagli, metodo e fonte»`);
     }
     assert.doesNotMatch(html, /pensions-pensioners/, `${page}: la scheda dei beneficiari non c'è più (D38)`);
-    assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto costano le pensioni nel bilancio dello Stato?» deve vivere qui, non più su Analisi");
+    assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto stanzia il bilancio dello Stato per le pensioni?» deve vivere qui, non più su Analisi");
     const order = [
       "pensioni-intro-answer",
       "value-mode-switch",

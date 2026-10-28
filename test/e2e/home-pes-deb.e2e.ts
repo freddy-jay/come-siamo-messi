@@ -566,7 +566,7 @@ check(
       "dentro, le due domande su forma e durata"
     );
     // Il capitolo europeo non ha più un'apertura propria (integrazione aaf06e26): la sua sola domanda è quella della scheda.
-    assert.equal(await textOf(page.locator("#confronto-europeo h2").first()), "Dove si colloca l’Italia?");
+    assert.equal(await textOf(page.locator("#confronto-europeo h2").first()), "Dove si colloca l’Italia fra i 27 Stati UE?");
     assert.equal(await textOf(page.locator("#debt-playground h2")), "Quanto è grande il debito?");
     assert.equal(await textOf(page.locator("#debt-interest h2")), "Quanto ci costano gli interessi?");
     assert.equal(await textOf(page.locator("#debt-holders h2")), "Chi possiede il debito?");

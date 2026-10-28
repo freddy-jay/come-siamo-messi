@@ -148,7 +148,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     const description = must(snapshot.geographies[geo], `descrizione dell'aggregato ${geo}`);
     const parts = /(\d+) countries.*?(\d{4})/.exec(description);
     if (!parts) return description;
-    return geo === "EU27_2020" ? t`UE (${parts[1]} paesi)` : t`Area euro (${parts[1]} paesi, dal ${parts[2]})`;
+    return geo === "EU27_2020" ? t`UE-${parts[1]}` : t`Area euro (${parts[1]} paesi, dal ${parts[2]})`;
   };
   const flags = (code: string): string => {
     const words: Readonly<Record<string, string>> = {
@@ -236,7 +236,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
   host.innerHTML = `
     <p class="europe-announcement" role="status" data-announcement></p>
     <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" id="${escapeHtml(panelId)}-classifica" aria-labelledby="${escapeHtml(panelId)}-classifica-title">
-      <header class="playground-head"><div><h2 id="${escapeHtml(panelId)}-classifica-title">${escapeHtml(t`Dove si colloca l’Italia?`)}</h2></div>${full ? `<div class="playground-controls"><label class="field-box"><span>${escapeHtml(t`Voce`)}</span><select data-control="metric">${metricOptions}</select></label></div>` : ""}</header>
+      <header class="playground-head"><div><h2 id="${escapeHtml(panelId)}-classifica-title">${escapeHtml(t`Dove si colloca l’Italia fra i 27 Stati UE?`)}</h2></div>${full ? `<div class="playground-controls"><label class="field-box"><span>${escapeHtml(t`Voce`)}</span><select data-control="metric">${metricOptions}</select></label></div>` : ""}</header>
       <div class="playground-stage europe-stage" data-output><div class="europe-bars" data-bars role="img"></div></div>
       <p class="card-caption" data-output data-ranking-caption></p>
       <details class="card-details"><summary>${escapeHtml(t`Dettagli, metodo e fonte`)}</summary><div class="card-details-body">
@@ -450,8 +450,8 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       ? `${metricNames[state.metric]}, ${units[state.unit]}, ${must(historyYearsList[0], "primo anno della serie storica")}-${must(historyYearsList.at(-1), "ultimo anno della serie storica")}.`
       : `${metricNames[state.metric]}.`;
     el("[data-history-subject]").textContent = historyYearsList.length
-      ? t`Com’è cambiato dal ${must(historyYearsList[0], "primo anno della serie storica")}?`
-      : t`Com’è cambiato nel tempo?`;
+      ? t`Come si sono mossi l’Italia e gli altri Stati dal ${must(historyYearsList[0], "primo anno della serie storica")}?`
+      : t`Come si sono mossi l’Italia e gli altri Stati?`;
     const historyCells: EuropeObservation[] = [];
     historyTableBox.innerHTML = `<table class="europe-table europe-history-table"><caption>${escapeHtml(metricNames[state.metric])} · ${escapeHtml(units[state.unit])}</caption><thead><tr><th scope="col">${escapeHtml(t`Anno`)}</th>${historyGeos.map(geo => `<th scope="col" class="${geo === "IT" ? "is-italy" : ""}"><i aria-hidden="true" style="--chip:${historyColor(geo)}"></i>${escapeHtml(label(geo))}</th>`).join("")}</tr></thead><tbody>${[
       ...historyYearsList
@@ -736,7 +736,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       // Una frase sola, per non allungare la scheda: che cosa è tratteggiato e che cosa è chiaro.
       extremes && lastHistoryYear !== undefined
         ? t`Valori Eurostat di oggi. UE-27 tratteggiata; in chiaro gli altri Stati, nominati il più alto e il più basso nel ${lastHistoryYear}.`
-        : t`Valori come li pubblica Eurostat oggi; la UE-27 è tratteggiata.`,
+        : t`Valori come li pubblica Eurostat oggi; l’UE-27 è tratteggiata.`,
       shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
     ]
       .filter(Boolean)
@@ -754,9 +754,9 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     const date = (value: string): string => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(value));
     el("[data-method]").innerHTML =
       `<p>${escapeHtml(state.metric === "pensions" ? t`Pensioni ESSPROS: regimi collettivi pubblici e privati, inclusi vecchiaia, invalidità, superstiti e pensionamento anticipato. Il valore per abitante non è la pensione media dei pensionati.` : t`Stesso anno e stessa definizione per tutti: amministrazioni pubbliche, inclusi enti locali e previdenza. Le categorie europee COFOG non coincidono con le missioni del bilancio dello Stato.`)}</p>
-      <p>${escapeHtml(state.metric === "debt" ? t`Il debito è lo stock lordo consolidato di Maastricht a fine anno: la stessa definizione Eurostat usata nella pagina Debito. Gli interessi BDAP sono invece una spesa annuale del bilancio dello Stato.` : state.metric === "pensions" ? t`Spesa annuale per pensioni pubblicata da Eurostat; il perimetro non coincide con la sola spesa delle amministrazioni pubbliche.` : t`La spesa è un flusso annuale di contabilità nazionale. Protezione sociale comprende più delle sole pensioni; servizi pubblici generali comprende anche gli interessi.`)}</p>
-      <p>${escapeHtml(t`Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte.`)} ${escapeHtml(snapshot.geographies[state.aggregate])}.</p>
-      ${state.unit === "perCapita" ? `<p>${escapeHtml(t`Elaborazione del portale: importo Eurostat in milioni di euro × 1.000.000 ÷ popolazione dello stesso territorio. Euro nominali, senza correzione per il costo della vita.`)} ${escapeHtml(state.metric === "debt" ? t`Per il debito di fine anno si usa la popolazione al 1° gennaio dell’anno successivo. Non è un debito personale di ciascun abitante.` : t`Per la spesa si usa la popolazione media dello stesso anno.`)}</p>` : `<p>${escapeHtml(t`Le percentuali sono pubblicate direttamente da Eurostat. Gli scarti sono in punti percentuali; il controllo di rivalutazione monetaria non si applica a questi rapporti.`)}</p>`}
+      <p>${escapeHtml(state.metric === "debt" ? t`Il debito è quello di tutte le amministrazioni pubbliche a fine anno, senza contare due volte i debiti fra un ente e l’altro (in gergo, debito di Maastricht): la stessa misura di Eurostat usata in tutto il sito. Gli interessi della pagina Debito pubblico sono invece una spesa di un anno del bilancio dello Stato (BDAP).` : state.metric === "pensions" ? t`Spesa annuale per pensioni pubblicata da Eurostat; il perimetro non coincide con la sola spesa delle amministrazioni pubbliche.` : t`La spesa è un flusso annuale di contabilità nazionale. Protezione sociale comprende più delle sole pensioni; servizi pubblici generali comprende anche gli interessi.`)}</p>
+      <p>${escapeHtml(t`Gli aggregati comprendono l’Italia e usano totali europei, non la media aritmetica dei valori nazionali. Le serie storiche mantengono la composizione fissa indicata dalla fonte, che chiama questo aggregato «${snapshot.geographies[state.aggregate] ?? ""}».`)}</p>
+      ${state.unit === "perCapita" ? `<p>${escapeHtml(t`Elaborazione del portale: importo Eurostat in milioni di euro × 1.000.000 ÷ popolazione dello stesso territorio. Euro nominali, senza correzione per il costo della vita.`)} ${escapeHtml(state.metric === "debt" ? t`Per il debito di fine anno si usa la popolazione al 1° gennaio dell’anno successivo. Non è un debito personale di ciascun abitante.` : t`Per la spesa si usa la popolazione media dello stesso anno.`)}</p>` : `<p>${escapeHtml(t`Le percentuali sono pubblicate direttamente da Eurostat. Gli scarti sono in punti percentuali; «Rivalutato a oggi» non cambia queste percentuali, perché sono rapporti.`)}</p>`}
       <p>${escapeHtml(t`La posizione segue i valori visualizzati: un decimale per le percentuali, euro interi per abitante. I pari merito condividono la posizione; gli aggregati non sono paesi in classifica.`)}</p>
       <p>${escapeHtml(t`I dati possono essere rivisti. Le segnalazioni della fonte sono conservate accanto ai valori; le interruzioni di serie e le differenze nazionali vanno considerate nei confronti storici.`)}</p>
       <p>${escapeHtml(t`Fonte esclusiva: Eurostat, Commissione europea.`)} ${codes.map(code => `<a href="https://ec.europa.eu/eurostat/databrowser/view/${code}/default/table?lang=${locale.startsWith("it") ? "it" : "en"}" target="_blank" rel="noreferrer">${code}</a>`).join(" · ")} · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/${state.metric === "pensions" ? "spr_esms" : "gov_10a_exp_esms"}.htm" target="_blank" rel="noreferrer">${escapeHtml(t`Metodologia Eurostat`)}</a></p>
