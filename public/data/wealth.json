@@ -4,7 +4,7 @@
     "note": "Serie esterna dichiarata: non proviene da BDAP. La Banca d'Italia ripartisce la ricchezza dei conti patrimoniali nazionali per decile di ricchezza netta famigliare, integrando l'indagine campionaria europea HFCS con i totali di contabilità nazionale (metodologia concordata nel Sistema europeo di banche centrali). Statistiche classificate dalla fonte come sperimentali.",
     "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
     "fileUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2026q1.xlsx",
-    "retrievedAt": "2026-09-30T15:53:51.536Z"
+    "retrievedAt": "2026-10-28T11:03:28.075Z"
   },
   "coverage": {
     "startYear": 2010,
@@ -2666,5 +2666,118 @@
         }
       ]
     }
-  ]
+  ],
+  "byAge": {
+    "label": "Banca d'Italia · Indagine sui bilanci delle famiglie italiane (IBF)",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. Indagine campionaria della Banca d'Italia: le famiglie intervistate dichiarano il loro patrimonio. Le classi d'età sono quelle del capofamiglia, il maggior percettore di reddito della famiglia. Fonte distinta dai conti distributivi (DWA), che riallineano l'indagine europea ai totali dei conti nazionali.",
+    "surveyYear": 2022,
+    "tablesUpdated": "2025-10",
+    "url": "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/index.html",
+    "fileUrl": "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/tavole_cross_section.xlsx",
+    "retrievedAt": "2026-10-28T11:03:27.990Z",
+    "medianNetWealth": 152051,
+    "decileUpperBounds": [
+      2200,
+      20000,
+      75000,
+      113800,
+      152051,
+      195000,
+      253400,
+      347348,
+      545150
+    ],
+    "groups": [
+      {
+        "key": "fino34",
+        "label": "fino a 34 anni",
+        "householdShare": 7.2,
+        "medianNetWealth": 48005,
+        "decileShares": [
+          20.1,
+          19.7,
+          14.9,
+          4.9,
+          7.3,
+          9.1,
+          9.4,
+          4.7,
+          5.8,
+          4.1
+        ]
+      },
+      {
+        "key": "35-44",
+        "label": "da 35 a 44 anni",
+        "householdShare": 15.1,
+        "medianNetWealth": 114000,
+        "decileShares": [
+          13.6,
+          15.6,
+          8.9,
+          11.9,
+          10.5,
+          12.2,
+          7.6,
+          7.5,
+          6.7,
+          5.6
+        ]
+      },
+      {
+        "key": "45-54",
+        "label": "da 45 a 54 anni",
+        "householdShare": 20.8,
+        "medianNetWealth": 150000,
+        "decileShares": [
+          10.9,
+          8.3,
+          11.4,
+          10.3,
+          10.1,
+          7.4,
+          9.1,
+          9,
+          12,
+          11.6
+        ]
+      },
+      {
+        "key": "55-64",
+        "label": "da 55 a 64 anni",
+        "householdShare": 20.8,
+        "medianNetWealth": 190616,
+        "decileShares": [
+          9.2,
+          5.7,
+          9.8,
+          7.7,
+          8.1,
+          11.1,
+          11.4,
+          11.8,
+          12.2,
+          13.2
+        ]
+      },
+      {
+        "key": "oltre64",
+        "label": "oltre 64 anni",
+        "householdShare": 36.2,
+        "medianNetWealth": 163115,
+        "decileShares": [
+          6.6,
+          9.2,
+          8.8,
+          11.4,
+          11.4,
+          10.2,
+          10.8,
+          11.6,
+          10,
+          10.1
+        ]
+      }
+    ]
+  }
 }

@@ -587,12 +587,16 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **RIC-12.** Aprire «E senza contare la casa?» → la risposta usa le medie ufficiali della fascia e dice che una classifica ufficiale senza la casa non esiste [CLAUDE.md].
 - **RIC-13.** Aprire «Come stimiamo la posizione» → il metodo; la scheda resta come pubblicata, quindi «Rivalutato a oggi» della pagina, in testa, non la cambia [#39; D38].
 - **RIC-14.** Nella scheda «Com'è fatta questa ricchezza?» (in «Altre domande sulla ricchezza») scegliere una fascia, «Confronta le fasce», una voce o un anno → grafico e cifre seguono; negli importi vale «Rivalutato a oggi» della pagina, in testa [#39; D38].
-- **RIC-15.** Aprire «Altre domande sulla ricchezza» → le cinque schede si disegnano all'apertura, in quest'ordine: «Com'è fatta questa ricchezza?», «Quanto è lontana la cima?», «E se le case valessero di più?», «Chi fatica a pagare la casa?», «Quanto c'è su conti e depositi?» [#39].
+- **RIC-15.** Aprire «Altre domande sulla ricchezza» → le sei schede si disegnano all'apertura, in quest'ordine: «Come cambia la ricchezza con l’età?», «Com'è fatta questa ricchezza?», «Quanto è lontana la cima?», «E se le case valessero di più?», «Chi fatica a pagare la casa?», «Quanto c'è su conti e depositi?» [#39; richiesta di ottobre 2026: la tabella di /redditi per la ricchezza].
 - **RIC-16.** «Quanto possiede la famiglia di mezzo?» disegna la mediana; media e totale stanno fra le cifre dei dettagli; con «Rivalutato a oggi» la serie è rivalutata; la mediana porta al vocabolario. Ritirato con D38: il commutatore mediana / media / totale
 - **RIC-17.** In «E se le case valessero di più?» cambiare il rincaro (10, 20, 30%) → la simulazione cambia ed è detta simulazione del portale [#39; pagina].
 - **RIC-18.** Aprire `/ricchezza?scene=conti&misura=d10&anno=2020` o `?scene=composizione&voce=deposits&anno=2015` → il dettaglio si apre e la pagina porta alla scheda (a circa 96 px dal bordo), con misura e anno scelti [#39]. `?scene=quanto&anno=2015` porta la prima scheda al 2015 e lascia chiuso il dettaglio. Era un DIFETTO NOTO, corretto con la #45.
 - **RIC-19.** Su una pagina appena aperta premere EN → nessun parametro nell'indirizzo (niente `?scene=distribuzione&anno=…&voce=d10`) e la pagina inglese resta in cima [integrazione 0faf054; #39].
 - **RIC-20.** Premere «Condividi» su una scheda → SITO-58 e SITO-59 [#39].
+- **RIC-27.** Aprire «Altre domande sulla ricchezza» e guardare «Come cambia la ricchezza con l’età?» → la risposta è la mediana più alta fra le cinque età del capofamiglia, con l’anno e l’età (con lo snapshot di ottobre 2026: 190.616 €, 55–64 anni, 2022), e sotto la mediana di chi ha meno di 35 anni; la tabella ha cinque colonne d’età e dieci righe, una per decimo della ricchezza netta, con le quote dello snapshot (`byAge`, tav. T16), e ogni colonna somma 100; a 390, 820 e 1280 px le cinque colonne stanno tutte in vista, senza scorrimento orizzontale [richiesta di ottobre 2026]. (selettore: `#wealth-eta`, `#wealth-eta-answer`, `#wealth-eta-table`)
+- **RIC-28.** Leggere la didascalia e aprire «Dettagli, metodo e fonte» della scheda per età → dicono che è l’Indagine sui bilanci delle famiglie italiane della Banca d’Italia, con il suo anno, e non i conti distributivi del resto della pagina; i dettagli scrivono la mediana di tutte le famiglie nelle due fonti per lo stesso anno, i nomi ufficiali delle classi d’età («fino a 34 anni»…) e i limiti dei decimi in euro; la riga «Fonte:» porta alle tavole su bancaditalia.it [AGENTS.md p.2 e p.3].
+- **RIC-29.** Premere «Rivalutato a oggi» → le cifre della scheda per età restano quelle pubblicate, e i dettagli dicono che sono euro dell’anno dell’indagine che l’interruttore non cambia [D38; come RIC-13].
+- **RIC-30.** Aprire `/ricchezza#wealth-eta` → il dettaglio delle altre domande si apre e la pagina porta alla scheda per età, con la tabella disegnata [#45].
 
 ### Da non vedere mai
 
@@ -602,6 +606,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **RIC-24.** «Come pubblicato / Rivalutato a oggi» più di una volta, o dentro una scheda: c'è una volta sola, nell'apertura sotto la frase [D38]; il mazzo o l'esploratore «Una domanda alla volta»
 - **RIC-25.** Una posizione precisa sotto la prima soglia o sopra l'ultima, o una posizione senza «circa» fra due soglie [CLAUDE.md; AGENTS.md p.3].
 - **RIC-26.** «mediana» o «media» senza la spiegazione fra parentesi la prima volta [AGENTS.md p.4].
+- **RIC-31.** Una cifra della scheda per età senza la sua fonte, o messa accanto a quelle dei conti distributivi come se fossero la stessa misura: le due mediane, quando compaiono insieme, sono dette di due fonti diverse [AGENTS.md p.2].
 
 ## Catalogo (`/catalogo`)
 

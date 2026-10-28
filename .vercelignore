@@ -47,6 +47,7 @@
 !/public/app/state.js
 !/public/app/tax-receipt.js
 !/public/app/theme-switch.js
+!/public/app/wealth-age.js
 !/public/app/wealth.js
 !/public/app.js
 !/public/budget-path.js

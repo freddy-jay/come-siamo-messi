@@ -2323,5 +2323,52 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate, spese e residuo in miliardi di euro, {0}, dal residuo più alto. Residuo: calcolo del portale.":
     "Revenue, spending and residual in billions of euros, {0}, highest residual first. Residual: portal calculation.",
   "Conti Pubblici Territoriali, Presidenza del Consiglio": "Conti Pubblici Territoriali, Presidency of the Council of Ministers",
-  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}."
+  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}.",
+  "Sotto i 35 anni": "Under 35",
+  "35–44 anni": "Ages 35–44",
+  "45–54 anni": "Ages 45–54",
+  "55–64 anni": "Ages 55–64",
+  "meno di 35 anni": "under 35",
+  "mediana in mila €": "median, € thousand",
+  "fra 35 e 44 anni": "aged 35 to 44",
+  "fra 45 e 54 anni": "aged 45 to 54",
+  "fra 55 e 64 anni": "aged 55 to 64",
+  "65 anni o più": "65 or over",
+  "fino a {0}": "up to {0}",
+  "mediana {0}": "median {0}",
+  "Patrimonio {0}": "Net wealth {0}",
+  "Famiglie per età del capofamiglia e decimo di ricchezza netta, {0}: ogni colonna somma al 100%. Se l’età non contasse, ogni casella varrebbe il 10%.":
+    "Households by age of the household head and tenth of net wealth, {0}: each column adds up to 100%. If age made no difference, every cell would be 10%.",
+  "{0} decimo": "{0} tenth",
+  "Mediana e famiglie per età, come le pubblica la Banca d’Italia": "Median and households by age, as published by the Banca d’Italia",
+  "Età del capofamiglia (tavole T1 e T17), {0}": "Age of the household head (tables T1 and T17), {0}",
+  "Età (nome della fonte)": "Age (source name)",
+  Famiglie: "Households",
+  "Limiti dei decimi di ricchezza netta": "Net wealth tenth boundaries",
+  "Limiti dei decimi di ricchezza netta (tavola T15.2), {0}": "Net wealth tenth boundaries (table T15.2), {0}",
+  Decimo: "Tenth",
+  "{0}, patrimonio della famiglia di mezzo quando il capofamiglia ha {1}": "{0}, wealth of the middle household when the household head is {1}",
+  "È l’età con la mediana più alta. Con meno di 35 anni: {0}.": "The age with the highest median. Under 35: {0}.",
+  "Ogni colonna somma 100: se l’età non contasse, ogni casella varrebbe 10. Indagine della Banca d’Italia sul {0}, non i conti del resto della pagina.":
+    "Each column adds up to 100: if age made no difference, every cell would be 10. A Banca d’Italia survey of {0}, not the accounts used on the rest of the page.",
+  "Il resto della pagina usa i conti distributivi della Banca d’Italia, che riportano l’indagine europea ai totali dei conti nazionali: è un’altra misura, e le sue cifre non si confrontano con queste.":
+    "The rest of the page uses the Banca d’Italia’s Distributional Wealth Accounts, which bring the European survey in line with the national accounts totals: it is a different measure, and its figures are not comparable with these.",
+  "Il resto della pagina usa i conti distributivi della Banca d’Italia, che riportano l’indagine europea ai totali dei conti nazionali (contano anche quello che le famiglie intervistate non dichiarano). Per il {0} la loro mediana è {1}, contro i {2} di questa indagine: sono due misure diverse, e le cifre di questa scheda non si confrontano con quelle delle altre.":
+    "The rest of the page uses the Banca d’Italia’s Distributional Wealth Accounts, which bring the European survey in line with the national accounts totals (they also count what interviewed households do not declare). For {0} their median is {1}, against {2} in this survey: they are two different measures, and the figures on this card are not comparable with those on the others.",
+  "Che cosa dice la tabella.": "What the table says.",
+  "La Banca d’Italia mette in fila le famiglie italiane dalla meno ricca alla più ricca e le divide in dieci gruppi uguali (decimi). Per ogni età del capofamiglia, cioè di chi porta a casa il reddito più alto, la tabella dice quante famiglie su 100 stanno in ciascun decimo. Il patrimonio netto è casa, terreni, aziende, depositi e titoli, meno mutui e altri debiti.":
+    "The Banca d’Italia lines up Italian households from the least to the most wealthy and splits them into ten equal groups (tenths). For each age of the household head, the person who brings home the highest income, the table says how many households out of 100 fall in each tenth. Net wealth is homes, land, businesses, deposits and securities, minus mortgages and other debts.",
+  "Un’indagine, non i conti distributivi.": "A survey, not the Distributional Wealth Accounts.",
+  "Queste cifre vengono dall’Indagine sui bilanci delle famiglie italiane: un campione di famiglie intervistate che dichiarano quello che possiedono. La Banca la fa ogni due anni; questa è l’edizione più recente, sul {0}, con le tavole aggiornate a {1}.":
+    "These figures come from the Indagine sui bilanci delle famiglie italiane (Survey on Household Income and Wealth): a sample of interviewed households that declare what they own. The Banca d’Italia runs it every two years; this is the latest edition, on {0}, with the tables updated in {1}.",
+  "Euro del {0}.": "{0} prices.",
+  "Gli importi sono come li pubblica la Banca d’Italia, in euro del {0}: «Rivalutato a oggi», in cima alla pagina, non li cambia.":
+    "Amounts are as the Banca d’Italia publishes them, at {0} prices: “In today’s euros”, at the top of the page, does not change them.",
+  "Che cosa fa il portale.": "What this site does.",
+  "Quote, mediane e limiti dei decimi sono della Banca d’Italia. Il portale arrotonda i limiti a migliaia di euro nei nomi delle righe, colora le caselle e sceglie come risposta l’età con la mediana più alta.":
+    "Shares, medians and tenth boundaries are the Banca d’Italia’s. This site rounds the boundaries to thousands of euros in the row names, colours the cells and picks the age with the highest median as the answer.",
+  "Fonte: Banca d’Italia, Indagine sui bilanci delle famiglie italiane, edizione {0} (tavole T1, T15.2, T16 e T17)":
+    "Source: Banca d’Italia, Indagine sui bilanci delle famiglie italiane, {0} edition (tables T1, T15.2, T16 and T17)",
+  "apri le tavole": "open the tables",
+  "la pubblicazione": "the publication"
 };

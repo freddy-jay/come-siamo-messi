@@ -161,7 +161,7 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
       return {
         file,
         acquiredAt: value.source.retrievedAt,
-        period: `${value.coverage.startYear}-${latestYear}${latestQuarter === null ? "" : ` (${latestQuarter}° trimestre ${latestYear})`}, ${value.thresholds.length} annate di soglie`
+        period: `${value.coverage.startYear}-${latestYear}${latestQuarter === null ? "" : ` (${latestQuarter}° trimestre ${latestYear})`}, ${value.thresholds.length} annate di soglie, età dall'indagine sulle famiglie ${value.byAge.surveyYear}`
       };
     }
     case "europe.json": {

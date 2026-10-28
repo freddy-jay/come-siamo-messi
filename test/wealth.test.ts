@@ -3,15 +3,20 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
+  AGE_CLASSES,
+  buildAgeSurvey,
   buildSnapshot,
+  findSurveyEditionUrl,
+  findSurveyTablesUrl,
   findWorkbookUrl,
+  validateAgeSurvey,
   validateSnapshot,
   GROUPS,
   type WealthSnapshotCheck,
   type Workbook,
   type ThresholdCode
 } from "../scripts/sync-wealth.ts";
-import { isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
+import { isWealthSnapshot, type WealthAgeSurvey, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 
@@ -28,6 +33,139 @@ void test("findWorkbookUrl trova il file più recente sulla pagina ufficiale", (
   const url = findWorkbookUrl(SAMPLE_HTML);
   assert.match(url, /^https:\/\/www\.bancaditalia\.it\//);
   assert.match(url, /2010q4-2025q4\.xlsx$/, "deve scegliere il trimestre più recente, non il primo link della pagina");
+});
+
+// Le tavole dell'indagine sui bilanci delle famiglie come le scrive la Banca d'Italia: sezioni per
+// caratteristica del capofamiglia, una riga «Età» in testa alla sua, spazi in coda ai nomi.
+const AGE_ROWS = [
+  ["fino a 34 anni", "7.2", "48005", ["20.1", "19.7", "14.9", "4.9", "7.3", "9.1", "9.4", "4.7", "5.8", "4.1"]],
+  ["da 35 a 44 anni", "15.1", "114000", ["13.6", "15.6", "8.9", "11.9", "10.5", "12.2", "7.6", "7.5", "6.7", "5.6"]],
+  ["da 45 a 54 anni", "20.8", "150000", ["10.9", "8.3", "11.4", "10.3", "10.1", "7.4", "9.1", "9", "12", "11.6"]],
+  ["da 55 a 64 anni", "20.8", "190616", ["9.2", "5.7", "9.8", "7.7", "8.1", "11.1", "11.4", "11.8", "12.2", "13.2"]],
+  ["oltre 64 anni", "36.2", "163115", ["6.6", "9.2", "8.8", "11.4", "11.4", "10.2", "10.8", "11.6", "10", "10.1"]]
+] as const;
+const BOUNDS = ["2200", "20000", "75000", "113800", "152051", "195000", "253400", "347348", "545150"] as const;
+const DECILE_NAMES = [
+  "dal 1 al 2 decile",
+  "dal 2 al 3 decile",
+  "dal 3 al 4 decile",
+  "dal 4 al 5 decile",
+  "dal 5 al 6 decile",
+  "dal 6 al 7 decile",
+  "dal 7 all'8 decile",
+  "dall'8 al 9 decile"
+] as const;
+const BLANK = ["", "", "", "", "", "", "", "", "", "", ""] as const;
+
+function surveyWorkbook(): Workbook {
+  return new Map([
+    ["Indice", [["Indagine sui bilanci delle famiglie italiane, Edizione 2022 (ultimo aggiornamento: ottobre 2025)"]]],
+    [
+      "tav.T1",
+      [
+        ["Tav.T1 - Distribuzione delle famiglie"],
+        ["Modalità\u00a0", "Famiglie (*)", "Percettori"],
+        ["Sesso", "", ""],
+        ["maschi", "64.3", "52.6"],
+        ["Età", "", ""],
+        ...AGE_ROWS.map(([label, share]) => [`${label} `, share, "0"]),
+        ["Titolo di studio", "", ""]
+      ]
+    ],
+    [
+      "tav.T15",
+      [
+        ["Tav.T15.1 - Quinti di famiglie rispetto alla ricchezza familiare netta"],
+        ["fino al 1 quintile", "20000", "20"],
+        ["Tav.T15.2 - Decimi di famiglie rispetto alla ricchezza familiare netta"],
+        ["fino al 1 decile", must(BOUNDS[0], "primo limite"), "10"],
+        ...DECILE_NAMES.map((name, index) => [name, must(BOUNDS[index + 1], "limite"), "10"]),
+        ["oltre il 9 decile", "--", "9.9"]
+      ]
+    ],
+    [
+      "tav.T16",
+      [
+        ["Tav.T16 - Distribuzione delle famiglie rispetto alla ricchezza netta"],
+        ["Modalità\u00a0 (*)", "Decimi di famiglie rispetto alla ricchezza netta (**)"],
+        ["160", null, ...DECILE_NAMES, "oltre il 9 decile", null],
+        ["Sesso", ...BLANK],
+        ["Età", ...BLANK],
+        ...AGE_ROWS.map(([label, , , shares]) => [label, ...shares, "100"]),
+        ["Titolo di studio", ...BLANK]
+      ]
+    ],
+    [
+      "tav.T17",
+      [
+        ["Tav.T17 - Valori mediani della ricchezza familiare"],
+        ["Modalità\u00a0 (*)", "Attività reali", "Immobili", "Attività finanziarie", "Totale attività", "Ricchezza netta (***)"],
+        ["Età", "", "", "", "", ""],
+        ...AGE_ROWS.map(([label, , median]) => [label, "1", "1", "1", "1", median]),
+        ["Titolo di studio", "", "", "", "", ""],
+        ["Totale", "150100", "140000", "10000", "168500", "152051"]
+      ]
+    ]
+  ]);
+}
+
+const AGE_SURVEY: WealthAgeSurvey = buildAgeSurvey(surveyWorkbook(), {
+  url: "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/index.html",
+  fileUrl: "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/tavole_cross_section.xlsx",
+  retrievedAt: "2026-10-28T00:00:00Z"
+});
+
+void test("buildAgeSurvey legge le tavole T1, T15.2, T16 e T17 dell'indagine sulle famiglie", () => {
+  assert.equal(AGE_SURVEY.surveyYear, 2022);
+  assert.equal(AGE_SURVEY.tablesUpdated, "2025-10");
+  assert.equal(AGE_SURVEY.medianNetWealth, 152051);
+  assert.deepEqual(AGE_SURVEY.decileUpperBounds, BOUNDS.map(Number));
+  assert.deepEqual(
+    AGE_SURVEY.groups.map(group => [group.key, group.householdShare, group.medianNetWealth]),
+    [
+      ["fino34", 7.2, 48005],
+      ["35-44", 15.1, 114000],
+      ["45-54", 20.8, 150000],
+      ["55-64", 20.8, 190616],
+      ["oltre64", 36.2, 163115]
+    ]
+  );
+  assert.deepEqual(must(AGE_SURVEY.groups[0], "prima classe").decileShares, [20.1, 19.7, 14.9, 4.9, 7.3, 9.1, 9.4, 4.7, 5.8, 4.1]);
+});
+
+void test("buildAgeSurvey si ferma se la Banca cambia le classi d'età invece di spostare i numeri", () => {
+  const sheets = surveyWorkbook();
+  sheets.set(
+    "tav.T16",
+    must(sheets.get("tav.T16"), "tav.T16").map(row => (row[0] === "fino a 34 anni" ? ["fino a 30 anni", ...row.slice(1)] : row))
+  );
+  assert.throws(
+    () => buildAgeSurvey(sheets, { url: "https://www.bancaditalia.it/", fileUrl: "https://www.bancaditalia.it/t.xlsx" }),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("fino a 34 anni")
+  );
+});
+
+void test("validateAgeSurvey rifiuta decimi che non sommano a 100 e una mediana diversa dal quinto limite", () => {
+  const groups = AGE_SURVEY.groups.map((group, index) => (index === 0 ? { ...group, decileShares: group.decileShares.map(share => share / 2) } : group));
+  assert.throws(() => {
+    validateAgeSurvey({ ...AGE_SURVEY, groups });
+  }, SnapshotShapeError);
+  assert.throws(() => {
+    validateAgeSurvey({ ...AGE_SURVEY, medianNetWealth: 178262 });
+  }, SnapshotShapeError);
+});
+
+void test("le pagine dell'indagine portano all'edizione più recente e al file delle tavole", () => {
+  const index = [
+    '<a href="/pubblicazioni/indagine-famiglie/bil-fam2020/index.html">2020</a>',
+    '<a href="/pubblicazioni/indagine-famiglie/bil-fam2022/index.html">2022</a>',
+    '<a href="/pubblicazioni/indagine-famiglie/bil-fam2016/index.html">2016</a>'
+  ].join("\n");
+  const edition = findSurveyEditionUrl(index);
+  assert.equal(edition, "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/index.html");
+  // Il collegamento vero va a capo prima della virgoletta di chiusura.
+  const page = '<a href="/pubblicazioni/indagine-famiglie/bil-fam2022/tavole_cross_section.xlsx\n">Tavole 2022</a>';
+  assert.equal(findSurveyTablesUrl(page, edition), "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/bil-fam2022/tavole_cross_section.xlsx");
 });
 
 void test("buildSnapshot legge le soglie ufficiali con le chiavi DWA correnti e precedenti", () => {
@@ -62,7 +200,7 @@ void test("buildSnapshot legge le soglie ufficiali con le chiavi DWA correnti e 
         ]
       ]
     ]);
-    const snapshot = buildSnapshot(sheets, { fileUrl: "https://www.bancaditalia.it/test.xlsx", retrievedAt: "2026-09-13T00:00:00Z" });
+    const snapshot = buildSnapshot(sheets, { fileUrl: "https://www.bancaditalia.it/test.xlsx", ageSurvey: AGE_SURVEY, retrievedAt: "2026-09-13T00:00:00Z" });
     assert.deepEqual(snapshot.thresholds, [{ year: 2026, p20: 26016, p40: 129273, p50: 178262, p60: 233753, p70: 321476, p80: 463431, p90: 766481 }], format);
     assert.equal(snapshot.coverage.latestQuarter, 1);
   }
@@ -103,6 +241,24 @@ async function readWealthSnapshot(): Promise<WealthSnapshot> {
   if (!isWealthSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot wealth.json non nella forma attesa");
   return parsed;
 }
+
+void test("lo snapshot locale porta la ricchezza per età dell'indagine sulle famiglie, dichiarata come fonte a sé", async () => {
+  const { byAge, series } = await readWealthSnapshot();
+  assert.match(new URL(byAge.url).hostname, /(^|\.)bancaditalia\.it$/);
+  assert.match(new URL(byAge.fileUrl).hostname, /(^|\.)bancaditalia\.it$/);
+  assert.ok(byAge.note.toLowerCase().includes("non proviene da bdap"));
+  assert.ok(byAge.note.includes("campionaria"), "la nota dice che è un'indagine, non i conti distributivi");
+  assert.ok(byAge.surveyYear >= 2022);
+  assert.match(byAge.tablesUpdated, /^\d{4}-\d{2}$/);
+  assert.deepEqual(
+    byAge.groups.map(group => group.key),
+    AGE_CLASSES.map(item => item.key)
+  );
+  validateAgeSurvey(byAge);
+  // Le due mediane vengono da fonti diverse e non coincidono: la pagina deve dirlo, non sceglierne una in silenzio.
+  const sameYear = series.find(row => row.year === byAge.surveyYear)?.medianWealth;
+  assert.ok(typeof sameYear === "number" && sameYear !== byAge.medianNetWealth);
+});
 
 void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
   const data = await readWealthSnapshot();

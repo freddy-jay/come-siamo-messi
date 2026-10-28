@@ -2919,6 +2919,23 @@ i.mix-financial { background: var(--accent); }
     width: 0; padding: 0; border: 0; overflow: hidden; visibility: hidden;
   }
 }
+/* /ricchezza, «Come cambia la ricchezza con l’età?»: la stessa tabella a calore (.income-table e i
+   due assi), ma senza bottoni nelle celle e con le cinque età sempre in vista, anche sul telefono:
+   a 390px le quote («20,1%») stanno in colonne da 45px, e senza la riga delle età la tabella non
+   direbbe di chi sono. Il palco non centra: la tabella prende tutta la colonna. */
+.wealth-age > .playground-stage { place-items: stretch; padding-bottom: 4px; }
+.wealth-age-scroll { grid-area: table; min-width: 0; }
+.wealth-age .income-table tbody :is(th, td) { padding: 12px 4px; }
+.wealth-age .income-table :is(th, td):nth-child(2) { border-right: 0; }
+@media (max-width: 991px) {
+  .wealth-age .income-table tbody :is(th, td) { padding: 12px 0; }
+  /* «253–347» su una riga sola: a capo ogni riga dal quinto decimo in giù era alta il doppio. */
+  .wealth-age .income-table thead th:first-child { width: 60px; }
+}
+@media (max-width: 767px) {
+  .wealth-age .income-axes { grid-template-areas: ". x" "y table"; }
+  .wealth-age .income-axis-x { display: flex; }
+}
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }

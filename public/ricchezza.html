@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -134,6 +134,26 @@
 
         <details class="page-detail" id="wealth-more">
           <summary>Altre domande sulla ricchezza</summary>
+          <article class="analysis-playground playground-split playground-light wealth-age" id="wealth-eta" aria-labelledby="wealth-eta-title">
+            <header class="playground-head">
+              <div><h2 id="wealth-eta-title">Come cambia la ricchezza con l’età?</h2><div class="playground-answer" id="wealth-eta-answer"></div></div>
+            </header>
+            <div class="playground-stage" id="wealth-eta-stage" data-stage-still>
+              <div class="income-axes">
+                <p class="income-axis-x" aria-hidden="true">Età del capofamiglia</p>
+                <p class="income-axis-y" aria-hidden="true">Patrimonio<small>mila €</small></p>
+                <div id="wealth-eta-table" class="wealth-age-scroll" role="region" aria-label="Le famiglie di ogni età nei decimi della ricchezza" aria-busy="true"></div>
+              </div>
+            </div>
+            <p class="card-caption" id="wealth-eta-boundary"></p>
+            <details class="card-details" id="wealth-eta-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <div class="card-method-text" id="wealth-eta-method"></div>
+                <p id="wealth-eta-source"></p>
+              </div>
+            </details>
+          </article>
           <article class="analysis-playground playground-split playground-light" id="wealth-composizione" aria-labelledby="wealth-composizione-title">
             <header class="playground-head">
               <div><h2 id="wealth-composizione-title">Com’è fatta questa ricchezza?</h2><div class="playground-answer" data-playground-answer></div></div>
@@ -219,7 +239,7 @@
     </main>
 
     <footer data-footer>
-      <p>Patrimonio, distribuzione per decili, soglie e depositi vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali); la scena sui costi della casa usa Eurostat (EU-SILC) e lo dichiara. La posizione stimata nella classifica, la distanza fra le fasce e la simulazione sul rincaro delle case sono calcoli del portale, dichiarati come tali.</p>
+      <p>Patrimonio, distribuzione per decili, soglie e depositi vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali); la scena sui costi della casa usa Eurostat (EU-SILC) e lo dichiara. La ricchezza per età viene da un’altra fonte della Banca d’Italia, l’Indagine sui bilanci delle famiglie italiane (2022), e la scheda lo dice. La posizione stimata nella classifica, la distanza fra le fasce e la simulazione sul rincaro delle case sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -243,6 +263,7 @@
         "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
+        "/app/wealth-age.js",
         "/app/wealth.js",
         "/breakdown.js",
         "/budget-totals.js",
@@ -260,7 +281,7 @@
         "/types.js",
         "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

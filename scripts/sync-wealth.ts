@@ -2,7 +2,17 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { inflateRawSync } from "node:zlib";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { WealthGroup, WealthGroupPerHousehold, WealthGroupYear, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "../src/site/types.ts";
+import type {
+  WealthAgeGroup,
+  WealthAgeKey,
+  WealthAgeSurvey,
+  WealthGroup,
+  WealthGroupPerHousehold,
+  WealthGroupYear,
+  WealthSeriesRow,
+  WealthSnapshot,
+  WealthThresholdsRow
+} from "../src/site/types.ts";
 import { OfficialHostError, ScriptError, SnapshotShapeError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/wealth.json");
@@ -320,12 +330,15 @@ function hasGroupNetWealth(row: WealthGroupYearDraft): row is WealthGroupYear {
 
 // fileUrl è obbligatorio: syncWealth lo ricava sempre dalla pagina ufficiale prima di
 // scaricare il foglio, e senza indirizzo lo snapshot non saprebbe citare la sua fonte.
+// ageSurvey è la ricchezza per età dell'indagine sulle famiglie, letta da buildAgeSurvey su un
+// altro file: viaggia nello stesso snapshot perché la legge la stessa pagina.
 export interface BuildSnapshotOptions {
   readonly fileUrl: string;
+  readonly ageSurvey: WealthAgeSurvey;
   readonly retrievedAt?: string;
 }
 
-export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions): WealthSnapshot {
+export function buildSnapshot(sheets: Workbook, { fileUrl, ageSurvey, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions): WealthSnapshot {
   const indicators = seriesByKey(sheets.get("1_indicatori") ?? []);
   const totals = seriesByKey(sheets.get("2_totali") ?? []);
   const byDecile = seriesByKey(sheets.get("3_per_decile_ricchezza") ?? []);
@@ -469,7 +482,8 @@ export function buildSnapshot(sheets: Workbook, { fileUrl, retrievedAt = new Dat
     },
     series,
     thresholds,
-    groups
+    groups,
+    byAge: ageSurvey
   };
   validateSnapshot(snapshot);
   return snapshot;
@@ -505,6 +519,192 @@ export function validateSnapshot(snapshot: WealthSnapshotCheck): void {
       if (Math.abs(sum - 100) > 1.5) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Le quote dei gruppi non sommano a 100 nel ${row.year} (${sum})`);
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// La ricchezza per età: Indagine sui bilanci delle famiglie italiane (IBF)
+// ---------------------------------------------------------------------------
+
+// I conti distributivi non dividono le famiglie per età. Lo fa l'Indagine sui bilanci delle
+// famiglie italiane, un'altra fonte della Banca d'Italia (stesso dominio, stesso controllo
+// OFFICIAL_HOST): un'indagine campionaria fatta ogni due anni, con le tavole in un file Excel
+// per edizione. Ne leggiamo quattro: T1 (quante famiglie per età), T15.2 (i limiti dei decimi
+// di ricchezza netta), T16 (le famiglie di ogni età nei decimi) e T17 (la mediana per età).
+// Le versioni «bis» delle tavole usano i pesi per il confronto con le edizioni prima del 2020:
+// teniamo quelle con i pesi del nuovo disegno, come il fascicolo della Banca.
+const SURVEY_INDEX_URL = "https://www.bancaditalia.it/pubblicazioni/indagine-famiglie/index.html";
+
+// Le classi d'età del capofamiglia nell'ordine delle tavole, con il nome che la fonte scrive.
+// Se la Banca cambia le classi, il sync si ferma qui invece di mettere numeri sotto il nome sbagliato.
+export const AGE_CLASSES = [
+  { key: "fino34", label: "fino a 34 anni" },
+  { key: "35-44", label: "da 35 a 44 anni" },
+  { key: "45-54", label: "da 45 a 54 anni" },
+  { key: "55-64", label: "da 55 a 64 anni" },
+  { key: "oltre64", label: "oltre 64 anni" }
+] as const satisfies readonly { readonly key: WealthAgeKey; readonly label: string }[];
+
+const ITALIAN_MONTHS = [
+  "gennaio",
+  "febbraio",
+  "marzo",
+  "aprile",
+  "maggio",
+  "giugno",
+  "luglio",
+  "agosto",
+  "settembre",
+  "ottobre",
+  "novembre",
+  "dicembre"
+] as const;
+
+// Il testo di una cella senza spazi agli estremi: le tavole ne lasciano, anche non separabili.
+function cellText(cell: SheetCell | undefined): string {
+  return (cell ?? "").replace(/\u00a0/g, " ").trim();
+}
+
+function surveySheet(sheets: Workbook, name: string): SheetRows {
+  const rows = sheets.get(name);
+  if (rows === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Tavole dell'indagine sulle famiglie senza il foglio ${name}`);
+  return rows;
+}
+
+function surveyNumber(cell: SheetCell | undefined, where: string): number {
+  const value = Number(cellText(cell));
+  if (cellText(cell) === "" || !Number.isFinite(value)) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Valore non numerico in ${where}: «${cellText(cell)}»`);
+  return value;
+}
+
+// Le righe della sezione «Età» di una tavola per caratteristiche del capofamiglia: la sezione
+// comincia con la riga «Età» e finisce alla prima riga senza valori (la sezione dopo). Le righe
+// tornano nell'ordine di AGE_CLASSES, e ogni classe deve esserci con il suo nome.
+function ageRows(rows: SheetRows, sheet: string): readonly SheetCell[][] {
+  const start = rows.findIndex(row => cellText(row[0]) === "Età");
+  if (start < 0) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Nessuna sezione «Età» nel foglio ${sheet}`);
+  const section: SheetCell[][] = [];
+  for (const row of rows.slice(start + 1)) {
+    if (cellText(row[1]) === "") break;
+    section.push(row);
+  }
+  return AGE_CLASSES.map(ageClass => {
+    const row = section.find(item => cellText(item[0]) === ageClass.label);
+    if (row === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Classe d'età «${ageClass.label}» assente dal foglio ${sheet}`);
+    return row;
+  });
+}
+
+// La colonna di una tavola dal nome della sua intestazione, nella riga che comincia con «Modalità».
+function columnOf(rows: SheetRows, sheet: string, heading: RegExp): number {
+  const header = rows.find(row => cellText(row[0]).startsWith("Modalità"));
+  const index = header?.findIndex(cell => heading.test(cellText(cell))) ?? -1;
+  if (index < 1) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Colonna ${String(heading)} assente dal foglio ${sheet}`);
+  return index;
+}
+
+export interface BuildAgeSurveyOptions {
+  readonly url: string;
+  readonly fileUrl: string;
+  readonly retrievedAt?: string;
+}
+
+export function buildAgeSurvey(sheets: Workbook, { url, fileUrl, retrievedAt = new Date().toISOString() }: BuildAgeSurveyOptions): WealthAgeSurvey {
+  // «Indagine sui bilanci delle famiglie italiane, Edizione 2022 (ultimo aggiornamento: ottobre 2025)»
+  const title = cellText(surveySheet(sheets, "Indice")[0]?.[0]);
+  const edition = /Edizione (\d{4})/.exec(title);
+  const updated = /ultimo aggiornamento:\s*(\p{L}+)\s+(\d{4})/u.exec(title);
+  if (!edition || !updated) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Edizione e aggiornamento non riconosciuti nell'indice delle tavole: «${title}»`);
+  const month = ITALIAN_MONTHS.findIndex(name => name === captureGroup(updated, 1).toLowerCase());
+  if (month < 0) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Mese dell'aggiornamento non riconosciuto: «${captureGroup(updated, 1)}»`);
+
+  // T15.2: i limiti dei decimi. Le righe «fino al 1 decile» … «dall'8 al 9 decile» hanno il limite
+  // superiore; «oltre il 9 decile» non ne ha.
+  const t15 = surveySheet(sheets, "tav.T15");
+  const deciles = t15.findIndex(row => cellText(row[0]).startsWith("Tav.T15.2"));
+  if (deciles < 0) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Tavola T15.2 dei decimi di ricchezza netta assente");
+  const boundRows = t15.slice(deciles).filter(row => cellText(row[0]).endsWith("decile") && !cellText(row[0]).startsWith("oltre"));
+  const decileUpperBounds = boundRows.map((row, index) => surveyNumber(row[1], `tav.T15.2, decimo ${index + 1}`));
+
+  const t17 = surveySheet(sheets, "tav.T17");
+  const netColumn = columnOf(t17, "tav.T17", /^Ricchezza netta/);
+  const total = t17.find(row => cellText(row[0]) === "Totale");
+  const medianNetWealth = surveyNumber(total?.[netColumn], "tav.T17, Totale");
+
+  // T16: la riga d'intestazione nomina i decimi dal secondo («dal 1 al 2 decile») al decimo
+  // («oltre il 9 decile», nella colonna 10); il primo ha la cella vuota.
+  const t16 = surveySheet(sheets, "tav.T16");
+  if (!t16.some(row => cellText(row[10]) === "oltre il 9 decile" && cellText(row[2]) === "dal 1 al 2 decile"))
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, "Le colonne dei decimi della tavola T16 non sono più al loro posto");
+  const t1 = surveySheet(sheets, "tav.T1");
+  const householdColumn = columnOf(t1, "tav.T1", /^Famiglie/);
+  const distribution = ageRows(t16, "tav.T16");
+  const medians = ageRows(t17, "tav.T17");
+  const households = ageRows(t1, "tav.T1");
+
+  const groups: WealthAgeGroup[] = AGE_CLASSES.map((ageClass, index) => ({
+    key: ageClass.key,
+    label: ageClass.label,
+    householdShare: surveyNumber(households[index]?.[householdColumn], `tav.T1, ${ageClass.label}`),
+    medianNetWealth: surveyNumber(medians[index]?.[netColumn], `tav.T17, ${ageClass.label}`),
+    decileShares: Array.from({ length: 10 }, (_, decile) => surveyNumber(distribution[index]?.[decile + 1], `tav.T16, ${ageClass.label}, decimo ${decile + 1}`))
+  }));
+
+  const survey: WealthAgeSurvey = {
+    label: "Banca d'Italia · Indagine sui bilanci delle famiglie italiane (IBF)",
+    note: "Serie esterna dichiarata: non proviene da BDAP. Indagine campionaria della Banca d'Italia: le famiglie intervistate dichiarano il loro patrimonio. Le classi d'età sono quelle del capofamiglia, il maggior percettore di reddito della famiglia. Fonte distinta dai conti distributivi (DWA), che riallineano l'indagine europea ai totali dei conti nazionali.",
+    surveyYear: Number(captureGroup(edition, 1)),
+    tablesUpdated: `${captureGroup(updated, 2)}-${String(month + 1).padStart(2, "0")}`,
+    url,
+    fileUrl,
+    retrievedAt,
+    medianNetWealth,
+    decileUpperBounds,
+    groups
+  };
+  validateAgeSurvey(survey);
+  return survey;
+}
+
+export function validateAgeSurvey(survey: Pick<WealthAgeSurvey, "medianNetWealth" | "decileUpperBounds" | "groups">): void {
+  const { medianNetWealth, decileUpperBounds, groups } = survey;
+  if (decileUpperBounds.length !== 9) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Attesi 9 limiti dei decimi, trovati ${decileUpperBounds.length}`);
+  decileUpperBounds.reduce((previous, current) => {
+    if (current <= previous) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Limiti dei decimi di ricchezza non crescenti");
+    return current;
+  });
+  // Il quinto limite è la mediana: la tavola T15.2 e la tavola T17 devono dire lo stesso numero.
+  const fifth = decileUpperBounds[4] ?? Number.NaN;
+  if (Math.abs(fifth - medianNetWealth) / medianNetWealth > 0.01)
+    throw new SnapshotShapeError(DEFAULT_OUTPUT, `Il limite del quinto decimo (${fifth}) non coincide con la mediana (${medianNetWealth})`);
+  if (groups.length !== AGE_CLASSES.length) throw new SnapshotShapeError(DEFAULT_OUTPUT, "Classi d'età mancanti nell'indagine sulle famiglie");
+  const households = groups.reduce((sum, group) => sum + group.householdShare, 0);
+  if (Math.abs(households - 100) > 0.5) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Le quote di famiglie per età sommano a ${households}, non a 100`);
+  for (const group of groups) {
+    if (group.decileShares.length !== 10) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Attesi 10 decimi per «${group.label}»`);
+    if (group.decileShares.some(share => share < 0 || share > 100)) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Quota fuori scala per «${group.label}»`);
+    const sum = group.decileShares.reduce((total, share) => total + share, 0);
+    if (Math.abs(sum - 100) > 0.5) throw new SnapshotShapeError(DEFAULT_OUTPUT, `I decimi di «${group.label}» sommano a ${sum}, non a 100`);
+    if (group.medianNetWealth <= 0) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Mediana non positiva per «${group.label}»`);
+  }
+}
+
+// L'edizione più recente dell'indagine dalla pagina che le elenca (…/bil-fam2022/index.html).
+export function findSurveyEditionUrl(html: string): string {
+  const editions = [...html.matchAll(/href=['"]\s*([^'"]*\/bil-fam(\d{4})\/index\.html)\s*['"]/gi)].map(match => ({
+    path: captureGroup(match, 1).trim(),
+    year: Number(captureGroup(match, 2))
+  }));
+  editions.sort((left, right) => right.year - left.year);
+  const latest = editions[0];
+  if (latest === undefined) throw new ScriptError("Nessuna edizione dell'indagine sui bilanci delle famiglie trovata nella pagina ufficiale");
+  return new URL(latest.path, SURVEY_INDEX_URL).href;
+}
+
+// Le tavole dell'edizione: il collegamento della pagina va a capo prima delle virgolette.
+export function findSurveyTablesUrl(html: string, editionUrl: string): string {
+  const match = /href=['"]\s*([^'"]*tavole_cross_section\.xlsx)\s*['"]/i.exec(html);
+  if (!match) throw new ScriptError(`Nessun file delle tavole nella pagina dell'edizione ${editionUrl}`);
+  return new URL(captureGroup(match, 1).trim(), editionUrl).href;
 }
 
 // Il corpo della risposta si legge come testo o come byte: il lettore lo dice al
@@ -559,7 +759,12 @@ export async function syncWealth({ output = DEFAULT_OUTPUT }: SyncWealthOptions 
   const fileUrl = findWorkbookUrl(await fetchOfficial(INDEX_URL, readText));
   console.log(`Scarico ${fileUrl}…`);
   const buffer = await fetchOfficial(fileUrl, readBuffer);
-  const snapshot = buildSnapshot(parseWorkbook(buffer), { fileUrl });
+  console.log("Lettura della pagina Banca d'Italia sull'indagine sui bilanci delle famiglie…");
+  const editionUrl = findSurveyEditionUrl(await fetchOfficial(SURVEY_INDEX_URL, readText));
+  const tablesUrl = findSurveyTablesUrl(await fetchOfficial(editionUrl, readText), editionUrl);
+  console.log(`Scarico ${tablesUrl}…`);
+  const ageSurvey = buildAgeSurvey(parseWorkbook(await fetchOfficial(tablesUrl, readBuffer)), { url: editionUrl, fileUrl: tablesUrl });
+  const snapshot = buildSnapshot(parseWorkbook(buffer), { fileUrl, ageSurvey });
 
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.tmp`;

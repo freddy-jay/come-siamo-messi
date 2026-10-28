@@ -24,6 +24,7 @@
   "app/state.js",
   "app/tax-receipt.js",
   "app/theme-switch.js",
+  "app/wealth-age.js",
   "app/wealth.js",
   "apple-touch-icon.png",
   "breakdown.js",

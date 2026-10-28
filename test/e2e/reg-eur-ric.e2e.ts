@@ -2225,16 +2225,18 @@ async function openMore(page: Page): Promise<void> {
   }
 }
 
-// Le cinque schede di «Altre domande sulla ricchezza» (D38), nell'ordine della pagina.
+// Le cinque schede con un grafico di «Altre domande sulla ricchezza» (D38), nell'ordine della pagina;
+// la prima del dettaglio, per età, è una tabella (RIC-27).
 const WEALTH_MORE_CARDS = ["wealth-composizione", "wealth-distanza", "wealth-scenario", "wealth-gradino", "wealth-conti"] as const;
 
-check(run, "RIC-15", "«Altre domande sulla ricchezza» disegna le cinque schede all'apertura, nell'ordine", async ({ open }) => {
+check(run, "RIC-15", "«Altre domande sulla ricchezza» disegna le sei schede all'apertura, nell'ordine", async ({ open }) => {
   const page = await open("/ricchezza");
   assert.equal(plain(await page.locator("#wealth-more > summary").innerText()), "Altre domande sulla ricchezza");
   assert.equal(await page.locator("#wealth-more article").first().isVisible(), false, "chiuse: non si vedono");
   await openMore(page);
   const titles = await textsOf(page.locator("#wealth-more article h2"));
   assert.deepEqual(titles.map(plain), [
+    "Come cambia la ricchezza con l’età?",
     "Com’è fatta questa ricchezza?",
     "Quanto è lontana la cima?",
     "E se le case valessero di più?",
@@ -2255,6 +2257,7 @@ check(run, "RIC-15", "«Altre domande sulla ricchezza» disegna le cinque schede
     });
     assert.ok((size.width > 100 && size.height > 50 && size.shapes > 3) || size.rows >= 3, `${id}: grafico disegnato ${JSON.stringify(size)}`);
   }
+  assert.equal(await page.locator("#wealth-eta-table tbody tr").count(), 10, "la tabella per età è disegnata");
 });
 
 // D38: «Com'è cambiata nel tempo?» è diventata la prima scheda, «Quanto possiede la famiglia di
@@ -2387,6 +2390,140 @@ check(run, "RIC-20", "«Condividi» su una scheda dà un indirizzo che riapre la
   const second = await open(`${url.pathname}${url.search}`, { width: 1280, height: HEIGHTS[1280] });
   assert.equal(await second.locator(`${WEALTH_TOP_CARD} .bar-row[data-stage-value="d9"]`).getAttribute("aria-pressed"), "true");
   assert.ok(plain(await second.locator(`${WEALTH_TOP_CARD} [data-playground-answer]`).innerText()).includes(String(WEALTH_YEAR - 1)));
+});
+
+// La scheda per età (ottobre 2026): la tabella a calore di /redditi, sul patrimonio, dall'Indagine sui
+// bilanci delle famiglie della Banca d'Italia (wealth.json, byAge). È la prima del dettaglio «Altre
+// domande sulla ricchezza», e una fonte diversa dal resto della pagina.
+const AGE = wealth.byAge;
+const AGE_PEAK = AGE.groups.reduce((best, group) => (group.medianNetWealth > best.medianNetWealth ? group : best));
+const AGE_YOUNGEST = must(AGE.groups[0], "classe d'età più giovane");
+const DWA_SAME_YEAR = must(
+  wealth.series.find(row => row.year === AGE.surveyYear)?.medianWealth ?? null,
+  "mediana dei conti distributivi nell'anno dell'indagine"
+);
+
+// Le quote della tabella, colonna per colonna, come le legge il lettore: «20,1%».
+async function ageTableColumns(page: Page): Promise<string[][]> {
+  return page
+    .locator("#wealth-eta-table tbody")
+    .evaluate(body => [...body.querySelectorAll("tr")].map(row => [...row.querySelectorAll("td")].map(cell => (cell.lastChild?.textContent ?? "").trim())));
+}
+
+check(run, "RIC-27", "la scheda per età risponde con la mediana più alta e mostra cinque età per dieci decimi, ogni colonna a 100", async ({ open }) => {
+  for (const width of WIDTHS) {
+    const page = await open("/ricchezza", { width, height: HEIGHTS[width] });
+    await openMore(page);
+    const answer = plain(await page.locator("#wealth-eta-answer").innerText());
+    assert.ok(answer.includes(`${AGE.surveyYear},`), `${width}: l'anno dell'indagine nella risposta: ${answer}`);
+    assert.ok(answer.includes(euros(AGE_PEAK.medianNetWealth)), `${width}: la mediana più alta è la risposta: ${answer}`);
+    assert.ok(answer.includes(euros(AGE_YOUNGEST.medianNetWealth)), `${width}: accanto, la mediana sotto i 35 anni: ${answer}`);
+    assert.equal(await page.locator("#wealth-eta-answer b").count(), 1, `${width}: una cifra sola come risposta`);
+    const rows = await ageTableColumns(page);
+    assert.equal(rows.length, 10, `${width}: dieci decimi`);
+    rows.forEach((row, decile) => {
+      assert.deepEqual(
+        row,
+        AGE.groups.map(group => `${italian(must(group.decileShares[decile], "quota"), 1)}%`),
+        `${width}: decimo ${decile + 1} come nello snapshot`
+      );
+    });
+    for (const group of AGE.groups) {
+      const sum = group.decileShares.reduce((total, share) => total + share, 0);
+      assert.ok(Math.abs(sum - 100) <= 0.5, `${group.key}: la colonna somma 100 (${sum})`);
+    }
+    // Le cinque colonne in vista, nessuna larga zero e nessuna fuori dalla scheda.
+    const columns = await page.locator("#wealth-eta").evaluate(card => {
+      const box = card.getBoundingClientRect();
+      return [...card.querySelectorAll("#wealth-eta-table thead th:not(.income-corner)")].map(cell => {
+        const rect = cell.getBoundingClientRect();
+        return { width: rect.width, inside: rect.left >= box.left - 1 && rect.right <= box.right + 1 };
+      });
+    });
+    assert.equal(columns.length, 5, `${width}: cinque età`);
+    assert.ok(
+      columns.every(column => column.width > 30 && column.inside),
+      `${width}: le cinque colonne si vedono ${JSON.stringify(columns)}`
+    );
+    const overflow = await horizontalOverflow(page);
+    assert.equal(overflow.overflows, false, `${width}: nessuno scorrimento orizzontale`);
+  }
+});
+
+check(run, "RIC-28", "didascalia e dettagli della scheda per età dicono la fonte, il suo anno e le due mediane", async ({ open }) => {
+  const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
+  await openMore(page);
+  const caption = plain(await page.locator("#wealth-eta-boundary").innerText());
+  assert.match(caption, new RegExp(`Indagine della Banca d’Italia sul ${AGE.surveyYear}, non i conti del resto della pagina`));
+  await openCardDetails(page, "#wealth-eta");
+  const details = plain(await page.locator("#wealth-eta-details").innerText());
+  assert.ok(details.includes("Indagine sui bilanci delle famiglie italiane"), "il nome della fonte");
+  assert.ok(details.includes(euros(DWA_SAME_YEAR)) && details.includes(euros(AGE.medianNetWealth)), "le due mediane dello stesso anno");
+  assert.match(details, /sono due misure diverse/);
+  for (const group of AGE.groups) assert.ok(details.includes(group.label), `il nome ufficiale «${group.label}»`);
+  assert.ok(details.includes(euros(must(AGE.decileUpperBounds[0], "primo limite"))), "i limiti dei decimi in euro");
+  const links = await page
+    .locator("#wealth-eta-source a")
+    .evaluateAll(anchors => anchors.map(anchor => (anchor instanceof HTMLAnchorElement ? anchor.href : "")));
+  assert.ok(
+    links.length >= 2 && links.every(href => new URL(href).hostname.endsWith("bancaditalia.it")),
+    `la fonte porta a bancaditalia.it: ${links.join(", ")}`
+  );
+});
+
+check(run, "RIC-29", "«Rivalutato a oggi» non cambia le cifre della scheda per età, e i dettagli lo dicono", async ({ open }) => {
+  const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
+  await openMore(page);
+  const before = plain(await page.locator("#wealth-eta").innerText());
+  await toggleEuroSwitch(valueSwitch(page));
+  await settle(page);
+  assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
+  assert.equal(plain(await page.locator("#wealth-eta").innerText()), before, "le cifre restano quelle pubblicate");
+  await openCardDetails(page, "#wealth-eta");
+  assert.match(plain(await page.locator("#wealth-eta-details").innerText()), /«Rivalutato a oggi», in cima alla pagina, non li cambia/);
+});
+
+check(run, "RIC-30", "/ricchezza#wealth-eta apre il dettaglio e porta alla scheda per età", async ({ open }) => {
+  const page = await open("/ricchezza#wealth-eta");
+  await settle(page);
+  const state = await page.evaluate(() => {
+    const more = document.getElementById("wealth-more");
+    const card = document.getElementById("wealth-eta");
+    return {
+      open: more instanceof HTMLDetailsElement && more.open,
+      top: card?.getBoundingClientRect().top ?? Number.NaN,
+      rows: document.querySelectorAll("#wealth-eta-table tbody tr").length
+    };
+  });
+  assert.equal(state.open, true, "il dettaglio si apre");
+  assert.ok(state.top >= 0 && state.top < HEIGHTS[390] / 2, `la scheda arriva nella metà alta: ${state.top}`);
+  assert.equal(state.rows, 10, "la tabella è disegnata");
+});
+
+check(run, "RIC-31", "le cifre della scheda per età non si confondono con quelle dei conti distributivi", async ({ open }) => {
+  for (const lang of ["it", "en"] as const) {
+    const page = await open("/ricchezza", { lang, width: 1280, height: HEIGHTS[1280] });
+    await openMore(page);
+    await openCardDetails(page, "#wealth-eta");
+    const text = plain(await page.locator("#wealth-eta").innerText());
+    const source =
+      lang === "it"
+        ? /Fonte: Banca d’Italia, Indagine sui bilanci delle famiglie italiane/
+        : /Source: Banca d’Italia, Indagine sui bilanci delle famiglie italiane/;
+    assert.match(text, source, `${lang}: la riga della fonte`);
+    const twoSources = lang === "it" ? /due misure diverse/ : /two different measures/;
+    assert.match(text, twoSources, `${lang}: le due mediane dette di due fonti`);
+    // Il resto della pagina parla dei conti distributivi: la mediana dell'indagine non vi compare.
+    const outside = plain(
+      await page.locator("main").evaluate(main => {
+        const copy = main.cloneNode(true);
+        if (copy instanceof HTMLElement) copy.querySelector("#wealth-eta")?.remove();
+        return copy.textContent ?? "";
+      })
+    );
+    const digits = lang === "it" ? italian(AGE.medianNetWealth, 0) : AGE.medianNetWealth.toLocaleString("en-GB");
+    assert.ok(!outside.includes(digits), `${lang}: la mediana dell'indagine (${digits}) resta nella sua scheda`);
+  }
 });
 
 check(run, "RIC-21", "la frase in cima non promette («Qui puoi vedere…»)", async ({ open }) => {

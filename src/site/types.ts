@@ -1187,18 +1187,64 @@ export interface WealthGroup {
   readonly years: readonly WealthGroupYear[];
 }
 
+// La ricchezza per età non sta nei conti distributivi: viene da un'altra fonte della Banca
+// d'Italia, l'Indagine sui bilanci delle famiglie italiane (IBF), un'indagine campionaria
+// fatta ogni due anni. Le cinque classi d'età del capofamiglia (il maggior percettore di
+// reddito) sono quelle delle tavole della Banca, nel loro ordine.
+export type WealthAgeKey = "fino34" | "35-44" | "45-54" | "55-64" | "oltre64";
+
+export interface WealthAgeGroup {
+  readonly key: WealthAgeKey;
+  // Il nome della classe come lo scrive la fonte («fino a 34 anni»).
+  readonly label: string;
+  // Quota delle famiglie italiane con il capofamiglia in questa classe (tav. T1), in %.
+  readonly householdShare: number;
+  // Ricchezza netta mediana delle famiglie della classe (tav. T17), in euro dell'anno dell'indagine.
+  readonly medianNetWealth: number;
+  // Quota delle famiglie della classe in ciascun decimo della ricchezza netta di tutte le
+  // famiglie (tav. T16), dal più povero al più ricco: dieci valori in %, che sommano 100.
+  readonly decileShares: readonly number[];
+}
+
+export interface WealthAgeSurvey {
+  readonly label: string;
+  readonly note: string;
+  // L'anno a cui si riferisce l'indagine («Edizione 2022»), non quello in cui è uscita.
+  readonly surveyYear: number;
+  // Il mese dell'ultimo aggiornamento delle tavole, scritto dalla fonte: «2025-10».
+  readonly tablesUpdated: string;
+  readonly url: string;
+  readonly fileUrl: string;
+  readonly retrievedAt: string;
+  // Ricchezza netta mediana di tutte le famiglie (tav. T17, «Totale»).
+  readonly medianNetWealth: number;
+  // I nove limiti superiori dei decimi di ricchezza netta (tav. T15.2), dal primo al nono:
+  // il decimo non ha limite sopra.
+  readonly decileUpperBounds: readonly number[];
+  readonly groups: readonly WealthAgeGroup[];
+}
+
 export interface WealthSnapshot {
   readonly source: WealthSource;
   readonly coverage: WealthCoverage;
   readonly series: readonly WealthSeriesRow[];
   readonly thresholds: readonly WealthThresholdsRow[];
   readonly groups: readonly WealthGroup[];
+  readonly byAge: WealthAgeSurvey;
 }
 
 export function isWealthSnapshot(value: unknown): value is WealthSnapshot {
   if (!isRecord(value) || !hasRecordArrays(value, ["series", "thresholds", "groups"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "url", "fileUrl", "retrievedAt"])) return false;
+  const byAge = recordAt(value, "byAge");
+  if (
+    byAge === undefined ||
+    !hasStrings(byAge, ["label", "note", "tablesUpdated", "url", "fileUrl", "retrievedAt"]) ||
+    !hasNumbers(byAge, ["surveyYear", "medianNetWealth"]) ||
+    !hasRecordArrays(byAge, ["groups"])
+  )
+    return false;
   const coverage = recordAt(value, "coverage");
   // latestQuarter può essere nullo: qui si controllano solo gli estremi che non lo sono.
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]) && hasStrings(coverage, ["note"]);

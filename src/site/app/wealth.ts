@@ -2,7 +2,8 @@
 // fonte esterna dichiarata del portale, accanto a ISTAT ed Eurostat. Le soglie dei decili
 // sono pubblicate dalla fonte; la posizione fra due soglie è una stima del portale.
 // Tre domande in vista, in quest'ordine: come è divisa (la risposta sotto il titolo e le fasce),
-// dove ti collochi, com'è fatta. Le altre cinque, com'è cambiata nel tempo per prima, stanno in un
+// dove ti collochi, com'è fatta. Le altre sei, la ricchezza per età per prima (app/wealth-age.ts, da
+// un'altra fonte della Banca d'Italia), stanno in un
 // dettaglio solo in fondo alla pagina e si disegnano quando il lettore lo apre: con quattro schede
 // in vista la pagina sul telefono passava da 5,7 a 8,7 schermate.
 
@@ -44,6 +45,7 @@ import {
 } from "./format.ts";
 import { LANG, LOCALE_TAG, t } from "./i18n.ts";
 import { euroValueModeNote, inflationFactor, realFactor, revaluedValueNote, samePriceBasis, withRevaluedNote } from "./inflation.ts";
+import { renderWealthByAge } from "./wealth-age.ts";
 import { type PlaygroundScene, controlSelect, holdCardInView, metric, metricFigure, mountPlayground, stageSwitch, unavailableScene } from "./playground.ts";
 import { shareOf } from "./state.ts";
 
@@ -1551,4 +1553,6 @@ export function restoreWealthLocation(): void {
 // sfiorare una linea del tempo per portare via l'URL alla scheda che il lettore aveva toccato.
 export function renderWealthExplorer(ctx: AppContext, sceneId?: WealthSceneId): void {
   playground(ctx, "wealth").render(sceneId);
+  // La tabella per età non è una scena: non ha comandi né anni, si ridisegna solo con tutta la pagina.
+  if (sceneId === undefined) renderWealthByAge(ctx);
 }
