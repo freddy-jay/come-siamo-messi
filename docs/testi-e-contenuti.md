@@ -29,16 +29,19 @@ mai dire più dei dati (punto 3), italiano semplice (punto 4).
 
 ## Conteggi
 
-- **43 testi cambiati** in italiano, su 14 pagine (più /vocabolario e /404 non toccate nei titoli),
-  ognuno con la sua traduzione in `src/site/i18n/en.ts` e, dove il testo sta anche nell'HTML, nel
-  clone di `public/en/`.
-- **19 titoli di scheda** riscritti (16 domande, 3 titoli non in forma di domanda diventati domande
-  o completati), **1 nome di grafico** per lo screen reader, **2 etichette di barre**, **6 frasi o
-  didascalie** corrette nel merito, **13 note di metodo** rese più chiare o più esatte.
-- **1 parola unificata in tutto il sito**: «l'UE-27» (66 occorrenze riscritte nei moduli, nelle
-  pagine, nei test e in `docs/comportamento-atteso.md`).
-- Restano **6 rilievi aperti** (in fondo), lasciati di proposito perché toccano parti che un'altra
-  sessione sta cambiando o richiedono una decisione.
+- **41 testi cambiati** su 16 pagine, ognuno con la sua traduzione in `src/site/i18n/en.ts` e, dove
+  il testo sta anche nell'HTML, nel clone di `public/en/`. Le frasi d'apertura sono riscritte da
+  `npm run build:leads`, mai a mano.
+- Di questi: **19 titoli di scheda** (la domanda non corrispondeva al grafico, rimandava a una
+  scheda vicina o era un'immagine al posto della misura), **2 nomi di grafico** letti dallo screen
+  reader, **7 frasi corrette nel merito** (dicevano più o altro di quello che dice il dato: «la
+  media UE-27», «lo Stato paga», «salda i prestiti», «quarto trimestre», «è rimasto entro», una
+  quota promessa e non scritta, «T2» senza glossa sulla home) e **13 testi resi più chiari o
+  coerenti** (gergo, nomi doppi per la stessa cosa).
+- **1 parola unificata in tutto il sito**: «l'UE-27» (123 sostituzioni in 19 file: moduli, pagine,
+  test e `docs/comportamento-atteso.md`).
+- Restano **7 rilievi aperti** (in fondo), lasciati di proposito perché toccano parti che un'altra
+  sessione sta cambiando, una regola del sito o una decisione del proprietario.
 
 ## Pagina per pagina
 
@@ -123,14 +126,13 @@ la sua scelta.
 | «Ogni colonna somma 100. Scegli una fascia.» | «… Scegli una fascia di reddito.» | Nella stessa scheda «fascia» è anche la fascia d'età (titolo e colonne). Stessa correzione nella didascalia della tabella. | HIG-lingua |
 | «Chi ha solo redditi forfettari» | «Chi ha solo redditi forfetari» | La pagina scrive «forfetario», come il MEF. Anche su /in-un-grafico. | HIG-lingua |
 | «Nel 2024 il 47% di chi ha dichiarato un reddito è rimasto entro i 20.000 €» | «…non ha superato i 20.000 €» | «Rimasto» fa pensare a un movimento nel tempo che il dato non contiene. | Mai dire più dei dati |
-| Barre: «Fino alla soglia» / «Sopra la soglia» | «Fino a 20.000 €» / «Oltre 20.000 €» | La soglia non era scritta sulle barre. | C22-solo |
 
 ### /regioni
 
 | Prima | Dopo | Perché | Regole |
 |---|---|---|---|
 | Scheda: «Quali territori versano più di quanto ricevono?» sotto il titolo «Quali regioni versano più di quanto ricevono?» | «Chi versa più di quanto riceve, territorio per territorio?» | Ripeteva il titolo della pagina cambiando solo una parola; ora dice che il grafico è il residuo di ognuno dei 21 territori. | W25-ripetere |
-| Storia: «Com'è cambiata dal 2000?» | «Lombardia: com'è cambiato il residuo dal 2000?» (nome del territorio scelto) | Il soggetto mancava. | C22-solo |
+| Storia: «Com'è cambiata dal 2000?» | «Com'è cambiato il residuo dal 2000?» | Il soggetto mancava. Il territorio resta nell'etichetta della risposta, come deciso in 7ae503b3 perché il titolo stia su una riga. | C22-solo |
 
 ### /viaggio-di-un-euro
 
@@ -207,3 +209,7 @@ l'elenco serva da solo.
 6. **Il grafico dei pensionati per occupato** (/pensioni) ha l'asse dal 2006 al 2025 ma la linea
    dal 2009 al 2024; il testo dice bene gli anni, l'asse no. È una questione del grafico, non del
    testo.
+7. **Le barre di /in-un-grafico sui redditi** dicono «Fino alla soglia» e «Sopra la soglia» senza la
+   cifra: scriverla («Fino a 20.000 €») la ripeterebbe tre volte nella scheda, e la regola delle cifre
+   ripetute (SITO-73/74, `scripts/card-checks.ts`) lo vieta. Il titolo nomina la soglia; le barre
+   restano come erano.

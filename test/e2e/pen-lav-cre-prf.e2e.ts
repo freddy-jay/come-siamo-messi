@@ -1187,8 +1187,8 @@ function gdpLeadText(government: Government): string {
     europe === null
       ? ""
       : europe.end === italy.end
-        ? ` Nello stesso periodo la media UE-27 ${grew(europe.value, true)}.`
-        : ` La media UE-27, fino al ${periodText(must(GDP_PERIODS[europe.end], "ultimo periodo UE"), "it")}, ${grew(europe.value, true)}.`;
+        ? ` Nello stesso periodo il PIL dell’UE-27 ${grew(europe.value, false)}.`
+        : ` Il PIL dell’UE-27, fino al ${periodText(must(GDP_PERIODS[europe.end], "ultimo periodo UE"), "it")}, ${grew(europe.value, false)}.`;
   return norm(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}${more}`);
 }
 

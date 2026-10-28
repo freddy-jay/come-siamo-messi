@@ -523,8 +523,9 @@ export function mountRegionsExplorer(root: Element, { accounts, stateSpending = 
     const revenue = years.map((_, k) => billions(must(region.revenue.total[k], `entrate di ${region.code} all'indice ${k}`)));
     const spending = years.map((_, k) => billions(must(region.spending.total[k], `spese di ${region.code} all'indice ${k}`)));
     const theme = siteTheme();
-    // Il titolo nomina il territorio scelto e la grandezza: «Com’è cambiata?» da solo non diceva che cosa.
-    el(historyCard.article, "[data-title]").textContent = t`${region.name}: com’è cambiato il residuo dal ${firstYear}?`;
+    // Il titolo nomina la grandezza («Com’è cambiata?» da solo non diceva che cosa); il territorio
+    // resta nell'etichetta della risposta, così il titolo sta su una riga per ogni territorio (7ae503b3).
+    el(historyCard.article, "[data-title]").textContent = t`Com’è cambiato il residuo dal ${firstYear}?`;
     const value = residual(region, index);
     // La risposta è il residuo dell'anno scelto (D38: il grafico disegna solo quello). Entrate e
     // spese, da cui esce il residuo, stanno nei dettagli.

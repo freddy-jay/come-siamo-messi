@@ -524,14 +524,14 @@ check(run, "REG-08", "toccare una regione nella classifica, sul nome o in un pun
   const page = await open("/regioni", FIRST_SCREEN);
   const rows = regionRows(REG_LAST);
   const target = must(rows[3], "una regione");
-  // La storia è una domanda sola («Com'è cambiata dal 2000?», 7ae503b3): il territorio lo dicono il
+  // La storia è una domanda sola («Com'è cambiato il residuo dal 2000?», 7ae503b3): il territorio lo dicono il
   // nome accessibile del grafico («<regione>: residuo fiscale …») e il menu «Territorio».
   const title = page.locator("#regions-history [data-chart]");
   const regionOf = async (): Promise<string> => ((await title.getAttribute("aria-label")) ?? "").split(":")[0] ?? "";
   // D38: la storia sta in «Di più», chiuso; il tocco lo apre sul territorio toccato.
   const more = page.locator("#regions-more");
   assert.equal(await more.evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)), false, "«Di più» parte chiuso");
-  assert.equal(await page.locator("#regions-history [data-title]").evaluate(element => element.textContent), `Com’è cambiata dal ${REG_FIRST}?`);
+  assert.equal(await page.locator("#regions-history [data-title]").evaluate(element => element.textContent), `Com’è cambiato il residuo dal ${REG_FIRST}?`);
   assert.equal(await regionOf(), "Lombardia", "all'inizio la storia è quella della Lombardia");
   // Sul nome nell'asse.
   await page.locator("#regions-residual [data-chart] svg text", { hasText: new RegExp(`^${chartName(target.name)}$`) }).click();
@@ -606,7 +606,7 @@ check(
     assert.equal(await pickedYear(page, "#regions-history"), 2015, "la fila degli anni dice il 2015");
     const revenue = must(sicilia.revenue.total[index], "entrate");
     const spending = must(sicilia.spending.total[index], "spese");
-    assert.equal(await history.locator("[data-title]").innerText(), `Com’è cambiata dal ${REG_FIRST}?`);
+    assert.equal(await history.locator("[data-title]").innerText(), `Com’è cambiato il residuo dal ${REG_FIRST}?`);
     assert.ok(((await history.locator("[data-chart]").getAttribute("aria-label")) ?? "").startsWith("Sicilia: residuo fiscale"), "il grafico è della Sicilia");
     const answer = plain(await history.locator("[data-answer]").innerText());
     assert.ok(answer.includes(`${billionsText(revenue - spending, true)} mld €`) && answer.includes("2015"), `risposta: ${answer}`);

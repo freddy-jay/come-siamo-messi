@@ -547,8 +547,8 @@ export function incomeInsight(t: Translate, locale: string, data: IncomeSnapshot
       kind: "bars",
       scale: 100,
       bars: [
-        { key: "under", label: t`Fino a ${threshold}`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
-        { key: "over", label: t`Oltre ${threshold}`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
+        { key: "under", label: t`Fino alla soglia`, value: figures.underShare, figure: share(figures.underShare), role: "answer" },
+        { key: "over", label: t`Sopra la soglia`, value: figures.overShare, figure: share(figures.overShare), role: "context" }
       ]
     },
     method: [
