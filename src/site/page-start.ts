@@ -160,7 +160,7 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
     "regions",
     {
       selector: "[data-regions]",
-      data: ["/data/territorial-accounts.json", "/data/state-spending-regions.json", "/data/inflation.json"],
+      data: ["/data/territorial-accounts.json", "/data/inflation.json"],
       later: [],
       charts: true,
       modules: ["/regioni.js"]

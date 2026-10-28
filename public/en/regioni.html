@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Fiscal residual region by region: which Italian regions pay in more than they receive and how that has changed since 2000, using the Territorial Public Accounts of the Prime Minister’s Office and the State spending by region published by BDAP.">
+    <meta name="description" content="Fiscal residual per inhabitant, region by region: which Italian regions pay in more than they receive, leaving out interest on the debt, and how that has changed since 2001, using the Territorial Public Accounts of the Prime Minister’s Office and Eurostat population.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/regioni">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/regioni">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/regioni">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Fiscal residual by region: who pays in and who receives · Come siamo messi?">
-    <meta property="og:description" content="Fiscal residual region by region: which Italian regions pay in more than they receive and how that has changed since 2000, using the Territorial Public Accounts of the Prime Minister’s Office and the State spending by region published by BDAP.">
+    <meta property="og:description" content="Fiscal residual per inhabitant, region by region: which Italian regions pay in more than they receive, leaving out interest on the debt, and how that has changed since 2001, using the Territorial Public Accounts of the Prime Minister’s Office and Eurostat population.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/regioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,11 +25,10 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,22 +70,30 @@
           </div>
           <!-- npm run build:leads writes the answer in figures from territorial-accounts.json (regionsLead,
                regioni-model.ts); regioni.js rewrites it only when the reader picks another year. -->
-          <p><b data-regions-lead data-lead="regions">In 2023, 9 territories out of 21 (19 regions plus Trento and Bolzano) paid in more than they received.</b> <span data-lead="regions-ends">At the top, Lombardia, with a residual of +52.5 bn €; at the bottom, Sicilia, with −17.5 bn €.</span> The gap between what a territory pays in and what it receives is called the <a class="term-link" href="/en/vocabolario#residuo-fiscale">fiscal residual</a>: it is a calculation by this portal on the Territorial Public Accounts (CPT, Conti Pubblici Territoriali) of the Prime Minister’s Office.</p>
+          <p><b data-regions-lead data-lead="regions">In 2023, per inhabitant, Lombardia is at the top, having paid in 6,970 € more than it received; Sardegna is at the bottom, having received 4,210 € more than it paid in.</b> <span data-lead="regions-ends">12 territories out of 21 (19 regions plus Trento and Bolzano) pay in more than they receive.</span> The gap between what a territory pays in and what it receives is called the <a class="term-link" href="/en/vocabolario#residuo-fiscale">fiscal residual</a>: here it leaves out interest on the debt and is per inhabitant, calculations by this portal on the Territorial Public Accounts (CPT, Conti Pubblici Territoriali) of the Prime Minister’s Office and on Eurostat population.</p>
         </div>
         <div id="regions-explorer" data-regions aria-busy="true">
           <p class="visually-hidden">Loading official data…</p>
-          <!-- Skeleton: the light card as regioni.js draws it (question, answer, ranking at its height,
-               caption, details) and the page's two disclosures; the first drawing replaces it without
-               moving the screen. Answer and caption are written by npm run build:leads. -->
+          <!-- Skeleton: the three cards as regioni.js draws them (the per-inhabitant ranking at its height,
+               the chosen region's line, revenue and spending); the first drawing replaces them without
+               moving the screen. Answer and caption of the first are written by npm run build:leads. -->
           <div aria-hidden="true" inert>
           <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
-            <header class="playground-head"><div><h2>Which territories pay in more than they receive?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regions plus Trento and Bolzano</span><b data-lead="regions-card-value">9 of 21</b></div></div></div></header>
-            <div class="playground-stage regions-stage"><div class="regions-chart tall"></div></div>
-            <p class="card-caption" data-lead="regions-caption">Revenue minus spending, € bn, 2023: blue pays in more than it gets. Portal calculation on CPT data. Lazio includes the ministries in Rome: see Details.</p>
+            <header class="playground-head"><div><h2>How much does each region pay in or receive, per person?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">Lombardia, 2023, per inhabitant</span><b data-lead="regions-card-value">+6,970 €</b></div></div></div></header>
+            <div class="playground-stage regions-stage"><div class="timeline-controls"></div><div class="regions-chart tall"></div></div>
+            <p class="card-caption" data-lead="regions-caption">Without interest, € per person, 2023: portal calculation. Lazio also counts the spending of the ministries based in Rome: see Details.</p>
             <details class="card-details"><summary>Details, method and source</summary></details>
           </article>
-          <details class="page-detail"><summary>More: how each territory has changed since 2000</summary></details>
-          <details class="page-detail"><summary>Other questions about the regions</summary></details>
+          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><h2>How has your region changed since 2001?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage regions-stage"><div class="analysis-echart"></div></div>
+            <details class="card-details"><summary>Details, method and source</summary></details>
+          </article>
+          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><h2>Why? How much comes in and how much is spent</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage regions-stage"><div class="regions-bars"></div></div>
+            <details class="card-details"><summary>Details, method and source</summary></details>
+          </article>
           </div>
         </div>
         <noscript><p>Enable JavaScript to explore the data. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Open CPT catalogue</a></p></noscript>
@@ -95,7 +102,7 @@
     </main>
 
     <footer data-footer>
-      <p>Fiscal residual from the Territorial Public Accounts (Prime Minister’s Office, Department for Cohesion Policies, CC BY 3.0 licence): revenue and spending come from the source, the difference is a calculation by this portal. State spending by region comes from the Spesa Statale Regionalizzata published by BDAP (MEF).</p>
+      <p>Fiscal residual from the Territorial Public Accounts (Prime Minister’s Office, Department for Cohesion Policies, CC BY 3.0 licence): revenue, spending and interest come from the source, the difference without interest is a calculation by this portal. Each territory’s population comes from Eurostat; dividing by population is a calculation by this portal.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
@@ -136,7 +143,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

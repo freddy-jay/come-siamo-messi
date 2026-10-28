@@ -664,7 +664,7 @@ export function regionsInsight(t: Translate, locale: string, data: TerritorialAc
       figures.positive === 1
         ? t`Nel ${figures.year} un territorio su ${figures.total} ha versato più di quanto ha ricevuto`
         : t`Nel ${figures.year}, ${figures.positive} territori su ${figures.total} hanno versato più di quanto hanno ricevuto`,
-    caption: t`Entrate meno spese pubbliche per territorio, ${figures.year}, miliardi di euro: calcolo del portale sui CPT. Nel Lazio c’è anche la spesa dei ministeri a Roma.`,
+    caption: t`Entrate meno spese senza interessi sul debito, per territorio, ${figures.year}, miliardi di euro: calcolo del portale sui CPT. Il Lazio conta anche i ministeri a Roma.`,
     ariaLabel: t`Residuo fiscale dei ${figures.total} territori nel ${figures.year}, dal più alto al più basso: ${rows.map(row => `${row.name} ${residualLabel(row.residual, locale)}`).join(", ")}.`,
     chart: {
       kind: "columns",
@@ -679,11 +679,12 @@ export function regionsInsight(t: Translate, locale: string, data: TerritorialAc
     },
     method: [
       t`Conti Pubblici Territoriali: entrate e spese consolidate di tutta la pubblica amministrazione (Stato, Regioni, enti locali, enti di previdenza) attribuite a ogni territorio, in euro correnti, come le pubblica la fonte.`,
-      t`Il residuo fiscale, entrate meno spese, non lo pubblica la fonte: lo calcola il portale. I territori sono ${figures.total}: 19 regioni più le province autonome di Trento e Bolzano.`
+      t`Il residuo fiscale, entrate meno spese, non lo pubblica la fonte: lo calcola il portale. I territori sono ${figures.total}: 19 regioni più le province autonome di Trento e Bolzano.`,
+      t`Dalla spesa togliamo gli interessi sul debito: i CPT li contano nella regione di chi possiede i titoli di Stato (soprattutto Lombardia e Lazio), ma sono pagamenti agli investitori, non servizi resi in quella regione. Lo suggerisce la guida CPT del 2007.`
     ],
     table: {
-      caption: t`Entrate, spese e residuo in miliardi di euro, ${figures.year}, dal residuo più alto. Residuo: calcolo del portale.`,
-      head: [t`Territorio`, t`Entrate`, t`Spese`, t`Residuo`],
+      caption: t`Entrate, spese senza interessi e residuo in miliardi di euro, ${figures.year}, dal residuo più alto. Residuo: calcolo del portale.`,
+      head: [t`Territorio`, t`Entrate`, t`Spese senza interessi`, t`Residuo`],
       rows: rows.map(row => [row.name, billionsLabel(row.revenue, locale), billionsLabel(row.spending, locale), residualLabel(row.residual, locale)])
     },
     source: {

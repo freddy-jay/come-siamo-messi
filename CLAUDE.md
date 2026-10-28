@@ -34,7 +34,7 @@ npm run sync:income     # rebuild income.json from MEF Dipartimento delle Finanz
 npm run sync:come-va    # rebuild come-va.json from Eurostat (labour market, GDP index, tax burden; governments from sync-analyses.ts)
 npm run sync:euro-journey # rebuild euro-journey.json from Eurostat (net earnings, tax wedge check, VAT/excise revenue, household consumption, BTP yield) and the Commission's Weekly Oil Bulletin (NOT from BDAP)
 npm run sync:inequality # rebuild inequality.json from Eurostat EU-SILC (Gini index `ilc_di12` for the 27 states and EU-27, at-risk-of-poverty rate `ilc_li02` for Italy and EU-27; NOT from BDAP), then build:leads
-npm run sync:regions    # rebuild territorial-accounts.json (CPT, NOT BDAP) then state-spending-regions.json (BDAP): the two snapshots of /regioni
+npm run sync:regions    # rebuild territorial-accounts.json (CPT totals plus the SP_PA_CE interest row, and Eurostat population demo_r_d2jan; NOT BDAP) then state-spending-regions.json (BDAP, synced but no longer shown on /regioni); /regioni shows revenue minus spending without interest, per inhabitant, from 2001
 npm run build:site      # tsc -p tsconfig.site.json --noCheck: emits public/**/*.js from src/site/**/*.ts without comments (removeComments: they were 35-50% of the brotli bytes; read the .ts) (not committed)
 npm run dev:site        # same, --watch (run next to npm run dev while editing the site)
 npm run build:preloads  # build:site, then node scripts/build-preloads.ts: rewrites, from src/site/page-start.ts and the emitted imports, the <link rel="preload"> block in every page head (snapshots, fonts, ECharts at low priority on pages that draw a chart on load) and the module loader before </body> (test/preloads.test.ts fails when a page is stale)

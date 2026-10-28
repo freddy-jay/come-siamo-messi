@@ -1126,9 +1126,10 @@ for (const lang of LANG_LIST) {
       `ricchezza: ${wealthTitle}`
     );
 
+    // Il residuo di /regioni: entrate meno spese senza gli interessi sul debito (guida CPT, 5.3).
     const index = territorial.years.length - 1;
     const positive = territorial.regions.filter(
-      region => must(region.revenue.total[index], "entrate") - must(region.spending.total[index], "spese") > 0
+      region => must(region.revenue.total[index], "entrate") - (must(region.spending.total[index], "spese") - must(region.interest[index], "interessi")) > 0
     ).length;
     const regionsTitle = await title("regions");
     assert.match(regionsTitle, new RegExp(`\\b${positive}\\b.*\\b${territorial.regions.length}\\b`), `territori: ${regionsTitle}`);

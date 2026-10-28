@@ -2256,7 +2256,7 @@ dialog h3 { margin-top: 32px; }
   /* Una tendina per riga: a due colonne il testo utile era 135px. */
   .europe-controls { grid-template-columns: 1fr; }
   /* A 390px le tre pillole stanno su una riga con 10px di lato invece di 16. */
-  .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
+  .europe-unit-switch button { padding-inline: 10px; }
 }
 
 .account-ledger { display: none; }
@@ -2793,10 +2793,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    aggiunte in coda per non riscrivere quelle condivise. */
 
 /* Ventuno righe: la classifica che si scorre per trovare la propria regione può arrivare a una
-   schermata (D38), con barre da 18px (--chart-bar-compact). Una riga è alta 24px sul telefono e 28px
-   da 576px, dove le barre tornano a 22px; i 16px sono i margini della griglia della classifica, che
-   non ha l'asse dei valori (le cifre sono scritte accanto a ogni barra). */
-.regions-chart.tall { height: calc(21 * 24px + 16px); }
+   schermata (D38), con barre da 18px (--chart-bar-compact). Una riga è alta 21px sul telefono, dove
+   sopra la classifica c'è anche la fila degli anni e la scheda deve stare in una schermata (SITO-77),
+   e 28px da 576px, dove le barre tornano a 22px; i 16px sono i margini della griglia della classifica,
+   che non ha l'asse dei valori (le cifre sono scritte accanto a ogni barra). */
+.regions-chart.tall { height: calc(21 * 21px + 16px); }
+/* La fila degli anni della classifica sta in cima al palco: il palco ha già il suo margine sopra. */
+.regions-stage > .timeline-controls { margin-top: 0; }
 
 @media (min-width: 576px) {
   .regions-chart.tall { height: calc(21 * 28px + 16px); }

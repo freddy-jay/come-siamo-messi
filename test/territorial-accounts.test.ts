@@ -6,12 +6,17 @@ import {
   officialCptUrl,
   fetchOfficialText,
   parseCptCsv,
+  parseCptCategoryCsv,
+  populationUrl,
   buildSnapshot,
   validateSnapshot,
   SOURCE_FILES,
   REGION_CODES,
   LEVEL_IDS,
   FIRST_YEAR,
+  INTEREST_FILE,
+  POPULATION_FIRST_YEAR,
+  type CptCategoryRow,
   type CptRow,
   type TerritorialAccountsDraft
 } from "../scripts/sync-territorial-accounts.ts";
@@ -20,7 +25,7 @@ import { must } from "../src/site/errors.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { readSiteModule } from "../scripts/site-modules.ts";
 import { EN } from "../src/site/i18n/en.ts";
-import { residualChartLabels, residualTableRows } from "../src/site/regioni-model.ts";
+import { perHeadChartLabels, perHeadTableRows, rankPerHead, residual, spendingWithoutInterest } from "../src/site/regioni-model.ts";
 
 const REVENUE = SOURCE_FILES[0];
 
@@ -90,10 +95,12 @@ void test("parseCptCsv rifiuta intestazioni, categorie, livelli e numeri che non
 interface FixtureRows {
   revenue: CptRow[];
   spending: CptRow[];
+  interest: CptCategoryRow[];
+  population: Map<string, Map<number, number>>;
 }
 
 function fixtureRows(years = 24): FixtureRows {
-  const rows: FixtureRows = { revenue: [], spending: [] };
+  const rows: FixtureRows = { revenue: [], spending: [], interest: [], population: new Map() };
   REGION_CODES.forEach((code, regionIndex) => {
     const macro = Number(code) >= 13 && Number(code) <= 20 ? "Mezzogiorno" : "Centro-Nord";
     for (let offset = 0; offset < years; offset += 1) {
@@ -101,14 +108,29 @@ function fixtureRows(years = 24): FixtureRows {
         rows.revenue.push({ macro, code, name: `Regione ${code}`, level, year: FIRST_YEAR + offset, value: 100 + regionIndex + levelIndex + offset / 10 });
         rows.spending.push({ macro, code, name: `Regione ${code}`, level, year: FIRST_YEAR + offset, value: 90 + regionIndex + levelIndex });
       }
+      // La tavola per categoria: gli interessi e il totale, che torna con la somma dei tre livelli.
+      const year = FIRST_YEAR + offset;
+      rows.interest.push({ code, category: INTEREST_FILE.category, year, value: 5 });
+      rows.interest.push({ code, category: INTEREST_FILE.totalCategory, year, value: 3 * (90 + regionIndex) + 3 });
+      // Gli abitanti mancano solo nel primo anno, come Emilia-Romagna e Marche nel 2000.
+      if (year >= POPULATION_FIRST_YEAR || code !== "08") {
+        const people = rows.population.get(code) ?? new Map<number, number>();
+        people.set(year, 1_000_000 + regionIndex);
+        rows.population.set(code, people);
+      }
     }
   });
   return rows;
 }
 
+// Le tre cose che i fixture aggiungono ai due totali: la tavola degli interessi, gli abitanti e l’indirizzo Eurostat.
+function extra(rows: FixtureRows): { interestRows: CptCategoryRow[]; population: Map<string, Map<number, number>>; populationUrl: string } {
+  return { interestRows: rows.interest, population: rows.population, populationUrl: populationUrl(FIRST_YEAR + 23).href };
+}
+
 void test("buildSnapshot somma i tre livelli di amministrazione e conserva anni, territori e fonte", () => {
   const rows = fixtureRows();
-  const snapshot = buildSnapshot({ revenueRows: rows.revenue, spendingRows: rows.spending, retrievedAt: "2026-09-07T10:00:00.000Z" });
+  const snapshot = buildSnapshot({ ...extra(rows), revenueRows: rows.revenue, spendingRows: rows.spending, retrievedAt: "2026-09-07T10:00:00.000Z" });
   assert.equal(snapshot.years.length, 24);
   assert.deepEqual(
     snapshot.regions.map(region => region.code),
@@ -131,13 +153,13 @@ void test("buildSnapshot somma i tre livelli di amministrazione e conserva anni,
 
 void test("validateSnapshot rifiuta livelli mancanti, identità violate, territori inattesi e tavole non ufficiali", () => {
   const rows = fixtureRows();
-  const good = buildSnapshot({ revenueRows: rows.revenue, spendingRows: rows.spending });
+  const good = buildSnapshot({ ...extra(rows), revenueRows: rows.revenue, spendingRows: rows.spending });
   assert.doesNotThrow(() => {
     validateSnapshot(good);
   });
-  assert.throws(() => buildSnapshot({ revenueRows: rows.revenue.slice(1), spendingRows: rows.spending }), /Manca un livello/);
+  assert.throws(() => buildSnapshot({ ...extra(rows), revenueRows: rows.revenue.slice(1), spendingRows: rows.spending }), /Manca un livello/);
   assert.throws(
-    () => buildSnapshot({ revenueRows: [...rows.revenue, must(rows.revenue[0], "prima riga di rows.revenue")], spendingRows: rows.spending }),
+    () => buildSnapshot({ ...extra(rows), revenueRows: [...rows.revenue, must(rows.revenue[0], "prima riga di rows.revenue")], spendingRows: rows.spending }),
     /duplicato/
   );
   // Le varianti sotto ricostruiscono lo snapshot buono con un solo valore alterato: i
@@ -261,28 +283,111 @@ void test("la nota sul Lazio cita la guida CPT del 2007 e l'aggiornamento del 20
   );
 });
 
-// Il residuo si arrotonda una volta sola: la colonna dei valori del grafico e la tabella lo scrivono
-// uguale, per ogni anno e ogni territorio. Prima il grafico riceveva miliardi già arrotondati a due
-// decimali e li riarrotondava a uno: Veneto 2023 era +13,3 nel grafico e +13,2 nella tabella.
-void test("il grafico e la tabella del residuo scrivono la stessa cifra, ogni anno e ogni territorio", async () => {
+async function localSnapshot(): Promise<TerritorialAccountsSnapshot> {
   const path = fileURLToPath(new URL("../public/data/territorial-accounts.json", import.meta.url));
   const snapshot: unknown = JSON.parse(await readFile(path, "utf8"));
   if (!isTerritorialAccountsSnapshot(snapshot)) throw new SnapshotShapeError(path, "Snapshot territorial-accounts.json non nella forma attesa");
-  const accounts: TerritorialAccountsSnapshot = snapshot;
+  return snapshot;
+}
+
+// Il residuo per abitante si arrotonda una volta sola: la colonna dei valori del grafico e la tabella lo
+// scrivono uguale, per ogni anno e ogni territorio.
+void test("il grafico e la tabella del residuo per abitante scrivono la stessa cifra, ogni anno e ogni territorio", async () => {
+  const accounts = await localSnapshot();
+  const names = new Map(accounts.regions.map(region => [region.code, region.name]));
   for (const locale of ["it-IT", "en-GB"]) {
     for (const year of accounts.years) {
-      const chart = new Map<string, string>(residualChartLabels(accounts, year, locale).map(row => [row.name, row.label]));
-      const table = residualTableRows(accounts, year, locale);
+      const chart = new Map<string, string>(perHeadChartLabels(accounts, year, locale).map(row => [must(names.get(row.code), row.code), row.label]));
+      const table = perHeadTableRows(accounts, year, locale);
       assert.equal(chart.size, table.length, `${year}: stesse righe`);
       for (const [name, , , cell] of table) assert.equal(chart.get(name), cell, `${locale} ${year} ${name}`);
     }
   }
-  const cells = new Map(residualTableRows(accounts, 2023, "it-IT").map(([name, , , cell]) => [name, cell]));
-  assert.equal(cells.get("Veneto"), "+13,2");
-  assert.equal(cells.get("Emilia Romagna"), "+13,3");
   // La pagina usa queste due funzioni, e nessun arrotondamento a parte prima di ECharts.
   const source = readSiteModule("regioni.ts");
-  assert.match(source, /residualChartLabels\(accounts, year, locale\)/);
-  assert.match(source, /residualTableRows\(accounts, year, locale\)/);
+  assert.match(source, /perHeadChartLabels\(accounts, year, locale\)/);
+  assert.match(source, /perHeadTableRows\(accounts, year, locale\)/);
   assert.doesNotMatch(source, /toFixed\(/, "nessun valore arrotondato prima del grafico");
+});
+
+// I totali CPT non comprendono prestiti né la loro restituzione, ma la spesa comprende gli interessi sul
+// debito, che i CPT attribuiscono alla regione di chi detiene i titoli. Il residuo della pagina li toglie
+// (la correzione della guida CPT, 5.3), e la tavola degli interessi deve contare la stessa spesa dei totali.
+void test("gli interessi sono una parte della spesa e il residuo li toglie", async () => {
+  const accounts = await localSnapshot();
+  assert.ok(accounts.source.datasets.some(dataset => dataset.code === INTEREST_FILE.code && dataset.category === INTEREST_FILE.category));
+  const latest = accounts.years.length - 1;
+  let interest = 0;
+  for (const region of accounts.regions) {
+    const value = must(region.interest[latest], `interessi di ${region.name}`);
+    interest += value;
+    assert.ok(value >= 0 && value < must(region.spending.total[latest], region.name), `${region.name}: interessi dentro la spesa`);
+    assert.equal(
+      residual(region, latest),
+      must(region.revenue.total[latest], region.name) - spendingWithoutInterest(region, latest),
+      `${region.name}: residuo senza interessi`
+    );
+  }
+  // Gli interessi della PA superano i 40 miliardi l'anno: meno vuol dire che è cambiata la riga letta.
+  assert.ok(interest > 40_000, `interessi ${interest} milioni: riga o unità cambiate?`);
+  const lombardia = must(
+    accounts.regions.find(region => region.name === "Lombardia"),
+    "Lombardia"
+  );
+  assert.ok(must(lombardia.interest[latest], "Lombardia") > interest / 10, "la Lombardia porta più di un decimo degli interessi");
+});
+
+// Gli abitanti vengono da Eurostat, ci sono per tutti i 21 territori dal 2001 e la classifica per abitante
+// si fa solo in quegli anni.
+void test("gli abitanti Eurostat coprono ogni territorio dal 2001 e la classifica per abitante parte da lì", async () => {
+  const accounts = await localSnapshot();
+  assert.equal(accounts.source.population.code, "demo_r_d2jan");
+  assert.equal(new URL(accounts.source.population.url).hostname, "ec.europa.eu");
+  for (const region of accounts.regions)
+    region.population.forEach((people, index) => {
+      const year = must(accounts.years[index], `anno ${index}`);
+      if (year >= POPULATION_FIRST_YEAR) assert.ok(typeof people === "number" && people > 100_000, `${region.name} ${year}: ${String(people)} abitanti`);
+    });
+  assert.deepEqual(rankPerHead(accounts, FIRST_YEAR), [], "nel 2000 mancano Emilia-Romagna e Marche: niente classifica");
+  const latest = must(accounts.years.at(-1), "ultimo anno");
+  const rows = rankPerHead(accounts, latest);
+  assert.equal(rows.length, 21);
+  // Gli abitanti dei 21 territori sommati fanno l'Italia: fra 55 e 62 milioni.
+  const people = rows.reduce((sum, row) => sum + row.population, 0);
+  assert.ok(people > 55_000_000 && people < 62_000_000, `${people} abitanti in Italia`);
+});
+
+void test("parseCptCategoryCsv tiene solo gli interessi e il totale, e rifiuta le righe che non riconosce", () => {
+  const header = "Territorio;Regione per Dettaglio;Categoria Spese;Anno;S - Consolidato PA";
+  const text = [
+    header,
+    `92 - Mezzogiorno;19 - Sicilia;S - 301 - Spese di personale;2023;10239,96`,
+    `92 - Mezzogiorno;19 - Sicilia;${INTEREST_FILE.category};2023;1779,44`,
+    `92 - Mezzogiorno;19 - Sicilia;${INTEREST_FILE.totalCategory};2023;74537,78`,
+    ""
+  ].join("\r\n");
+  assert.deepEqual(parseCptCategoryCsv(text, INTEREST_FILE), [
+    { code: "19", category: INTEREST_FILE.category, year: 2023, value: 1779.44 },
+    { code: "19", category: INTEREST_FILE.totalCategory, year: 2023, value: 74537.78 }
+  ]);
+  assert.throws(() => parseCptCategoryCsv(text.replace("Anno", "Year"), INTEREST_FILE), /Intestazione/);
+  assert.throws(() => parseCptCategoryCsv(text.replace("1779,44", "1.779,44"), INTEREST_FILE), /non riconosciuti/);
+  assert.throws(
+    () => parseCptCategoryCsv([header, `92 - Mezzogiorno;19 - Sicilia;S - 301 - Spese di personale;2023;1`].join("\n"), INTEREST_FILE),
+    /nessuna riga/
+  );
+});
+
+void test("buildSnapshot rifiuta una tavola degli interessi che non torna con i totali e abitanti mancanti dopo il 2000", () => {
+  const rows = fixtureRows();
+  const shifted = rows.interest.map(row =>
+    row.category === INTEREST_FILE.totalCategory && row.code === "03" && row.year === 2010 ? { ...row, value: row.value + 50 } : row
+  );
+  assert.throws(() => buildSnapshot({ ...extra(rows), interestRows: shifted, revenueRows: rows.revenue, spendingRows: rows.spending }), /non tornano/);
+  const missing = new Map(rows.population);
+  const lombardia = new Map(must(missing.get("03"), "abitanti 03"));
+  lombardia.delete(2015);
+  missing.set("03", lombardia);
+  assert.throws(() => buildSnapshot({ ...extra(rows), population: missing, revenueRows: rows.revenue, spendingRows: rows.spending }), /Abitanti incompleti/);
+  assert.equal(populationUrl(2023).searchParams.getAll("geo").length, 21, "la richiesta a Eurostat chiede i 21 territori");
 });

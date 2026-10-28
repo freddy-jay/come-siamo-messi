@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <meta name="description" content="Residuo fiscale per abitante regione per regione: quali regioni versano più di quanto ricevono, senza gli interessi sul debito, e com’è cambiato dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.">
     <link rel="canonical" href="https://www.comesiamomessi.it/regioni">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/regioni">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/regioni">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?">
-    <meta property="og:description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <meta property="og:description" content="Residuo fiscale per abitante regione per regione: quali regioni versano più di quanto ricevono, senza gli interessi sul debito, e com’è cambiato dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.">
     <meta property="og:url" content="https://www.comesiamomessi.it/regioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,11 +25,10 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,22 +70,30 @@
           </div>
           <!-- La risposta in cifre la scrive npm run build:leads da territorial-accounts.json (regionsLead,
                regioni-model.ts); regioni.js la riscrive solo quando il lettore sceglie un altro anno. -->
-          <p><b data-regions-lead data-lead="regions">Nel 2023, 9 territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.</b> <span data-lead="regions-ends">In cima Lombardia, con un residuo di +52,5 mld €; in fondo Sicilia, con −17,5 mld €.</span> La differenza fra quanto un territorio versa e quanto riceve si chiama <a class="term-link" href="/vocabolario#residuo-fiscale">residuo fiscale</a>: è un calcolo del portale sui Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio.</p>
+          <p><b data-regions-lead data-lead="regions">Nel 2023, per abitante, in cima c’è Lombardia, che ha versato 6.970 € più di quanto ha ricevuto; in fondo Sardegna, che ha ricevuto 4.210 € più di quanto ha versato.</b> <span data-lead="regions-ends">12 territori su 21 (19 regioni più Trento e Bolzano) versano più di quanto ricevono.</span> La differenza fra quanto un territorio versa e quanto riceve si chiama <a class="term-link" href="/vocabolario#residuo-fiscale">residuo fiscale</a>: qui è senza gli interessi sul debito e per abitante, calcoli del portale sui Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio e sugli abitanti Eurostat.</p>
         </div>
         <div id="regions-explorer" data-regions aria-busy="true">
           <p class="visually-hidden">Caricamento dei dati ufficiali…</p>
-          <!-- Sagoma: la scheda leggera come la disegna regioni.js (domanda, risposta, classifica alla sua
-               altezza, didascalia, dettagli) e i due dettagli della pagina; il primo disegno la sostituisce
-               senza spostare lo schermo. Risposta e didascalia le scrive npm run build:leads. -->
+          <!-- Sagoma: le tre schede come le disegna regioni.js (la classifica per abitante alla sua altezza,
+               la linea della regione scelta, entrate e spese); il primo disegno le sostituisce senza
+               spostare lo schermo. Risposta e didascalia della prima le scrive npm run build:leads. -->
           <div aria-hidden="true" inert>
           <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
-            <header class="playground-head"><div><h2>Quali territori versano più di quanto ricevono?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regioni più Trento e Bolzano</span><b data-lead="regions-card-value">9 su 21</b></div></div></div></header>
-            <div class="playground-stage regions-stage"><div class="regions-chart tall"></div></div>
-            <p class="card-caption" data-lead="regions-caption">Entrate meno spese, miliardi di euro, 2023: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
+            <header class="playground-head"><div><h2>Quanto versa o riceve ogni regione, a testa?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">Lombardia, 2023, per abitante</span><b data-lead="regions-card-value">+6.970 €</b></div></div></div></header>
+            <div class="playground-stage regions-stage"><div class="timeline-controls"></div><div class="regions-chart tall"></div></div>
+            <p class="card-caption" data-lead="regions-caption">Senza interessi, euro a testa, 2023: calcolo del portale. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
             <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
           </article>
-          <details class="page-detail"><summary>Di più: com’è cambiato ogni territorio dal 2000</summary></details>
-          <details class="page-detail"><summary>Altre domande sulle regioni</summary></details>
+          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><h2>Com’è cambiata la tua regione dal 2001?</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage regions-stage"><div class="analysis-echart"></div></div>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
+          </article>
+          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
+            <header class="playground-head"><div><h2>Perché? Quanto entra e quanto si spende</h2><div class="playground-answer"></div></div></header>
+            <div class="playground-stage regions-stage"><div class="regions-bars"></div></div>
+            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
+          </article>
           </div>
         </div>
         <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Catalogo open CPT</a></p></noscript>
@@ -95,7 +102,7 @@
     </main>
 
     <footer data-footer>
-      <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate e spese sono della fonte, la differenza è un calcolo del portale. La spesa dello Stato per regione viene dalla Spesa Statale Regionalizzata pubblicata da BDAP (MEF).</p>
+      <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate, spese e interessi sono della fonte, la differenza senza interessi è un calcolo del portale. Gli abitanti di ogni territorio vengono da Eurostat; la divisione per abitanti è un calcolo del portale.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -135,7 +142,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

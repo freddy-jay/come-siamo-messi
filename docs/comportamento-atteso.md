@@ -389,25 +389,26 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 ### All'apertura
 
 - **REG-01.** Aprire la pagina → l'`h1` è «Quali regioni versano più di quanto ricevono?», con sopra l'occhiello «Conti Pubblici Territoriali · Presidenza del Consiglio» [#40; D9].
-- **REG-02.** Leggere la prima frase → «Nel <anno>, <n> territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.» in grassetto, poi «In cima <regione>, con un residuo di +<x> mld €; in fondo <regione>, con −<y> mld €.», per l'anno scelto [#40]. (selettore: `[data-regions-lead]`, `[data-lead="regions-ends"]`)
-- **REG-03.** Subito dopo → la definizione del residuo fiscale, detto calcolo del portale sui Conti Pubblici Territoriali (CPT); la definizione si legge anche con JavaScript spento [#40]; «residuo fiscale» porta al vocabolario, in italiano e in inglese [#33; integrazione 903cd4a].
-- **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; la scheda della classifica non ha comandi sopra il grafico; il primo comando è «Dettagli, metodo e fonte», sotto la didascalia [D38]; la classifica parte sotto la frase [#40].
+- **REG-02.** Leggere la prima frase → «Nel <anno>, per abitante, in cima c'è <regione>, che ha versato <x> € più di quanto ha ricevuto; in fondo <regione>, che ha ricevuto <y> € più di quanto ha versato.» in grassetto, poi «<n> territori su 21 (19 regioni più Trento e Bolzano) versano più di quanto ricevono.», per l'anno scelto; gli euro a testa sono arrotondati alle decine e hanno il separatore delle migliaia [#40; rethink regioni]. (selettore: `[data-regions-lead]`, `[data-lead="regions-ends"]`)
+- **REG-03.** Subito dopo → la definizione del residuo fiscale: senza gli interessi sul debito e per abitante, calcoli del portale sui Conti Pubblici Territoriali (CPT) e sugli abitanti Eurostat; la definizione si legge anche con JavaScript spento [#40]; «residuo fiscale» porta al vocabolario, in italiano e in inglese [#33; integrazione 903cd4a].
+- **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; nella prima scheda, sotto la risposta, la fila degli anni (gli ultimi tre e «Tutti gli anni ▾»), poi la classifica; la classifica parte sotto la frase [#40; rethink regioni].
 - **REG-05.** A 1280 px → l'apertura del sito su due colonne (occhiello e titolo, frase), allineate in alto entro 8 px [#40; D9].
 
 ### Controlli
 
-- **REG-06.** Nella classifica scegliere un anno da «Tutti gli anni ▾» (dentro «Dettagli, metodo e fonte») → classifica, frase in cima, didascalia e tabella passano a quell'anno [#40; D38]. La scelta va nell'indirizzo (`?anno`) [D30]. (selettore: «Tutti gli anni», `[data-all-years]`, dentro `details.card-details`)
-- **REG-07.** Guardare la classifica a 390 px → tutti i 21 nomi e tutti i 21 valori sono scritti, col segno e il meno vero; un asse solo per tutte le righe: ogni barra è lunga quanto il suo valore; niente tacche, le cifre stanno sulle righe [D38]; le barre corte restano corte, non si allungano per farsi vedere [#40].
-- **REG-08.** Toccare una regione nella classifica, sul nome o in un punto qualsiasi della riga → «Di più: com'è cambiato ogni territorio dal 2000», chiuso, si apre sulla storia di quella regione e la pagina ci arriva [D38] [#40].
+- **REG-06.** Nella prima scheda scegliere un anno dalla fila degli anni o da «Tutti gli anni ▾» → classifica, frase in cima, risposta, didascalia, tabella e le altre due schede passano a quell'anno; gli anni vanno dal primo con gli abitanti Eurostat di tutti i territori (2001) all'ultimo CPT. La scelta va nell'indirizzo (`?anno`) [D30]. (selettore: `#regions-residual .year-chip[data-year]`, `[data-all-years]`)
+- **REG-07.** Guardare la classifica a 390 px → tutti i 21 nomi e tutti i 21 valori in euro a testa sono scritti, col segno e il meno vero; un asse solo per tutte le righe: ogni barra è lunga quanto il suo valore; niente tacche, le cifre stanno sulle righe; le barre sono grigie tranne quella della regione scelta, l'unica nel colore della risposta [D38; rethink regioni].
+- **REG-08.** Toccare una regione nella classifica, sul nome o in un punto qualsiasi della riga → la risposta della prima scheda, la riga in evidenza e le altre due schede passano a quella regione, senza spostare la pagina; la scelta va nell'indirizzo (`?regione`) [rethink regioni].
 - **REG-09.** Sotto la classifica la didascalia chiude con «Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.»; nei dettagli la nota sul Lazio (i CPT assegnano la spesa per personale, acquisti e investimenti alla regione dove stanno uffici e opere, quindi le sedi centrali dei ministeri a Roma contano come spesa del Lazio), col collegamento alla Guida ai Conti Pubblici Territoriali, paragrafo 5.1, che si apre in una scheda nuova. La riga dice la regola, non quanto pesa [#40].
-- **REG-10.** Nella storia di una regione (in «Di più») cambiare «Territorio» o l'anno → grafico, risposta e cifre seguono; il menu del territorio è l'unica fila di comandi, sopra il grafico; entrate e spese stanno fra le cifre dei dettagli. «Mostra» ritirato con D38: una serie per grafico [#40]. (selettore: `#regions-history [data-control="region"]`, la fila degli anni `.year-chip[data-year]`, `[data-regions-show]`)
-- **REG-11.** Aprire «Altre domande sulle regioni», dove sta «Quanto spende lo Stato in ogni regione?» → il grafico nasce all'apertura, con la spesa dello Stato per regione (BDAP); cambiare «Misura» («Per abitante», «In miliardi», «% del PIL») o «Anno» → il grafico segue [#40]. Misura e anno vanno nell'indirizzo (`?misura`, `?anno`) [D30]. (selettore: `#regions-state`, `[data-regions-measure]`, la fila degli anni)
-- **REG-12.** Nella spesa dello Stato in miliardi → l'asse si ferma alla regione più alta, non al totale Italia [#40]. Ritirato con D38: «con tacche intere», l'asse non ha più etichette e le cifre stanno sulle barre.
-- **REG-13.** Nella spesa dello Stato → la didascalia avverte: «Solo il bilancio dello Stato (BDAP): non la spesa pubblica totale, quindi non si confronta con il residuo.» (da confermare la frase) [integrazione aaf06e26].
+- **REG-10.** Nella seconda scheda, «Com'è cambiata la tua regione dal 2001?», cambiare «Regione» → la linea del residuo per abitante dal 2001, la risposta («<x> € nel 2001, <y> € nel <anno>») e la tabella seguono; la classifica sopra mette in evidenza la stessa regione. Toccare un anno sulla linea → tutte le schede passano a quell'anno [rethink regioni]. (selettore: `#regions-history [data-control="region"]`)
+- **REG-11.** Nella seconda scheda, «Confronta due anni» o trascinare sulla linea → la fascia fra i due anni e il riquadro del confronto con la differenza in euro a testa; dove l'indice ISTAT copre i due anni, anche la differenza in euro di oggi. Il confronto va nell'indirizzo (`?da.regione=`, `?a.regione=`) [rethink regioni; D30].
+- **REG-12.** Nella terza scheda, «Perché? Quanto entra e quanto si spende» → due barre con nome, «Entrate pubbliche» e «Spese pubbliche, senza interessi», in euro a testa per la regione e l'anno scelti, sulla stessa scala per tutte le regioni e tutti gli anni; la didascalia dice i valori dell'Italia; nei dettagli gli interessi attribuiti alla regione, a testa [rethink regioni].
+- **REG-13.** Ritirato con il rethink di /regioni: la spesa dello Stato per regione (BDAP) non sta più sulla pagina, perché ha un perimetro diverso dal residuo e la scheda stessa diceva di non confrontarla.
 - **REG-14.** Aprire «Dettagli, metodo e fonte» in una scheda → la tabella scorre dentro il suo riquadro e il piede della scheda resta dentro la scheda [#40 c.6].
-- **REG-15.** Aprire «Dettagli, metodo e fonte» di ogni scheda → il metodo; in quelle della classifica e della storia, la frase sul paragrafo 5.3 della guida CPT: senza correzioni la differenza fra entrate e spese non dà residui fiscali significativi [#40].
+- **REG-15.** Aprire «Dettagli, metodo e fonte» di ogni scheda → il metodo: che cosa c'è dentro (né prestiti né la loro restituzione), perché togliamo gli interessi (i CPT li contano nella regione di chi possiede i titoli; quanti sono nell'ultimo anno e le due regioni con più interessi), il paragrafo 5.3 della guida CPT, la divisione per abitanti Eurostat e perché le schede partono dal 2001 [#40; rethink regioni].
 - **REG-16.** Fare una scelta, cambiare tema, poi cambiare di nuovo anno → la pagina si è rimontata e ha tenuto le scelte del lettore, rilette dall'indirizzo [D30]; dopo, ogni cambio risponde una volta sola, menu e titoli restano coerenti, la console è pulita [#40 c.5].
-- **REG-17.** Cercare i comandi → qui non ci sono «Come pubblicato / Rivalutato a oggi» né «Confronta due anni»; «Condividi» sta nel piede di ogni scheda, le scelte (anno, regione, misura) vanno nell'indirizzo e il link IT/EN le porta; a pagina appena aperta l'indirizzo non ha parametri [#40; D30; D36].
+- **REG-17.** Cercare i comandi → qui non c'è «Come pubblicato / Rivalutato a oggi»; «Confronta due anni» sta nella seconda scheda; «Condividi» sta nel piede di ogni scheda, le scelte (anno, regione) vanno nell'indirizzo e il link IT/EN le porta; a pagina appena aperta l'indirizzo non ha parametri [#40; D30; D36; rethink regioni].
+- **REG-23.** Nella tabella della prima scheda → per ogni territorio entrate, spese senza interessi e residuo in euro a testa, poi il residuo in miliardi senza e con gli interessi: la differenza come la si leggerebbe sui totali pubblicati resta raggiungibile [rethink regioni].
 
 ### Da non vedere mai
 
@@ -416,6 +417,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **REG-20.** Una percentuale del residuo fiscale (una grandezza che cambia segno) [brief 4].
 - **REG-21.** Un nome o un valore mancante nella classifica a 390 px [#40].
 - **REG-22.** Una frase che dice quanto pesa l'effetto delle sedi centrali sul residuo del Lazio [#40].
+- **REG-24.** Un residuo per abitante del 2000, o di un anno senza gli abitanti di tutti i territori: le schede per abitante partono dal 2001 [rethink regioni].
 
 ## Europa (`/europa`)
 
@@ -791,7 +793,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - HOME-16: una scheda senza snapshot resta con domanda e fonte.
 - LAV-06, CRE-06: tessere e frase in cima seguono il governo scelto.
 - LAV-07: il tocco su una fascia evidenzia il governo.
-- REG-13: la frase che avverte che la spesa dello Stato non si confronta con le schede sopra.
 - EUR-06: il passaggio automatico all'ultimo anno comune, con l'avviso.
 - EUR-08: la misura che torna alla quota sul PIL, con l'avviso.
 - EUR-13, CRE-08: il limite di paesi nella scelta e la nota che lo dice.

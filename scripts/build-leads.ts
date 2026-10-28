@@ -348,10 +348,10 @@ function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regions
   return year === undefined ? null : regionsLead(t, locale, accounts, year);
 }
 
-function regionsAnswerFor({ t }: LeadContext): CardFigure | null {
+function regionsAnswerFor({ t, locale }: LeadContext): CardFigure | null {
   const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
   const year = accounts.years.at(-1);
-  return year === undefined ? null : residualAnswer(t, accounts, year);
+  return year === undefined ? null : residualAnswer(t, locale, accounts, year);
 }
 
 function regionsCaptionFor({ t }: LeadContext): string | null {

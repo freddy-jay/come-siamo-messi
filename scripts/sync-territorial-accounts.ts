@@ -1,16 +1,20 @@
 // Conti Pubblici Territoriali (CPT): entrate e spese del settore pubblico in ogni
 // regione, pubblicati dalla Presidenza del Consiglio dei Ministri (Dipartimento per
 // le politiche di coesione). NON è una fonte BDAP: è la fonte esterna dichiarata
-// della pagina "Regioni". Qui scarichiamo solo le due tavole dei totali per
-// tipologia di amministrazione (universo PA consolidato) e conserviamo i valori
-// come pubblicati, in milioni di euro. Il residuo fiscale (entrate meno spese) NON
-// è in questo file: lo calcola la pagina e lo dichiara come calcolo del portale.
+// della pagina "Regioni". Qui scarichiamo le due tavole dei totali per tipologia di
+// amministrazione (universo PA consolidato), la riga degli interessi della tavola
+// delle spese per categoria economica e, da Eurostat, gli abitanti di ogni
+// territorio; conserviamo i valori come pubblicati, in milioni di euro e in persone.
+// Il residuo fiscale (entrate meno spese, senza gli interessi) e i valori per
+// abitante NON sono in questo file: li calcola la pagina e li dichiara come calcoli
+// del portale.
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { must } from "../src/site/errors.ts";
 import { ScriptError, OfficialHostError, SnapshotShapeError } from "./errors.ts";
-import type { TerritorialAccountsSnapshot, TerritorialDataset, TerritorialLevel, TerritorialSource } from "../src/site/types.ts";
+import { decodeDataset, fetchOfficialJson, officialEurostatUrl, type EurostatSpec, type FetchLike } from "./sync-europe.ts";
+import type { TerritorialAccountsSnapshot, TerritorialDataset, TerritorialLevel, TerritorialPopulationSource, TerritorialSource } from "../src/site/types.ts";
 
 const SNAPSHOT_PATH = "public/data/territorial-accounts.json";
 const DEFAULT_OUTPUT = fileURLToPath(new URL(`../${SNAPSHOT_PATH}`, import.meta.url));
@@ -28,9 +32,10 @@ export const LICENSE = {
   termsUrl: "https://politichecoesione.governo.it/it/note-legali/"
 } as const;
 
-// Le due tavole del catalogo: "revenue" sono le entrate, "spending" le spese. Ogni
-// riga dello snapshot appartiene a una delle due.
-export type DatasetId = "revenue" | "spending";
+// Le due tavole dei totali: "revenue" sono le entrate, "spending" le spese. Ogni serie
+// per livello dello snapshot appartiene a una delle due. "interest" è la terza tavola, quella
+// della riga degli interessi.
+export type DatasetId = "revenue" | "spending" | "interest";
 const DATASET_IDS = ["revenue", "spending"] as const;
 
 // Una tavola del catalogo open CPT: quali colonne leggere e quale riga di totale tenere.
@@ -64,6 +69,74 @@ export const SOURCE_FILES = [
     valueColumn: "S - Consolidato PA"
   }
 ] as const satisfies readonly SourceFileSpec[];
+
+// La tavola delle spese per categoria economica (catalogo open CPT, pagina 4): non ha la colonna
+// della tipologia di soggetti, solo il consolidato PA per territorio. Se ne tengono due righe: gli
+// interessi, che la pagina toglie dalla spesa (la guida CPT del 2007, paragrafo 5.3, dice che senza
+// questa correzione la differenza non è un residuo fiscale in senso stretto), e il totale, che deve
+// tornare con quello della tavola SP_PA_TS_CETOT: è la prova che le due tavole contano la stessa spesa.
+export interface CategoryFileSpec {
+  readonly id: DatasetId;
+  readonly code: string;
+  readonly url: string;
+  readonly categoryColumn: string;
+  readonly category: string;
+  readonly totalCategory: string;
+  readonly valueColumn: string;
+}
+
+export const INTEREST_FILE = {
+  id: "interest",
+  code: "SP_PA_CE",
+  url: "https://politichecoesione.governo.it/media/tahjvwzn/sp_pa_ce.csv",
+  categoryColumn: "Categoria Spese",
+  category: "S - 364 - Interessi e altri oneri finanziari",
+  totalCategory: "S - 445 - TOTALE SPESA",
+  valueColumn: "S - Consolidato PA"
+} as const satisfies CategoryFileSpec;
+
+// Gli abitanti al 1° gennaio per regione NUTS 2, Eurostat (demo_r_d2jan). In NUTS 2 Bolzano (ITH1) e
+// Trento (ITH2) sono due regioni, come nei CPT: i 21 territori si accoppiano uno a uno, senza stime.
+export const POPULATION_SPEC = {
+  id: "population",
+  code: "demo_r_d2jan",
+  filters: { freq: "A", unit: "NR", sex: "T", age: "TOTAL" }
+} as const satisfies EurostatSpec;
+const EUROSTAT_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/";
+export const NUTS_CODES = {
+  "01": "ITC1",
+  "02": "ITC2",
+  "03": "ITC4",
+  "05": "ITH3",
+  "06": "ITH4",
+  "07": "ITC3",
+  "08": "ITH5",
+  "09": "ITI1",
+  "10": "ITI2",
+  "11": "ITI3",
+  "12": "ITI4",
+  "13": "ITF1",
+  "14": "ITF2",
+  "15": "ITF3",
+  "16": "ITF4",
+  "17": "ITF5",
+  "18": "ITF6",
+  "19": "ITG1",
+  "20": "ITG2",
+  "21": "ITH2",
+  "22": "ITH1"
+} as const satisfies Readonly<Record<string, string>>;
+// Dal 2001 Eurostat pubblica tutti i 21 territori con i confini di oggi; nel 2000 mancano Emilia-Romagna
+// e Marche (i comuni dell'Alta Valmarecchia sono passati dalle Marche all'Emilia-Romagna nel 2009).
+export const POPULATION_FIRST_YEAR = 2001;
+
+export function populationUrl(lastYear: number): URL {
+  const url = officialEurostatUrl(EUROSTAT_API + POPULATION_SPEC.code, { reason: "Fonte Eurostat non ufficiale rifiutata" });
+  for (const [key, value] of Object.entries({ lang: "EN", ...POPULATION_SPEC.filters, sinceTimePeriod: String(FIRST_YEAR), untilTimePeriod: String(lastYear) }))
+    url.searchParams.set(key, value);
+  for (const geo of Object.values(NUTS_CODES)) url.searchParams.append("geo", geo);
+  return url;
+}
 
 export const LEVELS = {
   "Amministrazioni Centrali": "central",
@@ -134,6 +207,8 @@ export interface TerritorialRegionDraft {
   readonly macro: string;
   readonly revenue: TerritorialSeriesDraft;
   readonly spending: TerritorialSeriesDraft;
+  readonly interest: readonly number[];
+  readonly population: readonly (number | null)[];
 }
 
 export interface TerritorialAccountsDraft {
@@ -230,13 +305,79 @@ export function parseCptCsv(text: string, spec: SourceFileSpec): CptRow[] {
   return rows;
 }
 
+// Una riga della tavola per categoria economica: niente livello, la categoria resta scritta.
+export interface CptCategoryRow {
+  readonly code: string;
+  readonly category: string;
+  readonly year: number;
+  readonly value: number;
+}
+
+function hasFiveCells(cells: readonly string[]): cells is readonly [string, string, string, string, string] {
+  return cells.length === 5;
+}
+
+// La tavola SP_PA_CE: stesso separatore, stessi decimali e stessi territori delle altre, cinque colonne
+// invece di sei. Si tengono solo le due righe di INTEREST_FILE; ogni altra anomalia è un errore.
+export function parseCptCategoryCsv(text: string, spec: CategoryFileSpec): CptCategoryRow[] {
+  const lines = text.split(/\r?\n/);
+  const header = must(lines[0], `riga di intestazione di ${spec.code}`)
+    .split(";")
+    .map(cell => cell.trim());
+  const expected = ["Territorio", "Regione per Dettaglio", spec.categoryColumn, "Anno", spec.valueColumn];
+  if (header.join("|") !== expected.join("|")) throw new SnapshotShapeError(spec.url, `Intestazione inattesa in ${spec.code}: ${header.join(";")}`);
+  const rows: CptCategoryRow[] = [];
+  for (const [index, line] of lines.slice(1).entries()) {
+    const cells = line.split(";").map(cell => cell.trim());
+    if (cells.every(cell => cell === "")) continue;
+    if (!hasFiveCells(cells)) throw new SnapshotShapeError(spec.url, `${spec.code}, riga ${index + 2}: ${cells.length} campi invece di ${expected.length}`);
+    const [, regionRaw, category, yearRaw, valueRaw] = cells;
+    if (category !== spec.category && category !== spec.totalCategory) continue;
+    const region = /^(\d{2}) - (.+)$/.exec(regionRaw);
+    const value = Number(valueRaw.replace(",", "."));
+    if (!region || !/^\d{4}$/.test(yearRaw) || !/^-?\d+(,\d+)?$/.test(valueRaw) || !Number.isFinite(value))
+      throw new SnapshotShapeError(spec.url, `${spec.code}, riga ${index + 2}: valori non riconosciuti (${line})`);
+    rows.push({ code: must(region[1], `codice del territorio alla riga ${index + 2} di ${spec.code}`), category, year: Number(yearRaw), value });
+  }
+  if (!rows.some(row => row.category === spec.category)) throw new SnapshotShapeError(spec.url, `${spec.code}: nessuna riga "${spec.category}"`);
+  return rows;
+}
+
+// Gli abitanti decodificati da Eurostat, per codice CPT e anno. Un valore che Eurostat non pubblica
+// resta fuori dalla mappa e nello snapshot diventa null.
+export function parsePopulation(data: unknown): ReadonlyMap<string, ReadonlyMap<number, number>> {
+  const byNuts = new Map<string, string>(Object.entries(NUTS_CODES).map(([code, nuts]) => [nuts, code]));
+  const out = new Map<string, Map<number, number>>();
+  for (const observation of decodeDataset(data, POPULATION_SPEC)) {
+    const code = byNuts.get(observation.geo);
+    if (code === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, `Regione Eurostat inattesa: ${observation.geo}`);
+    if (observation.value === null) continue;
+    if (!Number.isInteger(observation.value) || observation.value <= 0)
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Abitanti non validi: ${observation.geo} ${observation.year}`);
+    const series = out.get(code) ?? new Map<number, number>();
+    series.set(observation.year, observation.value);
+    out.set(code, series);
+  }
+  return out;
+}
+
 export interface BuildSnapshotOptions {
   readonly revenueRows: readonly CptRow[];
   readonly spendingRows: readonly CptRow[];
+  readonly interestRows: readonly CptCategoryRow[];
+  readonly population: ReadonlyMap<string, ReadonlyMap<number, number>>;
+  readonly populationUrl: string;
   readonly retrievedAt?: string;
 }
 
-export function buildSnapshot({ revenueRows, spendingRows, retrievedAt = new Date().toISOString() }: BuildSnapshotOptions): TerritorialAccountsSnapshot {
+export function buildSnapshot({
+  revenueRows,
+  spendingRows,
+  interestRows,
+  population,
+  populationUrl: populationHref,
+  retrievedAt = new Date().toISOString()
+}: BuildSnapshotOptions): TerritorialAccountsSnapshot {
   const years = [...new Set([...revenueRows, ...spendingRows].map(row => row.year))].sort((a, b) => a - b);
   const regions = new Map<string, RegionAccumulator>();
   const ensure = (row: CptRow): RegionAccumulator => {
@@ -250,7 +391,7 @@ export function buildSnapshot({ revenueRows, spendingRows, retrievedAt = new Dat
       throw new SnapshotShapeError(SNAPSHOT_PATH, `Nome o area incoerente per il territorio ${row.code}`);
     return region;
   };
-  const sources: readonly (readonly [DatasetId, readonly CptRow[]])[] = [
+  const sources: readonly (readonly [(typeof DATASET_IDS)[number], readonly CptRow[]])[] = [
     ["revenue", revenueRows],
     ["spending", spendingRows]
   ];
@@ -272,27 +413,61 @@ export function buildSnapshot({ revenueRows, spendingRows, retrievedAt = new Dat
       });
     }
   }
+  // La riga degli interessi e il totale della tavola per categoria, per territorio e anno. Il totale
+  // si confronta con la somma dei livelli: una differenza di più dello 0,1% vuol dire che le due
+  // tavole non contano la stessa spesa, e allora togliere gli interessi non avrebbe senso.
+  const category = new Map<string, number>();
+  for (const row of interestRows) {
+    const key = `${row.category}|${row.code}|${row.year}`;
+    if (category.has(key)) throw new SnapshotShapeError(SNAPSHOT_PATH, `Valore duplicato: ${INTEREST_FILE.code} ${row.code} ${row.year}`);
+    category.set(key, row.value);
+  }
+  const finalRegions: TerritorialRegionDraft[] = [...regions.values()]
+    .sort((a, b) => a.code.localeCompare(b.code))
+    .map(region => {
+      const interest = years.map(year => {
+        const value = category.get(`${INTEREST_FILE.category}|${region.code}|${year}`);
+        const total = category.get(`${INTEREST_FILE.totalCategory}|${region.code}|${year}`);
+        if (value === undefined || total === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, `Mancano gli interessi: ${region.code} ${year}`);
+        const spending = must(region.spending.total[years.indexOf(year)], `spesa di ${region.code} ${year}`);
+        if (Math.abs(total - spending) > spending * 0.001)
+          throw new SnapshotShapeError(SNAPSHOT_PATH, `${INTEREST_FILE.code} e SP_PA_TS_CETOT non tornano: ${region.code} ${year} (${total} ≠ ${spending})`);
+        return Number(value.toFixed(6));
+      });
+      const people = population.get(region.code);
+      return { ...region, interest, population: years.map(year => people?.get(year) ?? null) };
+    });
+  const populationSource: TerritorialPopulationSource = {
+    label: "Eurostat · popolazione al 1° gennaio per regione (NUTS 2)",
+    code: POPULATION_SPEC.code,
+    url: populationHref,
+    note: "Abitanti di ogni territorio al 1° gennaio, come pubblicati da Eurostat; Bolzano e Trento sono due regioni NUTS 2, come nei CPT. Servono solo per i valori per abitante, che sono un calcolo del portale."
+  };
   const snapshot: TerritorialAccountsDraft = {
     source: {
       label: "Conti Pubblici Territoriali (CPT) · Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione",
-      note: "Non proviene da BDAP: è una fonte esterna dichiarata. Entrate e spese consolidate del settore Pubblica Amministrazione (Stato, Regioni, enti locali, enti di previdenza) attribuite a ogni regione dal Sistema CPT, in milioni di euro correnti, come pubblicate. Il residuo fiscale (entrate meno spese) non è pubblicato dalla fonte: lo calcola il portale.",
+      note: "Non proviene da BDAP: è una fonte esterna dichiarata. Entrate e spese consolidate del settore Pubblica Amministrazione (Stato, Regioni, enti locali, enti di previdenza) attribuite a ogni regione dal Sistema CPT, in milioni di euro correnti, come pubblicate, con la riga degli interessi sul debito contata nella spesa. Il residuo fiscale (entrate meno spese, senza gli interessi) non è pubblicato dalla fonte: lo calcola il portale.",
       catalogUrl: CATALOG_URL,
       methodUrl: METHOD_URL,
       license: LICENSE,
       universe: "PA",
       unit: "MIO_EUR",
       retrievedAt,
-      datasets: SOURCE_FILES.map(spec => ({
-        id: spec.id,
-        code: spec.code,
-        url: spec.url,
-        category: spec.category,
-        rows: (spec.id === "revenue" ? revenueRows : spendingRows).length
-      }))
+      datasets: [
+        ...SOURCE_FILES.map(spec => ({
+          id: spec.id,
+          code: spec.code,
+          url: spec.url,
+          category: spec.category,
+          rows: (spec.id === "revenue" ? revenueRows : spendingRows).length
+        })),
+        { id: INTEREST_FILE.id, code: INTEREST_FILE.code, url: INTEREST_FILE.url, category: INTEREST_FILE.category, rows: interestRows.length }
+      ],
+      population: populationSource
     },
     years,
     levels: LEVEL_IDS,
-    regions: [...regions.values()].sort((a, b) => a.code.localeCompare(b.code))
+    regions: finalRegions
   };
   validateSnapshot(snapshot);
   return snapshot;
@@ -317,9 +492,9 @@ export function validateSnapshot(snapshot: TerritorialAccountsDraft): asserts sn
   // controllo resta sul campo, l'uso passa dall'alias tipizzato. Stessa cosa per years,
   // levels e le serie.
   const datasets: readonly TerritorialDataset[] = snapshot.source.datasets;
-  if (!Array.isArray(snapshot.source.datasets) || datasets.length !== SOURCE_FILES.length)
+  if (!Array.isArray(snapshot.source.datasets) || datasets.length !== SOURCE_FILES.length + 1)
     throw new SnapshotShapeError(SNAPSHOT_PATH, "Tavole di origine incomplete");
-  for (const spec of SOURCE_FILES) {
+  for (const spec of [...SOURCE_FILES, INTEREST_FILE]) {
     const dataset = datasets.find(item => item.id === spec.id);
     // Due if invece di un solo || perché il primo restringe dataset: il controllo e il
     // messaggio sono gli stessi di prima.
@@ -327,6 +502,10 @@ export function validateSnapshot(snapshot: TerritorialAccountsDraft): asserts sn
     if (dataset.code !== spec.code || officialCptUrl(dataset.url).href !== spec.url || dataset.category !== spec.category)
       throw new SnapshotShapeError(SNAPSHOT_PATH, `Tavola di origine non ufficiale: ${spec.id}`);
   }
+  const people: TerritorialPopulationSource = snapshot.source.population;
+  if (people.code !== POPULATION_SPEC.code || !people.label.includes("Eurostat") || !people.note)
+    throw new SnapshotShapeError(SNAPSHOT_PATH, "Fonte degli abitanti non dichiarata");
+  officialEurostatUrl(people.url, { reason: "Fonte Eurostat non ufficiale rifiutata" });
   const years: readonly number[] = snapshot.years;
   if (!Array.isArray(snapshot.years) || years.length < 10 || years[0] !== FIRST_YEAR || years.some((year, index) => year !== FIRST_YEAR + index))
     throw new SnapshotShapeError(SNAPSHOT_PATH, "Anni non contigui dal 2000");
@@ -351,16 +530,35 @@ export function validateSnapshot(snapshot: TerritorialAccountsDraft): asserts sn
         if (total <= 0) throw new SnapshotShapeError(SNAPSHOT_PATH, `Totale non positivo: ${field} ${region.name} ${year}`);
       });
     }
+    // Gli interessi sono una parte della spesa: mai negativi, mai quanto la spesa intera.
+    const interest: readonly number[] = region.interest;
+    if (
+      !Array.isArray(region.interest) ||
+      interest.length !== years.length ||
+      interest.some((value, index) => !Number.isFinite(value) || value < 0 || value >= must(region.spending.total[index], `spesa ${index} di ${region.name}`))
+    )
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Interessi non validi per ${region.name}`);
+    // Gli abitanti: un intero positivo per ogni anno da POPULATION_FIRST_YEAR, null ammesso solo prima.
+    const population: readonly (number | null)[] = region.population;
+    if (
+      !Array.isArray(region.population) ||
+      population.length !== years.length ||
+      population.some((value, index) =>
+        value === null ? must(years[index], `anno ${index}`) >= POPULATION_FIRST_YEAR : !Number.isInteger(value) || value <= 0
+      )
+    )
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Abitanti incompleti per ${region.name}`);
   }
 }
 
 export interface SyncTerritorialAccountsOptions {
   readonly output?: string;
   readonly fetchImpl?: typeof fetch;
+  readonly fetchEurostat?: FetchLike;
 }
 
-// Una tavola scaricata e contata: il messaggio è lo stesso per entrambe.
-async function fetchSource(spec: SourceFileSpec, fetchImpl: typeof fetch): Promise<string> {
+// Una tavola scaricata e contata: il messaggio è lo stesso per tutte.
+async function fetchSource(spec: { readonly url: string; readonly code: string }, fetchImpl: typeof fetch): Promise<string> {
   const text = await fetchOfficialText(spec.url, fetchImpl);
   console.log(`CPT: ${spec.code} (${text.length} caratteri)`);
   return text;
@@ -368,21 +566,23 @@ async function fetchSource(spec: SourceFileSpec, fetchImpl: typeof fetch): Promi
 
 export async function syncTerritorialAccounts({
   output = DEFAULT_OUTPUT,
-  fetchImpl = fetch
+  fetchImpl = fetch,
+  fetchEurostat = fetch
 }: SyncTerritorialAccountsOptions = {}): Promise<TerritorialAccountsSnapshot> {
   const [revenueSpec, spendingSpec] = SOURCE_FILES;
-  const revenueText = await fetchSource(revenueSpec, fetchImpl);
-  const spendingText = await fetchSource(spendingSpec, fetchImpl);
-  const snapshot = buildSnapshot({
-    revenueRows: parseCptCsv(revenueText, revenueSpec),
-    spendingRows: parseCptCsv(spendingText, spendingSpec)
-  });
+  const revenueRows = parseCptCsv(await fetchSource(revenueSpec, fetchImpl), revenueSpec);
+  const spendingRows = parseCptCsv(await fetchSource(spendingSpec, fetchImpl), spendingSpec);
+  const interestRows = parseCptCategoryCsv(await fetchSource(INTEREST_FILE, fetchImpl), INTEREST_FILE);
+  const lastYear = Math.max(...revenueRows.map(row => row.year));
+  const people = populationUrl(lastYear);
+  const population = parsePopulation(await fetchOfficialJson(people, fetchEurostat));
+  console.log(`Eurostat: ${POPULATION_SPEC.code} (${population.size} territori)`);
+  const snapshot = buildSnapshot({ revenueRows, spendingRows, interestRows, population, populationUrl: people.href });
   await mkdir(dirname(output), { recursive: true });
   const temporary = `${output}.${process.pid}.tmp`;
   await writeFile(temporary, JSON.stringify(snapshot) + "\n", "utf8");
   await rename(temporary, output);
   const firstYear = must(snapshot.years[0], "primo anno dello snapshot CPT");
-  const lastYear = must(snapshot.years.at(-1), "ultimo anno dello snapshot CPT");
   console.log(`Snapshot CPT validato: ${output} (${snapshot.regions.length} territori, ${firstYear}-${lastYear})`);
   return snapshot;
 }

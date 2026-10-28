@@ -35,7 +35,6 @@ import {
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
-  isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
@@ -808,20 +807,16 @@ async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Pr
 void initializeEuropeComparison();
 void initializeEuropeDebt();
 
-// Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
-// Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
+// Pagina Regioni: residuo fiscale per abitante (CPT, Presidenza del Consiglio; abitanti Eurostat).
+// Il modulo è caricato solo qui, come per Europa.
 async function initializeRegions(): Promise<void> {
   const root = document.querySelector("[data-regions]");
   if (!root) return;
   try {
-    // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
-    // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
-    const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
+    // L'indice ISTAT serve per dire di quanto sono saliti i prezzi nel periodo del grafico e per il
+    // confronto fra due anni in euro di oggi: i valori disegnati restano quelli pubblicati.
+    const [accounts, inflation, { mountRegionsExplorer }] = await Promise.all([
       fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
-      fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      }),
       fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
         console.error(error);
         return null;
@@ -830,12 +825,13 @@ async function initializeRegions(): Promise<void> {
       // montaggio e disegna i grafici quando è pronta.
       import("./regioni.ts")
     ]);
-    // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
-    // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
+    // Come per Europa: la pulizia del montaggio di prima (osservatore e istanza ECharts della
+    // classifica) si chiama prima di rimontare, altrimenti ogni cambio di tema lasciava un grafico in
+    // memoria. La linea storica è quella condivisa del sito e vive nel contesto ctx.
     let disposeRegions: (() => void) | null = null;
     const drawRegions = (): void => {
       disposeRegions?.();
-      disposeRegions = mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
+      disposeRegions = mountRegionsExplorer(root, { accounts, inflation }, { t, locale: LOCALE_TAG, ctx });
     };
     drawRegions();
     onThemeChange(drawRegions);
