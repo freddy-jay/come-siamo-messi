@@ -1,0 +1,474 @@
+{
+  "id": "regioni",
+  "label": {
+    "it": "Regioni",
+    "en": "Regions"
+  },
+  "group": {
+    "it": "I conti",
+    "en": "Public accounts"
+  },
+  "lead": {
+    "it": "Nel 2023, il residuo calcolato dai CPT è 52,5 miliardi di euro in Lombardia e -17,5 miliardi in Sicilia.",
+    "en": "In 2023, the CPT-based residual calculated by the portal was €52.5 billion in Lombardy and €-17.5 billion in Sicily."
+  },
+  "related": [
+    "home",
+    "previsto-e-speso"
+  ],
+  "sections": [
+    {
+      "key": "residual",
+      "question": {
+        "it": "Quali territori hanno il residuo più alto e più basso?",
+        "en": "Which territories have the highest and lowest residuals?"
+      },
+      "answer": {
+        "it": "Nel 2023, la Lombardia ha il residuo più alto (52,5 miliardi) e la Sicilia il più basso (-17,5 miliardi). Sono totali in euro, non valori per abitante.",
+        "en": "In 2023, Lombardy had the highest residual (€52.5 billion) and Sicily the lowest (€-17.5 billion). These are total euros, not per-person values."
+      },
+      "figure": {
+        "it": "52,5",
+        "en": "52.5"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2023",
+        "en": "€ billion · 2023"
+      },
+      "bridge": {
+        "it": "La classifica mostra gli estremi; per capire come si calcola il residuo, guardiamo entrate e spese in Piemonte.",
+        "en": "The ranking shows the extremes; to understand how the residual is calculated, let’s look at revenue and spending in Piedmont."
+      },
+      "source": "Conti Pubblici Territoriali (CPT) · Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione",
+      "sourceUrl": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
+      "sourcePath": "public/data/territorial-accounts.json#/regions",
+      "method": {
+        "it": "I CPT pubblicano entrate e spese consolidate della PA attribuite ai territori. Il residuo è calcolato dal portale. Valori in euro correnti.",
+        "en": "CPT publishes consolidated general-government revenue and spending attributed to territories. The residual is calculated by the portal. Values are in current euros."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Estremi della classifica per residuo",
+          "en": "Highest and lowest territorial residuals"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "diverging": true,
+        "tableRows": [
+          {
+            "label": {
+              "it": "Lombardia",
+              "en": "Lombardia"
+            },
+            "value": 52.5
+          },
+          {
+            "label": {
+              "it": "Emilia Romagna",
+              "en": "Emilia Romagna"
+            },
+            "value": 13.3
+          },
+          {
+            "label": {
+              "it": "Veneto",
+              "en": "Veneto"
+            },
+            "value": 13.2
+          },
+          {
+            "label": {
+              "it": "Toscana",
+              "en": "Toscana"
+            },
+            "value": 7
+          },
+          {
+            "label": {
+              "it": "Liguria",
+              "en": "Liguria"
+            },
+            "value": 1.2
+          },
+          {
+            "label": {
+              "it": "Marche",
+              "en": "Marche"
+            },
+            "value": 0.6
+          },
+          {
+            "label": {
+              "it": "Valle d'Aosta",
+              "en": "Valle d'Aosta"
+            },
+            "value": 0.6
+          },
+          {
+            "label": {
+              "it": "Umbria",
+              "en": "Umbria"
+            },
+            "value": 0.4
+          },
+          {
+            "label": {
+              "it": "Provincia Autonoma di Bolzano",
+              "en": "Provincia Autonoma di Bolzano"
+            },
+            "value": 0.3
+          },
+          {
+            "label": {
+              "it": "Molise",
+              "en": "Molise"
+            },
+            "value": -0.3
+          },
+          {
+            "label": {
+              "it": "Provincia Autonoma di Trento",
+              "en": "Provincia Autonoma di Trento"
+            },
+            "value": -0.7
+          },
+          {
+            "label": {
+              "it": "Basilicata",
+              "en": "Basilicata"
+            },
+            "value": -1.1
+          },
+          {
+            "label": {
+              "it": "Piemonte",
+              "en": "Piemonte"
+            },
+            "value": -1.4
+          },
+          {
+            "label": {
+              "it": "Abruzzo",
+              "en": "Abruzzo"
+            },
+            "value": -1.5
+          },
+          {
+            "label": {
+              "it": "Friuli Venezia Giulia",
+              "en": "Friuli Venezia Giulia"
+            },
+            "value": -2.4
+          },
+          {
+            "label": {
+              "it": "Calabria",
+              "en": "Calabria"
+            },
+            "value": -5.7
+          },
+          {
+            "label": {
+              "it": "Sardegna",
+              "en": "Sardegna"
+            },
+            "value": -7.2
+          },
+          {
+            "label": {
+              "it": "Puglia",
+              "en": "Puglia"
+            },
+            "value": -8.2
+          },
+          {
+            "label": {
+              "it": "Campania",
+              "en": "Campania"
+            },
+            "value": -9.3
+          },
+          {
+            "label": {
+              "it": "Lazio",
+              "en": "Lazio"
+            },
+            "value": -9.9
+          },
+          {
+            "label": {
+              "it": "Sicilia",
+              "en": "Sicilia"
+            },
+            "value": -17.5
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Lombardia",
+              "en": "Lombardia"
+            },
+            "value": 52.5
+          },
+          {
+            "label": {
+              "it": "Emilia Romagna",
+              "en": "Emilia Romagna"
+            },
+            "value": 13.3
+          },
+          {
+            "label": {
+              "it": "Veneto",
+              "en": "Veneto"
+            },
+            "value": 13.2
+          },
+          {
+            "label": {
+              "it": "Toscana",
+              "en": "Toscana"
+            },
+            "value": 7
+          },
+          {
+            "label": {
+              "it": "Puglia",
+              "en": "Puglia"
+            },
+            "value": -8.2
+          },
+          {
+            "label": {
+              "it": "Campania",
+              "en": "Campania"
+            },
+            "value": -9.3
+          },
+          {
+            "label": {
+              "it": "Lazio",
+              "en": "Lazio"
+            },
+            "value": -9.9
+          },
+          {
+            "label": {
+              "it": "Sicilia",
+              "en": "Sicilia"
+            },
+            "value": -17.5
+          }
+        ]
+      }
+    },
+    {
+      "key": "components",
+      "question": {
+        "it": "Come si calcola il residuo in Piemonte?",
+        "en": "How is the residual calculated in Piedmont?"
+      },
+      "answer": {
+        "it": "Per ogni territorio e anno, il portale sottrae le spese CPT dalle entrate CPT. Nel 2023, in Piemonte entrate e spese erano rispettivamente 86,6 e 88,0 miliardi di euro.",
+        "en": "For each territory and year, the portal subtracts CPT spending from CPT revenue. In 2023, Piedmont’s CPT revenue and spending were €86.6 and €88.0 billion."
+      },
+      "figure": {
+        "it": "86,6",
+        "en": "86.6"
+      },
+      "unit": {
+        "it": "entrate · miliardi di euro · 2023",
+        "en": "revenue · € billion · 2023"
+      },
+      "bridge": {
+        "it": "Il confronto tra entrate e spese chiarisce il calcolo; i valori del 2000 e del 2023 permettono poi di confrontare il residuo in Piemonte ai due estremi del periodo.",
+        "en": "Comparing revenue and spending clarifies the calculation; the 2000 and 2023 figures then let us compare Piedmont’s residual at the two ends of the period."
+      },
+      "source": "Conti Pubblici Territoriali (CPT) · Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione",
+      "sourceUrl": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
+      "sourcePath": "public/data/territorial-accounts.json#/regions/0",
+      "method": {
+        "it": "Lo snapshot CPT riporta i totali regionali in milioni di euro correnti. Il Lazio include anche spese di ministeri con sede a Roma; i dati non vanno interpretati come flussi tra residenti.",
+        "en": "The CPT snapshot reports regional totals in millions of current euros. Lazio also includes spending by ministries based in Rome; the data should not be read as flows between residents."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Entrate e spese CPT in Piemonte",
+          "en": "CPT revenue and spending in Piedmont"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Entrate",
+              "en": "Revenue"
+            },
+            "value": 86.6
+          },
+          {
+            "label": {
+              "it": "Spese",
+              "en": "Spending"
+            },
+            "value": 88
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come si confronta il residuo in Piemonte tra 2000 e 2023?",
+        "en": "How did Piedmont’s residual compare between 2000 and 2023?"
+      },
+      "answer": {
+        "it": "In Piemonte, il residuo è passato da 10,9 miliardi nel 2000 a -1,4 miliardi nel 2023.",
+        "en": "In Piedmont, the residual moved from €10.9 billion in 2000 to €-1.4 billion in 2023."
+      },
+      "figure": {
+        "it": "-1,4",
+        "en": "-1.4"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2000–2023",
+        "en": "€ billion · 2000–2023"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "Conti Pubblici Territoriali (CPT) · Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione",
+      "sourceUrl": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/",
+      "sourcePath": "public/data/territorial-accounts.json#/regions/0",
+      "method": {
+        "it": "Serie CPT delle entrate meno spese, calcolata dal portale; euro correnti. Copertura fino al 2023 nello snapshot.",
+        "en": "CPT revenue minus spending series, calculated by the portal; current euros. Snapshot coverage ends in 2023."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Residuo in Piemonte",
+          "en": "Piedmont residual"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Piemonte",
+              "en": "Piedmont"
+            },
+            "points": [
+              {
+                "x": "2000",
+                "y": 10.86
+              },
+              {
+                "x": "2001",
+                "y": 8.59
+              },
+              {
+                "x": "2002",
+                "y": 6.22
+              },
+              {
+                "x": "2003",
+                "y": 7.64
+              },
+              {
+                "x": "2004",
+                "y": 7.15
+              },
+              {
+                "x": "2005",
+                "y": 4.85
+              },
+              {
+                "x": "2006",
+                "y": 7.74
+              },
+              {
+                "x": "2007",
+                "y": 9.02
+              },
+              {
+                "x": "2008",
+                "y": 6.42
+              },
+              {
+                "x": "2009",
+                "y": 5.84
+              },
+              {
+                "x": "2010",
+                "y": 1.26
+              },
+              {
+                "x": "2011",
+                "y": 6.8
+              },
+              {
+                "x": "2012",
+                "y": 10.04
+              },
+              {
+                "x": "2013",
+                "y": 4.52
+              },
+              {
+                "x": "2014",
+                "y": 8.14
+              },
+              {
+                "x": "2015",
+                "y": 7.64
+              },
+              {
+                "x": "2016",
+                "y": 10.64
+              },
+              {
+                "x": "2017",
+                "y": 10.51
+              },
+              {
+                "x": "2018",
+                "y": 11.31
+              },
+              {
+                "x": "2019",
+                "y": 11
+              },
+              {
+                "x": "2020",
+                "y": 2.79
+              },
+              {
+                "x": "2021",
+                "y": 3.74
+              },
+              {
+                "x": "2022",
+                "y": 9.19
+              },
+              {
+                "x": "2023",
+                "y": -1.36
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

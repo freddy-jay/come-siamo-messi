@@ -1,0 +1,1098 @@
+{
+  "id": "crescita",
+  "label": {
+    "it": "Crescita",
+    "en": "Growth"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Tra il primo trimestre 2000 e il secondo trimestre 2026 il PIL reale italiano è cresciuto del 14,6%, contro il 44,7% dell’UE-27. Il PIL reale tiene conto dei cambiamenti dei prezzi.",
+    "en": "Between the first quarter of 2000 and the second quarter of 2026, Italian real GDP grew by 14.6%, compared with 44.7% for the EU-27. Real GDP accounts for price changes."
+  },
+  "related": [
+    "lavoro",
+    "pressione-fiscale",
+    "europa"
+  ],
+  "sections": [
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiato nel tempo?",
+        "en": "How has it changed over time?"
+      },
+      "answer": {
+        "it": "Dal primo trimestre 2000 al secondo trimestre 2026 il PIL reale italiano è cresciuto del 14,6%, quello dell’UE-27 del 44,7%. Il PIL reale tiene conto dei cambiamenti dei prezzi.",
+        "en": "From the first quarter of 2000 to the second quarter of 2026, Italian real GDP grew by 14.6%, compared with 44.7% for the EU-27. Real GDP accounts for price changes."
+      },
+      "figure": {
+        "it": "+14,6%",
+        "en": "+14.6%"
+      },
+      "unit": {
+        "it": "PIL reale dal primo trimestre 2000 · calcolo del portale",
+        "en": "real GDP since first quarter 2000 · portal calculation"
+      },
+      "bridge": {
+        "it": "Per capire se questo andamento è simile altrove, si possono confrontare paesi con lo stesso metodo.",
+        "en": "To see whether this pattern is similar elsewhere, countries can be compared using the same method."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/gdp",
+      "method": {
+        "it": "Serie trimestrale Eurostat `namq_10_gdp`, volume concatenato destagionalizzato. I valori mancanti restano interruzioni, non zeri.",
+        "en": "Quarterly Eurostat `namq_10_gdp` chain-linked volume, seasonally adjusted series. Missing values remain gaps, not zeros."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Crescita del PIL reale dal primo trimestre 2000",
+          "en": "Real GDP growth since first quarter 2000"
+        },
+        "unit": {
+          "it": "variazione percentuale · fino al secondo trimestre 2026",
+          "en": "percentage change · up to second quarter 2026"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 14.595216702169544
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 44.74821369883022
+          }
+        ]
+      }
+    },
+    {
+      "key": "countries",
+      "question": {
+        "it": "E rispetto agli altri paesi?",
+        "en": "How does it compare with other countries?"
+      },
+      "answer": {
+        "it": "Tra il primo trimestre 2000 e il secondo trimestre 2026 il PIL reale è cresciuto del 14,6% in Italia, del 31,4% in Germania e del 38,4% in Francia. La crescita dell’aggregato UE-27 è del 44,7%.",
+        "en": "Between the first quarter of 2000 and the second quarter of 2026, real GDP grew by 14.6% in Italy, 31.4% in Germany and 38.4% in France. Growth in the EU-27 aggregate was 44.7%."
+      },
+      "figure": {
+        "it": "14,6%",
+        "en": "14.6%"
+      },
+      "unit": {
+        "it": "crescita reale italiana · primo trimestre 2000–secondo trimestre 2026",
+        "en": "Italian real growth · first quarter 2000–second quarter 2026"
+      },
+      "bridge": {
+        "it": "L’indice descrive una variazione, non ne spiega il motivo.",
+        "en": "The index describes a change; it does not explain why it happened."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/gdp/series",
+      "method": {
+        "it": "L’UE-27 è un aggregato Eurostat, non la media aritmetica dei paesi. Nessun nesso causale con governi è dedotto da questi dati.",
+        "en": "The EU-27 is a Eurostat aggregate, not the arithmetic average of countries. These data do not establish a causal link to governments."
+      },
+      "chart": {
+        "kind": "dots",
+        "rows": [
+          {
+            "value": 156.2,
+            "highlight": false,
+            "label": {
+              "it": "Spagna",
+              "en": "Spain"
+            }
+          },
+          {
+            "value": 148.7,
+            "highlight": false,
+            "label": {
+              "it": "Paesi Bassi",
+              "en": "Netherlands"
+            }
+          },
+          {
+            "value": 144.7,
+            "highlight": false,
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            }
+          },
+          {
+            "value": 138.4,
+            "highlight": false,
+            "label": {
+              "it": "Francia",
+              "en": "France"
+            }
+          },
+          {
+            "value": 131.7,
+            "highlight": false,
+            "label": {
+              "it": "Portogallo",
+              "en": "Portugal"
+            }
+          },
+          {
+            "value": 131.4,
+            "highlight": false,
+            "label": {
+              "it": "Germania",
+              "en": "Germany"
+            }
+          },
+          {
+            "value": 121.6,
+            "highlight": false,
+            "label": {
+              "it": "Grecia",
+              "en": "Greece"
+            }
+          },
+          {
+            "value": 114.6,
+            "highlight": true,
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            }
+          }
+        ],
+        "unit": {
+          "it": "T1 2000 = 100",
+          "en": "Q1 2000 = 100"
+        },
+        "title": {
+          "it": "Indice del PIL reale per paese, T2 2026",
+          "en": "Real GDP index by country, Q2 2026"
+        }
+      }
+    },
+    {
+      "key": "level",
+      "question": {
+        "it": "Quanto è cresciuto il PIL?",
+        "en": "How much has GDP grown?"
+      },
+      "answer": {
+        "it": "Gli indici ricalcolati dal portale, con T1 2000 = 100, arrivano a 114,6 per Italia e 144,7 per la UE-27 nel T2 2026.",
+        "en": "Portal-recalculated indices, with Q1 2000 = 100, reach 114.6 for Italy and 144.7 for the EU-27 in Q2 2026."
+      },
+      "figure": {
+        "it": "114,6",
+        "en": "114.6"
+      },
+      "unit": {
+        "it": "indice del PIL reale · primo trimestre 2000 = 100",
+        "en": "real GDP index · first quarter 2000 = 100"
+      },
+      "bridge": {
+        "it": "Il confronto dei livelli finali non racconta le oscillazioni nel mezzo.",
+        "en": "The comparison of end values does not show the changes in between."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/gdp",
+      "method": {
+        "it": "Variazioni cumulate calcolate dal portale: ultimo indice diviso per il valore del T1 2000 e moltiplicato per 100. Il PIL è totale, a prezzi concatenati e destagionalizzato; non è PIL per abitante.",
+        "en": "Cumulative changes calculated by the portal: latest index divided by the Q1 2000 value and multiplied by 100. GDP is total, chain-linked volume and seasonally adjusted; it is not GDP per capita."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "PIL reale, indice (T1 2000 = 100)",
+          "en": "Real GDP index (Q1 2000 = 100)"
+        },
+        "unit": {
+          "it": "indice",
+          "en": "index"
+        },
+        "series": [
+          {
+            "name": {
+              "en": "Italy",
+              "it": "Italia"
+            },
+            "points": [
+              {
+                "y": 100.0,
+                "x": "2000-Q1"
+              },
+              {
+                "y": 100.65,
+                "x": "2000-Q2"
+              },
+              {
+                "y": 101.53,
+                "x": "2000-Q3"
+              },
+              {
+                "y": 102.51,
+                "x": "2000-Q4"
+              },
+              {
+                "y": 103.41,
+                "x": "2001-Q1"
+              },
+              {
+                "y": 103.29,
+                "x": "2001-Q2"
+              },
+              {
+                "y": 102.85,
+                "x": "2001-Q3"
+              },
+              {
+                "y": 102.69,
+                "x": "2001-Q4"
+              },
+              {
+                "y": 102.83,
+                "x": "2002-Q1"
+              },
+              {
+                "y": 103.21,
+                "x": "2002-Q2"
+              },
+              {
+                "y": 103.31,
+                "x": "2002-Q3"
+              },
+              {
+                "y": 103.92,
+                "x": "2002-Q4"
+              },
+              {
+                "y": 103.49,
+                "x": "2003-Q1"
+              },
+              {
+                "y": 103.24,
+                "x": "2003-Q2"
+              },
+              {
+                "y": 103.03,
+                "x": "2003-Q3"
+              },
+              {
+                "y": 104.08,
+                "x": "2003-Q4"
+              },
+              {
+                "y": 104.42,
+                "x": "2004-Q1"
+              },
+              {
+                "y": 104.74,
+                "x": "2004-Q2"
+              },
+              {
+                "y": 104.87,
+                "x": "2004-Q3"
+              },
+              {
+                "y": 105.06,
+                "x": "2004-Q4"
+              },
+              {
+                "y": 104.92,
+                "x": "2005-Q1"
+              },
+              {
+                "y": 105.76,
+                "x": "2005-Q2"
+              },
+              {
+                "y": 106.32,
+                "x": "2005-Q3"
+              },
+              {
+                "y": 106.84,
+                "x": "2005-Q4"
+              },
+              {
+                "y": 107.18,
+                "x": "2006-Q1"
+              },
+              {
+                "y": 107.48,
+                "x": "2006-Q2"
+              },
+              {
+                "y": 107.83,
+                "x": "2006-Q3"
+              },
+              {
+                "y": 109.36,
+                "x": "2006-Q4"
+              },
+              {
+                "y": 109.27,
+                "x": "2007-Q1"
+              },
+              {
+                "y": 109.45,
+                "x": "2007-Q2"
+              },
+              {
+                "y": 109.44,
+                "x": "2007-Q3"
+              },
+              {
+                "y": 109.26,
+                "x": "2007-Q4"
+              },
+              {
+                "y": 110.43,
+                "x": "2008-Q1"
+              },
+              {
+                "y": 109.39,
+                "x": "2008-Q2"
+              },
+              {
+                "y": 107.72,
+                "x": "2008-Q3"
+              },
+              {
+                "y": 105.25,
+                "x": "2008-Q4"
+              },
+              {
+                "y": 102.67,
+                "x": "2009-Q1"
+              },
+              {
+                "y": 102.04,
+                "x": "2009-Q2"
+              },
+              {
+                "y": 102.4,
+                "x": "2009-Q3"
+              },
+              {
+                "y": 102.64,
+                "x": "2009-Q4"
+              },
+              {
+                "y": 103.01,
+                "x": "2010-Q1"
+              },
+              {
+                "y": 103.71,
+                "x": "2010-Q2"
+              },
+              {
+                "y": 104.08,
+                "x": "2010-Q3"
+              },
+              {
+                "y": 105.03,
+                "x": "2010-Q4"
+              },
+              {
+                "y": 105.47,
+                "x": "2011-Q1"
+              },
+              {
+                "y": 105.29,
+                "x": "2011-Q2"
+              },
+              {
+                "y": 104.84,
+                "x": "2011-Q3"
+              },
+              {
+                "y": 103.88,
+                "x": "2011-Q4"
+              },
+              {
+                "y": 102.71,
+                "x": "2012-Q1"
+              },
+              {
+                "y": 101.87,
+                "x": "2012-Q2"
+              },
+              {
+                "y": 101.25,
+                "x": "2012-Q3"
+              },
+              {
+                "y": 100.66,
+                "x": "2012-Q4"
+              },
+              {
+                "y": 99.76,
+                "x": "2013-Q1"
+              },
+              {
+                "y": 99.86,
+                "x": "2013-Q2"
+              },
+              {
+                "y": 100.24,
+                "x": "2013-Q3"
+              },
+              {
+                "y": 100.12,
+                "x": "2013-Q4"
+              },
+              {
+                "y": 100.05,
+                "x": "2014-Q1"
+              },
+              {
+                "y": 100.05,
+                "x": "2014-Q2"
+              },
+              {
+                "y": 100.09,
+                "x": "2014-Q3"
+              },
+              {
+                "y": 100.02,
+                "x": "2014-Q4"
+              },
+              {
+                "y": 100.34,
+                "x": "2015-Q1"
+              },
+              {
+                "y": 100.83,
+                "x": "2015-Q2"
+              },
+              {
+                "y": 101.01,
+                "x": "2015-Q3"
+              },
+              {
+                "y": 101.64,
+                "x": "2015-Q4"
+              },
+              {
+                "y": 101.78,
+                "x": "2016-Q1"
+              },
+              {
+                "y": 102.16,
+                "x": "2016-Q2"
+              },
+              {
+                "y": 102.94,
+                "x": "2016-Q3"
+              },
+              {
+                "y": 103.34,
+                "x": "2016-Q4"
+              },
+              {
+                "y": 103.82,
+                "x": "2017-Q1"
+              },
+              {
+                "y": 104.24,
+                "x": "2017-Q2"
+              },
+              {
+                "y": 104.41,
+                "x": "2017-Q3"
+              },
+              {
+                "y": 105.06,
+                "x": "2017-Q4"
+              },
+              {
+                "y": 104.88,
+                "x": "2018-Q1"
+              },
+              {
+                "y": 105.18,
+                "x": "2018-Q2"
+              },
+              {
+                "y": 105.3,
+                "x": "2018-Q3"
+              },
+              {
+                "y": 105.76,
+                "x": "2018-Q4"
+              },
+              {
+                "y": 105.9,
+                "x": "2019-Q1"
+              },
+              {
+                "y": 106.33,
+                "x": "2019-Q2"
+              },
+              {
+                "y": 105.84,
+                "x": "2019-Q3"
+              },
+              {
+                "y": 105.4,
+                "x": "2019-Q4"
+              },
+              {
+                "y": 99.68,
+                "x": "2020-Q1"
+              },
+              {
+                "y": 87.11,
+                "x": "2020-Q2"
+              },
+              {
+                "y": 99.44,
+                "x": "2020-Q3"
+              },
+              {
+                "y": 99.96,
+                "x": "2020-Q4"
+              },
+              {
+                "y": 101.56,
+                "x": "2021-Q1"
+              },
+              {
+                "y": 104.21,
+                "x": "2021-Q2"
+              },
+              {
+                "y": 106.9,
+                "x": "2021-Q3"
+              },
+              {
+                "y": 108.62,
+                "x": "2021-Q4"
+              },
+              {
+                "y": 109.33,
+                "x": "2022-Q1"
+              },
+              {
+                "y": 111.06,
+                "x": "2022-Q2"
+              },
+              {
+                "y": 111.23,
+                "x": "2022-Q3"
+              },
+              {
+                "y": 110.96,
+                "x": "2022-Q4"
+              },
+              {
+                "y": 111.64,
+                "x": "2023-Q1"
+              },
+              {
+                "y": 111.61,
+                "x": "2023-Q2"
+              },
+              {
+                "y": 111.8,
+                "x": "2023-Q3"
+              },
+              {
+                "y": 112.39,
+                "x": "2023-Q4"
+              },
+              {
+                "y": 112.55,
+                "x": "2024-Q1"
+              },
+              {
+                "y": 112.85,
+                "x": "2024-Q2"
+              },
+              {
+                "y": 112.91,
+                "x": "2024-Q3"
+              },
+              {
+                "y": 113.03,
+                "x": "2024-Q4"
+              },
+              {
+                "y": 113.48,
+                "x": "2025-Q1"
+              },
+              {
+                "y": 113.44,
+                "x": "2025-Q2"
+              },
+              {
+                "y": 113.69,
+                "x": "2025-Q3"
+              },
+              {
+                "y": 114.05,
+                "x": "2025-Q4"
+              },
+              {
+                "y": 114.42,
+                "x": "2026-Q1"
+              },
+              {
+                "y": 114.6,
+                "x": "2026-Q2"
+              }
+            ]
+          },
+          {
+            "name": {
+              "en": "EU-27",
+              "it": "UE-27"
+            },
+            "points": [
+              {
+                "y": 100.0,
+                "x": "2000-Q1"
+              },
+              {
+                "y": 101.05,
+                "x": "2000-Q2"
+              },
+              {
+                "y": 101.67,
+                "x": "2000-Q3"
+              },
+              {
+                "y": 102.23,
+                "x": "2000-Q4"
+              },
+              {
+                "y": 103.21,
+                "x": "2001-Q1"
+              },
+              {
+                "y": 103.27,
+                "x": "2001-Q2"
+              },
+              {
+                "y": 103.52,
+                "x": "2001-Q3"
+              },
+              {
+                "y": 103.54,
+                "x": "2001-Q4"
+              },
+              {
+                "y": 103.8,
+                "x": "2002-Q1"
+              },
+              {
+                "y": 104.35,
+                "x": "2002-Q2"
+              },
+              {
+                "y": 104.75,
+                "x": "2002-Q3"
+              },
+              {
+                "y": 105.0,
+                "x": "2002-Q4"
+              },
+              {
+                "y": 104.82,
+                "x": "2003-Q1"
+              },
+              {
+                "y": 104.93,
+                "x": "2003-Q2"
+              },
+              {
+                "y": 105.61,
+                "x": "2003-Q3"
+              },
+              {
+                "y": 106.34,
+                "x": "2003-Q4"
+              },
+              {
+                "y": 107.03,
+                "x": "2004-Q1"
+              },
+              {
+                "y": 107.76,
+                "x": "2004-Q2"
+              },
+              {
+                "y": 108.03,
+                "x": "2004-Q3"
+              },
+              {
+                "y": 108.56,
+                "x": "2004-Q4"
+              },
+              {
+                "y": 108.89,
+                "x": "2005-Q1"
+              },
+              {
+                "y": 109.63,
+                "x": "2005-Q2"
+              },
+              {
+                "y": 110.46,
+                "x": "2005-Q3"
+              },
+              {
+                "y": 111.29,
+                "x": "2005-Q4"
+              },
+              {
+                "y": 112.43,
+                "x": "2006-Q1"
+              },
+              {
+                "y": 113.8,
+                "x": "2006-Q2"
+              },
+              {
+                "y": 114.44,
+                "x": "2006-Q3"
+              },
+              {
+                "y": 115.66,
+                "x": "2006-Q4"
+              },
+              {
+                "y": 116.6,
+                "x": "2007-Q1"
+              },
+              {
+                "y": 117.37,
+                "x": "2007-Q2"
+              },
+              {
+                "y": 117.9,
+                "x": "2007-Q3"
+              },
+              {
+                "y": 118.64,
+                "x": "2007-Q4"
+              },
+              {
+                "y": 119.41,
+                "x": "2008-Q1"
+              },
+              {
+                "y": 118.93,
+                "x": "2008-Q2"
+              },
+              {
+                "y": 118.32,
+                "x": "2008-Q3"
+              },
+              {
+                "y": 116.31,
+                "x": "2008-Q4"
+              },
+              {
+                "y": 112.91,
+                "x": "2009-Q1"
+              },
+              {
+                "y": 112.88,
+                "x": "2009-Q2"
+              },
+              {
+                "y": 113.31,
+                "x": "2009-Q3"
+              },
+              {
+                "y": 113.83,
+                "x": "2009-Q4"
+              },
+              {
+                "y": 114.22,
+                "x": "2010-Q1"
+              },
+              {
+                "y": 115.39,
+                "x": "2010-Q2"
+              },
+              {
+                "y": 115.95,
+                "x": "2010-Q3"
+              },
+              {
+                "y": 116.64,
+                "x": "2010-Q4"
+              },
+              {
+                "y": 117.77,
+                "x": "2011-Q1"
+              },
+              {
+                "y": 117.93,
+                "x": "2011-Q2"
+              },
+              {
+                "y": 118.03,
+                "x": "2011-Q3"
+              },
+              {
+                "y": 117.61,
+                "x": "2011-Q4"
+              },
+              {
+                "y": 117.48,
+                "x": "2012-Q1"
+              },
+              {
+                "y": 117.11,
+                "x": "2012-Q2"
+              },
+              {
+                "y": 116.94,
+                "x": "2012-Q3"
+              },
+              {
+                "y": 116.47,
+                "x": "2012-Q4"
+              },
+              {
+                "y": 116.2,
+                "x": "2013-Q1"
+              },
+              {
+                "y": 116.99,
+                "x": "2013-Q2"
+              },
+              {
+                "y": 117.37,
+                "x": "2013-Q3"
+              },
+              {
+                "y": 117.7,
+                "x": "2013-Q4"
+              },
+              {
+                "y": 118.29,
+                "x": "2014-Q1"
+              },
+              {
+                "y": 118.63,
+                "x": "2014-Q2"
+              },
+              {
+                "y": 119.28,
+                "x": "2014-Q3"
+              },
+              {
+                "y": 119.78,
+                "x": "2014-Q4"
+              },
+              {
+                "y": 120.8,
+                "x": "2015-Q1"
+              },
+              {
+                "y": 121.46,
+                "x": "2015-Q2"
+              },
+              {
+                "y": 122.0,
+                "x": "2015-Q3"
+              },
+              {
+                "y": 122.64,
+                "x": "2015-Q4"
+              },
+              {
+                "y": 123.21,
+                "x": "2016-Q1"
+              },
+              {
+                "y": 123.58,
+                "x": "2016-Q2"
+              },
+              {
+                "y": 124.22,
+                "x": "2016-Q3"
+              },
+              {
+                "y": 125.25,
+                "x": "2016-Q4"
+              },
+              {
+                "y": 126.3,
+                "x": "2017-Q1"
+              },
+              {
+                "y": 127.26,
+                "x": "2017-Q2"
+              },
+              {
+                "y": 128.25,
+                "x": "2017-Q3"
+              },
+              {
+                "y": 129.31,
+                "x": "2017-Q4"
+              },
+              {
+                "y": 129.53,
+                "x": "2018-Q1"
+              },
+              {
+                "y": 130.24,
+                "x": "2018-Q2"
+              },
+              {
+                "y": 130.61,
+                "x": "2018-Q3"
+              },
+              {
+                "y": 131.34,
+                "x": "2018-Q4"
+              },
+              {
+                "y": 132.33,
+                "x": "2019-Q1"
+              },
+              {
+                "y": 132.91,
+                "x": "2019-Q2"
+              },
+              {
+                "y": 133.3,
+                "x": "2019-Q3"
+              },
+              {
+                "y": 133.28,
+                "x": "2019-Q4"
+              },
+              {
+                "y": 129.58,
+                "x": "2020-Q1"
+              },
+              {
+                "y": 115.57,
+                "x": "2020-Q2"
+              },
+              {
+                "y": 128.07,
+                "x": "2020-Q3"
+              },
+              {
+                "y": 128.62,
+                "x": "2020-Q4"
+              },
+              {
+                "y": 129.91,
+                "x": "2021-Q1"
+              },
+              {
+                "y": 132.61,
+                "x": "2021-Q2"
+              },
+              {
+                "y": 134.98,
+                "x": "2021-Q3"
+              },
+              {
+                "y": 136.14,
+                "x": "2021-Q4"
+              },
+              {
+                "y": 137.14,
+                "x": "2022-Q1"
+              },
+              {
+                "y": 138.29,
+                "x": "2022-Q2"
+              },
+              {
+                "y": 138.98,
+                "x": "2022-Q3"
+              },
+              {
+                "y": 138.73,
+                "x": "2022-Q4"
+              },
+              {
+                "y": 138.68,
+                "x": "2023-Q1"
+              },
+              {
+                "y": 138.83,
+                "x": "2023-Q2"
+              },
+              {
+                "y": 139.28,
+                "x": "2023-Q3"
+              },
+              {
+                "y": 139.34,
+                "x": "2023-Q4"
+              },
+              {
+                "y": 140.14,
+                "x": "2024-Q1"
+              },
+              {
+                "y": 140.53,
+                "x": "2024-Q2"
+              },
+              {
+                "y": 141.27,
+                "x": "2024-Q3"
+              },
+              {
+                "y": 141.88,
+                "x": "2024-Q4"
+              },
+              {
+                "y": 142.49,
+                "x": "2025-Q1"
+              },
+              {
+                "y": 142.69,
+                "x": "2025-Q2"
+              },
+              {
+                "y": 143.28,
+                "x": "2025-Q3"
+              },
+              {
+                "y": 143.67,
+                "x": "2025-Q4"
+              },
+              {
+                "y": 143.78,
+                "x": "2026-Q1"
+              },
+              {
+                "y": 144.75,
+                "x": "2026-Q2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "revision": 2,
+  "arenaAdaptation": {
+    "it": "Il giudice ha scelto una domanda sulla crescita cumulata come apertura. Il primo grafico è quindi un confronto a barre delle variazioni percentuali; la linea completa degli indici passa alla domanda finale. I risultati grezzi del torneo non sono stati riscritti.",
+    "en": "The judge chose a cumulative-growth question as the opening. Its first chart therefore compares percentage changes as bars; the complete index history moves to the final question. Raw tournament results were not rewritten."
+  }
+}

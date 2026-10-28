@@ -1,0 +1,265 @@
+{
+  "id": "catalogo",
+  "label": {
+    "it": "Da dove vengono i numeri?",
+    "en": "Where do the numbers come from?"
+  },
+  "group": {
+    "it": "Fonti e metodo",
+    "en": "Sources and methods"
+  },
+  "lead": {
+    "it": "Questo sito usa fonti ufficiali: gli snapshot collegano i dati ai dataset e ai periodi dichiarati da ciascuna fonte.",
+    "en": "This site uses official sources: snapshots link data to the datasets and periods declared by each source."
+  },
+  "related": [
+    "vocabolario",
+    "crescita",
+    "europa"
+  ],
+  "sections": [
+    {
+      "key": "sources",
+      "question": {
+        "it": "Da quale fonte viene ciascun dato?",
+        "en": "Which source provides each figure?"
+      },
+      "answer": {
+        "it": "Le fonti e i codici dataset sono registrati negli snapshot. Per esempio, la serie su PIL, occupazione e imposte usa dataset Eurostat; ogni voce va letta con il proprio periodo e la propria unità.",
+        "en": "Sources and dataset codes are recorded in the available datas. For example, GDP, employment and tax series use Eurostat datasets; each item should be read with its own period and unit."
+      },
+      "figure": {
+        "it": "Fonti e dataset dichiarati",
+        "en": "Declared sources and datasets"
+      },
+      "unit": {
+        "it": "codici ufficiali negli snapshot",
+        "en": "official codes in snapshots"
+      },
+      "bridge": {
+        "it": "La fonte da sola non dice quale domanda i dati possono sostenere.",
+        "en": "A source alone does not tell us which questions its data can support."
+      },
+      "source": "Fonti ufficiali indicate nei metadati",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/source/datasets",
+      "method": {
+        "it": "Questa sezione riporta esempi verificabili nei metadati: Eurostat `namq_10_gdp`, `lfsi_emp_q`, `gov_10a_taxag`. Le date di aggiornamento sono quelle registrate nei singoli snapshot.",
+        "en": "This section lists examples verified in metadata: Eurostat `namq_10_gdp`, `lfsi_emp_q` and `gov_10a_taxag`. Update dates are those recorded in each snapshot."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Dato",
+            "en": "Data"
+          },
+          {
+            "it": "Fonte e dataset",
+            "en": "Source and dataset"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "PIL trimestrale",
+              "en": "Quarterly GDP"
+            },
+            "cells": [
+              {
+                "it": "Eurostat · `namq_10_gdp`",
+                "en": "Eurostat · `namq_10_gdp`"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Occupazione",
+              "en": "Employment"
+            },
+            "cells": [
+              {
+                "it": "Eurostat · `lfsi_emp_q`",
+                "en": "Eurostat · `lfsi_emp_q`"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Imposte e contributi",
+              "en": "Taxes and contributions"
+            },
+            "cells": [
+              {
+                "it": "Eurostat · `gov_10a_taxag`",
+                "en": "Eurostat · `gov_10a_taxag`"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "scope",
+      "question": {
+        "it": "Che cosa possiamo concludere da questi dati?",
+        "en": "What can we conclude from these data?"
+      },
+      "answer": {
+        "it": "Una serie descrive ciò che misura la sua definizione: il tasso di occupazione è una quota di popolazione; il PIL è una misura economica aggregata. Nessuna delle due, da sola, spiega le cause dei cambiamenti.",
+        "en": "A series describes what its definition measures: the employment rate is a share of a population; GDP is an aggregate economic measure. Neither alone explains why changes occur."
+      },
+      "figure": {
+        "it": "Definizioni prima dei confronti",
+        "en": "Definitions before comparisons"
+      },
+      "unit": {
+        "it": "base, misura, periodo",
+        "en": "basis, measure, period"
+      },
+      "bridge": {
+        "it": "Per controllare un numero si può tornare al file e ai metadati della sua fonte.",
+        "en": "To check a figure, readers can return to its source file and metadata."
+      },
+      "source": "Eurostat · snapshot del portale",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/source",
+      "method": {
+        "it": "Esempi di limiti editoriali: un tasso non è un conteggio; un indice del PIL non è PIL per abitante; un’associazione temporale non dimostra causalità. Sono note del portale, non risultati aggiuntivi della fonte.",
+        "en": "Examples of editorial limits: a rate is not a count; a GDP index is not GDP per capita; a temporal association does not prove causation. These are portal notes, not additional source findings."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Prima di leggere",
+            "en": "Before reading"
+          },
+          {
+            "it": "Controllare",
+            "en": "Check"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Confronto",
+              "en": "Comparison"
+            },
+            "cells": [
+              {
+                "it": "Stessa definizione e periodo comune",
+                "en": "Same definition and common period"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Percentuale",
+              "en": "Percentage"
+            },
+            "cells": [
+              {
+                "it": "Denominatore e unità",
+                "en": "Denominator and unit"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Dato assente",
+              "en": "Missing value"
+            },
+            "cells": [
+              {
+                "it": "Vuoto o nota, mai zero",
+                "en": "Gap or note, never zero"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "download",
+      "question": {
+        "it": "Come consulto i dati originali?",
+        "en": "How can I consult the original data?"
+      },
+      "answer": {
+        "it": "Ogni snapshot conserva i metadati della fonte e il codice del dataset. Il link ufficiale porta alla fonte; il JSON locale documenta i dati usati in questa fotografia del sito.",
+        "en": "Each snapshot keeps source metadata and the dataset code. The official link leads to the source; the local JSON documents the data used in this site snapshot."
+      },
+      "figure": {
+        "it": "Fonte → dataset → snapshot",
+        "en": "Source → dataset → snapshot"
+      },
+      "unit": {
+        "it": "tre passaggi di controllo",
+        "en": "three checking steps"
+      },
+      "bridge": {
+        "it": "Le definizioni dei nomi tecnici sono raccolte nel vocabolario.",
+        "en": "Definitions of technical terms are collected in the glossary."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/source",
+      "method": {
+        "it": "Il catalogo non attribuisce significato ai conteggi dei file: la suddivisione in pubblicazioni o temi non misura il peso informativo. Intervalli dei dataset non garantiscono continuità o confrontabilità.",
+        "en": "The catalogue does not assign meaning to file counts: subdivisions into publications or themes do not measure information weight. Dataset date ranges do not guarantee continuity or comparability."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Passaggio",
+            "en": "Step"
+          },
+          {
+            "it": "Dove controllare",
+            "en": "Where to check"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Fonte",
+              "en": "Source"
+            },
+            "cells": [
+              {
+                "it": "Ente statistico ufficiale",
+                "en": "Official statistical agency"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Dataset",
+              "en": "Dataset"
+            },
+            "cells": [
+              {
+                "it": "Codice e definizione",
+                "en": "Code and definition"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Snapshot",
+              "en": "Snapshot"
+            },
+            "cells": [
+              {
+                "it": "File JSON e data di aggiornamento",
+                "en": "JSON file and update date"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

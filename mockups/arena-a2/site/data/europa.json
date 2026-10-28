@@ -1,0 +1,524 @@
+{
+  "id": "europa",
+  "label": {
+    "it": "Europa",
+    "en": "Europe"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Nel 2024 la spesa pubblica era il 50,4% del PIL in Italia e il 48,8% nella UE-27.",
+    "en": "In 2024, public spending was 50.4% of GDP in Italy and 48.8% in the EU-27."
+  },
+  "related": [
+    "crescita",
+    "pressione-fiscale",
+    "lavoro"
+  ],
+  "sections": [
+    {
+      "key": "level",
+      "question": {
+        "it": "Quanto pesa la spesa pubblica italiana rispetto all’economia?",
+        "en": "How large is Italian public spending relative to the economy?"
+      },
+      "answer": {
+        "it": "Nel 2024 la spesa di tutte le amministrazioni pubbliche italiane era il 50,4% del PIL. Il dato UE-27 era 48,8%.",
+        "en": "In 2024, spending by all Italian general-government bodies was 50.4% of GDP. The EU-27 figure was 48.8%."
+      },
+      "figure": {
+        "it": "50,4%",
+        "en": "50.4%"
+      },
+      "unit": {
+        "it": "del PIL · 2024",
+        "en": "of GDP · 2024"
+      },
+      "bridge": {
+        "it": "Per confrontare Italia e UE nelle singole funzioni, guardiamo alla quota di PIL destinata a ciascuna.",
+        "en": "To compare Italy and the EU by function, let’s look at the share of GDP allocated to each."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/europe.json#/series/TOTAL/PC_GDP/IT",
+      "method": {
+        "it": "Spesa totale delle amministrazioni pubbliche, codice Eurostat `gov_10a_exp`, percentuale del PIL. Include amministrazioni centrali, regionali, locali ed enti di previdenza; Francia, Germania e Spagna hanno dati provvisori nello snapshot.",
+        "en": "Total general-government expenditure, Eurostat code `gov_10a_exp`, as a percentage of GDP. It includes central, regional and local government and social-security funds; France, Germany and Spain are provisional in the snapshot."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Spesa pubblica in rapporto al PIL, 2024",
+          "en": "Public spending relative to GDP, 2024"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 50.4,
+            "highlight": true
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 48.8
+          }
+        ]
+      }
+    },
+    {
+      "key": "functions",
+      "question": {
+        "it": "In quali funzioni l’Italia spende una quota maggiore o minore del PIL rispetto all’UE?",
+        "en": "In which functions does Italy spend a larger or smaller share of GDP than the EU?"
+      },
+      "answer": {
+        "it": "La protezione sociale pesa 1,8 punti di PIL in più in Italia; i servizi pubblici generali 1,7 in più. Sanità e istruzione pesano ciascuna 0,7 punti in meno. Le differenze riguardano la quota sul PIL, non la qualità dei servizi.",
+        "en": "Social protection accounts for 1.8 more percentage points of GDP in Italy, and general public services for 1.7 more. Health and education each account for 0.7 fewer points. These differences concern spending relative to GDP, not service quality."
+      },
+      "figure": {
+        "it": "+1,8 punti",
+        "en": "+1.8 points"
+      },
+      "unit": {
+        "it": "protezione sociale: Italia meno UE-27 · 2024",
+        "en": "social protection: Italy minus EU-27 · 2024"
+      },
+      "bridge": {
+        "it": "Il confronto tra funzioni è uno sguardo sul 2024; la serie mostra come è cambiata nel tempo la spesa in rapporto al PIL.",
+        "en": "The comparison by function is a snapshot of 2024; the series shows how spending relative to GDP has changed over time."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/europe.json#/series",
+      "method": {
+        "it": "Calcolo del portale: quota italiana meno aggregato UE-27 per ciascuna funzione COFOG, nello stesso anno 2024 e per l’intera PA. Otto differenze maggiori per valore assoluto nel grafico; tutte le dieci funzioni nella tabella. Non sono differenze pro capite né misure di efficacia.",
+        "en": "Portal calculation: Italian share minus the EU-27 aggregate for each COFOG function, in the same year 2024 and for all general government. The chart shows the eight largest absolute differences; all ten functions are in the table. These are neither per-person differences nor measures of effectiveness."
+      },
+      "chart": {
+        "kind": "dots",
+        "title": {
+          "it": "Differenza Italia meno UE-27, per funzione",
+          "en": "Italy minus EU-27, by function"
+        },
+        "unit": {
+          "it": "punti di PIL · 2024 · otto differenze maggiori",
+          "en": "percentage points of GDP · 2024 · eight largest differences"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Protezione sociale",
+              "en": "Social protection"
+            },
+            "value": 1.8,
+            "italy": 21.3,
+            "eu27": 19.5,
+            "code": "GF10"
+          },
+          {
+            "label": {
+              "it": "Servizi pubblici generali",
+              "en": "General public services"
+            },
+            "value": 1.7,
+            "italy": 7.7,
+            "eu27": 6,
+            "code": "GF01"
+          },
+          {
+            "label": {
+              "it": "Sanità",
+              "en": "Health"
+            },
+            "value": -0.7,
+            "italy": 6.6,
+            "eu27": 7.3,
+            "code": "GF07"
+          },
+          {
+            "label": {
+              "it": "Istruzione",
+              "en": "Education"
+            },
+            "value": -0.7,
+            "italy": 4,
+            "eu27": 4.7,
+            "code": "GF09"
+          },
+          {
+            "label": {
+              "it": "Tempo libero, cultura e religione",
+              "en": "Recreation, culture and religion"
+            },
+            "value": -0.3,
+            "italy": 0.9,
+            "eu27": 1.2,
+            "code": "GF08"
+          },
+          {
+            "label": {
+              "it": "Difesa",
+              "en": "Defence"
+            },
+            "value": -0.2,
+            "italy": 1.3,
+            "eu27": 1.5,
+            "code": "GF02"
+          },
+          {
+            "label": {
+              "it": "Affari economici",
+              "en": "Economic affairs"
+            },
+            "value": -0.2,
+            "italy": 5.1,
+            "eu27": 5.3,
+            "code": "GF04"
+          },
+          {
+            "label": {
+              "it": "Ordine pubblico e sicurezza",
+              "en": "Public order and safety"
+            },
+            "value": 0.1,
+            "italy": 1.8,
+            "eu27": 1.7,
+            "code": "GF03"
+          }
+        ],
+        "tableRows": [
+          {
+            "label": {
+              "it": "Protezione sociale",
+              "en": "Social protection"
+            },
+            "value": 1.8,
+            "italy": 21.3,
+            "eu27": 19.5,
+            "code": "GF10"
+          },
+          {
+            "label": {
+              "it": "Servizi pubblici generali",
+              "en": "General public services"
+            },
+            "value": 1.7,
+            "italy": 7.7,
+            "eu27": 6,
+            "code": "GF01"
+          },
+          {
+            "label": {
+              "it": "Sanità",
+              "en": "Health"
+            },
+            "value": -0.7,
+            "italy": 6.6,
+            "eu27": 7.3,
+            "code": "GF07"
+          },
+          {
+            "label": {
+              "it": "Istruzione",
+              "en": "Education"
+            },
+            "value": -0.7,
+            "italy": 4,
+            "eu27": 4.7,
+            "code": "GF09"
+          },
+          {
+            "label": {
+              "it": "Tempo libero, cultura e religione",
+              "en": "Recreation, culture and religion"
+            },
+            "value": -0.3,
+            "italy": 0.9,
+            "eu27": 1.2,
+            "code": "GF08"
+          },
+          {
+            "label": {
+              "it": "Difesa",
+              "en": "Defence"
+            },
+            "value": -0.2,
+            "italy": 1.3,
+            "eu27": 1.5,
+            "code": "GF02"
+          },
+          {
+            "label": {
+              "it": "Affari economici",
+              "en": "Economic affairs"
+            },
+            "value": -0.2,
+            "italy": 5.1,
+            "eu27": 5.3,
+            "code": "GF04"
+          },
+          {
+            "label": {
+              "it": "Ordine pubblico e sicurezza",
+              "en": "Public order and safety"
+            },
+            "value": 0.1,
+            "italy": 1.8,
+            "eu27": 1.7,
+            "code": "GF03"
+          },
+          {
+            "label": {
+              "it": "Ambiente",
+              "en": "Environmental protection"
+            },
+            "value": 0.1,
+            "italy": 0.9,
+            "eu27": 0.8,
+            "code": "GF05"
+          },
+          {
+            "label": {
+              "it": "Abitazioni e territorio",
+              "en": "Housing and community amenities"
+            },
+            "value": 0.1,
+            "italy": 0.8,
+            "eu27": 0.7,
+            "code": "GF06"
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiata nel tempo la spesa pubblica italiana rispetto al PIL?",
+        "en": "How has Italian public spending as a share of GDP changed over time?"
+      },
+      "answer": {
+        "it": "Nel 2024 la spesa italiana è il 50,4% del PIL. La linea permette di confrontare tutti gli anni disponibili con l’aggregato UE-27, pari al 48,8% nello stesso anno.",
+        "en": "In 2024, Italian spending is 50.4% of GDP. The line compares every available year with the EU-27 aggregate, at 48.8% in the same year."
+      },
+      "figure": {
+        "it": "50,4%",
+        "en": "50.4%"
+      },
+      "unit": {
+        "it": "spesa sul PIL · Italia 2024",
+        "en": "spending as a share of GDP · Italy 2024"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/europe.json#/series/TOTAL/PC_GDP",
+      "method": {
+        "it": "Serie annuale; non interpolare i valori mancanti e non collegare punti attraverso una discontinuità metodologica marcata dalla fonte.",
+        "en": "Annual series; do not interpolate missing values or connect points across a methodological break flagged by the source."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spesa pubblica nel tempo",
+          "en": "Public spending over time"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "series": [
+          {
+            "points": [
+              {
+                "x": "2000",
+                "y": 46.4
+              },
+              {
+                "x": "2001",
+                "y": 47.1
+              },
+              {
+                "x": "2002",
+                "y": 46.5
+              },
+              {
+                "x": "2003",
+                "y": 47
+              },
+              {
+                "x": "2004",
+                "y": 46.7
+              },
+              {
+                "x": "2005",
+                "y": 47.1
+              },
+              {
+                "x": "2006",
+                "y": 47.6
+              },
+              {
+                "x": "2007",
+                "y": 46.6
+              },
+              {
+                "x": "2008",
+                "y": 47.8
+              },
+              {
+                "x": "2009",
+                "y": 51.1
+              },
+              {
+                "x": "2010",
+                "y": 49.8
+              },
+              {
+                "x": "2011",
+                "y": 49
+              },
+              {
+                "x": "2012",
+                "y": 50.5
+              },
+              {
+                "x": "2013",
+                "y": 50.9
+              },
+              {
+                "x": "2014",
+                "y": 50.7
+              },
+              {
+                "x": "2015",
+                "y": 50.2
+              },
+              {
+                "x": "2016",
+                "y": 49
+              },
+              {
+                "x": "2017",
+                "y": 48.8
+              },
+              {
+                "x": "2018",
+                "y": 48.3
+              },
+              {
+                "x": "2019",
+                "y": 48.4
+              },
+              {
+                "x": "2020",
+                "y": 56.8
+              },
+              {
+                "x": "2021",
+                "y": 56
+              },
+              {
+                "x": "2022",
+                "y": 54.9
+              },
+              {
+                "x": "2023",
+                "y": 53.6
+              },
+              {
+                "x": "2024",
+                "y": 50.4
+              }
+            ],
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            }
+          },
+          {
+            "points": [
+              {
+                "x": "2010",
+                "y": 50.7
+              },
+              {
+                "x": "2011",
+                "y": 49.3
+              },
+              {
+                "x": "2012",
+                "y": 50
+              },
+              {
+                "x": "2013",
+                "y": 50
+              },
+              {
+                "x": "2014",
+                "y": 49.3
+              },
+              {
+                "x": "2015",
+                "y": 48.3
+              },
+              {
+                "x": "2016",
+                "y": 47.5
+              },
+              {
+                "x": "2017",
+                "y": 46.9
+              },
+              {
+                "x": "2018",
+                "y": 46.6
+              },
+              {
+                "x": "2019",
+                "y": 46.6
+              },
+              {
+                "x": "2020",
+                "y": 52.8
+              },
+              {
+                "x": "2021",
+                "y": 51.1
+              },
+              {
+                "x": "2022",
+                "y": 49.1
+              },
+              {
+                "x": "2023",
+                "y": 48.8
+              },
+              {
+                "x": "2024",
+                "y": 48.8
+              }
+            ],
+            "name": {
+              "it": "UE-27",
+              "en": "EU-27"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

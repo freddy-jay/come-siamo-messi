@@ -1,0 +1,1362 @@
+[
+  {
+    "id": "home",
+    "questions": [
+      {
+        "it": "Le entrate bastano per le spese?",
+        "en": "Do revenues cover spending?"
+      },
+      {
+        "it": "E dove vanno i 941,6 miliardi?",
+        "en": "Where does the €941.6 billion go?"
+      },
+      {
+        "it": "E da dove arrivano i 754,6 miliardi?",
+        "en": "Where does the €754.6 billion come from?"
+      },
+      {
+        "it": "È sempre stato così?",
+        "en": "Has it always been this way?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "bars",
+      "line"
+    ],
+    "sources": [
+      "public/data/state-account.json#/series/22/actual",
+      "public/data/state-account.json#/series/22/deepDetails",
+      "public/data/state-account.json#/series/22/deepDetails/taxRevenue",
+      "public/data/state-account.json#/series"
+    ],
+    "arena": {
+      "page": "home",
+      "questions": [
+        {
+          "key": "gap",
+          "question": {
+            "it": "Nel 2025, come si confrontano le spese autorizzate e le entrate previste?",
+            "en": "In 2025, how do authorised spending and expected revenue compare?"
+          },
+          "bridge": {
+            "it": "Partiamo dal confronto complessivo e vediamo dove si concentra la spesa.",
+            "en": "Starting with the overall comparison, let’s see where spending is concentrated."
+          }
+        },
+        {
+          "key": "missions",
+          "question": {
+            "it": "Qual è la missione di spesa più grande?",
+            "en": "Which spending mission is the largest?"
+          },
+          "bridge": {
+            "it": "Dalla spesa passiamo alle imposte dettagliate: qual è la maggiore?",
+            "en": "From spending, let’s turn to detailed taxes: which is the largest?"
+          }
+        },
+        {
+          "key": "taxes",
+          "question": {
+            "it": "Qual è la maggiore imposta dettagliata nello snapshot?",
+            "en": "Which is the largest detailed tax in the snapshot?"
+          },
+          "bridge": {
+            "it": "Dopo aver visto la missione e l’imposta maggiori, seguiamo nel tempo la differenza complessiva.",
+            "en": "After seeing the largest mission and tax, let’s follow the overall gap over time."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come è cambiata nel tempo la differenza tra spese autorizzate ed entrate previste?",
+            "en": "How has the gap between authorised spending and expected revenue changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "L’ordine parte dal confronto complessivo, passa alla missione di spesa e all’imposta maggiori, poi segue nel tempo la differenza. I passaggi collegano i temi senza attribuire cause o presentare queste sezioni come componenti esaustive.",
+        "en": "The order starts with the overall comparison, moves to the largest spending mission and tax, then follows the gap over time. The transitions connect the topics without assigning causes or presenting these sections as exhaustive components."
+      },
+      "winner": "a001",
+      "reason": "a001 avoids repeating the opening answer and asks only for the one mission the verified answer identifies; a002’s opening still asks for the exact amount already supplied in its answer, and its plural mission question is unsupported.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "catalogo",
+    "questions": [
+      {
+        "it": "Da dove vengono i numeri?",
+        "en": "Where do the figures come from?"
+      },
+      {
+        "it": "Che cosa misurano davvero queste serie?",
+        "en": "What do these series actually measure?"
+      },
+      {
+        "it": "Che cosa documentano il link ufficiale e il JSON locale?",
+        "en": "What do the official link and local JSON document?"
+      }
+    ],
+    "charts": [
+      "table",
+      "table",
+      "table"
+    ],
+    "sources": [
+      "public/data/come-va.json#/source/datasets",
+      "public/data/come-va.json#/source",
+      "public/data/come-va.json#/source"
+    ],
+    "arena": {
+      "page": "catalogo",
+      "questions": [
+        {
+          "key": "sources",
+          "question": {
+            "it": "Da dove vengono i numeri?",
+            "en": "Where do the figures come from?"
+          },
+          "bridge": {
+            "it": "Le fonti e i codici aiutano a identificare le serie; per leggerle, conta anche che cosa misura ciascuna.",
+            "en": "Sources and codes help identify the series; to read them, it also matters what each one measures."
+          }
+        },
+        {
+          "key": "scope",
+          "question": {
+            "it": "Che cosa misurano davvero queste serie?",
+            "en": "What do these series actually measure?"
+          },
+          "bridge": {
+            "it": "Chiarite le definizioni, resta da vedere che cosa documentano il link ufficiale e il JSON locale.",
+            "en": "With the definitions clear, the next question is what the official link and local JSON document."
+          }
+        },
+        {
+          "key": "download",
+          "question": {
+            "it": "Che cosa documentano il link ufficiale e il JSON locale?",
+            "en": "What do the official link and local JSON document?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Si parte dalle fonti, si chiarisce che cosa misurano le serie e si conclude con il ruolo del link ufficiale e del JSON locale. Ogni domanda riprende la risposta precedente senza promettere risultati non presenti nelle sezioni.",
+        "en": "The sequence starts with sources, clarifies what the series measure, and ends with the role of the official link and local JSON. Each question follows from the preceding answer without promising results absent from the sections."
+      },
+      "winner": "a001",
+      "reason": "a001 wins because its final question matches what the download section actually explains, while a002 still promises an unsupported way to trace the snapshot back to its source.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "crescita",
+    "questions": [
+      {
+        "it": "Quanto è cresciuto il PIL reale italiano dal 2000?",
+        "en": "How much has Italy’s real GDP grown since 2000?"
+      },
+      {
+        "it": "Come si confronta la crescita italiana con quella di Germania e Francia?",
+        "en": "How does Italy’s growth compare with Germany’s and France’s?"
+      },
+      {
+        "it": "A che livello è arrivato il PIL reale rispetto al 2000?",
+        "en": "What level has real GDP reached compared with 2000?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "dots",
+      "line"
+    ],
+    "sources": [
+      "public/data/come-va.json#/gdp",
+      "public/data/come-va.json#/gdp/series",
+      "public/data/come-va.json#/gdp"
+    ],
+    "arena": {
+      "page": "crescita",
+      "questions": [
+        {
+          "key": "history",
+          "question": {
+            "it": "Quanto è cresciuto il PIL reale italiano dal 2000?",
+            "en": "How much has Italy’s real GDP grown since 2000?"
+          },
+          "bridge": {
+            "it": "La crescita italiana è stata inferiore a quella dell’UE-27: come si confronta con Germania e Francia?",
+            "en": "Italy’s growth was lower than the EU-27’s: how does it compare with Germany and France?"
+          }
+        },
+        {
+          "key": "countries",
+          "question": {
+            "it": "Come si confronta la crescita italiana con quella di Germania e Francia?",
+            "en": "How does Italy’s growth compare with Germany’s and France’s?"
+          },
+          "bridge": {
+            "it": "Il confronto riguarda la crescita; l’indice mostra il livello raggiunto da Italia e UE-27 rispetto al 2000.",
+            "en": "The comparison concerns growth; the index shows the level reached by Italy and the EU-27 relative to 2000."
+          }
+        },
+        {
+          "key": "level",
+          "question": {
+            "it": "A che livello è arrivato il PIL reale rispetto al 2000?",
+            "en": "What level has real GDP reached compared with 2000?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La crescita nel tempo introduce il confronto tra paesi, che rende concreta la distanza; l’indice chiude mostrando i livelli raggiunti rispetto al 2000.",
+        "en": "Growth over time introduces the country comparison, which makes the gap concrete; the index closes by showing levels reached relative to 2000."
+      },
+      "winner": "a001",
+      "reason": "a001 uses all three sections exactly once in a valid opening-to-follow-up sequence; a002 repeats history and omits the required empty final bridge on its last section, despite having a grounded opening.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "debito-pubblico",
+    "questions": [
+      {
+        "it": "Quanto pesa il debito pubblico italiano?",
+        "en": "How large is Italy’s public debt?"
+      },
+      {
+        "it": "Come è cambiato il debito rispetto al PIL?",
+        "en": "How has debt changed relative to GDP?"
+      },
+      {
+        "it": "Chi detiene il debito pubblico italiano?",
+        "en": "Who holds Italy’s public debt?"
+      },
+      {
+        "it": "Quanto registra lo Stato per la spesa per interessi?",
+        "en": "How much does the State record for interest spending?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "line",
+      "bars",
+      "line"
+    ],
+    "sources": [
+      "public/data/debt.json#/stock",
+      "public/data/debt.json#/stock",
+      "public/data/debt.json#/holders/5",
+      "public/data/state-account.json#/series/22/actual/interestSpending"
+    ],
+    "arena": {
+      "page": "debito-pubblico",
+      "questions": [
+        {
+          "key": "stock",
+          "question": {
+            "it": "Quanto pesa il debito pubblico italiano?",
+            "en": "How large is Italy’s public debt?"
+          },
+          "bridge": {
+            "it": "Il dato a fine 2025 è un punto della serie: come è cambiata nel tempo la quota sul PIL?",
+            "en": "The end-2025 figure is one point in the series: how has the share of GDP changed over time?"
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come è cambiato il debito rispetto al PIL?",
+            "en": "How has debt changed relative to GDP?"
+          },
+          "bridge": {
+            "it": "La serie ne mostra l’andamento; un’altra prospettiva è vedere chi detiene il debito.",
+            "en": "The series shows its trend; another perspective is who holds the debt."
+          }
+        },
+        {
+          "key": "holders",
+          "question": {
+            "it": "Chi detiene il debito pubblico italiano?",
+            "en": "Who holds Italy’s public debt?"
+          },
+          "bridge": {
+            "it": "Tra i detentori ci sono investitori esteri; per lo Stato, una voce collegata al debito è la spesa per interessi.",
+            "en": "Holders include foreign investors; for the State, one debt-related budget item is interest spending."
+          }
+        },
+        {
+          "key": "state-interest",
+          "question": {
+            "it": "Quanto registra lo Stato per la spesa per interessi?",
+            "en": "How much does the State record for interest spending?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Si parte dalla dimensione del debito, poi si contestualizza nel tempo e si passa a chi lo detiene. La spesa per interessi chiude con una misura distinta, riferita al bilancio dello Stato.",
+        "en": "Start with the scale of the debt, then put it in historical context and show who holds it. Interest spending closes with a separate measure referring to the State budget."
+      },
+      "winner": "a001",
+      "reason": "Both use all four sections and a coherent order, but a001 repairs the bridge to history; a002 still makes the transition from holders to State interest spending feel asserted rather than arising from the preceding answer.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "disuguaglianza",
+    "questions": [
+      {
+        "it": "Quanto è disuguale la distribuzione dei redditi in Italia rispetto all’UE?",
+        "en": "How unequal is the income distribution in Italy compared with the EU?"
+      },
+      {
+        "it": "Qual è la quota di persone a rischio di povertà?",
+        "en": "What share of people are at risk of poverty?"
+      },
+      {
+        "it": "Come è cambiata la disuguaglianza in Italia nel tempo?",
+        "en": "How has inequality in Italy changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "line"
+    ],
+    "sources": [
+      "public/data/inequality.json#/gini",
+      "public/data/inequality.json#/poverty",
+      "public/data/inequality.json#/gini"
+    ],
+    "arena": {
+      "page": "disuguaglianza",
+      "questions": [
+        {
+          "key": "gini",
+          "question": {
+            "it": "Quanto è disuguale la distribuzione dei redditi in Italia rispetto all’UE?",
+            "en": "How unequal is the income distribution in Italy compared with the EU?"
+          },
+          "bridge": {
+            "it": "Il Gini riassume la disuguaglianza; il rischio di povertà considera invece chi è sotto una soglia relativa.",
+            "en": "The Gini summarizes inequality; the at-risk-of-poverty measure instead looks at who falls below a relative threshold."
+          }
+        },
+        {
+          "key": "poverta",
+          "question": {
+            "it": "Qual è la quota di persone a rischio di povertà?",
+            "en": "What share of people are at risk of poverty?"
+          },
+          "bridge": {
+            "it": "Il rischio di povertà usa una soglia relativa; la serie del Gini mostra come è cambiata la disuguaglianza nel tempo.",
+            "en": "At-risk-of-poverty uses a relative threshold; the Gini series shows how inequality changed over time."
+          }
+        },
+        {
+          "key": "storia",
+          "question": {
+            "it": "Come è cambiata la disuguaglianza in Italia nel tempo?",
+            "en": "How has inequality in Italy changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Il confronto del Gini apre sul divario tra Italia e UE; la quota a rischio di povertà aggiunge una misura relativa distinta. La serie storica del Gini chiude mostrando il cambiamento nel tempo senza suggerirne le cause.",
+        "en": "The Gini comparison opens with the gap between Italy and the EU; the share at risk of poverty adds a distinct relative measure. The Gini time series closes by showing change over time without suggesting its causes."
+      },
+      "winner": "a001",
+      "reason": "Both fix the headcount mismatch, but a001 asks more precisely about income distribution and explicitly anchors its closing question to Italy’s history.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "europa",
+    "questions": [
+      {
+        "it": "Quanto pesa la spesa pubblica italiana rispetto all’economia?",
+        "en": "How large is Italian public spending relative to the economy?"
+      },
+      {
+        "it": "In quali funzioni l’Italia spende una quota maggiore o minore del PIL rispetto all’UE?",
+        "en": "In which functions does Italy spend a larger or smaller share of GDP than the EU?"
+      },
+      {
+        "it": "Come è cambiata nel tempo la spesa pubblica italiana rispetto al PIL?",
+        "en": "How has Italian public spending as a share of GDP changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "dots",
+      "line"
+    ],
+    "sources": [
+      "public/data/europe.json#/series/TOTAL/PC_GDP/IT",
+      "public/data/europe.json#/series",
+      "public/data/europe.json#/series/TOTAL/PC_GDP"
+    ],
+    "arena": {
+      "page": "europa",
+      "questions": [
+        {
+          "key": "level",
+          "question": {
+            "it": "Quanto pesa la spesa pubblica italiana rispetto all’economia?",
+            "en": "How large is Italian public spending relative to the economy?"
+          },
+          "bridge": {
+            "it": "Per confrontare Italia e UE nelle singole funzioni, guardiamo alla quota di PIL destinata a ciascuna.",
+            "en": "To compare Italy and the EU by function, let’s look at the share of GDP allocated to each."
+          }
+        },
+        {
+          "key": "functions",
+          "question": {
+            "it": "In quali funzioni l’Italia spende una quota maggiore o minore del PIL rispetto all’UE?",
+            "en": "In which functions does Italy spend a larger or smaller share of GDP than the EU?"
+          },
+          "bridge": {
+            "it": "Il confronto tra funzioni è uno sguardo sul 2024; la serie mostra come è cambiata nel tempo la spesa in rapporto al PIL.",
+            "en": "The comparison by function is a snapshot of 2024; the series shows how spending relative to GDP has changed over time."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come è cambiata nel tempo la spesa pubblica italiana rispetto al PIL?",
+            "en": "How has Italian public spending as a share of GDP changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Si parte dalla quota complessiva, poi si confrontano le quote sul PIL per funzione e infine si guarda alla serie storica dello stesso rapporto. Il percorso mette a fuoco misure confrontabili senza attribuire cause alle differenze.",
+        "en": "It starts with the overall share, compares GDP shares by function, and ends with the history of that same ratio. The sequence focuses on comparable measures without attributing causes to the differences."
+      },
+      "winner": "a001",
+      "reason": "Both solutions meet the structural requirements and resolve their attacks, but a001 states that the history question concerns spending as a share of GDP, matching the section more precisely than a002’s broader wording.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "in-un-grafico",
+    "questions": [
+      {
+        "it": "Quanto vale la spesa per debito pubblico e scuola?",
+        "en": "How much is spent on public debt and schools?"
+      },
+      {
+        "it": "Di quanto la spesa per debito pubblico supera quella per la scuola?",
+        "en": "By how much does spending on public debt exceed spending on schools?"
+      },
+      {
+        "it": "Come sono cambiati nel tempo gli importi delle due missioni?",
+        "en": "How have the amounts for the two missions changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "line",
+      "line"
+    ],
+    "sources": [
+      "public/data/state-account.json#/series/22/deepDetails",
+      "public/data/state-account.json#/series/22/deepDetails",
+      "public/data/state-account.json#/series"
+    ],
+    "arena": {
+      "page": "in-un-grafico",
+      "questions": [
+        {
+          "key": "comparison",
+          "question": {
+            "it": "Quanto vale la spesa per debito pubblico e scuola?",
+            "en": "How much is spent on public debt and schools?"
+          },
+          "bridge": {
+            "it": "Con i due importi del 2025, possiamo confrontare le voci.",
+            "en": "With both 2025 amounts, we can compare the items."
+          }
+        },
+        {
+          "key": "difference",
+          "question": {
+            "it": "Di quanto la spesa per debito pubblico supera quella per la scuola?",
+            "en": "By how much does spending on public debt exceed spending on schools?"
+          },
+          "bridge": {
+            "it": "Dopo il confronto nel 2025, guardiamo agli importi delle due missioni negli anni precedenti.",
+            "en": "After comparing them in 2025, let’s look at the amounts for both missions in earlier years."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come sono cambiati nel tempo gli importi delle due missioni?",
+            "en": "How have the amounts for the two missions changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Il confronto dei due importi apre alla loro differenza nel 2025; da lì, la sequenza passa agli importi di ciascuna missione negli anni precedenti, senza attribuire cause.",
+        "en": "Comparing the two amounts leads to their difference in 2025; from there, the sequence turns to each mission’s amounts in earlier years, without assigning causes."
+      },
+      "winner": "a001",
+      "reason": "Both remove the unsupported ranking and deliver three linked sections, but a001’s bridges avoid pre-asking the next question and avoid implying a historical gap series; a002 still does both.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "lavoro",
+    "questions": [
+      {
+        "it": "Quanti occupati ci sono in Italia?",
+        "en": "How many people are employed in Italy?"
+      },
+      {
+        "it": "Quante persone sono disoccupate o inattive?",
+        "en": "How many people are unemployed or inactive?"
+      },
+      {
+        "it": "Come è cambiato nel tempo il numero degli occupati?",
+        "en": "How has the number of employed people changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "table",
+      "line"
+    ],
+    "sources": [
+      "public/data/come-va.json#/labour",
+      "public/data/come-va.json#/labour",
+      "public/data/come-va.json#/labour"
+    ],
+    "arena": {
+      "page": "lavoro",
+      "questions": [
+        {
+          "key": "level",
+          "question": {
+            "it": "Quanti occupati ci sono in Italia?",
+            "en": "How many people are employed in Italy?"
+          },
+          "bridge": {
+            "it": "È un conteggio degli occupati tra 15 e 64 anni. Gli altri conteggi riguardano gruppi distinti e fasce d’età diverse: quante persone sono disoccupate o inattive?",
+            "en": "This counts employed people aged 15–64. The other counts concern distinct groups and different age ranges: how many people are unemployed or inactive?"
+          }
+        },
+        {
+          "key": "groups",
+          "question": {
+            "it": "Quante persone sono disoccupate o inattive?",
+            "en": "How many people are unemployed or inactive?"
+          },
+          "bridge": {
+            "it": "Dopo aver distinto questi gruppi, guardiamo a come è cambiato nel tempo il numero degli occupati.",
+            "en": "Having distinguished these groups, let’s look at how the number of employed people has changed over time."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come è cambiato nel tempo il numero degli occupati?",
+            "en": "How has the number of employed people changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Si parte dal conteggio degli occupati, poi si chiarisce la distinzione tra disoccupati e inattivi; la serie storica torna agli occupati e ne mostra l’andamento senza attribuirne le cause.",
+        "en": "The sequence starts with the count of employed people, clarifies the distinction between unemployed and inactive people, then returns to employment and shows its history without assigning causes."
+      },
+      "winner": "a001",
+      "reason": "a001 keeps the opening question aligned with the employed-person count, while a002 retains the less precise “lavorano” wording.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "le-mie-tasse",
+    "questions": [
+      {
+        "it": "Con 30.000 euro imponibili, quanta IRPEF lorda si stima?",
+        "en": "With €30,000 in taxable income, how much gross IRPEF is estimated?"
+      },
+      {
+        "it": "Quali elementi fanno variare il risultato individuale?",
+        "en": "Which factors make an individual result vary?"
+      },
+      {
+        "it": "La mia IRPEF finanzia una specifica missione di spesa?",
+        "en": "Does my IRPEF fund a specific spending mission?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "table",
+      "definition"
+    ],
+    "sources": [
+      "src/site/irpef.ts#IRPEF_BRACKETS",
+      "src/site/irpef.ts#IRPEF_BRACKETS",
+      "public/data/state-account.json#/series"
+    ],
+    "arena": {
+      "page": "le-mie-tasse",
+      "questions": [
+        {
+          "key": "stima",
+          "question": {
+            "it": "Con 30.000 euro imponibili, quanta IRPEF lorda si stima?",
+            "en": "With €30,000 in taxable income, how much gross IRPEF is estimated?"
+          },
+          "bridge": {
+            "it": "La stima riguarda l’imposta lorda: per capire il risultato individuale, bisogna considerare detrazioni e addizionali.",
+            "en": "The estimate covers gross tax: to understand an individual result, deductions and local surcharges must be considered."
+          }
+        },
+        {
+          "key": "limiti",
+          "question": {
+            "it": "Quali elementi fanno variare il risultato individuale?",
+            "en": "Which factors make an individual result vary?"
+          },
+          "bridge": {
+            "it": "Dal risultato individuale si passa al bilancio pubblico: come si collega l’IRPEF di una persona alle spese?",
+            "en": "From an individual result, the focus shifts to the public budget: how does one person’s IRPEF relate to spending?"
+          }
+        },
+        {
+          "key": "bilancio",
+          "question": {
+            "it": "La mia IRPEF finanzia una specifica missione di spesa?",
+            "en": "Does my IRPEF fund a specific spending mission?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "L’esempio concreto apre il percorso e i suoi limiti chiariscono da cosa dipende il risultato individuale. Da lì la domanda si allarga al rapporto tra imposta personale e spesa pubblica.",
+        "en": "The concrete example opens the sequence, and its limits clarify what an individual result depends on. From there, the question broadens to the relationship between personal tax and public spending."
+      },
+      "winner": "a001",
+      "reason": "Both use all three sections in the required order, but a001 keeps its first bridge declarative and has less repetition; both still repeat the next question in a bridge.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "pensioni",
+    "questions": [
+      {
+        "it": "Quanto vale la spesa per le pensioni?",
+        "en": "How much is spent on pensions?"
+      },
+      {
+        "it": "Quali categorie sono comprese nel dettaglio disponibile?",
+        "en": "Which categories are included in the available breakdown?"
+      },
+      {
+        "it": "Come è cambiata la spesa pensionistica nel tempo?",
+        "en": "How has pension spending changed over time?"
+      },
+      {
+        "it": "Quante persone sono conteggiate come pensionati?",
+        "en": "How many people are counted as pensioners?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "line",
+      "bars"
+    ],
+    "sources": [
+      "public/data/pensions.json#/expenditure",
+      "public/data/pensions.json#/expenditure/34",
+      "public/data/pensions.json#/expenditure",
+      "public/data/pensions.json#/workersAndPensioners"
+    ],
+    "arena": {
+      "page": "pensioni",
+      "questions": [
+        {
+          "key": "peso",
+          "question": {
+            "it": "Quanto vale la spesa per le pensioni?",
+            "en": "How much is spent on pensions?"
+          },
+          "bridge": {
+            "it": "Il totale dà la misura della spesa; le categorie indicano quali voci ESSPROS sono coperte.",
+            "en": "The total shows the scale of spending; the categories indicate which ESSPROS items are covered."
+          }
+        },
+        {
+          "key": "composizione",
+          "question": {
+            "it": "Quali categorie sono comprese nel dettaglio disponibile?",
+            "en": "Which categories are included in the available breakdown?"
+          },
+          "bridge": {
+            "it": "Il totale e le categorie si riferiscono al 2024; la serie mostra come è cambiato il totale negli anni.",
+            "en": "The total and categories refer to 2024; the series shows how the total changed over the years."
+          }
+        },
+        {
+          "key": "storia",
+          "question": {
+            "it": "Come è cambiata la spesa pensionistica nel tempo?",
+            "en": "How has pension spending changed over time?"
+          },
+          "bridge": {
+            "it": "La serie segue l’importo della spesa; un conteggio distinto mostra quante persone risultano pensionate nel 2024.",
+            "en": "The series tracks the amount spent; a separate count shows how many people are counted as pensioners in 2024."
+          }
+        },
+        {
+          "key": "persone",
+          "question": {
+            "it": "Quante persone sono conteggiate come pensionati?",
+            "en": "How many people are counted as pensioners?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Parto dall’importo e ne chiarisco le categorie coperte. La serie storica riprende il totale, poi il conteggio delle persone offre una misura distinta senza suggerire che spieghi l’andamento della spesa.",
+        "en": "I start with the amount and clarify its covered categories. The historical series returns to the total, then the people count offers a separate measure without suggesting that it explains spending trends."
+      },
+      "winner": "a002",
+      "reason": "a002 uses all four required sections with supported questions and coherent bridges; a001 omits the required persone section.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "pressione-fiscale",
+    "questions": [
+      {
+        "it": "La pressione fiscale italiana è più alta dell’UE-27?",
+        "en": "Is Italy’s tax-to-GDP ratio higher than the EU-27 aggregate?"
+      },
+      {
+        "it": "Come è cambiata la pressione fiscale in Italia nel tempo?",
+        "en": "How has Italy’s tax-to-GDP ratio changed over time?"
+      },
+      {
+        "it": "Come si confronta l’Italia con alcuni paesi europei?",
+        "en": "How does Italy compare with selected European countries?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "line",
+      "dots"
+    ],
+    "sources": [
+      "public/data/come-va.json#/taxes",
+      "public/data/come-va.json#/taxes",
+      "public/data/come-va.json#/taxes/series"
+    ],
+    "arena": {
+      "page": "pressione-fiscale",
+      "questions": [
+        {
+          "key": "level",
+          "question": {
+            "it": "La pressione fiscale italiana è più alta della media UE?",
+            "en": "Is Italy’s tax-to-GDP ratio higher than the EU average?"
+          },
+          "bridge": {
+            "it": "Nel 2024 il rapporto italiano supera quello UE-27 di 2,2 punti: com’è cambiato questo divario nel tempo?",
+            "en": "In 2024, Italy’s ratio is 2.2 percentage points above the EU-27’s: how has this gap changed over time?"
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come è cambiata la pressione fiscale in Italia nel tempo?",
+            "en": "How has Italy’s tax-to-GDP ratio changed over time?"
+          },
+          "bridge": {
+            "it": "Dal 1995 al 2025 il valore italiano è passato dal 40,0% al 42,9%; per allargare il confronto, come si colloca l’Italia rispetto ad alcuni paesi europei?",
+            "en": "From 1995 to 2025, Italy’s figure went from 40.0% to 42.9%; to broaden the comparison, how does Italy compare with selected European countries?"
+          }
+        },
+        {
+          "key": "countries",
+          "question": {
+            "it": "Come si confronta l’Italia con alcuni paesi europei?",
+            "en": "How does Italy compare with selected European countries?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Il divario del 2024 porta a chiedersi come sia cambiato nel tempo; la serie italiana poi apre un confronto con alcuni paesi, usando l’anno comune disponibile. Le domande sono sostenute dai rispettivi grafici.",
+        "en": "The 2024 gap prompts the question of how it has changed over time; Italy’s series then opens a comparison with selected countries using the available shared year. Each question is supported by its chart."
+      },
+      "winner": "a001",
+      "reason": "a001 makes the transition from the Italy–EU gap to the historical series explicit, while a002’s first bridge still does not naturally lead to its history question and its bridges remain more abstract.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "previsto-e-speso",
+    "questions": [
+      {
+        "it": "Quanto di ciò che è autorizzato viene pagato?",
+        "en": "How much of what is authorised gets paid?"
+      },
+      {
+        "it": "Quali sono le voci di spesa più grandi?",
+        "en": "Which spending items are the largest?"
+      },
+      {
+        "it": "Quanto è stato riscosso rispetto a quanto accertato?",
+        "en": "How much was collected compared with how much was assessed?"
+      },
+      {
+        "it": "Com’è cambiato nel tempo il rapporto tra pagato e autorizzato?",
+        "en": "How has the relationship between paid and authorised spending changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "bars",
+      "line"
+    ],
+    "sources": [
+      "public/data/execution.json#/budgetExecution/14",
+      "public/data/execution.json#/budgetExecution/14/categories",
+      "public/data/execution.json#/revenueCollection/14",
+      "public/data/execution.json#/budgetExecution"
+    ],
+    "arena": {
+      "page": "previsto-e-speso",
+      "questions": [
+        {
+          "key": "execution",
+          "question": {
+            "it": "Quanto di ciò che è autorizzato viene pagato?",
+            "en": "How much of what is authorised gets paid?"
+          },
+          "bridge": {
+            "it": "Il totale autorizzato comprende voci diverse: quale pesa di più?",
+            "en": "The authorised total includes different items: which one is largest?"
+          }
+        },
+        {
+          "key": "categories",
+          "question": {
+            "it": "Quali sono le voci di spesa più grandi?",
+            "en": "Which spending items are the largest?"
+          },
+          "bridge": {
+            "it": "La voce più grande è un trasferimento autorizzato; per completare il quadro del rendiconto, guardiamo alle entrate accertate e riscosse.",
+            "en": "The largest item is an authorised transfer; to complete the account picture, let’s look at assessed and collected revenue."
+          }
+        },
+        {
+          "key": "revenue",
+          "question": {
+            "it": "Quanto è stato riscosso rispetto a quanto accertato?",
+            "en": "How much was collected compared with how much was assessed?"
+          },
+          "bridge": {
+            "it": "Nel rendiconto, anche le entrate accertate non coincidono con quelle riscosse; torniamo ora al rapporto tra spesa pagata e autorizzata.",
+            "en": "In the account, assessed revenue also differs from collected revenue; now let’s return to the relationship between paid and authorised spending."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Com’è cambiato nel tempo il rapporto tra pagato e autorizzato?",
+            "en": "How has the relationship between paid and authorised spending changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La sequenza passa dal totale autorizzato alla sua voce maggiore, poi al confronto tra entrate accertate e riscosse; la serie storica chiude tornando al rapporto iniziale. Ogni passaggio resta ancorato ai fatti del rendiconto, senza suggerire cause.",
+        "en": "The sequence moves from total authorised spending to its largest item, then to the comparison between assessed and collected revenue; the historical series closes by returning to the opening relationship. Each transition stays grounded in account facts without implying causes."
+      },
+      "winner": "a001",
+      "reason": "a001 more naturally moves from the single-year revenue comparison back to the execution history, while a002’s revenue bridge to a multi-year spending comparison is a less direct jump.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "redditi",
+    "questions": [
+      {
+        "it": "Quale quota dichiara fino a 20.000 euro?",
+        "en": "What share report up to €20,000?"
+      },
+      {
+        "it": "Quanto è diffuso dichiarare redditi sopra le soglie più alte?",
+        "en": "How common is it to report income above the higher thresholds?"
+      },
+      {
+        "it": "Qual è la fascia mediana pubblicata per ciascuna età?",
+        "en": "What is the published median band for each age group?"
+      },
+      {
+        "it": "Vuoi confrontare un reddito dichiarato con una fascia MEF?",
+        "en": "Would you like to compare declared income with an MEF band?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "dots",
+      "range",
+      "placement"
+    ],
+    "sources": [
+      "public/data/income.json#/groups",
+      "public/data/income.json#/groups",
+      "public/data/income.json#/groups",
+      "public/data/income.json#/bands"
+    ],
+    "arena": {
+      "page": "redditi",
+      "questions": [
+        {
+          "key": "fasce",
+          "question": {
+            "it": "Quale quota dichiara fino a 20.000 euro?",
+            "en": "What share report up to €20,000?"
+          },
+          "bridge": {
+            "it": "Quasi la metà dichiara fino a 20.000 euro, distribuita in più fasce; quanto è diffuso superare le soglie più alte?",
+            "en": "Almost half report up to €20,000, across several bands; how common is it to exceed the higher thresholds?"
+          }
+        },
+        {
+          "key": "soglie",
+          "question": {
+            "it": "Quanto è diffuso dichiarare redditi sopra le soglie più alte?",
+            "en": "How common is it to report income above the higher thresholds?"
+          },
+          "bridge": {
+            "it": "La quota oltre 50.000 euro è contenuta; per la fascia mediana, come variano gli intervalli con l’età?",
+            "en": "The share above €50,000 is small; for the median band, how do the intervals vary by age?"
+          }
+        },
+        {
+          "key": "eta",
+          "question": {
+            "it": "Qual è la fascia mediana pubblicata per ciascuna età?",
+            "en": "What is the published median band for each age group?"
+          },
+          "bridge": {
+            "it": "Queste fasce descrivono gruppi d’età; se vuoi confrontare un reddito annuo dichiarato, quale fascia ufficiale lo contiene?",
+            "en": "These bands describe age groups; if you want to compare declared annual income, which official band contains it?"
+          }
+        },
+        {
+          "key": "posizione",
+          "question": {
+            "it": "Vuoi confrontare un reddito dichiarato con una fascia MEF?",
+            "en": "Would you like to compare declared income with an MEF band?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La sequenza parte dalla quota nelle fasce fino a 20.000 euro, poi guarda alle soglie alte e alla mediana per età. Chi desidera può infine confrontare un reddito dichiarato con la relativa fascia ufficiale.",
+        "en": "The sequence starts with the share in bands up to €20,000, then looks at higher thresholds and the median by age. Readers who wish can finally compare declared income with its official band."
+      },
+      "winner": "a002",
+      "reason": "a002 avoids putting a new number in a question and includes the optional income comparison, while a001 omits that section and asks about €50,000 before that threshold appears in an answer.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "regioni",
+    "questions": [
+      {
+        "it": "Quali territori hanno il residuo più alto e più basso?",
+        "en": "Which territories have the highest and lowest residuals?"
+      },
+      {
+        "it": "Come si calcola il residuo in Piemonte?",
+        "en": "How is the residual calculated in Piedmont?"
+      },
+      {
+        "it": "Come si confronta il residuo in Piemonte tra 2000 e 2023?",
+        "en": "How did Piedmont’s residual compare between 2000 and 2023?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "line"
+    ],
+    "sources": [
+      "public/data/territorial-accounts.json#/regions",
+      "public/data/territorial-accounts.json#/regions/0",
+      "public/data/territorial-accounts.json#/regions/0"
+    ],
+    "arena": {
+      "page": "regioni",
+      "questions": [
+        {
+          "key": "residual",
+          "question": {
+            "it": "Quali territori hanno il residuo più alto e più basso?",
+            "en": "Which territories have the highest and lowest residuals?"
+          },
+          "bridge": {
+            "it": "La classifica mostra gli estremi; per capire come si calcola il residuo, guardiamo entrate e spese in Piemonte.",
+            "en": "The ranking shows the extremes; to understand how the residual is calculated, let’s look at revenue and spending in Piedmont."
+          }
+        },
+        {
+          "key": "components",
+          "question": {
+            "it": "Come si calcola il residuo in Piemonte?",
+            "en": "How is the residual calculated in Piedmont?"
+          },
+          "bridge": {
+            "it": "Il confronto tra entrate e spese chiarisce il calcolo; i valori del 2000 e del 2023 permettono poi di confrontare il residuo in Piemonte ai due estremi del periodo.",
+            "en": "Comparing revenue and spending clarifies the calculation; the 2000 and 2023 figures then let us compare Piedmont’s residual at the two ends of the period."
+          }
+        },
+        {
+          "key": "history",
+          "question": {
+            "it": "Come si confronta il residuo in Piemonte tra 2000 e 2023?",
+            "en": "How did Piedmont’s residual compare between 2000 and 2023?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La classifica apre con un confronto territoriale immediato. Si passa al calcolo e poi al confronto tra i due anni esplicitati nella risposta, senza suggerire cause né una traiettoria più dettagliata.",
+        "en": "The ranking opens with an immediate territorial comparison. The sequence moves to the calculation and then compares the two years named in the answer, without implying causes or a more detailed trajectory."
+      },
+      "winner": "a001",
+      "reason": "a001 makes the endpoint comparison explicit, while a002’s “changed over time” question promises a trajectory beyond the two endpoint values in its answer.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "ricchezza",
+    "questions": [
+      {
+        "it": "Qual è la mediana del patrimonio netto?",
+        "en": "What is the median net wealth?"
+      },
+      {
+        "it": "Quali quote detengono il 10% più ricco e la metà meno ricca?",
+        "en": "What shares do the richest 10% and the less wealthy half hold?"
+      },
+      {
+        "it": "Da quale patrimonio si entra nel decimo più ricco?",
+        "en": "What level of wealth puts a household in the richest tenth?"
+      },
+      {
+        "it": "Come è cambiata nel tempo la mediana del patrimonio netto?",
+        "en": "How has median net wealth changed over time?"
+      }
+    ],
+    "charts": [
+      "bars",
+      "bars",
+      "placement",
+      "line"
+    ],
+    "sources": [
+      "public/data/wealth.json#/series/16/medianWealth",
+      "public/data/wealth.json#/series/16/top10Share",
+      "public/data/wealth.json#/thresholds/16",
+      "public/data/wealth.json#/series"
+    ],
+    "arena": {
+      "page": "ricchezza",
+      "questions": [
+        {
+          "key": "mediana",
+          "question": {
+            "it": "Qual è la mediana del patrimonio netto?",
+            "en": "What is the median net wealth?"
+          },
+          "bridge": {
+            "it": "La mediana divide le famiglie in due metà uguali; guardando le quote, si vede quanto patrimonio detengono i due gruppi considerati.",
+            "en": "The median splits households into two equal halves; the shares show how much wealth the two groups considered hold."
+          }
+        },
+        {
+          "key": "concentrazione",
+          "question": {
+            "it": "Quali quote detengono il 10% più ricco e la metà meno ricca?",
+            "en": "What shares do the richest 10% and the less wealthy half hold?"
+          },
+          "bridge": {
+            "it": "Le quote mostrano la distanza tra questi gruppi; una soglia indica da quale patrimonio si entra nel decimo più ricco.",
+            "en": "The shares show the gap between these groups; a threshold indicates what level of wealth puts a household in the richest tenth."
+          }
+        },
+        {
+          "key": "soglie",
+          "question": {
+            "it": "Da quale patrimonio si entra nel decimo più ricco?",
+            "en": "What level of wealth puts a household in the richest tenth?"
+          },
+          "bridge": {
+            "it": "La soglia colloca il decimo più ricco nel presente; i valori osservati mostrano come è cambiata nel tempo la mediana del patrimonio netto.",
+            "en": "The threshold locates the richest tenth today; observed values show how the median net wealth has changed over time."
+          }
+        },
+        {
+          "key": "storia",
+          "question": {
+            "it": "Come è cambiata nel tempo la mediana del patrimonio netto?",
+            "en": "How has median net wealth changed over time?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La mediana chiarisce il punto centrale senza confonderlo con la media; le quote dei due gruppi portano alla soglia d’ingresso nel decimo più ricco, poi la serie mostra l’andamento osservato della mediana.",
+        "en": "The median clarifies the midpoint without confusing it with the mean; the two groups’ shares lead to the threshold for entering the richest tenth, then the series shows the observed movement in the median."
+      },
+      "winner": "a002",
+      "reason": "Both deliver a coherent four-section sequence and fix the concentration overclaim, while a002 states the median directly and bridges from the two-group comparison to the threshold more clearly.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "viaggio-di-un-euro",
+    "questions": [
+      {
+        "it": "Quanto del costo del lavoro arriva nel carrello?",
+        "en": "How much of labour cost reaches the basket?"
+      },
+      {
+        "it": "Che cosa rappresentano il profilo e il carrello?",
+        "en": "What do the profile and basket represent?"
+      },
+      {
+        "it": "Quanto valgono beni e servizi dopo le imposte sui consumi, con carrelli diversi?",
+        "en": "What are goods and services worth after consumption taxes with different baskets?"
+      }
+    ],
+    "charts": [
+      "flow",
+      "table",
+      "dots"
+    ],
+    "sources": [
+      "public/data/euro-journey.json#/cases/1/years/23",
+      "public/data/euro-journey.json#/cases/1/years/23",
+      "public/data/euro-journey.json"
+    ],
+    "arena": {
+      "page": "viaggio-di-un-euro",
+      "questions": [
+        {
+          "key": "journey",
+          "question": {
+            "it": "Quanto del costo del lavoro arriva nel carrello?",
+            "en": "How much of labour cost reaches the basket?"
+          },
+          "bridge": {
+            "it": "Il risultato dipende dal profilo di lavoratore e dal carrello scelti per l’esempio: che cosa rappresentano?",
+            "en": "The result depends on the worker profile and basket chosen for the example: what do they represent?"
+          }
+        },
+        {
+          "key": "assumptions",
+          "question": {
+            "it": "Che cosa rappresentano il profilo e il carrello?",
+            "en": "What do the profile and basket represent?"
+          },
+          "bridge": {
+            "it": "Il modello usa un carrello medio: come si confronta con scenari in cui si acquistano beni diversi?",
+            "en": "The model uses an average basket: how does it compare with scenarios involving different goods?"
+          }
+        },
+        {
+          "key": "baskets",
+          "question": {
+            "it": "Quanto valgono beni e servizi dopo le imposte sui consumi, con carrelli diversi?",
+            "en": "What are goods and services worth after consumption taxes with different baskets?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "Si parte dalla quota che raggiunge il carrello, poi si chiarisce il profilo modellato e si passa dal carrello medio agli scenari con beni diversi. Il percorso resta entro ciò che le tre risposte documentano.",
+        "en": "The sequence starts with the share reaching the basket, clarifies the modelled profile, then moves from the average basket to scenarios with different goods. It stays within what the three answers document."
+      },
+      "winner": "a001",
+      "reason": "a001 removes the unsupported number and makes the final measure clear, while a002 retains both defects and a bridge that jumps ahead of the preceding answer.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  },
+  {
+    "id": "vocabolario",
+    "questions": [
+      {
+        "it": "Che cosa significa «accertato»?",
+        "en": "What does “accertato” mean?"
+      },
+      {
+        "it": "Che differenza c’è tra «riscosso» e «versato»?",
+        "en": "What is the difference between “riscosso” and “versato”?"
+      },
+      {
+        "it": "Un «impegno» significa che la spesa è già stata pagata?",
+        "en": "Does an “impegno” mean the spending has already been paid?"
+      }
+    ],
+    "charts": [
+      "definition",
+      "table",
+      "table"
+    ],
+    "sources": [
+      "src/site/vocabolario.ts#accertato",
+      "src/site/vocabolario.ts#riscosso",
+      "src/site/vocabolario.ts#impegno"
+    ],
+    "arena": {
+      "page": "vocabolario",
+      "questions": [
+        {
+          "key": "meaning",
+          "question": {
+            "it": "Che cosa significa «accertato»?",
+            "en": "What does “accertato” mean?"
+          },
+          "bridge": {
+            "it": "Accertato indica un diritto a incassare; «riscosso» e «versato» distinguono l’incasso effettivo da quanto è arrivato in Tesoreria.",
+            "en": "Accertato refers to a right to collect; “riscosso” and “versato” distinguish actual collection from the amount that has reached the Treasury."
+          }
+        },
+        {
+          "key": "steps",
+          "question": {
+            "it": "Che differenza c’è tra «riscosso» e «versato»?",
+            "en": "What is the difference between “riscosso” and “versato”?"
+          },
+          "bridge": {
+            "it": "Anche nella spesa, l’obbligo assunto e il denaro pagato sono distinti.",
+            "en": "Spending also distinguishes an obligation undertaken from money paid."
+          }
+        },
+        {
+          "key": "spending",
+          "question": {
+            "it": "Un «impegno» significa che la spesa è già stata pagata?",
+            "en": "Does an “impegno” mean the spending has already been paid?"
+          },
+          "bridge": {
+            "it": "",
+            "en": ""
+          }
+        }
+      ],
+      "rationale": {
+        "it": "La definizione di «accertato» introduce il diritto a incassare; la domanda successiva chiarisce la differenza tra incasso effettivo e quota arrivata in Tesoreria. Questo porta alla distinzione parallela nella spesa tra impegno e pagamento.",
+        "en": "The definition of “accertato” introduces the right to collect; the next question clarifies the difference between actual collection and the portion that reached the Treasury. This leads to the corresponding distinction in spending between commitment and payment."
+      },
+      "winner": "a002",
+      "reason": "a002 more precisely asks what “riscosso” and “versato” mean and bridges them as distinct revenue stages, while a001’s broad stages question and bridge leave the Treasury relationship less clear.",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "calls": 7
+    }
+  }
+]

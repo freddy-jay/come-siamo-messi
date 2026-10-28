@@ -1,0 +1,392 @@
+{
+  "id": "pensioni",
+  "label": {
+    "it": "Pensioni",
+    "en": "Pensions"
+  },
+  "group": {
+    "it": "Le persone",
+    "en": "People"
+  },
+  "lead": {
+    "it": "Nel 2024 Eurostat registra 350,4 miliardi di euro di spesa pensionistica ESSPROS in Italia.",
+    "en": "In 2024, Eurostat records €350.4 billion in ESSPROS pension expenditure in Italy."
+  },
+  "related": [
+    "ricchezza",
+    "redditi",
+    "le-mie-tasse",
+    "disuguaglianza"
+  ],
+  "sections": [
+    {
+      "key": "peso",
+      "question": {
+        "it": "Quanto pesa la spesa per le pensioni?",
+        "en": "How large is pension expenditure?"
+      },
+      "answer": {
+        "it": "Nel 2024 la spesa pensionistica ESSPROS è stata di 350,367 miliardi di euro.",
+        "en": "In 2024, ESSPROS pension expenditure was €350.367 billion."
+      },
+      "figure": {
+        "it": "350,4 mld €",
+        "en": "€350.4bn"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2024",
+        "en": "billion euros · 2024"
+      },
+      "bridge": {
+        "it": "È un importo nominale. Come è cambiato nel tempo?",
+        "en": "This is a nominal amount. How has it changed over time?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/pensions.json#/expenditure",
+      "method": {
+        "it": "Totale della funzione pensioni, convertito da euro: il dato comprende vecchiaia, superstiti e invalidità secondo ESSPROS. La spesa è nominale e non misura da sola il potere d’acquisto. Fonte ufficiale. Il residuo rispetto alle tre categorie coperte è 39,0 miliardi, calcolo del portale, senza etichetta ufficiale disponibile nello snapshot.",
+        "en": "Total for the pensions function, converted to euros: the figure covers old age, survivors and disability under ESSPROS. It is nominal expenditure and does not by itself measure purchasing power. Official source. The remainder after the three covered categories is €39.0 billion, a portal calculation with no official label available in the snapshot."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Spesa pensionistica: gli ultimi due anni",
+          "en": "Pension expenditure: the latest two years"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "billion euros"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "2023",
+              "en": "2023"
+            },
+            "value": 331.851
+          },
+          {
+            "label": {
+              "it": "2024",
+              "en": "2024"
+            },
+            "value": 350.367
+          }
+        ]
+      }
+    },
+    {
+      "key": "storia",
+      "question": {
+        "it": "Come è cambiata nel tempo?",
+        "en": "How has it changed over time?"
+      },
+      "answer": {
+        "it": "La spesa nominale è passata da 90,166 miliardi nel 1990 a 350,367 nel 2024.",
+        "en": "Nominal expenditure rose from €90.166 billion in 1990 to €350.367 billion in 2024."
+      },
+      "figure": {
+        "it": "90,166 → 350,367 mld €",
+        "en": "€90.166 → 350.367bn"
+      },
+      "unit": {
+        "it": "miliardi di euro · 1990–2024",
+        "en": "billion euros · 1990–2024"
+      },
+      "bridge": {
+        "it": "Il totale cresce, ma quali prestazioni sono coperte nelle categorie ufficiali?",
+        "en": "The total grows, but which benefits appear in the covered official categories?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/pensions.json#/expenditure",
+      "method": {
+        "it": "Punti annuali osservati, in euro correnti. La linea non separa variazioni dei prezzi e dei volumi e non attribuisce cause. Fonte ufficiale.",
+        "en": "Observed annual points in current euros. The line does not separate price and volume changes or attribute causes. Official source."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spesa pensionistica totale",
+          "en": "Total pension expenditure"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "billion euros"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "points": [
+              {
+                "x": "1990",
+                "y": 90.166
+              },
+              {
+                "x": "1991",
+                "y": 99.935
+              },
+              {
+                "x": "1992",
+                "y": 111.71
+              },
+              {
+                "x": "1993",
+                "y": 118.755
+              },
+              {
+                "x": "1994",
+                "y": 127.881
+              },
+              {
+                "x": "1995",
+                "y": 132.456
+              },
+              {
+                "x": "1996",
+                "y": 144.881
+              },
+              {
+                "x": "1997",
+                "y": 156.538
+              },
+              {
+                "x": "1998",
+                "y": 158.178
+              },
+              {
+                "x": "1999",
+                "y": 167.193
+              },
+              {
+                "x": "2000",
+                "y": 171.274
+              },
+              {
+                "x": "2001",
+                "y": 178.874
+              },
+              {
+                "x": "2002",
+                "y": 188.663
+              },
+              {
+                "x": "2003",
+                "y": 195.708
+              },
+              {
+                "x": "2004",
+                "y": 203.269
+              },
+              {
+                "x": "2005",
+                "y": 210.038
+              },
+              {
+                "x": "2006",
+                "y": 217.16
+              },
+              {
+                "x": "2007",
+                "y": 225.104
+              },
+              {
+                "x": "2008",
+                "y": 233.841
+              },
+              {
+                "x": "2009",
+                "y": 243.066
+              },
+              {
+                "x": "2010",
+                "y": 248.597
+              },
+              {
+                "x": "2011",
+                "y": 254.347
+              },
+              {
+                "x": "2012",
+                "y": 260.102
+              },
+              {
+                "x": "2013",
+                "y": 265.657
+              },
+              {
+                "x": "2014",
+                "y": 267.592
+              },
+              {
+                "x": "2015",
+                "y": 271.89
+              },
+              {
+                "x": "2016",
+                "y": 271.484
+              },
+              {
+                "x": "2017",
+                "y": 274.178
+              },
+              {
+                "x": "2018",
+                "y": 279.234
+              },
+              {
+                "x": "2019",
+                "y": 285.612
+              },
+              {
+                "x": "2020",
+                "y": 292.692
+              },
+              {
+                "x": "2021",
+                "y": 298.337
+              },
+              {
+                "x": "2022",
+                "y": 309.254
+              },
+              {
+                "x": "2023",
+                "y": 331.851
+              },
+              {
+                "x": "2024",
+                "y": 350.367
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "composizione",
+      "question": {
+        "it": "Quali prestazioni formano il totale?",
+        "en": "Which benefits make up the total?"
+      },
+      "answer": {
+        "it": "Nel 2024 le tre categorie coperte sommano 311,394 miliardi; il residuo rispetto al totale è 38,973 miliardi.",
+        "en": "In 2024, the three covered categories total €311.394 billion; the remainder against the total is €38.973 billion."
+      },
+      "figure": {
+        "it": "311,394 mld €",
+        "en": "€311.394bn"
+      },
+      "unit": {
+        "it": "miliardi nelle categorie coperte · 2024",
+        "en": "billion in covered categories · 2024"
+      },
+      "bridge": {
+        "it": "I conteggi di persone sono un’altra misura: come si confrontano?",
+        "en": "People counts are a different measure: how do they compare?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/pensions.json#/expenditure/34",
+      "method": {
+        "it": "Vecchiaia, superstiti e invalidità sono le etichette ufficiali presenti nello snapshot. La loro somma, 311,394 miliardi, e il residuo di 38,973 miliardi rispetto al totale sono calcoli del portale; il residuo non viene rinominato né attribuito a una categoria.",
+        "en": "Old age, survivors and disability are the official labels in the snapshot. Their sum, €311.394 billion, and the €38.973 billion remainder against the total are portal calculations; the remainder is not renamed or assigned to a category."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Categorie ESSPROS coperte",
+          "en": "Covered ESSPROS categories"
+        },
+        "unit": {
+          "it": "miliardi di euro · 2024",
+          "en": "billion euros · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Vecchiaia",
+              "en": "Old age"
+            },
+            "value": 246.052
+          },
+          {
+            "label": {
+              "it": "Superstiti",
+              "en": "Survivors"
+            },
+            "value": 51.839
+          },
+          {
+            "label": {
+              "it": "Invalidità",
+              "en": "Disability"
+            },
+            "value": 13.503
+          }
+        ]
+      }
+    },
+    {
+      "key": "persone",
+      "question": {
+        "it": "Quanti pensionati e quanti occupati?",
+        "en": "How many pensioners and employed people?"
+      },
+      "answer": {
+        "it": "Nel 2024 Eurostat conta 15,8 milioni di pensionati; gli occupati tra 15 e 64 anni sono 23,2 milioni.",
+        "en": "In 2024, Eurostat counts 15.8 million pensioners; there are 23.2 million employed people aged 15–64."
+      },
+      "figure": {
+        "it": "15,813 mln",
+        "en": "15.813m"
+      },
+      "unit": {
+        "it": "pensionati · persone contate una volta · 2024",
+        "en": "pensioners · people counted once · 2024"
+      },
+      "bridge": {
+        "it": "Sono conteggi di popolazioni diverse, non un rapporto di finanziamento.",
+        "en": "These are counts of different populations, not a funding ratio."
+      },
+      "source": "Eurostat · beneficiari ESSPROS e indagine sulle forze di lavoro",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/pensions.json#/workersAndPensioners",
+      "method": {
+        "it": "I pensionati sono persone con almeno una pensione, contate una volta; gli occupati sono la media annua per età 15–64. Le definizioni e rilevazioni differiscono: non si deduce da questi conteggi chi finanzia le prestazioni. Fonte ufficiale.",
+        "en": "Pensioners are people receiving at least one pension, counted once; employed people are the annual average aged 15–64. Definitions and surveys differ: these counts do not show who funds benefits. Official source."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Conteggi nel 2024",
+          "en": "Counts in 2024"
+        },
+        "unit": {
+          "it": "milioni di persone",
+          "en": "million people"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Pensionati",
+              "en": "Pensioners"
+            },
+            "value": 15.813171
+          },
+          {
+            "label": {
+              "it": "Occupati 15–64 anni",
+              "en": "Employed ages 15–64"
+            },
+            "value": 23.15
+          }
+        ]
+      }
+    }
+  ]
+}

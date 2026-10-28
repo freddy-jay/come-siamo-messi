@@ -1,0 +1,498 @@
+{
+  "id": "lavoro",
+  "label": {
+    "it": "Lavoro",
+    "en": "Work"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Nel secondo trimestre 2026 gli occupati in Italia erano circa 23,4 milioni. La serie Eurostat osserva gli occupati di 15–64 anni.",
+    "en": "In the second quarter of 2026, about 23.4 million people were employed in Italy. The Eurostat series covers employed people aged 15–64."
+  },
+  "related": [
+    "crescita",
+    "pressione-fiscale",
+    "vocabolario"
+  ],
+  "sections": [
+    {
+      "key": "level",
+      "question": {
+        "it": "Quanti occupati ci sono in Italia?",
+        "en": "How many people are employed in Italy?"
+      },
+      "answer": {
+        "it": "Sono circa 23,4 milioni di occupati tra 15 e 64 anni. È un conteggio di persone, non la quota della popolazione che lavora.",
+        "en": "About 23.4 million people aged 15–64 are employed. This is a count of people, not the share of the population in employment."
+      },
+      "figure": {
+        "it": "23,4",
+        "en": "23.4"
+      },
+      "unit": {
+        "it": "milioni di occupati · secondo trimestre 2026",
+        "en": "million employed people · second quarter 2026"
+      },
+      "bridge": {
+        "it": "È un conteggio degli occupati tra 15 e 64 anni. Gli altri conteggi riguardano gruppi distinti e fasce d’età diverse: quante persone sono disoccupate o inattive?",
+        "en": "This counts employed people aged 15–64. The other counts concern distinct groups and different age ranges: how many people are unemployed or inactive?"
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/labour",
+      "method": {
+        "it": "Eurostat, conteggi in migliaia di persone, età 15–64 anni, dati destagionalizzati. Conversione in milioni e arrotondamento: calcolo del portale. Non è un tasso di occupazione.",
+        "en": "Eurostat counts in thousands of people, ages 15–64, seasonally adjusted. Conversion to millions and rounding are portal calculations. This is not an employment rate."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Occupati in Italia, T2 2026",
+          "en": "Employed people in Italy, Q2 2026"
+        },
+        "unit": {
+          "it": "migliaia di persone",
+          "en": "thousands of people"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Secondo trimestre 2025",
+              "en": "Second quarter 2025"
+            },
+            "value": 23231
+          },
+          {
+            "label": {
+              "it": "Secondo trimestre 2026",
+              "en": "Second quarter 2026"
+            },
+            "value": 23436
+          }
+        ]
+      }
+    },
+    {
+      "key": "groups",
+      "question": {
+        "it": "Quante persone sono disoccupate o inattive?",
+        "en": "How many people are unemployed or inactive?"
+      },
+      "answer": {
+        "it": "Circa 1,5 milioni di persone sono disoccupate e circa 12,1 milioni sono inattive. Chi è disoccupato cerca lavoro ed è disponibile; chi è inattivo non rientra in quella definizione. Le età coperte dalle due serie differiscono.",
+        "en": "About 1.5 million people are unemployed and about 12.1 million are inactive. Unemployed people are seeking work and available; inactive people do not meet that definition. The age coverage differs between the two series."
+      },
+      "figure": {
+        "it": "1,5 milioni",
+        "en": "1.5 million"
+      },
+      "unit": {
+        "it": "disoccupati · secondo trimestre 2026",
+        "en": "unemployed people · second quarter 2026"
+      },
+      "bridge": {
+        "it": "Dopo aver distinto questi gruppi, guardiamo a come è cambiato nel tempo il numero degli occupati.",
+        "en": "Having distinguished these groups, let’s look at how the number of employed people has changed over time."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/labour",
+      "method": {
+        "it": "Tre conteggi Eurostat distinti, non quote di una stessa torta: gli occupati e gli inattivi coprono 15–64 anni, i disoccupati 15–74. Non sommare le serie per costruire un tasso o una popolazione di riferimento.",
+        "en": "Three separate Eurostat counts, not shares of one pie: employment and inactivity cover ages 15–64, unemployment ages 15–74. Do not add the series to construct a rate or a reference population."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Situazione",
+            "en": "Status"
+          },
+          {
+            "it": "Migliaia di persone",
+            "en": "Thousands of people"
+          },
+          {
+            "it": "Età",
+            "en": "Ages"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Occupati",
+              "en": "Employed"
+            },
+            "cells": [
+              23436,
+              {
+                "it": "15–64 anni",
+                "en": "Ages 15–64"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Disoccupati",
+              "en": "Unemployed"
+            },
+            "cells": [
+              1492,
+              {
+                "it": "15–74 anni",
+                "en": "Ages 15–74"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Inattivi",
+              "en": "Inactive"
+            },
+            "cells": [
+              12053.7,
+              {
+                "it": "15–64 anni",
+                "en": "Ages 15–64"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiato nel tempo il numero degli occupati?",
+        "en": "How has the number of employed people changed over time?"
+      },
+      "answer": {
+        "it": "Nella serie dal 2009, il minimo è 21,3 milioni nel secondo trimestre 2020. L’ultimo dato, 23,4 milioni nel secondo trimestre 2026, è il più alto della serie.",
+        "en": "In the series starting in 2009, the low is 21.3 million in the second quarter of 2020. The latest reading, 23.4 million in the second quarter of 2026, is the highest in the series."
+      },
+      "figure": {
+        "it": "21,3 → 23,4",
+        "en": "21.3 → 23.4"
+      },
+      "unit": {
+        "it": "milioni di occupati · T2 2026",
+        "en": "million employed people · Q2 2026"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/labour",
+      "method": {
+        "it": "Serie trimestrale completa di occupati 15–64 anni, in migliaia, destagionalizzata. Minimo e massimo sono calcolati dal portale sui 70 punti; i dati non dimostrano le cause delle variazioni.",
+        "en": "Complete quarterly series of employed people aged 15–64, in thousands, seasonally adjusted. The low and high are calculated by the portal from 70 points; the data do not establish causes of changes."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Occupati in Italia, serie trimestrale",
+          "en": "Employed people in Italy, quarterly series"
+        },
+        "unit": {
+          "it": "migliaia di persone",
+          "en": "thousands of people"
+        },
+        "series": [
+          {
+            "points": [
+              {
+                "x": "2009-Q1",
+                "y": 22304
+              },
+              {
+                "x": "2009-Q2",
+                "y": 22198
+              },
+              {
+                "x": "2009-Q3",
+                "y": 22103
+              },
+              {
+                "x": "2009-Q4",
+                "y": 21980
+              },
+              {
+                "x": "2010-Q1",
+                "y": 21982
+              },
+              {
+                "x": "2010-Q2",
+                "y": 21965
+              },
+              {
+                "x": "2010-Q3",
+                "y": 21880
+              },
+              {
+                "x": "2010-Q4",
+                "y": 22018
+              },
+              {
+                "x": "2011-Q1",
+                "y": 22120
+              },
+              {
+                "x": "2011-Q2",
+                "y": 22061
+              },
+              {
+                "x": "2011-Q3",
+                "y": 21998
+              },
+              {
+                "x": "2011-Q4",
+                "y": 21961
+              },
+              {
+                "x": "2012-Q1",
+                "y": 21968
+              },
+              {
+                "x": "2012-Q2",
+                "y": 21936
+              },
+              {
+                "x": "2012-Q3",
+                "y": 21876
+              },
+              {
+                "x": "2012-Q4",
+                "y": 21771
+              },
+              {
+                "x": "2013-Q1",
+                "y": 21520
+              },
+              {
+                "x": "2013-Q2",
+                "y": 21358
+              },
+              {
+                "x": "2013-Q3",
+                "y": 21365
+              },
+              {
+                "x": "2013-Q4",
+                "y": 21434
+              },
+              {
+                "x": "2014-Q1",
+                "y": 21415
+              },
+              {
+                "x": "2014-Q2",
+                "y": 21403
+              },
+              {
+                "x": "2014-Q3",
+                "y": 21482
+              },
+              {
+                "x": "2014-Q4",
+                "y": 21529
+              },
+              {
+                "x": "2015-Q1",
+                "y": 21536
+              },
+              {
+                "x": "2015-Q2",
+                "y": 21546
+              },
+              {
+                "x": "2015-Q3",
+                "y": 21719
+              },
+              {
+                "x": "2015-Q4",
+                "y": 21734
+              },
+              {
+                "x": "2016-Q1",
+                "y": 21806
+              },
+              {
+                "x": "2016-Q2",
+                "y": 22001
+              },
+              {
+                "x": "2016-Q3",
+                "y": 21970
+              },
+              {
+                "x": "2016-Q4",
+                "y": 21969
+              },
+              {
+                "x": "2017-Q1",
+                "y": 22108
+              },
+              {
+                "x": "2017-Q2",
+                "y": 22108
+              },
+              {
+                "x": "2017-Q3",
+                "y": 22209
+              },
+              {
+                "x": "2017-Q4",
+                "y": 22217
+              },
+              {
+                "x": "2018-Q1",
+                "y": 22246
+              },
+              {
+                "x": "2018-Q2",
+                "y": 22415
+              },
+              {
+                "x": "2018-Q3",
+                "y": 22360
+              },
+              {
+                "x": "2018-Q4",
+                "y": 22303
+              },
+              {
+                "x": "2019-Q1",
+                "y": 22396
+              },
+              {
+                "x": "2019-Q2",
+                "y": 22484
+              },
+              {
+                "x": "2019-Q3",
+                "y": 22442
+              },
+              {
+                "x": "2019-Q4",
+                "y": 22440
+              },
+              {
+                "x": "2020-Q1",
+                "y": 22328
+              },
+              {
+                "x": "2020-Q2",
+                "y": 21317
+              },
+              {
+                "x": "2020-Q3",
+                "y": 21572
+              },
+              {
+                "x": "2020-Q4",
+                "y": 21665
+              },
+              {
+                "x": "2021-Q1",
+                "y": 21330
+              },
+              {
+                "x": "2021-Q2",
+                "y": 21754
+              },
+              {
+                "x": "2021-Q3",
+                "y": 22113
+              },
+              {
+                "x": "2021-Q4",
+                "y": 22208
+              },
+              {
+                "x": "2022-Q1",
+                "y": 22280
+              },
+              {
+                "x": "2022-Q2",
+                "y": 22437
+              },
+              {
+                "x": "2022-Q3",
+                "y": 22371
+              },
+              {
+                "x": "2022-Q4",
+                "y": 22578
+              },
+              {
+                "x": "2023-Q1",
+                "y": 22729
+              },
+              {
+                "x": "2023-Q2",
+                "y": 22789
+              },
+              {
+                "x": "2023-Q3",
+                "y": 22792
+              },
+              {
+                "x": "2023-Q4",
+                "y": 23044
+              },
+              {
+                "x": "2024-Q1",
+                "y": 23045
+              },
+              {
+                "x": "2024-Q2",
+                "y": 23090
+              },
+              {
+                "x": "2024-Q3",
+                "y": 23258
+              },
+              {
+                "x": "2024-Q4",
+                "y": 23220
+              },
+              {
+                "x": "2025-Q1",
+                "y": 23407
+              },
+              {
+                "x": "2025-Q2",
+                "y": 23231
+              },
+              {
+                "x": "2025-Q3",
+                "y": 23178
+              },
+              {
+                "x": "2025-Q4",
+                "y": 23197
+              },
+              {
+                "x": "2026-Q1",
+                "y": 23361
+              },
+              {
+                "x": "2026-Q2",
+                "y": 23436
+              }
+            ],
+            "name": {
+              "it": "Occupati in Italia",
+              "en": "Employed people in Italy"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

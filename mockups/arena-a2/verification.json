@@ -1,0 +1,143 @@
+{
+  "views": 204,
+  "pages": 17,
+  "errors": [],
+  "network": [],
+  "findings": [],
+  "placements": [
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": -2000,
+      "output": "Classe ufficiale MEF: Meno di −1000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": -1000,
+      "output": "Classe ufficiale MEF: Da −1000 a 0 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 0,
+      "output": "Classe ufficiale MEF: 0 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 1000,
+      "output": "Classe ufficiale MEF: Da 0 a 1000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 20000,
+      "output": "Classe ufficiale MEF: Da 15.000 a 20.000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 20001,
+      "output": "Classe ufficiale MEF: Da 20.000 a 26.000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 30000,
+      "output": "Classe ufficiale MEF: Da 29.000 a 35.000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "it",
+      "amount": 1000000,
+      "output": "Classe ufficiale MEF: Oltre 300.000 €. Nessun percentile è stimato dentro la fascia."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": -2000,
+      "output": "Official MEF class: Below €−1,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": -1000,
+      "output": "Official MEF class: €−1,000 to €0. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 0,
+      "output": "Official MEF class: 0 €. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 1000,
+      "output": "Official MEF class: €0 to €1,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 20000,
+      "output": "Official MEF class: €15,000 to €20,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 20001,
+      "output": "Official MEF class: €20,000 to €26,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 30000,
+      "output": "Official MEF class: €29,000 to €35,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "redditi",
+      "lang": "en",
+      "amount": 1000000,
+      "output": "Official MEF class: Over €300,000. No percentile is estimated inside the band."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "it",
+      "amount": 0,
+      "output": "Sotto p20 € (26.016 €). Nessuna posizione è stimata fra le soglie pubblicate."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "it",
+      "amount": 178262,
+      "output": "Fra p50 · mediana € (178.262 €) e p60 € (233.753 €). Nessuna posizione è stimata fra le soglie pubblicate."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "it",
+      "amount": 800000,
+      "output": "Da p90 · soglia del decimo più ricco € (766.481 €) in su. Nessuna posizione è stimata fra le soglie pubblicate."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "en",
+      "amount": 0,
+      "output": "Below p20 € (€26,016). No position is estimated between published thresholds."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "en",
+      "amount": 178262,
+      "output": "Between p50 · mediana € (€178,262) and p60 € (€233,753). No position is estimated between published thresholds."
+    },
+    {
+      "slug": "ricchezza",
+      "lang": "en",
+      "amount": 800000,
+      "output": "At or above p90 · soglia del decimo più ricco € (€766,481). No position is estimated between published thresholds."
+    }
+  ],
+  "themeChanged": true,
+  "recheckedViews": 36
+}

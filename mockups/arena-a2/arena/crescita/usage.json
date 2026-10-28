@@ -1,0 +1,12 @@
+{
+  "calls": 7,
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "usage": {
+    "input_tokens": 124554,
+    "cached_input_tokens": 82688,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2556,
+    "reasoning_output_tokens": 0
+  }
+}

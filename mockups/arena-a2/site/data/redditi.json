@@ -1,0 +1,532 @@
+{
+  "id": "redditi",
+  "label": {
+    "it": "Redditi",
+    "en": "Income"
+  },
+  "group": {
+    "it": "Le persone",
+    "en": "People"
+  },
+  "lead": {
+    "it": "Nel 2024 circa 47,1 contribuenti su 100 hanno dichiarato fino a 20.000 euro di reddito complessivo. Le dichiarazioni sono quelle presentate nel 2025.",
+    "en": "In 2024, about 47.1 in every 100 taxpayers reported total income of up to €20,000. These are the tax returns filed in 2025."
+  },
+  "related": [
+    "pensioni",
+    "ricchezza",
+    "le-mie-tasse",
+    "disuguaglianza"
+  ],
+  "sections": [
+    {
+      "key": "fasce",
+      "question": {
+        "it": "Quale quota dichiara fino a 20.000 euro?",
+        "en": "What share report up to €20,000?"
+      },
+      "answer": {
+        "it": "Quasi la metà dei 42,8 milioni di contribuenti dichiara fino a 20.000 euro. Qui ogni contribuente appartiene a una sola fascia: le barre non si sovrappongono.",
+        "en": "Almost half of the 42.8 million taxpayers report up to €20,000. Here each taxpayer belongs to one band, so the bars do not overlap."
+      },
+      "figure": {
+        "it": "47,1 su 100",
+        "en": "47.1 in 100"
+      },
+      "unit": {
+        "it": "contribuenti · anno d’imposta 2024",
+        "en": "taxpayers · 2024 tax year"
+      },
+      "bridge": {
+        "it": "Quasi la metà dichiara fino a 20.000 euro, distribuita in più fasce; quanto è diffuso superare le soglie più alte?",
+        "en": "Almost half report up to €20,000, across several bands; how common is it to exceed the higher thresholds?"
+      },
+      "source": "MEF · Dipartimento delle Finanze",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
+      "sourcePath": "public/data/income.json#/groups",
+      "method": {
+        "it": "Calcolo del portale: le classi ufficiali MEF sono aggregate in cinque fasce disgiunte. Le celle soppresse non sono zeri: il modello calcola un intervallo usando i totali per età. Gli estremi di ogni quota coincidono al decimale mostrato. Per la prima fascia i conteggi possibili sono da 20.188.865 a 20.189.693. Il reddito include la cedolare secca, ma esclude il quadro LM dei regimi forfetario e di vantaggio.",
+        "en": "Portal calculation: official MEF classes are combined into five disjoint bands. Suppressed cells are not zeros: the model calculates bounds using age-group totals. Both endpoints of each share round to the same displayed decimal. For the first band, the possible count is 20,188,865 to 20,189,693. Income includes the flat tax on rents but excludes the LM form for flat-rate and advantageous regimes."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Cinque fasce di reddito, senza sovrapposizioni",
+          "en": "Five income bands, without overlap"
+        },
+        "unit": {
+          "it": "% dei contribuenti · 2024",
+          "en": "% of taxpayers · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Fino a 20.000 €",
+              "en": "Up to €20,000"
+            },
+            "value": 47.12844305878877,
+            "countBounds": [
+              20188865,
+              20189693
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 20.000, fino a 35.000 €",
+              "en": "Over €20,000, up to €35,000"
+            },
+            "value": 34.09158834186397,
+            "countBounds": [
+              14604142,
+              14604142
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 35.000, fino a 50.000 €",
+              "en": "Over €35,000, up to €50,000"
+            },
+            "value": 11.122921507729021,
+            "countBounds": [
+              4764833,
+              4764833
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 50.000, fino a 100.000 €",
+              "en": "Over €50,000, up to €100,000"
+            },
+            "value": 5.903312909626445,
+            "countBounds": [
+              2528859,
+              2529694
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 100.000 €",
+              "en": "Over €100,000"
+            },
+            "value": 1.7517849763304572,
+            "countBounds": [
+              750429,
+              751264
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "soglie",
+      "question": {
+        "it": "Quanto è diffuso dichiarare redditi sopra le soglie più alte?",
+        "en": "How common is it to report income above the higher thresholds?"
+      },
+      "answer": {
+        "it": "Circa 7,7 contribuenti su 100 dichiarano più di 50.000 euro. Oltre 100.000 euro la quota scende a circa 1,8 su 100.",
+        "en": "About 7.7 in every 100 taxpayers report more than €50,000. Above €100,000, the share falls to about 1.8 in 100."
+      },
+      "figure": {
+        "it": "7,7 su 100",
+        "en": "7.7 in 100"
+      },
+      "unit": {
+        "it": "contribuenti oltre 50.000 € · anno d’imposta 2024",
+        "en": "taxpayers above €50,000 · 2024 tax year"
+      },
+      "bridge": {
+        "it": "La quota oltre 50.000 euro è contenuta; per la fascia mediana, come variano gli intervalli con l’età?",
+        "en": "The share above €50,000 is small; for the median band, how do the intervals vary by age?"
+      },
+      "source": "MEF · Dipartimento delle Finanze",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
+      "sourcePath": "public/data/income.json#/groups",
+      "method": {
+        "it": "Calcolo del portale con nationalBounds di income-model: quote oltre soglie che coincidono con confini delle classi MEF. Le tre quote si sovrappongono e non vanno sommate. Gli estremi dovuti alle celle soppresse danno lo stesso decimale mostrato.",
+        "en": "Portal calculation using nationalBounds from the income model: shares above thresholds that match MEF class boundaries. The three shares overlap and must not be added. Bounds caused by suppressed cells round to the same displayed decimal."
+      },
+      "chart": {
+        "kind": "dots",
+        "title": {
+          "it": "Contribuenti oltre ciascuna soglia",
+          "en": "Taxpayers above each threshold"
+        },
+        "unit": {
+          "it": "quote cumulative, non sommabili · %",
+          "en": "cumulative shares, not additive · %"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Oltre 35.000 €",
+              "en": "Over €35,000"
+            },
+            "value": 18.778035734332185,
+            "countBounds": [
+              8044128,
+              8044956
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 50.000 €",
+              "en": "Over €50,000"
+            },
+            "value": 7.655114226603164,
+            "countBounds": [
+              3279295,
+              3280123
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 100.000 €",
+              "en": "Over €100,000"
+            },
+            "value": 1.7517849763304572,
+            "countBounds": [
+              750429,
+              751264
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "eta",
+      "question": {
+        "it": "Qual è la fascia mediana pubblicata per ciascuna età?",
+        "en": "What is the published median band for each age group?"
+      },
+      "answer": {
+        "it": "La fascia mediana pubblicata varia con l’età: 0–1.000 euro per 0–14 anni, 10.000–12.000 per 15–24, 15.000–20.000 per 25–44 e 20.000–26.000 per 45–64 e oltre 64 anni.",
+        "en": "The published median band varies by age: €0–€1,000 for ages 0–14, €10,000–€12,000 for 15–24, €15,000–€20,000 for 25–44, and €20,000–€26,000 for ages 45–64 and over 64."
+      },
+      "figure": {
+        "it": "10–26 mila €",
+        "en": "€10–26k"
+      },
+      "unit": {
+        "it": "intervalli MEF · anno d’imposta 2024",
+        "en": "MEF intervals · 2024 tax year"
+      },
+      "bridge": {
+        "it": "Queste fasce descrivono gruppi d’età; se vuoi confrontare un reddito annuo dichiarato, quale fascia ufficiale lo contiene?",
+        "en": "These bands describe age groups; if you want to compare declared annual income, which official band contains it?"
+      },
+      "source": "MEF · Dipartimento delle Finanze",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
+      "sourcePath": "public/data/income.json#/groups",
+      "method": {
+        "it": "La classe mediana si individua cumulando i conteggi pubblicati fino a metà del totale del gruppo; non è un importo puntuale né una media. Gli intervalli mostrano i confini della classe MEF. Le celle soppresse restano mancanti.",
+        "en": "The median band is identified by accumulating published counts up to half of the group total; it is not a point amount or mean. Intervals show MEF band boundaries. Suppressed cells remain missing."
+      },
+      "chart": {
+        "kind": "range",
+        "title": {
+          "it": "Classe ufficiale che contiene il contribuente mediano",
+          "en": "Official band containing the median taxpayer"
+        },
+        "unit": {
+          "it": "euro di reddito complessivo annuo",
+          "en": "annual total income in euros"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "0–14 anni",
+              "en": "Ages 0 - 14"
+            },
+            "low": 0,
+            "high": 1000
+          },
+          {
+            "label": {
+              "it": "15–24 anni",
+              "en": "Ages 15 - 24"
+            },
+            "low": 4000,
+            "high": 5000
+          },
+          {
+            "label": {
+              "it": "25–44 anni",
+              "en": "Ages 25 - 44"
+            },
+            "low": 15000,
+            "high": 20000
+          },
+          {
+            "label": {
+              "it": "45–64 anni",
+              "en": "Ages 45 - 64"
+            },
+            "low": 20000,
+            "high": 26000
+          },
+          {
+            "label": {
+              "it": "oltre 64 anni",
+              "en": "Over age 64"
+            },
+            "low": 20000,
+            "high": 26000
+          }
+        ]
+      }
+    },
+    {
+      "key": "posizione",
+      "question": {
+        "it": "Vuoi confrontare un reddito dichiarato con una fascia MEF?",
+        "en": "Would you like to compare declared income with an MEF band?"
+      },
+      "answer": {
+        "it": "Inserisci facoltativamente il reddito complessivo annuo dichiarato. Il confronto restituisce la classe ufficiale MEF che lo contiene, senza stimare una posizione all’interno della fascia.",
+        "en": "Optionally enter your declared annual total income. The comparison returns the official MEF class containing it, without estimating a position inside the band."
+      },
+      "figure": {
+        "it": "La tua fascia",
+        "en": "Your income band"
+      },
+      "unit": {
+        "it": "reddito annuo · dichiarazioni 2025",
+        "en": "annual income · 2025 returns"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "MEF · Dipartimento delle Finanze",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
+      "sourcePath": "public/data/income.json#/bands",
+      "method": {
+        "it": "Collocamento facoltativo basato sui limiti delle classi ufficiali MEF. Restituisce soltanto la fascia, senza stimare un percentile. Le fasce hanno ampiezze diverse e i redditi del quadro LM sono esclusi.",
+        "en": "Optional placement based on official MEF band boundaries. It returns only the band, without estimating a percentile. Band widths differ and LM-form income is excluded."
+      },
+      "chart": {
+        "kind": "placement",
+        "title": {
+          "it": "Classe ufficiale per reddito complessivo",
+          "en": "Official total-income band"
+        },
+        "unit": {
+          "it": "euro annui · anno d’imposta 2024",
+          "en": "annual euros · 2024 tax year"
+        },
+        "inputLabel": {
+          "it": "Reddito complessivo",
+          "en": "Total income"
+        },
+        "inputUnit": {
+          "it": "euro",
+          "en": "euros"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "20.000 €",
+              "en": "€20,000"
+            },
+            "value": 20000
+          },
+          {
+            "label": {
+              "it": "35.000 €",
+              "en": "€35,000"
+            },
+            "value": 35000
+          },
+          {
+            "label": {
+              "it": "50.000 €",
+              "en": "€50,000"
+            },
+            "value": 50000
+          },
+          {
+            "label": {
+              "it": "100.000 €",
+              "en": "€100,000"
+            },
+            "value": 100000
+          }
+        ],
+        "bands": [
+          {
+            "label": "minore di -1.000",
+            "lower": null,
+            "upper": -1000
+          },
+          {
+            "label": "da -1.000 a 0",
+            "lower": -1000,
+            "upper": 0
+          },
+          {
+            "label": "zero",
+            "lower": 0,
+            "upper": 0
+          },
+          {
+            "label": "da 0 a 1.000",
+            "lower": 0,
+            "upper": 1000
+          },
+          {
+            "label": "da 1.000 a 1.500",
+            "lower": 1000,
+            "upper": 1500
+          },
+          {
+            "label": "da 1.500 a 2.000",
+            "lower": 1500,
+            "upper": 2000
+          },
+          {
+            "label": "da 2.000 a 2.500",
+            "lower": 2000,
+            "upper": 2500
+          },
+          {
+            "label": "da 2.500 a 3.000",
+            "lower": 2500,
+            "upper": 3000
+          },
+          {
+            "label": "da 3.000 a 3.500",
+            "lower": 3000,
+            "upper": 3500
+          },
+          {
+            "label": "da 3.500 a 4.000",
+            "lower": 3500,
+            "upper": 4000
+          },
+          {
+            "label": "da 4.000 a 5.000",
+            "lower": 4000,
+            "upper": 5000
+          },
+          {
+            "label": "da 5.000 a 6.000",
+            "lower": 5000,
+            "upper": 6000
+          },
+          {
+            "label": "da 6.000 a 7.500",
+            "lower": 6000,
+            "upper": 7500
+          },
+          {
+            "label": "da 7.500 a 10.000",
+            "lower": 7500,
+            "upper": 10000
+          },
+          {
+            "label": "da 10.000 a 12.000",
+            "lower": 10000,
+            "upper": 12000
+          },
+          {
+            "label": "da 12.000 a 15.000",
+            "lower": 12000,
+            "upper": 15000
+          },
+          {
+            "label": "da 15.000 a 20.000",
+            "lower": 15000,
+            "upper": 20000
+          },
+          {
+            "label": "da 20.000 a 26.000",
+            "lower": 20000,
+            "upper": 26000
+          },
+          {
+            "label": "da 26.000 a 29.000",
+            "lower": 26000,
+            "upper": 29000
+          },
+          {
+            "label": "da 29.000 a 35.000",
+            "lower": 29000,
+            "upper": 35000
+          },
+          {
+            "label": "da 35.000 a 40.000",
+            "lower": 35000,
+            "upper": 40000
+          },
+          {
+            "label": "da 40.000 a 50.000",
+            "lower": 40000,
+            "upper": 50000
+          },
+          {
+            "label": "da 50.000 a 55.000",
+            "lower": 50000,
+            "upper": 55000
+          },
+          {
+            "label": "da 55.000 a 60.000",
+            "lower": 55000,
+            "upper": 60000
+          },
+          {
+            "label": "da 60.000 a 70.000",
+            "lower": 60000,
+            "upper": 70000
+          },
+          {
+            "label": "da 70.000 a 75.000",
+            "lower": 70000,
+            "upper": 75000
+          },
+          {
+            "label": "da 75.000 a 80.000",
+            "lower": 75000,
+            "upper": 80000
+          },
+          {
+            "label": "da 80.000 a 90.000",
+            "lower": 80000,
+            "upper": 90000
+          },
+          {
+            "label": "da 90.000 a 100.000",
+            "lower": 90000,
+            "upper": 100000
+          },
+          {
+            "label": "da 100.000 a 120.000",
+            "lower": 100000,
+            "upper": 120000
+          },
+          {
+            "label": "da 120.000 a 150.000",
+            "lower": 120000,
+            "upper": 150000
+          },
+          {
+            "label": "da 150.000 a 200.000",
+            "lower": 150000,
+            "upper": 200000
+          },
+          {
+            "label": "da 200.000 a 300.000",
+            "lower": 200000,
+            "upper": 300000
+          },
+          {
+            "label": "oltre 300.000",
+            "lower": 300000,
+            "upper": null
+          }
+        ],
+        "placementKind": "income"
+      }
+    }
+  ]
+}

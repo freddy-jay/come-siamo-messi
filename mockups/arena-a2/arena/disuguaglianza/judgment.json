@@ -1,0 +1,45 @@
+{
+  "champion": "a001",
+  "card": {
+    "reasoning": {
+      "id": "contrarian",
+      "name": "Contrarian",
+      "how": "Write down the obvious default answer, then argue seriously against it. Keep only what survives the argument, even if that takes you the unpopular way."
+    },
+    "workflow": {
+      "id": "three-drafts",
+      "name": "Three drafts, pick one",
+      "how": "Write three short, genuinely different approaches. Pick the strongest on the task's own terms and develop only that one fully."
+    },
+    "strategy": {
+      "id": "fewest-moving-parts",
+      "name": "Fewest moving parts",
+      "how": "Remove things until it breaks, then put the last one back. Fewer steps, fewer dependencies, fewer words."
+    }
+  },
+  "card_line": "Contrarian + Three drafts, pick one + Fewest moving parts",
+  "solution": "C:\\Users\\feder\\.codex\\worktrees\\editorial-storylines\\come-siamo-messi\\.arena\\question-runs\\disuguaglianza\\r1\\r1-m01.a001.solution.md",
+  "rounds": 1,
+  "agents": 2,
+  "matches_won": 1,
+  "path": [
+    {
+      "round": 1,
+      "bye": false,
+      "beat": "a002",
+      "match": "r1-m01",
+      "score": 92.0,
+      "opponent_score": 87.5,
+      "reason": "Both fix the headcount mismatch, but a001 asks more precisely about income distribution and explicitly anchors its closing question to Italy’s history.",
+      "survived": [
+        "a001: poverty question no longer promises a headcount",
+        "a002: poverty question no longer promises a headcount"
+      ]
+    }
+  ],
+  "attacks_survived": [
+    "a001: poverty question no longer promises a headcount",
+    "a002: poverty question no longer promises a headcount"
+  ],
+  "final": null
+}

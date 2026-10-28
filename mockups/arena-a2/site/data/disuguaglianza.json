@@ -1,0 +1,299 @@
+{
+  "id": "disuguaglianza",
+  "label": {
+    "it": "Disuguaglianza",
+    "en": "Inequality"
+  },
+  "group": {
+    "it": "Le persone",
+    "en": "People"
+  },
+  "lead": {
+    "it": "Nel 2025, l’indice di Gini dei redditi disponibili in Italia è 31,0 su 100; nell’UE-27 è 29,2.",
+    "en": "In 2025, Italy’s disposable-income Gini index was 31.0 out of 100; the EU-27 was 29.2."
+  },
+  "related": [
+    "redditi",
+    "ricchezza",
+    "pensioni",
+    "le-mie-tasse"
+  ],
+  "sections": [
+    {
+      "key": "gini",
+      "question": {
+        "it": "Quanto è disuguale la distribuzione dei redditi in Italia rispetto all’UE?",
+        "en": "How unequal is the income distribution in Italy compared with the EU?"
+      },
+      "answer": {
+        "it": "Nel 2025 l’indice di Gini è 31,0 in Italia e 29,2 nell’UE-27. Zero indica redditi uguali; valori più alti indicano maggiore disuguaglianza.",
+        "en": "In 2025 the Gini index was 31.0 in Italy and 29.2 in the EU-27. Zero means equal incomes; higher values mean greater inequality."
+      },
+      "figure": {
+        "it": "31,0",
+        "en": "31.0"
+      },
+      "unit": {
+        "it": "indice di Gini su 100 · 2025",
+        "en": "Gini index out of 100 · 2025"
+      },
+      "bridge": {
+        "it": "Il Gini riassume la disuguaglianza; il rischio di povertà considera invece chi è sotto una soglia relativa.",
+        "en": "The Gini summarizes inequality; the at-risk-of-poverty measure instead looks at who falls below a relative threshold."
+      },
+      "source": "Eurostat · EU-SILC",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/inequality.json#/gini",
+      "method": {
+        "it": "Il Gini misura la disuguaglianza del reddito disponibile equivalente, considerando dimensione e composizione familiare. Non descrive le quote dei singoli gruppi e non è il rapporto S80/S20. Differenza di 1,8 punti rispetto all’UE-27: calcolo del portale sui valori pubblicati. Fonte ufficiale.",
+        "en": "Gini measures inequality in equivalised disposable income, accounting for household size and composition. It does not show shares held by groups and is not the S80/S20 ratio. The 1.8-point difference from the EU-27 is a portal calculation from published values. Official source."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Indice di Gini del reddito disponibile",
+          "en": "Disposable-income Gini index"
+        },
+        "unit": {
+          "it": "punti su 100 · 2025",
+          "en": "points out of 100 · 2025"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 31
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 29.2
+          }
+        ]
+      }
+    },
+    {
+      "key": "poverta",
+      "question": {
+        "it": "Qual è la quota di persone a rischio di povertà?",
+        "en": "What share of people are at risk of poverty?"
+      },
+      "answer": {
+        "it": "Nel 2025 è a rischio di povertà il 18,6% delle persone in Italia, contro il 16,3% nell’UE-27. La soglia è il 60% del reddito disponibile equivalente mediano nazionale: è una misura relativa.",
+        "en": "In 2025, 18.6% of people in Italy were at risk of poverty, compared with 16.3% in the EU-27. The threshold is 60% of national median equivalised disposable income: this is a relative measure."
+      },
+      "figure": {
+        "it": "18,6%",
+        "en": "18.6%"
+      },
+      "unit": {
+        "it": "popolazione · anno d’indagine 2025",
+        "en": "population · 2025 survey year"
+      },
+      "bridge": {
+        "it": "Il rischio di povertà usa una soglia relativa; la serie del Gini mostra come è cambiata la disuguaglianza nel tempo.",
+        "en": "At-risk-of-poverty uses a relative threshold; the Gini series shows how inequality changed over time."
+      },
+      "source": "Eurostat · EU-SILC",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/inequality.json#/poverty",
+      "method": {
+        "it": "Quota con reddito disponibile equivalente sotto il 60% della mediana nazionale. L’anno d’indagine 2025 si riferisce ai redditi 2024. È una percentuale pubblicata, non un conteggio assoluto. Fonte ufficiale.",
+        "en": "Share with equivalised disposable income below 60% of the national median. Survey year 2025 refers to 2024 income. This published percentage is not an absolute headcount. Official source."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Popolazione a rischio di povertà",
+          "en": "Population at risk of poverty"
+        },
+        "unit": {
+          "it": "percento · indagine 2025",
+          "en": "percent · 2025 survey"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 18.6
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 16.3
+          }
+        ]
+      }
+    },
+    {
+      "key": "storia",
+      "question": {
+        "it": "Come è cambiata la disuguaglianza in Italia nel tempo?",
+        "en": "How has inequality in Italy changed over time?"
+      },
+      "answer": {
+        "it": "In Italia l’indice è passato da 32,4 nel 2014 a 31,0 nel 2025; la serie UE-27 copre lo stesso periodo.",
+        "en": "Italy’s index moved from 32.4 in 2014 to 31.0 in 2025; the EU-27 series covers the same period."
+      },
+      "figure": {
+        "it": "2014–2025",
+        "en": "2014–2025"
+      },
+      "unit": {
+        "it": "serie annuale · Gini su 100",
+        "en": "annual series · Gini out of 100"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "Eurostat · EU-SILC",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/inequality.json#/gini",
+      "method": {
+        "it": "Serie Eurostat EU-SILC completa, 2014–2025. La fonte segnala una discontinuità della serie UE-27 nel 2020: il grafico interrompe quella linea e non collega i due lati come se fossero confrontabili. Le variazioni non dimostrano una causa.",
+        "en": "Complete Eurostat EU-SILC series, 2014–2025. The source flags a break in the EU-27 series in 2020: the chart interrupts that line rather than joining the two sides as fully comparable. Changes do not establish a cause."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Indice di Gini del reddito disponibile",
+          "en": "Disposable-income Gini index"
+        },
+        "unit": {
+          "it": "punti su 100",
+          "en": "points out of 100"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "points": [
+              {
+                "x": "2014",
+                "y": 32.4
+              },
+              {
+                "x": "2015",
+                "y": 32.4
+              },
+              {
+                "x": "2016",
+                "y": 33.1
+              },
+              {
+                "x": "2017",
+                "y": 32.7
+              },
+              {
+                "x": "2018",
+                "y": 33.4
+              },
+              {
+                "x": "2019",
+                "y": 32.8
+              },
+              {
+                "x": "2020",
+                "y": 32.5
+              },
+              {
+                "x": "2021",
+                "y": 32.9
+              },
+              {
+                "x": "2022",
+                "y": 32.7
+              },
+              {
+                "x": "2023",
+                "y": 31.5
+              },
+              {
+                "x": "2024",
+                "y": 32.2
+              },
+              {
+                "x": "2025",
+                "y": 31
+              }
+            ],
+            "breaks": []
+          },
+          {
+            "name": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "points": [
+              {
+                "x": "2014",
+                "y": 30.9
+              },
+              {
+                "x": "2015",
+                "y": 30.8
+              },
+              {
+                "x": "2016",
+                "y": 30.6
+              },
+              {
+                "x": "2017",
+                "y": 30.3
+              },
+              {
+                "x": "2018",
+                "y": 30.4
+              },
+              {
+                "x": "2019",
+                "y": 30.1
+              },
+              {
+                "x": "2020",
+                "y": 30
+              },
+              {
+                "x": "2021",
+                "y": 30.2
+              },
+              {
+                "x": "2022",
+                "y": 29.6
+              },
+              {
+                "x": "2023",
+                "y": 29.6
+              },
+              {
+                "x": "2024",
+                "y": 29.4
+              },
+              {
+                "x": "2025",
+                "y": 29.2
+              }
+            ],
+            "breaks": [
+              "2020"
+            ]
+          }
+        ],
+        "breaks": [
+          "2020"
+        ]
+      }
+    }
+  ]
+}

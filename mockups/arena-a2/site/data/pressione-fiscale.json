@@ -1,0 +1,495 @@
+{
+  "id": "pressione-fiscale",
+  "label": {
+    "it": "Pressione fiscale",
+    "en": "Tax-to-GDP ratio"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Nel 2024, ultimo anno comune nei dati disponibili, le imposte e i contributi erano il 42,2% del PIL in Italia e il 40,0% nella UE-27.",
+    "en": "In 2024, the latest common year in the available data, taxes and contributions were 42.2% of GDP in Italy and 40.0% in the EU-27."
+  },
+  "related": [
+    "crescita",
+    "lavoro",
+    "europa"
+  ],
+  "sections": [
+    {
+      "key": "level",
+      "question": {
+        "it": "La pressione fiscale italiana è più alta dell’UE-27?",
+        "en": "Is Italy’s tax-to-GDP ratio higher than the EU-27 aggregate?"
+      },
+      "answer": {
+        "it": "Nel 2024 il rapporto era 42,2% in Italia e 40,0% nella UE-27. Il rapporto divide entrate da imposte e contributi sociali per il prodotto interno lordo.",
+        "en": "In 2024, the ratio was 42.2% in Italy and 40.0% in the EU-27. It divides tax and social-contribution revenue by gross domestic product."
+      },
+      "figure": {
+        "it": "42,2%",
+        "en": "42.2%"
+      },
+      "unit": {
+        "it": "tasse e contributi in rapporto al PIL · 2024",
+        "en": "taxes and contributions as a share of GDP · 2024"
+      },
+      "bridge": {
+        "it": "Nel 2024 il rapporto italiano supera quello UE-27 di 2,2 punti: com’è cambiato questo divario nel tempo?",
+        "en": "In 2024, Italy’s ratio is 2.2 percentage points above the EU-27’s: how has this gap changed over time?"
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/taxes",
+      "method": {
+        "it": "Eurostat, gov_10a_taxag: entrate da imposte e contributi sociali in rapporto al PIL, il valore dei beni e servizi prodotti. Il 2024 è l’ultimo anno comune disponibile per Italia e UE-27. Differenza di 2,2 punti percentuali: calcolo del portale. Non è l’aliquota pagata da una persona.",
+        "en": "Eurostat, gov_10a_taxag: tax and social contribution revenue relative to GDP, the value of goods and services produced. 2024 is the latest common year available for Italy and the EU-27. The 2.2-percentage-point difference is a portal calculation. It is not an individual person’s tax rate."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Pressione fiscale: Italia e UE-27, 2024",
+          "en": "Tax-to-GDP ratio: Italy and EU-27, 2024"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 42.2,
+            "highlight": true
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 40.0
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiata la pressione fiscale in Italia nel tempo?",
+        "en": "How has Italy’s tax-to-GDP ratio changed over time?"
+      },
+      "answer": {
+        "it": "Dal 1995 al 2025 la pressione fiscale italiana è passata dal 40,0% al 42,9% del PIL. Il minimo della serie è 38,9% nel 2005; il massimo 43,4% nel 2013. La UE-27 è disponibile fino al 2024.",
+        "en": "Between 1995 and 2025, Italy’s tax-to-GDP ratio went from 40.0% to 42.9%. The series low is 38.9% in 2005, and the high is 43.4% in 2013. The EU-27 series is available up to 2024."
+      },
+      "figure": {
+        "it": "42,9%",
+        "en": "42.9%"
+      },
+      "unit": {
+        "it": "Italia · 2025 · dato UE non disponibile",
+        "en": "Italy · 2025 · EU figure unavailable"
+      },
+      "bridge": {
+        "it": "Dal 1995 al 2025 il valore italiano è passato dal 40,0% al 42,9%; per allargare il confronto, come si colloca l’Italia rispetto ad alcuni paesi europei?",
+        "en": "From 1995 to 2025, Italy’s figure went from 40.0% to 42.9%; to broaden the comparison, how does Italy compare with selected European countries?"
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/taxes",
+      "method": {
+        "it": "Il punto per il 2025 UE-27 è mancante nello snapshot. La linea deve lasciare un vuoto; non interpolare né trattare il dato mancante come zero.",
+        "en": "The 2025 EU-27 point is missing from the snapshot. The line must show a gap; do not interpolate or treat a missing value as zero."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Pressione fiscale, serie annuale",
+          "en": "Tax-to-GDP ratio, annual series"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "series": [
+          {
+            "points": [
+              {
+                "x": "1995",
+                "y": 40
+              },
+              {
+                "x": "1996",
+                "y": 40.6
+              },
+              {
+                "x": "1997",
+                "y": 42.2
+              },
+              {
+                "x": "1998",
+                "y": 40.9
+              },
+              {
+                "x": "1999",
+                "y": 41
+              },
+              {
+                "x": "2000",
+                "y": 39.9
+              },
+              {
+                "x": "2001",
+                "y": 39.8
+              },
+              {
+                "x": "2002",
+                "y": 39.5
+              },
+              {
+                "x": "2003",
+                "y": 39.7
+              },
+              {
+                "x": "2004",
+                "y": 39.1
+              },
+              {
+                "x": "2005",
+                "y": 38.9
+              },
+              {
+                "x": "2006",
+                "y": 39.9
+              },
+              {
+                "x": "2007",
+                "y": 41.3
+              },
+              {
+                "x": "2008",
+                "y": 41.1
+              },
+              {
+                "x": "2009",
+                "y": 41.7
+              },
+              {
+                "x": "2010",
+                "y": 41.4
+              },
+              {
+                "x": "2011",
+                "y": 41.3
+              },
+              {
+                "x": "2012",
+                "y": 43.2
+              },
+              {
+                "x": "2013",
+                "y": 43.4
+              },
+              {
+                "x": "2014",
+                "y": 43.2
+              },
+              {
+                "x": "2015",
+                "y": 43
+              },
+              {
+                "x": "2016",
+                "y": 42.2
+              },
+              {
+                "x": "2017",
+                "y": 41.9
+              },
+              {
+                "x": "2018",
+                "y": 41.7
+              },
+              {
+                "x": "2019",
+                "y": 42.4
+              },
+              {
+                "x": "2020",
+                "y": 42.8
+              },
+              {
+                "x": "2021",
+                "y": 42.4
+              },
+              {
+                "x": "2022",
+                "y": 41.6
+              },
+              {
+                "x": "2023",
+                "y": 41.2
+              },
+              {
+                "x": "2024",
+                "y": 42.2
+              },
+              {
+                "x": "2025",
+                "y": 42.9
+              }
+            ],
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            }
+          },
+          {
+            "points": [
+              {
+                "x": "1995",
+                "y": 40.4
+              },
+              {
+                "x": "1996",
+                "y": 40.9
+              },
+              {
+                "x": "1997",
+                "y": 41.2
+              },
+              {
+                "x": "1998",
+                "y": 41
+              },
+              {
+                "x": "1999",
+                "y": 41.5
+              },
+              {
+                "x": "2000",
+                "y": 40.9
+              },
+              {
+                "x": "2001",
+                "y": 40
+              },
+              {
+                "x": "2002",
+                "y": 39.6
+              },
+              {
+                "x": "2003",
+                "y": 39.6
+              },
+              {
+                "x": "2004",
+                "y": 39.3
+              },
+              {
+                "x": "2005",
+                "y": 39.5
+              },
+              {
+                "x": "2006",
+                "y": 39.8
+              },
+              {
+                "x": "2007",
+                "y": 39.9
+              },
+              {
+                "x": "2008",
+                "y": 39.4
+              },
+              {
+                "x": "2009",
+                "y": 39
+              },
+              {
+                "x": "2010",
+                "y": 38.9
+              },
+              {
+                "x": "2011",
+                "y": 39.3
+              },
+              {
+                "x": "2012",
+                "y": 40.3
+              },
+              {
+                "x": "2013",
+                "y": 40.8
+              },
+              {
+                "x": "2014",
+                "y": 40.9
+              },
+              {
+                "x": "2015",
+                "y": 40.6
+              },
+              {
+                "x": "2016",
+                "y": 40.7
+              },
+              {
+                "x": "2017",
+                "y": 40.8
+              },
+              {
+                "x": "2018",
+                "y": 40.8
+              },
+              {
+                "x": "2019",
+                "y": 40.7
+              },
+              {
+                "x": "2020",
+                "y": 40.8
+              },
+              {
+                "x": "2021",
+                "y": 40.9
+              },
+              {
+                "x": "2022",
+                "y": 40.4
+              },
+              {
+                "x": "2023",
+                "y": 39.6
+              },
+              {
+                "x": "2024",
+                "y": 40
+              },
+              {
+                "x": "2025",
+                "y": null
+              }
+            ],
+            "name": {
+              "it": "UE-27",
+              "en": "EU-27"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "countries",
+      "question": {
+        "it": "Come si confronta l’Italia con alcuni paesi europei?",
+        "en": "How does Italy compare with selected European countries?"
+      },
+      "answer": {
+        "it": "Nel 2024 il confronto usa i dati disponibili nello stesso anno: Italia 42,2% e UE-27 40,0%. Il grafico include un gruppo di paesi, senza presentarlo come graduatoria completa dei 27.",
+        "en": "The 2024 comparison uses values available for the same year: Italy 42.2% and the EU-27 40.0%. The chart includes a selection of countries and is not a full ranking of all 27."
+      },
+      "figure": {
+        "it": "42,2%",
+        "en": "42.2%"
+      },
+      "unit": {
+        "it": "Italia · 2024",
+        "en": "Italy · 2024"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/come-va.json#/taxes/series",
+      "method": {
+        "it": "2024 è l’ultimo anno comune nel file per Italia e UE-27. Non si mostra una graduatoria se manca un valore di uno Stato.",
+        "en": "2024 is the latest common year in the file for Italy and the EU-27. No ranking is shown if a country value is missing."
+      },
+      "chart": {
+        "kind": "dots",
+        "rows": [
+          {
+            "value": 45.2,
+            "highlight": false,
+            "label": {
+              "it": "Francia",
+              "en": "France"
+            }
+          },
+          {
+            "value": 42.2,
+            "highlight": true,
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            }
+          },
+          {
+            "value": 41.4,
+            "highlight": false,
+            "label": {
+              "it": "Grecia",
+              "en": "Greece"
+            }
+          },
+          {
+            "value": 40.7,
+            "highlight": false,
+            "label": {
+              "it": "Germania",
+              "en": "Germany"
+            }
+          },
+          {
+            "value": 40.0,
+            "highlight": false,
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            }
+          },
+          {
+            "value": 39.1,
+            "highlight": false,
+            "label": {
+              "it": "Paesi Bassi",
+              "en": "Netherlands"
+            }
+          },
+          {
+            "value": 37.0,
+            "highlight": false,
+            "label": {
+              "it": "Spagna",
+              "en": "Spain"
+            }
+          },
+          {
+            "value": 36.7,
+            "highlight": false,
+            "label": {
+              "it": "Portogallo",
+              "en": "Portugal"
+            }
+          }
+        ],
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "title": {
+          "it": "Paesi e aggregato UE, 2024",
+          "en": "Countries and EU aggregate, 2024"
+        }
+      }
+    }
+  ],
+  "revision": 2
+}

@@ -1,0 +1,205 @@
+{
+  "id": "vocabolario",
+  "label": {
+    "it": "Vocabolario",
+    "en": "Glossary"
+  },
+  "group": {
+    "it": "Fonti e metodo",
+    "en": "Sources and methods"
+  },
+  "lead": {
+    "it": "«Accertato» è il diritto maturato dallo Stato a incassare una somma; non significa che quei soldi siano già arrivati.",
+    "en": "“Accertato” means the state has acquired the right to collect an amount; it does not mean the money has already arrived."
+  },
+  "related": [
+    "catalogo",
+    "pressione-fiscale",
+    "viaggio-di-un-euro"
+  ],
+  "sections": [
+    {
+      "key": "meaning",
+      "question": {
+        "it": "Che cosa vuol dire «accertato»?",
+        "en": "What does “accertato” mean?"
+      },
+      "answer": {
+        "it": "È il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È un diritto a incassare maturato nell’anno, non l’incasso stesso.",
+        "en": "It is the first stage of revenue: the state establishes that an amount is owed, by whom and how much. It is a right to collect accrued during the year, not the collection itself."
+      },
+      "figure": {
+        "it": "Accertato",
+        "en": "Accertato"
+      },
+      "unit": {
+        "it": "parola di bilancio",
+        "en": "public-finance term"
+      },
+      "bridge": {
+        "it": "Dopo l’accertamento, la somma può essere riscossa.",
+        "en": "After it is assessed, the amount may be collected."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#accertato",
+      "method": {
+        "it": "Definizione redatta dal portale seguendo l’uso della Ragioneria Generale dello Stato; la formulazione non è una citazione letterale.",
+        "en": "Definition written by the portal following usage by the Ragioneria Generale dello Stato; this wording is not a verbatim quotation."
+      },
+      "chart": {
+        "kind": "definition",
+        "items": [
+          {
+            "term": {
+              "it": "Esempio illustrativo",
+              "en": "Illustrative example"
+            },
+            "description": {
+              "it": "Da una dichiarazione risulta un’imposta dovuta. L’entrata può essere accertata prima che arrivi il pagamento: il versamento è un passaggio distinto.",
+              "en": "A tax return shows that tax is owed. The revenue can be assessed before payment arrives: the remittance is a separate step."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "steps",
+      "question": {
+        "it": "Che cosa succede dopo?",
+        "en": "What happens next?"
+      },
+      "answer": {
+        "it": "«Riscosso» indica quanto è stato incassato davvero. «Versato» è quanto di quell’incasso è arrivato in Tesoreria. Una somma ancora da riscuotere non è automaticamente evasione.",
+        "en": "“Riscosso” is the amount actually collected. “Versato” is the part of that collection that has reached the Treasury. An amount still to be collected is not automatically tax evasion."
+      },
+      "figure": {
+        "it": "Accertato → riscosso → versato",
+        "en": "Accertato → riscosso → versato"
+      },
+      "unit": {
+        "it": "fasi dell’entrata",
+        "en": "revenue stages"
+      },
+      "bridge": {
+        "it": "Le spese hanno parole diverse per autorizzare, impegnare e pagare.",
+        "en": "Spending uses different terms for authorization, commitment and payment."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#riscosso",
+      "method": {
+        "it": "La sequenza descrive fasi contabili. Non sono importi numerici e non implica che ogni passaggio avvenga nello stesso anno.",
+        "en": "The sequence describes accounting stages. It is not a set of amounts and does not imply that every stage occurs in the same year."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Termine",
+            "en": "Term"
+          },
+          {
+            "it": "Significato semplice",
+            "en": "Plain meaning"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Riscosso",
+              "en": "Riscosso"
+            },
+            "cells": [
+              {
+                "it": "Somma incassata davvero",
+                "en": "Amount actually collected"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Versato",
+              "en": "Versato"
+            },
+            "cells": [
+              {
+                "it": "Somma arrivata in Tesoreria",
+                "en": "Amount received by the Treasury"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "spending",
+      "question": {
+        "it": "Impegno e pagato sono la stessa cosa?",
+        "en": "Are a commitment and a payment the same thing?"
+      },
+      "answer": {
+        "it": "No. «Impegno» è l’obbligo di pagare assunto entro l’autorizzazione. «Pagato» è il denaro uscito; i pagamenti su impegni di anni precedenti sono indicati a parte.",
+        "en": "No. “Impegno” is an obligation to pay undertaken within the authorization. “Pagato” is money actually paid; payments on commitments from earlier years are reported separately."
+      },
+      "figure": {
+        "it": "Impegno ≠ pagato",
+        "en": "Commitment ≠ payment"
+      },
+      "unit": {
+        "it": "fasi della spesa",
+        "en": "spending stages"
+      },
+      "bridge": {
+        "it": "Il nome ufficiale della voce e la fonte aiutano a interpretare i numeri.",
+        "en": "The official item name and source help readers interpret the figures."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#impegno",
+      "method": {
+        "it": "Le definizioni seguono la contabilità pubblica; una spesa autorizzata non è automaticamente pagata.",
+        "en": "The definitions follow public accounting; authorized spending is not automatically paid."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Termine",
+            "en": "Term"
+          },
+          {
+            "it": "Che cosa indica",
+            "en": "What it indicates"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Impegno",
+              "en": "Impegno"
+            },
+            "cells": [
+              {
+                "it": "Obbligo di pagare assunto",
+                "en": "Undertaken obligation to pay"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Pagato",
+              "en": "Pagato"
+            },
+            "cells": [
+              {
+                "it": "Denaro uscito davvero",
+                "en": "Money actually paid"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

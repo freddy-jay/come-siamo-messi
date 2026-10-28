@@ -1,6 +1,8 @@
 # Esiti: domande, filo e mockup
 
-Il primo giro Arena ha prodotto 16 raccomandazioni scritte. Non ha creato 16 nuovi mockup: le immagini e le alternative in proposte/ precedono i tornei. La home è l’unica pagina A2 integrata e verificata in questo worktree; le altre pagine restano da ridisegnare.
+**Aggiornamento: [mockup completi delle 17 pagine](../../../mockups/arena-a2/README.md).** La nuova galleria contiene HTML ridisegnato sul modello A2, con domande scelte da un nuovo lotto Arena, grafici e dati verificati. La tabella qui sotto conserva la sintesi editoriale precedente; gli ordini effettivamente applicati sono in `mockups/arena-a2/manifest.json`.
+
+Il primo giro Arena ha prodotto 16 raccomandazioni scritte. Le immagini e le alternative originali in proposte/ precedono quei tornei. Il lavoro successivo ha ora prodotto i nuovi mockup completi collegati sopra. La home resta l’unica pagina A2 già integrata nel codice di produzione del worktree; le altre pagine hanno il nuovo disegno completo nella galleria e attendono l’integrazione nei rispettivi moduli.
 
 La sequenza qui sotto è una sintesi editoriale proposta dopo la lettura dei vincitori, non la trascrizione dei loro punteggi. Le differenze rispetto ai vincitori sono dichiarate pagina per pagina. Le raccomandazioni originali restano conservate.
 

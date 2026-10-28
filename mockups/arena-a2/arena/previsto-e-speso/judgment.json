@@ -1,0 +1,43 @@
+{
+  "champion": "a001",
+  "card": {
+    "reasoning": {
+      "id": "contrarian",
+      "name": "Contrarian",
+      "how": "Write down the obvious default answer, then argue seriously against it. Keep only what survives the argument, even if that takes you the unpopular way."
+    },
+    "workflow": {
+      "id": "three-drafts",
+      "name": "Three drafts, pick one",
+      "how": "Write three short, genuinely different approaches. Pick the strongest on the task's own terms and develop only that one fully."
+    },
+    "strategy": {
+      "id": "fewest-moving-parts",
+      "name": "Fewest moving parts",
+      "how": "Remove things until it breaks, then put the last one back. Fewer steps, fewer dependencies, fewer words."
+    }
+  },
+  "card_line": "Contrarian + Three drafts, pick one + Fewest moving parts",
+  "solution": "C:\\Users\\feder\\.codex\\worktrees\\editorial-storylines\\come-siamo-messi\\.arena\\question-runs\\previsto-e-speso\\r1\\r1-m01.a001.solution.md",
+  "rounds": 1,
+  "agents": 2,
+  "matches_won": 1,
+  "path": [
+    {
+      "round": 1,
+      "bye": false,
+      "beat": "a002",
+      "match": "r1-m01",
+      "score": 94.0,
+      "opponent_score": 89.0,
+      "reason": "a001 more naturally moves from the single-year revenue comparison back to the execution history, while a002’s revenue bridge to a multi-year spending comparison is a less direct jump.",
+      "survived": [
+        "a001: opening bridge asks about largest authorised item without implying the execution comparison establishes it; history question directly matches its chart"
+      ]
+    }
+  ],
+  "attacks_survived": [
+    "a001: opening bridge asks about largest authorised item without implying the execution comparison establishes it; history question directly matches its chart"
+  ],
+  "final": null
+}

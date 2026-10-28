@@ -1,0 +1,234 @@
+{
+  "id": "le-mie-tasse",
+  "label": {
+    "it": "Le mie tasse",
+    "en": "My taxes"
+  },
+  "group": {
+    "it": "Le persone",
+    "en": "People"
+  },
+  "lead": {
+    "it": "Con 30.000 euro di reddito imponibile, le regole IRPEF 2026 danno una stima lorda di 7.100 euro, prima di detrazioni e addizionali.",
+    "en": "With €30,000 of taxable income, the 2026 IRPEF rules give a gross estimate of €7,100, before tax credits and local surtaxes."
+  },
+  "related": [
+    "redditi",
+    "pensioni",
+    "ricchezza",
+    "disuguaglianza"
+  ],
+  "sections": [
+    {
+      "key": "stima",
+      "question": {
+        "it": "Quanta IRPEF lorda risulta su 30.000 euro?",
+        "en": "How much gross IRPEF applies to €30,000?"
+      },
+      "answer": {
+        "it": "Con 30.000 euro imponibili, la stima lorda a scaglioni è 7.100 euro: 6.440 euro sui primi 28.000 e 660 sui restanti 2.000.",
+        "en": "With €30,000 taxable income, the gross bracket estimate is €7,100: €6,440 on the first €28,000 and €660 on the remaining €2,000."
+      },
+      "figure": {
+        "it": "7.100 €",
+        "en": "€7,100"
+      },
+      "unit": {
+        "it": "esempio · imponibile 30.000 € · regole 2026",
+        "en": "example · €30,000 taxable income · 2026 rules"
+      },
+      "bridge": {
+        "it": "Come si ottiene la stima e che cosa resta fuori?",
+        "en": "How is the estimate calculated, and what is left out?"
+      },
+      "source": "Agenzia delle Entrate · Aliquote e calcolo dell’IRPEF",
+      "sourceUrl": "https://www.agenziaentrate.gov.it/portale/schede/pagamenti/irpef/aliquote-e-calcolo-dell-irpef",
+      "sourcePath": "src/site/irpef.ts#IRPEF_BRACKETS",
+      "method": {
+        "it": "Esempio del portale, non dato individuale: 28.000 × 23% + 2.000 × 33% = 7.100 euro. Presuppone reddito imponibile interamente soggetto all’IRPEF ordinaria. Non include detrazioni, addizionali, bonus o il taglio del beneficio del 33% oltre 200.000 euro. Scaglioni dal 2026, stima lorda.",
+        "en": "Portal example, not an individual record: €28,000 × 23% + €2,000 × 33% = €7,100. It assumes taxable income fully subject to ordinary IRPEF. It excludes deductions, local surcharges, bonuses, and the reduction of the 33% benefit above €200,000. Brackets from 2026; gross estimate."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Imposta lorda per porzione di reddito",
+          "en": "Gross tax by income slice"
+        },
+        "unit": {
+          "it": "euro · esempio 30.000 €",
+          "en": "euros · €30,000 example"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Primi 28.000 € · 23%",
+              "en": "First €28,000 · 23%"
+            },
+            "value": 6440
+          },
+          {
+            "label": {
+              "it": "Successivi 2.000 € · 33%",
+              "en": "Next €2,000 · 33%"
+            },
+            "value": 660
+          }
+        ]
+      }
+    },
+    {
+      "key": "limiti",
+      "question": {
+        "it": "Perché l’imposta effettiva può essere diversa?",
+        "en": "Why can actual tax differ?"
+      },
+      "answer": {
+        "it": "La stima riguarda solo l’IRPEF lorda sugli scaglioni: detrazioni e addizionali cambiano il risultato individuale.",
+        "en": "The estimate covers only gross IRPEF by bracket; deductions and local surcharges change an individual result."
+      },
+      "figure": {
+        "it": "3",
+        "en": "3"
+      },
+      "unit": {
+        "it": "aliquote progressive dal 2026",
+        "en": "progressive rates from 2026"
+      },
+      "bridge": {
+        "it": "Anche quando si conosce l’imposta, le entrate pubbliche non sono rintracciate a una singola spesa.",
+        "en": "Even when tax is known, public revenue is not traced to a single expense."
+      },
+      "source": "Agenzia delle Entrate · Aliquote e calcolo dell’IRPEF",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "src/site/irpef.ts#IRPEF_BRACKETS",
+      "method": {
+        "it": "Gli scaglioni sono progressivi: ogni aliquota vale solo sulla parte di reddito nella fascia corrispondente. Dal 2026 sono 23%, 33% e 43%. L’importo dipende anche da detrazioni, addizionali e situazione personale.",
+        "en": "The brackets are progressive: each rate applies only to the portion of income in that band. From 2026 rates are 23%, 33% and 43%. The amount also depends on deductions, local surcharges and personal circumstances."
+      },
+      "chart": {
+        "kind": "table",
+        "title": {
+          "it": "Aliquote IRPEF 2026",
+          "en": "2026 IRPEF rates"
+        },
+        "columns": [
+          {
+            "it": "Fascia imponibile",
+            "en": "Taxable income band"
+          },
+          {
+            "it": "Aliquota",
+            "en": "Rate"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Fino a 28.000 €",
+              "en": "Up to €28,000"
+            },
+            "cells": [
+              {
+                "it": "23%",
+                "en": "23%"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Da 28.000 a 50.000 €",
+              "en": "€28,000 to €50,000"
+            },
+            "cells": [
+              {
+                "it": "33%",
+                "en": "33%"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 50.000 €",
+              "en": "Over €50,000"
+            },
+            "cells": [
+              {
+                "it": "43%",
+                "en": "43%"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "bilancio",
+      "question": {
+        "it": "Dove finisce la mia IRPEF nel bilancio?",
+        "en": "Where does my IRPEF go in the budget?"
+      },
+      "answer": {
+        "it": "Non esiste una corrispondenza diretta tra l’IRPEF di una persona e una missione di spesa: il bilancio si finanzia con entrate diverse.",
+        "en": "There is no direct match between one person’s IRPEF and a spending mission: the budget draws on different revenue sources."
+      },
+      "figure": {
+        "it": "1 su 1",
+        "en": "1 to 1"
+      },
+      "unit": {
+        "it": "nessuna destinazione individuale tracciata",
+        "en": "no individual destination is traced"
+      },
+      "bridge": {
+        "it": "Per vedere come si autorizza la spesa pubblica, occorre passare ai dati del bilancio.",
+        "en": "To see how public spending is authorised, turn to budget data."
+      },
+      "source": "MEF · Ragioneria Generale dello Stato · BDAP",
+      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourcePath": "public/data/state-account.json#/series",
+      "method": {
+        "it": "La ripartizione illustrativa dello scontrino applica le quote delle missioni sul totale delle spese autorizzate all’esempio IRPEF. È un’allocazione del portale, non il tracciamento delle imposte di una persona né una misura del finanziamento causale delle missioni. Fonte spese: BDAP/MEF.",
+        "en": "The receipt’s illustrative split applies each mission’s share of total authorised spending to the IRPEF example. It is a portal allocation, not a trace of one person’s taxes or a measure of causal funding for missions. Spending source: BDAP/MEF."
+      },
+      "chart": {
+        "kind": "definition",
+        "title": {
+          "it": "Come leggere la ripartizione",
+          "en": "How to read the allocation"
+        },
+        "items": [
+          {
+            "term": {
+              "it": "IRPEF lorda stimata",
+              "en": "Estimated gross IRPEF"
+            },
+            "description": {
+              "it": "Calcolo a scaglioni su un esempio di reddito.",
+              "en": "Bracket calculation for an income example."
+            }
+          },
+          {
+            "term": {
+              "it": "Missioni del bilancio",
+              "en": "Budget missions"
+            },
+            "description": {
+              "it": "Voci di spesa autorizzata, finanziate dal complesso delle entrate.",
+              "en": "Authorised spending categories funded by all revenue together."
+            }
+          },
+          {
+            "term": {
+              "it": "Quota sullo scontrino",
+              "en": "Receipt share"
+            },
+            "description": {
+              "it": "Allocazione illustrativa del portale, non destinazione tracciata.",
+              "en": "Illustrative portal allocation, not a traced destination."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

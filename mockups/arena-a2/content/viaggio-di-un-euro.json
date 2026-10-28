@@ -1,0 +1,256 @@
+{
+  "id": "viaggio-di-un-euro",
+  "label": {
+    "it": "Il viaggio di un euro",
+    "en": "The journey of one euro"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Nel caso Eurostat di un single con stipendio medio, su 100 euro di costo del lavoro circa 45 diventano beni e servizi nel carrello medio, al netto delle imposte sui consumi. Anno 2025, calcolo del portale.",
+    "en": "In Eurostat’s worked case of a single person on average pay, about €45 of each €100 in labour cost becomes goods and services in the average basket, after consumption taxes. Year 2025, portal calculation."
+  },
+  "related": [
+    "pressione-fiscale",
+    "lavoro",
+    "vocabolario"
+  ],
+  "sections": [
+    {
+      "key": "journey",
+      "question": {
+        "it": "Dove finiscono 100 euro spesi dall’azienda?",
+        "en": "Where does €100 spent by an employer go?"
+      },
+      "answer": {
+        "it": "Nel caso illustrato del 2025 il carrello riceve circa 45 euro al netto di IVA e accise. Le cinque parti sono arrotondate a euro interi e sommano 100: è un esempio modellato, non la busta paga di una persona.",
+        "en": "In the illustrated 2025 case, about €45 reaches the basket after VAT and excise duties. The five parts are rounded to whole euros and add to 100: this is a modelled example, not an individual payslip."
+      },
+      "figure": {
+        "it": "Circa 45 su 100",
+        "en": "About 45 out of 100"
+      },
+      "unit": {
+        "it": "euro nel carrello · 2025",
+        "en": "euros in the basket · 2025"
+      },
+      "bridge": {
+        "it": "La cifra è una ripartizione calcolata: vediamo le tappe e le ipotesi.",
+        "en": "This figure is a calculated allocation; here are its steps and assumptions."
+      },
+      "source": "Eurostat · Commissione europea",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
+      "sourcePath": "public/data/euro-journey.json#/cases/1/years/23",
+      "method": {
+        "it": "Caso esplicito: single con stipendio medio, carrello della spesa media, anno 2025. Il portale scala le componenti del modello su 100 euro di costo del lavoro e arrotonda le monete separatamente. Le stime sono un esempio modellato, non la busta paga di una persona.",
+        "en": "Explicit case: single worker with average pay, average-spending basket, year 2025. The portal scales model components to €100 of labour cost and rounds the four outflows separately; the basket is the remainder. This is a modelled example, not one person’s payslip."
+      },
+      "chart": {
+        "kind": "flow",
+        "title": {
+          "it": "Ripartizione del costo del lavoro modellato",
+          "en": "Allocation of modelled labour cost"
+        },
+        "unit": {
+          "it": "euro su 100 di costo del lavoro",
+          "en": "euros per €100 labour cost"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Contributi del datore",
+              "en": "Employer contributions"
+            },
+            "value": 24
+          },
+          {
+            "label": {
+              "it": "Contributi del lavoratore",
+              "en": "Employee contributions"
+            },
+            "value": 7
+          },
+          {
+            "label": {
+              "it": "Imposte sul reddito",
+              "en": "Income tax"
+            },
+            "value": 16
+          },
+          {
+            "label": {
+              "it": "IVA e accise",
+              "en": "VAT and excise"
+            },
+            "value": 8
+          },
+          {
+            "label": {
+              "it": "Spesa nel carrello",
+              "en": "Basket spending"
+            },
+            "value": 45
+          }
+        ]
+      }
+    },
+    {
+      "key": "assumptions",
+      "question": {
+        "it": "Che cosa significa «stipendio medio»?",
+        "en": "What does “average pay” mean here?"
+      },
+      "answer": {
+        "it": "È il profilo modellato nel dataset per un single: non è lo stipendio mediano e non rappresenta tutti i lavoratori. Il carrello medio applica la quota d’imposta sui consumi registrata per le famiglie.",
+        "en": "It is the dataset’s modelled single-worker profile: it is not median pay and does not represent all workers. The average basket applies the consumption-tax share recorded for households."
+      },
+      "figure": {
+        "it": "1 profilo · 1 carrello",
+        "en": "1 profile · 1 basket"
+      },
+      "unit": {
+        "it": "assunzioni dello scenario",
+        "en": "scenario assumptions"
+      },
+      "bridge": {
+        "it": "La stessa regola per 100 euro consente di confrontare i diversi carrelli disponibili.",
+        "en": "The same per-€100 rule allows comparison across the available baskets."
+      },
+      "source": "Eurostat · Commissione europea",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
+      "sourcePath": "public/data/euro-journey.json#/cases/1/years/23",
+      "method": {
+        "it": "Il modello tratta imposte e contributi secondo le ipotesi della pagina; i trasferimenti ricevuti non riducono le uscite e sono rappresentati separatamente. Dal 2024 c’è una discontinuità del modello: non va presentata come serie omogenea attraverso il taglio.",
+        "en": "The model treats taxes and contributions according to the page’s assumptions; transfers received do not reduce outflows and are represented separately. The model has a break in 2024; it must not be presented as one uniform time series across that break."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Scelta",
+            "en": "Choice"
+          },
+          {
+            "it": "Caso usato",
+            "en": "Worked case"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "Profilo",
+              "en": "Profile"
+            },
+            "cells": [
+              {
+                "it": "Stipendio medio (average)",
+                "en": "Average pay (average)"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Carrello",
+              "en": "Basket"
+            },
+            "cells": [
+              {
+                "it": "Spesa media (average)",
+                "en": "Average spending (average)"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Anno",
+              "en": "Year"
+            },
+            "cells": [
+              2025
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "baskets",
+      "question": {
+        "it": "Quanto cambia con un altro carrello?",
+        "en": "How does another basket change the result?"
+      },
+      "answer": {
+        "it": "Con lo stesso stipendio, il valore al netto delle imposte sui consumi è 21,3 euro se tutto il netto compra benzina e 50,5 euro se compra pane e latte. Sono scenari estremi del modello, non le abitudini reali di una famiglia.",
+        "en": "With the same pay, the value after consumption taxes is €21.3 if all take-home pay buys petrol, and €50.5 if it buys bread and milk. These are extreme model scenarios, not a household’s actual habits."
+      },
+      "figure": {
+        "it": "21,3–50,5 €",
+        "en": "€21.3–50.5"
+      },
+      "unit": {
+        "it": "beni e servizi per 100 € di costo del lavoro · 2025",
+        "en": "goods and services per €100 labour cost · 2025"
+      },
+      "bridge": {
+        "it": "I risultati dipendono dalle ipotesi e dai dati di partenza.",
+        "en": "Results depend on the assumptions and input data."
+      },
+      "source": "Eurostat · Commissione europea",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
+      "sourcePath": "public/data/euro-journey.json",
+      "method": {
+        "it": "Calcolo del portale con journey(snapshot, average, basket, 2025). Il paniere medio usa il rapporto gettito IVA e accise / consumi delle famiglie; gli altri panieri applicano aliquote IVA o il cuneo fiscale del prezzo della benzina. Tutto il netto è speso nello stesso paniere in ogni scenario. Valori non arrotondati a monete; non confrontare la serie fra 2023 e 2024 senza tener conto del cambio di modello Eurostat.",
+        "en": "Portal calculation using journey(snapshot, average, basket, 2025). The average basket uses VAT and excise receipts divided by household consumption; other baskets use VAT rates or the tax share of petrol prices. All take-home pay is spent in the same basket in each scenario. Values are not rounded into coins; comparisons across 2023 and 2024 require accounting for Eurostat’s model change."
+      },
+      "chart": {
+        "kind": "dots",
+        "title": {
+          "it": "Stesso reddito, carrelli diversi",
+          "en": "Same pay, different baskets"
+        },
+        "unit": {
+          "it": "valore netto d’imposte su 100 € di costo del lavoro",
+          "en": "value after taxes per €100 labour cost"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Spesa media",
+              "en": "Average spending"
+            },
+            "value": 44.5740951064728
+          },
+          {
+            "label": {
+              "it": "Solo benzina",
+              "en": "Only petrol"
+            },
+            "value": 21.269096358374938
+          },
+          {
+            "label": {
+              "it": "Pane e latte",
+              "en": "Bread and milk"
+            },
+            "value": 50.50265312554287
+          },
+          {
+            "label": {
+              "it": "Bar e ristorante",
+              "en": "Bars and restaurants"
+            },
+            "value": 47.74796295505872
+          },
+          {
+            "label": {
+              "it": "Vestiti e telefono",
+              "en": "Clothes and phones"
+            },
+            "value": 43.0514420086595
+          }
+        ]
+      }
+    }
+  ]
+}

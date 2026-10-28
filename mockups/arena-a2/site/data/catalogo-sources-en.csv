@@ -1,0 +1,4 @@
+﻿Data,Source and dataset
+Quarterly GDP,Eurostat · `namq_10_gdp`
+Employment,Eurostat · `lfsi_emp_q`
+Taxes and contributions,Eurostat · `gov_10a_taxag`

@@ -1,0 +1,14 @@
+{
+  "pages": 17,
+  "tournaments": 20,
+  "calls": 140,
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "failedModelJobs": 0,
+  "maxConcurrentJobs": 2,
+  "notes": [
+    "17 initial tournaments plus debt ownership, growth, and tax narrative refinements.",
+    "The growth winner changed the opening section. Its chosen question was retained by adapting the first chart to cumulative growth, and retaining the full index history later.",
+    "The approved home wording is preserved; UE-27 aggregate terminology is corrected in applied copy. Raw winners are unchanged."
+  ]
+}

@@ -1,0 +1,413 @@
+{
+  "id": "home",
+  "label": {
+    "it": "Home",
+    "en": "Home"
+  },
+  "group": {
+    "it": "I conti",
+    "en": "Public accounts"
+  },
+  "lead": {
+    "it": "Nel 2025 le spese autorizzate dello Stato sono 941,6 miliardi di euro e le entrate previste 754,6: 186,9 miliardi restano da finanziare.",
+    "en": "In 2025, the State authorised €941.6 billion in spending and expected €754.6 billion in revenue: €186.9 billion remain to be financed."
+  },
+  "related": [
+    "debito-pubblico",
+    "previsto-e-speso",
+    "regioni",
+    "in-un-grafico"
+  ],
+  "sections": [
+    {
+      "key": "gap",
+      "question": {
+        "it": "Le entrate bastano per le spese?",
+        "en": "Do revenues cover spending?"
+      },
+      "answer": {
+        "it": "Nel 2025, le spese autorizzate superano le entrate previste di 186,9 miliardi di euro.",
+        "en": "In 2025, authorised spending exceeded expected revenue by €186.9 billion."
+      },
+      "figure": {
+        "it": "186,9",
+        "en": "186.9"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025, previsioni definitive",
+        "en": "€ billion · 2025, final forecasts"
+      },
+      "bridge": {
+        "it": "Partiamo dal confronto complessivo e vediamo dove si concentra la spesa.",
+        "en": "Starting with the overall comparison, let’s see where spending is concentrated."
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/state-account.json#/series/22/actual",
+      "method": {
+        "it": "Spese autorizzate e entrate previste sono previsioni definitive del rendiconto, non pagamenti. La differenza è calcolata dal portale. Le cifre sono arrotondate separatamente: il saldo di 186,9 miliardi è calcolato sui totali non arrotondati, non sottraendo le due cifre visualizzate.",
+        "en": "Authorised spending and expected revenue are final budget estimates, not payments. The difference is calculated by the portal. Figures are rounded separately: the €186.9 billion gap is calculated from unrounded totals, rather than by subtracting the two displayed amounts."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Spese autorizzate e entrate previste",
+          "en": "Authorised spending and expected revenue"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Spese autorizzate",
+              "en": "Authorised spending"
+            },
+            "value": 941.6
+          },
+          {
+            "label": {
+              "it": "Entrate previste",
+              "en": "Expected revenue"
+            },
+            "value": 754.6
+          }
+        ]
+      }
+    },
+    {
+      "key": "missions",
+      "question": {
+        "it": "E dove vanno i 941,6 miliardi?",
+        "en": "Where does the €941.6 billion go?"
+      },
+      "answer": {
+        "it": "Tra le missioni, la più grande è «Soldi a Regioni e Comuni (dentro c’è la sanità)»: 154,1 miliardi di euro nel 2025.",
+        "en": "Among the missions, the largest is “Money for Regions and Municipalities (health is included)”: €154.1 billion in 2025."
+      },
+      "figure": {
+        "it": "154,1",
+        "en": "154.1"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025",
+        "en": "€ billion · 2025"
+      },
+      "bridge": {
+        "it": "Dalla spesa passiamo alle imposte dettagliate: qual è la maggiore?",
+        "en": "From spending, let’s turn to detailed taxes: which is the largest?"
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/state-account.json#/series/22/deepDetails",
+      "method": {
+        "it": "Le otto missioni maggiori sommano spese correnti e in conto capitale, come nel modello della home. Etichette semplificate; i codici e i nomi ufficiali restano nel rendiconto.",
+        "en": "The eight largest missions combine current and capital spending, as in the home model. Labels are simplified; the account retains official codes and names."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Le otto missioni più grandi",
+          "en": "The eight largest missions"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Missione 003 · Soldi a Regioni e Comuni (dentro c’è la sanità)",
+              "en": "Mission 003 · Money for Regions and Municipalities (health is included)"
+            },
+            "value": 154.1,
+            "official": "Relazioni finanziarie con le autonomie territoriali"
+          },
+          {
+            "label": {
+              "it": "Missione 029 · Fisco, rimborsi d’imposta e macchina finanziaria",
+              "en": "Mission 029 · Tax, tax refunds and financial administration"
+            },
+            "value": 132.2,
+            "official": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica"
+          },
+          {
+            "label": {
+              "it": "Missione 025 · Pensioni: i trasferimenti dello Stato all’INPS",
+              "en": "Mission 025 · Pensions: State transfers to INPS"
+            },
+            "value": 122.2,
+            "official": "Politiche previdenziali"
+          },
+          {
+            "label": {
+              "it": "Missione 034 · Interessi sul debito pubblico",
+              "en": "Mission 034 · Interest on the public debt"
+            },
+            "value": 99.2,
+            "official": "Debito pubblico"
+          },
+          {
+            "label": {
+              "it": "Missione 011 · Incentivi e sostegni alle imprese",
+              "en": "Mission 011 · Business incentives and support"
+            },
+            "value": 85.2,
+            "official": "Competitivita' e sviluppo delle imprese"
+          },
+          {
+            "label": {
+              "it": "Missione 024 · Assegno unico, povertà e disabilità",
+              "en": "Mission 024 · Child allowance, poverty and disability support"
+            },
+            "value": 67.1,
+            "official": "Diritti sociali, politiche sociali e famiglia"
+          },
+          {
+            "label": {
+              "it": "Missione 022 · Scuola",
+              "en": "Mission 022 · Schools"
+            },
+            "value": 58.2,
+            "official": "Istruzione scolastica"
+          },
+          {
+            "label": {
+              "it": "Missione 004 · Unione europea, ambasciate e cooperazione",
+              "en": "Mission 004 · European Union, embassies and cooperation"
+            },
+            "value": 37.7,
+            "official": "L'Italia in Europa e nel mondo"
+          }
+        ]
+      }
+    },
+    {
+      "key": "taxes",
+      "question": {
+        "it": "E da dove arrivano i 754,6 miliardi?",
+        "en": "Where does the €754.6 billion come from?"
+      },
+      "answer": {
+        "it": "Nel 2025 l’IRPEF, l’imposta sul reddito delle persone, è la maggiore fra le imposte dettagliate: 244,8 miliardi di euro.",
+        "en": "In 2025, IRPEF, the personal income tax, is the largest of the itemised taxes: €244.8 billion."
+      },
+      "figure": {
+        "it": "244,8",
+        "en": "244.8"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025",
+        "en": "€ billion · 2025"
+      },
+      "bridge": {
+        "it": "Dopo aver visto la missione e l’imposta maggiori, seguiamo nel tempo la differenza complessiva.",
+        "en": "After seeing the largest mission and tax, let’s follow the overall gap over time."
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/state-account.json#/series/22/deepDetails/taxRevenue",
+      "method": {
+        "it": "Le imposte elencate sono componenti dettagliate del rendiconto. Le altre entrate non sono incluse in questo grafico.",
+        "en": "The listed taxes are detailed components of the account. Other revenue is not included in this chart."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Principali imposte",
+          "en": "Largest taxes"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "IRPEF, l’imposta sul reddito delle persone",
+              "en": "IRPEF, personal income tax"
+            },
+            "value": 244.8,
+            "official": "Imposta sul reddito delle persone fisiche"
+          },
+          {
+            "label": {
+              "it": "IVA, l’imposta su quello che si compra",
+              "en": "VAT, tax on purchases"
+            },
+            "value": 206.5,
+            "official": "Imposta sul valore aggiunto"
+          },
+          {
+            "label": {
+              "it": "IRES, l’imposta sugli utili delle società",
+              "en": "IRES, corporate profits tax"
+            },
+            "value": 64,
+            "official": "Imposta sul reddito delle società"
+          },
+          {
+            "label": {
+              "it": "Imposte sostitutive sui redditi",
+              "en": "Substitute taxes on income"
+            },
+            "value": 44.9,
+            "official": "Imposte sostitutive sui redditi"
+          },
+          {
+            "label": {
+              "it": "Accise su carburanti ed energia",
+              "en": "Excise duties on fuel and energy"
+            },
+            "value": 31.6,
+            "official": "Accise su energia e oli minerali"
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "È sempre stato così?",
+        "en": "Has it always been this way?"
+      },
+      "answer": {
+        "it": "La differenza tra spese autorizzate ed entrate previste è stata 186,9 miliardi nel 2025; la serie mostra anche gli anni precedenti.",
+        "en": "The gap between authorised spending and expected revenue was €186.9 billion in 2025; the line also shows earlier years."
+      },
+      "figure": {
+        "it": "186,9",
+        "en": "186.9"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2003–2025",
+        "en": "€ billion · 2003–2025"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/state-account.json#/series",
+      "method": {
+        "it": "Differenza calcolata dal portale su previsioni definitive del rendiconto; importi in euro correnti.",
+        "en": "Difference calculated by the portal from final budget estimates; amounts are in current euros."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spese autorizzate meno entrate previste",
+          "en": "Authorised spending minus expected revenue"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Da finanziare",
+              "en": "To be financed"
+            },
+            "points": [
+              {
+                "x": "2003",
+                "y": 76.6
+              },
+              {
+                "x": "2004",
+                "y": 63.8
+              },
+              {
+                "x": "2005",
+                "y": 58.4
+              },
+              {
+                "x": "2006",
+                "y": 45
+              },
+              {
+                "x": "2007",
+                "y": 32.4
+              },
+              {
+                "x": "2008",
+                "y": 64.4
+              },
+              {
+                "x": "2009",
+                "y": 78
+              },
+              {
+                "x": "2010",
+                "y": 63.8
+              },
+              {
+                "x": "2011",
+                "y": 46.1
+              },
+              {
+                "x": "2012",
+                "y": 18.5
+              },
+              {
+                "x": "2013",
+                "y": 51.2
+              },
+              {
+                "x": "2014",
+                "y": 62.8
+              },
+              {
+                "x": "2015",
+                "y": 65.6
+              },
+              {
+                "x": "2016",
+                "y": 38.9
+              },
+              {
+                "x": "2017",
+                "y": 53.7
+              },
+              {
+                "x": "2018",
+                "y": 43.9
+              },
+              {
+                "x": "2019",
+                "y": 57.4
+              },
+              {
+                "x": "2020",
+                "y": 337.7
+              },
+              {
+                "x": "2021",
+                "y": 274.6
+              },
+              {
+                "x": "2022",
+                "y": 178.1
+              },
+              {
+                "x": "2023",
+                "y": 226.1
+              },
+              {
+                "x": "2024",
+                "y": 195.4
+              },
+              {
+                "x": "2025",
+                "y": 186.9
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

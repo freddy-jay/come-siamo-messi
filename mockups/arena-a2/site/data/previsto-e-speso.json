@@ -1,0 +1,331 @@
+{
+  "id": "previsto-e-speso",
+  "label": {
+    "it": "Previsto e speso",
+    "en": "Expected and spent"
+  },
+  "group": {
+    "it": "Lo Stato",
+    "en": "The State"
+  },
+  "lead": {
+    "it": "Nel 2025, lo Stato ha pagato 843,9 miliardi dei 941,6 autorizzati: 97,7 miliardi non risultano pagati entro l’anno.",
+    "en": "In 2025, the State paid €843.9 billion of the €941.6 billion authorised: €97.7 billion were not recorded as paid within the year."
+  },
+  "related": [
+    "home",
+    "debito-pubblico"
+  ],
+  "sections": [
+    {
+      "key": "execution",
+      "question": {
+        "it": "Quanto di ciò che è autorizzato viene pagato?",
+        "en": "How much of what is authorised gets paid?"
+      },
+      "answer": {
+        "it": "Nel 2025, sono stati pagati 843,9 miliardi dei 941,6 autorizzati; la differenza è 97,7 miliardi.",
+        "en": "In 2025, €843.9 billion were paid out of €941.6 billion authorised; the difference is €97.7 billion."
+      },
+      "figure": {
+        "it": "97,7",
+        "en": "97.7"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025",
+        "en": "€ billion · 2025"
+      },
+      "bridge": {
+        "it": "Il totale autorizzato comprende voci diverse: quale pesa di più?",
+        "en": "The authorised total includes different items: which one is largest?"
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/execution.json#/budgetExecution/14",
+      "method": {
+        "it": "Somma dei capitoli di spesa finale, escluso il rimborso dei prestiti. Pagato di competenza: pagamenti riferiti alle spese dell’anno. La differenza è un calcolo del portale. La differenza di 97,7 miliardi usa gli importi arrotondati mostrati: 941,6 meno 843,9. È un calcolo illustrativo del portale; sui valori non arrotondati la differenza è 97,6 miliardi.",
+        "en": "Sum of final spending chapters, excluding loan repayments. Competence payments are payments recorded for that year’s spending. The difference is calculated by the portal. The €97.7 billion gap uses the displayed rounded amounts: 941.6 minus 843.9. This is an illustrative portal calculation; using unrounded amounts gives €97.6 billion."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Autorizzato e pagato",
+          "en": "Authorised and paid"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Autorizzato",
+              "en": "Authorised"
+            },
+            "value": 941.6
+          },
+          {
+            "label": {
+              "it": "Pagato nell’anno",
+              "en": "Paid in the year"
+            },
+            "value": 843.9
+          }
+        ]
+      }
+    },
+    {
+      "key": "categories",
+      "question": {
+        "it": "Quali sono le voci di spesa più grandi?",
+        "en": "Which spending items are the largest?"
+      },
+      "answer": {
+        "it": "Nel 2025, i trasferimenti correnti alle amministrazioni pubbliche sono la voce più grande, con 376,3 miliardi autorizzati.",
+        "en": "In 2025, current transfers to public administrations were the largest item, with €376.3 billion authorised."
+      },
+      "figure": {
+        "it": "376,3",
+        "en": "376.3"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025",
+        "en": "€ billion · 2025"
+      },
+      "bridge": {
+        "it": "La voce più grande è un trasferimento autorizzato; per completare il quadro del rendiconto, guardiamo alle entrate accertate e riscosse.",
+        "en": "The largest item is an authorised transfer; to complete the account picture, let’s look at assessed and collected revenue."
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/execution.json#/budgetExecution/14/categories",
+      "method": {
+        "it": "Voci del rendiconto, al netto del rimborso dei prestiti. I valori sono previsioni definitive, non pagamenti.",
+        "en": "Account items, excluding loan repayments. Values are final authorisations, not payments."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Principali voci autorizzate",
+          "en": "Largest authorised items"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE",
+              "en": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE"
+            },
+            "value": 376.3
+          },
+          {
+            "label": {
+              "it": "REDDITI DA LAVORO DIPENDENTE",
+              "en": "REDDITI DA LAVORO DIPENDENTE"
+            },
+            "value": 119.2
+          },
+          {
+            "label": {
+              "it": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE",
+              "en": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE"
+            },
+            "value": 110.4
+          },
+          {
+            "label": {
+              "it": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI",
+              "en": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI"
+            },
+            "value": 104.8
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE"
+            },
+            "value": 81.8
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE"
+            },
+            "value": 47
+          }
+        ]
+      }
+    },
+    {
+      "key": "revenue",
+      "question": {
+        "it": "Quanto è stato riscosso rispetto a quanto accertato?",
+        "en": "How much was collected compared with how much was assessed?"
+      },
+      "answer": {
+        "it": "Nel 2025, il rendiconto registra 728,4 miliardi riscossi su 783,2 accertati.",
+        "en": "In 2025, the account records €728.4 billion collected out of €783.2 billion assessed."
+      },
+      "figure": {
+        "it": "728,4",
+        "en": "728.4"
+      },
+      "unit": {
+        "it": "miliardi di euro · 2025",
+        "en": "€ billion · 2025"
+      },
+      "bridge": {
+        "it": "Nel rendiconto, anche le entrate accertate non coincidono con quelle riscosse; torniamo ora al rapporto tra spesa pagata e autorizzata.",
+        "en": "In the account, assessed revenue also differs from collected revenue; now let’s return to the relationship between paid and authorised spending."
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/execution.json#/revenueCollection/14",
+      "method": {
+        "it": "Accertato e riscosso sono grandezze del rendiconto; il portale somma le categorie escludendo i nuovi prestiti.",
+        "en": "Assessed and collected are account measures; the portal sums categories excluding new borrowing."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Entrate accertate e riscosse",
+          "en": "Assessed and collected revenue"
+        },
+        "unit": {
+          "it": "miliardi di euro",
+          "en": "€ billion"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Accertate",
+              "en": "Assessed"
+            },
+            "value": 783.2
+          },
+          {
+            "label": {
+              "it": "Riscosse",
+              "en": "Collected"
+            },
+            "value": 728.4
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Com’è cambiato nel tempo il rapporto tra pagato e autorizzato?",
+        "en": "How has the relationship between paid and authorised spending changed over time?"
+      },
+      "answer": {
+        "it": "Nel 2025 il pagato è stato il 89,6% dell’autorizzato; nel 2020 era il 81,6%.",
+        "en": "In 2025, payments were 89.6% of authorised spending; in 2020, they were 81.6%."
+      },
+      "figure": {
+        "it": "89,6",
+        "en": "89.6"
+      },
+      "unit": {
+        "it": "percentuale dell’autorizzato · 2020–2025",
+        "en": "percent of authorised spending · 2020–2025"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      },
+      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
+      "sourcePath": "public/data/execution.json#/budgetExecution",
+      "method": {
+        "it": "Il grafico usa gli anni disponibili nello snapshot. Le percentuali non sono riportate quando mancano le voci.",
+        "en": "The chart uses years available in the snapshot. Percentages are omitted when the source values are missing."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Pagato in percentuale dell’autorizzato",
+          "en": "Paid as a percentage of authorised spending"
+        },
+        "unit": {
+          "it": "percentuale",
+          "en": "percent"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Pagato / autorizzato",
+              "en": "Paid / authorised"
+            },
+            "points": [
+              {
+                "x": "2011",
+                "y": 87.3
+              },
+              {
+                "x": "2012",
+                "y": 88.9
+              },
+              {
+                "x": "2013",
+                "y": 87.3
+              },
+              {
+                "x": "2014",
+                "y": 84.9
+              },
+              {
+                "x": "2015",
+                "y": 87.7
+              },
+              {
+                "x": "2016",
+                "y": 86.2
+              },
+              {
+                "x": "2017",
+                "y": 85.8
+              },
+              {
+                "x": "2018",
+                "y": 86.5
+              },
+              {
+                "x": "2019",
+                "y": 88.2
+              },
+              {
+                "x": "2020",
+                "y": 81.6
+              },
+              {
+                "x": "2021",
+                "y": 87.8
+              },
+              {
+                "x": "2022",
+                "y": 87.2
+              },
+              {
+                "x": "2023",
+                "y": 89.5
+              },
+              {
+                "x": "2024",
+                "y": 90.2
+              },
+              {
+                "x": "2025",
+                "y": 89.6
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
