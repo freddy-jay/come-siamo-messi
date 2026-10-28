@@ -58,8 +58,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
   // Debito: 11,4 KB con budget.js e chart-notes.js.
   "/app/debt.js": 12 * KB,
-  "/app/execution.js": 3 * KB,
-  // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
+  // /previsto-e-speso (28 ottobre 2026): le tre schede con le serie dal 2011, con execution-model.js,
+  // budget-names.js, budget-totals.js e glossary.js, 7,3 KB. Prima la pagina chiedeva anche analyses.js.
+  "/app/execution.js": 7.5 * KB,
+  // Le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,
   // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
   // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js

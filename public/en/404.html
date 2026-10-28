@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -55,7 +55,7 @@
         </div>
         <div class="next-grid"><a href="/en/in-un-grafico"><span>In one chart</span><h3>What do the accounts say, in one chart?</h3><p>Seven facts about the public accounts, one per chart, each with the page that explains it in full. Data from the MEF, Eurostat, Banca d’Italia and the Conti Pubblici Territoriali.</p></a>
           <a href="/en#conti"><span>The accounts</span><h3>Where does the money come from, and where does it go?</h3><p>Expected revenue and authorised spending of the State budget, item by item, with MEF data.</p></a>
-          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much was planned, and how much actually went out?</h3><p>Budget law, authorised spending and payments side by side, year by year.</p></a>
+          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>Does the State really spend what it puts in the budget?</h3><p>Authorised and paid spending since 2011, item by item, and forecast and collected revenue.</p></a>
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3><p>How much, in what form, who holds it and what it costs in interest, with Eurostat data.</p></a>
           <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions cost, and who pays?</h3><p>Pension spending, funding and beneficiaries, with Eurostat data transmitted by ISTAT.</p></a>
           <a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>
@@ -97,7 +97,6 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
@@ -111,7 +110,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

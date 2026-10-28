@@ -572,7 +572,9 @@ export function renderEchartsTimeLine(
     // sinistra: «mila €» e «2010 · 200,1» sulla stessa riga).
     const unit = unitBox(theme, scale, axis, { width: plotWidth, height: plotHeight });
     const onUnit = unit !== null && left < unit.right && y - band < unit.bottom && y > unit.top;
-    return roomBelow && (onUnit || (crossing(true) > 0 && crossing(false) === 0));
+    // Con le linee da tutte e due le parti l'etichetta va dove ne passano meno: su /previsto-e-speso la
+    // linea tratteggiata dell'autorizzato corre poco sopra il pagato, e sopra il punto la tagliava a metà.
+    return roomBelow && (onUnit || crossing(true) > crossing(false));
   };
   const selectedMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => item.year === selectedYear);

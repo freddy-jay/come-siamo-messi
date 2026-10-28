@@ -49,6 +49,7 @@
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
+!/public/budget-names.js
 !/public/budget-path.js
 !/public/budget-totals.js
 !/public/chart-notes.js
@@ -94,6 +95,7 @@
 !/public/europe-spending.js
 !/public/europe-wire.js
 !/public/europe.js
+!/public/execution-model.js
 !/public/echarts.js
 !/public/apple-touch-icon.png
 !/public/favicon.png

@@ -253,29 +253,31 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 
 ## Previsto e speso (`/previsto-e-speso`)
 
+Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 2011 (spese pagate e autorizzate, voci che restano indietro, entrate riscosse e previste) al posto delle due schede a caselle e di «Le previsioni erano corrette?».
+
 ### All'apertura
 
-- **PES-01.** Aprire la pagina → l'`h1` è «Quanto era previsto e quanto è uscito davvero?» [#38 c.1].
-- **PES-02.** Leggere la prima frase, in grassetto → «Nel <anno> lo Stato aveva autorizzato <X> mld € di spese e nell'anno ne ha pagati <Y> mld €: <Z> mld € sono rimasti sulla carta.», sulle spese finali dell'ultimo anno. Z è X meno Y calcolato sui valori pieni, quindi sulle cifre arrotondate può scostarsi di 0,1 (nella #38: 941,6 − 843,9 e 97,6; nell'integrazione del 1° ottobre 2026: 97,7) [#38 c.1]. (selettore: `#execution-answer`)
-- **PES-03.** Subito dopo la frase → «autorizzato» spiegato come previsione definitiva, e somme e differenza dette calcoli del portale [#38 c.1].
-- **PES-04.** Prima schermata a 390×844, italiano e inglese → titolo, frase e prima cifra delle tessere; nessun comando [#38; #38 c.6].
-- **PES-05.** Confrontare la frase con la scheda delle spese → «autorizzato» è la tappa «Autorizzato» (previsione definitiva) e «pagati» la tappa «Pagato nell'anno» (pagato di sola competenza) del suo percorso, dello stesso anno dell'etichetta «Spese, <anno>: …» [#38 c.1; D38]. (selettore: `#spese-finali .flow-step`)
-- **PES-06.** Aprire «Dettagli, metodo e fonte» della scheda delle spese → la proporzione «Su 100 euro autorizzati · <anno>: <n> non pagati», detta calcolo del portale, senza ripetere l'importo rimasto sulla carta [#38 c.1; D38].
+- **PES-01.** Aprire la pagina → l'`h1` è «Lo Stato spende davvero quello che mette in bilancio?» [scelta A].
+- **PES-02.** Leggere la prima frase, in grassetto → «Nel <anno> lo Stato ha pagato <Y> mld € dei <X> mld € di spese che aveva autorizzato.», sulle spese finali dell'ultimo anno: Y è il pagato di competenza, X la previsione definitiva, al decimo di miliardo. Nessuna differenza stampata [scelta A]. (selettore: `[data-lead="execution"]`)
+- **PES-03.** Subito dopo la frase → «Il resto non è risparmiato per forza: una parte si paga negli anni dopo.» e «autorizzato» spiegato come previsione definitiva [scelta A].
+- **PES-04.** Prima schermata a 390×844, italiano e inglese → titolo, frase e risposta della prima scheda; nessun comando, tranne il grafico della prima scheda (si tocca per scegliere un anno), che sta sotto la risposta [#38 c.6; scelta A].
+- **PES-05.** Leggere la prima scheda → la risposta è «Spese finali, <anno>» e «<Y> mld € pagati su <X>», le cifre della frase; sotto, la linea del pagato dal primo anno del rendiconto (2011) con l'autorizzato in grigio tratteggiato [scelta A]. (selettore: `#spese-finali`)
+- **PES-06.** Aprire «Dettagli, metodo e fonte» della prima scheda → «Su 100 euro autorizzati · <anno>: <n> pagati», detta calcolo del portale; gli arretrati pagati nell'anno; la tabella di tutti gli anni [scelta A; D38].
 
 ### Controlli
 
-- **PES-07.** Nella scheda «Le previsioni erano corrette?», aperto «Scegli una voce», scegliere spesa o entrate → il percorso passa dal piano di partenza ai soldi davvero mossi per quell'ambito; il percorso della spesa è «Previsione iniziale + Variazioni», quello delle entrate resta di quattro tappe (previsione definitiva, accertato, riscosso, versato) [pagina; integrazione aaf06e26]. (selettore: `#playground-controls [data-control="mode"]`)
-- **PES-08.** Cambiare l'anno → percorso e cifre passano a quell'anno; la scena mostra la previsione iniziale, la previsione definitiva e il pagato stanno in «Dettagli, metodo e fonte» [pagina; integrazione aaf06e26]. (selettore: `[data-control="year"]`)
-- **PES-09.** Cambiare la voce → percorso e cifre passano a quella voce; la voce di partenza è il totale; la scena mostra la previsione iniziale, la previsione definitiva e il pagato stanno in «Dettagli, metodo e fonte» [pagina; integrazione aaf06e26]. (selettore: `[data-control="category"]`)
-- **PES-10.** Leggere la risposta e, in «Dettagli, metodo e fonte», le cifre della scheda voce per voce → ogni quota o differenza porta «calcolo del portale»; dove la base è zero o manca la quota è «n.d.» [brief 4; AGENTS.md p.3].
-- **PES-11.** Premere «apri la pubblicazione sulle spese ↗» o «… sulle entrate ↗» → si apre in una scheda nuova la pubblicazione BDAP [CLAUDE.md]. Le pubblicazioni stanno in «Dettagli, metodo e fonte» di ogni scheda [D38].
-- **PES-12.** Le parole «previsione definitiva», «impegni», «accertato» → portano al vocabolario (SITO-30) [#33] (da confermare all'unione: la #38 ha riscritto la frase-risposta che la #33 collegava; il ramo d'integrazione tiene le glosse in 903cd4a).
+- **PES-07.** Scegliere un anno da «Tutti gli anni» (nei dettagli), toccando il grafico o con le frecce → la risposta della prima scheda passa a quell'anno; trascinando o con Maiuscolo e frecce si confrontano due anni [scelta A; D38].
+- **PES-08.** Leggere «Quali spese restano indietro?» → una riga per ogni voce di spesa con almeno 10 mld € autorizzati nell'ultimo anno, dalla più pagata alla meno pagata; la risposta e la riga scelta sono la voce meno pagata; sotto, la serie di quella voce dal 2011 [scelta A]. (selettore: `#voci-di-spesa`)
+- **PES-09.** Toccare un'altra voce → risposta, riga scelta e serie passano a quella voce, e la voce va nell'indirizzo (`?voce=`); scegliere un anno sulla serie o da «Tutti gli anni» → le righe passano a quell'anno [scelta A].
+- **PES-10.** Leggere le cifre dei dettagli delle tre schede → ogni quota porta «calcolo del portale»; dove la base è zero la quota è «n.d.» [brief 4; AGENTS.md p.3].
+- **PES-11.** Premere «apri il rendiconto delle spese <anno> ↗» o «… delle entrate <anno> ↗» → si apre in una scheda nuova la pubblicazione BDAP dell'anno scelto [CLAUDE.md; D38].
+- **PES-12.** Le parole «previsione definitiva», «impegni», «accertato», nei dettagli → portano al vocabolario (SITO-30) [#33].
 
 ### Da non vedere mai
 
-- **PES-13.** «ha speso» o «ha incassato» detti dell'autorizzato o del previsto; «lo Stato ha speso» al posto di «ha pagato» nella frase-risposta [CLAUDE.md; brief 4].
-- **PES-14.** Il rimasto sulla carta scritto più di una volta nella scheda delle spese: sta nella risposta («<Z> mld € rimasti sulla carta») e non si ripete nei dettagli [#38 c.1; D38; D27].
-- **PES-15.** In inglese a 390 px, la cifra della scheda delle spese («€<Z>bn left on paper») sotto la piega [#38 c.6; D38].
+- **PES-13.** «ha speso» o «ha incassato» detti dell'autorizzato o del previsto [CLAUDE.md; brief 4].
+- **PES-14.** La differenza fra autorizzato e pagato scritta come soldi «rimasti sulla carta»: una parte si paga negli anni dopo, e lo snapshot non ha gli impegni per dire quanto [scelta A].
+- **PES-15.** In inglese a 390 px, la risposta della prima scheda («€<Y>bn paid out of <X>») sotto la piega [#38 c.6; scelta A].
 
 ## Debito pubblico (`/debito-pubblico`)
 
@@ -821,7 +823,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 - HOME-35: le glosse della nota del conto dopo la riscrittura della #37 (il ramo d'integrazione, 903cd4a, collega «previsioni definitive» nella nota, «Da finanziare» e «spese autorizzate» nella frase sotto il diagramma e nell'elenco).
 - HOME-39: la griglia «Le altre domande» non torna con la scheda del viaggio della #30 (ramo d'integrazione, 83339a9).
-- PES-12: le glosse di /previsto-e-speso dopo la nuova frase-risposta della #38 (ramo d'integrazione, 903cd4a).
 - RIC-02: la frase in cima di /ricchezza con le parole della #39 e le cifre della #34.
 - VOC-17: il collegamento al vocabolario per la rivalutazione su /pensioni, /debito-pubblico e /ricchezza, rimasto senza posto (ramo d'integrazione, 3d7844e: da decidere).
 

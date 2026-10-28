@@ -111,7 +111,7 @@ export interface SitePage {
 
 export const SITE_PAGES = [
   { path: "/", code: "HOME", inMenu: true, answer: "[data-account-answer]", ready: "#account-year option" },
-  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: "#execution-answer:not(:empty)" },
+  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: '[data-lead="execution"]', ready: "#spese-finali:not([aria-busy])" },
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
   { path: "/lavoro", code: "LAV", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
@@ -713,10 +713,10 @@ export async function toggleEuroSwitch(euroSwitch: Locator): Promise<void> {
 
 // Le schede dei dati: quelle con la serie o le barre (.analysis-playground, anche su /regioni), le
 // schede di /lavoro, /crescita, /pressione-fiscale, del viaggio e del bilancio (.analysis-card),
-// quelle di /previsto-e-speso (.execution-card) e i due pannelli di /europa. Restano fuori le
+// e i due pannelli di /europa (le schede di /previsto-e-speso sono .analysis-playground). Restano fuori le
 // schede-vetrina in griglia (carosello della home, catalogo, «Lo sapevi?», voci del vocabolario):
 // la griglia le allunga all'altezza della vicina, e il vuoto in fondo viene da lì, non da loro.
-export const CARD_SELECTOR = "main :is(.analysis-playground, .analysis-card, .execution-card, .europe-panel)";
+export const CARD_SELECTOR = "main :is(.analysis-playground, .analysis-card, .europe-panel)";
 
 // Apre ogni <details> della pagina, aspetta i dati che arrivano solo all'apertura (nessun
 // .value-skeleton né aria-busy="true" rimasto) e che i grafici dentro si ridisegnino. Li lascia aperti.

@@ -93,7 +93,7 @@ const STOPS: readonly Stop[] = [
     path: "/previsto-e-speso",
     href: { it: "/previsto-e-speso", en: "/en/previsto-e-speso" },
     label: { it: "Spese", en: "Spending" },
-    question: { it: "Quanto era previsto e quanto è uscito davvero?", en: "How much was planned, and how much actually went out?" }
+    question: { it: "Lo Stato spende davvero quello che mette in bilancio?", en: "Does the State really spend what it puts in the budget?" }
   },
   {
     id: "gap",

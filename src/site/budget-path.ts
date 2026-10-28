@@ -36,7 +36,7 @@ export interface BudgetStep {
 export function budgetPath(t: Translate): readonly BudgetStep[] {
   return [
     { id: "revenue", path: "/#conti", label: t`Entrate`, question: t`Da dove arrivano i soldi e dove finiscono?` },
-    { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Quanto era previsto e quanto è uscito davvero?` },
+    { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Lo Stato spende davvero quello che mette in bilancio?` },
     { id: "gap", path: "/?detail=financingGap", label: t`Da finanziare`, question: t`Quanto resta da finanziare?` },
     { id: "debt", path: "/debito-pubblico", label: t`Debito`, question: t`Quanto debito abbiamo e chi lo possiede?` }
   ];
@@ -54,7 +54,7 @@ export function budgetStepHref(path: string, lang: BudgetPathLanguage): string {
 
 // «Continua: quanto resta da finanziare?» come gli altri link al capitolo successivo: dopo i due
 // punti la domanda riparte minuscola. Le quattro domande cominciano con una parola comune (Da,
-// Quanto; Where, How), mai con un nome proprio, e il test lo controlla.
+// Quanto, Lo; Where, How, Does), mai con un nome proprio, e il test lo controlla.
 function lowerFirst(text: string): string {
   return text.charAt(0).toLocaleLowerCase("it-IT") + text.slice(1);
 }

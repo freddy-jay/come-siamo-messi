@@ -32,6 +32,7 @@ import {
   taxLead
 } from "../src/site/come-va-model.ts";
 import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
+import { executionLead, latestItemFigure, latestRevenueFigure, latestSpendingFigure } from "../src/site/execution-model.ts";
 import {
   accountLatestCardFigure,
   type CardFigure,
@@ -44,8 +45,6 @@ import {
   debtLead,
   type EuroJourneyLead,
   euroJourneyLead,
-  executionCardFigure,
-  executionLead,
   incomeCardAnswer,
   incomeCardFigure,
   incomeLead,
@@ -58,7 +57,6 @@ import {
   pensionsLead,
   perResidentLine,
   perResidentMethod,
-  revenueCardFigure,
   type SpendingPerResident,
   spendingPerResident,
   taxesLead,
@@ -229,19 +227,15 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
   ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
-  // /previsto-e-speso: le due schede leggere, risposta e percorso di due tappe.
-  ...lightCardLeads(
-    "execution-card",
-    ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  // /previsto-e-speso: le risposte delle tre schede leggere all'ultimo anno; nella scheda delle voci,
+  // la voce meno pagata (src/site/execution-model.ts, lo stesso modello della pagina).
+  ...lightCardLeads("execution-spending-card", ({ t, locale }) =>
+    latestSpendingFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))
   ),
-  "execution-from": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
-  "execution-to": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
-  ...lightCardLeads(
-    "revenue-card",
-    ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
+  ...lightCardLeads("execution-items-card", ({ t, locale }) => latestItemFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))),
+  ...lightCardLeads("execution-revenue-card", ({ t, locale }) =>
+    latestRevenueFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))
   ),
-  "revenue-from": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
-  "revenue-to": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...lightCardLeads("regions-card", regionsAnswerFor),
   "regions-caption": regionsCaptionFor,

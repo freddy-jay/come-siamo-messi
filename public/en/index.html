@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -193,7 +193,7 @@
             </div>
           </details>
         </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="revenue"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 1 of 4 · Where does the money come from, and where does it go?</p><ol class="budget-path-steps"><li><a href="/en#conti" aria-current="step"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en/previsto-e-speso">Continue: how much was planned, and how much actually went out?&nbsp;→</a></p></nav><!-- percorso:fine -->
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="revenue"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 1 of 4 · Where does the money come from, and where does it go?</p><ol class="budget-path-steps"><li><a href="/en#conti" aria-current="step"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en/previsto-e-speso">Continue: does the State really spend what it puts in the budget?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
 
       <section class="trend-section" id="andamento">
@@ -247,6 +247,7 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-names.js",
         "/budget-path.js",
         "/budget-totals.js",
         "/chart-theme.js",
@@ -263,7 +264,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

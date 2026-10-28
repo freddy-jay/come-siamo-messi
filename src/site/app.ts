@@ -46,7 +46,7 @@ import { writeValueModeUrl } from "./app/chart-state.ts";
 import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
-import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
+import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup } from "./app/nav.ts";
 import { renderHomeCarousel } from "./app/questions.ts";
 import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
@@ -79,8 +79,8 @@ const ctx = createAppContext(document);
 if (new URLSearchParams(window.location.search).get("euro") === "oggi") ctx.state.valueMode = "real";
 // I pannelli interattivi vivono nel contesto, in ctx.playgrounds. Nascono tutti con il loro modulo,
 // che arriva con import() solo sulla pagina che li mostra: il conto dello Stato della home
-// (initializeHome), «Voce per voce» di /previsto-e-speso e /analisi (initializeExecution,
-// initializeAnalysis), pensioni, debito, ricchezza e disuguaglianza. repaintPage e bindEvents li
+// (initializeHome), le schede del rendiconto di /previsto-e-speso (initializeExecution), «Voce per
+// voce» di /analisi (initializeAnalysis), pensioni, debito, ricchezza e disuguaglianza. repaintPage e bindEvents li
 // cercano con ctx.playgrounds.get, che sulle altre pagine non trova niente. Fino a ottobre 2026 la
 // home e le analisi stavano nel grafo di app.js e ogni pagina ne scaricava il codice.
 
@@ -133,6 +133,8 @@ function repaintPage(context: AppContext): void {
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
   // /disuguaglianza: le tre schede esistono solo lì (initializeInequality); il tema ne cambia i colori.
   context.playgrounds.get("inequality")?.render();
+  // /previsto-e-speso: lo stesso, per le tre schede del rendiconto (initializeExecution).
+  context.playgrounds.get("execution")?.render();
 }
 
 function bindEvents(context: AppContext): void {
@@ -264,7 +266,7 @@ function bindEvents(context: AppContext): void {
   });
   // I comandi del conto dello Stato (home) e dei movimenti (/analisi) stanno in app/home.ts, con i
   // loro moduli: initializeHome e initializeAnalysis registrano i pannelli prima di chiamare
-  // bindEvents. Così «Voce per voce» (initializeExecution e initializeAnalysis).
+  // bindEvents. Così «Voce per voce» (initializeAnalysis) e le schede del rendiconto (initializeExecution).
   context.playgrounds.get("accounts")?.bind();
   context.playgrounds.get("drivers")?.bind();
   context.playgrounds.get("analysis")?.bind();
@@ -275,6 +277,7 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("wealth")?.bind();
   context.playgrounds.get("wealthLocator")?.bind();
   context.playgrounds.get("inequality")?.bind();
+  context.playgrounds.get("execution")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
 }
@@ -381,39 +384,24 @@ async function initializeCatalog(context: AppContext): Promise<void> {
 // /previsto-e-speso legge solo il rendiconto voce per voce: execution.json, il ritaglio di
 // analyses.json che scrive sync-analyses.ts (circa 20 KB compressi invece di 557). Conto dello
 // Stato, inflazione e famiglie non servono a nessuna delle sue cifre, e sul telefono lento
-// la frase-risposta aspettava tutti e quattro i file.
+// la frase-risposta aspettava tutti e quattro i file. Le tre schede (spese, voci, entrate) stanno
+// in app/execution.ts, che arriva con import() solo qui.
 async function initializeExecution(context: AppContext): Promise<void> {
   const { state } = context;
-  // I moduli delle schede del rendiconto e di «Voce per voce» (app/analyses.ts) li carica solo questa
-  // pagina, e /analisi il secondo (page-start.ts li precarica solo lì).
   try {
-    const [execution, { renderExecutionSummary }, { createAnalysisPlayground }] = await Promise.all([
-      fetchJson("/data/execution.json", isExecutionSnapshot),
-      import("./app/execution.ts"),
-      import("./app/analyses.ts")
-    ]);
-    context.playgrounds.set("analysis", createAnalysisPlayground(context));
-    state.execution = execution;
-    state.explorerId = "budget";
-    renderExecutionSummary(context);
+    const data = fetchJson("/data/execution.json", isExecutionSnapshot);
+    const { createExecutionPlayground, executionScenes, renderExecutionExplorer, restoreExecutionLocation } = await import("./app/execution.ts");
+    context.playgrounds.set("execution", createExecutionPlayground(context));
+    state.execution = await data;
+    const requestedScene = new URLSearchParams(window.location.search).get("scene");
+    const scene = executionScenes.find(item => item.id === requestedScene);
+    if (scene) state.executionSceneId = scene.id;
+    bindEvents(context);
+    renderExecutionExplorer(context);
+    restoreExecutionLocation();
   } finally {
-    // Le due schede smettono di aspettare a disegno finito, o se i dati non arrivano: le sagome non
-    // restano a pulsare su una pagina ferma.
-    document.querySelectorAll("#execution-summary [aria-busy]").forEach(card => {
-      card.removeAttribute("aria-busy");
-    });
+    releaseWaitingCards();
   }
-  // «Condividi» delle due schede del rendiconto: l'indirizzo della pagina con l'ancora della scheda.
-  // Il contenitore resta, le schede si riscrivono: l'ascolto sta sul contenitore.
-  must(context.elements.executionSummary, "#execution-summary").addEventListener("click", event => {
-    const button = mustBe(event.target, Element, "bersaglio del click sulle schede del rendiconto").closest("[data-share-card]");
-    if (!(button instanceof HTMLButtonElement)) return;
-    const url = new URL(window.location.href);
-    url.hash = must(button.dataset["shareCard"], "data-share-card");
-    sharePage(url.href, button);
-  });
-  bindEvents(context);
-  playground(context, "analysis").render();
 }
 
 // /analisi (non pubblicata): il pannello dei movimenti vive in app/home.ts, le schede del mazzo in

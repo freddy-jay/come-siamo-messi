@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <meta name="description" content="Does the State really spend what it puts in the budget? Authorised and paid spending since 2011, item by item, and forecast and collected revenue, using the MEF’s final accounts data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/previsto-e-speso">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/previsto-e-speso">
@@ -13,25 +13,26 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?">
-    <meta property="og:description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <meta property="og:title" content="Authorised and paid spending: Italy’s State budget since 2011 · Come siamo messi?">
+    <meta property="og:description" content="Does the State really spend what it puts in the budget? Authorised and paid spending since 2011, item by item, and forecast and collected revenue, using the MEF’s final accounts data.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/previsto-e-speso">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
+    <title>Authorised and paid spending: Italy’s State budget since 2011 · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -64,60 +65,64 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> MEF · General State final accounts</p>
-            <h1>How much was planned, and how much actually went out?</h1>
+            <h1>Does the State really spend what it puts in the budget?</h1>
           </div>
-          <p><b id="execution-answer" data-lead="execution">In 2025 the State had authorised €941.6bn of spending and paid €843.9bn of it within the year: €97.7bn stayed on paper.</b> Authorised is the final forecast, the spending ceiling used across the site. Sums and gap are portal calculations.</p>
+          <p><b data-lead="execution">In 2025 the State paid €843.9bn of the €941.6bn of spending it had authorised.</b> The rest is not necessarily saved: part of it is paid in later years. Authorised means the final forecast, the end-of-year spending ceiling: the same figure used across the site.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary">
-          <!-- The two light cards are already complete here: scripts/build-leads.ts writes answer and path
-               from the snapshot; execution.js only fills the details (context figures, method, source). -->
-          <article class="analysis-playground playground-split playground-light" id="spese-finali" aria-labelledby="spese-finali-title">
-            <header class="playground-head"><div><h2 id="spese-finali-title">How much of the authorised spending was paid within the year?</h2><div class="playground-answer"><div><span data-lead="execution-card-label">Spending, 2025: authorised and not paid within the year</span><b data-lead="execution-card-value">€97.7bn left on paper</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Authorised</span><b data-lead="execution-from">€941.6bn</b><small>final forecast</small></div><div class="flow-step accent"><span>Paid within the year</span><b data-lead="execution-to">€843.9bn</b><small>paid on the year’s budget</small></div></div></div>
-            <p class="card-caption">Final forecast and payments on the year’s budget, from the MEF final accounts; the difference is a portal calculation. Spending less is not saving.</p>
-            <details class="card-details" id="spese-finali-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.</p><p data-method></p></div><p>Source: BDAP · State General Accounting Department · <a data-source-link target="_blank" rel="noreferrer">open the spending publication ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Share</button></footer>
-              </div>
-            </details>
-          </article>
-          <article class="analysis-playground playground-split playground-light" id="entrate-finali" aria-labelledby="entrate-finali-title">
-            <header class="playground-head"><div><h2 id="entrate-finali-title">How much of the expected revenue was collected?</h2><div class="playground-answer"><div><span data-lead="revenue-card-label">Revenue, 2025: expected and not collected within the year</span><b data-lead="revenue-card-value">€26.2bn not collected</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Expected</span><b data-lead="revenue-from">€754.6bn</b><small>final forecast</small></div><div class="flow-step accent"><span>Collected within the year</span><b data-lead="revenue-to">€728.4bn</b><small>actually cashed in</small></div></div></div>
-            <p class="card-caption">Final forecast and amounts collected within the year, from the MEF final accounts; the difference is a portal calculation, not a measure of evasion.</p>
-            <details class="card-details" id="entrate-finali-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.</p><p data-method></p></div><p>Source: BDAP · State General Accounting Department · <a data-source-link target="_blank" rel="noreferrer">open the revenue publication ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Share</button></footer>
-              </div>
-            </details>
-          </article>
-        </div>
+        <article class="analysis-playground playground-split playground-light" id="spese-finali" data-skeleton aria-labelledby="spese-finali-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="spese-finali-title">How much of the authorised spending was paid within the year?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-spending-card-label">Final spending, 2025</span><b class="wordy" data-lead="execution-spending-card-value">€843.9bn paid out of 941.6</b></div></div></div>
+            <div class="playground-controls" id="spese-finali-controls"></div>
+          </header>
+          <div class="playground-stage" id="spese-finali-stage"></div>
+          <p class="card-caption" id="spese-finali-boundary">Paid within the year and, dashed in grey, authorised spending: MEF final accounts. Not paid within the year does not mean saved. Tap the chart to pick a year.</p>
+          <details class="card-details" id="spese-finali-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="spese-finali-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="spese-finali-method"></div><p id="spese-finali-source"></p></footer>
+            </div>
+          </details>
+        </article>
 
-        <div id="voce-per-voce">
-          <article class="analysis-playground playground-split playground-light" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
-            <header class="playground-head">
-              <div><h2 id="voce-per-voce-title">Were the forecasts right?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <details class="card-choose"><summary>Choose an item</summary><div class="playground-controls" id="playground-controls"></div></details>
-            </header>
-            <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
-            <p class="card-caption" id="playground-boundary"></p>
-            <details class="card-details" id="voce-per-voce-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><div class="card-method-text" id="playground-method"></div><p id="playground-source"></p></footer></div>
-            </details>
-          </article>
-        </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · How much was planned, and how much actually went out?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en?detail=financingGap">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
+        <article class="analysis-playground playground-split playground-light" id="voci-di-spesa" data-skeleton="list chart" data-skeleton-bars="11" aria-labelledby="voci-di-spesa-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="voci-di-spesa-title">Which spending falls behind?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-items-card-label">Investment grants to public bodies, 2025</span><b class="wordy" data-lead="execution-items-card-value">€26.7bn paid out of 47.0</b></div></div></div>
+            <div class="playground-controls" id="voci-di-spesa-controls"></div>
+          </header>
+          <div class="playground-stage" id="voci-di-spesa-stage"></div>
+          <p class="card-caption" id="voci-di-spesa-boundary">Billions paid within the year out of those authorised, items with at least €10bn: the track is everything authorised, the bar what was paid. Tap an item for its series.</p>
+          <details class="card-details" id="voci-di-spesa-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="voci-di-spesa-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="voci-di-spesa-method"></div><p id="voci-di-spesa-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="entrate-finali" data-skeleton aria-labelledby="entrate-finali-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="entrate-finali-title">And did the forecast revenue come in?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-revenue-card-label">Final revenue, 2025</span><b class="wordy" data-lead="execution-revenue-card-value">€728.4bn collected out of 754.6</b></div></div></div>
+            <div class="playground-controls" id="entrate-finali-controls"></div>
+          </header>
+          <div class="playground-stage" id="entrate-finali-stage"></div>
+          <p class="card-caption" id="entrate-finali-boundary">Collected within the year and, dashed in grey, forecast revenue: MEF final accounts. What is missing does not measure tax evasion.</p>
+          <details class="card-details" id="entrate-finali-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="entrate-finali-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="entrate-finali-method"></div><p id="entrate-finali-source"></p></footer>
+            </div>
+          </details>
+        </article>
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · Does the State really spend what it puts in the budget?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en?detail=financingGap">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 
     <footer data-footer>
-      <p>The three figures come from the chapter-level final accounts published by the Ministry of Economy and Finance (MEF) on BDAP, the public administration database; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
+      <p>The figures come from the chapter-level final accounts published by the Ministry of Economy and Finance (MEF) on BDAP, the public administration database; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
@@ -129,8 +134,6 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
-        "/app/analyses.js",
-        "/app/budget.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -145,11 +148,13 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-names.js",
         "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/execution-model.js",
         "/glossary.js",
         "/i18n/en.js",
         "/income-model.js",
@@ -160,7 +165,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

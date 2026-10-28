@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Previsto, autorizzato, pagato: i tre numeri del bilancio dello Stato italiano a confronto, per il totale e per ogni voce di spesa e di entrata, con i dati del rendiconto MEF.">
+    <meta name="description" content="Lo Stato spende davvero quello che mette in bilancio? Spese autorizzate e pagate dal 2011, voce per voce, ed entrate previste e riscosse, con i dati del rendiconto MEF.">
     <link rel="canonical" href="https://www.comesiamomessi.it/previsto-e-speso">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/previsto-e-speso">
@@ -13,25 +13,26 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?">
-    <meta property="og:description" content="Previsto, autorizzato, pagato: i tre numeri del bilancio dello Stato italiano a confronto, per il totale e per ogni voce di spesa e di entrata, con i dati del rendiconto MEF.">
+    <meta property="og:title" content="Spese autorizzate e pagate: il bilancio dello Stato dal 2011 · Come siamo messi?">
+    <meta property="og:description" content="Lo Stato spende davvero quello che mette in bilancio? Spese autorizzate e pagate dal 2011, voce per voce, ed entrate previste e riscosse, con i dati del rendiconto MEF.">
     <meta property="og:url" content="https://www.comesiamomessi.it/previsto-e-speso">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Previsto, autorizzato, pagato: il bilancio dello Stato italiano a confronto · Come siamo messi?</title>
+    <title>Spese autorizzate e pagate: il bilancio dello Stato dal 2011 · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=267">
+    <link rel="stylesheet" href="/styles.css?v=267">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -64,60 +65,64 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> MEF · Rendiconto generale dello Stato</p>
-            <h1>Quanto era previsto e quanto è uscito davvero?</h1>
+            <h1>Lo Stato spende davvero quello che mette in bilancio?</h1>
           </div>
-          <p><b id="execution-answer" data-lead="execution">Nel 2025 lo Stato aveva autorizzato 941,6 mld € di spese e nell’anno ne ha pagati 843,9 mld €: 97,7 mld € sono rimasti sulla carta.</b> Autorizzato vuol dire previsione definitiva: il tetto di spesa di fine anno, lo stesso numero del resto del sito. Somme e differenza sono calcoli del portale.</p>
+          <p><b data-lead="execution">Nel 2025 lo Stato ha pagato 843,9 mld € dei 941,6 mld € di spese che aveva autorizzato.</b> Il resto non è risparmiato per forza: una parte si paga negli anni dopo. Autorizzato vuol dire previsione definitiva, il tetto di spesa di fine anno: lo stesso numero del resto del sito.</p>
         </div>
 
-        <div id="execution-summary" class="execution-summary">
-          <!-- Le due schede leggere stanno già qui intere: risposta e percorso li scrive scripts/build-leads.ts
-               dallo snapshot; execution.js riempie solo i dettagli (cifre di contorno, metodo, fonte). -->
-          <article class="analysis-playground playground-split playground-light" id="spese-finali" aria-labelledby="spese-finali-title">
-            <header class="playground-head"><div><h2 id="spese-finali-title">Quanta parte della spesa autorizzata è stata pagata nell’anno?</h2><div class="playground-answer"><div><span data-lead="execution-card-label">Spese, 2025: autorizzate e non pagate nell’anno</span><b data-lead="execution-card-value">97,7 mld € rimasti sulla carta</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Autorizzato</span><b data-lead="execution-from">941,6 mld €</b><small>previsione definitiva</small></div><div class="flow-step accent"><span>Pagato nell’anno</span><b data-lead="execution-to">843,9 mld €</b><small>pagato di competenza</small></div></div></div>
-            <p class="card-caption">Previsione definitiva e pagato di competenza del rendiconto MEF; la differenza è un calcolo del portale. Spendere meno non vuol dire risparmiare.</p>
-            <details class="card-details" id="spese-finali-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.</p><p data-method></p></div><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle spese ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Condividi</button></footer>
-              </div>
-            </details>
-          </article>
-          <article class="analysis-playground playground-split playground-light" id="entrate-finali" aria-labelledby="entrate-finali-title">
-            <header class="playground-head"><div><h2 id="entrate-finali-title">Quanta parte delle entrate previste è stata riscossa?</h2><div class="playground-answer"><div><span data-lead="revenue-card-label">Entrate, 2025: previste e non riscosse nell’anno</span><b data-lead="revenue-card-value">26,2 mld € non riscossi</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Previsto</span><b data-lead="revenue-from">754,6 mld €</b><small>previsione definitiva</small></div><div class="flow-step accent"><span>Riscosso nell’anno</span><b data-lead="revenue-to">728,4 mld €</b><small>incassato davvero</small></div></div></div>
-            <p class="card-caption">Previsione definitiva e riscosso nell’anno, dal rendiconto MEF; la differenza è un calcolo del portale e non misura l’evasione.</p>
-            <details class="card-details" id="entrate-finali-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.</p><p data-method></p></div><p>Fonte: BDAP · Ragioneria Generale dello Stato · <a data-source-link target="_blank" rel="noreferrer">apri la pubblicazione sulle entrate ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Condividi</button></footer>
-              </div>
-            </details>
-          </article>
-        </div>
+        <article class="analysis-playground playground-split playground-light" id="spese-finali" data-skeleton aria-labelledby="spese-finali-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="spese-finali-title">Quanto della spesa autorizzata è stato pagato nell’anno?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-spending-card-label">Spese finali, 2025</span><b class="wordy" data-lead="execution-spending-card-value">843,9 mld € pagati su 941,6</b></div></div></div>
+            <div class="playground-controls" id="spese-finali-controls"></div>
+          </header>
+          <div class="playground-stage" id="spese-finali-stage"></div>
+          <p class="card-caption" id="spese-finali-boundary">Pagato nell’anno e, in grigio tratteggiato, spese autorizzate: rendiconto MEF. Non pagato nell’anno non vuol dire risparmiato. Tocca il grafico per scegliere un anno.</p>
+          <details class="card-details" id="spese-finali-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="spese-finali-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="spese-finali-method"></div><p id="spese-finali-source"></p></footer>
+            </div>
+          </details>
+        </article>
 
-        <div id="voce-per-voce">
-          <article class="analysis-playground playground-split playground-light" id="analysis-playground" aria-labelledby="voce-per-voce-title" aria-live="polite">
-            <header class="playground-head">
-              <div><h2 id="voce-per-voce-title">Le previsioni erano corrette?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <details class="card-choose"><summary>Scegli una voce</summary><div class="playground-controls" id="playground-controls"></div></details>
-            </header>
-            <div class="playground-stage" id="playground-stage"><p class="playground-empty">Il percorso dei soldi sta arrivando dai dati BDAP…</p></div>
-            <p class="card-caption" id="playground-boundary"></p>
-            <details class="card-details" id="voce-per-voce-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><div class="card-method-text" id="playground-method"></div><p id="playground-source"></p></footer></div>
-            </details>
-          </article>
-        </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="spending"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 2 di 4 · Quanto era previsto e quanto è uscito davvero?</p><ol class="budget-path-steps"><li><a href="/#conti"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/?detail=financingGap">Continua: quanto resta da finanziare?&nbsp;→</a></p></nav><!-- percorso:fine -->
+        <article class="analysis-playground playground-split playground-light" id="voci-di-spesa" data-skeleton="list chart" data-skeleton-bars="11" aria-labelledby="voci-di-spesa-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="voci-di-spesa-title">Quali spese restano indietro?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-items-card-label">Contributi agli investimenti di enti pubblici, 2025</span><b class="wordy" data-lead="execution-items-card-value">26,7 mld € pagati su 47,0</b></div></div></div>
+            <div class="playground-controls" id="voci-di-spesa-controls"></div>
+          </header>
+          <div class="playground-stage" id="voci-di-spesa-stage"></div>
+          <p class="card-caption" id="voci-di-spesa-boundary">Miliardi pagati nell’anno su quelli autorizzati, voci con almeno 10&nbsp;mld&nbsp;€: il binario è tutto l’autorizzato, la barra il pagato. Tocca una voce per la sua serie.</p>
+          <details class="card-details" id="voci-di-spesa-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="voci-di-spesa-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="voci-di-spesa-method"></div><p id="voci-di-spesa-source"></p></footer>
+            </div>
+          </details>
+        </article>
+
+        <article class="analysis-playground playground-split playground-light" id="entrate-finali" data-skeleton aria-labelledby="entrate-finali-title" aria-busy="true">
+          <header class="playground-head">
+            <div><h2 id="entrate-finali-title">E le entrate previste sono arrivate?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="execution-revenue-card-label">Entrate finali, 2025</span><b class="wordy" data-lead="execution-revenue-card-value">728,4 mld € riscossi su 754,6</b></div></div></div>
+            <div class="playground-controls" id="entrate-finali-controls"></div>
+          </header>
+          <div class="playground-stage" id="entrate-finali-stage"></div>
+          <p class="card-caption" id="entrate-finali-boundary">Riscosso nell’anno e, in grigio tratteggiato, entrate previste: rendiconto MEF. Quello che manca non misura l’evasione.</p>
+          <details class="card-details" id="entrate-finali-details">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body">
+              <div class="playground-readout" id="entrate-finali-readout"></div>
+              <footer class="playground-foot"><div class="card-method-text" id="entrate-finali-method"></div><p id="entrate-finali-source"></p></footer>
+            </div>
+          </details>
+        </article>
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="spending"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 2 di 4 · Lo Stato spende davvero quello che mette in bilancio?</p><ol class="budget-path-steps"><li><a href="/#conti"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/?detail=financingGap">Continua: quanto resta da finanziare?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 
     <footer data-footer>
-      <p>I tre numeri vengono dal rendiconto per capitolo pubblicato dal Ministero dell’Economia e delle Finanze (MEF) su BDAP, la banca dati delle amministrazioni pubbliche; le somme per voce e i confronti sono calcoli del portale, dichiarati come tali.</p>
+      <p>Le cifre vengono dal rendiconto per capitolo pubblicato dal Ministero dell’Economia e delle Finanze (MEF) su BDAP, la banca dati delle amministrazioni pubbliche; le somme per voce e i confronti sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -129,8 +134,6 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
-        "/app/analyses.js",
-        "/app/budget.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -145,11 +148,13 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-names.js",
         "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/execution-model.js",
         "/glossary.js",
         "/income-model.js",
         "/irpef.js",
@@ -159,7 +164,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=267" }));
     </script>
     <!-- caricatore:fine -->
   </body>

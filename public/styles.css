@@ -1524,6 +1524,9 @@ a.term-link { padding-block: 12px; }
 .card-tools > :is(.timeline-controls, .timeline-price-coverage, .timeline-compare) { margin: 0; padding: 0; }
 /* La tabella dei valori: anno e valore, dal più recente, in una scatola che scorre dentro di sé. */
 .card-table { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); overscroll-behavior: contain; }
+/* Fra le cifre dei dettagli (una griglia di caselle da 240px) una tabella prende tutta la riga: in una
+   casella sola scorreva di lato senza dirlo (la classifica di /disuguaglianza, le voci di /previsto-e-speso). */
+.playground-readout > .card-table { grid-column: 1 / -1; }
 .card-table table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .card-table caption { padding: 8px 12px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
 .card-table th, .card-table td { padding: 6px 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 400; }
@@ -1767,23 +1770,13 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources p { margin: 4px 0 12px; }
 .tax-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
 .trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
-/* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
-/* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
-   voce», con lo stesso stacco di .playground-split + .playground-split. */
-.execution-summary { display: grid; gap: 24px; margin-bottom: 24px; }
-/* «Voce per voce»: i tre menu (spesa o entrate, anno, voce) stanno dietro «Scegli una voce» (D38):
-   la scheda si legge senza toccare nulla, con la scelta di partenza. */
-.card-choose { flex: 1 0 100%; min-width: 0; }
-.card-choose > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
-.card-choose[open] > summary { margin-bottom: 8px; }
-/* Le due tappe delle schede leggere stanno nella colonna della scheda, non a tutta larghezza. */
-.execution-summary .flow-steps { width: min(100%, 640px); }
-.playground-light > .playground-stage:has(> .flow-steps) { padding-bottom: 16px; }
-/* Sul telefono le tappe della scheda leggera sono più basse, e restano una sotto l'altra. */
-@media (max-width: 767px) {
-  .playground-light .flow-steps { gap: 20px; }
-  .playground-light .flow-step { padding: 12px 16px; }
-}
+/* /previsto-e-speso, «Quali spese restano indietro?»: le voci sono righe dell'elenco per voci
+   (.bar-row) con il binario lungo quanto l'autorizzato della voce e la barra del pagato; sotto, il
+   nome della serie della voce scelta, sopra il suo grafico. Il nome ufficiale della voce sta nei
+   dettagli, sotto le cifre. */
+.execution-items { margin-bottom: 8px; }
+.execution-item-series { margin: 16px 0 0; color: var(--ink); font-size: 14px; font-weight: 700; }
+.execution-official { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
 /* Tappe che si sommano (iniziale + variazioni): fra l'una e l'altra un «+» invece della freccia. */
 .flow-steps.is-sum > .flow-step:not(:last-child)::after { content: "+"; }
 /* Le altre domande dello stesso gruppo, schede-link in fondo alle pagine (.related-questions). */
@@ -2677,6 +2670,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
 .analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
 .analysis-playground[data-skeleton-bars="7"] { --skeleton-bars: 7; }
+.analysis-playground[data-skeleton-bars="11"] { --skeleton-bars: 11; }
 .analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
   min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px + 54px + 8px);
 }
@@ -2709,6 +2703,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    sagome perché le sostituiscono, a ogni larghezza. */
 .playground-light[data-skeleton][aria-busy="true"] > .playground-stage { min-height: calc(var(--chart-height-stage) + 12px); }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage { min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); }
+/* L'elenco per voci con un grafico sotto (data-skeleton="list chart", le voci di /previsto-e-speso):
+   le righe, il loro margine, il nome della serie (16 + 21) e il grafico. */
+.playground-light[data-skeleton~="list"][data-skeleton~="chart"][aria-busy="true"] > .playground-stage {
+  min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px + 8px + 37px + var(--chart-height-stage));
+}
 .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 12px; width: min(100%, 1020px); }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage:empty::before {
   height: calc(var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); border-bottom: 0;

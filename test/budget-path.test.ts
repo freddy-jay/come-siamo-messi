@@ -64,7 +64,7 @@ void test("il passo «da finanziare» apre una voce che la scheda dei conti cono
 
 void test("dopo «Continua:» la domanda può ripartire minuscola: comincia con una parola comune", () => {
   for (const lang of LANGS)
-    for (const step of budgetPath(tFor(lang))) assert.match(step.question, /^(Da|Quanto|Where|How) /, `${lang} ${step.id}: «${step.question}»`);
+    for (const step of budgetPath(tFor(lang))) assert.match(step.question, /^(Da|Quanto|Lo|Where|How|Does) /, `${lang} ${step.id}: «${step.question}»`);
 });
 
 void test("in inglese gli indirizzi sono quelli che il server risponde senza redirect", () => {

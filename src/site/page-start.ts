@@ -100,9 +100,10 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   // /disuguaglianza: lo snapshot EU-SILC e il modulo delle tre schede, solo qui.
   ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/app/inequality.js"] }],
   [
-    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
+    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts). Le
+    // tre schede disegnano una serie storica ciascuna: ECharts si precarica.
     "execution",
-    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], charts: false, modules: ["/app/execution.js", "/app/analyses.js"] }
+    { selector: "#spese-finali", data: ["/data/execution.json"], later: [], charts: true, modules: ["/app/execution.js"] }
   ],
   [
     "analysis",

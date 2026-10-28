@@ -75,8 +75,8 @@ export const NAV_LINKS = [
     href: "/previsto-e-speso",
     group: "stato",
     label: t`Previsto e speso`,
-    question: t`Quanto era previsto e quanto è uscito davvero?`,
-    blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.`
+    question: t`Lo Stato spende davvero quello che mette in bilancio?`,
+    blurb: t`Spese autorizzate e pagate dal 2011, voce per voce, ed entrate previste e riscosse.`
   },
   {
     href: "/debito-pubblico",

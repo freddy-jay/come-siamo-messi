@@ -62,13 +62,17 @@ export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "dista
 // Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
 export type InequalitySceneId = "gini" | "poverty" | "europe";
 
+// Le tre schede di /previsto-e-speso: le spese pagate e autorizzate dal 2011, le voci che restano
+// indietro, le entrate riscosse e previste.
+export type ExecutionSceneId = "spending" | "items" | "revenue";
+
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
-export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
+export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality" | "execution";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -1797,8 +1801,11 @@ export interface AppState {
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
-  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
+  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json, la scheda
+  // che l'URL racconta e le scelte delle tre schede (anno, voce).
   execution: ExecutionSnapshot | null;
+  executionSceneId: ExecutionSceneId;
+  executionSelections: Partial<Record<ExecutionSceneId, SceneSelection>>;
   households: HouseholdsSnapshot | null;
   pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;
@@ -1905,8 +1912,6 @@ export interface PageElements {
   readonly inflationPanelClose: HTMLButtonElement | null;
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
-  readonly executionSummary: HTMLElement | null;
-  readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
   readonly playgroundLead: HTMLElement | null;

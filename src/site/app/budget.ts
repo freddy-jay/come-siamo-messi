@@ -3,6 +3,7 @@
 // raggiungibile accanto a quello riscritto. Le somme dei capitoli del rendiconto (spese
 // finali ed entrate finali, legge di bilancio, pagato, accertato) stanno in budget-totals.ts.
 
+import { revenueItemName, spendingItemName } from "../budget-names.ts";
 import type { AccountDeepDetails, AccountDetailItem, AccountDetails, StateAccountRow } from "../types.ts";
 import { tidyLabel } from "./format.ts";
 import { t } from "./i18n.ts";
@@ -217,38 +218,8 @@ export function missionSeriesPoints(series: readonly StateAccountRow[], valueFor
 }
 
 // Le categorie economiche del bilancio hanno nomi da contabilità pubblica, in maiuscolo.
-// Nel menu diventano leggibili; il nome ufficiale resta nei dati e nella fonte collegata.
-const BUDGET_CATEGORY_LABELS = {
-  "1": t`Stipendi dei dipendenti pubblici`,
-  "2": t`Acquisti di beni e servizi`,
-  "3": t`Imposte che lo Stato paga a sé stesso`,
-  "4": t`Soldi girati a Regioni, Comuni e altri enti`,
-  "5": t`Sussidi e trasferimenti alle famiglie`,
-  "6": t`Trasferimenti alle imprese`,
-  "7": t`Trasferimenti all’estero`,
-  "8": t`Contributo dell’Italia al bilancio europeo`,
-  "9": t`Interessi sul debito`,
-  "10": t`Rimborsi d’imposta ai contribuenti`,
-  "12": t`Altre spese correnti`,
-  "13": t`Fondi non ancora assegnati (spesa corrente)`,
-  "21": t`Opere, immobili e terreni`,
-  "22": t`Contributi agli investimenti di enti pubblici`,
-  "23": t`Contributi agli investimenti delle imprese`,
-  "24": t`Contributi a investimenti di famiglie e no profit`,
-  "25": t`Contributi a investimenti all’estero`,
-  "26": t`Altri trasferimenti per investimenti`,
-  "27": t`Fondi non ancora assegnati (investimenti)`,
-  "31": t`Acquisto di partecipazioni e crediti`,
-  "61": t`Rimborso di prestiti in scadenza`
-} as const;
-
-const REVENUE_CATEGORY_LABELS = {
-  "1": t`Imposte e tasse`,
-  "2": t`Entrate non tributarie`,
-  "3": t`Vendita di beni pubblici e crediti riscossi`,
-  "4": t`Nuovi prestiti accesi dallo Stato`
-} as const;
-
+// Nel menu diventano leggibili (budget-names.ts, che li dà anche a /previsto-e-speso e a
+// scripts/build-leads.ts); il nome ufficiale resta nei dati e nella fonte collegata.
 // La riga di menu di una categoria del rendiconto: bastano codice e nome ufficiale, che
 // hanno la stessa forma per la spesa e per le entrate.
 export interface BudgetCategoryLike {
@@ -257,13 +228,7 @@ export interface BudgetCategoryLike {
 }
 
 export function budgetCategoryLabel(item: BudgetCategoryLike, isSpesa: boolean): string {
-  const readable = isSpesa
-    ? hasCode(BUDGET_CATEGORY_LABELS, item.code)
-      ? BUDGET_CATEGORY_LABELS[item.code]
-      : undefined
-    : hasCode(REVENUE_CATEGORY_LABELS, item.code)
-      ? REVENUE_CATEGORY_LABELS[item.code]
-      : undefined;
+  const readable = isSpesa ? spendingItemName(t, item.code) : revenueItemName(t, item.code);
   return readable ?? tidyLabel(item.label);
 }
 

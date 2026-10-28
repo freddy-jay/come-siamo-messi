@@ -121,10 +121,10 @@ void test("l’interfaccia presenta una sola scena interattiva per tutte le doma
 });
 
 // /previsto-e-speso apre con la domanda del menu, parola per parola, e con la frase-risposta
-// scritta dal codice (autorizzato, pagato nell'anno, rimasto sulla carta) prima delle tessere:
-// prima il titolo era «Previsto, autorizzato, pagato.» e la risposta stava in fondo alla scheda.
-void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle tessere", async () => {
-  const question = "Quanto era previsto e quanto è uscito davvero?";
+// scritta dal codice (pagato nell'anno su autorizzato) prima delle schede: prima il titolo era
+// «Previsto, autorizzato, pagato.» e la risposta stava in fondo alla scheda.
+void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle schede", async () => {
+  const question = "Lo Stato spende davvero quello che mette in bilancio?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.match(
     nav,
@@ -139,26 +139,28 @@ void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta 
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
     // La frase sta già nell'HTML (scripts/build-leads.ts, data-lead="execution"): test/leads.test.ts
     // controlla che sia quella che si ricava dallo snapshot.
-    const answer = html.indexOf('<b id="execution-answer" data-lead="execution">');
+    const answer = html.indexOf('<b data-lead="execution">');
     assert.ok(answer > 0, `${page}: la frase-risposta è nell'HTML, scritta dai dati`);
-    assert.ok(answer < html.indexOf('id="execution-summary"'), `${page}: la risposta viene prima delle tessere`);
+    assert.ok(answer < html.indexOf('id="spese-finali"'), `${page}: la risposta viene prima delle schede`);
   }
-  // Le cifre della frase sono quelle di executionAnswerFigures (provate qui sotto sullo snapshot):
-  // il pagato di sola competenza, come la scheda delle spese, e la differenza fatta sulle cifre stampate.
-  const leads = await readFile(new URL("../src/site/leads.ts", import.meta.url), "utf8");
+  // Le cifre della frase sono quelle di executionAnswerFigures, al decimo di miliardo: il pagato di
+  // sola competenza, come la linea della prima scheda, e l'autorizzato. Nessuna differenza stampata.
+  const model = await readFile(new URL("../src/site/execution-model.ts", import.meta.url), "utf8");
   assert.match(
-    leads,
-    /aveva autorizzato \$\{authorised\} di spese e nell’anno ne ha pagati \$\{paid\}: \$\{compactMoney\(t, formatters, figures\.unspent\)\} sono rimasti sulla carta\./
+    model,
+    /lo Stato ha pagato \$\{compactMoney\(t, formatters, figures\.paid\)\} dei \$\{compactMoney\(t, formatters, figures\.authorised\)\} di spese che aveva autorizzato\./
   );
   const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
-  for (const source of [leads, execution]) assert.doesNotMatch(source, /ha speso/, "le spese autorizzate non sono spese fatte");
+  for (const source of [model, execution]) assert.doesNotMatch(source, /ha speso/, "le spese autorizzate non sono spese fatte");
 });
 
-// La sottrazione che il lettore fa a mente sulla frase di /previsto-e-speso deve tornare, in ogni
-// anno dello snapshot: sui valori pieni il 2025 dava 941,6 − 843,9 = «97,6», perché 97,64 si
-// arrotonda per difetto mentre le due cifre si arrotondano per conto loro. Il modulo si carica in
-// Node con un documento finto: la lingua della pagina la legge da <html lang> all'avvio.
-void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa", async () => {
+// executionAnswerFigures (le cifre della frase di /previsto-e-speso, al decimo di miliardo) e
+// asShownCompact (il pannello «Voce per voce» di /analisi) fanno le differenze sulle cifre stampate, in
+// ogni anno dello snapshot: sui valori pieni il 2025 dava 941,6 − 843,9 = «97,6», perché 97,64 si
+// arrotonda per difetto mentre le due cifre si arrotondano per conto loro. Dal 28 ottobre 2026 la frase
+// non stampa più la differenza, ma /analisi sì. Il modulo si carica in Node con un documento finto: la
+// lingua della pagina la legge da <html lang> all'avvio.
+void test("le differenze del rendiconto si fanno sulle cifre stampate", async () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
   Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true });
   try {

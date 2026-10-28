@@ -8,7 +8,6 @@
 // Foglia senza DOM e senza stato: la caricano il browser, lo script di Node e i test. Per questo
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
-import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
 import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
@@ -18,7 +17,6 @@ import type {
   DebtHoldersRow,
   DebtSnapshot,
   EuropeObservation,
-  ExecutionSnapshot,
   IncomeBand,
   IncomeSnapshot,
   PensionsSnapshot,
@@ -132,20 +130,6 @@ export function wealthLead(t: Translate, formatters: MoneyFormatters, data: Weal
   return quarter === null
     ? t`A fine ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`
     : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana di mezzo possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
-}
-
-// /previsto-e-speso: quanto il bilancio autorizzava e quanto è uscito nell'anno, sulle spese finali
-// dell'ultimo anno, al decimo di miliardo; la differenza sulle cifre stampate (97,7, non 97,6).
-// Le spese autorizzate non si chiamano mai spese fatte: la previsione definitiva è un tetto.
-export function executionLead(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): string | null {
-  const row = data.budgetExecution.at(-1);
-  if (row === undefined) return null;
-  const figures = executionAnswerFigures(spendingExecutionTotals(row));
-  const authorised = compactMoney(t, formatters, figures.authorised);
-  const paid = compactMoney(t, formatters, figures.paid);
-  return figures.unspent > 0
-    ? t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}: ${compactMoney(t, formatters, figures.unspent)} sono rimasti sulla carta.`
-    : t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}.`;
 }
 
 // /le-mie-tasse: la stima a scaglioni del portale, senza detrazioni, addizionali né bonus. Gli
@@ -546,49 +530,6 @@ export function wealthGroupShare(row: WealthSeriesRow, key: string, computed: nu
 // Le fasce la cui quota è pubblicata come tale dalla fonte (wealthGroupShare).
 export function isPublishedWealthShare(key: string): boolean {
   return key === "d10" || key === "b50";
-}
-
-// /previsto-e-speso: le due schede leggere (D38), ciascuna con una cifra sola e un percorso di due
-// tappe. Spese: autorizzato e pagato nell'anno (pagato di competenza, la stessa base di «rimasti
-// sulla carta» nella frase d'apertura); entrate: previsto e riscosso. Le differenze si fanno sulle
-// cifre stampate, al decimo di miliardo, così una sottrazione a mente torna.
-export interface ExecutionFlowFigures {
-  readonly answer: CardFigure;
-  readonly from: string;
-  readonly to: string;
-}
-
-export function executionCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
-  const row = data.budgetExecution.at(-1);
-  if (row === undefined) return null;
-  const figures = executionAnswerFigures(spendingExecutionTotals(row));
-  return {
-    answer: {
-      label: t`Spese, ${row.year}: autorizzate e non pagate nell’anno`,
-      value: t`${compactMoney(t, formatters, figures.unspent)} rimasti sulla carta`,
-      note: ""
-    },
-    from: compactMoney(t, formatters, figures.authorised),
-    to: compactMoney(t, formatters, figures.paid)
-  };
-}
-
-export function revenueCardFigure(t: Translate, formatters: MoneyFormatters, data: ExecutionSnapshot): ExecutionFlowFigures | null {
-  const year = data.budgetExecution.at(-1)?.year;
-  const row = data.revenueCollection.find(item => item.year === year) ?? data.revenueCollection.at(-1);
-  if (row === undefined) return null;
-  const totals = revenueCollectionTotals(row);
-  const forecast = asShownCompact(totals.definitive);
-  const collected = asShownCompact(totals.collected);
-  const gap = forecast - collected;
-  return {
-    answer:
-      gap >= 0
-        ? { label: t`Entrate, ${row.year}: previste e non riscosse nell’anno`, value: t`${compactMoney(t, formatters, gap)} non riscossi`, note: "" }
-        : { label: t`Entrate, ${row.year}: riscosse oltre la previsione`, value: t`${compactMoney(t, formatters, -gap)} in più del previsto`, note: "" },
-    from: compactMoney(t, formatters, forecast),
-    to: compactMoney(t, formatters, collected)
-  };
 }
 
 // /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello
