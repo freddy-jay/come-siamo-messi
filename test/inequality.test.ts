@@ -21,6 +21,7 @@ import {
   inequalityFormat
 } from "../src/site/inequality-model.ts";
 import { translator } from "../src/site/leads.ts";
+import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { isInequalitySnapshot, type InequalityPoint, type InequalitySnapshot } from "../src/site/types.ts";
 
@@ -42,13 +43,18 @@ function last(points: readonly InequalityPoint[]): InequalityPoint {
 // Il formato italiano a mano: una cifra decimale, la virgola.
 const italian = (value: number): string => value.toFixed(1).replace(".", ",");
 
-void test("la risposta della scheda del Gini è l'ultimo indice italiano pubblicato, con un decimale", async () => {
+// La prima scheda non ripete l'indice della frase d'apertura: dice di quanto è cambiato dal primo anno
+// all'ultimo, in punti, calcolato sulle cifre mostrate con un decimale.
+void test("la risposta della scheda del Gini è la variazione dell'indice italiano dal primo anno, in punti", async () => {
   const data = await snapshot();
+  const first = must(data.gini.italy[0], "primo anno del Gini");
   const latest = last(data.gini.italy);
+  const tenths = Math.round(latest.value * 10) - Math.round(first.value * 10);
+  const sign = tenths > 0 ? "+" : tenths < 0 ? "\u2212" : "";
   assert.deepEqual(giniCardFigure(it, "it-IT", data), {
-    label: `${latest.year}, indice di Gini del reddito in Italia`,
-    value: italian(latest.value),
-    note: ""
+    label: `Dal ${first.year} al ${latest.year}, indice di Gini del reddito in Italia`,
+    value: `${sign}${italian(Math.abs(tenths) / 10)}\u00a0punti`,
+    note: "calcolo del portale sulle cifre pubblicate da Eurostat"
   });
 });
 
@@ -69,9 +75,9 @@ void test("la differenza dall'UE-27 si fa sulle cifre mostrate, con il segno ver
   // 32,44 e 30,96 si leggono 32,4 e 31,0: la differenza mostrata è 1,4, non 1,48.
   assert.equal(gapPoints(32.44, 30.96), 1.4);
   const format = inequalityFormat("it-IT");
-  assert.equal(signedPoints(it, format, 1.8), "+1,8 punti");
-  assert.equal(signedPoints(it, format, -0.4), "−0,4 punti");
-  assert.equal(signedPoints(it, format, 0), "0,0 punti");
+  assert.equal(signedPoints(it, format, 1.8), "+1,8\u00a0punti");
+  assert.equal(signedPoints(it, format, -0.4), "\u22120,4\u00a0punti");
+  assert.equal(signedPoints(it, format, 0), "0,0\u00a0punti");
 });
 
 void test("la posizione dell'Italia è 1 più gli Stati con un indice mostrato più alto, su tutti gli Stati con il dato", async () => {

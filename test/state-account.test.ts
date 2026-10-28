@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.ts";
+import { normalizeBreakdownRows, parseDelimited, SOURCE_CODES } from "../scripts/sync-state-account.ts";
 import { siteSource } from "../scripts/site-modules.ts";
-import { SnapshotShapeError } from "../scripts/errors.ts";
+import { ScriptError, SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { isStateAccountSnapshot } from "../src/site/types.ts";
@@ -34,6 +34,43 @@ void test("legge correttamente il CSV separato da punto e virgola", () => {
     ["anno", "descrizione"],
     ["2025", "testo; con separatore"]
   ]);
+});
+
+void test("una cella vuota negli importi ferma la lettura invece di diventare 0 €", () => {
+  const header = "Esercizio Finanziario;Codice Titolo;Codice Macroaggregato;Macroaggregato;Previsioni Definitive CP";
+  assert.equal(
+    normalizeBreakdownRows(
+      `${header}
+2024;1;101;Redditi da lavoro dipendente;1000
+`,
+      "spending"
+    )[0]?.value,
+    1000
+  );
+  for (const empty of ["", "   ", '""']) {
+    assert.throws(
+      () =>
+        normalizeBreakdownRows(
+          `${header}
+2024;1;101;Redditi da lavoro dipendente;${empty}
+`,
+          "spending"
+        ),
+      (error: unknown) => error instanceof ScriptError && error.message.includes("Valore non numerico in Previsioni Definitive CP, anno 2024"),
+      `cella ${JSON.stringify(empty)}`
+    );
+  }
+  // Una riga più corta dell'intestazione: la cella non c'è proprio.
+  assert.throws(
+    () =>
+      normalizeBreakdownRows(
+        `${header}
+2024;1;101;Redditi da lavoro dipendente
+`,
+        "spending"
+      ),
+    /Valore non numerico/
+  );
 });
 
 void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali", async () => {

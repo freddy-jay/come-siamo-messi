@@ -258,7 +258,7 @@ export function mountRegionsExplorer(root: Element, { accounts, inflation = null
     answer(rankingCard, figure.label, figure.value);
     const caption = residualCaption(t, year);
     if (rankingCard.caption.textContent !== caption) rankingCard.caption.textContent = caption;
-    rankingCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Tocca una regione`)}</b> ${escapeHtml(t`per vederla nelle due schede qui sotto: com’è cambiata dal ${firstYear} e quanto entra e quanto si spende.`)}</p>
+    rankingCard.notes.innerHTML = `<p class="chart-note"><b>${escapeHtml(t`Scegli una regione`)}</b> ${escapeHtml(t`per vederla nelle due schede qui sotto: com’è cambiata dal ${firstYear} e quanto entra e quanto si spende.`)}</p>
       <p class="chart-note">${escapeHtml(t`Un’avvertenza sul Lazio: secondo la guida CPT del 2007, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio.`)} <a href="${escapeHtml(`${CPT_GUIDE_URL}#page=91`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Guida CPT del 2007, paragrafo 5.1`)}\u00a0↗</a> ${escapeHtml(t`Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato (la Spesa Statale Regionalizzata) e hanno rivisto i criteri per la parte che la Ragioneria non attribuisce a una regione.`)} <a href="${escapeHtml(`${CPT_UPDATE_2022_URL}#page=3`)}" target="_blank" rel="noreferrer">${escapeHtml(t`Aggiornamenti metodologici CPT del 2022`)}\u00a0↗</a></p>`;
     rankingCard.chart.setAttribute(
       "aria-label",
@@ -362,7 +362,7 @@ export function mountRegionsExplorer(root: Element, { accounts, inflation = null
       "",
       true
     );
-    historyCard.caption.textContent = t`Entrate meno spese senza interessi, per abitante, euro dell’anno, dal ${firstYear} al ${lastYear}. Tocca un anno: le altre schede passano a quell’anno. «Confronta due anni», o trascinare sul grafico, dà la differenza fra due anni.`;
+    historyCard.caption.textContent = t`Entrate meno spese senza interessi, per abitante, euro dell’anno, dal ${firstYear} al ${lastYear}. Scegli un anno: le altre schede passano a quell’anno. «Confronta due anni», o trascinare sul grafico, dà la differenza fra due anni.`;
     historyCard.notes.innerHTML = `<p class="chart-note">${escapeHtml(inflationSentence())}</p>`;
     const select = mustBe(historyCard.article.querySelector('[data-control="region"]'), HTMLSelectElement, "menu della regione");
     if (select.value !== state.region) select.value = state.region;

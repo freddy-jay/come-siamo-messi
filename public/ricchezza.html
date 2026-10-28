@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Quanto sono ricche le famiglie italiane: patrimonio netto, distribuzione per decili, conti e depositi, con i conti distributivi della Banca d’Italia. Scopri dove ti collochi.">
     <link rel="canonical" href="https://www.comesiamomessi.it/ricchezza">
@@ -79,12 +79,13 @@
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
-            <div><h2 id="wealth-playground-title">Quanto possiede la famiglia di mezzo?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">1° trimestre 2026, patrimonio della famiglia di mezzo</span><b data-lead="wealth-median-card-value">178.262 €</b></div></div></div>
+            <div><h2 id="wealth-playground-title">Quanto possiede la famiglia di mezzo?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Dal 2010 al 1° trimestre 2026, patrimonio della famiglia di mezzo</span><b data-lead="wealth-median-card-value">−21.842 €</b></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
-          <p class="card-caption" id="wealth-playground-boundary">La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato. Tocca il grafico per scegliere un anno.</p>
+          <p class="card-caption" id="wealth-playground-boundary">La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato. Scegli un anno sul grafico.</p>
           <details class="card-details" id="wealth-playground-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body">
@@ -100,9 +101,9 @@
             <form class="wealth-inputs" id="wealth-form" novalidate>
               <label for="wealth-amount" class="field-box">
                 <span>Patrimonio netto della tua famiglia</span>
-                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" autocomplete="off" spellcheck="false"><b>€</b></div>
+                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="wealth-amount-note"><b>€</b></div>
               </label>
-              <p class="tax-field-note wealth-field-note">Conta tutto quello che la famiglia possiede (casa al valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.</p>
+              <p class="tax-field-note wealth-field-note" id="wealth-amount-note">Conta tutto quello che la famiglia possiede (casa al valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Debiti più grandi di quello che possedete? Scrivi 0: la risposta è la stessa, il 20% meno ricco.</p>
               <button type="button" class="tax-average" id="wealth-median"></button>
             </form>
             <div class="wealth-placement" id="wealth-placement">
@@ -117,6 +118,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="wealth-distribuzione" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
             <div><h2 id="wealth-distribuzione-title">Quanto ne ha il 10% più ricco?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">1° trimestre 2026, quota di tutta la ricchezza netta</span><b data-lead="wealth-top-card-value">60,4%</b></div></div></div>
             <div class="playground-controls" id="wealth-distribuzione-controls"></div>
@@ -227,7 +229,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulla ricchezza delle famiglie.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulla ricchezza delle famiglie. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [

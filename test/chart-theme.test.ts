@@ -34,6 +34,7 @@ import type { Theme } from "../src/site/theme.ts";
 // La geometria di public/styles.css (--chart-*), ricopiata a mano: se i token cambiano, questi
 // numeri restano quelli delle regole scritte qui, che parlano di rapporti e non di valori.
 const THEME: Readonly<Theme> = {
+  paper: "paper",
   card: "card",
   ink: "ink",
   muted: "muted",

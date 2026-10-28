@@ -286,7 +286,8 @@ export function mountEuroJourney(root: HTMLElement, data: EuroJourneyData, { t, 
     <div class="playground-readout" data-fuel-readout></div>
     <h3 class="card-details-title">${t`Dal ${firstFuelYear} a oggi, anno per anno`}</h3>
     ${chartBlock("fuel")}
-    <p class="card-method-text">${t`Tocca un anno per vederne il litro in cima alla scheda.`}</p>
+    <p class="journey-calendar-key journey-fuel-key" aria-hidden="true"><span class="is-product"><i></i>${t`Prodotto e distribuzione`}</span><span class="is-fuel-taxes"><i></i>${t`Accisa e IVA`}</span></p>
+    <p class="card-method-text">${t`Scegli un anno per vederne il litro in cima alla scheda.`}</p>
     ${tableBlock("fuel", t`Tabella: un litro di benzina, anno per anno`)}
     ${foot(
       `<p>${t`Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno. La benzina paga l’IVA ordinaria (${law("petrolVat")}), calcolata sul prezzo che comprende già l’accisa (${law("vatOnExcise")}): per questo l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse, e una parte dell’IVA cade sull’accisa.`}</p>`,

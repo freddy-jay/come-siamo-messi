@@ -23,8 +23,16 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { isPublishedWealthShare, wealthGroupShare, wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
-import { hasCompleteWealthGroups, parseWealthAmount } from "../wealth-model.ts";
+import {
+  isPublishedWealthShare,
+  wealthGroupShare,
+  wealthLead,
+  wealthMedianChangeFigure,
+  wealthMedianFigure,
+  wealthTopFigure,
+  wealthTopLabel
+} from "../leads.ts";
+import { hasCompleteWealthGroups, parseTypedAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
 import {
@@ -203,7 +211,7 @@ export function wealthAmountText(value: number): string {
 function tidyWealthAmountField(ctx: AppContext): void {
   const field = ctx.elements.wealthAmount;
   if (!field) return;
-  const amount = parseWealthAmount(field.value);
+  const amount = parseTypedAmount(field.value);
   if (amount !== null) field.value = wealthAmountText(amount);
 }
 
@@ -243,6 +251,13 @@ function bindWealthLocator(ctx: AppContext): void {
   // Lasciando il campo, il numero torna con i separatori delle migliaia («178.112»).
   wealthAmount.addEventListener("change", () => {
     tidyWealthAmountField(ctx);
+  });
+  // Invio non invia nulla (la posizione si ricalcola da sola): il tasto della tastiera dice «Fine»
+  // (enterkeyhint="done" nell'HTML) e chiude la tastiera. La tastiera resta numerica anche se non ha
+  // il meno: ogni patrimonio sotto la soglia del 20% ha la stessa risposta, e la nota sotto il campo
+  // dice di scrivere 0 quando i debiti superano i beni (Apple HIG, Virtual keyboards).
+  wealthAmount.addEventListener("keydown", event => {
+    if (event.key === "Enter") wealthAmount.blur();
   });
   must(elements.wealthMedian, "#wealth-median").addEventListener("click", () => {
     // Stessa mediana esatta del campo precaricato: arrotondata al migliaio finiva sotto la soglia
@@ -285,9 +300,9 @@ export function renderWealthPlacement(ctx: AppContext): void {
   medianButton.textContent =
     median === null ? t`Patrimonio mediano non pubblicato per l’ultimo anno` : t`Usa il patrimonio mediano (${formatCompactMoney(median)})`;
   if (median !== null && !ctx.state.wealthAmountTouched && amountField.value === "") amountField.value = wealthAmountText(median);
-  // Il campo è testo, con i separatori delle migliaia: parseWealthAmount (wealth-model.ts) lo legge
+  // Il campo è testo, con i separatori delle migliaia: parseTypedAmount (wealth-model.ts) lo legge
   // con o senza. Un testo che non è un numero vale come campo vuoto.
-  const amount = parseWealthAmount(amountField.value) ?? Number.NaN;
+  const amount = parseTypedAmount(amountField.value) ?? Number.NaN;
   // Un pulsante che riscrive il numero già presente nel campo non fa niente: resta in
   // pagina, perché è anche il modo in cui il lettore legge la mediana, ma disattivato.
   medianButton.disabled = median === null || amount === median;
@@ -314,8 +329,8 @@ export function renderWealthPlacement(ctx: AppContext): void {
     headline = t`La tua famiglia è nel 10% più ricco`;
     detail =
       families === null
-        ? t`Possiede più del 90% delle famiglie italiane. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`
-        : t`Possiede più del 90% delle famiglie italiane, circa ${families}\u00a0milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
+        ? t`Ha un patrimonio più alto del 90% delle famiglie italiane. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`
+        : t`Ha un patrimonio più alto del 90% delle famiglie italiane, circa ${families}\u00a0milioni. Oltre la soglia dei ${formatCompactMoney(thresholds.p90)} i dati pubblici non distinguono di più.`;
   } else if (position.kind === "bottom") {
     const families = millions(80);
     headline = t`La tua famiglia è nel 20% meno ricco`;
@@ -458,14 +473,6 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     points.find(item => samePriceBasis(ctx, item.year, selected.year)),
     "primo anno con la stessa base di prezzo"
   );
-  const change =
-    first.year === selected.year
-      ? ""
-      : metric(
-          t`Dal ${first.year} al ${selected.year}`,
-          formatCompactMoney(selected.value - first.value, { signed: true }),
-          withRevaluedNote(ctx, t`${formatPercent(changePercent(selected.value, first.value))}, calcolo del portale`, selected.year)
-        );
   const mean = WEALTH_TOTAL_VALUE.mean(row);
   const total = WEALTH_TOTAL_VALUE.total(row);
   // Il rapporto fra media e mediana esce solo se la fonte pubblica entrambe: con una delle due
@@ -494,7 +501,24 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       });
     },
     // La cifra grande segue l'anno scelto: la stessa funzione la scrive nell'HTML (scripts/build-leads.ts).
+    // La cifra grande è quanto il patrimonio della famiglia di mezzo è cambiato dal primo periodo
+    // (wealthMedianChangeFigure): quello del periodo scelto lo dice la frase in cima e il grafico sul
+    // punto scelto, e resta qui sotto. Scelto il primo periodo, la variazione è zero e la cifra torna
+    // il patrimonio di quel periodo.
     readout:
+      (first.year === selected.year
+        ? ""
+        : metricFigure(
+            wealthMedianChangeFigure(
+              t,
+              MONEY_FORMATTERS,
+              data.coverage,
+              first.year,
+              selected.year,
+              selected.value - first.value,
+              revaluedValueNote(ctx, selected.year)
+            )
+          )) +
       metricFigure(wealthMedianFigure(t, MONEY_FORMATTERS, data.coverage, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
       metric(
         t`Media per famiglia, ${selected.year}`,
@@ -506,7 +530,6 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
         total === null ? null : formatCompactMoney(total * factor),
         withRevaluedNote(ctx, t`il patrimonio netto di tutte le famiglie messe insieme`, selected.year)
       ) +
-      change +
       // La mediana porta al vocabolario, dove c'è l'esempio con i numeri.
       `<p>${glossaryLink("mediana", t`Mediana e media: l’esempio con i numeri nel vocabolario`, LOCALE_TAG)}</p>`,
     caption:
@@ -623,6 +646,7 @@ function sumPublished(values: readonly (number | null)[]): number | null {
 
 // Una barra al 100% per fascia: quanto pesano case, finanza e imprese sulle attività medie.
 interface WealthBandMix {
+  readonly key: string;
   readonly short: string;
   readonly housing: number;
   readonly business: number;
@@ -646,6 +670,7 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
     if (values.housing === null || business === null || financial === null) return [];
     return [
       {
+        key: group.key,
         short: wealthGroupShort(group),
         housing: (values.housing / values.totalAssets) * 100,
         business: (business / values.totalAssets) * 100,
@@ -660,7 +685,10 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
       ? ` ${t`Non compaiono le fasce per cui la fonte non pubblica tutte le voci nel ${row.year}: ${countLabel(skipped, t`fascia`, t`fasce`)} su ${data.groups.length}.`}`
       : "";
   const nationalHousing = row.housing === null ? null : (row.housing / row.totalAssets) * 100;
-  const last = must(mixes.at(-1), "ultima fascia della classifica");
+  // Il 10% più ricco si cerca per chiave: se la fonte non pubblica tutte le sue voci la fascia
+  // salta (vedi sopra) e l'ultima barra sarebbe la 80–90%, scritta sotto il nome sbagliato.
+  const topKey = data.groups.at(-1)?.key;
+  const top = mixes.find(mix => mix.key === topKey);
   // La fascia con la quota più alta in case non è la prima barra: nel 2025 è la 50–60%.
   // Dire "la metà meno ricca" davanti a un grafico che mostra un picco altrove sembrava
   // un errore di calcolo.
@@ -687,7 +715,11 @@ function renderWealthBandMixScene(ctx: AppContext, data: WealthSnapshot, rows: r
     stage,
     readout:
       metric(peak.short, t`${Math.round(peak.housing)}% in case`, t`la fascia con la quota più alta in case e immobili`) +
-      metric(t`Il 10% più ricco`, t`${Math.round(last.housing)}% in case`, t`il resto è soprattutto in imprese, partecipazioni e attività finanziarie`) +
+      metric(
+        t`Il 10% più ricco`,
+        top ? t`${Math.round(top.housing)}% in case` : t`n.d.`,
+        t`il resto è soprattutto in imprese, partecipazioni e attività finanziarie`
+      ) +
       metric(
         t`Tutte le famiglie`,
         nationalHousing === null ? t`n.d.` : t`${Math.round(nationalHousing)}% in case`,
@@ -729,6 +761,15 @@ function renderWealthCompositionScene(ctx: AppContext): SceneView {
   const yearRow = { key: "year", selected: row.year, years: rows.map(item => item.year) };
   if (band === "confronto") return { ...renderWealthBandMixScene(ctx, data, rows, selection), controls: bandControl, year: yearRow };
   const groupRow = group?.years.find(item => item.year === row.year);
+  // Una fascia scelta senza la riga di quell'anno non prende le medie nazionali: sotto le etichette
+  // «per famiglia della fascia» sarebbero cifre di un'altra cosa.
+  // Fascia e anno restano sceglibili, così il lettore esce da lì senza ricaricare la pagina.
+  if (group && !groupRow)
+    return {
+      ...unavailableScene(t`Per questo anno la fonte non pubblica le medie di questa fascia.`, wealthSource(ctx)),
+      controls: bandControl,
+      year: yearRow
+    };
   const values: WealthGroupPerHousehold | WealthSeriesRowWithAssets = groupRow ? groupRow.perHousehold : row;
   const composition = wealthCompositionItems(values, factor);
   const items = composition.items;

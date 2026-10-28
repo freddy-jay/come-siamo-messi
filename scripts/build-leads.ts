@@ -197,8 +197,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
   // Il carosello della home: cifra e frase di ogni scheda.
-  "card-debt-value": ({ t, locale }) => debtCardAnswer(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))?.value ?? null,
-  "card-debt-sentence": ({ t, locale }) => debtCardAnswer(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))?.sentence ?? null,
+  "card-debt-value": ({ t, locale, lang }) => debtCardAnswer(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot))?.value ?? null,
+  "card-debt-sentence": ({ t, locale, lang }) => debtCardAnswer(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot))?.sentence ?? null,
   "card-pensions-value": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.value ?? null,
   "card-pensions-sentence": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.sentence ?? null,
   "card-labour-value": ({ t, locale }) => labourCardAnswer(t, moneyFormatters(locale), snapshot("come-va.json", isComeVaSnapshot))?.value ?? null,
@@ -225,7 +225,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
     debtInterestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
   ),
-  ...lightCardLeads("debt-holders-card", ({ t, locale }) => debtHoldersCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
+  ...lightCardLeads("debt-holders-card", ({ t, locale, lang }) =>
+    debtHoldersCardFigure(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot))
+  ),
   // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
   ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),

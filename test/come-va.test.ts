@@ -16,6 +16,7 @@ import {
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
 import {
+  comeVaWords,
   gdpChange,
   governmentFor,
   governmentSpan,
@@ -331,4 +332,13 @@ void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda de
     assert.ok(!module.includes(`class="analysis-number"`), "src/site/come-va.ts: nessun occhiello dentro la scheda");
     assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);
   }
+});
+
+// L'articolo segue il numero come è scritto, a un decimale: 0,96 si scrive «1,0» e si legge «uno».
+void test("l'articolo davanti a una percentuale guarda la cifra arrotondata, non quella grezza", () => {
+  const words = comeVaWords(italian, "it-IT");
+  assert.equal(words.fromPercent(0.96), "dall’1,0%");
+  assert.equal(words.toPercent(7.97), "all’8,0%");
+  assert.equal(words.fromPercent(0.94), "dallo 0,9%");
+  assert.equal(words.toPercent(41.7), "al 41,7%");
 });

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Italian GDP at constant prices against the EU-27 average and the other countries since 2000, with the governments in office in the background. Eurostat data, changes per government computed by the portal.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/crescita">
@@ -70,13 +70,13 @@
             <h1>Are we growing as much as other countries?</h1>
           </div>
           <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="growth-intro">From Q3 2022 (the third quarter, July to September) to Q2 2026, under the Meloni government,</span> <b data-lead="growth">Italian GDP (gross domestic product: the value of everything the country produces) grew by 2.6%.</b> <span data-lead="growth-more">Over the same period the EU-27 average grew by 4.0%.</span></p>
+          <p data-come-va-lead><span data-lead="growth-intro">From Q3 2022 (the third quarter, July to September) to Q2 2026, under the Meloni government,</span> <b data-lead="growth">Italian GDP (gross domestic product: the value of everything the country produces) grew by 3.0%.</b> <span data-lead="growth-more">Over the same period the EU-27 average grew by 4.1%.</span></p>
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
           <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
                (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
           <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has GDP grown under this government?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italy, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="growth-card-value">+2.6%</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How much has GDP grown under this government?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italy, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="growth-card-value">+3.0%</b></div></div></div><div class="playground-controls"><label><span>Government</span><select disabled><option>Meloni (from 2022)</option></select></label></div></header>
             <div class="playground-stage come-va-stage"></div>
             <p class="card-caption" data-lead="growth-caption">Every line starts at 100 when the chosen government took office: 105 means +5%. Index recalculated by the portal from Eurostat GDP at constant prices.</p>
             <details class="card-details"><summary>Details, method and source</summary></details>
@@ -96,7 +96,7 @@
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>The GDP data could not be loaded.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the GDP data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [

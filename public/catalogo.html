@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Il catalogo dei dati aperti sul bilancio pubblico italiano pubblicati dal MEF su BDAP: ogni pubblicazione con tema, periodo e link alla fonte, più l’atlante dei sistemi di dati.">
     <link rel="canonical" href="https://www.comesiamomessi.it/catalogo">
@@ -82,7 +82,7 @@
             <span class="visually-hidden">Cerca nel catalogo</span>
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
             <input id="search" type="search" placeholder="Cerca: rendiconto, personale, sanità…" autocomplete="off">
-            <kbd>⌘ K</kbd>
+            <kbd>/</kbd>
           </label>
           <details class="catalog-filters">
             <summary>Filtra per tema, contenuto e copertura</summary>
@@ -249,7 +249,7 @@
       <button class="dialog-close" type="button" aria-label="Chiudi">×</button>
       <div id="dialog-content"></div>
     </dialog>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare il catalogo.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare il catalogo. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [

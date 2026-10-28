@@ -117,9 +117,24 @@ export function giniFigure(t: Translate, format: NumberFormat, year: number, val
   };
 }
 
+// L'indice cambiato dal primo anno della serie: la prima scheda non ripete la cifra della frase
+// d'apertura (vedi pensionsChangeFigure in leads.ts). In punti, calcolo del portale.
+export function giniChangeFigure(t: Translate, format: NumberFormat, firstYear: number, year: number, delta: number): CardFigure {
+  return {
+    label: t`Dal ${firstYear} al ${year}, indice di Gini del reddito in Italia`,
+    value: signedPoints(t, format, delta),
+    note: t`calcolo del portale sulle cifre pubblicate da Eurostat`
+  };
+}
+
 export function giniCardFigure(t: Translate, locale: string, data: InequalitySnapshot): CardFigure | null {
+  const first = data.gini.italy[0];
   const latest = data.gini.italy.at(-1);
-  return latest === undefined ? null : giniFigure(t, inequalityFormat(locale), latest.year, latest.value);
+  if (first === undefined || latest === undefined) return null;
+  const format = inequalityFormat(locale);
+  return first.year === latest.year
+    ? giniFigure(t, format, latest.year, latest.value)
+    : giniChangeFigure(t, format, first.year, latest.year, gapPoints(latest.value, first.value));
 }
 
 // Scheda 2, «Quante persone sono a rischio di povertà?»: la quota dell'anno scelto, come la pubblica

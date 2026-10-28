@@ -11,6 +11,7 @@ import { glossaryLink } from "../glossary.ts";
 // bilancio insieme a tutte le altre entrate.
 import { IRPEF_BRACKETS_SINCE, estimateIrpef, irpefBracketList } from "../irpef.ts";
 import { euroFormat, taxesLead, taxReceiptFigure } from "../leads.ts";
+import { parseTypedAmount } from "../wealth-model.ts";
 import type { MissionBreakdownPart, MissionTotal } from "./budget.ts";
 import { missionBreakdown, missionExample, missionLabel, stateMissions } from "./budget.ts";
 import { decimalFormatter, escapeHtml, escapeLabel, formatBillions, formatDate, numberArticle, numberFormatter, tidyLabel } from "./format.ts";
@@ -26,6 +27,35 @@ const euroFormatter = euroFormat(LOCALE_TAG);
 const RECEIPT_OPEN_LINES = 5;
 const RECEIPT_OPEN_LINES_PHONE = 4;
 const RECEIPT_WIDE = "(min-width: 768px)";
+
+// Il reddito e l'IRPEF si scrivono come li scrive una persona, «30.000» compreso, e la nota sotto il
+// campo dà proprio quell'esempio. Un campo number leggeva «30.000» come 30: ora è testo con la
+// tastiera numerica, letto da parseTypedAmount come il patrimonio di /ricchezza (Apple HIG, Text
+// fields: «Validate fields when it makes sense»; Virtual keyboards: «Choose a keyboard that matches
+// the type of content»). Un testo che non è un numero, o un importo negativo, vale zero, come prima
+// un campo vuoto.
+// In euro interi, come il campo una volta riordinato: «30000,6» lasciava lo scontrino su 30.000,60 €
+// mentre il campo, uscendo, mostrava 30.001.
+function fieldAmount(field: HTMLInputElement): number {
+  return Math.max(0, Math.round(parseTypedAmount(field.value) ?? 0));
+}
+
+// Lasciando il campo, il numero torna con i separatori delle migliaia, in euro interi come lo usa lo
+// scontrino. Non mentre si scrive: riscrivere il campo a ogni tasto farebbe saltare il cursore.
+function tidyAmountField(field: HTMLInputElement): void {
+  if (parseTypedAmount(field.value) !== null) field.value = numberFormatter.format(Math.round(fieldAmount(field)));
+}
+
+// Invio non invia nulla (lo scontrino si ridisegna a ogni tasto): il tasto della tastiera dice
+// «Fine» (enterkeyhint="done" nell'HTML) e chiude la tastiera, e lasciare il campo lo riordina.
+function bindAmountField(field: HTMLInputElement): void {
+  field.addEventListener("change", () => {
+    tidyAmountField(field);
+  });
+  field.addEventListener("keydown", event => {
+    if (event.key === "Enter") field.blur();
+  });
+}
 
 // La testa della scheda dello scontrino sta fuori dallo scontrino (D38: domanda, risposta, poi la
 // fila dei comandi): l'etichetta, la tua IRPEF e la didascalia, scritte nell'HTML da build-leads per
@@ -116,12 +146,12 @@ export function renderTaxReceipt(ctx: AppContext): void {
     if (answer) answer.textContent = message;
     return;
   }
-  const income = Math.max(0, Number(must(ctx.elements.taxIncome, "#tax-income").value) || 0);
+  const income = fieldAmount(must(ctx.elements.taxIncome, "#tax-income"));
   const amountField = must(ctx.elements.taxAmount, "#tax-amount");
   const manual = amountField.dataset["manual"] === "1";
   const estimate = Math.round(estimateIrpef(income));
-  if (!manual) amountField.value = String(estimate);
-  const amount = Math.max(0, Number(amountField.value) || 0);
+  if (!manual) amountField.value = numberFormatter.format(estimate);
+  const amount = fieldAmount(amountField);
   // L'IRPEF in euro interi, come la stampa lo scontrino: le condizioni guardano questa e non
   // l'importo scritto, altrimenti 0,4 € passava come IRPEF e disegnava tredici righe da 0 €.
   const whole = Math.round(amount);
@@ -407,6 +437,8 @@ export function bindTaxReceipt(ctx: AppContext): void {
     taxAmount.dataset["manual"] = "1";
     renderTaxReceipt(ctx);
   });
+  bindAmountField(taxIncome);
+  bindAmountField(taxAmount);
   taxReceipt.addEventListener("click", event => {
     const line = mustBe(event.target, Element, "bersaglio del click sullo scontrino").closest("[data-mission]");
     if (!line) return;
@@ -421,7 +453,7 @@ export function bindTaxReceipt(ctx: AppContext): void {
     if (reopened) mustBe(reopened, HTMLElement, "[data-mission]").focus({ preventScroll: true });
   });
   elements.taxAverage?.addEventListener("click", () => {
-    taxIncome.value = "25820";
+    taxIncome.value = numberFormatter.format(25820);
     taxAmount.dataset["manual"] = "0";
     renderTaxReceipt(ctx);
   });

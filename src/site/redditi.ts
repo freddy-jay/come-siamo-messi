@@ -124,6 +124,10 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
   const distributionAge = valueNode("income-distribution-age");
   const detail: ControlNode = pageNode("income-detail");
   const form: FormNode = pageNode("income-form");
+  // Il campo del reddito non ha inputmode: un reddito dichiarato può essere negativo (le prime tre
+  // classi MEF), e le tastiere numerica e decimale di iOS non hanno il meno. Senza inputmode un campo
+  // number apre la tastiera di cifre e segni, meno compreso (Apple HIG, Virtual keyboards: «Choose a
+  // keyboard that matches the type of content»). Invio confronta: enterkeyhint="go" nell'HTML.
   const amount = amountNode("income-amount");
   const age = valueNode("income-age");
   const resultRoot = pageNode("income-result");
@@ -137,7 +141,16 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     // Nessuna opzione di cache: la richiesta deve essere identica a quella del <link rel="preload">
     // nella testata della pagina, o il browser la scarica una seconda volta. Il server manda il JSON
     // con no-cache, quindi il browser lo rivalida comunque a ogni visita.
-    const response = await fetch("/data/income.json");
+    // Come fetchJson in app.ts: 15 secondi senza risposta e la richiesta si interrompe, così la
+    // tabella dice che i dati non sono arrivati invece di restare «in caricamento» (Apple HIG,
+    // Loading, https://developer.apple.com/design/human-interface-guidelines/loading).
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      controller.abort(new SnapshotError("/data/income.json", "Nessuna risposta da /data/income.json in 15 secondi"));
+    }, 15_000);
+    const response = await fetch("/data/income.json", { signal: controller.signal }).finally(() => {
+      clearTimeout(timer);
+    });
     if (!response.ok) throw new SnapshotError("/data/income.json", `HTTP ${response.status} da /data/income.json`);
     const payload: unknown = await response.json();
     if (!isIncomeSnapshot(payload)) throw new SnapshotError("/data/income.json", "Snapshot dei redditi fuori forma");
@@ -147,7 +160,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     tableRoot.innerHTML =
       '<p class="income-load-error">' +
       escapeHtml(
-        t`Non siamo riusciti a caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.`
+        t`Non è stato possibile caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.`
       ) +
       ' <a href="#fonti-redditi">' +
       escapeHtml(t`Fonte e metodo ↓`) +
@@ -289,7 +302,7 @@ export async function initializeIncome({ t, locale }: InitializeIncomeOptions): 
     };
     tableRoot.innerHTML =
       '<table class="income-table"><caption class="visually-hidden">' +
-      t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Tocca una fascia per conteggi e percentuali dettagliate.` +
+      t`Distribuzione dei redditi ${data.taxYear}: ogni colonna somma al 100%. Scegli una fascia per conteggi e percentuali dettagliate.` +
       '</caption><thead><tr><th scope="col" class="income-corner"></th>' +
       cohorts.map(header).join("") +
       "</tr></thead><tbody>" +

@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEADS, LEAD_WIDTHS, withLeads } from "../scripts/build-leads.ts";
+import { LEADS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
+import { debtCardAnswer, debtHoldersFigure, moneyFormatters } from "../src/site/leads.ts";
+import { must } from "../src/site/errors.ts";
+import { isDebtSnapshot, type DebtSnapshot } from "../src/site/types.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
 // Le frasi d'apertura scritte nell'HTML da scripts/build-leads.ts devono dire quello che dicono gli
@@ -66,4 +69,27 @@ void test("la frase non resta vuota nell'HTML", () => {
     const text = /data-lead="pensions">([^<]*)</.exec(readPage(page))?.[1] ?? "";
     assert.match(text, /\d/, `${page}: la risposta in cima deve avere la cifra già nell'HTML`);
   }
+});
+
+// Il cacciatore di difetti (22 ottobre 2026): «italian banks» in inglese, «il 8%» in italiano.
+void test("la risposta sui detentori del debito tiene la maiuscola in inglese e la toglie in italiano", () => {
+  const row = { year: 2024, centralBank: 1, otherBanks: 9, otherFinancial: 1, householdsOther: 1, nonFinancialCorp: 1, restOfWorld: 1 };
+  const it = leadContext("it");
+  const en = leadContext("en");
+  assert.match(debtHoldersFigure(it.t, moneyFormatters(it.locale), "it", row).label, /^2024, banche italiane/);
+  assert.match(debtHoldersFigure(en.t, moneyFormatters(en.locale), "en", row).label, /^2024, Italian banks/);
+  // «foreign investors» resta minuscolo anche in inglese: la maiuscola è dell'aggettivo «Italian».
+  const foreign = { ...row, otherBanks: 1, restOfWorld: 9 };
+  assert.match(debtHoldersFigure(en.t, moneyFormatters(en.locale), "en", foreign).label, /^2024, foreign investors/);
+  assert.match(debtHoldersFigure(it.t, moneyFormatters(it.locale), "it", foreign).label, /^2024, investitori esteri/);
+});
+
+void test("la risposta sul debito sceglie l'articolo dalla cifra: «l’80%», «il 135%»", () => {
+  const it = leadContext("it");
+  const parsed: unknown = JSON.parse(readFileSync(new URL("../public/data/debt.json", import.meta.url), "utf8"));
+  assert.ok(isDebtSnapshot(parsed));
+  const snapshotDebt = parsed;
+  const debt = (gdpShare: number): DebtSnapshot => ({ ...snapshotDebt, stock: [{ year: 2025, euro: 3e12, gdpShare }] });
+  assert.match(must(debtCardAnswer(it.t, moneyFormatters(it.locale), "it", debt(80.2)), "risposta").sentence, /: l’80% di quello/);
+  assert.match(must(debtCardAnswer(it.t, moneyFormatters(it.locale), "it", debt(135)), "risposta").sentence, /: il 135% di quello/);
 });

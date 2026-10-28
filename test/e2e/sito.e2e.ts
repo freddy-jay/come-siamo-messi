@@ -385,7 +385,7 @@ for (const width of [390, 820, 991] as const) {
     observe("interruttore nel pannello", report.insideNav);
     observe("etichetta", report.label);
     assert.equal(report.insideNav, true, "sotto i 992 px l'interruttore sta dentro il pannello");
-    assert.match(report.label, /^Pagina (scura|chiara)$/, "con l'etichetta scritta");
+    assert.match(report.label, /^Passa alla pagina (scura|chiara)$/, "con l'etichetta scritta");
   });
 }
 
@@ -457,10 +457,11 @@ async function pickYearFromAll(page: Page, card: Locator, year: number): Promise
   await settle(page);
 }
 
-// L'anno con cui apre l'etichetta della cifra grande di una scheda («2022, spesa pensionistica totale»).
+// L'anno scelto nella cifra grande di una scheda: l'ultimo anno dell'etichetta («2022, spesa…», oppure
+// «Dal 1990 al 2022, spesa…» quando la cifra è la variazione dal primo anno).
 async function answerYearOf(card: Locator): Promise<string> {
   const label = await card.locator("[data-playground-answer] span").first().innerText();
-  return /^\d{4}/.exec(label.trim())?.[0] ?? `etichetta senza anno: «${label}»`;
+  return [...label.matchAll(/\d{4}/g)].at(-1)?.[0] ?? `etichetta senza anno: «${label}»`;
 }
 
 // SITO-13: le scelte del lettore dopo un cambio di tema.
@@ -1106,7 +1107,7 @@ for (const lang of ALL_LANGS) {
         );
         for (const href of links) {
           if (href.startsWith("#")) continue;
-          if (lang === "en" && !(href === "/en" || href.startsWith("/en/") || href.startsWith("/en#")))
+          if (lang === "en" && !(href === "/en" || href.startsWith("/en/") || href.startsWith("/en#") || href.startsWith("/en?")))
             problems.push(`${entry.path}: il link «${href}» esce da /en/`);
           const url = new URL(href, page.url());
           const key = url.pathname;
@@ -1160,7 +1161,7 @@ for (const entry of MENU_WITHOUT_HOME) {
     check(
       run,
       "SITO-29",
-      `${entry.path} (${lang}): in fondo c'è «Altre domande · <gruppo>» con le altre pagine dello stesso gruppo e la loro domanda`,
+      `${entry.path} (${lang}): in fondo c'è un blocco solo «Dove andare adesso»: la prossima tappa, poi al più tre altre domande dello stesso gruppo che la tappa non nomina`,
       async ({ open }) => {
         const page = await open(entry.path, { lang });
         const expected = await page.evaluate(() => {
@@ -1177,13 +1178,25 @@ for (const entry of MENU_WITHOUT_HOME) {
         const block = page.locator(".related-questions");
         assert.equal(await block.count(), 1, "il blocco c'è, una volta");
         await block.scrollIntoViewIfNeeded();
-        assert.ok((await block.locator(".eyebrow").innerText()).includes(expected.label), `il blocco nomina il gruppo «${expected.label}»`);
+        assert.ok(
+          (await block.locator("#related-title").innerText()).includes(lang === "it" ? "Dove andare adesso" : "Where to go next"),
+          "il blocco si chiama «Dove andare adesso»"
+        );
+        // La prossima tappa (striscia del percorso, link al capitolo dopo) sta dentro il blocco, e le
+        // altre domande non ripetono le pagine che la tappa nomina già.
+        const linked = await block
+          .locator(":scope > .budget-path a, :scope > .next-chapter a")
+          .evaluateAll(anchors => anchors.map(anchor => new URL(anchor.getAttribute("href") ?? "", window.location.href).pathname));
+        const wanted = expected.others.filter(other => !linked.includes(other.href)).slice(0, 3);
         const shown = await block
-          .locator("a")
+          .locator(".next-grid a")
           .evaluateAll(anchors =>
             anchors.map(anchor => ({ href: anchor.getAttribute("href") ?? "", question: (anchor.querySelector("h3")?.textContent ?? "").trim() }))
           );
-        assert.deepEqual(shown, expected.others, "le altre pagine dello stesso gruppo, con la loro domanda");
+        assert.deepEqual(shown, wanted, "al più tre altre pagine dello stesso gruppo, con la loro domanda, nell'ordine del menu");
+        if (shown.length)
+          assert.ok((await block.locator(".related-group").innerText()).includes(expected.label), `il blocco nomina il gruppo «${expected.label}»`);
+        assert.equal(await page.locator("main .budget-path, main .next-chapter").count(), 0, "la prossima tappa non resta anche dentro la pagina");
         const footerTop = await page.locator("footer[data-footer]").evaluate(element => element.getBoundingClientRect().top);
         const blockBottom = await block.evaluate(element => element.getBoundingClientRect().bottom);
         assert.ok(blockBottom <= footerTop + 1, "sta sopra il piè di pagina");
@@ -1255,4 +1268,53 @@ check(run, "SITO-30", "/crescita: la frase d'apertura glossa il PIL fra parentes
   const first = text.indexOf("PIL");
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
   assert.match(text.slice(first), /^PIL italiano \(prodotto interno lordo/, `la glossa fra parentesi alla prima volta: «${text.slice(0, 200)}»`);
+});
+
+check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {
+  const page = await open("/pensioni", {
+    waitForData: false,
+    prepare: async blocked => {
+      await blocked.route(
+        url => url.pathname === "/data/pensions.json",
+        route => route.abort("failed")
+      );
+    }
+  });
+  await page.locator("#error-toast").waitFor({ state: "visible" });
+  await page.locator(".nav-toggle").click();
+  assert.equal(await page.locator(".nav-toggle").getAttribute("aria-expanded"), "true", "l'hamburger apre il menu");
+  assert.ok(await page.locator("#primary-nav.open").isVisible(), "il pannello del menu è aperto");
+});
+
+for (const path of ["/#2024", "/catalogo#2024"] as const) {
+  check(run, "SITO-91", `${path}: un'ancora che non è un selettore valido non fa fallire la pagina`, async ({ open }) => {
+    const page = await open(path);
+    await settle(page);
+    assert.equal(await page.locator("#error-toast").isVisible(), false, "nessun riquadro d'errore");
+    assert.equal(await page.locator(".grid-error").count(), 0, "il catalogo non dice «non disponibile»");
+  });
+}
+
+check(run, "SITO-92", "con la memoria del browser bloccata il bottone del tema alterna scuro e chiaro", async ({ open }) => {
+  const page = await open("/pensioni", {
+    theme: "none",
+    colorScheme: "light",
+    ...sizeFor(1280),
+    prepare: async blocked => {
+      await blocked.addInitScript(() => {
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new DOMException("memoria bloccata", "SecurityError");
+          }
+        });
+      });
+    }
+  });
+  const button = page.locator("button.theme-switch-header");
+  const seen: string[] = [];
+  for (let press = 0; press < 3; press++) {
+    await button.click();
+    seen.push((await page.locator("html").getAttribute("data-theme")) ?? "nessuno");
+  }
+  assert.deepEqual(seen, ["dark", "light", "dark"]);
 });

@@ -442,7 +442,10 @@ void test("la scala della pagina: stipendio medio, ultimo anno, 100, 76, 53 e 45
   const input = must(euroJourneyLeadInput(data), "frase d'apertura");
   assert.deepEqual(input, { goods: stairs.cart, net: stairs.net, consumption: coins.counts.consumption });
   assert.equal(input.net - input.consumption, input.goods, "netto meno IVA e accise fa il carrello");
-  assert.deepEqual(euroJourneyLead(t, input), { answer: "45.", detail: "Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri." });
+  assert.deepEqual(euroJourneyLead(t, input), {
+    answer: "45 su 100 finiscono nel carrello.",
+    detail: "Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri."
+  });
 });
 
 void test("i cinque carrelli: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {

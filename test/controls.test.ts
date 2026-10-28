@@ -224,13 +224,17 @@ const MIN_CONTROL_TEXT = 16;
 
 // Una media query di sola larghezza in pixel; ogni altra condizione (movimento ridotto, puntatore)
 // non vale, perché non è quella che cambia le misure dei campi.
+// Un elenco con la virgola vale se vale una delle sue parti: «(max-width: 767px), (pointer: coarse)»
+// vale sul telefono per la prima. Una condizione che non è una larghezza non vale.
 const mediaApplies = (query: string, width: number): boolean =>
-  [...query.matchAll(/\(([^)]*)\)/g)].every(match => {
-    const size = /^(min|max)-width:\s*(\d+)px$/.exec(must(match[1], "condizione").trim());
-    if (!size) return false;
-    const limit = Number(size[2]);
-    return size[1] === "min" ? width >= limit : width <= limit;
-  });
+  query.split(",").some(branch =>
+    [...branch.matchAll(/\(([^)]*)\)/g)].every(match => {
+      const size = /^(min|max)-width:\s*(\d+)px$/.exec(must(match[1], "condizione").trim());
+      if (!size) return false;
+      const limit = Number(size[2]);
+      return size[1] === "min" ? width >= limit : width <= limit;
+    })
+  );
 
 // Le regole che valgono a una larghezza, nell'ordine del foglio. Le altre regole @ restano fuori.
 const rulesAtWidth = (css: string, width: number): { selector: string; body: string }[] => {

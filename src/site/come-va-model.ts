@@ -150,8 +150,10 @@ export function comeVaWords(t: Translate, locale: string): ComeVaWords {
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
   // L'articolo segue la pronuncia del numero: «dallo 0,9%», «dall’8%», «dal 41,7%», e così «al» e
   // «del». In inglese resta il numero e la preposizione sta nella traduzione.
+  // Si guarda il numero come verrà scritto, a un decimale: 0,96 si legge «1,0» e vuole «dall’1,0%»,
+  // non «dallo».
   const elided = (value: number): "o" | "elided" | "plain" => {
-    const n = Math.floor(Math.abs(value));
+    const n = Math.floor(Math.round(Math.abs(value) * 10) / 10);
     if (n === 0) return "o";
     return n === 1 || n === 8 || n === 11 || (n >= 80 && n <= 89) || (n >= 800 && n <= 899) ? "elided" : "plain";
   };
@@ -416,8 +418,8 @@ export function labourCaption(t: Translate, key: LabourKey): string {
   // che anche quella è un calcolo del portale, in due righe a 390px (la scheda resta sotto i 660px);
   // «destagionalizzati» sta nel metodo dei dettagli.
   return key === "employed"
-    ? t`Occupati 15-64 anni (Eurostat). Tocca una fascia per il governo; variazione e nota: calcolo del portale.`
-    : `${who} ${t`Tocca una fascia per scegliere il governo; la variazione è un calcolo del portale.`}`;
+    ? t`Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.`
+    : `${who} ${t`Scegli la fascia di un governo; la variazione è un calcolo del portale.`}`;
 }
 
 // /crescita: la risposta è l'Italia; la UE-27 è la cifra di contorno, con il suo periodo: se la serie
