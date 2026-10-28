@@ -1815,6 +1815,13 @@ function euros(value: number): string {
   return `${italian(value, 0)} €`;
 }
 
+// La cifra grande della prima scheda: quanto è cambiata la mediana dal primo anno del grafico.
+const WEALTH_FIRST = must(
+  wealth.series.find(row => row.medianWealth !== null),
+  "primo anno con la mediana"
+);
+const WEALTH_CHANGE = `${signed(WEALTH_MEDIAN - must(WEALTH_FIRST.medianWealth, "prima mediana"), 0)} €`;
+
 const WEALTH_TOP = must(wealthShare("d10", WEALTH_YEAR), "quota del 10% più ricco");
 const WEALTH_BOTTOM = must(wealthShare("b50", WEALTH_YEAR), "quota della metà meno ricca");
 
@@ -1852,8 +1859,8 @@ check(
     assert.equal(plain(await page.locator("#wealth-playground-title").innerText()), "Quanto possiede la famiglia di mezzo?");
     assert.equal(
       plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()),
-      euros(WEALTH_MEDIAN),
-      "la prima scheda dice la mediana"
+      WEALTH_CHANGE,
+      "la prima scheda dice quanto è cambiata la mediana dal primo anno"
     );
     // Le quote del 10% più ricco e della metà meno ricca non si ripetono nella frase (D27): la prima
     // la dice la risposta di «Quanto ne ha il 10% più ricco?», la seconda la sua riga.
@@ -1913,7 +1920,7 @@ check(
       `nella scheda il primo comando (a ${Math.round(boxes.firstInCardTop)} px) viene dopo il grafico (${Math.round(boxes.chartBottom)} px)`
     );
     assert.equal(boxes.yearsAboveChart, false, "nessuna fila degli anni in vista: «Tutti gli anni ▾» sta nei dettagli");
-    assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), euros(WEALTH_MEDIAN));
+    assert.equal(plain(await page.locator("#wealth-playground [data-playground-answer] b").innerText()), WEALTH_CHANGE);
   }
 );
 
@@ -1940,8 +1947,8 @@ check(run, "RIC-04", "tre domande in vista nell'ordine giusto, poi un dettaglio 
     order.first < order.locator &&
       order.locator < order.distribution &&
       order.distribution < order.more &&
-      order.more < order.next &&
-      order.next < order.related,
+      order.more < order.related &&
+      order.related <= order.next,
     JSON.stringify(order)
   );
   assert.equal(order.moreOpen, false);
@@ -2298,7 +2305,7 @@ check(
     const page = await open("/ricchezza", { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#wealth-playground");
     const answer = async (): Promise<string> => plain(await card.locator("[data-playground-answer]").innerText());
-    assert.ok((await answer()).endsWith(euros(WEALTH_MEDIAN)), await answer());
+    assert.ok((await answer()).includes(WEALTH_CHANGE), await answer());
     assert.equal(await card.locator("[data-stage-value]").count(), 0, "nessun commutatore di misura");
     await openCardDetails(page, "#wealth-playground");
     const readout = plain(await card.locator(".playground-readout").innerText());

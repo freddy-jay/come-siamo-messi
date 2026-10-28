@@ -23,7 +23,15 @@ import type {
   WealthSnapshot,
   WealthThresholdsRow
 } from "../types.ts";
-import { isPublishedWealthShare, wealthGroupShare, wealthLead, wealthMedianFigure, wealthTopFigure, wealthTopLabel } from "../leads.ts";
+import {
+  isPublishedWealthShare,
+  wealthGroupShare,
+  wealthLead,
+  wealthMedianChangeFigure,
+  wealthMedianFigure,
+  wealthTopFigure,
+  wealthTopLabel
+} from "../leads.ts";
 import { hasCompleteWealthGroups, parseTypedAmount } from "../wealth-model.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { type CategoryBarItem, categoryListStage, lightChartStage, mountStageTimeLine } from "./charts.ts";
@@ -465,14 +473,6 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
     points.find(item => samePriceBasis(ctx, item.year, selected.year)),
     "primo anno con la stessa base di prezzo"
   );
-  const change =
-    first.year === selected.year
-      ? ""
-      : metric(
-          t`Dal ${first.year} al ${selected.year}`,
-          formatCompactMoney(selected.value - first.value, { signed: true }),
-          withRevaluedNote(ctx, t`${formatPercent(changePercent(selected.value, first.value))}, calcolo del portale`, selected.year)
-        );
   const mean = WEALTH_TOTAL_VALUE.mean(row);
   const total = WEALTH_TOTAL_VALUE.total(row);
   // Il rapporto fra media e mediana esce solo se la fonte pubblica entrambe: con una delle due
@@ -501,7 +501,24 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
       });
     },
     // La cifra grande segue l'anno scelto: la stessa funzione la scrive nell'HTML (scripts/build-leads.ts).
+    // La cifra grande è quanto il patrimonio della famiglia di mezzo è cambiato dal primo periodo
+    // (wealthMedianChangeFigure): quello del periodo scelto lo dice la frase in cima e il grafico sul
+    // punto scelto, e resta qui sotto. Scelto il primo periodo, la variazione è zero e la cifra torna
+    // il patrimonio di quel periodo.
     readout:
+      (first.year === selected.year
+        ? ""
+        : metricFigure(
+            wealthMedianChangeFigure(
+              t,
+              MONEY_FORMATTERS,
+              data.coverage,
+              first.year,
+              selected.year,
+              selected.value - first.value,
+              revaluedValueNote(ctx, selected.year)
+            )
+          )) +
       metricFigure(wealthMedianFigure(t, MONEY_FORMATTERS, data.coverage, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
       metric(
         t`Media per famiglia, ${selected.year}`,
@@ -513,7 +530,6 @@ function renderWealthTotalScene(ctx: AppContext): SceneView {
         total === null ? null : formatCompactMoney(total * factor),
         withRevaluedNote(ctx, t`il patrimonio netto di tutte le famiglie messe insieme`, selected.year)
       ) +
-      change +
       // La mediana porta al vocabolario, dove c'è l'esempio con i numeri.
       `<p>${glossaryLink("mediana", t`Mediana e media: l’esempio con i numeri nel vocabolario`, LOCALE_TAG)}</p>`,
     caption:

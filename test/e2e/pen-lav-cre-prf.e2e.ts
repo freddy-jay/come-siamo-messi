@@ -126,10 +126,11 @@ async function openMoreQuestions(page: Page): Promise<void> {
   await settle(page);
 }
 
-// L'anno scelto di una scheda: quello con cui apre l'etichetta della risposta («2024, spesa…»).
+// L'anno scelto di una scheda: l'ultimo anno dell'etichetta della risposta («2024, spesa…», oppure
+// «Dal 1990 al 2024, spesa…» quando la cifra è la variazione dal primo anno).
 async function answerYear(scene: Locator): Promise<number> {
   const label = await scene.locator("[data-playground-answer] span").first().innerText();
-  return Number(must(/^\d{4}/.exec(label.trim()), `anno nell'etichetta «${label}»`)[0]);
+  return Number(must([...label.matchAll(/\d{4}/g)].at(-1), `anno nell'etichetta «${label}»`)[0]);
 }
 
 // «Tutti gli anni ▾» dentro i dettagli (D38: è l'unico comando dell'anno), poi l'anno nell'elenco.
@@ -327,7 +328,8 @@ check(
       const nodes = ids.map(id => document.getElementById(id));
       const tops = nodes.map(node => (node === null ? null : Math.round(node.getBoundingClientRect().top + window.scrollY)));
       const more = nodes[3] ?? null;
-      const keep = document.querySelector("main a[href='/debito-pubblico']");
+      // «Continua» sta nel blocco «Dove andare adesso» dopo le schede (.related-questions).
+      const keep = document.querySelector(".related-questions .next-chapter a[href='/debito-pubblico']");
       const related = document.querySelector(".related-questions");
       return {
         tops,
@@ -362,7 +364,7 @@ check(
 check(
   run,
   "PEN-06",
-  "da 992 px ogni scheda è una colonna sola da 1020 px, con risposta, didascalia, dettagli, cifre e piede sul bordo sinistro del grafico",
+  "da 992 px ogni scheda è una colonna sola, con il grafico largo quanto la scheda e risposta, didascalia, dettagli, cifre e piede sul bordo sinistro del grafico",
   async ({ open }) => {
     for (const width of [992, 1280, 1440]) {
       const page = await open("/pensioni", { width, height: 900 });
@@ -387,6 +389,7 @@ check(
               id: article.id,
               stacked: head !== undefined && stage !== undefined && stage.top >= head.bottom - 1,
               width: Math.round(article.querySelector(".stage-echart, .bar-rows")?.getBoundingClientRect().width ?? 0),
+              card: Math.round(article.getBoundingClientRect().width),
               chart: left(".stage-echart, .bar-rows"),
               answer: left("[data-playground-answer]"),
               caption: left(".card-caption"),
@@ -400,7 +403,8 @@ check(
       for (const item of layout) {
         assert.ok(item.stacked, `${item.id} a ${width} px: il grafico sta accanto alla testa, non sotto`);
         const chart = must(item.chart, `grafico di ${item.id}`);
-        assert.ok(item.width <= 1020 + 1, `${item.id} a ${width} px: il grafico è largo ${item.width} px, oltre la colonna da 1020`);
+        // Il grafico riempie la scheda meno i 24px di rientro per lato: niente fascia vuota a destra.
+        assert.ok(item.width >= item.card - 48 - 2, `${item.id} a ${width} px: il grafico è largo ${item.width} px in una scheda da ${item.card}`);
         for (const [name, edge] of [
           ["risposta", item.answer],
           ["didascalia", item.caption],
@@ -429,7 +433,10 @@ check(
     await pickYearFromMenu(scene, 2022);
     assert.equal(await answerYear(scene), 2022);
     assert.equal(await scene.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2022");
-    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(billions(row.total)));
+    // La cifra grande è la variazione dal primo anno; la spesa dell'anno scelto sta fra le cifre dei dettagli.
+    const firstYear = must(pensions.expenditure[0], "primo anno").year;
+    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(`Dal ${firstYear} al 2022`));
+    assert.ok((await readText(scene.locator(".playground-readout").first())).includes(billions(row.total)));
     assert.ok((await sliderOf(scene).getAttribute("aria-valuetext"))?.startsWith("2022: "));
     assert.ok(new URL(page.url()).searchParams.get("anno") === "2022", "la scelta del lettore va nell'indirizzo");
     const slider = sliderOf(scene);
@@ -440,7 +447,8 @@ check(
     assert.equal(await slider.getAttribute("aria-valuenow"), String(must(pensions.expenditure[0], "primo anno").year));
     await slider.press("End");
     assert.equal(await slider.getAttribute("aria-valuenow"), String(LATEST_SPEND.year));
-    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(billions(LATEST_SPEND.total)));
+    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(`Dal ${firstYear} al ${LATEST_SPEND.year}`));
+    assert.ok((await readText(scene.locator(".playground-readout").first())).includes(billions(LATEST_SPEND.total)));
   }
 );
 
@@ -897,7 +905,9 @@ check(run, "PEN-24", "«Condividi» di ogni scheda dà un indirizzo che riapre l
     assert.equal(await readText(target.locator(".playground-share")), "Link copiato");
     const reopened = await open(`${shared.pathname}${shared.search}`, { width: 1280, height: 800 });
     await reopened.waitForFunction(
-      expected => (document.querySelector(`${expected.id} [data-playground-answer] span`)?.textContent ?? "").startsWith(String(expected.chosen)),
+      expected =>
+        [...(document.querySelector(`${expected.id} [data-playground-answer] span`)?.textContent ?? "").matchAll(/\d{4}/g)].at(-1)?.[0] ===
+        String(expected.chosen),
       { id: SCENE_CARD[scene], chosen }
     );
     assert.equal(await answerYear(card(reopened, scene)), chosen, `la scheda ${scene} riaperta dal link`);

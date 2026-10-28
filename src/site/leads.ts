@@ -11,7 +11,7 @@
 import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
-import { numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
+import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
   ComeVaSnapshot,
@@ -422,9 +422,27 @@ export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, y
   };
 }
 
+// La prima scheda di /pensioni, /debito-pubblico, /ricchezza e /disuguaglianza non ripete la cifra della
+// frase d'apertura: dice di quanto è cambiata dal primo anno del grafico all'anno scelto, cioè il
+// passo dopo della storia che la linea racconta (WWDC26, «Principles of great design»: «every element
+// earns its place»; WWDC22, «Design app experiences with charts»: titoli che interpretano, «up 12%»).
+// Calcolo del portale, e la nota lo dice; l'anno scelto resta sul grafico e fra le cifre dei dettagli.
+export function pensionsChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number, valueNote: string): CardFigure {
+  return {
+    label: t`Dal ${firstYear} al ${year}, spesa pensionistica`,
+    value: compactMoney(t, formatters, delta, true),
+    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
+  };
+}
+
 export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
-  const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
-  return latest === undefined ? null : pensionsSpendFigure(t, formatters, latest.year, latest.total, "");
+  const rows = data.expenditure.filter(row => published(row.total) !== null);
+  const first = rows[0];
+  const latest = rows.at(-1);
+  if (first === undefined || latest === undefined) return null;
+  return first.year === latest.year
+    ? pensionsSpendFigure(t, formatters, latest.year, latest.total, "")
+    : pensionsChangeFigure(t, formatters, first.year, latest.year, latest.total - first.total, "");
 }
 
 // Il rapporto fra occupati e pensionati: due decimali, perché da un anno all'altro cambia di qualche
@@ -486,9 +504,25 @@ export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year:
   return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
 }
 
+// La quota sul PIL cambiata dal primo anno del grafico (vedi pensionsChangeFigure): punti percentuali,
+// perché una quota fra due anni si confronta in punti, non in percentuale di se stessa.
+export function debtChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number): CardFigure {
+  const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
+  return {
+    label: t`Dal ${firstYear} al ${year}, debito in % del PIL`,
+    value: t`${sign}${formatters.decimal.format(Math.abs(delta))}\u00a0punti`,
+    note: t`variazione della quota sul PIL, calcolo del portale`
+  };
+}
+
 export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): CardFigure | null {
-  const row = data.stock.filter(item => Number.isFinite(item.gdpShare)).at(-1);
-  return row === undefined ? null : debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]));
+  const rows = data.stock.filter(item => Number.isFinite(item.gdpShare));
+  const first = rows[0];
+  const row = rows.at(-1);
+  if (first === undefined || row === undefined) return null;
+  return first.year === row.year
+    ? debtShareFigure(t, formatters, row.year, row.gdpShare, debtProvisionalNote(t, row.flags, ["gdpShare"]))
+    : debtChangeFigure(t, formatters, first.year, row.year, row.gdpShare - first.gdpShare);
 }
 
 // /ricchezza: il nome corto della fascia più alta, che la Banca d'Italia pubblica come decile.
@@ -517,9 +551,33 @@ export function wealthMedianFigure(
   return { label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`, value: euroAmount(t, formatters, value), note: valueNote };
 }
 
+// Il patrimonio della famiglia di mezzo cambiato dal primo periodo del grafico (vedi
+// pensionsChangeFigure).
+export function wealthMedianChangeFigure(
+  t: Translate,
+  formatters: MoneyFormatters,
+  coverage: WealthCoverage,
+  firstYear: number,
+  year: number,
+  delta: number,
+  valueNote: string
+): CardFigure {
+  const sign = delta > 0 ? "+" : "";
+  return {
+    label: t`Dal ${firstYear} al ${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia di mezzo`,
+    value: `${sign}${euroAmount(t, formatters, delta)}`,
+    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
+  };
+}
+
 export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
-  const row = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth)).at(-1);
-  return row?.medianWealth == null ? null : wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "");
+  const rows = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth));
+  const first = rows[0];
+  const row = rows.at(-1);
+  if (first?.medianWealth == null || row?.medianWealth == null) return null;
+  return first.year === row.year
+    ? wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "")
+    : wealthMedianChangeFigure(t, formatters, data.coverage, first.year, row.year, row.medianWealth - first.medianWealth, "");
 }
 
 // /ricchezza, «Quanto ne ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui

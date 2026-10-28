@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=271">
-    <link rel="stylesheet" href="/styles.css?v=271">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -81,7 +81,7 @@
         <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
           <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
-            <div><h2 id="wealth-playground-title">How much does the middle household own?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Q1 2026, wealth of the middle household</span><b data-lead="wealth-median-card-value">€178,262</b></div></div></div>
+            <div><h2 id="wealth-playground-title">How much does the middle household own?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">2010 to Q1 2026, wealth of the middle household</span><b data-lead="wealth-median-card-value">€−21,842</b></div></div></div>
             <div class="playground-controls" id="wealth-playground-controls"></div>
           </header>
           <div class="playground-stage" id="wealth-playground-stage"></div>
@@ -263,7 +263,7 @@
         "/types.js",
         "/wealth-model.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=271" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -47,7 +47,7 @@ the shape Apple's guidance asks for — «only the most important information sh
 (WWDC22 110342, 2:24) and progressive disclosure, «showing only what's necessary upfront» (WWDC25
 359, 8:47) — and it stays.
 
-## Where the clutter is
+## Where the clutter was
 
 ### 1. The page's number is said twice
 
@@ -85,7 +85,31 @@ its page list for crawlers but folds it on phones under one «Tutte le pagine» 
 header menu already lists every page. Touches `src/site/app/nav.ts`, `src/site/budget-path.ts`, the
 static footer copies and their tests (`test/static-nav.test.ts`, SITO checks).
 
-### 3. Done in this pass
+### Applied on 28 October 2026 (approved by the owner)
+
+**1. The first card moves the story on.** On the four pages whose first card repeated the level of
+the answer sentence, the card's big figure is now the change from the chart's first year to the
+chosen year, labelled «calcolo del portale»; the level of the chosen year stays among the card's
+figures, on the chart's picked point and in the sentence:
+
+| Page | Before | After |
+| --- | --- | --- |
+| /pensioni | «2024, spesa pensionistica totale · 350,4 mld €» | «Dal 1990 al 2024, spesa pensionistica · +260,2 mld €» |
+| /debito-pubblico | «2025, debito in % del PIL · 137,1%» | «Dal 1995 al 2025, debito in % del PIL · +18,0 punti» |
+| /ricchezza | «1° trimestre 2026, patrimonio della famiglia di mezzo · 178.262 €» | «Dal 2010 al 1° trimestre 2026 … · −21.842 €» |
+| /disuguaglianza | «2025, indice di Gini del reddito in Italia · 31,0» | «Dal 2014 al 2025 … · −1,4 punti» |
+
+Choosing the first year makes the change zero, and the figure goes back to that year's level. The
+other eight pages already lead their first card with a change or a comparison (+1,1 mln, +0,6
+punti, «9 su 21», «45 su 100»…) and were left as they are.
+
+**2. One «Dove andare adesso» block.** After the last card: the next step of the guided path (the
+«Il bilancio in 4 domande» strip and the next-chapter link, moved inside the block), then «Altre
+domande · <gruppo>» with at most three pages of the same group that the path does not already name
+(`renderRelatedQuestions`, `src/site/app/nav.ts`). The footer folds its list of every page under
+«Tutte le pagine» on phones (open from 768 px). /debito-pubblico went from 6.5 to 5.2 phone screens.
+
+### 3. Done in the first pass
 
 - /viaggio-di-un-euro opened with a bare «45.»: now «45 su 100 finiscono nel carrello.», a sentence
   that is «informative if read in isolation» (WWDC22 110342, 4:01) and puts «the most important

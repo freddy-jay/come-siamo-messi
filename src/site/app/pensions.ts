@@ -39,7 +39,7 @@ import {
   plainAxis
 } from "./format.ts";
 import { t } from "./i18n.ts";
-import { pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
+import { pensionsChangeFigure, pensionsFundingFigure, pensionsLead, pensionsSpendFigure } from "../leads.ts";
 import { chartNoteCaption, pensionsSpendNote } from "../chart-notes.ts";
 import { appendAmountDisclosure, inflationCoverageStartYear, inflationFactor, realFactor, revaluedValueNote, samePriceBasis } from "./inflation.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
@@ -396,13 +396,14 @@ function renderPensionSpendScene(ctx: AppContext): SceneView {
       // Con l'interruttore acceso la cifra grande dice in quali euro è: senza questa nota sarebbe un
       // numero rivalutato spacciato per pubblicato. Con «Come pubblicato» lo dice il commutatore (#45).
       // La stessa funzione scrive la cifra nell'HTML per la prima resa (scripts/build-leads.ts).
-      metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, revaluedValueNote(ctx, selected.year))) +
-      metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote) +
-      metric(
-        t`Dal ${first.year} al ${selected.year}`,
-        formatCompactMoney(delta, { signed: true }),
-        revaluedValueNote(ctx, selected.year) || t`calcolo del portale`
-      ),
+      // La cifra grande è quanto la spesa è cambiata dal primo anno all'anno scelto (pensionsChangeFigure):
+      // la spesa dell'anno la dice già la frase in cima, e il grafico la scrive sul punto scelto. Scelto
+      // il primo anno, la variazione è zero per costruzione e la cifra torna la spesa dell'anno.
+      (first.year === selected.year
+        ? metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, revaluedValueNote(ctx, selected.year)))
+        : metricFigure(pensionsChangeFigure(t, MONEY_FORMATTERS, first.year, selected.year, delta, revaluedValueNote(ctx, selected.year))) +
+          metricFigure(pensionsSpendFigure(t, MONEY_FORMATTERS, selected.year, selected.value, revaluedValueNote(ctx, selected.year)))) +
+      metric(t`Quota vecchiaia`, oldAgeShare !== null ? `${decimalFormatter.format(oldAgeShare)}%` : t`n.d.`, compositionNote),
     // Il ponte fra i due numeri della pagina, 122 mld nel bilancio e 331 in tutto, sta qui e non
     // in fondo, o il sito sembra contraddirsi: nella didascalia, sotto il grafico.
     caption:

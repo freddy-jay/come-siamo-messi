@@ -448,9 +448,17 @@ async function pickYear(page: Page, card: Locator, year: number): Promise<void> 
   await settle(page);
 }
 
-// La cifra grande della scheda dello stock (D38: solo la quota sul PIL), come la scrive il sito.
+// La cifra grande della scheda dello stock, come la scrive il sito: dal primo anno del grafico all'anno
+// scelto, la variazione della quota sul PIL in punti; scelto il primo anno, la quota di quell'anno.
 function stockFigure(year: number): readonly string[] {
-  return [`${year}, debito in % del PIL`, percent(debtRow(year).gdpShare)];
+  const first = must(
+    debt.stock.find(row => Number.isFinite(row.gdpShare)),
+    "primo anno del debito"
+  );
+  if (year === first.year) return [`${year}, debito in % del PIL`, percent(debtRow(year).gdpShare)];
+  const delta = Number((debtRow(year).gdpShare - first.gdpShare).toFixed(1));
+  const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
+  return [`Dal ${first.year} al ${year}, debito in % del PIL`, `${sign}${num(Math.abs(delta), 1)}\u00a0punti`];
 }
 
 // Le cifre di contorno di una scheda, dentro «Dettagli, metodo e fonte» (lo apre se serve).
@@ -546,7 +554,8 @@ check(
   "in ordine: stock, interessi, detentori, «Altre domande sul debito» chiuso, confronto europeo, poi «Continua» e le altre domande",
   async ({ open }) => {
     const page = await open(DEB_PATH);
-    const order = ["#debt-playground", "#debt-interest", "#debt-holders", "#debt-more", "#confronto-europeo", ".next-chapter", ".related-questions"];
+    // «Continua» sta dentro il blocco «Dove andare adesso» (.related-questions), dopo il suo inizio.
+    const order = ["#debt-playground", "#debt-interest", "#debt-holders", "#debt-more", "#confronto-europeo", ".related-questions", ".next-chapter"];
     const absolute = await page.evaluate(
       selectors => selectors.map(selector => ([...document.querySelectorAll(selector)].at(-1)?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY),
       order
@@ -587,13 +596,13 @@ check(
     assert.equal(await chart.getAttribute("aria-valuetext"), `${LATEST_DEBT.year}: ${percent(LATEST_DEBT.gdpShare)}`);
     assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(LATEST_DEBT.year));
     assert.ok(
-      (await readoutOf(page, card)).startsWith(`In euro, ${LATEST_DEBT.year} ${billions(LATEST_DEBT.euro)}`),
+      (await readoutOf(page, card)).includes(`In euro, ${LATEST_DEBT.year} ${billions(LATEST_DEBT.euro)}`),
       "nei dettagli c'è il debito in euro dello stesso anno"
     );
     await pickYear(page, card, 2000);
     assert.equal(await chart.getAttribute("aria-valuetext"), `2000: ${percent(debtRow(2000).gdpShare)}`, "il grafico segue l'anno scelto");
     assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000));
-    assert.ok((await readoutOf(page, card)).startsWith(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli seguono l'anno scelto");
+    assert.ok((await readoutOf(page, card)).includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli seguono l'anno scelto");
   }
 );
 
@@ -664,7 +673,7 @@ check(run, "DEB-07", "a 390 px la finestra «Tutti gli anni» sceglie un anno e 
   await pickYear(page, card, 2000);
   assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000));
   assert.equal(await card.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2000");
-  assert.ok((await readoutOf(page, card)).startsWith(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli sono dell'anno scelto");
+  assert.ok((await readoutOf(page, card)).includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli sono dell'anno scelto");
 });
 
 // Con D38 il commutatore «Come pubblicato / Rivalutato a oggi» è uno per pagina, nell'apertura.
@@ -685,7 +694,7 @@ check(
     await pickYear(page, card, 2000);
     assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000), "la quota non cambia con la rivalutazione");
     const readout = await readoutOf(page, card);
-    assert.ok(readout.startsWith(`In euro, 2000 ${billions(debtRow(2000).euro)}`), `la cifra è quella pubblicata: ${readout}`);
+    assert.ok(readout.includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), `la cifra è quella pubblicata: ${readout}`);
     assert.match(readout, /euro come pubblicati dalla fonte/);
   }
 );

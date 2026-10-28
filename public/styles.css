@@ -31,7 +31,7 @@
    deroghe volute sono dichiarate in fondo: fascia tricolore, marchio e le quattro tinte dei paesi. */
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* l'uscita veloce delle linee guida di Emil Kowalski: parte subito, si posa piano */
-  --content-column: 1068px;   /* la colonna di titolo, risposta e schede: grafico (1020px) più 24px per lato */
+  --content-column: 1320px;   /* la colonna di titolo, risposta e schede: la cornice della pagina, la stessa dell'intestazione */
   /* ---------------------------------------------------------------- superfici
      Dieci superfici verdine diventano quattro chiare più una scura. Meno superfici vuol dire
      gerarchia leggibile a 390px: la scheda è bianca, la pagina è grigia, il pannello interno
@@ -1277,7 +1277,7 @@ a.term-link { padding-block: 12px; }
 .analysis-echart { width: 100%; height: var(--chart-height); }
 /* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
-.stage-echart { width: min(100%, 1020px); max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
+.stage-echart { width: 100%; max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
 .history-echart { height: 330px; }
 .detail-echart { height: 260px; }
@@ -1512,14 +1512,13 @@ a.term-link { padding-block: 12px; }
 /* Dentro «Metodo e limiti» i link sono titoli di documenti, lunghi: vanno a capo. Con la regola qui
    sopra, a 390px in inglese i titoli delle guide CPT su /regioni allargavano la scheda a 464px. */
 .playground-split > .playground-foot .card-method a { white-space: normal; overflow-wrap: anywhere; }
-/* Il grafico non va oltre i 1020px (.stage-echart): da 768px tutta la scheda tiene quella colonna,
-   così risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede partono dallo
-   stesso bordo sinistro. Prima la fila degli anni delle barre e il piede stavano sul bordo della
-   scheda, 80px a sinistra del grafico. */
-/* La scheda è larga quanto la sua colonna (il grafico più 24px per lato) e parte dal bordo sinistro
-   della pagina: prima la scheda prendeva tutta la larghezza e centrava la colonna, e a 1440px ogni
-   scheda apriva con 149px vuoti a sinistra (HIG Layout, «Align elements to make them easier to
-   scan»; Charts, «align the leading edge of a chart with the leading edge of other views»). */
+/* Da 768px risposta, fila degli anni, grafico, cifre di contorno, interruttore e piede stanno a
+   24px dal bordo della scheda, così partono tutti dallo stesso bordo sinistro (HIG Layout, «Align
+   elements to make them easier to scan»; Charts, «align the leading edge of a chart with the
+   leading edge of other views»). La scheda riempie la cornice della pagina e il grafico la scheda:
+   con il grafico fermo a 1020px e la colonna a 1068px, a 1440px restava una fascia vuota di 250px
+   a destra delle schede, sotto un'intestazione larga 1320px. Le righe di testo (didascalie, note)
+   restano entro --measure. */
 @media (min-width: 768px) {
   .playground-split { max-width: var(--content-column); }
   .playground-split > :is(.playground-head, .playground-years, .playground-stage, .playground-readout, .playground-foot, .card-caption),
@@ -1565,7 +1564,7 @@ a.term-link { padding-block: 12px; }
     repeating-linear-gradient(to bottom, var(--track-fill) 0 12px, transparent 12px 25%) left -6px / 32px 100% no-repeat,
     repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%) 44px 0 / calc(100% - 44px) 100% no-repeat;
 }
-.card-caption { margin: 0; padding: 8px 24px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.card-caption { max-width: calc(var(--measure) + 48px); margin: 0; padding: 8px 24px 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
 .card-caption:empty { display: none; }
 .card-details { border-top: 1px solid var(--line); background: var(--card); }
 .card-details > summary { padding-inline: 24px; }
@@ -1600,7 +1599,7 @@ a.term-link { padding-block: 12px; }
    (14px), 8px in fondo; resta un bottone più alto dei 44px di un tocco. Sulla riga la quota in
    inchiostro 600, che è la risposta, e l'importo dopo il punto in grigio 400 (<small>), così si
    legge prima la quota. Prima la riga era alta 64px con una barra da 18. */
-.bar-rows { width: min(100%, 1020px); margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.bar-rows { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
 .bar-row { width: 100%; min-height: var(--chart-list-row); padding: 6px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; border: 0; border-radius: var(--radius); color: var(--ink); background: transparent; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
 .bar-row-name { font-weight: 700; }
 .bar-row-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1625,7 +1624,7 @@ a.term-link { padding-block: 12px; }
 
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
-.flow-steps { width: min(100%, 1020px); display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
+.flow-steps { width: 100%; display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
 .flow-step { position: relative; min-width: 0; padding: 24px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-align: center; }
 /* Le frecce fra le caselle sono cornice, non un dato: grigie, mai rosse né verdi, perché nel sito
    il rosso vuol dire "valore negativo" e una freccia colorata faceva leggere una perdita anche
@@ -1647,11 +1646,11 @@ a.term-link { padding-block: 12px; }
 .stack-legend button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 .stack-legend button.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 /* Sotto le barre, la riga che dice di chi sono le quote: allineata alle barre e ai pulsanti. */
-.bar-list-note { width: min(100%, 1020px); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+.bar-list-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* I pulsanti sotto le barre categoriali: stessa scelta che si fa toccando una barra, ma
    raggiungibile con Tab, con un bersaglio da 44px e con l'importo in euro, che sulla barra non
    c'è: lì c'è la quota. */
-.bar-list-legend { width: min(100%, 1020px); margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
+.bar-list-legend { width: 100%; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 8px; }
 @media (min-width: 992px) {
   .bar-list-legend { grid-template-columns: repeat(var(--bar-columns, 4), minmax(0, 1fr)); }
 }
@@ -1660,7 +1659,7 @@ a.term-link { padding-block: 12px; }
 .bar-list-legend button span { color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar-list-legend button[aria-pressed="true"] { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
-.bar-list-detail { width: min(100%, 1020px); margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
+.bar-list-detail { width: 100%; margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
 /* La legenda della vista "Confronta le fasce" (le barre di "E se le case valessero di più?" sono
    quelle del grafico a voci, con le regole di .bar-list-*). */
@@ -1893,7 +1892,8 @@ i.mix-financial { background: var(--stack-3); }
    leggere. Su schermo largo stava nella colonna di destra, più piccola del titolo e lontana da lui,
    cioè la cosa più importante della pagina sul lato che si legge per ultimo (HIG Layout, «place
    the most important items near the top and leading side»). La colonna è quella delle schede
-   (--content-column), così titolo, risposta e schede partono e finiscono sugli stessi bordi. */
+   (--content-column), così titolo, risposta e schede partono dallo stesso bordo; la frase resta
+   entro una riga leggibile. */
 .section-heading { max-width: var(--content-column); margin-bottom: 48px; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
 .section-heading > p { max-width: 68ch; margin: 0; color: var(--muted); }
 /* La risposta scritta dal codice dentro la frase-risposta, quando la pagina la separa dal resto
@@ -2021,6 +2021,12 @@ i.mix-financial { background: var(--stack-3); }
 footer { padding: 32px max(32px, calc((100% - 1320px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; color: var(--on-dark-muted); background: var(--surface-dark); font-size: 12px; }
 /* Elenco completo delle pagine, per gruppo, prima della riga con marchio e fonti. */
 .footer-pages { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 48px; padding-bottom: 24px; border-bottom: 1px solid var(--on-dark-divider); }
+/* Il piè di pagina piega l'elenco di tutte le pagine sul telefono (renderSiteFooter): il sommario è
+   un comando da 44px, nel colore dei link del piè. */
+.footer-fold { flex-basis: 100%; }
+/* list-item e non flex: con flex il triangolo del sommario spariva, e «Tutte le pagine» non diceva di aprirsi. */
+.footer-fold > summary { min-height: 44px; padding-block: 10px; display: list-item; color: var(--on-dark); font-weight: 700; cursor: pointer; }
+.footer-fold[open] > summary { margin-bottom: 16px; }
 .footer-group > p { margin: 0 0 12px; color: var(--on-dark-accent); font-size: 12px; font-weight: 700; }
 .footer-group a { display: block; padding: 8px 0; color: var(--on-dark); font-size: 16px; font-weight: 700; text-decoration: none; }
 .footer-group a span { display: block; margin-top: 2px; color: var(--on-dark-muted); font-size: 14px; font-weight: 400; }
@@ -2669,14 +2675,23 @@ dialog h3 { margin-top: 32px; }
    le schede: la colonna è una sola per tutta la pagina (--content-column). */
 .related-questions > *, .page-detail, .next-chapter { max-width: var(--content-column); }
 /* Tutto quello che sta nelle sezioni delle pagine con l'apertura e le schede (le domande, le mie
-   tasse) sta nella stessa colonna: blocchi a tutta larghezza accanto a schede da 1068px davano due
-   bordi destri sulla stessa pagina. Il catalogo e la home restano larghi: sono gallerie. */
+   tasse) sta nella stessa colonna: blocchi più larghi delle schede davano due bordi destri sulla
+   stessa pagina. Il catalogo e la home restano larghi: sono gallerie. */
 :is(.analysis-section, .taxes-section) > * { max-width: var(--content-column); }
 /* Le schede (.analysis-card, margin-inline: auto) si centravano nella colonna più larga: partono dal
    bordo sinistro come le altre. */
 :is(.analysis-section, .taxes-section) > .analysis-card { margin-inline: 0 auto; }
 .related-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .related-questions .next-grid h3 { margin-bottom: 0; }
+/* «Dove andare adesso»: la prossima tappa del percorso in testa, senza un secondo filo sopra (il
+   blocco ha già il suo titolo), poi le altre domande del gruppo con una riga che le nomina. */
+.related-questions > :is(.budget-path, .next-chapter) { margin-top: 0; }
+.related-questions > .next-chapter { margin-bottom: 24px; padding-top: 0; border-top: 0; }
+.related-group { margin: 0 0 12px; color: var(--muted); font-size: 14px; font-weight: 700; }
+/* Dentro il blocco il nome del percorso è una riga come «Altre domande · …», non un secondo
+   occhiello sotto «Dove andare adesso». */
+.related-questions .budget-path > .eyebrow { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.related-questions .budget-path > .eyebrow > span { display: none; }
 @media (max-width: 767px) {
   .related-questions { width: calc(100% - 32px); padding: 0 0 40px; }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 12px; }
@@ -2767,7 +2782,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty { position: relative; }
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty::before {
   content: ""; position: absolute; top: 20px; left: 50%; translate: -50% 0;
-  width: min(calc(100% - 32px), 1020px); height: var(--chart-height-stage);
+  width: calc(100% - 32px); height: var(--chart-height-stage);
   border-bottom: 2px solid var(--grid);
   background:
     repeating-linear-gradient(to bottom, var(--track-fill) 0 12px, transparent 12px 25%) left -6px / 32px 100% no-repeat,
@@ -2838,13 +2853,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    sagome perché le sostituiscono, a ogni larghezza. */
 .playground-light[data-skeleton][aria-busy="true"] > .playground-stage { min-height: calc(var(--chart-height-stage) + 12px); }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage { min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); }
-.playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 12px; width: min(100%, 1020px); }
+.playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 12px; width: 100%; }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage:empty::before {
   height: calc(var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); border-bottom: 0;
   background: repeating-linear-gradient(to bottom, transparent 0 34px, var(--track-fill) 34px 52px, transparent 52px 64px);
 }
 @media (min-width: 768px) {
-  .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { width: min(calc(100% - 48px), 1020px); }
+  .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { width: calc(100% - 48px); }
 }
 @media (max-width: 767px) {
   .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { width: calc(100% - 32px); }
@@ -3108,7 +3123,7 @@ i.mix-financial { background: var(--accent); }
 /* I tre grafici della pagina hanno la stessa larghezza: la scala a 640px finiva a metà scheda,
    sopra due elenchi larghi tutta la colonna (HIG Charting data, «Prefer consistency across multiple
    charts»). */
-.journey-stairs { width: min(100%, 1020px); }
+.journey-stairs { width: 100%; }
 .journey-stair-note, .journey-cut { color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
 .journey-stair-note { grid-column: 1 / -1; }
 .journey-cut { padding: 0 0 2px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; }
@@ -3139,7 +3154,7 @@ i.mix-financial { background: var(--accent); }
 .inequality-ranking-table tr.is-italy :is(th, td) { font-weight: 700; }
 
 /* Il litro: a sinistra il prodotto, a destra le tasse, sopra una barra sola. */
-.journey-litre-split { width: min(100%, 1020px); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.journey-litre-split { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
 .journey-litre-label { min-width: 0; margin: 0; display: grid; color: var(--ink); font-size: 14px; line-height: 20px; }
 .journey-litre-label span { font-weight: 700; }
 .journey-litre-label b { font-weight: 600; font-variant-numeric: tabular-nums; }

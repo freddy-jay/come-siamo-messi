@@ -26,6 +26,7 @@ import {
   debtHoldersFigure,
   debtInterestFigure,
   debtLead,
+  debtChangeFigure,
   debtProvisionalNote as provisionalNote,
   debtShareFigure
 } from "../leads.ts";
@@ -324,15 +325,6 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     stockRow !== undefined && Number.isFinite(stockRow.euro)
       ? metric(t`In euro, ${selected.year}`, formatCompactMoney(stockRow.euro), t`debito a fine anno, euro come pubblicati dalla fonte`)
       : "";
-  // Scelto il primo anno, la variazione dal primo anno è zero per costruzione: non si scrive.
-  const change =
-    start.year === selected.year
-      ? ""
-      : metric(
-          t`Dal ${start.year} al ${selected.year}`,
-          t`${delta >= 0 ? "+" : ""}${decimalFormatter.format(delta)}\u00a0punti percentuali`,
-          t`variazione della quota sul PIL, calcolo del portale`
-        );
   return {
     controls: "",
     stage: lightChartStage(t`Debito pubblico in % del PIL, dal ${start.year} al ${latest.year}`),
@@ -358,7 +350,14 @@ function renderDebtStockScene(ctx: AppContext): SceneView {
     },
     // La cifra grande segue l'anno scelto sul grafico: la stessa funzione la scrive nell'HTML per la
     // prima resa (scripts/build-leads.ts).
-    readout: metricFigure(debtShareFigure(t, MONEY_FORMATTERS, selected.year, selected.value, provisional)) + inEuro + change,
+    // La cifra grande è la quota cambiata dal primo anno (debtChangeFigure): la quota dell'anno la dice
+    // la frase in cima e il grafico sul punto scelto, e resta fra le cifre dei dettagli.
+    readout:
+      start.year === selected.year
+        ? metricFigure(debtShareFigure(t, MONEY_FORMATTERS, selected.year, selected.value, provisional)) + inEuro
+        : metricFigure(debtChangeFigure(t, MONEY_FORMATTERS, start.year, selected.year, delta)) +
+          metricFigure(debtShareFigure(t, MONEY_FORMATTERS, selected.year, selected.value, provisional)) +
+          inEuro,
     caption: `${t`Debito di tutto il settore pubblico a fine anno, in % del PIL (Eurostat): è il totale accumulato, non il prestito di un anno.`}${note === null ? "" : ` ${chartNoteCaption(t)}`}`,
     boundary: t`Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.`,
     method: `${t`È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht.`} ${t`Non coincide con i titoli emessi nell’anno.`} ${t`La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.`}`,

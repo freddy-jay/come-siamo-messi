@@ -1432,7 +1432,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies)",
   "quota sulle spese finali non disponibile": "share of final spending not available",
   "apri le serie": "open the series",
-  "{0}{1}\u00a0punti percentuali": "{0}{1}\u00a0percentage points",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
   "anno pubblicato": "published year",
   "anni pubblicati": "published years",
@@ -1527,7 +1526,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
   Mediana: "Median",
   Media: "Average",
-  "{0}, calcolo del portale": "{0}, calculated by this site",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
     "In {0} the average is {1} times the median (a ratio calculated by this site): large fortunes pull the average up.",
   "attività meno {0} di mutui e altri debiti": "assets minus {0} of mortgages and other debts",
@@ -2199,6 +2197,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Le note di Eurostat accanto alle cifre: {0}.": "Eurostat notes next to the figures: {0}.",
   "{0} nel {1}: la classifica conta solo quelli con il dato.": "{0} in {1}: the ranking only counts those with one.",
   "Stato senza dato": "country without a figure",
+  "Dove andare adesso": "Where to go next",
+  "Dal {0} al {1}, indice di Gini del reddito in Italia": "{0} to {1}, income Gini index in Italy",
+  "calcolo del portale sulle cifre pubblicate da Eurostat": "portal calculation on the figures Eurostat publishes",
+  "Dal {0} al {1}, spesa pensionistica": "{0} to {1}, pension spending",
+  "calcolo del portale, {0}": "portal calculation, {0}",
+  "Dal {0} al {1}, debito in % del PIL": "{0} to {1}, debt as % of GDP",
+  "Dal {0} al {1}, patrimonio della famiglia di mezzo": "{0} to {1}, wealth of the middle household",
   "Le pubblicazioni della famiglia non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "This family’s publications are not available right now. Reload the page to try again.",
   "Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":

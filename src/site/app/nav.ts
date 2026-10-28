@@ -386,7 +386,11 @@ export function renderSiteFooter(): void {
   ).join("");
   footer.insertAdjacentHTML(
     "afterbegin",
-    `<nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`
+    // Sul telefono l'elenco di tutte le pagine sta piegato sotto «Tutte le pagine»: il menu in cima le
+    // elenca già, e aperto occupava una schermata e mezza in fondo a ogni pagina (WWDC17, «Essential
+    // Design Principles»: «Too much visibility is distracting»). Da 768px parte aperto. Le pagine
+    // restano nel documento, piegate o no.
+    `<details class="footer-fold"${window.matchMedia("(min-width: 768px)").matches ? " open" : ""}><summary>${t`Tutte le pagine`}</summary><nav class="footer-pages" aria-label="${t`Tutte le pagine`}">${pages}</nav></details><a class="brand footer-brand" href="${localHref("/")}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>`
   );
   footer.insertAdjacentHTML(
     "beforeend",
@@ -407,6 +411,16 @@ export function renderSiteFooter(): void {
 // raccoglie i dati che il MEF pubblica sui conti pubblici, quindi le domande su «Lo Stato».
 const HUB_GROUPS: Readonly<Partial<Record<string, NavGroupId>>> = { "/catalogo": "stato" };
 
+// Il numero massimo di altre domande in fondo alla pagina: dopo la prossima tappa del percorso,
+// tre bastano per dire «dove andare adesso» senza ripetere l'elenco del menu.
+const RELATED_MAX = 3;
+
+// Un blocco solo, «Dove andare adesso», fra l'ultima scheda e il piè di pagina: prima la prossima
+// tappa (la striscia «Il bilancio in 4 domande» e il link al capitolo dopo, se la pagina li ha),
+// poi al più tre altre domande dello stesso gruppo che quei link non nominano già. Prima erano
+// tre blocchi uno dopo l'altro e un elenco di cinque pagine (WWDC17, «Essential Design Principles»:
+// ogni schermata risponde una volta a «where can I go?»; WWDC26, «Principles of great design»:
+// «the most important item on the screen is always the most obvious one»).
 export function renderRelatedQuestions(): void {
   const footer = document.querySelector("footer[data-footer]");
   const path = pagePath();
@@ -414,13 +428,30 @@ export function renderRelatedQuestions(): void {
   const groupId = NAV_LINKS.find(link => link.href === path)?.group ?? HUB_GROUPS[path];
   if (!groupId) return;
   const group = NAV_GROUPS.find(item => item.id === groupId);
-  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path);
-  if (!group || !others.length) return;
+  if (!group) return;
+  // Solo i blocchi di primo livello: il «Continua» dentro la striscia del percorso viaggia con lei, e
+  // spostarlo da solo lo strappava dalla striscia (SITO-82).
+  const next = [...document.querySelectorAll("main .budget-path, main .next-chapter")].filter(node => node.parentElement?.closest(".budget-path") === null);
+  const linked = new Set(
+    next.flatMap(node => [...node.querySelectorAll("a[href]")].map(anchor => new URL(anchor.getAttribute("href") ?? "", window.location.href).pathname))
+  );
+  const others = NAV_LINKS.filter(link => link.group === groupId && link.href !== path && !linked.has(localHref(link.href))).slice(0, RELATED_MAX);
+  if (!others.length && !next.length) return;
   footer.insertAdjacentHTML(
     "beforebegin",
-    `<section class="related-questions" aria-label="${t`Altre domande`}">
-      <h2 class="eyebrow"><span></span> ${t`Altre domande`} · ${group.label}</h2>
-      <div class="next-grid">${others.map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`).join("")}</div>
+    `<section class="related-questions" aria-labelledby="related-title">
+      <h2 class="eyebrow" id="related-title"><span></span> ${t`Dove andare adesso`}</h2>
+      ${
+        others.length
+          ? `<p class="related-group">${t`Altre domande`} · ${group.label}</p><div class="next-grid">${others
+              .map(link => `<a href="${localHref(link.href)}"><span>${link.label}</span><h3>${link.question}</h3></a>`)
+              .join("")}</div>`
+          : ""
+      }
     </section>`
   );
+  // La prossima tappa entra in testa al blocco: stessi nodi, spostati, così chi li ha scritti
+  // nell'HTML (scripts/build-budget-path.ts) resta l'unica fonte.
+  const section = must(footer.previousElementSibling, "blocco «Dove andare adesso»");
+  must(section.querySelector("#related-title"), "titolo del blocco").after(...next);
 }
