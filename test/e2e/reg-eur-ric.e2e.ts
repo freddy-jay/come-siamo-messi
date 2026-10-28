@@ -339,26 +339,40 @@ check(
   }
 );
 
-check(run, "REG-05", "a 1280 px l'apertura sta su due colonne: occhiello e titolo a sinistra, frase a destra, allineati in alto", async ({ open }) => {
+// L'apertura a una colonna (linee guida di Apple, Layout: la cosa più importante in alto e sul lato
+// da cui si comincia a leggere): titolo, poi la frase-risposta sotto, sullo stesso bordo sinistro
+// delle schede. Prima, a 1280 px, la frase stava in una colonna a destra (D9).
+check(run, "REG-05", "a 1280 px l'apertura è una colonna: occhiello, titolo e sotto la frase, sullo stesso bordo sinistro delle schede", async ({ open }) => {
   const page = await open("/regioni", { width: 1280, height: HEIGHTS[1280] });
   const tracks = await page.evaluate(() => {
     const heading = document.querySelector(".section-heading");
     return heading === null ? "" : getComputedStyle(heading).gridTemplateColumns;
   });
-  const widths = tracks.split(" ").map(Number.parseFloat);
-  assert.equal(widths.length, 2, `titolo e frase sono due colonne: ${tracks}`);
-  const tops = await page.evaluate(() => {
-    const top = (selector: string): number => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-    return {
-      title: top(".section-heading > div"),
-      lead: top(".section-heading > p"),
-      h1: top(".section-heading h1"),
-      eyebrow: top(".section-heading .eyebrow")
-    };
+  assert.equal(tracks.split(" ").length, 1, `titolo e frase stanno in una colonna: ${tracks}`);
+  const box = await page.evaluate(() => {
+    const rect = (selector: string): DOMRect | null => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+    const title = rect(".section-heading > div");
+    const lead = rect(".section-heading > p");
+    const eyebrow = rect(".section-heading .eyebrow");
+    const h1 = rect(".section-heading h1");
+    const card = rect("main article");
+    return title && lead && eyebrow && h1 && card
+      ? {
+          titleLeft: title.left,
+          titleBottom: title.bottom,
+          leadLeft: lead.left,
+          leadTop: lead.top,
+          eyebrowTop: eyebrow.top,
+          h1Top: h1.top,
+          cardLeft: card.left
+        }
+      : null;
   });
-  // Apertura allineata in alto (D9): il blocco del titolo, che parte dall'occhiello, e la frase partono insieme.
-  assert.ok(Math.abs(tops.title - tops.lead) <= 8, `titolo e frase partono alla stessa altezza: ${Math.round(tops.title)} e ${Math.round(tops.lead)} px`);
-  assert.ok(tops.eyebrow < tops.h1, "l'occhiello sta sopra l'h1");
+  const found = must(box, "apertura e prima scheda");
+  assert.ok(found.eyebrowTop < found.h1Top, "l'occhiello sta sopra l'h1");
+  assert.ok(found.leadTop >= found.titleBottom - 1, "la frase sta sotto il titolo");
+  assert.ok(Math.abs(found.leadLeft - found.titleLeft) <= 1, "frase e titolo partono dallo stesso bordo");
+  assert.ok(Math.abs(found.cardLeft - found.titleLeft) <= 1, "la prima scheda parte dallo stesso bordo del titolo");
 });
 
 check(run, "REG-06", "cambiare l'anno nella classifica porta classifica, frase in cima, cifre e indirizzo a quell'anno", async ({ open }) => {

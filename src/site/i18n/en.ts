@@ -1541,8 +1541,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Il viaggio di un euro": "The journey of a euro",
   "La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?":
     "Your employer spends 100 euros on you. How many end up as shopping in your cart?",
-  "{0}.": "{0}.",
   "Stipendio basso: {0} su 100. Stipendio alto: {1}.": "Low wage: {0} out of 100. High wage: {1}.",
+  "{0} su 100 finiscono nel carrello.": "{0} out of 100 end up in the cart.",
   "Sul tuo conto ne arrivano {0}; {1} sono IVA e accise in quello che compri.": "{0} reach your bank account; {1} are VAT and excise in what you buy.",
   "Accisa {0}, IVA {1}: e {2} di quell’IVA si pagano sull’accisa, una tassa sulla tassa.":
     "Excise {0}, VAT {1}: and {2} of that VAT is paid on the excise, a tax on a tax.",

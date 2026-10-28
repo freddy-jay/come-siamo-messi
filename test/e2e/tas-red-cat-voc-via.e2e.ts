@@ -2202,8 +2202,15 @@ check(
     const sentence = await textOf(page, "[data-euro-lead]");
     // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi la cifra che il lettore
     // conosce, il netto sul conto, e quello che il netto perde alla cassa.
-    const found = must(/^(\d+)\. Sul tuo conto ne arrivano (\d+); (\d+) sono IVA e accise in quello che compri\.$/.exec(sentence), `frase: ${sentence}`);
-    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+\.$/, "la risposta, in grassetto, apre la frase");
+    const found = must(
+      /^(\d+) su 100 finiscono nel carrello\. Sul tuo conto ne arrivano (\d+); (\d+) sono IVA e accise in quello che compri\.$/.exec(sentence),
+      `frase: ${sentence}`
+    );
+    assert.match(
+      await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'),
+      /^\d+ su 100 finiscono nel carrello\.$/,
+      "la risposta, in grassetto, apre la frase"
+    );
     const [goods, net, consumption] = [Number(found[1]), Number(found[2]), Number(found[3])];
     assert.equal(goods, expectedCoins.goods, "la spesa nel carrello dello stipendio medio, dal modello");
     assert.equal(net, expectedStairs.net, "il netto sul conto, dal modello");

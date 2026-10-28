@@ -395,7 +395,7 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 - **REG-02.** Leggere la prima frase → «Nel <anno>, <n> territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.» in grassetto, poi «In cima <regione>, con un residuo di +<x> mld €; in fondo <regione>, con −<y> mld €.», per l'anno scelto [#40]. (selettore: `[data-regions-lead]`, `[data-lead="regions-ends"]`)
 - **REG-03.** Subito dopo → la definizione del residuo fiscale, detto calcolo del portale sui Conti Pubblici Territoriali (CPT); la definizione si legge anche con JavaScript spento [#40]; «residuo fiscale» porta al vocabolario, in italiano e in inglese [#33; integrazione 903cd4a].
 - **REG-04.** Prima schermata a 390×844 → nessun comando prima della frase; la scheda della classifica non ha comandi sopra il grafico; il primo comando è «Dettagli, metodo e fonte», sotto la didascalia [D38]; la classifica parte sotto la frase [#40].
-- **REG-05.** A 1280 px → l'apertura del sito su due colonne (occhiello e titolo, frase), allineate in alto entro 8 px [#40; D9].
+- **REG-05.** A 1280 px → l'apertura del sito è una colonna: occhiello, titolo e sotto la frase-risposta, sullo stesso bordo sinistro della prima scheda [linee guida di Apple, Layout: «place the most important items near the top and leading side»; sostituisce D9, 28 ottobre 2026].
 
 ### Controlli
 

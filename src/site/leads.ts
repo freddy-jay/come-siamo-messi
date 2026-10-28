@@ -365,8 +365,8 @@ export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data
 
 // /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede
 // quanti diventano spesa nel carrello; la frase risponde con il numero e poi passa dalla cifra che
-// il lettore conosce, il netto: «45. Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che
-// compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
+// il lettore conosce, il netto: «45 su 100 finiscono nel carrello. Sul tuo conto ne arrivano 53; 8 sono
+// IVA e accise in quello che compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
 // tasse che stanno nel prezzo. Per lo stipendio medio e la spesa media, nell'ultimo anno
 // pubblicato, come la prima scheda. Due elementi: la risposta in neretto (data-lead="euro-journey")
 // e il resto (data-lead="euro-journey-detail"). I numeri li calcola euroJourneyLeadInput
@@ -386,7 +386,10 @@ export interface EuroJourneyLead {
 
 export function euroJourneyLead(t: Translate, { goods, net, consumption }: EuroJourneyLeadInput): EuroJourneyLead {
   return {
-    answer: t`${goods}.`,
+    // Una frase che si regge da sola, letta anche fuori dalla pagina: «45.» da solo era una cifra senza
+    // soggetto (WWDC22, «Design app experiences with charts»: «If read in isolation, it should be
+    // informative»).
+    answer: t`${goods} su 100 finiscono nel carrello.`,
     detail: t`Sul tuo conto ne arrivano ${net}; ${consumption} sono IVA e accise in quello che compri.`
   };
 }
