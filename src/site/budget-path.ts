@@ -35,9 +35,9 @@ export interface BudgetStep {
 
 export function budgetPath(t: Translate): readonly BudgetStep[] {
   return [
-    { id: "revenue", path: "/#conti", label: t`Entrate`, question: t`Da dove arrivano i soldi e dove finiscono?` },
+    { id: "revenue", path: "/#conti", label: t`Entrate`, question: t`Le entrate bastano per le spese?` },
     { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Quanto era previsto e quanto è uscito davvero?` },
-    { id: "gap", path: "/?detail=financingGap", label: t`Da finanziare`, question: t`Quanto resta da finanziare?` },
+    { id: "gap", path: "/#da-finanziare", label: t`Da finanziare`, question: t`Quanto resta da finanziare?` },
     { id: "debt", path: "/debito-pubblico", label: t`Debito`, question: t`Quanto debito abbiamo e chi lo possiede?` }
   ];
 }
@@ -87,8 +87,9 @@ export const BUDGET_PATH_END = "<!-- percorso:fine -->";
 
 // Le pagine che portano la striscia e il capitolo che ognuna mostra all'arrivo. La home è il
 // capitolo 1: diventa il 3 nel browser, quando la voce «Da finanziare» è aperta.
+// La home (capitoli 1 e 3) non porta la striscia: è lei stessa il racconto in quattro domande del
+// modello A2, e i due capitoli puntano alle sue domande (#conti, #da-finanziare).
 export const BUDGET_PATH_PAGES = [
-  { page: "index", current: "revenue" },
   { page: "previsto-e-speso", current: "spending" },
   { page: "debito-pubblico", current: "debt" }
 ] as const satisfies readonly { readonly page: string; readonly current: BudgetStepId }[];

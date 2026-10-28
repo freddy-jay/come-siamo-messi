@@ -26,7 +26,7 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
 // .analysis-card-value non c'è più: dopo #30, #37 e #39 nessuna scheda la usava (integrazione).
 // .europe-result-main > strong non c'è più: con la scheda leggera (D38) la classifica europea non ripete
 // la risposta, che sta nella frase d'apertura di /europa.
-const ANSWERS = [".playground-answer b", ".question-slide-value"] as const;
+const ANSWERS = [".playground-answer b"] as const;
 
 void test("la risposta è una sola ed è primaria", async () => {
   const rules = cssRules(await stylesheet());

@@ -94,7 +94,6 @@ void test("nessun modulo del sito disegna o toglie l'anello da sé", () => {
 const ROUND_BUTTONS = [
   ".nav-toggle",
   ".theme-switch",
-  ".question-step",
   ".detail-close",
   ".inflation-panel-close",
   ".timeline-compare button",
@@ -109,10 +108,8 @@ const ROUND_BUTTONS = [
 const PILLS = [
   ".button",
   ".source-link",
-  ".question-slide-open",
   ".come-va-added button",
   ".stack-legend button",
-  ".sankey-toolbar-actions button",
   ".sankey-back",
   ".tax-average",
   ".year-chip",
@@ -324,9 +321,10 @@ void test("sul telefono ogni campo è scritto ad almeno 16px, e la regola che lo
     [],
     `a ${PHONE_WIDTH}px queste regole scrivono un campo sotto i ${MIN_CONTROL_TEXT}px e pesano più della regola finale:\n${winners.join("\n")}`
   );
-  // Il test vede davvero le regole che la regola finale corregge.
+  // Il test vede davvero le regole che la regola finale corregge (quattro dal 28 ottobre 2026: il menu
+  // «Anno» del conto della home è andato via con la home A2).
   const corrected = rules.filter(({ selector, body }) => selectorList(selector).some(targetsControl) && (pixels(body) ?? MIN_CONTROL_TEXT) < MIN_CONTROL_TEXT);
-  assert.ok(corrected.length >= 5, `regole di campi sotto i 16px trovate: ${corrected.length}`);
+  assert.ok(corrected.length >= 4, `regole di campi sotto i 16px trovate: ${corrected.length}`);
 });
 
 void test("il controllo dentro una scatola non ha un bordo suo", async () => {

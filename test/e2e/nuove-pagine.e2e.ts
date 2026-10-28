@@ -1314,7 +1314,7 @@ for (const lang of LANG_LIST) {
         );
         const [path = "", hash = ""] = pathFor(GRA_TARGET[id], lang).split("#");
         assert.equal(link.href, hash === "" ? path : `${path}#${hash}`, `${id}: l'indirizzo`);
-        assert.ok(link.text.startsWith(TRANSLATE[lang]`Apri la pagina`), `${id}: il testo («${link.text}»)`);
+        assert.ok(link.text.startsWith(lang === "en" ? "Open the page" : "Apri la pagina"), `${id}: il testo («${link.text}»)`);
         const response = await page.request.get(new URL(path, page.url()).href);
         assert.equal(response.status(), 200, `${id}: ${path} risponde`);
         const body = await response.text();

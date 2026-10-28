@@ -14,7 +14,6 @@ import { estimateIrpef } from "./irpef.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
-  ComeVaSnapshot,
   DebtHoldersRow,
   DebtSnapshot,
   EuropeObservation,
@@ -259,30 +258,10 @@ export function personRound(t: Translate, formatters: MoneyFormatters, value: nu
   return formatters.integer.format(Math.round(value));
 }
 
-// --- il carosello della home ---------------------------------------------------------------------
-// La cifra e la frase di ogni scheda del carosello. Stanno nell'HTML della home dalla prima
-// pittura (scripts/build-leads.ts, D33): disegnate dal JavaScript dopo i cinque JSON, sul telefono
-// arrivavano secondi dopo il titolo e spingevano giù il conto dello Stato.
+// La cifra e la frase di una risposta breve (la classe di reddito di /redditi in incomeCardFigure).
 export interface CardAnswer {
   readonly value: string;
   readonly sentence: string;
-}
-
-export function debtCardAnswer(t: Translate, formatters: MoneyFormatters, lang: string, data: DebtSnapshot): CardAnswer | null {
-  const last = data.stock.at(-1);
-  if (!last) return null;
-  // L'articolo segue il numero («l’80%», «il 135%»): era scritto «il» per tutti.
-  const share = Math.round(last.gdpShare);
-  return {
-    value: billions(t, formatters, last.euro),
-    sentence: t`a fine ${last.year}: ${percentArticle(lang, share)}${share}% di quello che l’Italia produce in un anno.`
-  };
-}
-
-export function pensionsCardAnswer(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardAnswer | null {
-  const last = data.expenditure.at(-1);
-  if (!last) return null;
-  return { value: billions(t, formatters, last.total), sentence: t`di pensioni nel ${last.year}: vecchiaia, superstiti e invalidità messe insieme.` };
 }
 
 // Eurostat scrive i trimestri come "2026-Q1": nella frase diventa "T1 2026", la forma di /lavoro.
@@ -291,30 +270,9 @@ export function quarterName(t: Translate, quarter: string): string {
   return year !== undefined && part !== undefined ? t`T${part} ${year}` : quarter;
 }
 
-export function labourCardAnswer(t: Translate, formatters: MoneyFormatters, data: ComeVaSnapshot): CardAnswer | null {
-  const employed = data.labour.employed.at(-1);
-  const quarter = data.labour.quarters.at(-1);
-  if (employed === undefined || quarter === undefined) return null;
-  // Eurostat pubblica le forze di lavoro in migliaia: senza il fattore mille la scheda direbbe
-  // "23 mila occupati" invece di ventitré milioni.
-  return {
-    value: personRound(t, formatters, employed * 1000),
-    sentence: t`di persone al lavoro nel ${quarterName(t, quarter)}, fra dipendenti e autonomi.`
-  };
-}
-
 // Gli euro di una famiglia, non di un paese: "178.112 €".
 export function euroAmount(t: Translate, formatters: MoneyFormatters, value: number): string {
   return t`${formatters.integer.format(Math.round(value))}\u00a0€`;
-}
-
-export function wealthCardAnswer(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardAnswer | null {
-  const median = data.thresholds.at(-1)?.p50;
-  if (median === undefined || !Number.isFinite(median)) return null;
-  return {
-    value: euroAmount(t, formatters, median),
-    sentence: t`è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.`
-  };
 }
 
 // Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Una cella che il MEF
@@ -722,11 +680,6 @@ export function accountCardFigure(t: Translate, formatters: MoneyFormatters, yea
   };
 }
 
-export function accountLatestCardFigure(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): CardFigure | null {
-  const row = data.series.at(-1);
-  return row === undefined ? null : accountCardFigure(t, formatters, row.year, row.actual.finalSpending, "");
-}
-
 // La home, sotto la risposta del conto: le spese autorizzate dell'ultimo anno divise per chi risiede
 // in Italia al 1° gennaio dello stesso anno (Eurostat, demo_pjan, in europe.json). È un calcolo del
 // portale su due fonti dichiarate: la riga lo dice accanto alla cifra, e i dettagli danno i due
@@ -759,5 +712,5 @@ export function perResidentLine(t: Translate, formatters: MoneyFormatters, figur
 // e il giorno in cui il portale l'ha letta (read).
 // La spesa si nomina senza ripetere la cifra, che sta già in cima alla scheda (D27: al più due volte).
 export function perResidentMethod(t: Translate, formatters: MoneyFormatters, figure: SpendingPerResident, updated: string, read: string): string {
-  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_pjan, versione del ${updated}, letta il ${read}), arrotondate alle decine di euro. La riga compare solo sul ${figure.year} e con «Come pubblicato».`;
+  return t`Spesa per abitante, calcolo del portale: le spese autorizzate del ${figure.year} (la cifra in cima, previsione definitiva) divise per ${formatters.integer.format(figure.population)} residenti in Italia al 1° gennaio ${figure.year} (Eurostat, demo_pjan, versione del ${updated}, letta il ${read}), arrotondate alle decine di euro. La cifra è come pubblicata.`;
 }

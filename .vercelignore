@@ -43,7 +43,6 @@
 !/public/app/pensions-workers.js
 !/public/app/pensions.js
 !/public/app/playground.js
-!/public/app/questions.js
 !/public/app/state.js
 !/public/app/tax-receipt.js
 !/public/app/theme-switch.js
@@ -56,6 +55,11 @@
 !/public/context.js
 !/public/errors.js
 !/public/page-start.js
+!/public/home-page.js
+!/public/budget-items.js
+!/public/home-model.js
+!/public/answer-bars.js
+!/public/series-break.js
 !/public/leads.js
 !/public/types.js
 !/public/breakdown.js

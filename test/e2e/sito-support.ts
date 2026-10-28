@@ -323,7 +323,7 @@ export async function wrappedFigures(page: Page): Promise<readonly WrappedFigure
 // il divieto: il codice deve comunque esistere nel documento.
 export function checkHealthyCell(run: E2ERun, id: CheckId, title: string, body: (scope: CheckScope) => Promise<void>): void {
   if (!run.oracle.ids.has(id)) throw new E2EError(`${id} non è in docs/comportamento-atteso.md`);
-  void test(`${id}: ${title}`, { timeout: 180_000 }, async t => {
+  void test(`${id}: ${title}`, { timeout: 10_000 }, async t => {
     const opened: { readonly page: Page; readonly label: string }[] = [];
     try {
       await body({

@@ -134,13 +134,12 @@ void test("lo snapshot del conto usa solo serie ufficiali e riconcilia i totali"
   }
 });
 
-void test("la pagina espone il flusso e le sole pagine già pubblicate", async () => {
+void test("la home espone le quattro domande e le sole pagine già pubblicate", async () => {
   const html = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
-  assert.match(html, /id="account-sankey"/);
-  assert.match(html, /id="account-year"/);
-  assert.match(html, /id="sankey-detail"/);
-  assert.match(html, /id="detail-chart"/);
-  assert.match(html, /id="andamento"/);
+  for (const id of ["conti", "da-finanziare", "dove-vanno", "da-dove-arrivano", "sempre-cosi", "home-history-chart"])
+    assert.match(html, new RegExp(`id="${id}"`));
+  // Il carosello e il diagramma di flusso sono usciti con la home A2.
+  assert.doesNotMatch(html, /data-question-carousel|id="account-sankey"/);
   // Le bolle dei movimenti insoliti sono uscite dalla home: un punteggio del portale che non si
   // leggeva in una volta sola. Sotto il conto resta «Un dato, tanti anni».
   assert.doesNotMatch(html, /id="movimenti"|home-anomalies/);

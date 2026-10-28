@@ -189,9 +189,6 @@
   --on-dark-accent: var(--primary-light); /* blue-77: numeri in evidenza, linea del grafico
                                      scuro, cifra dentro il nodo centrale del sankey. 7,17:1.
                                      Sostituisce il lime, che il sistema non ha */
-  --on-dark-negative: var(--it-color-red-80); /* red-80, lo stesso nei due temi: un valore sotto zero
-                                     sui pannelli scuri, 7,00:1 su --surface-dark. Il rosso scuro di
-                                     --negative-ink del tema chiaro lì darebbe 1,68:1 */
   --on-dark-axis: var(--on-dark-muted);
   --on-dark-label: var(--on-dark-soft);
   --on-dark-axis-line: rgba(255, 255, 255, 0.42); /* 3,61:1 su --surface-dark */
@@ -383,7 +380,6 @@
      valore già calcolato: la legenda dei paesi diventerebbe monocroma. Regola generale: un
      valore che dipende da una variabile impostata inline sull'elemento resta nella regola. */
   --meter-groove: inset 0 2px 4px rgba(23, 50, 77, 0.14); /* scanalatura del misuratore */
-  --halo-live: 0 0 0 4px rgba(0, 102, 204, 0.25);       /* alone del pallino "dati in diretta" */
 
   /* ---------------------------------------------------------------- caratteri
      Titillium Web e Roboto Mono sono auto-ospitati in public/fonts/, niente CDN: cinque test
@@ -686,7 +682,6 @@
                                era bianco al 90%, e su un grafico scuro sarebbe una macchia */
   --forecast-band: rgba(106, 170, 235, 0.12);
   --meter-groove: inset 0 2px 4px rgba(0, 0, 0, 0.35);
-  --halo-live: 0 0 0 4px rgba(106, 170, 235, 0.3);
   /* Le ombre non sono le stesse con l'alfa alzata per caso: su fondo scuro un nero al 5% non si
      vede, e un pannello senza ombra perde il piano su cui sta. */
   --elevation-medium: 0 8px 16px 0 rgba(0, 0, 0, 0.45);
@@ -800,7 +795,7 @@ body {
   line-height: 1.55;
 }
 body::before { content: ""; position: absolute; z-index: 200; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--flag-green) 0 33.33%, var(--flag-white) 33.33% 66.66%, var(--flag-red) 66.66%); }
-.hero-copy, .section-heading > *, .method-grid > *, .history-panel > * { min-width: 0; }
+.section-heading > *, .method-grid > *{ min-width: 0; }
 button, input, select { font: inherit; }
 /* ---------------------------------------------------------------- il fuoco
    Un anello solo per tutto il sito, quello del design system: 2px d'inchiostro a 2px dal bordo
@@ -812,11 +807,11 @@ button, input, select { font: inherit; }
 /* Nei campi l'anello sta sulla scatola, che è il campo, e non sul controllo nudo dentro. :where()
    azzera la specificità dell'elenco, così la regola dei pannelli scuri qui sotto vince sempre: con
    :is() una voce più pesante lasciava un anello scuro su fondo scuro. */
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year):focus-within {
+:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .tax-inputs label, .search-field):focus-within {
   outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);
 }
-:where(.field-box, .playground-controls label, .analysis-controls label, .history-copy label, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year) :is(select, input):focus-visible { outline: 0; }
-:is(.history-panel, .analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
+:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .tax-inputs label, .search-field) :is(select, input):focus-visible { outline: 0; }
+:is(.analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
 html { -webkit-tap-highlight-color: transparent; }
 /* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
    sottolineatura ai link, e il colore da solo non basta a distinguerli (WCAG 1.4.1). Menu, chip,
@@ -834,9 +829,9 @@ a:active { color: var(--primary-active); }
    schede hanno un loro <footer class="playground-foot"> chiaro, e il solo "footer" le prendeva
    dentro, con l'anello bianco su fondo bianco. Un attributo pesa quanto una classe, quindi le
    regole dei link del piede (.footer-group a) continuano a vincere come prima. */
-:is(.history-panel, .analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) a { color: var(--primary-light); }
+:is(.analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) a { color: var(--primary-light); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.history-panel, .analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) a:hover { color: var(--on-dark); }
+  :is(.analysis-card-dark, .connections-section, .method-section, [data-footer], .income-result-card) a:hover { color: var(--on-dark); }
 }
 
 .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 100; padding: .7rem 1rem; color: var(--on-primary); background: var(--primary); border-radius: var(--radius); }
@@ -945,22 +940,15 @@ html.nav-locked { overflow: hidden; }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-.hero {
-  width: min(1320px, calc(100% - 64px));
-  min-height: 420px;
-  margin: 0 auto;
-  padding: 40px 0 40px;
-  display: flex;
-  align-items: center;
-}
+
 /* La colonna dell’intestazione era larga 1050px perché conteneva un titolo e una frase:
    più larga di così una riga di testo si legge male. Ora contiene il carosello, che non
    è testo, e restare a 1050px dentro una sezione da 1320px lasciava una scheda tagliata
    sul bordo destro con lo spazio vuoto accanto. */
-.hero-copy { width: 100%; }
+
 /* Il titolo del sito e la riga che dice che cos'è, sopra il carosello: la frase resta corta di
    riga come le altre frasi d'attacco, e lascia la prima scheda nella prima schermata. */
-.hero-lead { max-width: 720px; margin: 12px 0 24px; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
+
 /* ---------------------------------------------------------------- il campo (FieldBox)
    Un campo si presenta sempre allo stesso modo: una scatola con l'etichetta dentro, sopra il
    valore ("Anno · 2025"). /europa e /redditi avevano l'etichetta sopra e un select a sé, due
@@ -988,16 +976,16 @@ html.nav-locked { overflow: hidden; }
    sull'ultima riga ("Un dato, tanti / anni.", "… cercano lavoro o non lo / cercano?"). Il
    bilanciamento non aggiunge righe: divide le stesse righe in parti simili. Il ruolo display no:
    dove va a capo il titolo della pagina lo decide la copia, a volte con un <br>. */
-.hero h1, .section-heading :is(h1, h2), .method-grid h2, .income-intro h1 {
+.home-hero h1, .section-heading :is(h1, h2), .method-grid h2, .income-intro h1 {
   margin: 0; font: 700 var(--type-display)/.98 var(--font-display); letter-spacing: var(--tracking-tight);
 }
-.explorer-intro :is(h2, h3), .history-copy h3, .income-page h2, .vocabulary-group h2, .vocabulary-method h2 {
+.explorer-intro :is(h2, h3), .income-page h2, .vocabulary-group h2, .vocabulary-method h2, .thread-step > h2, .home-questions > h2 {
   font: 700 var(--type-title-1)/1.02 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2, .account-head h2, .income-page .income-overview h2 {
+.analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2, .income-page .income-overview h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.question-slide h2, .inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
+.inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
@@ -1008,93 +996,82 @@ html.nav-locked { overflow: hidden; }
 /* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
    paragrafo e non un titolo, quindi non si bilancia: evita solo la parola sola sull'ultima riga
    (text-wrap: pretty; dove il browser non lo conosce va a capo come prima). */
-.section-heading > p, .income-intro p:not(.eyebrow) { font-size: var(--type-lead); line-height: 1.65; text-wrap: pretty; }
-.hero h1 { max-width: 960px; }
-.hero h1 em { color: var(--primary); font-style: normal; }
+.section-heading > p, .income-intro p:not(.eyebrow), .home-lead { font-size: var(--type-lead); line-height: 1.65; text-wrap: pretty; }
+
+
 
 /* Il carosello delle domande: una scheda per pagina, con la risposta in cifre. Sotto i 992px
    scorre in orizzontale con lo scatto (scroll-snap) e le schede sono larghe 326px, così la
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
    colonne e non scorre più niente. */
-.question-carousel { margin-top: 0; }
+
 /* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
    quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
    è quella del carosello disegnato, misurata a 390 e 1280px. */
-.question-carousel:empty { min-height: 576px; }
-@media (min-width: 768px) {
-  .question-carousel:empty { min-height: 585px; }
-}
+
+
 /* La riga sopra al carosello, sotto il titolo del sito: quali schede si vedono e che si scorre. */
-.question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+
 /* Il contatore ha una classe sua e non riusa .eyebrow: là dentro `.eyebrow span` è il
    trattino blu decorativo da 22x2px, e il contatore è uno span — prendeva quello stile e
    si disegnava come una barra con il testo che debordava sotto. */
-.question-counter { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; white-space: nowrap; }
+
 /* Il trattino resta, come in ogni occhiello del sito, ma disegnato qui invece che da uno
    span vero: così `.eyebrow span` non può più prendere anche il testo del contatore. */
-.question-counter::before { content: ""; display: inline-block; width: 22px; height: 2px; margin: 0 8px 4px 0; background: var(--primary); vertical-align: middle; }
+
 /* Le frecce: l'unico comando visibile su desktop, dove il dito non trascina e la rotellina
    scorre la pagina invece della fila. Spente agli estremi, non nascoste: sparire e ricomparire
    sposterebbe la riga del contatore a ogni scorrimento. */
-.question-steps { display: flex; gap: 8px; }
-.question-step { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: var(--radius-round); background: var(--card); color: var(--primary); font-size: 22px; line-height: 1; cursor: pointer; }
-.question-step:disabled { color: var(--muted); cursor: default; opacity: .45; }
+
+
+
 /* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
    chi naviga con il tasto tab non saprebbe dov’è arrivato. */
-.question-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(326px, 84vw); grid-template-rows: repeat(6, auto); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px; }
+
 /* Su schermo largo le schede si dividono la fila in tre parti uguali invece di restare
    a 326px: con una larghezza fissa la quarta scheda restava tagliata a metà sul bordo
    destro, che si legge come un difetto e non come "ce n’è un’altra". Le schede oltre
    la terza si raggiungono con le frecce. */
-@media (min-width: 992px) {
-  .question-track { grid-auto-columns: calc((100% - 24px) / 3); }
-}
-.question-track::-webkit-scrollbar { display: none; }
+
+
 /* Le sei righe di ogni scheda (fonte, domanda, cifra, frase, grafico, comando) sono le sei righe
    della fila (subgrid): ogni riga è alta quanto la più alta fra le schede, così cifre e grafici
    stanno alla stessa altezza anche quando la cifra dei redditi («da 20.000 a 26.000 €») va su due
    righe. Prima ogni scheda divideva lo scarto per conto suo e i grafici scendevano a scalini. */
-.question-slide { grid-row: 1 / span 6; scroll-snap-align: start; display: grid; grid-template-rows: subgrid; row-gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.question-slide:first-child { box-shadow: var(--elevation-medium); }
-.question-slide-source { margin: 0; color: var(--primary); font-size: 14px; font-weight: 700; }
-.question-slide h2 { margin: 0; }
+
+
+
+
 /* La riga della cifra è alta quanto la cifra più alta (i redditi vanno su due righe): una cifra
    su una riga sola sta in fondo alla sua riga, attaccata alla frase che la spiega. */
-.question-slide-value { align-self: end; margin: 4px 0 0; color: var(--primary); font-family: var(--font-display); font-size: var(--type-hero-figure); font-weight: 700; line-height: 1.05; letter-spacing: var(--tracking-tight); }
+
 /* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
    ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
-.question-slide-value:has(.value-skeleton) { min-height: 2lh; }
-.question-slide-lead { margin: 0; color: var(--ink-secondary); font-size: 16px; line-height: 1.45; }
+
+
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
-.question-slide-spark { height: 92px; }
-.question-slide-spark[hidden] { display: none; }
+
+
 /* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
-.question-slide-actions { grid-row: 6; display: flex; align-items: center; gap: 8px; }
+
 /* Tutta la scheda apre la pagina: il velo di «Apri la pagina» la copre per intero, così resta un
    link solo e una sola tappa del fuoco per scheda. La scheda porta un grafico, quindi al passaggio
    si solleva ma non si inclina (D8). */
-.question-slide { position: relative; }
-.question-slide-open::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
-@media (hover: hover) and (pointer: fine) {
-  .question-slide:has(.question-slide-open:hover) { transform: translateY(-3px); border-color: var(--line-strong); }
-}
+
+
+
 /* La regola generale a:hover scuriva la parola sul fondo blu fino a farla sparire. */
-@media (hover: hover) and (pointer: fine) {
-  .question-slide-open:hover { color: var(--on-primary); }
-}
-.question-slide-open { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font-size: 16px; font-weight: 700; text-decoration: none; }
+
+
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
    valgono in larghezza e in altezza: larghi 20px, i bersagli dei punti vicini si toccavano. */
-.question-dots { min-height: 44px; display: flex; justify-content: center; gap: 0; margin-top: 4px; }
-.question-dot { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.question-dot::before { content: ""; width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--line-strong); transition: width .2s; }
-.question-dot.active::before { width: 20px; background: var(--ink); }
 
-@media (prefers-reduced-motion: reduce) {
-  .question-track { scroll-behavior: auto; }
-  .question-dot::before { transition: none; }
-}
+
+
+
+
+
 .hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
 .hero-proof span { display: flex; align-items: baseline; gap: 8px; }
 .hero-proof b { color: var(--primary); font-family: var(--font-display); font-size: 18px; }
@@ -1108,44 +1085,44 @@ html.nav-locked { overflow: hidden; }
   .button:hover { transform: translateY(-1px); }
 }
 
-.accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
-.accounts-section { padding-top: 20px; background: var(--surface-soft); }
-.history-copy label { width: fit-content; min-width: 220px; padding: 8px 12px 8px; display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--card); }
-.history-copy label span { color: var(--muted); font-size: 12px; font-weight: 700; }
-.history-copy select { border: 0; color: var(--ink); background: transparent; font-weight: 700; cursor: pointer; }
-.sankey-shell { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
+
+
+
+
+
 /* La domanda del conto (quella del menu) e la risposta con le due cifre, prima dell'anno e della
    rivalutazione: il lettore sa che cosa guarda prima di toccare un comando. */
-.account-head { padding: 24px 24px 8px; }
-.account-head h2 { margin: 0 0 8px; }
-.account-head p { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: var(--type-lead); line-height: 1.55; text-wrap: pretty; }
+
+
+
 /* La risposta del conto (D38) ha la forma di quella delle schede: etichetta, cifra, una nota. */
-.account-head .account-answer { margin: 4px 0 0; display: flex; flex-direction: column; gap: 4px; font-size: inherit; line-height: inherit; }
+
 /* Quando anno, lettura e suggerimento non stanno sulla riga di «Rendiconto 2025» (a 820px) la
    riga va a capo intera, invece di spezzare le parole dentro le pillole («Come / pubblicato»). */
-.sankey-toolbar { min-height: 64px; padding: 8px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
-.sankey-toolbar > div { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-.sankey-toolbar .sankey-toolbar-actions { flex-wrap: wrap; gap: 16px; color: var(--muted); }
-.sankey-year { min-height: 52px; padding: 4px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); }
-.sankey-year span { color: var(--muted); font-size: 14px; }
-.sankey-year select { border: 0; color: var(--ink); background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
-.sankey-toolbar-actions button, .sankey-back { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
-.sankey-toolbar-actions .value-switch { border-color: var(--line); }
+
+
+
+
+
+
+.sankey-back { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
+
 /* L'anno e «Come pubblicato / Rivalutato a oggi» del conto stanno nell'unico «Dettagli, metodo e
    fonte» della scheda (D38), con l'elenco completo e la nota sulle due cifre degli interessi. Il
    ritorno dal dettaglio di un flusso resta fuori, sopra il diagramma, perché serve mentre lo si guarda. */
-.account-details .sankey-toolbar { min-height: 0; padding: 0; border-bottom: 0; }
-.sankey-shell > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
-.account-interest-note { margin: 0; max-width: var(--measure); }
-.card-details-body > .account-source-note { margin: 0; padding: 0; }
+
+
+
+
 .sankey-back { margin: 12px 24px 0; }
 .sankey-back[hidden] { display: none; }
-.sankey-toolbar-actions .value-switch button { font-size: 12px; }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on-dark-accent); box-shadow: var(--halo-live); }
-.sankey-scroll { padding: 16px 16px 0; }
+
+
+
 /* Il sankey si adatta sempre alla larghezza disponibile: niente scroll orizzontale,
    nemmeno su tablet. Sotto i 768px passa in più alla geometria compatta (vedi app/home.ts). */
-.sankey-echart { width: 100%; }
+
 .sankey-detail { position: relative; padding: 32px; display: grid; grid-template-columns: .34fr .66fr; gap: 32px 48px; border-top: 1px solid var(--line); background: var(--surface-soft); }
 .sankey-detail[hidden] { display: none; }
 .detail-close { position: absolute; z-index: 2; right: 16px; top: 16px; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius-round); color: var(--ink); background: var(--card); font-size: 20px; cursor: pointer; }
@@ -1181,26 +1158,21 @@ html.nav-locked { overflow: hidden; }
    tessere che ripetevano in grande le cifre della frase in cima alla scheda. */
 /* Chi arriva con un link a una voce (/?detail=…) vede il bordo della scheda, non il testo a filo. */
 #sankey-detail { scroll-margin-top: 24px; }
-.account-flow-note { margin: 0; padding: 16px 24px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
-.history-panel { margin-top: 20px; padding: 40px; display: grid; grid-template-columns: .32fr .68fr; gap: 56px; border-radius: var(--radius); color: var(--on-dark); background: var(--surface-dark); }
+
+
 /* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
    come i link prendono --primary-light. La regola che lo usa resta «un valore sotto zero è
    --negative-ink», su ogni fondo. */
-.history-panel { --negative-ink: var(--on-dark-negative); }
-.history-copy .eyebrow { color: var(--on-dark-accent); }
-.history-copy h3 { margin: 0 0 20px; }
-.history-copy > p:not(.eyebrow) { margin: 0 0 24px; color: var(--on-dark-soft); font-size: 14px; }
-.history-copy label { width: 100%; color: var(--ink); background: var(--card); border-color: transparent; }
-.history-visual { min-width: 0; }
+
+
+
+
+
+
 /* Da 768px: il testo e la frase che legge il grafico a sinistra, il grafico a destra, e la lettura dell'anno scelto
    sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
    e la colonna del testo restava vuota per circa 200px (il 35% della scheda a 1280px). */
-@media (min-width: 768px) {
-  .history-panel { grid-template-areas: "copy visual" "readout readout"; row-gap: 0; }
-  .history-copy { grid-area: copy; }
-  .history-visual { grid-area: visual; }
-  .history-panel > .history-comparison { grid-area: readout; }
-}
+
 .history-comparison { margin-top: 16px; padding-top: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--on-dark-divider); }
 .history-comparison div { display: flex; flex-direction: column; }
 .history-comparison span { color: var(--on-dark-muted); font-size: 12px; font-weight: 700; }
@@ -1209,14 +1181,14 @@ html.nav-locked { overflow: hidden; }
    riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
 .history-comparison b.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
-.account-source-note { margin-top: 20px; padding: 20px 4px 0; display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; color: var(--ink-secondary); font-size: 14px; }
-.account-source-note p { max-width: 770px; margin: 0; }
-.account-source-note a { display: block; color: var(--primary); font-weight: 700; }
+
+
+
 /* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */
-.account-source-note p a { display: inline; }
+
 /* Le glosse che portano al vocabolario sono parole del testo: non prendono il grassetto e
    l'allineamento dei collegamenti che chiudono la nota (Previsto e speso, le fonti). */
-.account-source-note a.term-link { display: inline; font-weight: inherit; text-align: inherit; }
+
 /* Le glosse dentro una frase si toccano su 44px di altezza (D14) senza cambiare l'interlinea: il
    riempimento verticale di un elemento in linea allarga la sua scatola, e quindi il bersaglio del
    dito, ma non l'altezza della riga. Erano alte 21px nelle note di /previsto-e-speso. */
@@ -1279,8 +1251,8 @@ a.term-link { padding-block: 12px; }
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
 .stage-echart { width: 100%; max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
-.history-echart { height: 330px; }
-.detail-echart { height: 260px; }
+
+
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -1618,6 +1590,84 @@ a.term-link { padding-block: 12px; }
   .bar-row-static:hover .bar-row-name { color: var(--ink); }
 }
 .bar-row-bar.is-context { background: var(--aggregate-grey); }
+/* ------------------------------------------------------------------ il modello A2
+   La home e, una per volta, le pagine di dati (CLAUDE.md, «Il modello A2»): la risposta disegnata
+   nell'apertura, accanto al titolo dal computer; un filo di domande che si seguono («Domanda n di
+   N»); al più una scheda scura sul momento chiave (la variante .analysis-card-dark); le barre che
+   crescono all'apertura. Nelle schede delle domande la risposta sta sopra le barre e non accanto:
+   accanto, con otto righe a destra, la colonna della risposta restava vuota per metà dell'altezza
+   (verifica:visiva, fasce vuote). Cifre e larghezze sono già nell'HTML (scripts/build-leads.ts). */
+.home-hero, .question-thread, .home-questions { width: min(1320px, calc(100% - 64px)); margin-inline: auto; }
+.home-hero { padding: 40px 0 64px; display: grid; gap: 32px; align-items: start; }
+.home-hero-copy { min-width: 0; }
+.home-lead { max-width: var(--measure); margin: 16px 0 12px; }
+.home-source { max-width: var(--measure); margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.thread-question { margin: 0 0 4px; color: var(--primary); font-size: 14px; font-weight: 700; }
+/* Il filo: una linea a sinistra delle domande, un punto su ognuna; le schede ci passano sopra. */
+.question-thread { margin-block: 0; padding: 0 0 0 32px; position: relative; display: grid; gap: 64px; list-style: none; }
+.question-thread::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 7px; width: 2px; background: var(--line); }
+.thread-step { min-width: 0; position: relative; }
+.thread-step::before { content: ""; position: absolute; top: 4px; left: -32px; width: 16px; height: 16px; border-radius: var(--radius-round); background: var(--primary); box-shadow: 0 0 0 4px var(--paper); }
+.thread-step > h2 { max-width: 28ch; margin: 0 0 20px; }
+.step-card { display: grid; gap: 8px; }
+.step-card-rest, .step-card-link { max-width: var(--measure); margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.step-card-link a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.answer-bars { margin: 16px 0; }
+/* Una riga che si apre: il nome del rendiconto e l'esempio sotto la barra. <details> la apre da sé,
+   con la tastiera e lo stato letto dai lettori di schermo. */
+.bar-row-more > summary { cursor: pointer; list-style: none; }
+.bar-row-more > summary::-webkit-details-marker { display: none; }
+.bar-row-more[open] > summary .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
+.bar-row-official { max-width: var(--measure); margin: 0 0 12px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+/* Il pezzo che le entrate non coprono: contornato, sulla stessa scala, con la sua cifra sotto. */
+.answer-gap-track { display: flex; }
+.answer-gap { height: 100%; display: block; box-sizing: border-box; border: 2px dashed var(--primary); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+.answer-gap-label { grid-column: 1 / -1; justify-self: end; color: var(--primary); font-size: 14px; font-weight: 700; }
+/* Le barre crescono all'apertura, una dopo l'altra (60 ms): la larghezza non cambia, si scopre con un
+   ritaglio, quindi la pagina non si sposta e la barra non si deforma (nessuna scala: la lunghezza è il
+   dato). Con «riduci movimento» compaiono ferme. */
+@keyframes bar-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.answer-bars :is(.bar-row-bar, .answer-gap) { animation: bar-reveal .6s var(--ease-out) both; }
+.answer-bars > li:nth-child(2) :is(.bar-row-bar, .answer-gap) { animation-delay: 60ms; }
+.answer-bars > li:nth-child(3) .bar-row-bar { animation-delay: 120ms; }
+.answer-bars > li:nth-child(4) .bar-row-bar { animation-delay: 180ms; }
+.answer-bars > li:nth-child(5) .bar-row-bar { animation-delay: 240ms; }
+.answer-bars > li:nth-child(6) .bar-row-bar { animation-delay: 300ms; }
+.answer-bars > li:nth-child(7) .bar-row-bar { animation-delay: 360ms; }
+.answer-bars > li:nth-child(8) .bar-row-bar { animation-delay: 420ms; }
+@media (prefers-reduced-motion: reduce) {
+  .answer-bars :is(.bar-row-bar, .answer-gap) { animation: none; }
+}
+/* La scheda scura: la frase e i dettagli nei colori delle superfici scure. */
+.analysis-card-dark .playground-answer span, .analysis-card-dark :is(.card-caption, .card-details-body) { color: var(--on-dark-soft); }
+.analysis-card-dark .playground-answer b { color: var(--on-dark-accent); }
+.analysis-card-dark .card-details { border-color: var(--on-dark-divider); }
+.analysis-card-dark .card-details > summary { color: var(--on-dark-accent); }
+.analysis-card-dark .view-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
+.analysis-card-dark .view-switch button { color: var(--on-dark-soft); }
+.analysis-card-dark .view-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
+.home-history-chart { margin-top: 16px; }
+/* Didascalia e dettagli delle schede A2 sul bordo della scheda: .analysis-card ha già il suo margine
+   interno, e il rientro dei dettagli (24px) lo raddoppiava. */
+:is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-caption { padding-inline: 0; }
+:is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -32px; }
+:is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 32px; }
+.analysis-card-dark > .card-details { background: transparent; }
+.home-questions { padding: 80px 0 56px; }
+.home-questions > h2 { margin: 0 0 24px; }
+.home-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+@media (min-width: 992px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+}
+@media (max-width: 767px) {
+  .question-thread { padding-left: 24px; gap: 48px; }
+  .question-thread::before { left: 5px; }
+  .thread-step::before { left: -24px; width: 12px; height: 12px; }
+  .home-questions { padding: 56px 0 40px; }
+  .home-questions .next-grid { grid-template-columns: 1fr; gap: 12px; }
+  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -20px; }
+  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 20px; }
+}
 .insight-open { width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
 /* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
 .insight-card .card-table thead th:not(:first-child) { text-align: right; }
@@ -1834,7 +1884,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources strong { color: var(--ink); }
 .tax-sources p { margin: 4px 0 12px; }
 .tax-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
-.trend-section { padding: 0 max(32px, calc((100% - 1320px) / 2)) var(--section-pad); background: var(--paper); }
+
 /* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
 /* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
    voce», con lo stesso stacco di .playground-split + .playground-split. */
@@ -1882,10 +1932,10 @@ i.mix-financial { background: var(--stack-3); }
 }
 .inflation-panel .eyebrow { margin-bottom: 16px; }
 .inflation-panel :is(h2, h3) { margin: 0 0 12px; }
-.inflation-note-copy > p:not(.eyebrow):not(.inflation-note-source) { margin: 0; color: var(--muted); font-size: 14px; }
-.inflation-note-source { margin: 16px 0 0; color: var(--muted); font-size: 12px; }
-.inflation-note-source a { color: var(--primary); font-weight: 700; }
-.inflation-note-demo .flow-steps { width: 100%; }
+
+
+
+
 
 .catalog-section { background: var(--card); }
 /* Una colonna a ogni larghezza: la frase-risposta sta sotto il titolo, sul lato da cui si comincia a
@@ -2201,15 +2251,13 @@ dialog h3 { margin-top: 32px; }
 /* «Un dato, tanti anni» fino a 1199px: una colonna sola, come sul telefono. Affiancati, sotto 1200px il
    testo va a capo più volte ed è più alto del grafico: a 820px la colonna di destra restava vuota
    per 165px (il 24% della scheda), a 1000px in inglese per 144px. */
-@media (min-width: 768px) and (max-width: 1199px) {
-  .history-panel { grid-template-columns: 1fr; grid-template-areas: "copy" "visual" "readout"; row-gap: 32px; }
-}
+
 
 @media (max-width: 767px) {
-  .hero { width: calc(100% - 32px); min-height: auto; padding: 24px 0 16px; }
-  .hero .eyebrow { margin-bottom: 16px; }
-  .hero-copy { width: 100%; max-width: calc(100vw - 32px); overflow-wrap: break-word; }
-  .accounts-section, .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
+  
+  
+  
+  .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
   .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "contributi"; gap: 20px; }
@@ -2221,18 +2269,18 @@ dialog h3 { margin-top: 32px; }
   .tax-receipt-empty { min-height: 440px; }
   .tax-facts-grid { columns: 1; }
   .next-grid { grid-template-columns: 1fr; }
-  .accounts-section { padding-top: 16px; }
+  
   .analysis-section, .taxes-section, .catalog-section { padding-top: 0; }
-  .trend-section { padding: 0 16px var(--section-pad); }
-  .account-head { padding: 16px 16px 4px; }
-  .sankey-toolbar { padding: 12px 16px; }
-  .sankey-shell > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
-  .sankey-hint { display: none; }
+  
+  
+  
+  
+  
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
-  .sankey-year { min-height: 44px; padding: 8px 12px; }
-  .sankey-scroll { padding: 12px 8px 0; }
-  .account-flow-note { padding: 12px 16px 16px; }
-  .history-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 32px; }
+  
+  
+  
+  
   .inflation-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { margin: 16px 16px; padding: 24px 40px 24px 20px; max-height: 1000px; }
   .driver-head { padding: 24px 20px 20px; align-items: stretch; flex-direction: column; }
@@ -2382,20 +2430,20 @@ dialog h3 { margin-top: 32px; }
   .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
 }
 
-.account-ledger { display: none; }
+
 @media (max-width: 767px) {
-  .account-ledger { display: block; padding: 16px; }
-  .sankey-shell .inflation-panel:not(.open) { padding-block: 0; border-width: 0; }
+  
+  
   /* Sul telefono il conto è il solo elenco (D38): il diagramma di flusso e la frase sotto di lui
      non si mostrano, la stessa frase chiude l'elenco. */
-  .sankey-shell .account-flow-visual, .sankey-shell .account-flow-note { display: none; }
+  
   .account-ledger-group + .account-ledger-group { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
   .account-ledger-group h3 { margin: 0; }
   .account-ledger-group h3 strong { display: block; font-size: 24px; color: var(--primary); }
-  .account-ledger.account-ledger-full { padding: 0; color: var(--ink); }
+  
   .account-ledger-cover { margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
   .account-ledger-change { margin: 1px 0 8px; font-size: 14px; color: var(--muted); }
-  .account-ledger button { width: 100%; min-height: 48px; border: 0; padding: 8px 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  
   [data-ledger-row] > span:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
   [data-ledger-row] b { flex-shrink: 0; font-size: 14px; }
   /* Home, elenco del conto su telefono: una tinta sola per le barre (il primario del sito),
@@ -2408,16 +2456,13 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-bar i { display: block; min-width: 3px; height: 100%; border-radius: inherit; background: var(--primary); }
   .account-ledger-bar.uncovered i { background: var(--negative); }
   .account-ledger-bar.surplus i { background: var(--success); }
-  .account-ledger i { font-style: normal; color: var(--primary); }
+  
   .account-ledger-balance { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: 14px; }
   #sankey-detail { scroll-margin-top: 64px; }
 }
 
-@media (max-width: 767px) {
-  .account-ledger [data-ledger-row] { padding: 8px 0; margin: 0; border-bottom: 1px solid var(--line); background: transparent; }
-  .account-ledger [data-ledger-row]:active { background: var(--surface-track); }
-}
+
 
 /* Pagina Redditi: distribuzione per età e confronto personale (fonte MEF, Dipartimento delle Finanze). */
 /* Stesso bordo sinistro delle altre pagine (la sezione da 1320px): a 1240px centrati /redditi partiva
@@ -2919,7 +2964,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    toccare il grafico nessun valore era leggibile in nessun altro modo. Sta nella colonna del
    testo, sotto la scelta del dato: sotto il grafico allungava la colonna di destra e lasciava
    vuota quella di sinistra (oltre il 20% della scheda a 1440px). */
-.history-summary-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; }
+
 /* I due confronti sotto il grafico sono calcoli del portale, non righe della fonte. */
 .history-comparison-note { grid-column: 1 / -1; margin: 0; color: var(--on-dark-muted); font-size: 12px; }
 
@@ -2928,7 +2973,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    stretta di destra lasciava un vuoto di 800px accanto a sei righe allineate a destra. */
 .account-sources > p { margin: 0 0 4px; color: var(--ink); font-weight: 700; }
 .account-sources ul { margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; justify-items: start; list-style: none; }
-.account-source-note .account-sources a { display: inline; }
+
 .account-sources small { display: block; color: var(--muted); font-size: 12px; }
 
 /* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
@@ -3344,17 +3389,10 @@ i.mix-financial { background: var(--accent); }
    spazio: la voce sale lì, nella riga della frase, e resta nella prima schermata a 1280. Il titolo,
    la frase e il carosello tengono la loro altezza: i loro margini non si toccano, quindi nella
    griglia non si sommano. */
-.budget-path-entry { margin: 4px 0 0; }
-@media (min-width: 992px) {
-  .hero-copy { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); column-gap: 32px; }
-  .hero-copy > * { grid-column: 1 / -1; }
-  .hero-copy > .hero-lead { grid-row: 2; grid-column: 1; }
-  .hero-copy > .budget-path-entry { grid-row: 2; grid-column: 2; align-self: end; margin: 0 0 24px; }
-}
-.budget-path-entry a { min-height: 44px; display: inline-flex; align-items: center; color: var(--primary); font-weight: 700; text-decoration: none; }
-@media (hover: hover) and (pointer: fine) {
-  .budget-path-entry a:hover { text-decoration: underline; }
-}
+
+
+
+
 
 /* ---------------------------------------------------------------- tocco e pressione
    Un bottone fatto a mano ha bisogno di uno stato premuto: senza, «sembra che non risponda»
@@ -3368,8 +3406,8 @@ i.mix-financial { background: var(--accent); }
    «Riduci movimento» azzera la transizione (regola globale più su): resta lo stato, senza moto. */
 :where(button, .button, summary, select, label) { touch-action: manipulation; }
 :where(button, .button, summary) { -webkit-user-select: none; user-select: none; }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
 :where(.tax-receipt li > button, button.bar-row, .income-cell-button, .income-band-button, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

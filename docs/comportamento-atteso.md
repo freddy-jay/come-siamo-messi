@@ -106,7 +106,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **SITO-34.** Leggere ogni cifra scritta dal portale in italiano → formato italiano: separatore delle migliaia sempre, da 1.000 in su («3.095,9 mld €», «7.100 €», «1.962 €»); virgola decimale; spazio indivisibile fra cifra e unità, quindi nessun a capo fra «324» e «mila»; meno vero U+2212 sui negativi («−3,6%»); «+» sulle variazioni. Gli anni restano senza separatore [#35 c.1; #31; #30; README DS; richiesta].
 - **SITO-35.** Stesse cifre in inglese → meno vero U+2212 [#31]; il resto del formato inglese (da confermare).
 - **SITO-36.** Dove un dato manca → «n.d.» con il motivo, mai «0», «0 €» o una casella vuota [brief 4; AGENTS.md p.3; richiesta].
-- **SITO-37.** Dove una quota o una variazione ha una base negativa o che cambia segno → nessuna percentuale, oppure una frase che spiega perché manca [brief 4; AGENTS.md p.3; CLAUDE.md].
+- **SITO-37.** Dove una quota o una variazione ha una base negativa o che cambia segno → nessuna percentuale, oppure una frase che spiega perché manca [brief 4; AGENTS.md p.3; CLAUDE.md]. Dal 28 ottobre 2026 senza controllo automatico: la serie che lo esercitava, «Un dato, tanti anni» della home, è uscita con la home A2; va riportato su una pagina con una serie in euro che cambia segno.
 - **SITO-38.** Accanto a ogni numero elaborato dal portale (quote, pro capite, rapporti, stime, rivalutazioni, intervalli) → l'etichetta sul posto: «calcolo del portale», «stima del portale» o una frase equivalente [brief 4; AGENTS.md p.2; README DS].
 - **SITO-39.** Dove le cifre sono previsioni definitive → «spese autorizzate», «entrate previste», «previsione definitiva»; per l'esecuzione «pagato», «riscosso», «accertato», «versato» [CLAUDE.md; README DS; brief 4].
 - **SITO-40.** Leggere i contatori → concordano nel numero: «1 pubblicazione», «2 pubblicazioni» [AGENTS.md p.4; README DS].
@@ -121,7 +121,7 @@ Valgono per le serie storiche con la scelta dell'anno: home («Un dato, tanti an
 - **SITO-44.** Col fuoco sul grafico premere ← o → → l'anno scelto si sposta di uno; Maiusc+← o Maiusc+→ → si apre o si allarga il confronto a partire dall'anno scelto; Esc → il confronto sparisce [CLAUDE.md; richiesta]. Home e Fine portano al primo e all'ultimo anno (da confermare). (selettore: il grafico è `[role=slider]`, con `aria-valuetext="<anno>: <valore>"`)
 - **SITO-45.** Col confronto aperto, un tocco senza trascinare → il confronto sparisce e l'anno toccato diventa quello scelto (da confermare). Premere la × del pannello → il confronto sparisce (da confermare dove torna il fuoco). (selettore: `[data-compare-clear]`, nome accessibile «Azzera il confronto»)
 - **SITO-46.** Confrontare due anni su una serie in euro con «Come pubblicato» scelto → il pannello aggiunge la differenza al netto dell'inflazione («Rivalutato a oggi, il <anno> vale …»), oppure dice che l'indice ISTAT non copre uno dei due anni. Con «Rivalutato a oggi» scelto → dice che i valori sono già rivalutati [CLAUDE.md].
-- **SITO-47.** Confrontare due valori di segno opposto → nessuna percentuale, e una riga dice perché. Due valori negativi → la percentuale misura la grandezza, e il pannello lo dice [CLAUDE.md].
+- **SITO-47.** Confrontare due valori di segno opposto → nessuna percentuale, e una riga dice perché. Due valori negativi → la percentuale misura la grandezza, e il pannello lo dice [CLAUDE.md]. Dal 28 ottobre 2026 senza controllo automatico: la serie che lo esercitava, «Un dato, tanti anni» della home, è uscita con la home A2; va riportato su una pagina con una serie in euro che cambia segno.
 - **SITO-48.** Con «Rivalutato a oggi» scelto, confrontare un anno coperto dall'indice ISTAT con uno scoperto → il pannello non calcola la differenza fra due basi diverse e dice come fare: scegliere due anni coperti oppure tornare a «Come pubblicato» [#35; #39].
 - **SITO-49.** Confrontare due anni su una serie in quota → la differenza è in punti, non in percentuale (da confermare).
 - **SITO-50.** Scegliere un intervallo che contiene anni di previsione → il pannello dice che non sono solo dati osservati [CLAUDE.md, fascia «Previsione»] (da confermare la frase).
@@ -160,14 +160,14 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 
 ### Il bilancio in 4 domande
 
-Dal 2 ottobre 2026 (PR #51) le pagine delle entrate, delle spese, di «Da finanziare» e del debito sono un percorso guidato: una striscia in fondo a ogni tappa (`nav.budget-path`, scritta nell'HTML da `scripts/build-budget-path.ts`) dice a che punto si è e porta alla tappa dopo. Nessuna pagina nuova e nessuna cifra nuova.
+Dal 2 ottobre 2026 (PR #51) le pagine delle entrate, delle spese, di «Da finanziare» e del debito sono un percorso guidato (dal modello A2 le entrate e «Da finanziare» sono due domande della home, che non porta la striscia): una striscia in fondo a ogni tappa (`nav.budget-path`, scritta nell'HTML da `scripts/build-budget-path.ts`) dice a che punto si è e porta alla tappa dopo. Nessuna pagina nuova e nessuna cifra nuova.
 
-- **SITO-82.** Aprire `/#conti` (la home), `/previsto-e-speso`, `/?detail=financingGap` e `/debito-pubblico`, in italiano e in inglese → in ogni pagina c'è la striscia «Il bilancio in 4 domande» («The budget in 4 questions»), con «Capitolo <n> di 4» e la domanda del capitolo, e le quattro tappe nell'ordine «1 Entrate», «2 Spese», «3 Da finanziare», «4 Debito» («Revenue», «Spending», «To be financed», «Debt») che puntano a `/#conti`, `/previsto-e-speso`, `/?detail=financingGap`, `/debito-pubblico` (in inglese sotto `/en`: `/en#conti`, `/en/previsto-e-speso`, `/en?detail=financingGap`, `/en/debito-pubblico`); solo la tappa della pagina ha `aria-current="step"`: 1 sulla home, 2 su `/previsto-e-speso`, 3 su `/?detail=financingGap` (anche se l'HTML dice 1, la pagina lo riscrive quando i dati arrivano), 4 su `/debito-pubblico` [#51]. (selettore: `nav.budget-path[data-budget-path]`, `.budget-path-steps a`)
-- **SITO-83.** Toccare «Continua: <domanda della tappa dopo> →» → il link punta alla tappa seguente e la pagina che si apre porta la striscia su quella tappa (1 → 2 → 3 → 4): da `/previsto-e-speso` a `/?detail=financingGap`, dove «Da finanziare» è aperto; da quella al debito; la tappa 4 non ha «Continua», è la fine. Toccare ognuna delle quattro tappe porta alla sua pagina, con la striscia sulla tappa toccata; in inglese si resta sotto `/en` [#51]. (selettore: `.budget-path .next-chapter a`)
-- **SITO-84.** Aprire la home → vicino alla testata c'è il rimando «Il bilancio in 4 domande →» che porta alla striscia nella sezione del conto (`#conti`); c'è solo sulla home [#51]. (selettore: `.budget-path-entry a`)
-- **SITO-85.** A 390, 820 e 1280 px → le quattro tappe e il «Continua» sono bersagli alti almeno 44 px; a 1280 px, dove la domanda sta su una riga, il «Continua» è alto circa 45 px (fra 44 e 50). A 390 px una domanda lunga va a capo e il link cresce, mai sotto 44 px [#51; AGENTS.md p.5].
-- **SITO-86.** Sulla home, a 390 px, toccare la riga «Da finanziare» dell'elenco completo (nei «Dettagli» del conto; l'elenco corto del telefono non la ha) → il dettaglio si apre, l'indirizzo scrive `?detail=financingGap` e la striscia passa al capitolo 3 («Continua» verso il debito); chiudere il dettaglio → la striscia torna al capitolo 1 [#51].
-- **SITO-87.** Con JavaScript spento → home, `/previsto-e-speso` e `/debito-pubblico` hanno già la striscia nell'HTML, con le quattro tappe, la tappa giusta e il «Continua» giusto (la home sul capitolo 1), così non si sposta niente quando il codice parte [#51; D33].
+- **SITO-82.** Aprire `/previsto-e-speso` e `/debito-pubblico`, in italiano e in inglese → c'è la striscia «Il bilancio in 4 domande» («The budget in 4 questions»), con «Capitolo <n> di 4 · <domanda>», le quattro tappe nell'ordine (1 Entrate → `/#conti`, 2 Spese, 3 Da finanziare → `/#da-finanziare`, 4 Debito) e la tappa della pagina con `aria-current=step`. Dal modello A2 (28 ottobre 2026) la home non porta la striscia: le tappe 1 e 3 puntano alle sue domande [#51; A2].
+- **SITO-83.** Toccare «Continua: <domanda della tappa dopo> →» o un'altra tappa → si arriva sulla tappa: sulle due pagine con la striscia, la striscia è su quella tappa; sulla home, la domanda della tappa (`#conti`, `#da-finanziare`) è in vista. Da `/previsto-e-speso` «Continua» porta a `/#da-finanziare` [#51; A2].
+- **SITO-84.** Aprire la home → niente striscia e niente rimando «Il bilancio in 4 domande →»: la home è lei stessa il racconto in quattro domande; `#conti` e `#da-finanziare` ci sono [A2]. (selettore: `.budget-path`, `.budget-path-entry`)
+- **SITO-85.** Su `/previsto-e-speso` e `/debito-pubblico`, a 390, 820 e 1280 px → le quattro tappe e il «Continua» sono bersagli alti almeno 44 px; a 1280 px, dove la domanda sta su una riga, il «Continua» è alto circa 45 px (fra 44 e 50). A 390 px una domanda lunga va a capo e il link cresce, mai sotto 44 px [#51; AGENTS.md p.5].
+- **SITO-86.** Ritirato con la home A2: la home non porta più la striscia (SITO-84).
+- **SITO-87.** Con JavaScript spento → `/previsto-e-speso` e `/debito-pubblico` hanno già la striscia nell'HTML, con le quattro tappe, la tappa giusta e il «Continua» giusto, così non si sposta niente quando il codice parte [#51; A2].
 
 ### Assi dei grafici (D39 «Grafici più puliti»)
 
@@ -197,62 +197,27 @@ Dal 3 ottobre 2026 (decisione D39, PR #56) l'asse dei valori di ogni grafico por
 
 ## Home (`/`)
 
+La home sul modello A2 (28 ottobre 2026, approvata dal proprietario): la domanda del sito, la risposta in una frase, poi quattro domande che si seguono («Domanda n di 4»), ognuna con la cifra della risposta prima. Frasi, cifre e larghezze delle barre le scrive `scripts/build-leads.ts` da `src/site/home-model.ts`. Il carosello, il diagramma di flusso, l'elenco del conto, il menu «Anno» e «Un dato, tanti anni» sono usciti con questa versione: i loro controlli (HOME-02…04, 06…31, 33…38, 40…42, 44) sono ritirati.
+
 ### All'apertura
 
-- **HOME-01.** Aprire `/` → l'`h1` «Come siamo messi?» si vede, nella prima schermata, e sotto una riga nomina le fonti ufficiali (Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d'Italia, …), tutte e due sopra il carosello [D34; #37]. (selettore: `main h1`, `.hero-lead`)
-- **HOME-02.** Prima schermata a 390×844 → il carosello delle domande: «Domanda 1 di 5» e la prima scheda, «Quanto debito abbiamo e chi lo possiede?», con la cifra (il debito in mld €, l'anno, la quota di quello che l'Italia produce in un anno), poi i cinque punti. Le frecce ‹ › stanno sopra la prima scheda: ECCEZIONE DICHIARATA, scelta della #22 [#37]. Sotto titolo e fonti (HOME-01), nella prima schermata i comandi sono solo le due frecce e i cinque punti; i titoli delle schede sono `h2` [#37]. (selettore: `[data-question-carousel]`, `[data-question-counter]`)
-- **HOME-03.** Sotto il carosello → la sezione del conto si apre con la domanda di «I conti» nel menu, «Da dove arrivano i soldi e dove finiscono?» (è un `h2`), e con la cifra della scheda del conto: etichetta «<anno>, spese autorizzate dal bilancio dello Stato», cifra grande «<X> mld €» e nota «a fronte di <Y> mld € di entrate previste». Cifra e domanda vengono prima del menu «Anno» e di «Come pubblicato / Rivalutato a oggi», che stanno in «Dettagli, metodo e fonte» della scheda del conto (D38), nell'ordine del documento e sullo schermo. A 390 px la domanda sta nella prima schermata; la cifra può toccare la piega (misurato nella #37) [#37; integrazione aaf06e26]. (selettore: `#conti .account-head h2`, `[data-account-answer]`)
-- **HOME-04.** A 820 e 1280 px → la stessa cifra (etichetta, cifra grande e nota) c'è anche sul computer, scritta dal codice per l'anno e la lettura scelti; l'HTML prerenderizzato ha le stesse tre parti, con i numeri dello snapshot [#37; integrazione aaf06e26].
-- **HOME-05.** Registrare le richieste di rete all'apertura → la home chiede solo gli snapshot delle cinque schede del carosello, `state-account.json` e `inflation.json`; nessuna richiesta a `/data/analyses.json` [#37].
-- **HOME-06.** Contare le schede del carosello → cinque, una per pagina: /debito-pubblico, /pensioni, /lavoro, /ricchezza, /redditi [#37]. L'ordine è questo (da confermare). (selettore: `.question-slide[data-slide]`)
-- **HOME-07.** Guardare una scheda → la fonte, la domanda (`h2`), la cifra, la frase che la spiega, un piccolo grafico degli ultimi anni e «Apri la pagina»; niente ↗ (D36: ↗ solo per i collegamenti che escono dalla pagina) [main #22; #37]. (selettore: `[data-slide-value]`, `[data-slide-lead]`, `[data-slide-spark]`, `.question-slide-open`)
-- **HOME-43.** Sotto la cifra del conto, sull'ultimo anno e con «Come pubblicato» → una riga piccola «circa <n> € di spese autorizzate per abitante · calcolo del portale» («about €<n> of authorised spending per resident · a portal calculation»): le spese autorizzate dell'anno diviso i residenti in Italia al 1° gennaio dello stesso anno (Eurostat, `demo_pjan`, in `europe.json`), arrotondato alle decine di euro (con lo snapshot di oggi «circa 15.970 €»); i dettagli dicono i due ingressi e le date della fonte, e che la riga compare solo sull'ultimo anno e con «Come pubblicato»; la riga è già nell'HTML senza JavaScript [#53; AGENTS.md p.2]. (selettore: `[data-lead="account-per-head"]`, `[data-lead="account-per-head-method"]`)
-- **HOME-44.** Scegliere un altro anno in «Anno» (nei dettagli del conto) → la riga per abitante non si vede; tornare all'ultimo anno → si vede di nuovo, la stessa [#53].
-- **HOME-45.** Scegliere «Rivalutato a oggi» → la riga per abitante non si vede (direbbe una cifra di un'altra base); tornare a «Come pubblicato» → si vede di nuovo [#53].
+- **HOME-01.** Aprire `/` → l'`h1` «Come siamo messi?» si vede; sotto, in grassetto, la frase «Nel <anno> lo Stato ha autorizzato <X> mld € di spese e prevede <Y> mld € di entrate: <Z> mld € restano da finanziare.», con le cifre dello snapshot; sotto ancora la riga della fonte («Ragioneria generale dello Stato (MEF), rendiconto <anno>. Sono previsioni definitive: …») [A2]. (selettore: `main h1`, `.home-lead`, `.home-source`)
+- **HOME-05.** All'apertura la home chiede solo `state-account.json` e `inflation.json`, più la libreria dei grafici per la scheda scura [A2]. (rete: `/data/*`)
+- **HOME-46.** Prima schermata a 390×844 → h1, frase, «Domanda 1 di 4» e la cifra da finanziare; le due barre «Spese autorizzate» e «Entrate previste» stanno sulla stessa scala (le spese a tutta larghezza, le entrate in proporzione, ±1,5 px) e il pezzo che le entrate non coprono è contornato, con la sua cifra sotto [A2]. (selettore: `#da-finanziare`)
+- **HOME-47.** Le domande si leggono nell'ordine «Domanda 1 di 4» … «Domanda 4 di 4»: «Le entrate bastano per le spese?», «E dove vanno i <X> miliardi?», «E da dove arrivano i <Y>?», «È sempre stato così?»; la 2 e la 3 riprendono la cifra della risposta prima [A2].
+- **HOME-48.** «E dove vanno»: le otto missioni più grandi, dalla più grande, con il nome riscritto; la prima sola in primario, le altre in grigio. Toccare una riga la apre con «Nel rendiconto: «<nome ufficiale>».» e l'esempio; toccarla di nuovo, o Invio, la chiude [A2]. (selettore: `#dove-vanno .bar-row-more`)
+- **HOME-49.** «E da dove arrivano»: cinque imposte, l'IRPEF per prima, dalla più grande; sotto, «Le altre imposte insieme: …. Le altre entrate (multe, dividendi, rimborsi): ….» [A2]. (selettore: `#da-dove-arrivano`)
+- **HOME-50.** «È sempre stato così?» è la sola scheda scura della pagina: la frase dice il campo degli anni prima del passo più grande, il passo e il minimo dopo, calcolati dallo snapshot, senza cause («covid», «crisi», «perché» non ci sono). «Rivalutato a oggi» nei suoi dettagli ridisegna il grafico e lascia la frase come pubblicata [A2]. (selettore: `#sempre-cosi .analysis-card-dark`)
+- **HOME-32.** Sul grafico della scheda scura → trascinare da un anno a un altro apre il confronto «<anno> → <anno>», Esc lo chiude (SITO-42…50) [A2].
+- **HOME-51.** Con JavaScript spento → frase, cifre e larghezze delle barre sono già nell'HTML (16 barre: spese, entrate, il pezzo che manca, otto missioni, cinque imposte) [A2].
+- **HOME-52.** Con «riduci movimento» → le barre compaiono ferme, senza crescere [A2].
+- **HOME-43.** Nei dettagli della domanda 1 → una riga «circa <n> € di spese autorizzate per abitante · calcolo del portale» («about €<n> of authorised spending per resident · a portal calculation»), con la cifra dello snapshot, e il metodo che dà residenti, anno e fonte (Eurostat, demo_pjan); senza JavaScript la riga è già nell'HTML [#53; A2].
+- **HOME-45.** «Rivalutato a oggi» nella scheda scura → la riga per abitante resta quella: è come pubblicata [A2].
+- **HOME-39.** In fondo «Altre domande che puoi fare» («More questions you can ask»): le domande del menu tranne «I conti», che è la home stessa, «Previsto e speso» per prima; in inglese tutti i link restano sotto `/en/` [A2, decisione del proprietario del 28 ottobre 2026].
 
-### Controlli
+### Da non vedere
 
-- **HOME-08.** Premere › («Domanda successiva») → il carosello passa alla scheda dopo; il contatore dice «Domanda 2 di 5» e il secondo punto è quello attivo [main #22]. (selettore: `[data-question-step="1"]`)
-- **HOME-09.** Premere ‹ («Domanda precedente») → torna alla scheda prima, contatore e punti seguono [main #22]. (selettore: `[data-question-step="-1"]`)
-- **HOME-10.** Sulla prima scheda ‹, sull'ultima › → non portano oltre e risultano disattivati (da confermare).
-- **HOME-11.** Premere il punto N («Vai alla domanda N») → il carosello va alla scheda N; il contatore segue [main #22]. (selettore: `[data-dot]`)
-- **HOME-12.** Col fuoco sulla fila delle schede premere ← o → → la fila passa alla scheda prima o dopo; le stesse frecce fuori dal carosello non la muovono (da confermare). (selettore: `[data-question-track]`)
-- **HOME-13.** Scorrere la fila col dito → contatore e punti seguono la scheda in testa [main #22].
-- **HOME-14.** Premere «Apri la pagina» su una scheda → si apre la pagina della scheda, nella lingua della home (`/en/…` in inglese) [main #22].
-- **HOME-15.** Nel carosello non c'è un ↗ né un pulsante di condivisione (D36); l'unico collegamento di ogni scheda, «Apri la pagina», porta alla pagina della scheda senza stato, nella lingua della home [D36; #37].
-- **HOME-16.** Bloccare lo snapshot di una scheda (`page.route` con errore) → quella scheda resta con domanda e fonte e senza cifra; le altre rispondono e la home non si rompe (da confermare).
-- **HOME-17.** Ritirato con D38: la scheda del carosello è tutta un solo bersaglio di tocco, per scelta, e il piccolo grafico non ha suggerimento.
-- **HOME-18.** In «Dettagli, metodo e fonte» della scheda del conto cambiare «Anno» → la frase del conto, l'elenco o il diagramma e «Un dato, tanti anni» (dietro «Di più: la serie storica») passano all'anno scelto; all'apertura l'anno è l'ultimo del rendiconto [#37]. (selettore: `#account-year`)
-- **HOME-19.** In «Dettagli, metodo e fonte» della scheda del conto premere «Rivalutato a oggi» → gli importi passano agli euro di oggi e la nota della cifra del conto diventa «a fronte di … di entrate previste · importi rivalutati a euro <anno>»; si apre il pannello «100 euro di ieri non sono 100 euro di oggi.» e l'esempio disegna i suoi due passaggi [#37; #31]. (selettore: `#value-mode-switch [data-value-mode="real"]`, `#inflation-panel.open`)
-- **HOME-20.** Premere la × del pannello → il pannello si chiude. Premere «Rivalutato a oggi» → l'indirizzo prende `?euro=oggi` (una scelta esplicita diventa condivisibile; solo le pagine non toccate non scrivono l'indirizzo). Premere «Come pubblicato» → gli importi tornano come pubblicati, la nota perde «· importi rivalutati a euro <anno>» ed `euro` esce dall'indirizzo [#37; integrazione aaf06e26]. (selettore: `#inflation-panel-close`)
-- **HOME-21.** A 820 px → la riga dell'anno e della rivalutazione va a capo intera; nessuna parola si spezza dentro una pillola («Come / pubblicato») [#37].
-- **HOME-22.** Sotto i 768 px → al posto del diagramma un elenco solo: le quattro voci di spesa più grandi con i nomi riscritti (Interventi e trasferimenti, Investimenti, Funzionamento dello Stato, Interessi e oneri sul debito), nome, barra e mld €, e una riga per entrate previste e «da finanziare»; in «Dettagli, metodo e fonte» l'elenco completo «Entrate previste» e «Spese autorizzate» con tutte le voci di spesa [#37; D38]. (selettore: `[data-account-ledger]`, `[data-account-ledger-full]`)
-- **HOME-23.** Scegliere un anno con un numero diverso di voci → l'elenco completo dei dettagli lo segue: nel 2005 le voci di spesa sono 8 [#37; D38].
-- **HOME-24.** Aprire «Dettagli, metodo e fonte» della scheda del conto, poi cambiare anno → i dettagli restano aperti con l'elenco completo [#37; D38].
-- **HOME-25.** Toccare la riga «Interessi e oneri sul debito» dell'elenco in vista → si apre il dettaglio col nome riscritto come titolo e, sotto, «Nel rendiconto: “Oneri del debito pubblico”» (il nome ufficiale resta raggiungibile, AGENTS.md p.2), e il suo importo (105,7 mld € nel 2025, misurato nella #37); la cifra della riga è la stessa del dettaglio; la riga mostra «<p>% · <X> mld €» (quota delle spese finali, poi importo) [#37; integrazione aaf06e26]. (selettore: `[data-ledger-row]`, `#sankey-detail`)
-- **HOME-26.** In «Dettagli, metodo e fonte» toccare «Entrate tributarie» → il dettaglio si apre; la × lo chiude [#37]. (selettore: `#detail-close`)
-- **HOME-27.** Scegliere il 2023 → nell'elenco completo dei dettagli, le due righe di variazione, «−3,6% rispetto al 2022» delle entrate e «+2,6%» delle spese, sono tutte e due in `--muted`, la entrata col meno vero e la parola (il rosso scrive un valore negativo, non giudica una variazione ordinaria: README DS); l'importo «Da finanziare» resta nell'inchiostro e il rosso sta solo nella sua barra; nei due temi [#37].
-- **HOME-28.** Ritirato con D38: sul telefono il pulsante «Apri il flusso completo» non c'è più; il conto è il solo elenco (il diagramma ridivideva lo stesso totale in un secondo disegno).
-- **HOME-29.** Da 768 px → il diagramma si vede subito; sotto non ci sono tessere che ripetono le cifre della frase; al loro posto la frase su «Da finanziare» [#37].
-- **HOME-30.** Toccare un flusso o un nodo del diagramma → si apre il dettaglio della voce con il suo grafico nel tempo e la scomposizione; l'indirizzo prende `?detail=<voce>` (e `child`, `leaf` al secondo livello); «← Indietro» risale di un livello, la × chiude [CLAUDE.md]. (selettore: `#account-sankey`, `#sankey-back`, `#detail-close`)
-- **HOME-31.** Aprire in una pagina nuova un indirizzo con `?detail=<voce>` → la home si apre col dettaglio di quella voce già aperto [CLAUDE.md].
-- **HOME-32.** Sul grafico del dettaglio e su «Un dato, tanti anni» → valgono i gesti di SITO-42…SITO-50 [CLAUDE.md]. (selettore: `#detail-chart`, `#history-chart`)
-- **HOME-33.** Aprire «Di più: la serie storica», poi cambiare «Scegli il dato» → grafico e spiegazione di «Un dato, tanti anni» passano al dato scelto [pagina]. (selettore: `#history-measure`)
-- **HOME-34.** Aprire «Di più: la serie storica», poi sotto il grafico di «Un dato, tanti anni» → la cifra dell'anno scelto, detta come previsione definitiva («<anno>, previsione definitiva: <X> mld €») [#37].
-- **HOME-35.** Sotto il conto → due frasi: le cifre sono previsioni definitive (spese autorizzate ed entrate previste, non pagato o incassato) e il link «Il confronto con quanto è stato pagato e incassato è in Previsto e speso →», che porta a /previsto-e-speso; la nota di fonte sta dentro «Dettagli, metodo e fonte» del conto [#37; integrazione aaf06e26]. «previsioni definitive» nella nota porta al vocabolario; «Da finanziare» e «spese autorizzate» portano al vocabolario nella frase sotto il diagramma e nell'elenco del telefono (da confermare all'unione: la #33 collegava la nota vecchia, che la #37 ha riscritto; il ramo d'integrazione fa così in 903cd4a).
-
-### Da non vedere mai
-
-- **HOME-36.** Una sesta scheda nel carosello, la scheda «Dove vanno le mie tasse?» o il contatore «Domanda N di 6» [#37; rev. #24].
-- **HOME-37.** Le pastiglie dei temi sopra il carosello (Tutte, Lo Stato, Dove ti collochi?, E rispetto agli altri?) [#37].
-- **HOME-38.** «Quali movimenti meritano attenzione?» e le bolle delle anomalie [#37; richiesta].
-- **HOME-39.** La griglia «Le altre domande» o il blocco «Altre domande» sulla home: le pagine si trovano nel menu e nel piè di pagina [#37; richiesta]. La scheda che la #30 aggiungeva a quella griglia non deve farla tornare: il viaggio di un euro sta nel menu e nel piè di pagina (da confermare all'unione; il ramo d'integrazione fa così in 83339a9).
-- **HOME-40.** Tessere che ripetono le cifre della frase; la nota lunga di nove righe; una seconda definizione di «Da finanziare», anche con «Dettagli, metodo e fonte» aperto (sul telefono la definizione sta sotto l'elenco completo) [#37; D38].
-- **HOME-41.** L'importo «Da finanziare» scritto in rosso [#37].
-
-### Difetti noti
-
-- **HOME-42.** Alla larghezza più stretta col diagramma (820 px; sul telefono il diagramma non c'è più con D38) il diagramma non taglia i nomi («Entrate tributarie», «Spesa in conto capitale» interi) [#37; D38]. Era un DIFETTO NOTO, corretto nell'integrazione del 1° ottobre 2026.
+- **HOME-53.** Il carosello delle domande, il diagramma di flusso, la striscia «Il bilancio in 4 domande» e il suo rimando in testa, il menu «Anno» [A2].
 
 ## Previsto e speso (`/previsto-e-speso`)
 
@@ -788,10 +753,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-53: il nome accessibile «Tutti gli anni, scelto il <anno>».
 - SITO-54: il confronto parte dall'anno prima; in «A» gli anni fino a «Da» sono disattivati.
 - SITO-57: `?euro=oggi` non passa alle altre pagine.
-- HOME-06: l'ordine delle cinque schede del carosello.
-- HOME-10: frecce disattivate agli estremi.
-- HOME-12: ← e → muovono il carosello solo col fuoco sulla fila.
-- HOME-16: una scheda senza snapshot resta con domanda e fonte.
 - LAV-06, CRE-06: tessere e frase in cima seguono il governo scelto.
 - LAV-07: il tocco su una fascia evidenzia il governo.
 - REG-13: la frase che avverte che la spesa dello Stato non si confronta con le schede sopra.
@@ -822,8 +783,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 ### Da confermare all'unione
 
-- HOME-35: le glosse della nota del conto dopo la riscrittura della #37 (il ramo d'integrazione, 903cd4a, collega «previsioni definitive» nella nota, «Da finanziare» e «spese autorizzate» nella frase sotto il diagramma e nell'elenco).
-- HOME-39: la griglia «Le altre domande» non torna con la scheda del viaggio della #30 (ramo d'integrazione, 83339a9).
 - PES-12: le glosse di /previsto-e-speso dopo la nuova frase-risposta della #38 (ramo d'integrazione, 903cd4a).
 - RIC-02: la frase in cima di /ricchezza con le parole della #39 e le cifre della #34.
 - VOC-17: il collegamento al vocabolario per la rivalutazione su /pensioni, /debito-pubblico e /ricchezza, rimasto senza posto (ramo d'integrazione, 3d7844e: da decidere).

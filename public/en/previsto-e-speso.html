@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
+    <link rel="stylesheet" href="/styles.css?v=277">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -112,7 +112,7 @@
             </details>
           </article>
         </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · How much was planned, and how much actually went out?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en?detail=financingGap">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · How much was planned, and how much actually went out?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en#da-finanziare"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en#da-finanziare">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 
@@ -141,10 +141,10 @@
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-items.js",
         "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
@@ -160,7 +160,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
     </script>
     <!-- caricatore:fine -->
   </body>

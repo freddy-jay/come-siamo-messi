@@ -31,8 +31,8 @@ export type MainPageId =
   | "home";
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
-// anche dentro /debito-pubblico, il carosello delle domande solo in home.
-export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "comeVa" | "euroJourney" | "carousel";
+// anche dentro /debito-pubblico.
+export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "comeVa" | "euroJourney";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -146,7 +146,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
-  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/app/home.js"] }]
+  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]
 ];
 
 export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
@@ -167,17 +167,7 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
     }
   ],
   ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/come-va.js"] }],
-  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }],
-  [
-    "carousel",
-    {
-      selector: "[data-question-carousel]",
-      data: ["/data/debt.json", "/data/pensions.json", "/data/come-va.json", "/data/wealth.json", "/data/income.json"],
-      later: [],
-      charts: false,
-      modules: []
-    }
-  ]
+  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }]
 ];
 
 // La pagina principale del documento: has dice se un selettore c'è (nel browser querySelector,

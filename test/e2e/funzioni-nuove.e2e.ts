@@ -86,7 +86,7 @@ const STOPS: readonly Stop[] = [
     path: "/#conti",
     href: { it: "/#conti", en: "/en#conti" },
     label: { it: "Entrate", en: "Revenue" },
-    question: { it: "Da dove arrivano i soldi e dove finiscono?", en: "Where does the money come from, and where does it go?" }
+    question: { it: "Le entrate bastano per le spese?", en: "Does revenue cover spending?" }
   },
   {
     id: "spending",
@@ -97,8 +97,8 @@ const STOPS: readonly Stop[] = [
   },
   {
     id: "gap",
-    path: "/?detail=financingGap",
-    href: { it: "/?detail=financingGap", en: "/en?detail=financingGap" },
+    path: "/#da-finanziare",
+    href: { it: "/#da-finanziare", en: "/en#da-finanziare" },
     label: { it: "Da finanziare", en: "To be financed" },
     question: { it: "Quanto resta da finanziare?", en: "How much is left to be financed?" }
   },
@@ -113,6 +113,25 @@ const STOPS: readonly Stop[] = [
 
 function stopAfter(stop: Stop): Stop | undefined {
   return STOPS[STOPS.indexOf(stop) + 1];
+}
+
+// Le tappe che portano la striscia: la home (capitoli 1 e 3) è il racconto in quattro domande del
+// modello A2 e non la ha, le sue tappe puntano alle sue domande (#conti, #da-finanziare).
+const STRIP_STOPS = STOPS.filter(stop => stop.id === "spending" || stop.id === "debt");
+
+// Arrivati su una tappa della home: l'ancora c'è ed è in vista.
+async function assertHomeStop(page: Page, stop: Stop): Promise<void> {
+  const anchor = /#([\w-]+)$/.exec(stop.path)?.[1];
+  if (anchor === undefined) throw new E2EError(`la tappa ${stop.id} non ha un'ancora: ${stop.path}`);
+  await page.waitForFunction(
+    id => {
+      const top = document.getElementById(id)?.getBoundingClientRect().top;
+      return top !== undefined && top > -400 && top < 800;
+    },
+    anchor,
+    { timeout: 4000 }
+  );
+  assert.equal(await page.locator(".budget-path").count(), 0, "la home non porta la striscia");
 }
 
 // «Continua: quanto era previsto…?» come lo scrive il sito: dopo i due punti la domanda riparte minuscola.
@@ -176,7 +195,7 @@ async function readStrip(page: Page): Promise<StripReading> {
 
 // La striscia della home passa dal capitolo 1 al 3 quando i dati sono arrivati: si aspetta che dica il capitolo voluto.
 async function waitStrip(page: Page, id: StopId): Promise<void> {
-  await page.waitForFunction(expected => document.querySelector("nav.budget-path")?.getAttribute("data-budget-path") === expected, id, { timeout: 8000 });
+  await page.waitForFunction(expected => document.querySelector("nav.budget-path")?.getAttribute("data-budget-path") === expected, id, { timeout: 5000 });
 }
 
 // Il capitolo di una striscia già letta: tappa con aria-current e testo dei quattro link.
@@ -216,7 +235,7 @@ function assertLanded(page: Page, href: string): void {
 }
 
 for (const lang of ["it", "en"] as const) {
-  for (const stop of STOPS) {
+  for (const stop of STRIP_STOPS) {
     check(
       run,
       "SITO-82",
@@ -233,7 +252,7 @@ for (const lang of ["it", "en"] as const) {
 // ─── SITO-83: «Continua» e le tappe portano dove dicono ──────────────────────────────────────
 
 for (const lang of ["it", "en"] as const) {
-  for (const stop of STOPS) {
+  for (const stop of STRIP_STOPS) {
     const next = stopAfter(stop);
     check(
       run,
@@ -247,17 +266,23 @@ for (const lang of ["it", "en"] as const) {
           return;
         }
         await page.locator("nav.budget-path .next-chapter a").click();
-        await waitStrip(page, next.id);
-        await waitForData(page);
-        assertLanded(page, next.href[lang]);
-        assertStripFor(await readStrip(page), next, lang);
+        if (STRIP_STOPS.includes(next)) {
+          await waitStrip(page, next.id);
+          await waitForData(page);
+          assertLanded(page, next.href[lang]);
+          assertStripFor(await readStrip(page), next, lang);
+        } else {
+          await waitForData(page);
+          assertLanded(page, next.href[lang]);
+          await assertHomeStop(page, next);
+        }
       }
     );
   }
 }
 
 for (const lang of ["it", "en"] as const) {
-  for (const from of STOPS) {
+  for (const from of STRIP_STOPS) {
     check(
       run,
       "SITO-83",
@@ -270,55 +295,34 @@ for (const lang of ["it", "en"] as const) {
           await page.goto(`${origin}${from.href[lang]}`, { waitUntil: "load" });
           await waitStrip(page, from.id);
           await page.locator(`nav.budget-path .budget-path-steps a[href="${target.href[lang]}"]`).click();
-          await waitStrip(page, target.id);
           await waitForData(page);
           assertLanded(page, target.href[lang]);
-          assertStripFor(await readStrip(page), target, lang);
-          if (target.id === "revenue") {
-            // Dalla tappa 1 in poi: «#conti» è la sezione del conto e arriva in vista, non resta sotto.
-            const top = await page.locator("#conti").evaluate(element => element.getBoundingClientRect().top);
-            assert.ok(top > -400 && top < 800, `#conti è in vista (bordo superiore a ${Math.round(top)} px)`);
-          }
+          if (STRIP_STOPS.includes(target)) {
+            await waitStrip(page, target.id);
+            assertStripFor(await readStrip(page), target, lang);
+          } else await assertHomeStop(page, target);
         }
       }
     );
   }
 }
 
-// ─── SITO-84: il rimando in testa alla home ──────────────────────────────────────────────────
+// ─── SITO-84: la home non porta la striscia ──────────────────────────────────────────────────
 
+// Dal modello A2 (28 ottobre 2026) la home è lei stessa il racconto in quattro domande: niente striscia
+// e niente rimando in testa; le tappe 1 e 3 delle altre pagine puntano alle sue domande.
 for (const lang of ["it", "en"] as const) {
-  check(
-    run,
-    "SITO-84",
-    `/ (${lang}): in testa c'è «Il bilancio in 4 domande →» che porta alla striscia nella sezione del conto, solo sulla home`,
-    async ({ open }) => {
-      const page = await open("/", { lang, width: 390, height: 844 });
-      const entry = page.locator(".budget-path-entry a");
-      assert.equal(await entry.count(), 1, "un solo rimando");
-      assert.equal(await entry.getAttribute("href"), "#conti");
-      assert.equal(plain(await entry.innerText()), `${lang === "en" ? "The budget in 4 questions" : "Il bilancio in 4 domande"} →`);
-      assert.equal(await entry.isVisible(), true, "si vede");
-      assert.ok((await entry.evaluate(element => element.getBoundingClientRect().height)) >= 44, "bersaglio di almeno 44 px");
-      await entry.click();
-      await settle(page);
-      assert.equal(new URL(page.url()).hash, "#conti");
-      const reading = await readStrip(page);
-      assert.equal(reading.insideContiSection, true, "la striscia sta nella sezione del conto");
-      // Lo scorrimento verso «#conti» è morbido e dura una frazione di secondo: si aspetta che arrivi.
-      await page.waitForFunction(() => Math.abs(document.querySelector("#conti")?.getBoundingClientRect().top ?? 9999) < 200, undefined, { timeout: 4000 });
-      for (const other of ["/previsto-e-speso", "/debito-pubblico"] as const) {
-        const second = await open(other, { lang, width: 390, height: 844 });
-        assert.equal(await second.locator(".budget-path-entry").count(), 0, `${other}: nessun rimando in testa`);
-      }
-    }
-  );
+  check(run, "SITO-84", `/ (${lang}): niente striscia «Il bilancio in 4 domande» e niente rimando in testa`, async ({ open }) => {
+    const page = await open("/", { lang, width: 390, height: 844 });
+    assert.equal(await page.locator(".budget-path, .budget-path-entry").count(), 0);
+    for (const id of ["conti", "da-finanziare"]) assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} c'è`);
+  });
 }
 
 // ─── SITO-85: bersagli di almeno 44 px ───────────────────────────────────────────────────────
 
 for (const width of [390, 820, 1280] as const) {
-  for (const stop of STOPS) {
+  for (const stop of STRIP_STOPS) {
     check(
       run,
       "SITO-85",
@@ -341,41 +345,11 @@ for (const width of [390, 820, 1280] as const) {
   }
 }
 
-// ─── SITO-86: aprire «Da finanziare» sulla home sposta il capitolo ───────────────────────────
-
-for (const lang of ["it", "en"] as const) {
-  check(
-    run,
-    "SITO-86",
-    `/ a 390 px (${lang}): aprire «Da finanziare» porta la striscia al capitolo 3, chiuderlo la riporta al capitolo 1`,
-    async ({ open }) => {
-      const page = await open("/", { lang, width: 390, height: 844 });
-      await waitStrip(page, "revenue");
-      // Sul telefono l'elenco corto non ha «Da finanziare»: la riga sta nell'elenco completo, nei «Dettagli» del conto.
-      await page.locator("#account-details > summary").click();
-      await settle(page);
-      await page.locator('[data-account-ledger-full] button[data-account-id="financingGap"]').click();
-      await settle(page);
-      assert.equal(new URL(page.url()).searchParams.get("detail"), "financingGap", "l'indirizzo scrive ?detail=financingGap");
-      assert.equal(await page.locator("#sankey-detail").isVisible(), true, "il dettaglio si apre");
-      await waitStrip(page, "gap");
-      const gap = STOPS[2];
-      assert.ok(gap !== undefined);
-      assertStripFor(await readStrip(page), gap, lang);
-      await page.locator("#detail-close").click();
-      await settle(page);
-      await waitStrip(page, "revenue");
-      const revenue = STOPS[0];
-      assert.ok(revenue !== undefined);
-      assertStripFor(await readStrip(page), revenue, lang);
-      assert.equal(new URL(page.url()).searchParams.get("detail"), null, "l'indirizzo non ha più ?detail=");
-    }
-  );
-}
+// ─── SITO-86: ritirato con la home A2 (la home non porta la striscia, SITO-84) ───────────────
 
 // ─── SITO-87: senza JavaScript la striscia è già nell'HTML ───────────────────────────────────
 
-for (const stop of STOPS.filter(item => item.id !== "gap")) {
+for (const stop of STRIP_STOPS) {
   for (const lang of ["it", "en"] as const) {
     check(run, "SITO-87", `${stop.path} (${lang}) senza JavaScript: la striscia c'è già, tappa e «Continua» giusti`, async ({ open }) => {
       const page = await open(stop.path, { lang, javaScript: false });
@@ -1096,6 +1070,13 @@ const perResident = ((): { year: number; population: number; euro: number } => {
 
 const PER_HEAD = '[data-lead="account-per-head"]';
 
+// Dalla home A2 la riga per abitante sta nei dettagli della domanda 1 («Le entrate bastano per le spese?»).
+// Senza JavaScript settle() non si può chiamare (valuta codice nella pagina): lì basta il clic.
+async function openGapDetails(page: Page, javaScript = true): Promise<void> {
+  await page.locator("#da-finanziare .card-details > summary").click();
+  if (javaScript) await settle(page);
+}
+
 async function perHeadVisible(page: Page): Promise<boolean> {
   return page.locator(PER_HEAD).isVisible();
 }
@@ -1107,12 +1088,11 @@ for (const lang of ["it", "en"] as const) {
     `/ (${lang}): sotto la cifra del conto c'è «circa ${italian(perResident.euro, 0)} € di spese autorizzate per abitante», calcolata sullo snapshot, e i dettagli ne dicono i due ingressi`,
     async ({ open }) => {
       const page = await open("/", { lang, width: 390, height: 844 });
-      assert.equal(await perHeadVisible(page), true, "la riga si vede sull'ultimo anno, con «Come pubblicato»");
+      await openGapDetails(page);
+      assert.equal(await perHeadVisible(page), true, "la riga si vede nei dettagli della domanda 1");
       const line = plain(await page.locator(PER_HEAD).innerText());
       if (lang === "it") assert.equal(line, plain(`circa ${italian(perResident.euro, 0)} € di spese autorizzate per abitante · calcolo del portale`));
       else assert.equal(line, plain(`about €${formatted(perResident.euro, 0, "en-GB")} of authorised spending per resident · a portal calculation`));
-      await page.locator("#account-details > summary").click();
-      await settle(page);
       const method = plain(await page.locator('[data-lead="account-per-head-method"]').innerText());
       assert.ok(
         method.includes(lang === "it" ? italian(perResident.population, 0) : formatted(perResident.population, 0, "en-GB")),
@@ -1126,6 +1106,7 @@ for (const lang of ["it", "en"] as const) {
 
 check(run, "HOME-43", "/ senza JavaScript: la riga per abitante è già nell'HTML, con la cifra dello snapshot", async ({ open }) => {
   const page = await open("/", { javaScript: false });
+  await openGapDetails(page, false);
   assert.equal(await perHeadVisible(page), true);
   assert.equal(
     plain(await page.locator(PER_HEAD).innerText()),
@@ -1133,35 +1114,16 @@ check(run, "HOME-43", "/ senza JavaScript: la riga per abitante è già nell'HTM
   );
 });
 
-check(run, "HOME-44", "/: scegliendo un altro anno la riga per abitante non si vede, tornando all'ultimo si vede di nuovo, la stessa", async ({ open }) => {
-  const page = await open("/", { width: 390, height: 844 });
-  const latest = String(perResident.year);
-  await page.locator("#account-details > summary").click();
-  await settle(page);
-  const years = await page.locator("#account-year option").evaluateAll(options => options.map(option => option.getAttribute("value") ?? ""));
-  const other = years.find(year => year !== latest);
-  assert.ok(other !== undefined, "c'è un altro anno da scegliere");
-  const before = plain(await page.locator(PER_HEAD).innerText());
-  await page.locator("#account-year").selectOption(other);
-  await settle(page);
-  assert.equal(await perHeadVisible(page), false, `col ${other} la riga non si vede`);
-  await page.locator("#account-year").selectOption(latest);
-  await settle(page);
-  assert.equal(await perHeadVisible(page), true, `col ${latest} la riga si vede di nuovo`);
-  assert.equal(plain(await page.locator(PER_HEAD).innerText()), before, "ed è la stessa");
-});
+// HOME-44 è ritirato con la home A2: il menu «Anno» non c'è più, la home dice solo l'ultimo rendiconto.
 
-check(run, "HOME-45", "/: con «Rivalutato a oggi» la riga per abitante non si vede, con «Come pubblicato» sì", async ({ open }) => {
+check(run, "HOME-45", "/: «Rivalutato a oggi» nella scheda scura cambia il grafico, non la riga per abitante, che è come pubblicata", async ({ open }) => {
   const page = await open("/", { width: 390, height: 844 });
+  await openGapDetails(page);
   const before = plain(await page.locator(PER_HEAD).innerText());
-  await page.locator("#account-details > summary").click();
+  await page.locator("#sempre-cosi .card-details > summary").click();
   await settle(page);
   await toggleEuroSwitch(valueSwitch(page));
   await settle(page);
   assert.equal(await valueSwitch(page).locator('[data-value-mode="real"]').getAttribute("aria-pressed"), "true", "«Rivalutato a oggi» è scelto");
-  assert.equal(await perHeadVisible(page), false, "rivalutato: la riga non si vede");
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  assert.equal(await perHeadVisible(page), true, "come pubblicato: la riga si vede di nuovo");
-  assert.equal(plain(await page.locator(PER_HEAD).innerText()), before, "ed è la stessa");
+  assert.equal(plain(await page.locator(PER_HEAD).innerText()), before, "la riga per abitante resta quella");
 });

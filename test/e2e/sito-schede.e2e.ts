@@ -230,21 +230,7 @@ toConfirm(run, "SITO-42", "/pensioni, scheda del finanziamento: scegliendo un an
   assert.deepEqual(pressed, ["generalGovernment"]);
 });
 
-check(run, "SITO-42", "la home, andamento: toccare un anno porta la cifra e il confronto a quell'anno", async ({ open }) => {
-  const page = await open("/", sizeFor(1280));
-  // La serie storica sta dietro «Di più: la serie storica» (D38), chiuso all'apertura.
-  await page.locator("#history-more").evaluate(element => {
-    if (element instanceof HTMLDetailsElement) element.open = true;
-  });
-  await settle(page);
-  const chart = page.locator("#history-chart");
-  await chart.scrollIntoViewIfNeeded();
-  const before = await chartYears(chart);
-  await clickYear(page, chart, 2010);
-  assert.equal((await chartYears(chart)).selected, 2010);
-  assert.notEqual(before.selected, 2010);
-  assert.match(normalizeText(await page.locator("#history-comparison").innerText()), /2010/);
-});
+// SITO-42 sulla home è ritirato con la home A2: il grafico «Un dato, tanti anni» non c'è più (DEB-07 e PEN-07 lo coprono).
 
 // SITO-72 (corretto, D31): a 390 px il punto dell'anno scelto è disegnato anche sulle serie lunghe.
 for (const timeline of TIMELINES.slice(0, 2)) {
@@ -379,34 +365,7 @@ check(
   }
 );
 
-check(
-  run,
-  "SITO-47",
-  "home, «Saldo primario»: valori di segno opposto, nessuna percentuale e una riga che dice perché; due negativi, la percentuale sulla grandezza con la sua nota",
-  async ({ open }) => {
-    const page = await open("/", sizeFor(1280));
-    await page.locator("#history-more").evaluate(element => {
-      if (element instanceof HTMLDetailsElement) element.open = true;
-    });
-    await settle(page);
-    await page.locator("#history-measure").selectOption("primaryBalance");
-    const chart = page.locator("#history-chart");
-    await chart.scrollIntoViewIfNeeded();
-    await keyYear(page, chart, 2019);
-    await page.keyboard.press("Shift+ArrowRight");
-    const opposite = await compareText(chart);
-    assert.match(opposite, /2019 → 2020/, `confronto: «${opposite}»`);
-    assert.doesNotMatch(opposite, /%/, "valori di segno opposto: nessuna percentuale");
-    assert.match(opposite, /cambia segno/, "e una riga dice perché");
-    await page.keyboard.press("Escape");
-    await keyYear(page, chart, 2021);
-    await page.keyboard.press("Shift+ArrowRight");
-    const negative = await compareText(chart);
-    assert.match(negative, /2021 → 2022/, `confronto: «${negative}»`);
-    assert.match(negative, /%/, "due valori negativi: la percentuale c'è");
-    assert.match(negative, /saldo negativo/, "con la sua nota");
-  }
-);
+// SITO-47 (valori di segno opposto) girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
 
 check(
   run,

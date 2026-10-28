@@ -1597,35 +1597,32 @@ async function exampleFigure(page: Page, kind: ExampleKind): Promise<number> {
 // Un solo test per il codice: dentro, ogni pagina nelle due lingue, con e senza JavaScript (anche la
 // copia statica del piè di pagina di /viaggio-di-un-euro, che il link «Vocabolario» non l'aveva), e
 // l'h1 e il menu della pagina stessa.
-check(
-  run,
-  "VOC-01",
-  "l'h1 è «Che cosa vuol dire?», non è nel menu, e il link «Vocabolario» sta nel piè di pagina di ogni pagina, anche statico",
-  async ({ open }) => {
-    for (const lang of LANGS_BOTH) {
-      const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
-      const expected = lang === "it" ? "Che cosa vuol dire?" : "What does it mean?";
-      assert.equal((await firstScreen(page)).h1, expected);
-      const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-      assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
-      const tax = await open("/le-mie-tasse", { lang });
-      const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-      assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
-    }
-    const missing: string[] = [];
-    for (const lang of LANGS_BOTH) {
-      for (const entry of SITE_PAGES) {
-        for (const javaScript of [true, false]) {
-          const page = await open(entry.path, { lang, javaScript });
-          const links = await page.locator("footer a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-          const wanted = lang === "it" ? "/vocabolario" : "/en/vocabolario";
-          if (!links.includes(wanted)) missing.push(`${lang} ${entry.path} ${javaScript ? "disegnato" : "statico"}`);
-        }
-      }
-    }
-    assert.deepEqual(missing, [], "pagine senza il link «Vocabolario» nel piè di pagina");
+check(run, "VOC-01", "l'h1 è «Che cosa vuol dire?» e non è nel menu; /le-mie-tasse ha le sue parole collegate", async ({ open }) => {
+  for (const lang of LANGS_BOTH) {
+    const page = await open(VOCABULARY, { lang, width: 1280, height: 900 });
+    const expected = lang === "it" ? "Che cosa vuol dire?" : "What does it mean?";
+    assert.equal((await firstScreen(page)).h1, expected);
+    const groupLinks = await page.locator("#primary-nav .nav-group-links a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    assert.ok(!groupLinks.some(href => href.includes("vocabolario")), "il vocabolario non è nei gruppi del menu");
+    const tax = await open("/le-mie-tasse", { lang });
+    const hrefs = await tax.locator('a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+    assert.ok(hrefs.length >= 2, "le parole collegate di /le-mie-tasse");
   }
-);
+});
+
+// Il link «Vocabolario» nel piè di pagina, una pagina e una lingua per controllo (ognuno sta nei 10 secondi).
+for (const lang of LANGS_BOTH) {
+  for (const entry of SITE_PAGES) {
+    check(run, "VOC-01", `${entry.path} (${lang}): il link «Vocabolario» sta nel piè di pagina, disegnato e statico`, async ({ open }) => {
+      const wanted = lang === "it" ? "/vocabolario" : "/en/vocabolario";
+      for (const javaScript of [true, false]) {
+        const page = await open(entry.path, { lang, javaScript });
+        const links = await page.locator("footer a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+        assert.ok(links.includes(wanted), `${javaScript ? "disegnato" : "statico"}: manca ${wanted}`);
+      }
+    });
+  }
+}
 
 check(run, "VOC-02", "la prima frase dice quante parole ci sono e quante hanno un esempio (IT e EN)", async ({ open }) => {
   for (const lang of LANGS_BOTH) {

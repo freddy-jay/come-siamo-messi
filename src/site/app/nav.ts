@@ -68,7 +68,7 @@ export const NAV_LINKS = [
     href: "/#conti",
     group: "stato",
     label: t`I conti`,
-    question: t`Da dove arrivano i soldi e dove finiscono?`,
+    question: t`Le entrate bastano per le spese?`,
     blurb: t`Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.`
   },
   {

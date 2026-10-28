@@ -25,16 +25,11 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=277">
+    <link rel="stylesheet" href="/styles.css?v=277">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -69,152 +64,125 @@
     </header>
 
     <main id="contenuto">
-      <section class="hero" id="top">
-        <div class="hero-copy">
-          <!-- Il titolo e una riga che dice che cos'è il sito e da dove vengono i numeri: senza, la
-               prima schermata non lo diceva mai. Sul telefono la prima scheda e la sua cifra restano
-               nella prima schermata. -->
+      <!-- La home sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda del sito, la risposta in una
+           frase, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
+           scripts/build-leads.ts da src/site/home-model.ts: la pagina si legge senza JavaScript. -->
+      <section class="home-hero" id="conti">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Il bilancio dello Stato</p>
           <h1>Come siamo messi?</h1>
-          <p class="hero-lead">I conti pubblici dell’Italia spiegati con i dati ufficiali: Ragioneria generale dello Stato, ISTAT, Eurostat, Banca d’Italia, Dipartimento delle Finanze e Conti pubblici territoriali.</p>
-          <!-- Il carosello delle domande: una scheda per pagina, con la risposta in cifre.
-               Lo disegna app.js (src/site/app/questions.ts) appena la home si carica. -->
-          <div class="question-carousel" data-question-carousel>
-            <div class="question-head"><p class="question-counter" data-question-counter="">Domanda 1 di 5</p>
-            <div class="question-steps">
-            <button type="button" class="question-step" data-question-step="-1" aria-label="Domanda precedente"><span aria-hidden="true">‹</span></button>
-            <button type="button" class="question-step" data-question-step="1" aria-label="Domanda successiva"><span aria-hidden="true">›</span></button></div>
-            </div><div class="question-track" data-question-track="">
-            <article class="question-slide" data-slide="0">
-            <p class="question-slide-source">Debito pubblico · Eurostat</p>
-            <h2>Quanto debito abbiamo e chi lo possiede?</h2>
-            <p class="question-slide-value" data-slide-value="" data-lead="card-debt-value">3.095,9 mld €</p>
-            <p class="question-slide-lead" data-slide-lead="" data-lead="card-debt-sentence">a fine 2025: il 137% di quello che l’Italia produce in un anno.</p>
-            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto debito abbiamo e chi lo possiede?"></div>
-            <div class="question-slide-actions">
-            <a class="question-slide-open" href="/debito-pubblico">Apri la pagina</a></div>
-            </article>
-            <article class="question-slide" data-slide="1">
-            <p class="question-slide-source">Pensioni · Eurostat</p>
-            <h2>Quanto costano le pensioni e chi le paga?</h2>
-            <p class="question-slide-value" data-slide-value="" data-lead="card-pensions-value">350,4 mld €</p>
-            <p class="question-slide-lead" data-slide-lead="" data-lead="card-pensions-sentence">di pensioni nel 2024: vecchiaia, superstiti e invalidità messe insieme.</p>
-            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto costano le pensioni e chi le paga?"></div>
-            <div class="question-slide-actions">
-            <a class="question-slide-open" href="/pensioni">Apri la pagina</a></div>
-            </article>
-            <article class="question-slide" data-slide="2">
-            <p class="question-slide-source">Lavoro · Eurostat</p>
-            <h2>Come cambia il lavoro in Italia?</h2>
-            <p class="question-slide-value" data-slide-value="" data-lead="card-labour-value">23,4 milioni</p>
-            <p class="question-slide-lead" data-slide-lead="" data-lead="card-labour-sentence">di persone al lavoro nel T2 2026, fra dipendenti e autonomi.</p>
-            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Come cambia il lavoro in Italia?"></div>
-            <div class="question-slide-actions">
-            <a class="question-slide-open" href="/lavoro">Apri la pagina</a></div>
-            </article>
-            <article class="question-slide" data-slide="3">
-            <p class="question-slide-source">Ricchezza · Banca d’Italia</p>
-            <h2>Quanto sono ricche le famiglie italiane?</h2>
-            <p class="question-slide-value" data-slide-value="" data-lead="card-wealth-value">178.262 €</p>
-            <p class="question-slide-lead" data-slide-lead="" data-lead="card-wealth-sentence">è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.</p>
-            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto sono ricche le famiglie italiane?"></div>
-            <div class="question-slide-actions">
-            <a class="question-slide-open" href="/ricchezza">Apri la pagina</a></div>
-            </article>
-            <article class="question-slide" data-slide="4">
-            <p class="question-slide-source">Redditi · MEF, Dipartimento delle Finanze</p>
-            <h2>Quanto dichiarano gli italiani, e tu dove ti collochi?</h2>
-            <p class="question-slide-value" data-slide-value="" data-lead="card-income-value">da 20.000 a 26.000 €</p>
-            <p class="question-slide-lead" data-slide-lead="" data-lead="card-income-sentence">è la classe del contribuente a metà classifica nell’anno d’imposta 2024: metà dei 42,8 milioni che dichiarano sta sotto.</p>
-            <div class="question-slide-spark" data-slide-spark="" role="img" aria-label="Andamento degli ultimi anni: Quanto dichiarano gli italiani, e tu dove ti collochi?"></div>
-            <div class="question-slide-actions">
-            <a class="question-slide-open" href="/redditi">Apri la pagina</a></div>
-            </article></div>
-            <div class="question-dots" role="group" aria-label="Vai a una domanda" data-question-dots=""></div>
-          </div>
-          <p class="budget-path-entry"><a href="#conti">Il bilancio in 4 domande&nbsp;→</a></p>
+          <p class="home-lead"><b data-lead="home-lead">Nel 2025 lo Stato ha autorizzato 941,6 mld € di spese e prevede 754,6 mld € di entrate: 186,9 mld € restano da finanziare.</b></p>
+          <p class="home-source">Ragioneria generale dello Stato (MEF), rendiconto <span data-lead="home-year">2025</span>. Sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: spese autorizzate ed entrate previste, non pagamenti.</p>
         </div>
-      </section>
-
-      <section class="accounts-section" id="conti">
-        <div class="sankey-shell">
-          <!-- La domanda del menu e la risposta, prima dell'anno e della rivalutazione. Testo di riserva
-               con i numeri dello snapshot: app.js lo riscrive per l'anno e la lettura scelti. -->
-          <div class="account-head">
-            <h2>Da dove arrivano i soldi e dove finiscono?</h2>
-            <p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">2025, spese autorizzate dal bilancio dello Stato</span><b data-lead="account-card-value">941,6 mld €</b><small data-account-value-note hidden></small><small data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</small></p>
-          </div>
-          <button class="sankey-back" id="sankey-back" type="button" hidden>← Indietro</button>
-          <div class="inflation-panel" id="inflation-panel" hidden>
-            <button class="inflation-panel-close" id="inflation-panel-close" type="button" aria-label="Chiudi la spiegazione">×</button>
-            <div class="inflation-note-copy">
-              <p class="eyebrow"><span></span> Un numero, due letture</p>
-              <h2>100 euro di ieri non sono 100 euro di oggi.</h2>
-              <p>Con gli anni i prezzi salgono, quindi con gli stessi euro si comprano meno cose. “Come pubblicato” mostra le cifre così come il MEF le ha registrate all’epoca. “<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>” le traduce in euro di oggi con l’indice ISTAT dei prezzi: così puoi confrontare anni lontani senza farti ingannare dall’<a class="term-link" href="/vocabolario#inflazione">inflazione</a>.</p>
-              <p class="inflation-note-source" id="inflation-source"></p>
-            </div>
-            <div class="inflation-note-demo" id="inflation-example" aria-label="Esempio di rivalutazione monetaria"></div>
-          </div>
-          <div class="account-ledger" data-account-ledger></div>
-          <div class="sankey-scroll account-flow-visual" id="account-flow-visual">
-            <div id="account-sankey" class="sankey-echart" role="img" aria-label="Flusso dalle entrate alle spese dello Stato"></div>
-          </div>
-          <p class="visually-hidden" id="sankey-summary"></p>
-          <section class="sankey-detail" id="sankey-detail" hidden>
-            <button class="detail-close" id="detail-close" type="button" aria-label="Chiudi approfondimento">×</button>
-            <div class="detail-copy" id="detail-copy"></div>
-            <div class="detail-history">
-              <div id="detail-chart" class="analysis-echart detail-echart" role="img" aria-label="Andamento della categoria selezionata"></div>
-              <p class="visually-hidden" id="detail-chart-summary" aria-live="polite"></p>
-            </div>
-            <div class="detail-breakdown" id="detail-breakdown"></div>
-          </section>
-          <p class="account-flow-note" data-account-flow-note></p>
-          <details class="card-details account-details" id="account-details">
+        <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
+          <p class="thread-question">Domanda 1 di 4</p>
+          <h2 id="da-finanziare-title">Le entrate bastano per le spese?</h2>
+          <div class="playground-answer"><div><span data-lead="home-gap-label">Da finanziare nel 2025</span><b data-lead="home-gap-value">186,9 mld €</b><small data-lead="home-gap-note">le spese autorizzate che le entrate previste non coprono</small></div></div>
+          <ol class="bar-rows answer-bars" aria-label="Spese autorizzate ed entrate previste, sulla stessa scala">
+            <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-bar-spending-label">Spese autorizzate</span><span class="bar-row-figure" data-lead="home-bar-spending-value">941,6 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-bar-spending" style="width:100%"></span></span></li>
+            <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-bar-revenue-label">Entrate previste</span><span class="bar-row-figure" data-lead="home-bar-revenue-value">754,6 mld €</span><span class="bar-row-track answer-gap-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-bar-revenue" style="width:80.1%"></span><span class="answer-gap" data-lead-width="home-bar-gap" style="width:19.9%"></span></span><span class="answer-gap-label" data-lead="home-gap-bar-label">186,9 mld € da finanziare</span></li>
+          </ol>
+          <p class="card-caption">Non è il deficit di cui parlano i giornali: quello lo calcola Eurostat su tutta la pubblica amministrazione, con altre regole.</p>
+          <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body">
-              <div class="sankey-toolbar">
-                <div><span class="live-dot"></span><strong id="account-edition">Rendiconto …</strong></div>
-                <div class="sankey-toolbar-actions">
-                  <label class="sankey-year" for="account-year"><span>Anno</span><select id="account-year"></select></label>
-                  <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
-                    <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-                    <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-                  </div>
-                  <span class="sankey-hint">Apri un flusso per vedere il dettaglio · miliardi di euro</span>
-                </div>
-              </div>
-              <div class="account-ledger account-ledger-full" data-account-ledger-full></div>
-              <p class="account-interest-note" data-account-interest-note></p>
-              <div class="account-source-note">
-                <p>Le cifre sono <a class="term-link" href="/vocabolario#previsione-definitiva">previsioni definitive</a>: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato. <a href="/previsto-e-speso">Il confronto con quanto è stato pagato e incassato è in Previsto e speso&nbsp;→</a></p>
-                <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 25 settembre 2026, letta il 22 ottobre 2026), arrotondate alle decine di euro. La riga compare solo sul 2025 e con «Come pubblicato».</p>
-                <div id="account-source-links"></div>
-              </div>
+              <p>«Da finanziare» è il saldo netto da finanziare del rendiconto: le spese finali autorizzate meno le entrate finali previste, tutte e due previsioni definitive. Lo Stato lo copre con nuovi prestiti, cioè emettendo titoli del debito.</p>
+              <p data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</p>
+              <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 25 settembre 2026, letta il 22 ottobre 2026), arrotondate alle decine di euro. La cifra è come pubblicata.</p>
+              <p><a href="/previsto-e-speso">Quanto è stato pagato e incassato davvero: Previsto e speso&nbsp;→</a></p>
+              <div data-home-sources></div>
             </div>
           </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="dove-vanno">
+          <p class="thread-question">Domanda 2 di 4</p>
+          <h2 id="dove-vanno-title" data-lead="home-missions-question">E dove vanno i 941,6 miliardi?</h2>
+          <article class="analysis-card step-card" aria-labelledby="dove-vanno-title">
+            <div class="step-card-answer">
+              <div class="playground-answer"><div><span data-lead="home-missions-label">Il capitolo più grande, 2025</span><b data-lead="home-missions-value">154,1 mld €</b><small data-lead="home-missions-note">Soldi a Regioni e Comuni (dentro c’è la sanità)</small></div></div>
+              <p class="step-card-rest" data-lead="home-missions-rest">Le altre 26 missioni insieme: 185,7 mld €.</p>
+              <p class="step-card-link"><a href="/le-mie-tasse">Quanto ci metti tu? Dove vanno le mie tasse&nbsp;→</a></p>
+            </div>
+            <ul class="bar-rows answer-bars" aria-label="Le otto missioni di spesa più grandi, sulla stessa scala; tocca una riga per il nome nel rendiconto">
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-1-name">Soldi a Regioni e Comuni (dentro c’è la sanità)</span><span class="bar-row-figure" data-lead="home-mission-1-value">154,1 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-mission-1" style="width:100%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-2-name">Fisco, rimborsi d’imposta e macchina finanziaria</span><span class="bar-row-figure" data-lead="home-mission-2-value">132,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-2" style="width:85.8%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-2-official">Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica</span>». <span data-lead="home-mission-2-example">La macchina fiscale e finanziaria dello Stato: Agenzia delle Entrate e riscossione, rimborsi d’imposta ai contribuenti, gestione delle partecipazioni pubbliche.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-3-name">Pensioni: i trasferimenti dello Stato all’INPS</span><span class="bar-row-figure" data-lead="home-mission-3-value">122,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-3" style="width:79.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-3-official">Politiche previdenziali</span>». <span data-lead="home-mission-3-example">I trasferimenti dello Stato all’INPS: coprono la parte di pensioni e assegni sociali che i contributi dei lavoratori non bastano a pagare.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interessi sul debito pubblico</span><span class="bar-row-figure" data-lead="home-mission-4-value">99,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:64.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-5-name">Incentivi e sostegni alle imprese</span><span class="bar-row-figure" data-lead="home-mission-5-value">85,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-5" style="width:55.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-5-official">Competitività e sviluppo delle imprese</span>». <span data-lead="home-mission-5-example">Incentivi alle imprese: crediti d’imposta, fondi di garanzia per i prestiti, sostegni a settori in crisi o strategici.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-6-name">Assegno unico, povertà e disabilità</span><span class="bar-row-figure" data-lead="home-mission-6-value">67,1 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-6" style="width:43.6%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-6-official">Diritti sociali, politiche sociali e famiglia</span>». <span data-lead="home-mission-6-example">I sostegni alle persone: assegno unico per i figli, misure contro la povertà come l’assegno di inclusione, sostegni per la disabilità e la non autosufficienza.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-7-name">Scuola</span><span class="bar-row-figure" data-lead="home-mission-7-value">58,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-7" style="width:37.7%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-7-official">Istruzione scolastica</span>». <span data-lead="home-mission-7-example">La scuola: gli stipendi di maestri e professori, il funzionamento degli istituti, il sostegno agli alunni con disabilità.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-8-name">Unione europea, ambasciate e cooperazione</span><span class="bar-row-figure" data-lead="home-mission-8-value">37,7 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-8" style="width:24.4%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-8-official">L&#39;Italia in Europa e nel mondo</span>». <span data-lead="home-mission-8-example">Il contributo dell’Italia al bilancio dell’Unione europea, le ambasciate e i consolati, la cooperazione allo sviluppo.</span></p></details></li>
+            </ul>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le missioni sono i grandi capitoli in cui il rendiconto divide la spesa: ogni cifra somma la spesa corrente e quella in conto capitale della missione. I nomi sono riscritti dal portale; il nome ufficiale è nella riga aperta. Gli esempi sono indicativi: una missione contiene centinaia di capitoli.</p><p>Gli interessi qui sono la missione «Debito pubblico». In Debito pubblico e in In un grafico c’è la riga «Spese per interessi» dei saldi del rendiconto: due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive.</p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="da-dove-arrivano">
+          <p class="thread-question">Domanda 3 di 4</p>
+          <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">E da dove arrivano i 754,6?</h2>
+          <article class="analysis-card step-card" aria-labelledby="da-dove-arrivano-title">
+            <div class="step-card-answer">
+              <div class="playground-answer"><div><span data-lead="home-taxes-label">L’entrata più grande, 2025</span><b data-lead="home-taxes-value">244,8 mld €</b><small data-lead="home-taxes-note">IRPEF, l’imposta sul reddito delle persone</small></div></div>
+              <p class="step-card-rest" data-lead="home-taxes-rest">Le altre imposte insieme: 60,1 mld €. Le altre entrate (multe, dividendi, rimborsi): 102,7 mld €.</p>
+            </div>
+            <ul class="bar-rows answer-bars" aria-label="Le cinque imposte più grandi, sulla stessa scala; tocca una riga per il nome nel rendiconto">
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-1-name">IRPEF, l’imposta sul reddito delle persone</span><span class="bar-row-figure" data-lead="home-tax-1-value">244,8 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-tax-1" style="width:100%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-2-name">IVA, l’imposta su quello che si compra</span><span class="bar-row-figure" data-lead="home-tax-2-value">206,5 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-tax-2" style="width:84.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-2-official">Imposta sul valore aggiunto</span>».</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-3-name">IRES, l’imposta sugli utili delle società</span><span class="bar-row-figure" data-lead="home-tax-3-value">64,0 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-tax-3" style="width:26.2%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-3-official">Imposta sul reddito delle società</span>».</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-4-name">Imposte sostitutive sui redditi</span><span class="bar-row-figure" data-lead="home-tax-4-value">44,9 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-tax-4" style="width:18.4%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-4-official">Imposte sostitutive sui redditi</span>».</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-5-name">Accise su carburanti ed energia</span><span class="bar-row-figure" data-lead="home-tax-5-value">31,6 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-tax-5" style="width:12.9%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-5-official">Accise su energia e oli minerali</span>».</p></details></li>
+            </ul>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le imposte sono le entrate tributarie del rendiconto per voce, previsioni definitive. I nomi sono riscritti dal portale; il nome ufficiale è nella riga aperta. «Le altre entrate» sono le entrate finali che non sono imposte: multe, dividendi, rimborsi e vendite di beni.</p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="sempre-cosi">
+          <p class="thread-question">Domanda 4 di 4</p>
+          <h2 id="sempre-cosi-title">È sempre stato così?</h2>
+          <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
+            <div class="playground-answer"><div><span data-lead="home-history-label">Da finanziare, dal 2003 al 2025</span><b class="wordy" data-lead="home-history-answer">No. Fino al 2019 restavano da finanziare fra 18 e 78 mld € l’anno. Nel 2020 337,7, e da allora mai meno di 178.</b></div></div>
+            <div class="stage-echart home-history-chart" id="home-history-chart" role="img" aria-label="Da finanziare, anno per anno"></div>
+            <p class="card-caption">Saldo netto da finanziare, previsioni definitive del rendiconto, in euro dell’anno. La frase in cima dice le cifre come pubblicate.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body">
+                <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Correggi i valori per l’inflazione">
+                  <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
+                  <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
+                </div>
+                <p>Ogni punto è il saldo netto da finanziare di quell’anno: spese finali autorizzate meno entrate finali previste (Ragioneria generale dello Stato, rendiconto). Con «<a class="term-link" href="/vocabolario#rivalutato-a-oggi">Rivalutato a oggi</a>» gli importi passano in euro di oggi con l’indice ISTAT dei prezzi.</p>
+              </div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="home-questions" aria-labelledby="home-questions-title">
+        <h2 id="home-questions-title">Altre domande che puoi fare</h2>
+        <div class="next-grid">
+          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3></a>
+          <a href="/in-un-grafico"><span>In un grafico</span><h3>Che cosa dicono i conti, in un grafico?</h3></a>
+          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a>
+          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3></a>
+          <a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3></a>
+          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3></a>
+          <a href="/lavoro"><span>Lavoro</span><h3>Come cambia il lavoro in Italia?</h3></a>
+          <a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3></a>
+          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3></a>
+          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3></a>
+          <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h3></a>
+          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3></a>
+          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3></a>
+          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto è diseguale l’Italia?</h3></a>
         </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="revenue"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 1 di 4 · Da dove arrivano i soldi e dove finiscono?</p><ol class="budget-path-steps"><li><a href="/#conti" aria-current="step"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/?detail=financingGap"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/previsto-e-speso">Continua: quanto era previsto e quanto è uscito davvero?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
-
-      <section class="trend-section" id="andamento">
-        <details class="page-detail" id="history-more">
-          <summary>Di più: la serie storica</summary>
-          <div class="history-panel">
-            <div class="history-copy">
-              <p class="eyebrow"><span></span> Approfondimento</p>
-              <h3>Un dato, tanti anni.</h3>
-              <p id="history-explanation"></p>
-              <label for="history-measure"><span>Scegli il dato</span><select id="history-measure"></select></label>
-              <p class="history-summary-note" id="history-summary"></p>
-            </div>
-            <div class="history-visual">
-              <div id="history-chart" class="analysis-echart history-echart" role="img" aria-label="Andamento storico del conto dello Stato"></div>
-            </div>
-            <div class="history-comparison" id="history-comparison"></div>
-          </div>
-        </details>
-      </section>
-
     </main>
 
     <footer data-footer>
@@ -231,38 +199,37 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
-        "/app/analyses.js",
-        "/app/budget.js",
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
         "/app/format.js",
-        "/app/home.js",
         "/app/i18n.js",
         "/app/inflation-note.js",
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-path.js",
+        "/budget-items.js",
         "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
-        "/glossary.js",
+        "/home-model.js",
+        "/home-page.js",
         "/income-model.js",
         "/irpef.js",
         "/leads.js",
         "/page-start.js",
+        "/series-break.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=277" }));
     </script>
     <!-- caricatore:fine -->
   </body>

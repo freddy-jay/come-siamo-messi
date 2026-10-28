@@ -133,11 +133,12 @@ for (const entry of SITE_PAGES) {
       return {
         total: switches.length,
         inCards: switches.filter(element => element.closest("article") !== null).length,
-        // Sulla home il commutatore sta nella sezione del conto (#conti), che fa da apertura della scheda.
-        inOpener: switches.filter(element => element.closest(".section-heading, #conti") !== null).length
+        // Sulla home A2 il commutatore sta nei dettagli della scheda scura «È sempre stato così?»: è la sola
+        // serie in euro su più anni della pagina, le altre domande dicono solo l'ultimo rendiconto.
+        inOpener: switches.filter(element => element.closest(".section-heading, #sempre-cosi") !== null).length
       };
     });
-    assert.equal(report.inCards, 0, "nessun commutatore dentro una scheda");
+    if (entry.path !== "/") assert.equal(report.inCards, 0, "nessun commutatore dentro una scheda");
     assert.ok(report.total <= 1, `${report.total} commutatori nella pagina`);
     assert.equal(report.inOpener, report.total, "il commutatore sta nell'apertura");
   });

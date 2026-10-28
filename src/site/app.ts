@@ -47,7 +47,6 @@ import { renderInflationNote } from "./app/inflation-note.ts";
 import { LANG, LOCALE_TAG, t } from "./app/i18n.ts";
 import { rebuildDisplaySeries } from "./app/inflation.ts";
 import { NAV_LINKS, renderRelatedQuestions, renderSiteFooter, renderSiteHeader, setNavGroup, sharePage } from "./app/nav.ts";
-import { renderHomeCarousel } from "./app/questions.ts";
 import { unitMode } from "./app/state.ts";
 import { applyStoredTheme, bindThemeSwitch, onThemeChange } from "./app/theme-switch.ts";
 
@@ -64,9 +63,6 @@ const UNIT_MODES = ["absolute", "share"] as const satisfies readonly UnitMode[];
 // l'interruttore leggendo la preferenza.
 applyStoredTheme();
 renderSiteHeader();
-// Il carosello vive nell'intestazione della home e non dipende dallo stato: si disegna qui,
-// con la domanda e la fonte di ogni scheda, e le cifre gli arrivano dai suoi snapshot.
-renderHomeCarousel();
 renderSiteFooter();
 renderRelatedQuestions();
 // Il contesto dell'applicazione nasce qui, una volta sola, dopo l'intestazione: il pulsante
@@ -112,9 +108,9 @@ function applyValueMode(context: AppContext, mode: ValueMode): void {
 function repaintPage(context: AppContext): void {
   const { elements } = context;
   renderInflationNote(context);
-  // Il conto dello Stato della home (diagramma di flusso e storico) e il pannello dei movimenti di
-  // /analisi: i loro moduli arrivano con import() solo lì (initializeHome, initializeAnalysis).
-  if (elements.accountSankey) context.playgrounds.get("accounts")?.render();
+  // La scheda scura della home (src/site/home-page.ts) e il pannello dei movimenti di /analisi: i loro
+  // moduli arrivano con import() solo lì (initializeHome, initializeAnalysis).
+  context.playgrounds.get("accounts")?.render();
   if (elements.analysisDeck) {
     context.playgrounds.get("drivers")?.render();
     context.playgrounds.get("analysis")?.render();
@@ -338,21 +334,23 @@ export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promi
 
 async function initializeHome(context: AppContext): Promise<void> {
   const { state } = context;
-  // Il conto, l'inflazione e basta: analyses.json (7 MB) serviva solo alle bolle dei movimenti,
-  // che la home non ha più. Il modulo del conto (diagramma di flusso, storico, dettaglio) arriva
-  // insieme, con import(): solo la home lo carica (page-start.ts lo precarica solo qui).
-  const [accounts, inflation, { createAccountsController, renderAccounts }] = await Promise.all([
+  // Il conto e l'inflazione e basta. Frase, cifre e barre sono già nell'HTML (scripts/build-leads.ts):
+  // il modulo della home (src/site/home-page.ts) disegna solo la scheda scura e le fonti, e arriva con
+  // import() insieme ai dati (page-start.ts lo precarica solo qui).
+  const [accounts, inflation, { createHomeController }] = await Promise.all([
     fetchJson("/data/state-account.json", isStateAccountSnapshot),
     fetchJson("/data/inflation.json", isInflationSnapshot),
-    import("./app/home.ts")
+    import("./home-page.ts")
   ]);
-  context.playgrounds.set("accounts", createAccountsController(context));
   state.accounts = accounts;
   state.inflation = inflation;
   state.inflationIndex = inflation.index;
   state.inflationBaseYear = accounts.coverage.latestActualYear;
-  rebuildDisplaySeries(context);
-  renderAccounts(context);
+  const home = createHomeController(context);
+  context.playgrounds.set("accounts", home);
+  home.render();
+  // «Come pubblicato / Rivalutato a oggi» nella scheda scura segue la scelta arrivata con ?euro=oggi.
+  renderInflationNote(context);
   bindEvents(context);
   if (window.location.hash) {
     const anchor = hashTarget();

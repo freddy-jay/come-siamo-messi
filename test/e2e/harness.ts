@@ -110,7 +110,7 @@ export interface SitePage {
 }
 
 export const SITE_PAGES = [
-  { path: "/", code: "HOME", inMenu: true, answer: "[data-account-answer]", ready: "#account-year option" },
+  { path: "/", code: "HOME", inMenu: true, answer: ".home-lead", ready: "#home-history-chart svg" },
   { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: "#execution-answer:not(:empty)" },
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
@@ -145,9 +145,12 @@ export const LANGS: readonly Lang[] = ["it", "en"];
 // La chiave che lo script in testa a ogni pagina legge per il tema (CLAUDE.md, «The dark theme»).
 export const THEME_STORAGE_KEY = "come-siamo-messi:tema";
 
-const DATA_TIMEOUT_MS = 20_000;
-const ACTION_TIMEOUT_MS = 15_000;
-const TEST_TIMEOUT_MS = 180_000;
+// Nessun controllo deve durare più di 10 secondi, nessuna attesa più di 5 (decisione del proprietario,
+// 28 ottobre 2026): un controllo bloccato fallisce subito invece di tenere ferma la suite per minuti.
+// Un controllo che ha bisogno di più tempo si divide (SITO-69 è un controllo per pagina).
+const DATA_TIMEOUT_MS = 5_000;
+const ACTION_TIMEOUT_MS = 5_000;
+const TEST_TIMEOUT_MS = 10_000;
 
 // ─── L'oracolo ───────────────────────────────────────────────────────────────────────────────
 
@@ -325,7 +328,7 @@ export async function openPage(run: E2ERun, path: string, options: OpenOptions =
     ...(options.colorScheme === undefined ? {} : { colorScheme: options.colorScheme }),
     ...(options.reducedMotion === undefined ? {} : { reducedMotion: options.reducedMotion })
   });
-  // 15 secondi per clic e attese di Playwright invece di 30: un selettore sbagliato fallisce prima.
+  // 5 secondi per clic e attese di Playwright invece di 30: un selettore sbagliato fallisce prima.
   context.setDefaultTimeout(ACTION_TIMEOUT_MS);
   try {
     if (theme !== "none") await context.addInitScript(seedTheme, { key: THEME_STORAGE_KEY, theme });

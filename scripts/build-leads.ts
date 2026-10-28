@@ -33,11 +33,9 @@ import {
 } from "../src/site/come-va-model.ts";
 import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
-  accountLatestCardFigure,
   type CardFigure,
   catalogCounts,
   catalogLead,
-  debtCardAnswer,
   debtCardFigure,
   debtHoldersCardFigure,
   debtInterestCardFigure,
@@ -46,13 +44,10 @@ import {
   euroJourneyLead,
   executionCardFigure,
   executionLead,
-  incomeCardAnswer,
   incomeCardFigure,
   incomeLead,
   incomeLeadDetail,
-  labourCardAnswer,
   moneyFormatters,
-  pensionsCardAnswer,
   pensionsCardFigure,
   pensionsFundingCardFigure,
   pensionsLead,
@@ -64,7 +59,6 @@ import {
   taxesLead,
   taxReceiptFigure,
   translator,
-  wealthCardAnswer,
   wealthMedianCardFigure,
   wealthTopCardFigure,
   wealthLead
@@ -84,6 +78,7 @@ import {
   isInequalitySnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
+  type StateAccountSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "../src/site/types.ts";
@@ -104,6 +99,7 @@ import {
   wealthInsight,
   workersInsight
 } from "../src/site/insights-model.ts";
+import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -166,7 +162,16 @@ function insightLeads(id: Insight["id"], insight: (context: LeadContext) => Insi
 
 // Le frasi, una per nome. Ognuna legge il suo snapshot e restituisce il testo semplice (null se
 // lo snapshot non basta: lo script si ferma invece di lasciare la pagina senza risposta).
+// La home sul modello A2: una voce per frase, cifra e larghezza, tutte da homeTexts e homeWidths di
+// src/site/home-model.ts, che usa anche il browser. Le chiavi si leggono dallo snapshot in italiano.
+function homeLeads(read: typeof homeTexts): Readonly<Record<string, Lead>> {
+  const data = (): StateAccountSnapshot => snapshot("state-account.json", isStateAccountSnapshot);
+  const keys = Object.keys(read(translator({}), moneyFormatters("it-IT"), data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, moneyFormatters(locale), data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
+  ...homeLeads(homeTexts),
   pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
   debt: ({ t, locale, lang }) => debtLead(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot)),
   wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
@@ -197,16 +202,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
   // Il carosello della home: cifra e frase di ogni scheda.
-  "card-debt-value": ({ t, locale, lang }) => debtCardAnswer(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot))?.value ?? null,
-  "card-debt-sentence": ({ t, locale, lang }) => debtCardAnswer(t, moneyFormatters(locale), lang, snapshot("debt.json", isDebtSnapshot))?.sentence ?? null,
-  "card-pensions-value": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.value ?? null,
-  "card-pensions-sentence": ({ t, locale }) => pensionsCardAnswer(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))?.sentence ?? null,
-  "card-labour-value": ({ t, locale }) => labourCardAnswer(t, moneyFormatters(locale), snapshot("come-va.json", isComeVaSnapshot))?.value ?? null,
-  "card-labour-sentence": ({ t, locale }) => labourCardAnswer(t, moneyFormatters(locale), snapshot("come-va.json", isComeVaSnapshot))?.sentence ?? null,
-  "card-wealth-value": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.value ?? null,
-  "card-wealth-sentence": ({ t, locale }) => wealthCardAnswer(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))?.sentence ?? null,
-  "card-income-value": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.value ?? null,
-  "card-income-sentence": ({ t, locale }) => incomeCardAnswer(t, moneyFormatters(locale), snapshot("income.json", isIncomeSnapshot))?.sentence ?? null,
   "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
   "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
@@ -217,9 +212,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
   ),
   // La home: la risposta della scheda del conto (D38), etichetta, cifra e nota.
-  ...lightCardLeads("account-card", ({ t, locale }) =>
-    accountLatestCardFigure(t, moneyFormatters(locale), snapshot("state-account.json", isStateAccountSnapshot))
-  ),
   // /debito-pubblico: le risposte delle tre schede leggere (D38).
   ...lightCardLeads("debt-card", ({ t, locale }) => debtCardFigure(t, moneyFormatters(locale), snapshot("debt.json", isDebtSnapshot))),
   ...lightCardLeads("debt-interest-card", ({ t, locale }) =>
@@ -320,9 +312,10 @@ export const LEADS: Readonly<Record<string, Lead>> = {
 
 // Le larghezze scritte nello stile, una per nome: la barra di ogni tappa della scala del viaggio, in
 // percento di quello che l'azienda spende.
-export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = Object.fromEntries(
-  MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])
-);
+export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
+  ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])),
+  ...homeLeads(homeWidths)
+};
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {
   return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));

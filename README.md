@@ -2,9 +2,9 @@
 
 Un primo portale per capire che cosa si può davvero raccontare usando come unica fonte dati il catalogo pubblico BDAP del Ministero dell’Economia e delle Finanze.
 
-La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato: ogni flusso del Sankey è apribile su più livelli e mostra l’andamento storico della voce selezionata. Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
+La prima milestone realizza il prerequisito indicato in `program.md`: un catalogo completo, navigabile e riproducibile dei dataset. La pagina iniziale parte dal conto dello Stato, in quattro domande che si seguono (vedi sotto, «modello A2»). Le pagine dedicate rispondono una domanda alla volta: “Le mie tasse” (lo scontrino fiscale personale, con IRPEF stimata e ripartita come le missioni di spesa del rendiconto), “Pensioni”, “Debito pubblico”, e il catalogo con l’atlante dei sistemi di dati, raggiungibile dal footer. Ogni scena interattiva mostra dettagli progressivi con i limiti della fonte sempre visibili.
 
-I grafici usano Apache ECharts, vendorizzata come singolo file statico in `public/vendor/`; anche il Sankey della home è un grafico ECharts (`type: "sankey"`), non un componente scritto a mano. Il codice del sito è TypeScript in `src/site/`: `npm run build:site` lo compila con `tsc` in `public/**/*.js`. È l'unico passo di build, e l'output non è committato (`.gitignore` esclude `/public/*.js`, `/public/app/`, `/public/i18n/`). Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
+I grafici usano Apache ECharts, vendorizzata come singolo file statico in `public/vendor/`. Il codice del sito è TypeScript in `src/site/`: `npm run build:site` lo compila con `tsc` in `public/**/*.js`. È l'unico passo di build, e l'output non è committato (`.gitignore` esclude `/public/*.js`, `/public/app/`, `/public/i18n/`). Tutte le viste si adattano alla larghezza del dispositivo, dal telefono al desktop.
 
 ## Avvio
 
@@ -182,4 +182,4 @@ La lettura approfondita di famiglie, campi, collegamenti e limiti è documentata
 
 Le analisi scelte, quelle da sviluppare e le domande che BDAP non può risolvere da sola sono riassunte in [`analyses.md`](analyses.md).
 
-Su mobile la home mostra un elenco leggibile di entrate previste e spese autorizzate, con barre sulla stessa scala e saldo da finanziare separato. «Vedi il flusso completo» apre il Sankey; i dettagli restano accessibili toccando le voci. Anno e rivalutazione restano condivisi, mentre il desktop mantiene il Sankey iniziale. Verifica opzionale: `node scripts/check-home-mobile.ts` con lo stesso runtime Playwright.
+La home (modello A2, 28 ottobre 2026) risponde a «Come siamo messi?» con il conto dello Stato in una frase, poi quattro domande: le entrate bastano per le spese, dove vanno le spese (le otto missioni più grandi), da dove arrivano le entrate (le cinque imposte più grandi), è sempre stato così (quanto restava da finanziare dal 2003). Sono previsioni definitive del rendiconto: spese autorizzate ed entrate previste, non pagamenti. Le missioni e le imposte hanno un nome riscritto dal portale; il nome ufficiale è nella riga aperta.

@@ -418,56 +418,7 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-37: nessuna percentuale dove la base è negativa o cambia segno (home, «Saldo netto» e «Saldo primario»).
-for (const measure of ["netBalance", "primaryBalance", "publicSaving"] as const) {
-  check(
-    run,
-    "SITO-37",
-    `la home, serie «${measure}»: nessuna percentuale nel confronto con l'anno prima quando la base è negativa o cambia segno`,
-    async ({ open }) => {
-      const page = await open("/", sizeFor(1280));
-      const years = await page.evaluate(async (key: string) => {
-        const response = await fetch("/data/state-account.json");
-        const data: unknown = await response.json();
-        const rows: unknown = typeof data === "object" && data !== null ? Reflect.get(data, "series") : null;
-        if (!Array.isArray(rows)) return [];
-        return rows.map(row => {
-          const budget: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "budget") : null;
-          const value: unknown = typeof budget === "object" && budget !== null ? Reflect.get(budget, key) : null;
-          const year: unknown = typeof row === "object" && row !== null ? Reflect.get(row, "year") : null;
-          return { year: Number(year), value: Number(value) };
-        });
-      }, measure);
-      assert.ok(years.length >= 20, "la serie c'è");
-      // Con D38 «Un dato, tanti anni» sta dietro «Di più: la serie storica» (#history-more, chiuso).
-      await page.evaluate(() => {
-        const more = document.querySelector("#history-more");
-        if (more instanceof HTMLDetailsElement) more.open = true;
-      });
-      await page.locator("#history-measure").selectOption(measure);
-      await page.locator("#history-chart").focus();
-      await page.keyboard.press("End");
-      const problems: string[] = [];
-      let checked = 0;
-      for (let index = years.length - 1; index >= 1; index -= 1) {
-        const current = years[index];
-        const previous = years[index - 1];
-        if (current === undefined || previous === undefined) continue;
-        const valuetext = (await page.locator("#history-chart").getAttribute("aria-valuetext")) ?? "";
-        assert.ok(valuetext.startsWith(String(current.year)), `l'anno scelto è il ${current.year} (${valuetext})`);
-        const comparison = normalizeText(await page.locator("#history-comparison").innerText());
-        const row = /Rispetto al \d{4}.*?(?=Rispetto alla legge|$)/s.exec(comparison)?.[0] ?? "";
-        if (previous.value <= 0 || current.value <= 0) {
-          checked += 1;
-          if (row.includes("%")) problems.push(`${current.year}: «${row}»`);
-        }
-        await page.keyboard.press("ArrowLeft");
-      }
-      assert.ok(checked > 0, "almeno un anno con base negativa");
-      assert.deepEqual(problems, []);
-    }
-  );
-}
+// SITO-37 girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
 
 // SITO-38: accanto a ogni numero elaborato dal portale l'etichetta sul posto. Un controllo vero
 // non si può scrivere (quali numeri sono elaborati? che cosa vale come «frase equivalente»?): qui si
@@ -862,9 +813,9 @@ for (const lang of ALL_LANGS) {
 }
 
 // SITO-69: nessuna animazione di barre o linee quando cambia l'anno.
-check(run, "SITO-69", "i grafici ECharts non animano: animation spento in ogni opzione", async ({ open }) => {
-  const found: string[] = [];
-  for (const entry of SITE_PAGES) {
+for (const entry of SITE_PAGES) {
+  check(run, "SITO-69", `${entry.path}: i grafici ECharts non animano, animation spento in ogni opzione`, async ({ open }) => {
+    const found: string[] = [];
     const page = await open(entry.path, sizeFor(1280));
     await openAllDetails(page);
     const options = await page.evaluate(() => {
@@ -891,10 +842,9 @@ check(run, "SITO-69", "i grafici ECharts non animano: animation spento in ogni o
       const off = option.animation === "false" || (option.duration === "0" && option.updateDuration === "0");
       if (!off) found.push(`${entry.path}: ${option.id} animation=${option.animation} durata=${option.duration}/${option.updateDuration}`);
     }
-    await page.context().close();
-  }
-  assert.deepEqual(found, []);
-});
+    assert.deepEqual(found, []);
+  });
+}
 
 // Le animazioni di ingresso (stage-in: dissolvenza e scorrimento) che girano subito dopo una
 // scelta, su un grafico o su una barra. Se questo conti come «barre che si animano» è da confermare.

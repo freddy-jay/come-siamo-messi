@@ -998,7 +998,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Dove ti collochi?": "Where do you stand?",
   "E rispetto agli altri?": "Compared with others?",
   "Tutte le pagine": "All pages",
-  "Da dove arrivano i soldi e dove finiscono?": "Where does the money come from, and where does it go?",
   "Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.":
     "Expected revenue and authorised spending of the State budget, item by item, with MEF data.",
   "Quanto era previsto e quanto è uscito davvero?": "How much was planned, and how much actually went out?",
@@ -1453,36 +1452,12 @@ export const EN: Readonly<Record<string, string>> = {
   "Pagina chiara": "Light page",
   "Pagina scura": "Dark page",
 
-  // Il carosello delle domande in home (src/site/app/questions.ts). I nomi delle fonti
-  // restano come li scrive chi le pubblica: sono la fonte, non il nostro testo.
-  "Andamento degli ultimi anni": "Recent years",
-  "Andamento degli ultimi anni: {0}": "Recent years: {0}",
-  "Le domande, una scheda per volta": "The questions, one card at a time",
-  "Apri la pagina": "Open the page",
-  "Debito pubblico · Eurostat": "Public debt · Eurostat",
-  "Lavoro · Eurostat": "Jobs · Eurostat",
-  "Pensioni · Eurostat": "Pensions · Eurostat",
-  "Redditi · MEF, Dipartimento delle Finanze": "Incomes · MEF, Department of Finance",
-  "Ricchezza · Banca d’Italia": "Household wealth · Banca d’Italia",
-  "a fine {0}: {1}{2}% di quello che l’Italia produce in un anno.": "at the end of {0}: {1}{2}% of what Italy produces in a year.",
   "da {0} a {1}\u00a0€": "€{0} to €{1}",
   "oltre {0}\u00a0€": "over €{0}",
   "{0}\u00a0€": "€{0}",
   "meno di {0}\u00a0€": "under €{0}",
   "è la classe del contribuente a metà classifica nell’anno d’imposta {0}: metà dei {1} che dichiarano sta sotto.":
     "is the band of the taxpayer in the middle for tax year {0}: half of the {1} who file are below it.",
-  "di pensioni nel {0}: vecchiaia, superstiti e invalidità messe insieme.": "of pensions in {0}: old age, survivors and disability together.",
-  "di persone al lavoro nel {0}, fra dipendenti e autonomi.": "people in work in {0}, employees and self-employed together.",
-  "è la ricchezza netta della famiglia a metà classifica: metà delle famiglie ne ha meno.":
-    "is the net wealth of the household in the middle: half of households have less.",
-  "{0} contribuenti": "{0} taxpayers",
-  "{0}: dato non pubblicato": "{0}: not published",
-  "Domanda {0} di {1}": "Question {0} of {1}",
-  "Domande {0}–{1} di {2}": "Questions {0}–{1} of {2}",
-  "Domanda precedente": "Previous question",
-  "Domanda successiva": "Next question",
-  "Vai a una domanda": "Go to a question",
-  "Vai alla domanda {0}": "Go to question {0}",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   "Tutti gli anni": "All years",
   "Chiudi l’elenco degli anni": "Close the list of years",
@@ -2028,7 +2003,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Scegli un anno sul grafico.": "Pick a year on the chart.",
   "Grafico a linee dal {0} al {1}, valori fra {2} e {3}.": "Line chart from {0} to {1}, values between {2} and {3}.",
   "Frecce per cambiare anno, Maiuscolo e frecce per confrontare due anni.": "Arrow keys change the year, Shift and arrows compare two years.",
-  "Dal {0} ({1}) al {2} ({3}).": "From {0} ({1}) to {2} ({3}).",
   "{0}, spesa pensionistica totale": "{0}, total pension spending",
   "{0}, occupati per pensionato": "{0}, employed per pensioner",
   "{0}, entrate della protezione sociale": "{0}, social protection revenue",
@@ -2123,8 +2097,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Occupati 15-64 anni (Eurostat). Scegli una fascia per il governo; variazione e nota: calcolo del portale.":
     "Employed, 15-64 (Eurostat). Pick a band for the government; change and note: portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
-  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La riga compare solo sul {5} e con «Come pubblicato».":
-    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The line appears only for {5} and with “As published”.",
+  "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La cifra è come pubblicata.":
+    "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The figure is as published.",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // /disuguaglianza: indice di Gini, rischio di povertà e classifica dei 27 Stati (Eurostat, EU-SILC).
   "L’indice passa da {0} a {1}: la differenza è in punti dell’indice, calcolo del portale.":
@@ -2341,5 +2315,33 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate, spese e residuo in miliardi di euro, {0}, dal residuo più alto. Residuo: calcolo del portale.":
     "Revenue, spending and residual in billions of euros, {0}, highest residual first. Residual: portal calculation.",
   "Conti Pubblici Territoriali, Presidenza del Consiglio": "Conti Pubblici Territoriali, Presidency of the Council of Ministers",
-  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}."
+  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}.",
+  // La home sul modello A2 (src/site/home-model.ts, src/site/budget-items.ts, src/site/home-page.ts).
+  "IRPEF, l’imposta sul reddito delle persone": "IRPEF, the personal income tax",
+  "IVA, l’imposta su quello che si compra": "VAT, the tax on what you buy",
+  "IRES, l’imposta sugli utili delle società": "IRES, the tax on company profits",
+  "Imposte sostitutive sui redditi": "Substitute taxes on income",
+  "Accise su carburanti ed energia": "Excise duties on fuel and energy",
+  "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: {3} restano da finanziare.":
+    "In {0} the State authorised {1} of spending and expects {2} of revenue: {3} is left to finance.",
+  "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: le entrate coprono le spese.":
+    "In {0} the State authorised {1} of spending and expects {2} of revenue: revenue covers spending.",
+  "Da finanziare nel {0}": "Left to finance in {0}",
+  "le spese autorizzate che le entrate previste non coprono": "the authorised spending that expected revenue does not cover",
+  "{0} da finanziare": "{0} left to finance",
+  "L’altra missione: {0}.": "The other spending area: {0}.",
+  "Le altre {0} missioni insieme: {1}.": "The other {0} spending areas together: {1}.",
+  "E dove vanno i {0}\u00a0miliardi?": "And where does the €{0}bn go?",
+  "Il capitolo più grande, {0}": "The largest item, {0}",
+  "E da dove arrivano i {0}?": "And where does the €{0}bn come from?",
+  "L’entrata più grande, {0}": "The largest source, {0}",
+  "Le altre imposte insieme: {0}. Le altre entrate (multe, dividendi, rimborsi): {1}.":
+    "Other taxes together: {0}. Other revenue (fines, dividends, refunds): {1}.",
+  "Fino al {0} restavano da finanziare fra {1} e {2} mld € l’anno.": "Until {0} between €{1}bn and €{2}bn a year was left to finance.",
+  "Nel {0} {1}.": "In {0}, €{1}bn.",
+  "Nel {0} {1}, e da allora mai meno di {2}.": "In {0}, €{1}bn, and never below €{2}bn since.",
+  "Da finanziare, dal {0} al {1}": "Left to finance, {0} to {1}",
+  "No.": "No.",
+  "Da finanziare, anno per anno": "Left to finance, year by year",
+  "Le entrate bastano per le spese?": "Does revenue cover spending?"
 };
