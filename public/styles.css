@@ -1775,7 +1775,11 @@ i.mix-financial { background: var(--stack-3); }
    nome della serie della voce scelta, sopra il suo grafico. Il nome ufficiale della voce sta nei
    dettagli, sotto le cifre. */
 .execution-items { margin-bottom: 8px; }
-.execution-item-series { margin: 16px 0 0; color: var(--ink); font-size: 14px; font-weight: 700; }
+/* Un comando che la scheda tiene dietro un sommario (D38): la scheda si legge senza toccare nulla, con la
+   scelta di partenza. Oggi «Cambia il reddito» di /le-mie-tasse. */
+.card-choose { flex: 1 0 100%; min-width: 0; }
+.card-choose > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
+.card-choose[open] > summary { margin-bottom: 8px; }
 .execution-official { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
 /* Tappe che si sommano (iniziale + variazioni): fra l'una e l'altra un «+» invece della freccia. */
 .flow-steps.is-sum > .flow-step:not(:last-child)::after { content: "+"; }
@@ -2670,7 +2674,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .analysis-playground[data-skeleton-bars="5"] { --skeleton-bars: 5; }
 .analysis-playground[data-skeleton-bars="6"] { --skeleton-bars: 6; }
 .analysis-playground[data-skeleton-bars="7"] { --skeleton-bars: 7; }
-.analysis-playground[data-skeleton-bars="11"] { --skeleton-bars: 11; }
 .analysis-playground[data-skeleton~="units"][aria-busy="true"] > .playground-stage {
   min-height: calc(var(--chart-height-stage) + 2 * 20px + 3 * 8px + 44px + 1.55 * 14px + 54px + 8px);
 }
@@ -2703,11 +2706,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    sagome perché le sostituiscono, a ogni larghezza. */
 .playground-light[data-skeleton][aria-busy="true"] > .playground-stage { min-height: calc(var(--chart-height-stage) + 12px); }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage { min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); }
-/* L'elenco per voci con un grafico sotto (data-skeleton="list chart", le voci di /previsto-e-speso):
-   le righe, il loro margine, il nome della serie (16 + 21) e il grafico. */
-.playground-light[data-skeleton~="list"][data-skeleton~="chart"][aria-busy="true"] > .playground-stage {
-  min-height: calc(12px + var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px + 8px + 37px + var(--chart-height-stage));
-}
 .playground-light[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 12px; width: min(100%, 1020px); }
 .playground-light[data-skeleton~="list"][aria-busy="true"] > .playground-stage:empty::before {
   height: calc(var(--skeleton-bars) * 60px + (var(--skeleton-bars) - 1) * 4px); border-bottom: 0;

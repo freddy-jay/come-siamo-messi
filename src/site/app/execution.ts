@@ -16,6 +16,7 @@ import {
   type ExecutionPoint,
   type ItemRow,
   type ItemSeriesPoint,
+  ITEM_COUNT,
   itemFigure,
   itemName,
   itemRows,
@@ -167,24 +168,48 @@ function renderSpendingScene(ctx: AppContext): SceneView {
 }
 
 // La riga di una voce: nome, pagato su autorizzato in miliardi, e una barra su un binario lungo quanto
-// l'autorizzato della voce. Grigia; la voce scelta prende il colore della scelta (aria-pressed).
+// l'autorizzato della voce. Grigia; la voce scelta prende il colore della scelta (aria-pressed). Toccarla
+// apre i dettagli, dove la serie della voce scelta sta in cima (data-stage-detail, come l'elenco per voci).
 function itemRowMarkup(item: ItemRow, selected: string): string {
   const width = item.planned > 0 ? Math.max(0, Math.min(100, (item.actual / item.planned) * 100)) : 0;
   const figure = `${decimalFormatter.format(item.actual / 1_000_000_000)} <small>${escapeHtml(t`su ${decimalFormatter.format(item.planned / 1_000_000_000)}`)}</small>`;
-  return `<li><button type="button" class="bar-row execution-item" data-stage-key="item" data-stage-value="${escapeHtml(item.code)}" aria-pressed="${item.code === selected}"><span class="bar-row-name">${escapeHtml(itemName(t, item))}</span><span class="bar-row-figure">${figure}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+  return `<li><button type="button" class="bar-row execution-item" data-stage-key="item" data-stage-value="${escapeHtml(item.code)}" data-stage-detail aria-pressed="${item.code === selected}"><span class="bar-row-name">${escapeHtml(itemName(t, item))}</span><span class="bar-row-figure">${figure}</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" style="width:${width.toFixed(2)}%"></span></span></button></li>`;
+}
+
+const billionsOf = (value: number | null): string => (value === null ? t`n.d.` : decimalFormatter.format(value / 1_000_000_000));
+
+function shareCell(point: Pick<ItemSeriesPoint, "planned" | "actual">): string {
+  const share = point.planned === null || point.actual === null ? null : paidShare({ planned: point.planned, actual: point.actual });
+  return share === null ? t`n.d.` : decimalFormatter.format(share);
+}
+
+function cardTable(label: string, caption: string, head: readonly string[], rows: readonly (readonly string[])[]): string {
+  const body = rows
+    .map(([first = "", ...rest]) => `<tr><th scope="row">${escapeHtml(first)}</th>${rest.map(cell => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`)
+    .join("");
+  return `<div class="card-table" tabindex="0" role="region" aria-label="${escapeHtml(label)}"><table><caption>${escapeHtml(caption)}</caption><thead><tr>${head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+// La serie della voce scelta, nei dettagli e in cima: anno, autorizzato e pagato in miliardi, quota pagata.
+// Un anno senza la voce resta una riga «n.d.».
+function itemSeriesTable(name: string, series: readonly ItemSeriesPoint[]): string {
+  return cardTable(
+    t`La serie della voce, scorre se non entra`,
+    t`${name}, in miliardi di euro, dal più recente`,
+    [t`Anno`, t`Autorizzato`, t`Pagato`, t`Su 100`],
+    [...series].reverse().map(point => [String(point.year), billionsOf(point.planned), billionsOf(point.actual), shareCell(point)])
+  );
 }
 
 // Tutte le voci dell'anno, nei dettagli: nome, autorizzato e pagato in miliardi (l'unità sta nel titolo
 // della tabella, così le colonne restano strette sul telefono) e quota pagata.
 function itemsTable(data: ExecutionSnapshot, year: number): string {
-  const billionsOf = (value: number): string => decimalFormatter.format(value / 1_000_000_000);
-  const rows = allItemRows(data, year)
-    .map(item => {
-      const share = paidShare(item);
-      return `<tr><th scope="row">${escapeHtml(itemName(t, item))}</th><td>${escapeHtml(billionsOf(item.planned))}</td><td>${escapeHtml(billionsOf(item.actual))}</td><td>${escapeHtml(share === null ? t`n.d.` : decimalFormatter.format(share))}</td></tr>`;
-    })
-    .join("");
-  return `<div class="card-table" tabindex="0" role="region" aria-label="${escapeHtml(t`Tutte le voci di spesa, scorre se non entra`)}"><table><caption>${escapeHtml(t`Tutte le voci di spesa del ${year}, in miliardi di euro, dalla più grande`)}</caption><thead><tr><th scope="col">${escapeHtml(t`Voce`)}</th><th scope="col">${escapeHtml(t`Autorizzato`)}</th><th scope="col">${escapeHtml(t`Pagato`)}</th><th scope="col">${escapeHtml(t`Su 100`)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return cardTable(
+    t`Tutte le voci di spesa, scorre se non entra`,
+    t`Tutte le voci di spesa del ${year}, in miliardi di euro, dalla più grande`,
+    [t`Voce`, t`Autorizzato`, t`Pagato`, t`Su 100`],
+    allItemRows(data, year).map(item => [itemName(t, item), billionsOf(item.planned), billionsOf(item.actual), shareCell(item)])
+  );
 }
 
 function renderItemsScene(ctx: AppContext): SceneView {
@@ -198,54 +223,27 @@ function renderItemsScene(ctx: AppContext): SceneView {
   const rows = itemRows(data, year);
   // La voce: quella scelta dal lettore se quell'anno c'è, altrimenti la meno pagata dell'anno.
   const item = rows.find(row => row.code === selection["item"]) ?? laggingItem(rows);
-  if (item === null)
-    return unavailableScene(t`Nessuna voce di spesa supera i 10\u00a0mld\u00a0€ autorizzati in questi dati.`, executionSource(data, "budget-execution", year));
+  if (item === null) return unavailableScene(t`Nessuna voce di spesa è disponibile in questi dati.`, executionSource(data, "budget-execution", year));
   const name = itemName(t, item);
-  const series = itemSeries(data, item.code);
-  const first = series[0]?.year ?? year;
-  const last = series.at(-1)?.year ?? year;
-  const title = t`${name}: pagato nell’anno e autorizzato, dal ${first} al ${last}`;
   const share = paidShare(item);
+  const label = t`Le ${ITEM_COUNT} voci di spesa più grandi, ${year}: miliardi pagati nell’anno su quelli autorizzati, dalla più pagata alla meno pagata. Tocca una voce per la sua serie, nei dettagli.`;
   return {
     controls: "",
-    // Il markup del palco non dipende dall'anno: scegliere un anno sul grafico (anche solo passandoci
-    // sopra col puntatore) riscrive le righe dentro mount(), e il grafico resta lo stesso.
-    stage: `<ol class="bar-rows execution-items" data-execution-items></ol><p class="execution-item-series">${escapeHtml(t`${name}, dal ${first}`)}</p>${lightChartStage(title)}`,
-    mount: stage => {
-      const list = stage.querySelector("[data-execution-items]");
-      if (list instanceof HTMLElement) {
-        list.setAttribute(
-          "aria-label",
-          t`Voci di spesa con almeno 10\u00a0mld\u00a0€ autorizzati, ${year}: miliardi pagati nell’anno su quelli autorizzati, dalla più pagata alla meno pagata`
-        );
-        const markup = rows.map(row => itemRowMarkup(row, item.code)).join("");
-        if (list.innerHTML !== markup) list.innerHTML = markup;
-      }
-      mountStageTimeLine(ctx, stage, actualPoints(series), year, {
-        formatValue: value => formatCompactMoney(value),
-        axis: moneyAxis(series.flatMap(point => [point.planned, point.actual])),
-        anatomy: true,
-        seriesName: t`Pagato`,
-        reference: { name: t`Autorizzato`, points: plannedPoints(series) },
-        valueLabel: t`Pagato nell’anno`,
-        ariaTitle: title,
-        onSelectYear: chosen => {
-          executionSelection(ctx, "items")["focus"] = String(chosen);
-          renderExecutionExplorer(ctx, "items");
-        }
-      });
-    },
+    stage: `<ol class="bar-rows execution-items" aria-label="${escapeHtml(label)}">${rows.map(row => itemRowMarkup(row, item.code)).join("")}</ol>`,
+    // L'anno delle righe: «Tutti gli anni ▾», nei dettagli della scheda leggera.
+    year: { key: "focus", selected: year, years },
     readout:
       metricFigure(itemFigure(t, MONEY_FORMATTERS, year, item)) +
       metric(t`Su 100 euro autorizzati · ${year}`, shareText(share, t`pagati`), t`calcolo del portale`) +
       metric(t`Arretrati pagati · ${year}`, formatCompactMoney(item.residualsPaid), t`impegni degli anni prima saldati in quest’anno su questa voce`) +
       `<p class="execution-official">${escapeHtml(t`Nel rendiconto: «${item.official}»`)}</p>` +
+      itemSeriesTable(name, itemSeries(data, item.code)) +
       itemsTable(data, year),
-    caption: t`Miliardi pagati nell’anno su quelli autorizzati, voci con almeno 10\u00a0mld\u00a0€: il binario è tutto l’autorizzato, la barra il pagato. Tocca una voce per la sua serie.`,
+    caption: t`Miliardi pagati nell’anno su quelli autorizzati, le ${ITEM_COUNT} voci più grandi: il binario è tutto l’autorizzato, la barra il pagato. Tocca una voce per la sua serie dal ${years[0] ?? year}.`,
     boundary: t`Una voce pagata poco nell’anno non è per forza una voce che non si spende: le opere durano più anni e si pagano anche dopo, come arretrati.`,
     method: [
-      t`Le voci sono le categorie economiche del rendiconto dello Stato, con i nomi riscritti in italiano corrente; il nome ufficiale è sotto la cifra. Sono quelle con almeno 10\u00a0mld\u00a0€ autorizzati nell’ultimo anno, le stesse in ogni anno: sotto quella soglia la quota la decidono pochi capitoli, e i fondi non ancora assegnati, che durante l’anno passano ad altre voci, sembrerebbero le voci meno pagate.`,
-      t`La lunghezza della barra è il pagato diviso l’autorizzato della voce: calcolo del portale. La voce di partenza è la meno pagata dell’anno scelto; tutte le voci sono nella tabella.`,
+      t`Le voci sono le categorie economiche del rendiconto dello Stato, con i nomi riscritti in italiano corrente; il nome ufficiale è sotto la cifra. Sono le ${ITEM_COUNT} più grandi per spese autorizzate nell’ultimo anno, le stesse in ogni anno; tutte le altre sono nella tabella qui sopra.`,
+      t`La lunghezza della barra è il pagato diviso l’autorizzato della voce: calcolo del portale. La voce di partenza è la meno pagata dell’anno scelto.`,
       ROUNDING
     ].join("\n"),
     source: executionSource(data, "budget-execution", year)
@@ -291,6 +289,11 @@ function renderRevenueScene(ctx: AppContext): SceneView {
         formatCompactMoney(totals.assessed),
         t`${glossaryLink("accertato", t`accertato`, LOCALE_TAG)}: il diritto a incassare maturato nell’anno; ne è stato riscosso ${shareText(collectedOfAssessed, t`su 100`) ?? t`n.d.`} (calcolo del portale)`
       ) +
+      metricWithGloss(
+        t`Versato in Tesoreria · ${year}`,
+        formatCompactMoney(totals.paidToTreasury),
+        t`${glossaryLink("versato", t`versato`, LOCALE_TAG)}: arrivato nel conto dello Stato in Banca d’Italia`
+      ) +
       metric(
         t`Riscosso ma non ancora versato · ${year}`,
         formatCompactMoney(totals.awaitingTransfer),
@@ -299,7 +302,7 @@ function renderRevenueScene(ctx: AppContext): SceneView {
     caption: t`Riscosso nell’anno e, in grigio tratteggiato, entrate previste: rendiconto MEF. Quello che manca non misura l’evasione.`,
     boundary: t`Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.`,
     method: [
-      t`Previsto è la previsione definitiva delle entrate finali; riscosso è quanto lo Stato ha incassato nell’anno, cioè versato in Tesoreria più già incassato e non ancora versato. Senza i nuovi prestiti, come nel resto del sito.`,
+      t`Previsto è la previsione definitiva delle entrate finali; riscosso è quanto è entrato nell’anno: il versato in Tesoreria più quello già riscosso e non ancora versato. Senza i nuovi prestiti, come nel resto del sito.`,
       t`L’accertato (il diritto a incassare) può superare il previsto: non è un tetto di bilancio. In questi dati il rendiconto per capitolo parte dal ${first.year}.`,
       ROUNDING
     ].join("\n"),

@@ -2332,20 +2332,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Tutte le voci di spesa, scorre se non entra": "All spending items, scrolls if it does not fit",
   "Tutte le voci di spesa del {0}, in miliardi di euro, dalla più grande": "All spending items in {0}, in billions of euros, largest first",
   "Su 100": "Per 100",
-  "Nessuna voce di spesa supera i 10 mld € autorizzati in questi dati.": "No spending item exceeds €10bn authorised in this data.",
-  "{0}: pagato nell’anno e autorizzato, dal {1} al {2}": "{0}: paid within the year and authorised, from {1} to {2}",
-  "Voci di spesa con almeno 10 mld € autorizzati, {0}: miliardi pagati nell’anno su quelli autorizzati, dalla più pagata alla meno pagata":
-    "Spending items with at least €10bn authorised, {0}: billions paid within the year out of those authorised, from most to least paid",
   "impegni degli anni prima saldati in quest’anno su questa voce": "commitments from earlier years settled this year on this item",
   "Nel rendiconto: «{0}»": "In the final accounts: «{0}»",
-  "Miliardi pagati nell’anno su quelli autorizzati, voci con almeno 10 mld €: il binario è tutto l’autorizzato, la barra il pagato. Tocca una voce per la sua serie.":
-    "Billions paid within the year out of those authorised, items with at least €10bn: the track is everything authorised, the bar what was paid. Tap an item for its series.",
   "Una voce pagata poco nell’anno non è per forza una voce che non si spende: le opere durano più anni e si pagano anche dopo, come arretrati.":
     "An item paid little within the year is not necessarily one that never gets spent: works last several years and are also paid later, as arrears.",
-  "Le voci sono le categorie economiche del rendiconto dello Stato, con i nomi riscritti in italiano corrente; il nome ufficiale è sotto la cifra. Sono quelle con almeno 10 mld € autorizzati nell’ultimo anno, le stesse in ogni anno: sotto quella soglia la quota la decidono pochi capitoli, e i fondi non ancora assegnati, che durante l’anno passano ad altre voci, sembrerebbero le voci meno pagate.":
-    "The items are the economic categories of the State final accounts, with their names rewritten in plain language; the official name is under the figure. They are those with at least €10bn authorised in the latest year, the same in every year: below that threshold a few chapters decide the share, and the funds not yet allocated, which move to other items during the year, would look like the least paid items.",
-  "La lunghezza della barra è il pagato diviso l’autorizzato della voce: calcolo del portale. La voce di partenza è la meno pagata dell’anno scelto; tutte le voci sono nella tabella.":
-    "The length of the bar is the item’s payments divided by its authorised amount: portal calculation. The starting item is the least paid in the chosen year; all items are in the table.",
   "Entrate finali dello Stato riscosse nell’anno e previste, dal {0} al {1}": "State final revenue collected within the year and forecast, from {0} to {1}",
   Previsto: "Forecast",
   "Riscosso nell’anno": "Collected within the year",
@@ -2355,13 +2345,27 @@ export const EN: Readonly<Record<string, string>> = {
   "Riscosso ma non ancora versato · {0}": "Collected but not yet transferred · {0}",
   "Riscosso nell’anno e, in grigio tratteggiato, entrate previste: rendiconto MEF. Quello che manca non misura l’evasione.":
     "Collected within the year and, dashed in grey, forecast revenue: MEF final accounts. What is missing does not measure tax evasion.",
-  "Previsto è la previsione definitiva delle entrate finali; riscosso è quanto lo Stato ha incassato nell’anno, cioè versato in Tesoreria più già incassato e non ancora versato. Senza i nuovi prestiti, come nel resto del sito.":
-    "Forecast is the final forecast of final revenue; collected is what the State took in during the year, that is paid into the Treasury plus already collected and not yet transferred. Without new loans, as in the rest of the site.",
   "L’accertato (il diritto a incassare) può superare il previsto: non è un tetto di bilancio. In questi dati il rendiconto per capitolo parte dal {0}.":
     "The assessed amount (the right to collect) can exceed the forecast: it is not a budget ceiling. In this data the chapter-level final accounts start in {0}.",
   "{0} pagati su {1}": "{0} paid out of {1}",
   "{0} riscossi su {1}": "{0} collected out of {1}",
   "Spese finali, {0}": "Final spending, {0}",
   "Entrate finali, {0}": "Final revenue, {0}",
-  "Nel {0} lo Stato ha pagato {1} dei {2} di spese che aveva autorizzato.": "In {0} the State paid {1} of the {2} of spending it had authorised."
+  "Nel {0} lo Stato ha pagato {1} dei {2} di spese che aveva autorizzato.": "In {0} the State paid {1} of the {2} of spending it had authorised.",
+  "La serie della voce, scorre se non entra": "The item’s series, scrolls if it does not fit",
+  "{0}, in miliardi di euro, dal più recente": "{0}, in billions of euros, most recent first",
+  "Nessuna voce di spesa è disponibile in questi dati.": "No spending item is available in this data.",
+  "Le {0} voci di spesa più grandi, {1}: miliardi pagati nell’anno su quelli autorizzati, dalla più pagata alla meno pagata. Tocca una voce per la sua serie, nei dettagli.":
+    "The {0} largest spending items, {1}: billions paid within the year out of those authorised, from most to least paid. Tap an item for its series, in the details.",
+  "Miliardi pagati nell’anno su quelli autorizzati, le {0} voci più grandi: il binario è tutto l’autorizzato, la barra il pagato. Tocca una voce per la sua serie dal {1}.":
+    "Billions paid within the year out of those authorised, the {0} largest items: the track is everything authorised, the bar what was paid. Tap an item for its series since {1}.",
+  "Le voci sono le categorie economiche del rendiconto dello Stato, con i nomi riscritti in italiano corrente; il nome ufficiale è sotto la cifra. Sono le {0} più grandi per spese autorizzate nell’ultimo anno, le stesse in ogni anno; tutte le altre sono nella tabella qui sopra.":
+    "The items are the economic categories of the State final accounts, with their names rewritten in plain language; the official name is under the figure. They are the {0} largest by authorised spending in the latest year, the same in every year; all the others are in the table above.",
+  "La lunghezza della barra è il pagato diviso l’autorizzato della voce: calcolo del portale. La voce di partenza è la meno pagata dell’anno scelto.":
+    "The length of the bar is the item’s payments divided by its authorised amount: portal calculation. The starting item is the least paid in the chosen year.",
+  "Versato in Tesoreria · {0}": "Paid into the Treasury · {0}",
+  versato: "paid in",
+  "{0}: arrivato nel conto dello Stato in Banca d’Italia": "{0}: reached the State’s account at the Bank of Italy",
+  "Previsto è la previsione definitiva delle entrate finali; riscosso è quanto è entrato nell’anno: il versato in Tesoreria più quello già riscosso e non ancora versato. Senza i nuovi prestiti, come nel resto del sito.":
+    "Forecast is the final forecast of final revenue; collected is what came in during the year: what was paid into the Treasury plus what was already collected and not yet transferred. Without new loans, as in the rest of the site."
 };

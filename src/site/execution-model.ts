@@ -15,10 +15,11 @@ import { compactMoney, type CardFigure, type MoneyFormatters } from "./leads.ts"
 import { tidyLabel } from "./text.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, Translate } from "./types.ts";
 
-// Le voci della seconda scheda: quelle con almeno 10 mld € autorizzati nell'ultimo anno. Sotto la
-// soglia la quota pagata la decidono pochi capitoli, e i «fondi non ancora assegnati» (pagati allo 0-25%
-// perché si spostano su altre voci durante l'anno) passerebbero per la voce meno pagata.
-export const ITEM_THRESHOLD = 10_000_000_000;
+// Le voci della seconda scheda: le sei più grandi per spese autorizzate nell'ultimo anno (nel 2025 quasi 9
+// euro su 10 dell'autorizzato). Sei righe stanno in una scheda del telefono (D38, SITO-77); le voci piccole,
+// dove la quota la decidono pochi capitoli e i «fondi non ancora assegnati» passerebbero per le meno
+// pagate, stanno nella tabella dei dettagli.
+export const ITEM_COUNT = 6;
 
 // Il rimborso dei prestiti in scadenza resta fuori, come nelle spese finali del resto del sito.
 const LOAN_REPAYMENT = "61";
@@ -62,11 +63,15 @@ export interface ItemRow {
 }
 
 // Le voci della scheda: decise sull'ultimo anno e tenute uguali in tutti gli anni, così una voce non
-// sparisce quando il lettore sceglie un anno in cui era sotto la soglia.
+// sparisce quando il lettore sceglie un anno in cui era più piccola.
 export function itemCodes(data: ExecutionSnapshot): readonly string[] {
   const latest = data.budgetExecution.at(-1);
   if (latest === undefined) return [];
-  return latest.categories.filter(item => item.code !== LOAN_REPAYMENT && item.definitive >= ITEM_THRESHOLD).map(item => item.code);
+  return latest.categories
+    .filter(item => item.code !== LOAN_REPAYMENT && item.definitive > 0)
+    .sort((a, b) => b.definitive - a.definitive)
+    .slice(0, ITEM_COUNT)
+    .map(item => item.code);
 }
 
 function rowOf(row: BudgetExecutionYear, code: string): ItemRow | null {

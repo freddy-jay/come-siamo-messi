@@ -107,7 +107,7 @@ async function bottomOf(locator: Locator): Promise<number> {
 // ─── /previsto-e-speso ───────────────────────────────────────────────────────────────────────
 
 const SPENDING_EXCLUDED = "61";
-const ITEM_THRESHOLD = 10_000_000_000;
+const ITEM_COUNT = 6;
 
 const latestExecution = must(analyses.budgetExecution.at(-1), "analyses.budgetExecution");
 
@@ -122,8 +122,12 @@ function sumSpending(year: number, field: "initial" | "definitive" | "paidCompet
 const AUTHORISED = sumSpending(latestExecution.year, "definitive", null);
 const PAID = sumSpending(latestExecution.year, "paidCompetence", null);
 
-// Le voci della seconda scheda: almeno 10 mld € autorizzati nell'ultimo anno, senza il rimborso dei prestiti.
-const ITEM_CODES = latestExecution.categories.filter(item => item.code !== SPENDING_EXCLUDED && item.definitive >= ITEM_THRESHOLD).map(item => item.code);
+// Le voci della seconda scheda: le sei più grandi per autorizzato nell'ultimo anno, senza il rimborso dei prestiti.
+const ITEM_CODES = latestExecution.categories
+  .filter(item => item.code !== SPENDING_EXCLUDED && item.definitive > 0)
+  .sort((a, b) => b.definitive - a.definitive)
+  .slice(0, ITEM_COUNT)
+  .map(item => item.code);
 
 // La voce meno pagata di un anno fra quelle della scheda: la risposta di partenza della seconda scheda.
 function laggingCode(year: number): string {
@@ -273,7 +277,7 @@ check(
   }
 );
 
-check(run, "PES-08", "la seconda scheda: una riga per voce con almeno 10 mld € autorizzati, e la risposta è la voce meno pagata", async ({ open }) => {
+check(run, "PES-08", "la seconda scheda: una riga per ognuna delle sei voci più grandi, e la risposta è la voce meno pagata", async ({ open }) => {
   const page = await open("/previsto-e-speso");
   const card = itemsCard(page);
   const rows = card.locator("button.bar-row[data-stage-key='item']");
@@ -284,7 +288,6 @@ check(run, "PES-08", "la seconda scheda: una riga per voce con almeno 10 mld €
   const authorised = sumSpending(latestExecution.year, "definitive", lagging);
   assert.equal((await bigFigure(card))[1], paidAnswer(paid, authorised), "la risposta è il pagato su autorizzato della voce");
   assert.match((await bigFigure(card))[0] ?? "", new RegExp(`, ${latestExecution.year}$`));
-  assert.equal(await card.locator(".stage-echart").count(), 1, "sotto le righe, la serie della voce");
 });
 
 check(run, "PES-09", "toccare una voce porta risposta e serie a quella voce; scegliere un anno porta le righe a quell'anno", async ({ open }) => {
@@ -293,6 +296,10 @@ check(run, "PES-09", "toccare una voce porta risposta e serie a quella voce; sce
   await card.locator("button.bar-row[data-stage-value='9']").click();
   await settle(page);
   assert.equal(await card.locator("button.bar-row[aria-pressed='true']").getAttribute("data-stage-value"), "9");
+  // Toccare una voce apre i dettagli: in cima, dopo le cifre, la serie della voce dal primo anno.
+  const series = card.locator(".playground-readout .card-table").first();
+  assert.match(await textOf(series.locator("caption")), /^Interessi sul debito, in miliardi di euro/);
+  assert.equal(await series.locator("tbody tr").count(), analyses.budgetExecution.length, "una riga per anno del rendiconto");
   assert.deepEqual((await bigFigure(card)).slice(0, 2), [
     `Interessi sul debito, ${latestExecution.year}`,
     paidAnswer(sumSpending(latestExecution.year, "paidCompetence", "9"), sumSpending(latestExecution.year, "definitive", "9"))

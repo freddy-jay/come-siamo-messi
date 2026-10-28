@@ -267,8 +267,8 @@ Scelta A del proprietario, 28 ottobre 2026: tre schede leggere con la serie dal 
 ### Controlli
 
 - **PES-07.** Scegliere un anno da «Tutti gli anni» (nei dettagli), toccando il grafico o con le frecce → la risposta della prima scheda passa a quell'anno; trascinando o con Maiuscolo e frecce si confrontano due anni [scelta A; D38].
-- **PES-08.** Leggere «Quali spese restano indietro?» → una riga per ogni voce di spesa con almeno 10 mld € autorizzati nell'ultimo anno, dalla più pagata alla meno pagata; la risposta e la riga scelta sono la voce meno pagata; sotto, la serie di quella voce dal 2011 [scelta A]. (selettore: `#voci-di-spesa`)
-- **PES-09.** Toccare un'altra voce → risposta, riga scelta e serie passano a quella voce, e la voce va nell'indirizzo (`?voce=`); scegliere un anno sulla serie o da «Tutti gli anni» → le righe passano a quell'anno [scelta A].
+- **PES-08.** Leggere «Quali spese restano indietro?» → una riga per ognuna delle sei voci di spesa più grandi nell'ultimo anno, dalla più pagata alla meno pagata; la risposta e la riga scelta sono la voce meno pagata. Con sei righe e senza grafico la scheda sta nei 675 px di SITO-77 [scelta A]. (selettore: `#voci-di-spesa`)
+- **PES-09.** Toccare un'altra voce → risposta e riga scelta passano a quella voce, la voce va nell'indirizzo (`?voce=`) e si aprono i dettagli, con in cima la serie della voce dal 2011; scegliere un anno da «Tutti gli anni» (nei dettagli) → le righe passano a quell'anno [scelta A].
 - **PES-10.** Leggere le cifre dei dettagli delle tre schede → ogni quota porta «calcolo del portale»; dove la base è zero la quota è «n.d.» [brief 4; AGENTS.md p.3].
 - **PES-11.** Premere «apri il rendiconto delle spese <anno> ↗» o «… delle entrate <anno> ↗» → si apre in una scheda nuova la pubblicazione BDAP dell'anno scelto [CLAUDE.md; D38].
 - **PES-12.** Le parole «previsione definitiva», «impegni», «accertato», nei dettagli → portano al vocabolario (SITO-30) [#33].
