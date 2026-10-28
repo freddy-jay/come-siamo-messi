@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Il PIL italiano a prezzi costanti contro la media UE-27 e gli altri paesi dal 2000, con i governi in carica sullo sfondo. Dati Eurostat, variazioni per governo calcolate dal portale.">
     <link rel="canonical" href="https://www.comesiamomessi.it/crescita">
@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,13 +70,13 @@
             <h1>Cresciamo quanto<br>gli altri?</h1>
           </div>
           <!-- Testo di riserva con i numeri dello snapshot: come-va.js lo riscrive a ogni governo scelto. -->
-          <p data-come-va-lead><span data-lead="growth-intro">Dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, con il governo Meloni,</span> <b data-lead="growth">il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) è cresciuto del 2,6%.</b> <span data-lead="growth-more">Nello stesso periodo la media UE-27 è cresciuta del 4,0%.</span></p>
+          <p data-come-va-lead><span data-lead="growth-intro">Dal T3 2022 (il terzo trimestre, da luglio a settembre) al T2 2026, con il governo Meloni,</span> <b data-lead="growth">il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) è cresciuto del 3,0%.</b> <span data-lead="growth-more">Nello stesso periodo la media UE-27 è cresciuta del 4,1%.</span></p>
         </div>
         <div id="come-va" data-come-va="crescita" aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
           <!-- Sagoma della scheda: la domanda, la risposta e le cifre di contorno già scritte da npm run build:leads
                (come-va-model.ts), il grafico alla sua altezza; come-va.js la sostituisce senza spostare lo schermo. -->
           <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Di quanto è cresciuto il PIL con questo governo?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italia, governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="growth-card-value">+2,6%</b></div></div></div><div class="playground-controls"><label><span>Governo</span><select disabled><option>Meloni (dal 2022)</option></select></label></div></header>
+            <header class="playground-head"><div><h2 id="come-va-skeleton-title">Di quanto è cresciuto il PIL con questo governo?</h2><div class="playground-answer"><div><span data-lead="growth-card-label">Italia, governo Meloni, dal T3 2022 al T2 2026</span><b data-lead="growth-card-value">+3,0%</b></div></div></div><div class="playground-controls"><label><span>Governo</span><select disabled><option>Meloni (dal 2022)</option></select></label></div></header>
             <div class="playground-stage come-va-stage"></div>
             <p class="card-caption" data-lead="growth-caption">Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%. Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.</p>
             <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
@@ -96,7 +96,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul PIL.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul PIL. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -132,7 +132,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

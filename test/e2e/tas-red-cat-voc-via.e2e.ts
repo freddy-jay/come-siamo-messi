@@ -447,7 +447,8 @@ check(run, "TAS-10", "«Usa il reddito medio dichiarato» scrive quell'importo n
   const average = italianNumber(must(/\(([\d.]+) €\)/.exec(plain(label)), `etichetta del pulsante: ${label}`)[1] ?? "");
   await button.click();
   await settle(page);
-  assert.equal(Number(await page.locator("#tax-income").inputValue()), average);
+  // Il campo è testo con i separatori delle migliaia («25.820»): si legge come lo legge una persona.
+  assert.equal(italianNumber(await page.locator("#tax-income").inputValue()), average);
   assert.match(await textOf(page, "#tax-answer"), new RegExp(`^Con un reddito di ${integerFormat.format(average).replace(".", "\\.")} € paghi circa`));
   assert.equal(await receiptTotal(page), Math.round(estimateIrpef(average)));
 });
@@ -496,7 +497,10 @@ toConfirm(run, "TAS-13", "reddito oltre il massimo del campo (10.000.000 €)", 
     observe(`campo valido con ${value}`, await page.locator("#tax-income").evaluate(element => element instanceof HTMLInputElement && element.validity.valid));
     observe(`totale con ${value}`, (await page.locator("#tax-total").count()) === 0 ? null : await receiptTotal(page));
   }
-  assert.equal(await page.locator("#tax-income").getAttribute("max"), "10000000", "il campo dichiara il suo massimo");
+  // Il campo è testo con la tastiera numerica (Apple HIG, Text fields): un campo number leggeva
+  // «30.000» come 30. Un campo di testo non ha un massimo da dichiarare.
+  assert.equal(await page.locator("#tax-income").getAttribute("type"), "text");
+  assert.equal(await page.locator("#tax-income").getAttribute("inputmode"), "numeric");
   assert.ok((await consoleErrors(page)).length === 0, "nessun errore in console");
 });
 
@@ -863,11 +867,11 @@ check(run, "RED-05", "sotto i 768 px una colonna d'età alla volta, da 768 px la
 
 for (const width of [390, 767]) {
   // D38: l'invito a toccare una fascia chiude l'unica didascalia sotto la tabella.
-  check(run, "RED-06", `a ${width} px «Tocca una fascia» sta nella didascalia sotto la tabella`, async ({ open }) => {
+  check(run, "RED-06", `a ${width} px «Scegli una fascia» sta nella didascalia sotto la tabella`, async ({ open }) => {
     const page = await open(INCOME, { width });
     const hint = page.locator(".income-reading");
     // Dopo l'invito la didascalia dichiara la fascia «> 100» del portale (integrazione 055691b3).
-    assert.match(await textOf(page, ".income-reading"), /Tocca una fascia\./);
+    assert.match(await textOf(page, ".income-reading"), /Scegli una fascia\./);
     assert.ok(await isShown(hint));
     const table = await boxOf(page.locator("#income-distribution"));
     assert.ok((await boxOf(hint)).top >= table.bottom - 1, "sta sotto la tabella");
@@ -1293,8 +1297,11 @@ check(run, "CAT-05", "cercare una parola che non c'è dà «Nessuna pubblicazion
   assert.equal(await resultTotal(page), 0);
 });
 
-toConfirm(run, "CAT-06", "⌘K o Ctrl+K porta il fuoco nella ricerca", async ({ open, observe }) => {
+// La scorciatoia è «/» (Apple HIG, Accessibility: Ctrl+K è la ricerca del browser su Windows e Linux,
+// e non si prende). Dentro un campo di testo la barra resta un carattere.
+toConfirm(run, "CAT-06", "«/» porta il fuoco nella ricerca, e dentro un campo resta un carattere", async ({ open, observe }) => {
   const page = await open(CATALOG, { width: 1280, height: 900 });
+  assert.equal(normalizeText(await page.locator(".search-field kbd").innerText()), "/", "il suggerimento dice il tasto vero");
   for (const combo of ["Control+k", "Meta+k"]) {
     await page.locator("h1").click();
     await page.keyboard.press(combo);
@@ -1302,8 +1309,11 @@ toConfirm(run, "CAT-06", "⌘K o Ctrl+K porta il fuoco nella ricerca", async ({ 
     observe(`fuoco dopo ${combo}`, focused);
   }
   await page.locator("h1").click();
-  await page.keyboard.press("Control+k");
+  await page.keyboard.press("/");
   assert.equal(await page.evaluate(() => document.activeElement?.id), "search");
+  assert.equal(await page.locator("#search").inputValue(), "", "la barra che porta nella ricerca non si scrive nel campo");
+  await page.keyboard.type("a/b");
+  assert.equal(await page.locator("#search").inputValue(), "a/b", "nel campo la barra si scrive");
 });
 
 check(run, "CAT-07", "pillole, contenuto, tema MEF e copertura filtrano i risultati come lo snapshot", async ({ open }) => {
@@ -2192,8 +2202,15 @@ check(
     const sentence = await textOf(page, "[data-euro-lead]");
     // La risposta apre la frase, in grassetto (D33: scritta nell'HTML); poi la cifra che il lettore
     // conosce, il netto sul conto, e quello che il netto perde alla cassa.
-    const found = must(/^(\d+)\. Sul tuo conto ne arrivano (\d+); (\d+) sono IVA e accise in quello che compri\.$/.exec(sentence), `frase: ${sentence}`);
-    assert.match(await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'), /^\d+\.$/, "la risposta, in grassetto, apre la frase");
+    const found = must(
+      /^(\d+) su 100 finiscono nel carrello\. Sul tuo conto ne arrivano (\d+); (\d+) sono IVA e accise in quello che compri\.$/.exec(sentence),
+      `frase: ${sentence}`
+    );
+    assert.match(
+      await textOf(page, '[data-euro-lead] b[data-lead="euro-journey"]'),
+      /^\d+ su 100 finiscono nel carrello\.$/,
+      "la risposta, in grassetto, apre la frase"
+    );
     const [goods, net, consumption] = [Number(found[1]), Number(found[2]), Number(found[3])];
     assert.equal(goods, expectedCoins.goods, "la spesa nel carrello dello stipendio medio, dal modello");
     assert.equal(net, expectedStairs.net, "il netto sul conto, dal modello");

@@ -6,7 +6,7 @@
 
 import { renderEchartsSparkline, type MiniBar } from "./charts.ts";
 import { formatBillions, formatPersonCount, formatPersonRound, MONEY_FORMATTERS, numberFormatter } from "./format.ts";
-import { localHref, t } from "./i18n.ts";
+import { LANG, localHref, t } from "./i18n.ts";
 import { onThemeChange } from "./theme-switch.ts";
 import { escapeLabel } from "../text.ts";
 import { bandCounts, debtCardAnswer, euroAmount, incomeCardAnswer, labourCardAnswer, pensionsCardAnswer, wealthCardAnswer, type CardAnswer } from "../leads.ts";
@@ -81,7 +81,7 @@ const CARD_SPARK_YEARS = 7;
 
 function debtCard(): QuestionCard {
   return questionCard("debt", "/debito-pubblico", t`Debito pubblico · Eurostat`, "/data/debt.json", isDebtSnapshot, (snapshot: DebtSnapshot) => {
-    const answer = debtCardAnswer(t, MONEY_FORMATTERS, snapshot);
+    const answer = debtCardAnswer(t, MONEY_FORMATTERS, LANG, snapshot);
     if (!answer) return null;
     return { ...answer, bars: snapshot.stock.map(row => ({ label: String(row.year), value: row.euro })), formatValue: formatBillions, shape: "line" };
   });
@@ -252,8 +252,18 @@ function drawSpark({ node, answer }: FilledCard, startYear: number | null): void
   }
   // Con l'asse: nella scheda c'è posto per le due etichette estreme e per il tooltip, e un
   // grafico che si interroga è un grafico, non un fregio sotto il numero.
+  // Il nome dice anche da dove parte e dove arriva la serie: senza, i valori stavano solo nel
+  // tooltip (HIG Charts, «it's rarely enough to merely report a data value unless you also include
+  // context»).
+  const valued = bars.flatMap(bar => (bar.value === null ? [] : [{ label: bar.label, value: bar.value }]));
+  const firstBar = valued[0];
+  const lastBar = valued.at(-1);
+  const span =
+    firstBar && lastBar && firstBar !== lastBar
+      ? ` ${t`Dal ${firstBar.label} (${answer.formatValue(firstBar.value)}) al ${lastBar.label} (${answer.formatValue(lastBar.value)}).`}`
+      : "";
   renderEchartsSparkline(spark, bars, {
-    ariaTitle: question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`,
+    ariaTitle: `${question ? t`Andamento degli ultimi anni: ${question}` : t`Andamento degli ultimi anni`}${span}`,
     formatValue: answer.formatValue,
     axis: true,
     highlight: answer.highlight,

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="Italian public finance data made readable: State budget revenue and spending, public debt, taxes and household wealth. Only official sources: MEF, ISTAT, Eurostat, Banca d’Italia.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -187,7 +187,7 @@
               <p class="account-interest-note" data-account-interest-note></p>
               <div class="account-source-note">
                 <p>The figures are <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>: the spending authorised and the revenue expected by year end, not what the State actually paid or collected. <a href="/en/previsto-e-speso">The comparison with what was paid and collected is in Planned vs spent&nbsp;→</a></p>
-                <p data-lead="account-per-head-method">Spending per resident, a portal calculation: authorised spending for 2025 (the figure at the top, final appropriations) divided by 58,943,464 residents of Italy on 1 January 2025 (Eurostat, demo_pjan, version of 14 August 2026, read on 5 September 2026), rounded to the nearest ten euros. The line appears only for 2025 and with “As published”.</p>
+                <p data-lead="account-per-head-method">Spending per resident, a portal calculation: authorised spending for 2025 (the figure at the top, final appropriations) divided by 58,943,464 residents of Italy on 1 January 2025 (Eurostat, demo_pjan, version of 25 September 2026, read on 22 October 2026), rounded to the nearest ten euros. The line appears only for 2025 and with “As published”.</p>
                 <div id="account-source-links"></div>
               </div>
             </div>
@@ -227,7 +227,7 @@
       </nav>
     </footer>
 
-    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the data.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -263,7 +263,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

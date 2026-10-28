@@ -328,7 +328,7 @@ void test("a failed data request is propagated to the shared page error handler"
     await assert.rejects(reinitialize(), /HTTP 503/);
     // Prima di rilanciare, la pagina smette di dire che sta caricando e lo spiega in linea.
     assert.equal(get("income-distribution").attrs["aria-busy"], "false");
-    assert.match(get("income-distribution").innerHTML, /Non siamo riusciti a caricare i dati MEF/);
+    assert.match(get("income-distribution").innerHTML, /Non è stato possibile caricare i dati MEF/);
     assert.ok(get("income-page").classes.has("income-unavailable"));
     assert.match(get("income-lead").innerHTML, /income-lead-fallback/);
   });

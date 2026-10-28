@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { GROUPS } from "../scripts/sync-wealth.ts";
 import { breakdownShare, breakdownTotal, pickBreakdown } from "../src/site/breakdown.ts";
-import { WEALTH_GROUP_KEYS, hasCompleteWealthGroups, parseWealthAmount } from "../src/site/wealth-model.ts";
+import { WEALTH_GROUP_KEYS, hasCompleteWealthGroups, parseTypedAmount } from "../src/site/wealth-model.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { isDebtSnapshot, isWealthSnapshot, type DebtHoldersRow, type DebtSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
@@ -115,17 +115,17 @@ void test("la ripartizione per fasce è completa solo con tutte e sei le fasce, 
 // quello che il lettore scrive con o senza: punto, virgola, apostrofo, spazio, «€», il meno
 // tipografico, i decimali. Un testo che non è un numero non diventa un patrimonio.
 void test("il campo del patrimonio legge i numeri come li scrive una persona", () => {
-  assert.equal(parseWealthAmount("178112"), 178112);
-  assert.equal(parseWealthAmount("178.112"), 178112);
-  assert.equal(parseWealthAmount("178,112"), 178112, "la virgola delle migliaia in inglese");
-  assert.equal(parseWealthAmount("1.250.000 €"), 1250000);
-  assert.equal(parseWealthAmount("1 250 000"), 1250000);
-  assert.equal(parseWealthAmount("1'250'000"), 1250000);
-  assert.equal(parseWealthAmount("178.112,50"), 178112.5);
-  assert.equal(parseWealthAmount("−15.000"), -15000, "un patrimonio netto negativo, con il meno tipografico");
-  assert.equal(parseWealthAmount(""), null);
-  assert.equal(parseWealthAmount("abc"), null);
-  assert.equal(parseWealthAmount("12.34.5"), null, "gruppi che non sono migliaia");
+  assert.equal(parseTypedAmount("178112"), 178112);
+  assert.equal(parseTypedAmount("178.112"), 178112);
+  assert.equal(parseTypedAmount("178,112"), 178112, "la virgola delle migliaia in inglese");
+  assert.equal(parseTypedAmount("1.250.000 €"), 1250000);
+  assert.equal(parseTypedAmount("1 250 000"), 1250000);
+  assert.equal(parseTypedAmount("1'250'000"), 1250000);
+  assert.equal(parseTypedAmount("178.112,50"), 178112.5);
+  assert.equal(parseTypedAmount("−15.000"), -15000, "un patrimonio netto negativo, con il meno tipografico");
+  assert.equal(parseTypedAmount(""), null);
+  assert.equal(parseTypedAmount("abc"), null);
+  assert.equal(parseTypedAmount("12.34.5"), null, "gruppi che non sono migliaia");
 });
 
 // /debito-pubblico: nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno.

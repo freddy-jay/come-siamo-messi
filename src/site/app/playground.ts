@@ -198,6 +198,29 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
   // risalita closest() + querySelector() per movimento è lavoro che nessun'altra riga di
   // questa funzione fa: tutti gli altri nodi arrivano già risolti da collectElements().
   const answerNode = new WeakMap<HTMLElement, HTMLElement>();
+  // La risposta detta a chi usa un lettore di schermo. Non è una regione viva: render() gira a ogni
+  // movimento del puntatore, e la scheda intera con aria-live parlava a ogni passaggio. Una riga
+  // nascosta accanto alla risposta la ripete quando il lettore si è fermato da 800 ms, e solo se è
+  // cambiata (HIG Charts, «Help people notice important changes in a chart»).
+  const answerStatus = new WeakMap<HTMLElement, { readonly node: HTMLElement; timer: number }>();
+  function announceAnswer(answer: HTMLElement): void {
+    const known = answerStatus.get(answer);
+    if (!known) {
+      const node = document.createElement("span");
+      node.className = "visually-hidden";
+      node.setAttribute("role", "status");
+      // Il primo testo entra con il nodo: una regione che nasce già piena non viene letta.
+      node.textContent = answer.textContent.trim();
+      answer.insertAdjacentElement("afterend", node);
+      answerStatus.set(answer, { node, timer: 0 });
+      return;
+    }
+    window.clearTimeout(known.timer);
+    known.timer = window.setTimeout(() => {
+      const text = answer.textContent.trim();
+      if (text !== known.node.textContent) known.node.textContent = text;
+    }, 800);
+  }
   // Se la scheda ha già letto le sue scelte dall'URL (restoreFromUrl, al primo disegno con i dati).
   let urlRestored = !anatomy;
 
@@ -395,6 +418,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       if (light) readout.prepend(note);
       else answer.append(note);
     }
+    announceAnswer(answer);
     // L'interruttore legge lo stato della pagina e lo cambia per tutte le schede in euro. Chi lo
     // accende non tocca qui lo stato: manda l'evento, e app.ts ridisegna da un punto solo, lo
     // stesso che serve il comando in cima alla home.
@@ -410,7 +434,7 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
     // pagina come si sceglie un anno); il limite per esteso e il metodo stanno nei dettagli, in un
     // paragrafo e non in un altro dettaglio da aprire (D38: un solo «Dettagli» per scheda).
     if (light) {
-      boundary.textContent = [view.caption ?? view.boundary, touchHint ? t`Tocca il grafico per scegliere un anno.` : ""].filter(Boolean).join(" ");
+      boundary.textContent = [view.caption ?? view.boundary, touchHint ? t`Scegli un anno sul grafico.` : ""].filter(Boolean).join(" ");
       const method = must(els.method, "metodo della scheda leggera");
       // Un a capo nel metodo separa due paragrafi: un metodo lungo non è un muro di testo.
       const paragraphs = [view.caption === undefined ? "" : view.boundary, ...(view.method ?? "").split("\n")].filter(Boolean);
@@ -485,7 +509,8 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
           window.history.replaceState(null, "", url);
           render();
         }
-        must(els.playground, "pannello della scena").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        // Senza behavior: segue scroll-behavior di styles.css, che con «Riduci movimento» non anima.
+        must(els.playground, "pannello della scena").scrollIntoView({ block: "nearest" });
       });
     }
     const changeControl = (event: Event): void => {

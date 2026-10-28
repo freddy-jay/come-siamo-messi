@@ -11,6 +11,7 @@ import { playground } from "../context.ts";
 import { assertNever } from "../errors.ts";
 import {
   gapPoints,
+  giniChangeFigure,
   giniFigure,
   giniRanking,
   inequalityFormat,
@@ -28,7 +29,7 @@ import {
 import type { InequalityPoint, InequalitySceneId, InequalitySnapshot, PlaygroundController, SceneSelection, SceneView } from "../types.ts";
 import { cardToScrollTo, type SceneUrlValues } from "./chart-state.ts";
 import { lightChartStage, mountStageTimeLine, type TimeLinePoint } from "./charts.ts";
-import { escapeHtml, formatDate, plainAxis } from "./format.ts";
+import { countLabel, escapeHtml, formatDate, plainAxis } from "./format.ts";
 import { LOCALE_TAG, t } from "./i18n.ts";
 import { type PlaygroundScene, holdCardInView, metric, metricFigure, mountPlayground, unavailableScene } from "./playground.ts";
 
@@ -166,13 +167,13 @@ function renderGiniScene(ctx: AppContext): SceneView {
         }
       });
     },
-    readout: comparisonReadout(
-      metricFigure(giniFigure(t, valueFormat, year, selected?.value ?? null)),
-      union?.value ?? null,
-      selected?.value ?? null,
-      "",
-      year
-    ),
+    // La cifra grande è quanto l'indice è cambiato dal primo anno (giniChangeFigure): l'indice dell'anno
+    // e il confronto con l'UE-27 li dice la frase in cima e restano qui sotto.
+    readout:
+      (selected === null || first.year === year
+        ? ""
+        : metricFigure(giniChangeFigure(t, valueFormat, first.year, year, gapPoints(selected.value, first.value)))) +
+      comparisonReadout(metricFigure(giniFigure(t, valueFormat, year, selected?.value ?? null)), union?.value ?? null, selected?.value ?? null, "", year),
     caption: t`Indice di Gini del reddito disponibile: 0 se tutti hanno lo stesso reddito, 100 se uno solo ha tutto. In grigio tratteggiato l’UE-27.`,
     boundary: t`L’indice dice quanto il reddito è diviso in modo diseguale, non quanto è alto: due paesi con lo stesso indice possono avere redditi molto diversi.`,
     method: [
@@ -321,7 +322,9 @@ function renderEuropeScene(ctx: AppContext): SceneView {
       flagged.length
         ? t`Le note di Eurostat accanto alle cifre: ${flagged.map(row => `${stateName(LOCALE_TAG, row.geo)} (${flagWords(row.flag)})`).join(", ")}.`
         : "",
-      ranking.missing.length ? t`${ranking.missing.length} Stati senza dato nel ${year}: la classifica conta solo quelli con il dato.` : ""
+      ranking.missing.length
+        ? t`${countLabel(ranking.missing.length, t`Stato senza dato`, t`Stati senza dato`)} nel ${year}: la classifica conta solo quelli con il dato.`
+        : ""
     ]
       .filter(Boolean)
       .join("\n"),

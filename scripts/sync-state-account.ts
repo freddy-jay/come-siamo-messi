@@ -260,9 +260,12 @@ function columnIndexes(headers: readonly string[]): ColumnIndexes {
   };
 }
 
+// Una cella vuota non è uno zero: Number("") vale 0, e una cella mancante diventerebbe 0 € di
+// spese autorizzate nello snapshot. Vuota o assente, la riga si ferma come un valore non numerico.
 function numberFrom(value: string | undefined, field: string, year: number | string): number {
+  if (value === undefined || value.trim() === "") throw new ScriptError(`Valore non numerico in ${field}, anno ${year}: cella vuota`);
   const number = Number(value);
-  if (!Number.isFinite(number)) throw new ScriptError(`Valore non numerico in ${field}, anno ${year}: ${String(value)}`);
+  if (!Number.isFinite(number)) throw new ScriptError(`Valore non numerico in ${field}, anno ${year}: ${value}`);
   return number;
 }
 

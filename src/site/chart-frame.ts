@@ -63,4 +63,21 @@ export function keepChartFitted<Datum>(chart: EChartsInstance<Datum>, node: HTML
 export function fillScrollTable(caption: HTMLElement, box: HTMLElement, text: string, head: string, body: string): void {
   caption.textContent = text;
   box.innerHTML = `<table class="europe-table"><caption class="visually-hidden">${escapeHtml(text)}</caption><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  bindScrollEdge(box);
+}
+
+// data-more accende la sfumatura sul bordo destro finché la tabella ha altro da mostrare di lato,
+// come su /europa e /lavoro (D32): a 390px le tabelle di /viaggio-di-un-euro scorrevano di 92-136px
+// senza un segno che lo dicesse. Un riquadro si lega una volta sola (data-edge-bound): il suo
+// contenuto si riscrive, il nodo resta.
+function bindScrollEdge(box: HTMLElement): void {
+  const edge = (): void => {
+    box.toggleAttribute("data-more", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
+  };
+  if (!box.hasAttribute("data-edge-bound")) {
+    box.setAttribute("data-edge-bound", "");
+    box.addEventListener("scroll", edge, { passive: true });
+    new ResizeObserver(edge).observe(box);
+  }
+  edge();
 }

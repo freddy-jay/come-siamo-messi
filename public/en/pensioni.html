@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="How much pensions cost in Italy and who pays for them: pension spending, funding, beneficiaries and demographics, with Eurostat data transmitted by ISTAT.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/pensioni">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
@@ -76,12 +76,13 @@
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="pensions-playground" data-skeleton aria-labelledby="pensions-playground-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
-            <div><h2 id="pensions-playground-title">How much do we spend on pensions?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-card-label">2024, total pension spending</span><b data-lead="pensions-card-value">€350.4bn</b></div></div></div>
+            <div><h2 id="pensions-playground-title">How much do we spend on pensions?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-card-label">1990 to 2024, pension spending</span><b data-lead="pensions-card-value">+€260.2bn</b></div></div></div>
             <div class="playground-controls" id="pensions-playground-controls"></div>
           </header>
           <div class="playground-stage" id="pensions-playground-stage"></div>
-          <p class="card-caption" id="pensions-playground-boundary">Euros of each year, as Eurostat (ESSPROS) publishes them: all pensions, not only those in the State budget. Note on the chart: a portal calculation. Tap the chart to pick a year.</p>
+          <p class="card-caption" id="pensions-playground-boundary">Euros of each year, as Eurostat (ESSPROS) publishes them: all pensions, not only those in the State budget. Note on the chart: a portal calculation. Pick a year on the chart.</p>
           <details class="card-details" id="pensions-playground-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body">
@@ -92,6 +93,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="pensions-workers" data-skeleton aria-labelledby="pensions-workers-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
             <div><h2 id="pensions-workers-title">How many people work for each pensioner?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-workers-card-label">2024, employed per pensioner</span><b data-lead="pensions-workers-card-value">1.46</b></div></div></div>
             <div class="playground-controls" id="pensions-workers-controls"></div>
@@ -108,6 +110,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="pensions-funding" data-skeleton="list" data-skeleton-bars="3" aria-labelledby="pensions-funding-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Loading data…</p>
           <header class="playground-head">
             <div><h2 id="pensions-funding-title">Where does the money come from?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="pensions-funding-card-label">2024, social protection revenue</span><b class="wordy" data-lead="pensions-funding-card-value">Half from contributions, half from everyone’s taxes</b></div></div></div>
             <div class="playground-controls" id="pensions-funding-controls"></div>
@@ -127,7 +130,7 @@
           <summary>More questions about pensions</summary>
           <article class="analysis-playground playground-split playground-light" id="pension-budget" aria-labelledby="pension-title">
             <header class="playground-head">
-              <div><h2 id="pension-title">How much do pensions cost in the State budget?</h2><div class="playground-answer" id="pension-value" aria-busy="true"><div class="value-skeleton"></div></div></div>
+              <div><h2 id="pension-title">How much do pensions cost in the State budget?</h2><div class="playground-answer" id="pension-value" aria-busy="true"><div class="value-skeleton"></div><p class="visually-hidden loading-note">Loading data…</p></div></div>
             </header>
             <div class="playground-stage" id="pension-budget-stage">
               <div class="chart-units" id="pension-units"></div>
@@ -145,6 +148,7 @@
           </article>
 
           <article class="analysis-playground playground-split playground-light" id="pensions-retirement" aria-labelledby="pensions-retirement-title" aria-busy="true">
+            <p class="visually-hidden loading-note">Loading data…</p>
             <header class="playground-head">
               <div><h2 id="pensions-retirement-title">How many people are approaching retirement?</h2><div class="playground-answer" data-playground-answer></div></div>
               <div class="playground-controls" id="pensions-retirement-controls"></div>
@@ -173,7 +177,7 @@
         <a href="/en/catalogo#copertura">Which questions the data can answer</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>We couldn’t load the pension data.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the pension data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -209,7 +213,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -119,5 +119,5 @@ export function residualAnswer(t: Translate, accounts: TerritorialAccountsSnapsh
 // La riga sotto la classifica (D38): che cosa è disegnato, chi l'ha calcolato e il limite più
 // grande, il Lazio, che i dettagli spiegano per esteso.
 export function residualCaption(t: Translate, year: number): string {
-  return t`Entrate meno spese, miliardi di euro, ${year}: in blu chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.`;
+  return t`Entrate meno spese, miliardi di euro, ${year}: a destra dello zero, in blu, chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.`;
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0066cc" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
     <meta name="description" content="I dati del debito pubblico italiano: quanto è in euro e in % del PIL, in che forma, chi lo possiede, quanto costa in interessi. Fonte Eurostat, dati trasmessi da ISTAT.">
     <link rel="canonical" href="https://www.comesiamomessi.it/debito-pubblico">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=266">
-    <link rel="stylesheet" href="/styles.css?v=266">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
+    <link rel="stylesheet" href="/styles.css?v=275">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -78,12 +78,13 @@
         </div>
 
         <article class="analysis-playground playground-split playground-light" id="debt-playground" data-skeleton aria-labelledby="debt-playground-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
-            <div><h2 id="debt-playground-title">Quanto è grande il debito?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-card-label">2025, debito in % del PIL</span><b data-lead="debt-card-value">137,1%</b></div></div></div>
+            <div><h2 id="debt-playground-title">Quanto è grande il debito?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-card-label">Dal 1995 al 2025, debito in % del PIL</span><b data-lead="debt-card-value">+18,0 punti</b></div></div></div>
             <div class="playground-controls" id="debt-playground-controls"></div>
           </header>
           <div class="playground-stage" id="debt-playground-stage"></div>
-          <p class="card-caption" id="debt-playground-boundary">Debito di tutto il settore pubblico a fine anno, in % del PIL (Eurostat): è il totale accumulato, non il prestito di un anno. Nota sul grafico: calcolo del portale. Tocca il grafico per scegliere un anno.</p>
+          <p class="card-caption" id="debt-playground-boundary">Debito di tutto il settore pubblico a fine anno, in % del PIL (Eurostat): è il totale accumulato, non il prestito di un anno. Nota sul grafico: calcolo del portale. Scegli un anno sul grafico.</p>
           <details class="card-details" id="debt-playground-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body">
@@ -94,6 +95,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="debt-interest" data-skeleton aria-labelledby="debt-interest-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
             <div><h2 id="debt-interest-title">Quanto ci costano gli interessi?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-interest-card-label">2025, spesa per interessi nel bilancio dello Stato</span><b data-lead="debt-interest-card-value">104,8 mld €</b></div></div></div>
             <div class="playground-controls" id="debt-interest-controls"></div>
@@ -110,6 +112,7 @@
         </article>
 
         <article class="analysis-playground playground-split playground-light" id="debt-holders" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="debt-holders-title" aria-busy="true">
+          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
           <header class="playground-head">
             <div><h2 id="debt-holders-title">Chi possiede il debito?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="debt-holders-card-label">2025, investitori esteri: il gruppo più grande</span><b data-lead="debt-holders-card-value">34,3%</b></div></div></div>
             <div class="playground-controls" id="debt-holders-controls"></div>
@@ -186,7 +189,7 @@
         <a href="/catalogo#copertura">Quali domande reggono i dati</a>
       </nav>
     </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul debito pubblico.</div>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sul debito pubblico. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
@@ -223,7 +226,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=266" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
     </script>
     <!-- caricatore:fine -->
   </body>

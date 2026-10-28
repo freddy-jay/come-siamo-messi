@@ -135,14 +135,38 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("inequality")?.render();
 }
 
+// L'elemento nominato dall'ancora dell'indirizzo, o null. querySelector con l'ancora «2024» lancia (un id
+// non può iniziare con una cifra, come selettore), e l'errore finiva nel catch di initialize():
+// la home mostrava il riquadro d'errore e il catalogo «non disponibile» a dati arrivati.
+// getElementById accetta qualunque id; decodeURIComponent lancia su un % spaiato.
+function hashTarget(): HTMLElement | null {
+  try {
+    return document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
 function bindEvents(context: AppContext): void {
+  // Una volta sola per pagina: si chiama a dati arrivati e, se i dati non arrivano, dal catch di
+  // initialize(), che prima lasciava menu e tema senza ascoltatori (sul telefono non si usciva
+  // dalla pagina). L'attributo sull'elemento html è lo stato, non una variabile di modulo.
+  if (document.documentElement.hasAttribute("data-events-bound")) return;
+  document.documentElement.setAttribute("data-events-bound", "");
   const { elements } = context;
   // L'interruttore del tema e il ridisegno che ne consegue si legano qui, non al caricamento del
   // modulo: bindEvents() gira dopo che lo snapshot e' arrivato, e repaintPage() disegna con i dati
   // in mano. Legarlo prima vorrebbe dire un ridisegno su uno stato ancora vuoto.
   bindThemeSwitch();
+  // Se i dati non sono arrivati (bindEvents dal catch di initialize) non c'è niente da ridisegnare:
+  // il tema cambia lo stesso, e l'errore del ridisegno resta in console invece di interrompere gli
+  // altri ascoltatori del cambio di tema.
   onThemeChange(() => {
-    repaintPage(context);
+    try {
+      repaintPage(context);
+    } catch (error) {
+      console.error(error);
+    }
   });
   const header = document.querySelector(".site-header");
   const groupToggles = (): HTMLElement[] => [...document.querySelectorAll(".nav-group-toggle")].map(node => mustBe(node, HTMLElement, ".nav-group-toggle"));
@@ -288,8 +312,24 @@ function bindEvents(context: AppContext): void {
 // riusa la risposta già partita invece di scaricarla una seconda volta. Con cache: "no-store" il
 // precarico andava sprecato e ogni visita riscaricava il JSON intero; ora il server lo manda con
 // no-cache e il browser lo rivalida (un 304 di poche centinaia di byte se non è cambiato).
+//
+// Una richiesta che non risponde più lasciava le sagome accese per sempre, senza un messaggio: chi
+// aspetta deve sapere che cosa succede (Apple HIG, Loading: «Clearly communicate that content is
+// loading», https://developer.apple.com/design/human-interface-guidelines/loading). Dopo 15 secondi
+// senza risposta la richiesta si interrompe e arriva agli stessi rami d'errore di un HTTP 500 (il
+// toast con «Ricarica la pagina per riprovare»). Il limite vale fino all'arrivo della risposta, non
+// per tutto il download: analyses.json pesa 7 MB e su una rete lenta il corpo può impiegarne di più
+// senza essere appeso. Un segnale non cambia la richiesta agli occhi del precarico, che resta riusato.
+const RESPONSE_TIMEOUT_MS = 15_000;
+
 export async function fetchJson<T>(path: string, guard: SnapshotGuard<T>): Promise<T> {
-  const response = await fetch(path);
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(new SnapshotError(path, `Nessuna risposta da ${path} in ${RESPONSE_TIMEOUT_MS / 1000} secondi`));
+  }, RESPONSE_TIMEOUT_MS);
+  const response = await fetch(path, { signal: controller.signal }).finally(() => {
+    clearTimeout(timer);
+  });
   if (!response.ok) throw new SnapshotError(path, `HTTP ${response.status} da ${path}`);
   const payload: unknown = await response.json();
   if (!guard(payload)) throw new SnapshotError(path, `Struttura inattesa nello snapshot ${path}`);
@@ -315,7 +355,7 @@ async function initializeHome(context: AppContext): Promise<void> {
   renderAccounts(context);
   bindEvents(context);
   if (window.location.hash) {
-    const anchor = document.querySelector(window.location.hash);
+    const anchor = hashTarget();
     if (anchor)
       requestAnimationFrame(() => {
         anchor.scrollIntoView({ block: "start" });
@@ -370,7 +410,7 @@ async function initializeCatalog(context: AppContext): Promise<void> {
   bindEvents(context);
   bindCatalog(context, loadFullCatalog);
   if (window.location.hash) {
-    const anchor = document.querySelector(window.location.hash);
+    const anchor = hashTarget();
     if (anchor)
       requestAnimationFrame(() => {
         anchor.scrollIntoView({ block: "start" });
@@ -712,6 +752,8 @@ async function initialize(context: AppContext): Promise<void> {
     }
   } catch (error) {
     console.error(error);
+    // Menu, hamburger, Esc e tema funzionano anche quando i dati non arrivano.
+    bindEvents(context);
     // Sul catalogo il solo riquadro rosso in basso a destra lasciava i puntini nei
     // contatori sopra una griglia vuota: chi ha la connessione lenta non distingue "sta
     // caricando" da "è rotto", e il riquadro non dice cosa fare. Il messaggio va dentro la

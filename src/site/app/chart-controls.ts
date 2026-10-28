@@ -90,7 +90,7 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     // tutti e due nello strato superiore del browser, fuori dal ritaglio della scheda.
     host.innerHTML = `<div class="recent-years" role="group" aria-label="${t`Anno`}">
       ${chips ? years.slice(-3).map(yearButton).join("") : ""}
-      <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
+      <button type="button" class="timeline-action" data-all-years aria-haspopup="dialog" aria-expanded="false"><span data-all-years-label>${t`Tutti gli anni`}</span> <span aria-hidden="true">▾</span></button>
     </div>
     ${compareButton("compare-inline")}
     <div class="compare-fields" hidden>
@@ -131,6 +131,9 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     });
   }
   opener.disabled = !onSelect;
+  // Il pulsante dice se l'elenco è aperto (aria-expanded): si aggiorna all'apertura e alla chiusura, e
+  // qui a ogni render, che può arrivare con l'elenco aperto.
+  opener.setAttribute("aria-expanded", String(dialog.open || popoverOpen(popover)));
   host.querySelectorAll("[data-year]").forEach(node => {
     const button = mustBe(node, HTMLButtonElement, "pulsante dell'anno");
     button.setAttribute("aria-pressed", String(Number(button.dataset["year"]) === selected));
@@ -152,12 +155,17 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   const outside = (event: PointerEvent): void => {
     if (event.target instanceof Node && !popover.contains(event.target) && !opener.contains(event.target)) closePicker();
   };
+  // Cambiare larghezza può cambiare la forma dell'elenco (finestra dal basso o riquadro), quindi lo
+  // chiude. Solo la larghezza: su iOS la barra degli strumenti di Safari che si ritira cambia
+  // l'altezza della finestra, e chiudeva l'elenco mentre il lettore lo scorreva.
   const resized = (): void => {
-    closePicker();
+    if (String(innerWidth) !== host.dataset["openWidth"]) closePicker();
   };
   const close = (): void => {
     document.removeEventListener("pointerdown", outside);
     window.removeEventListener("resize", resized);
+    opener.setAttribute("aria-expanded", "false");
+    delete host.dataset["openWidth"];
     returnFocus();
     delete host.dataset["focusAfterClose"];
   };
@@ -167,7 +175,9 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
     popover.ontoggle = () => {
       if (!popoverOpen(popover)) close();
     };
+    host.dataset["openWidth"] = String(innerWidth);
     window.addEventListener("resize", resized);
+    opener.setAttribute("aria-expanded", "true");
     let active: HTMLElement;
     if (yearPickerSurface(popoverSupported, matchMedia("(max-width: 767px)").matches) === "dialog") {
       dialog.showModal();
@@ -194,6 +204,16 @@ export function mountYearControls(host: HTMLElement, options: YearControlOptions
   };
   dialog.onkeydown = dismiss;
   popover.onkeydown = dismiss;
+  // La finestra dal basso si chiude anche toccando lo sfondo, come la scheda del catalogo: la × e Esc
+  // non bastano a chi ha il pollice fuori dal foglio (Apple HIG, Sheets: un foglio si chiude in modo
+  // ovvio, https://developer.apple.com/design/human-interface-guidelines/sheets). Lo sfondo è il
+  // dialog stesso come bersaglio del clic, ma fuori dal suo riquadro: dentro, il bersaglio dialog è
+  // il suo bordo interno, che non chiude. Un clic da tastiera ha un bottone come bersaglio.
+  dialog.onclick = event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closePicker();
+  };
   // I gestori si assegnano come proprietà e non con addEventListener: il markup resta quello
   // della prima volta, ma onSelect e onCompare arrivano nuovi a ogni render, e un ascoltatore
   // aggiunto una volta sola resterebbe legato al primo.
