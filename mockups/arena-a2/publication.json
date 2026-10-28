@@ -2,11 +2,14 @@
   "project_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5",
   "url": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site",
   "audience": "owner-only",
-  "source_commit": "0c48abb9326bd95d8535d149dd1e78a3ea7ff22f",
-  "version_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_0e3d9b7720f8819199d2e47914afd45c",
-  "deployment_id": "appgdep_6ae27e1339808191a3607a5b9495265a",
+  "source_commit": "b82156471df2cbfab277c54dc3f492e6c0df359d",
+  "version_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_7e2e8ec3e24c819192e87ff26ecaeee6",
+  "deployment_id": "appgdep_6ae27f1578308191970c8de1415b7151",
   "status": "succeeded",
-  "published_at": "2026-10-28T22:58:47.605755+00:00",
+  "published_at": "2026-10-28T23:02:59.832606+00:00",
   "pages": 17,
-  "languages": ["it", "en"]
+  "languages": [
+    "it",
+    "en"
+  ]
 }
