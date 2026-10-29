@@ -31,6 +31,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isHouseholdsSnapshot,
+  isIncomeSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
@@ -776,10 +777,26 @@ async function initializeInsights(context: AppContext): Promise<void> {
   });
 }
 
+// /redditi sul modello A2, come /pensioni: frasi, barre e intervalli per età sono già nell'HTML
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli
+// e accende la ricerca della classe quando arrivano i dati. Nessun grafico ECharts.
 async function initializeIncomePage(context: AppContext): Promise<void> {
   bindEvents(context);
-  const { initializeIncome } = await import("./redditi.ts");
-  await initializeIncome({ t, locale: LOCALE_TAG });
+  const pageModule = import("./income-page.ts");
+  try {
+    const data = fetchJson("/data/income.json", isIncomeSnapshot);
+    const { createIncomeController, restoreIncomeLocation } = await pageModule;
+    const page = createIncomeController(await data);
+    page.render();
+    page.bind();
+    restoreIncomeLocation();
+  } catch (error) {
+    // La ricerca dice che non può rispondere invece di restare spenta; il riquadro d'errore lo accende
+    // initialize().
+    const { showIncomeUnavailable } = await pageModule;
+    showIncomeUnavailable();
+    throw error;
+  }
 }
 
 async function initialize(context: AppContext): Promise<void> {

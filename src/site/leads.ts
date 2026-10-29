@@ -9,17 +9,14 @@
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
 import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
-import { nationalBounds, type CountBounds } from "./income-model.ts";
 import { estimateIrpef } from "./irpef.ts";
-import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
+import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
   DebtHoldersRow,
   DebtSnapshot,
   EuropeObservation,
   ExecutionSnapshot,
-  IncomeBand,
-  IncomeSnapshot,
   StateAccountSnapshot,
   Translate,
   WealthCoverage,
@@ -193,39 +190,6 @@ export function catalogCounts(
   };
 }
 
-// /redditi: quante persone hanno dichiarato un reddito, in grassetto (incomeLead), e due fatti
-// della distribuzione nazionale (incomeLeadDetail): sotto i 20.000 euro e sopra i 50.000.
-export function incomeLead(t: Translate, locale: string, data: IncomeSnapshot): string {
-  const millions = numberFormat(locale, { maximumFractionDigits: 1 }).format(data.total / 1_000_000);
-  return t`Nel ${data.taxYear} hanno dichiarato un reddito ${millions}\u00a0milioni di persone.`;
-}
-
-export function incomeLeadDetail(t: Translate, data: IncomeSnapshot): string {
-  const indices = (test: (band: IncomeBand) => boolean): number[] => data.bands.flatMap((band, i) => (test(band) ? [i] : []));
-  // Nella frase d'apertura bastano i numeri interi: se l'intervallo (celle non pubblicate) cade
-  // dentro lo stesso intero si mostra un solo numero, altrimenti "tra X% e Y%".
-  const rough = ([low, high]: CountBounds): string => {
-    const a = Math.floor((low / data.total) * 100);
-    const b = Math.ceil((high / data.total) * 100);
-    return a === b || Math.round((low / data.total) * 100) === Math.round((high / data.total) * 100)
-      ? `${Math.round((low / data.total) * 100)}%`
-      : t`tra ${a}% e ${b}%`;
-  };
-  const under = rough(
-    nationalBounds(
-      data,
-      indices(band => band.upper !== null && band.upper <= 20000)
-    )
-  );
-  const over = rough(
-    nationalBounds(
-      data,
-      indices(band => band.lower !== null && band.lower >= 50000)
-    )
-  );
-  return t`Sotto i 20.000 euro l’anno: ${under} di loro. Sopra i 50.000: ${over}.`;
-}
-
 // Un importo in miliardi con una cifra decimale: "3.095,9 mld €". È il corpo di formatBillions
 // (app/format.ts), come compactMoney lo è di formatCompactMoney.
 export function billions(t: Translate, formatters: MoneyFormatters, value: number, signed = false): string {
@@ -242,12 +206,6 @@ export function personRound(t: Translate, formatters: MoneyFormatters, value: nu
   return formatters.integer.format(Math.round(value));
 }
 
-// La cifra e la frase di una risposta breve (la classe di reddito di /redditi in incomeCardFigure).
-export interface CardAnswer {
-  readonly value: string;
-  readonly sentence: string;
-}
-
 // Eurostat scrive i trimestri come "2026-Q1": nella frase diventa "T1 2026", la forma di /lavoro.
 export function quarterName(t: Translate, quarter: string): string {
   const [year, part] = quarter.split("-Q");
@@ -257,52 +215,6 @@ export function quarterName(t: Translate, quarter: string): string {
 // Gli euro di una famiglia, non di un paese: "178.112 €".
 export function euroAmount(t: Translate, formatters: MoneyFormatters, value: number): string {
   return t`${formatters.integer.format(Math.round(value))}\u00a0€`;
-}
-
-// Quanti contribuenti stanno in una classe, sommando le cinque fasce d’età. Una cella che il MEF
-// non pubblica vale zero in questa somma, che serve solo a ordinare le classi fra loro.
-export function bandCounts(data: IncomeSnapshot): readonly number[] {
-  return data.bands.map((_, index) => data.groups.reduce((sum, group) => sum + (group.counts[index] ?? 0), 0));
-}
-
-// La classe in cui cade il contribuente a metà classifica: si dice la classe, non una cifra
-// inventata dentro la classe (lo stesso confine di /redditi).
-function medianBandIndex(counts: readonly number[]): number | null {
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  if (total <= 0) return null;
-  let running = 0;
-  for (const [index, count] of counts.entries()) {
-    running += count;
-    if (running >= total / 2) return index;
-  }
-  return null;
-}
-
-// Il nome della classe come cifra della scheda: "da 20.000 a 26.000 €". Le classi aperte si
-// leggono come le scrive il MEF.
-function bandFigure(t: Translate, formatters: MoneyFormatters, band: IncomeBand): string {
-  const { lower, upper } = band;
-  if (lower !== null && upper !== null) return t`da ${formatters.integer.format(lower)} a ${formatters.integer.format(upper)}\u00a0€`;
-  if (lower !== null) return t`oltre ${formatters.integer.format(lower)}\u00a0€`;
-  if (upper !== null) return t`meno di ${formatters.integer.format(upper)}\u00a0€`;
-  return tidyLabel(band.label);
-}
-
-// /redditi: la risposta della scheda della tabella (D38), la classe MEF del contribuente a metà
-// classifica con il suo nome ufficiale, la stessa del carosello della home.
-export function incomeCardFigure(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardFigure | null {
-  const answer = incomeCardAnswer(t, formatters, data);
-  return answer === null ? null : { label: t`${data.taxYear}, la classe del contribuente a metà classifica`, value: answer.value, note: "" };
-}
-
-export function incomeCardAnswer(t: Translate, formatters: MoneyFormatters, data: IncomeSnapshot): CardAnswer | null {
-  const median = medianBandIndex(bandCounts(data));
-  const band = median === null ? undefined : data.bands[median];
-  if (!band) return null;
-  return {
-    value: bandFigure(t, formatters, band),
-    sentence: t`è la classe del contribuente a metà classifica nell’anno d’imposta ${data.taxYear}: metà dei ${personRound(t, formatters, data.total)} che dichiarano sta sotto.`
-  };
 }
 
 // /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede

@@ -12,7 +12,7 @@ import { must } from "./errors.ts";
 import { countryName, defaultEuropeChoice } from "./europe-lead.ts";
 import { observation, ranking } from "./europe-model.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
-import { nationalBounds, type CountBounds } from "./income-model.ts";
+import { nationalBounds, type CountBounds } from "./income-counts.ts";
 import { billions, moneyFormatters, percentArticle, personRound, wealthPeriodLabel, workersRatioFormat } from "./leads.ts";
 import { workersRatio } from "./pensions-model.ts";
 import { billionsLabel, rankByResidual, residualLabel } from "./regioni-model.ts";

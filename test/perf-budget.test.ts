@@ -98,7 +98,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
   // 15,2 KB.
   "/in-un-grafico.js": 16 * KB,
-  "/redditi.js": 5 * KB,
+  // /redditi sul modello A2 (29 ottobre 2026): income-page.js con income-model.js, income-counts.js,
+  // chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava redditi.js, tetto 5 KB).
+  "/income-page.js": 8 * KB,
   "/regioni.js": 11 * KB,
   "/vocabolario.js": 10 * KB
 };

@@ -52,7 +52,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ### Apertura
 
-- **SITO-01.** Aprire ogni pagina del menu a 390×844 → nella prima schermata l'`h1` visibile è la domanda del menu, parola per parola, e sotto c'è la frase-risposta con almeno una cifra vera dello snapshot; tutte e due prima di qualunque comando [brief 1; AGENTS.md p.1; #35; #39; #40; #38; #37; richiesta]. ECCEZIONI DICHIARATE: /catalogo e /vocabolario (non sono nel menu: CAT-01, VOC-01), /redditi (il menu «Fascia d'età» sta sopra la tabella, ma dopo `h1` e frase: RED-04).
+- **SITO-01.** Aprire ogni pagina del menu a 390×844 → nella prima schermata l'`h1` visibile è la domanda del menu, parola per parola, e sotto c'è la frase-risposta con almeno una cifra vera dello snapshot; tutte e due prima di qualunque comando [brief 1; AGENTS.md p.1; #35; #39; #40; #38; #37; richiesta]. ECCEZIONI DICHIARATE: /catalogo e /vocabolario (non sono nel menu: CAT-01, VOC-01).
 - **SITO-02.** Stessa apertura su `/en/<pagina>` → l'`h1` è la traduzione inglese della domanda del menu, con lo stesso confronto [#35; #39; #40; #38; #37].
 - **SITO-03.** Cambiare nello snapshot il valore che la frase-risposta cita (vedi «Metodo suggerito») → la frase mostra il valore nuovo: la scrive il codice, non l'HTML [brief 1; AGENTS.md p.1].
 - **SITO-04.** Leggere la frase-risposta di ogni pagina → dice un fatto con la cifra, non promette: mai «Qui puoi vedere», «qui potrai esplorare», «Qui vedi come», «scopri», «esplora» [AGENTS.md p.1 e p.4; #38; #39]. Il divieto riguarda le promesse: una frase che dà i conteggi, come quella di /vocabolario («Qui trovi le 23 parole…», VOC-02), passa [#33].
@@ -473,35 +473,25 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ## Redditi (`/redditi`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Redditi»): l'apertura con la risposta, poi tre domande che si seguono. Frasi, cifre e larghezze delle barre e degli intervalli le scrive `scripts/build-leads.ts` da `src/site/income-model.ts`; le quattro tabelle dei dettagli e la ricerca della classe le accende `src/site/income-page.ts`. Una fonte sola, `income.json`: MEF, Dipartimento delle Finanze (contribuenti e ammontari del reddito complessivo per classe e per età); fasce, quote, classi dei quantili e medie sono calcoli del portale. Ritirati con il modello A2 la tabella a calore per età, il menu «Fascia d'età», «Mostra tutte le 34 classi MEF» (le 34 classi stanno nelle tabelle dei dettagli) e il confronto «quanti dichiarano meno di te» (la consegna chiede la classe, non una posizione): RED-02, RED-03, RED-04, RED-05, RED-06, RED-07, RED-08, RED-09, RED-10, RED-11, RED-12, RED-13, RED-14, RED-15, RED-16, RED-17, RED-18, RED-19 e RED-20.
+
 ### All'apertura
 
-- **RED-01.** Aprire la pagina → l'`h1` è «Quanto dichiarano gli italiani, e tu dove ti collochi?» [#38 c.3].
-- **RED-02.** Leggere la prima frase → «Nel <anno> hanno dichiarato un reddito <n> milioni di persone. Sotto i 20.000 euro l'anno: <p>% di loro. Sopra i 50.000: <q>%.», senza promesse («Qui vedi come…») [#38 c.3]. (selettore: `[data-income-lead]`)
-- **RED-03.** A 390 px, sotto la frase → «Fonte e metodo ↓» e «Dove ti collochi? ↓» su una riga, tutti e due alti 44 px [#38 c.3].
-- **RED-04.** Prima schermata a 390×844 → dopo `h1` e frase, il menu «Fascia d'età» sopra la tabella; il modulo del confronto («Confronta →») sta dopo la tabella [#48; integrazione aaf06e26]. ECCEZIONE DICHIARATA a SITO-01: il menu sta sopra la tabella [#38]. (selettore: `#income-distribution-age`)
-- **RED-05.** Sotto i 768 px → la tabella mostra una colonna d'età alla volta; da 768 px la tabella è intera e il menu «Fascia d'età» sparisce [#38 c.3].
-- **RED-06.** Sotto i 768 px → l'invito «Scegli una fascia di reddito.» sta nella didascalia sotto la tabella, seguito dalla dichiarazione della fascia «> 100» del portale [#38 c.3; D38; integrazione 055691b3].
+- **RED-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Come si distribuiscono i redditi dichiarati?» («How is reported income distributed?»), uguale alla domanda del menu, già nell'HTML servito [NAV_LINKS; consegna, Redditi].
+- **RED-22.** Leggere la prima frase → in grassetto: «Nel <anno> circa <x> contribuenti su 100 hanno dichiarato fino a 20.000 euro di reddito complessivo. Le dichiarazioni sono quelle presentate nel <anno+1>.» (con lo snapshot di oggi 47,1 nell'anno d'imposta 2024; «fra <a> e <b>» se le celle nascoste danno due decimi diversi); già nell'HTML (`npm run build:leads`) e riscritta dallo snapshot (SITO-03), in italiano e in inglese [consegna, Redditi]. (selettore: `#redditi-intro-answer`)
+- **RED-23.** Scorrere la pagina → «Domanda 1 di 3» accanto alla frase, poi «Come cambia il reddito dichiarato con l'età?» e «In quale classe rientra un reddito dichiarato?»; nessuna scheda scura; in fondo «Continua» verso `/ricchezza` e le altre domande del gruppo [modello A2].
 
-### Controlli
+### Le tre domande
 
-- **RED-07.** Cambiare «Fascia d'età» → la tabella mostra la colonna scelta (tutte le età, 0–14, 15–24, 25–44, 45–64, 65 e oltre) [#38 c.3].
-- **RED-08.** Toccare una fascia della tabella → si apre la riga dei valori dettagliati; con una colonna sola, la colonna resta larga (misurato: 246 px) e non si stringe [#38 c.3]. Toccarla di nuovo o chiuderla → la riga si chiude e il fuoco torna sul pulsante della fascia (da confermare). (selettore: `.income-band-button[data-income-row]`)
-- **RED-09.** Aprire «Dettagli, metodo e fonte» sotto la tabella e premere «Mostra tutte le 34 classi MEF» → la tabella passa dalle 8 fasce riassuntive alle 34 classi ufficiali, coi loro nomi; il pulsante ha `aria-pressed="true"`; premerlo di nuovo torna alle 8 fasce; la fascia «> 100» riunisce le classi MEF sopra i 100.000 € e la didascalia lo dice [CLAUDE.md; #38; integrazione aaf06e26]. (selettore: `#income-detail`)
-- **RED-10.** Scrivere un reddito, scegliere con chi confrontarsi e premere «Confronta →» → la cifra grande dice in decimi quanti contribuenti dichiarano meno («Fra 7 e 8 su 10 dei contribuenti italiani dichiarano meno di te», senza decimali né complemento); nei dettagli l'intervallo esatto («<a>–<b>%»), mai un punto solo interpolato dentro una classe, e quanti contribuenti entrano nel confronto; in vista il nome ufficiale della classe MEF in cui cade il reddito; la posizione sulla barra è detta calcolo del portale [CLAUDE.md; AGENTS.md p.3; #38]. (selettore: `#income-form`, `#income-amount`, `#income-age`, `#income-submit`, `#income-result`)
-- **RED-11.** Scegliere una fascia d'età nel confronto → il risultato si riferisce a quella fascia; nei dettagli una riga dà anche il confronto con tutta Italia (da confermare).
-- **RED-12.** Premere «Confronta →» col campo vuoto o non numerico → un messaggio d'errore (`role="alert"`) e nessun risultato (da confermare la frase).
-- **RED-13.** Reddito 0 o negativo → accettato, con il suo intervallo (da confermare).
-- **RED-14.** Reddito molto alto (10.000.000 €) → cade nell'ultima classe ufficiale e l'intervallo lo dice, senza stime oltre la fonte (da confermare).
-- **RED-15.** Scrivere cifra per cifra → il risultato si aggiorna dopo una breve pausa, non a ogni tasto (da confermare).
-- **RED-16.** Aprire «Dettagli, metodo e fonte» sotto la tabella → si apre e mostra almeno cinque titoli del metodo («Un intervallo, non una posizione inventata», «Come trattiamo le celle non pubblicate?», …); premerlo di nuovo lo chiude [pagina; D38].
+- **RED-24.** Domanda 1 → la cifra è la quota dei contribuenti fino a 20.000 €; cinque righe che non si sovrappongono (fino a 20.000; oltre 20.000 fino a 35.000; oltre 35.000 fino a 50.000; oltre 50.000 fino a 100.000; oltre 100.000 €) sulla stessa scala da zero, la prima in primario; una riga si apre e dice le classi MEF che contiene, con i nomi ufficiali, e i contribuenti (un intervallo dove il MEF non pubblica alcune celle); il riquadro «contribuenti, non tutti i residenti … quadro LM» si legge senza aprire nulla; nei dettagli la tabella delle cinque fasce e il metodo del residuo assegnato una volta sola all'insieme delle celle nascoste [consegna, Redditi]. (selettore: `#apertura`)
+- **RED-25.** Domanda 2 → per ogni età (0–14, 15–24, 25–44, 45–64, 65 e oltre) la classe della mediana come cifra e, sulla stessa scala in euro, la linea dal P10 al P90, il riquadro dal primo al terzo quartile, il tratto pieno della classe della mediana e il cerchio della media; sono classi possibili con i loro limiti, mai importi interpolati; la media («Media 21.102 € (calcolo del portale).») solo dove il MEF pubblica tutti gli importi e i conteggi dell'età (oggi 25–44 e 45–64), altrove «Media non disponibile» e nessun cerchio; la classe più alta resta aperta; nei dettagli la tabella P10…P90 e media per età e i conteggi MEF per classe ed età, con «n.d.» dove la cella non è pubblicata [consegna, Redditi; data-plan, «MEF: distribuzione, medie e IRPEF»]. (selettore: `#eta`)
+- **RED-26.** Domanda 3 → il campo vuoto dà un invito, un testo che non è un importo una richiesta comprensibile e `aria-invalid="true"`; −2.000, −1.000, 0, 1.000, 20.000, 20.001, 29.000, 30.000, 35.000, 35.001, 100.000 e 1.000.000 € cadono in «minore di -1.000», «da -1.000 a 0», «zero», «da 0 a 1.000», «da 15.000 a 20.000», «da 20.000 a 26.000», «da 26.000 a 29.000», «da 29.000 a 35.000» (30.000 e 35.000), «da 35.000 a 40.000», «da 90.000 a 100.000» e «oltre 300.000»: nelle classi positive il limite inferiore è escluso e quello superiore incluso; il risultato dice i limiti della classe, la fascia della prima domanda, i contribuenti della classe e il suo reddito medio dove si può calcolare, mai una percentuale o «quanti dichiarano meno di te» [consegna, Ricerca classe]. (selettore: `#income-amount`, `#income-search-result`)
+- **RED-27.** Aprire un link della pagina di prima (`#fonti-redditi`, `#personal-title`, `#income-overview`) → la pagina porta alla domanda nuova (`#apertura-dettagli`, aperto; `#posizione`; `#apertura`) e l'indirizzo prende l'ancora nuova [consegna: le ancore pubbliche si migrano in modo esplicito].
 
 ### Da non vedere mai
 
-- **RED-17.** Una sola percentuale al posto dell'intervallo [CLAUDE.md; AGENTS.md p.3].
-- **RED-18.** Il menu «Fascia d'età» visibile da 768 px in su [#38 c.3].
-- **RED-19.** La colonna scelta che si stringe quando si apre una fascia [#38 c.3].
-- **RED-20.** Ventuno pulsanti-cella nella prima schermata a 390 px [#38].
-- **RED-21.** I nomi ufficiali delle classi MEF sostituiti o nascosti [#38; CLAUDE.md].
+- **RED-21.** I nomi ufficiali delle classi MEF sostituiti o nascosti: restano nelle righe che si aprono, nella tabella delle 34 classi (anche in inglese) e nel risultato della ricerca [#38; CLAUDE.md].
+- **RED-28.** La vecchia tabella a calore, il confronto «dichiarano meno di te» o un percentile stimato dentro una classe; una cella nascosta scritta come zero; un massimo inventato per la classe aperta [consegna, Redditi; AGENTS.md p.3].
 
 ## Ricchezza (`/ricchezza`)
 
@@ -719,12 +709,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - TAS-11: la nota del modulo con la stima del portale quando l'IRPEF è scritta a mano.
 - TAS-12: frasi e comportamento con reddito 0.
 - TAS-13: reddito oltre 10.000.000 €.
-- RED-08: il fuoco che torna sul pulsante della fascia.
-- RED-11: la riga del confronto con tutta Italia.
-- RED-12: la frase d'errore col campo vuoto.
-- RED-13: reddito 0 o negativo accettato.
-- RED-14: reddito molto alto nell'ultima classe.
-- RED-15: il risultato che si aggiorna dopo una pausa.
 - RIC-08: il campo che parte dalla mediana.
 - RIC-10: le frasi sotto la prima soglia e sopra l'ultima.
 - RIC-11: il campo vuoto.
@@ -750,6 +734,5 @@ Nessuno. Gli ultimi (SITO-08, DEB-17, PEN-04, RIC-06, RIC-18, RIC-23, SITO-34) s
 ### Eccezioni dichiarate
 
 - HOME-02: sulla home le frecce del carosello stanno sopra la prima scheda [main #22; #37].
-- RED-04: su /redditi il menu «Fascia d'età» sta sopra la tabella [#38].
 - CAT-01, VOC-01: /catalogo e /vocabolario non sono nel menu, quindi il loro `h1` non si confronta con una domanda del menu [#38; #33].
 - SITO-13: dopo un cambio di tema il riquadro europeo di /debito-pubblico torna alle scelte iniziali [#40].

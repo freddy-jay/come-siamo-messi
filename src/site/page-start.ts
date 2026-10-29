@@ -65,7 +65,9 @@ export interface StartEntry {
 }
 
 export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
-  ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], charts: false, modules: ["/redditi.js"] }],
+  // /redditi sul modello A2, come /pensioni: il modulo scrive le tabelle e accende la ricerca della
+  // classe; nessun grafico ECharts (le barre e gli intervalli per età sono HTML).
+  ["income", { selector: "#income-search", data: ["/data/income.json"], later: [], charts: false, modules: ["/income-page.js"] }],
   // /pensioni sul modello A2, come /disuguaglianza: il modulo disegna il grafico della quota sul PIL e
   // le tabelle; niente indice dei prezzi (la pagina non rivaluta euro) e niente conto dello Stato.
   ["pensions", { selector: "#pensions-history-chart", data: ["/data/pensions.json"], later: [], charts: true, modules: ["/pensions-page.js"] }],

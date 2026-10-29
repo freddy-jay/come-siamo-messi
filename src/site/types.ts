@@ -1246,11 +1246,16 @@ export interface IncomeBand {
   readonly upper: number | null;
 }
 
-// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero.
+// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero. amounts è la colonna
+// ufficiale «Reddito complessivo - Ammontare in euro» della stessa cella, in euro (non in migliaia,
+// come invece il CSV dell'IRPEF), anch'essa null dove la fonte non la pubblica: la fonte nasconde
+// conteggio e ammontare insieme. Un gruppo è completo quando non ha celle null; solo allora la media
+// del gruppo (ammontari / contribuenti) si può calcolare.
 export interface IncomeGroup {
   readonly key: string;
   readonly total: number;
   readonly counts: readonly (number | null)[];
+  readonly amounts: readonly (number | null)[];
 }
 
 export interface IncomeSnapshot {

@@ -145,8 +145,8 @@ export const NAV_LINKS = [
     href: "/redditi",
     group: "tu",
     label: t`Redditi`,
-    question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`,
-    blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.`
+    question: t`Come si distribuiscono i redditi dichiarati?`,
+    blurb: t`Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/ricchezza",

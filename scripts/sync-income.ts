@@ -28,13 +28,18 @@ const AGE_KEYS = ["0 - 14", "15 - 24", "25 - 44", "45 - 64", "oltre 64"] as cons
 // syncIncome() risolvendo il percorso rispetto a questo modulo.
 const SNAPSHOT_PATH = "public/data/income.json";
 
-// Una riga del CSV della distribuzione: la classe di reddito, la fascia d'età e il numero
-// di contribuenti, che è nullo dove la fonte non lo pubblica.
+// Una riga del CSV della distribuzione: la classe di reddito, la fascia d'età, il numero di
+// contribuenti e l'ammontare del reddito complessivo in euro, nulli dove la fonte non li pubblica.
 export interface IncomeCsvRow {
   readonly band: string;
   readonly age: string;
   readonly count: number | null;
+  readonly amount: number | null;
 }
+
+// La colonna degli ammontari si cerca per nome: il CSV ne ha una trentina e l'ordine non è un
+// contratto. È in euro: si legge così com'è, senza moltiplicare per mille come nel CSV dell'IRPEF.
+export const AMOUNT_COLUMN = "Reddito complessivo - Ammontare in euro";
 
 // I totali per fascia d'età letti dal secondo CSV, indicizzati con l'etichetta della
 // fascia così come la scrive la fonte (più la riga TOTALE).
@@ -52,6 +57,13 @@ export function officialFinanceUrl(value: string): string {
 function integer(text: string): number | null {
   if (text === "" || text === "***") return null;
   if (!/^\d+(?:\.\d{3})*$/.test(text)) throw new ScriptError(`Numero non valido: ${text}`);
+  return Number(text.replaceAll(".", ""));
+}
+
+// Un ammontare in euro: può essere negativo (le classi delle perdite), con il punto delle migliaia.
+function signedInteger(text: string): number | null {
+  if (text === "" || text === "***") return null;
+  if (!/^-?\d+(?:\.\d{3})*$/.test(text)) throw new ScriptError(`Ammontare non valido: ${text}`);
   return Number(text.replaceAll(".", ""));
 }
 
@@ -76,12 +88,15 @@ export function parseIncomeCsv(text: string): IncomeCsvRow[] {
   const [header, ...rows] = lines(text);
   if (header?.[0] !== "Classi di reddito complessivo in euro" || header[1] !== "Classi di eta'" || header[2] !== "Numero contribuenti")
     throw new ScriptError("Schema CSV redditi cambiato");
+  const amountIndex = header.indexOf(AMOUNT_COLUMN);
+  if (amountIndex < 0) throw new ScriptError(`Schema CSV redditi cambiato: manca la colonna «${AMOUNT_COLUMN}»`);
   return rows
     .filter(row => row.length > 1)
     .map(row => ({
       band: column(row, 0, "classe di reddito"),
       age: column(row, 1, "classe di eta'"),
-      count: integer(column(row, 2, "numero contribuenti"))
+      count: integer(column(row, 2, "numero contribuenti")),
+      amount: signedInteger(column(row, amountIndex, AMOUNT_COLUMN))
     }));
 }
 
@@ -123,6 +138,25 @@ function ageTotal(totals: AgeTotals, key: string): number {
   return total;
 }
 
+// Gli ammontari di un gruppo: uno per classe, nulli esattamente dove è nullo il conteggio (la fonte li
+// nasconde insieme), interi, e dentro i limiti della classe: n contribuenti di «da 29.000 a 35.000»
+// dichiarano fra 29.000 × n e 35.000 × n euro. È il controllo che dice che la colonna è in euro: un
+// ammontare in migliaia starebbe mille volte sotto il limite inferiore.
+function validateAmounts(bands: readonly IncomeBand[], group: IncomeGroup): void {
+  if (group.amounts.length !== bands.length) throw new SnapshotShapeError(SNAPSHOT_PATH, `Ammontari mancanti per ${group.key}`);
+  group.amounts.forEach((amount, index) => {
+    const count = group.counts[index];
+    const band = bandAt(bands, index);
+    if ((amount === null) !== (count === null))
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Ammontare e conteggio non pubblicati insieme: ${group.key}, ${band.label}`);
+    if (amount === null || count === null || count === undefined) return;
+    const low = band.lower === null ? -Infinity : band.lower * count;
+    const high = band.upper === null ? Infinity : band.upper * count;
+    if (!Number.isSafeInteger(amount) || amount < low || amount > high)
+      throw new SnapshotShapeError(SNAPSHOT_PATH, `Ammontare fuori dai limiti della classe: ${group.key}, ${band.label}`);
+  });
+}
+
 export function validateIncomeSnapshot(data: unknown): void {
   if (!isIncomeSnapshot(data))
     throw new SnapshotShapeError(
@@ -155,6 +189,7 @@ export function validateIncomeSnapshot(data: unknown): void {
     const sum = group.counts.reduce<number>((n, count) => n + (count ?? 0), 0);
     if (sum > group.total || (!group.counts.includes(null) && sum !== group.total))
       throw new SnapshotShapeError(SNAPSHOT_PATH, "Totale per età non riconciliato");
+    validateAmounts(data.bands, group);
   }
   // Si scorre l'oggetto delle fonti, non una lista a parte: ogni voce di SOURCES passa da
   // qui per costruzione, quindi nessun indirizzo finisce nello snapshot senza il controllo
@@ -174,6 +209,14 @@ export function validateIncomeSnapshot(data: unknown): void {
 // tentativo, come prima.
 export function fetchFinanceText(url: string, fetchImpl: typeof fetch = fetch): Promise<string> {
   return fetchOfficialBody(officialFinanceUrl(url), readText, { host: OFFICIAL_HOST, timeoutMs: 30_000, attempts: 1, fetchImpl });
+}
+
+// La cella di una fascia d'età e di una classe: una e una sola riga del CSV.
+function cellOf(rows: readonly IncomeCsvRow[], age: string, band: string): IncomeCsvRow {
+  const matching = rows.filter(row => row.age === age && row.band === band);
+  const cell = matching[0];
+  if (matching.length !== 1 || cell === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, "Cella mancante o duplicata");
+  return cell;
 }
 
 export async function syncIncome(): Promise<void> {
@@ -196,12 +239,8 @@ export async function syncIncome(): Promise<void> {
       return {
         key,
         total: ageTotal(totals, key),
-        counts: labels.map(label => {
-          const matching = rows.filter(row => row.age === key && row.band === label);
-          const cell = matching[0];
-          if (matching.length !== 1 || cell === undefined) throw new SnapshotShapeError(SNAPSHOT_PATH, "Cella mancante o duplicata");
-          return cell.count;
-        })
+        counts: labels.map(label => cellOf(rows, key, label).count),
+        amounts: labels.map(label => cellOf(rows, key, label).amount)
       };
     })
   };

@@ -56,7 +56,7 @@ void test("ogni pagina precarica tutti gli snapshot che chiede all'avvio e i mod
 // file, o il file intero quando la richiesta vive in un modulo a parte. Se una funzione cambia
 // nome il test si ferma qui e chiede di aggiornare questa riga, invece di passare senza guardare.
 const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: string; readonly fn: string | null }>> = {
-  income: { file: "src/site/redditi.ts", fn: null },
+  income: { file: "src/site/app.ts", fn: "initializeIncomePage" },
   pensions: { file: "src/site/app.ts", fn: "initializePensions" },
   debt: { file: "src/site/app.ts", fn: "initializeDebt" },
   growth: { file: "src/site/app.ts", fn: "initializeGrowth" },

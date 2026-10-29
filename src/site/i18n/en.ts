@@ -956,67 +956,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.":
     "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
   Redditi: "Income",
-  "Quanto dichiarano gli italiani, e tu dove ti collochi?": "How much do Italians declare, and where do you stand?",
-  "{0}, la classe del contribuente a metà classifica": "{0}, the band of the taxpayer in the middle",
-  "Nella tua classe MEF ci sono {0} contribuenti; il confronto ne comprende {1}.": "Your MEF band has {0} taxpayers; the comparison covers {1}.",
-  "Sei nella classe MEF «{0}» (euro). La fascia è l’intervallo possibile: calcolo del portale sui dati MEF {1}.":
-    "You are in the MEF band «{0}» (euros). The band is the possible range: portal calculation on MEF data for {1}.",
-  "Fra {0} e {1} su 10": "Between {0} and {1} in 10",
-  "dei {0} dichiarano meno di te": "of {0} report less than you",
-  "Circa {0} su 10": "About {0} in 10",
-  "Circa 1 su 10": "About 1 in 10",
-  "i {0} dichiarano meno di te": "of {0} report less than you",
-  "Quasi tutti": "Almost all",
-  "dei {0} dichiara meno di te": "of {0} report less than you",
-  "Quasi nessuno": "Almost none",
-  "contribuenti italiani": "Italian taxpayers",
-  "contribuenti di {0}": "taxpayers ({0})",
-  "Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.":
-    "Income bands by age group from the tax returns collected by the MEF, with your own comparison.",
   "Quanto sono ricche le famiglie italiane?": "How wealthy are Italian households?",
   "Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.":
     "Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.",
   "Statistiche fiscali del Dipartimento delle Finanze": "Tax statistics from the Department of Finance",
   "65 anni e oltre": "Ages 65+",
-  "{0} anni": "Ages {0}",
   "meno di {0}": "under {0}",
   "oltre {0}": "over {0}",
-  zero: "zero",
-  "da {0} a 0\u00a0€": "from {0} to 0\u00a0€",
   "da {0} a {1}": "{0} to {1}",
-  "{0}–{1}\u00a0mila\u00a0€": "{0}–{1}\u00a0thousand\u00a0€",
-  "tra {0}% e {1}%": "between {0}% and {1}%",
-  "Nel {0} hanno dichiarato un reddito {1}\u00a0milioni di persone.": "In {0}, {1}\u00a0million people declared an income.",
-  "Sotto i 20.000 euro l’anno: {0} di loro. Sopra i 50.000: {1}.": "Below 20,000 euros a year: {0} of them. Above 50,000: {1}.",
-  "Tutte le età": "All ages",
-  "Apri i dettagli": "Open details",
-  Tutti: "All",
-  persone: "people",
-  "Distribuzione dei redditi {0}: ogni colonna somma al 100%. Scegli una fascia di reddito per conteggi e percentuali dettagliate.":
-    "{0} income distribution: each column adds up to 100%. Open an income band for counts and detailed percentages.",
-  "Chiudi i dettagli della fascia": "Close band details",
-  "Quota e numero di contribuenti in questa fascia di reddito, per età.": "Share and number of taxpayers in this income band, by age.",
-  su: "of",
-  "Le percentuali dettagliate conservano i decimali; un intervallo segnala celle non pubblicate dalla fonte. Nelle fasce positive il limite inferiore è escluso, quello superiore incluso.":
-    "Detailed percentages keep their decimals; a range marks cells not published by the source. Positive bands exclude the lower limit and include the upper one.",
-  "Dettagli: {0}": "Details: {0}",
   Totale: "Total",
-  "Torna alle 8 fasce": "Back to 8 bands",
-  "Mostra tutte le 34 classi MEF": "Show all 34 MEF bands",
-  "Inserisci un reddito in cifre. Vanno bene anche zero e importi negativi.": "Enter an income as a number. Zero and negative amounts are fine too.",
-  "dei contribuenti di {0} dichiara meno di te": "of taxpayers ({0}) declare less than you",
-  "dei contribuenti italiani dichiara meno di te": "of Italian taxpayers declare less than you",
-  "0% dichiara meno": "0% declare less",
-  "100% dichiara meno": "100% declare less",
-  "La fascia evidenziata è l’intervallo possibile: dentro la tua classe non sappiamo chi sta sopra e chi sotto, e le celle non pubblicate dalla fonte lo allargano.":
-    "The highlighted band is the possible range: within your band we do not know who is above and who is below, and cells not published by the source widen it.",
-  metà: "half",
-  "Non è stato possibile caricare i dati MEF di questa pagina. Ricarica la pagina per riprovare, oppure scarica i file originali del Dipartimento delle Finanze.":
-    "Unable to load the MEF data for this page. Reload the page to try again, or download the original files from the Department of Finance.",
-  "Fonte e metodo ↓": "Source and method ↓",
-  "Cifre dell’ultimo aggiornamento pubblicato: lo snapshot non è stato caricato.": "Figures from the last published update: the snapshot did not load.",
-  "E rispetto a tutta Italia?": "Compared with all of Italy?",
-  "dei {0} contribuenti di tutte le età dichiara meno di te.": "of the {0} taxpayers of all ages declare less than you.",
   Regioni: "Regions",
   "Catalogo open dei Conti Pubblici Territoriali": "Open catalogue of the Territorial Public Accounts",
   "I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
@@ -1101,7 +1049,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Pressione fiscale": "Tax burden",
   "Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.":
     "Taxes and social contributions as a share of GDP since 1995, Italy next to the EU-27 and the other countries, during governments’ terms, and taxes on companies. Eurostat data.",
-  "{0}\u00a0mln": "{0}\u00a0million",
   "{0}\u00a0mila": "{0}\u00a0thousand",
   "T{0} {1}": "Q{0} {1}",
   Trimestre: "Quarter",
@@ -1260,12 +1207,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Pagina chiara": "Light page",
   "Pagina scura": "Dark page",
 
-  "da {0} a {1}\u00a0€": "€{0} to €{1}",
-  "oltre {0}\u00a0€": "over €{0}",
   "{0}\u00a0€": "€{0}",
-  "meno di {0}\u00a0€": "under €{0}",
-  "è la classe del contribuente a metà classifica nell’anno d’imposta {0}: metà dei {1} che dichiarano sta sotto.":
-    "is the band of the taxpayer in the middle for tax year {0}: half of the {1} who file are below it.",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   "Tutti gli anni": "All years",
   "Chiudi l’elenco degli anni": "Close the list of years",
@@ -2235,5 +2177,82 @@ export const EN: Readonly<Record<string, string>> = {
   "Occupati, milioni": "Employed, millions",
   "Per 100 occupati": "Per 100 employed",
   "Entrate di tutta la protezione sociale in Italia, {0} (Eurostat, ESSPROS): miliardi di euro e quota sul totale, calcolo del portale.":
-    "Receipts of all social protection in Italy, {0} (Eurostat, ESSPROS): billion euros and share of the total, portal calculation."
+    "Receipts of all social protection in Italy, {0} (Eurostat, ESSPROS): billion euros and share of the total, portal calculation.",
+  // /redditi sul modello A2 (src/site/income-model.ts, src/site/income-page.ts)
+  "Come si distribuiscono i redditi dichiarati?": "How is reported income distributed?",
+  "Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.":
+    "Five bands of reported total income, the classes by age with the mean where it can be calculated, and the official class of an income. MEF Department of Finance data.",
+  "oltre i 64 anni": "over 64",
+  "fra {0} e {1} anni": "aged {0} to {1}",
+  "Fino a {0}": "Up to {0}",
+  "Oltre {0}": "Over {0}",
+  "Oltre {0}, fino a {1}": "Over {0}, up to {1}",
+  "fra {0} e {1}": "between {0} and {1}",
+  "qualsiasi importo": "any amount",
+  "{0}–{1}\u00a0€": "€{0} to {1}",
+  "{0}–{1} anni": "Ages {0} to {1}",
+  "{0}–{1}%": "{0} to {1}%",
+  "{0}–{1}": "{0} to {1}",
+  "meno della metà": "less than half",
+  "più della metà": "more than half",
+  "Contribuenti con un reddito complessivo fino a {0}, anno d’imposta {1}": "Taxpayers with total income up to {0}, {1} tax year",
+  "Su {0} contribuenti. Le dichiarazioni sono state presentate nel {1}.": "Out of {0} taxpayers. The returns were filed in {1}.",
+  "Su {0} contribuenti: {1}. Le dichiarazioni sono state presentate nel {2}.": "Out of {0} taxpayers: {1}. The returns were filed in {2}.",
+  "Contribuenti per fascia di reddito complessivo, {0}, in % del totale": "Taxpayers by total-income band, {0}, % of the total",
+  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). Contribuenti: {3}.": "MEF classes included: from «{0}» to «{1}» ({2} classes). Taxpayers: {3}.",
+  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). Contribuenti: {3}, perché il MEF non pubblica alcune celle con pochi contribuenti.":
+    "MEF classes included: from «{0}» to «{1}» ({2} classes). Taxpayers: {3}, because the MEF does not publish some cells with few taxpayers.",
+  "Nel {0} circa {1} contribuenti su 100 hanno dichiarato fino a {2} di reddito complessivo. Le dichiarazioni sono quelle presentate nel {3}.":
+    "In {0}, about {1} in every 100 taxpayers reported total income of up to {2}. These are the tax returns filed in {3}.",
+  "Nel {0} fra {1} e {2} contribuenti su 100 hanno dichiarato fino a {3} di reddito complessivo. Le dichiarazioni sono quelle presentate nel {4}.":
+    "In {0}, between {1} and {2} in every 100 taxpayers reported total income of up to {3}. These are the tax returns filed in {4}.",
+  "Media: {0}.": "Mean: {0}.",
+  "La media si può calcolare solo dove il MEF pubblica tutti gli importi: {0}.": "The mean can be calculated only where the MEF publishes every amount: {0}.",
+  "La media non si può calcolare per nessuna età: il MEF non pubblica tutti gli importi.":
+    "The mean cannot be calculated for any age group: the MEF does not publish every amount.",
+  "Classe della mediana {0}, anno d’imposta {1}": "Median class for taxpayers {0}, {1} tax year",
+  "Classi del reddito complessivo per età, {0}, euro l’anno": "Total-income classes by age, {0}, euros a year",
+  "mediana {0}": "median {0}",
+  "Media non disponibile: il MEF non pubblica tutti gli importi di questa età.":
+    "Mean not available: the MEF does not publish every amount for this age group.",
+  "Media {0} (calcolo del portale).": "Mean {0} (portal calculation).",
+  "Le classi ufficiali del reddito complessivo, anno d’imposta {0}": "The official total-income classes, {0} tax year",
+  "{0} classi": "{0} classes",
+  "Da «{0}» a «{1}» euro, di ampiezze diverse; l’ultima non ha un limite superiore.":
+    "From «{0}» to «{1}» euros, of different widths; the last one has no upper limit.",
+  "Contribuenti per fascia di reddito complessivo, anno d’imposta {0} (MEF). Fasce e quote: calcolo del portale; un intervallo dove il MEF non pubblica alcune celle.":
+    "Taxpayers by total-income band, {0} tax year (MEF). Bands and shares: portal calculation; an interval where the MEF does not publish some cells.",
+  Fascia: "Band",
+  "Classi MEF": "MEF classes",
+  Contribuenti: "Taxpayers",
+  "Classi che possono contenere P10, quartili, mediana e P90 del reddito complessivo, per età, anno d’imposta {0}: calcolo del portale sui conteggi MEF, non importi esatti. Media: ammontare MEF diviso per i contribuenti, solo dove il MEF pubblica tutti gli importi.":
+    "Classes that can contain P10, the quartiles, the median and P90 of total income, by age, {0} tax year: portal calculation on MEF counts, not exact amounts. Mean: MEF amount divided by taxpayers, only where the MEF publishes every amount.",
+  Età: "Age",
+  "Primo quartile": "First quartile",
+  "Terzo quartile": "Third quartile",
+  "Contribuenti per classe di reddito complessivo e per età, anno d’imposta {0}, come li pubblica il MEF. «n.d.»: cella non pubblicata, non uno zero.":
+    "Taxpayers by total-income class and age, {0} tax year, as published by the MEF. «n/a»: cell not published, not a zero.",
+  "Classe MEF": "MEF class",
+  "Le {0} classi ufficiali MEF, anno d’imposta {1}: contribuenti di tutte le età e reddito medio della classe (ammontare MEF diviso per i contribuenti, calcolo del portale; «n.d.» dove il MEF non pubblica tutte le celle).":
+    "The {0} official MEF classes, {1} tax year: taxpayers of all ages and the class’s mean income (MEF amount divided by taxpayers, portal calculation; «n/a» where the MEF does not publish every cell).",
+  "Reddito medio": "Mean income",
+  "Comprende solo i redditi pari a zero.": "It contains only incomes equal to zero.",
+  "Comprende i redditi sotto {0}.": "It contains incomes below {0}.",
+  "Comprende i redditi oltre {0}: la classe non ha un limite superiore.": "It contains incomes over {0}: the class has no upper limit.",
+  "Comprende i redditi da {0} incluso fino a zero escluso.": "It contains incomes from {0} included up to zero excluded.",
+  "Comprende i redditi oltre {0} e fino a {1} incluso.": "It contains incomes over {0} and up to {1} included.",
+  "Nell’anno d’imposta {0} questa classe conta {1} contribuenti, di tutte le età.": "In the {0} tax year this class has {1} taxpayers, of all ages.",
+  "Nell’anno d’imposta {0} questa classe conta fra {1} e {2} contribuenti, di tutte le età: il MEF non pubblica alcune celle con pochi contribuenti.":
+    "In the {0} tax year this class has between {1} and {2} taxpayers, of all ages: the MEF does not publish some cells with few taxpayers.",
+  "{0}: classe MEF «{1}»": "{0}: MEF class «{1}»",
+  "Nella prima domanda sta nella fascia «{0}».": "In the first question it falls in the band «{0}».",
+  "Il reddito medio della classe non si può calcolare: il MEF non pubblica tutti i suoi importi.":
+    "The class’s mean income cannot be calculated: the MEF does not publish all its amounts.",
+  "Reddito medio della classe: {0} (ammontare MEF diviso per i contribuenti, calcolo del portale).":
+    "Mean income of the class: {0} (MEF amount divided by taxpayers, portal calculation).",
+  "Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene.":
+    "Type an annual total income, even zero or negative, to see the MEF class that contains it.",
+  "Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.": "This is not an amount: type digits only, for example 25,000 or −1,500.",
+  "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
+    "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details."
 };

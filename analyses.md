@@ -127,7 +127,9 @@ La pagina `/europa` (modello A2, 29 ottobre 2026) confronta la spesa delle ammin
 
 # Redditi dichiarati per età
 
-La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati (34 classi MEF per 5 fasce d’età, anno d’imposta 2024) e colloca un reddito inserito dal lettore come intervallo, senza interpolare dentro la classe. Fonte: MEF, Dipartimento delle Finanze, distinta da BDAP; celle non pubblicate conservate come `null`. Metodo e limiti nel README.
+La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati (34 classi MEF per 5 fasce d’età, anno d’imposta 2024). Fonte: MEF, Dipartimento delle Finanze, distinta da BDAP; celle non pubblicate conservate come `null`. Metodo e limiti nel README.
+
+**/redditi sul modello A2 (29 ottobre 2026).** La pagina segue la consegna in `docs/design/developer-handoff/` («Redditi»): «Come si distribuiscono i redditi dichiarati?» con cinque fasce disgiunte, poi le classi dei quantili per età (P10, quartili, mediana, P90 come intervalli di classi) con la media solo dove gli importi MEF sono completi, e la ricerca facoltativa della classe ufficiale. Escono la tabella a calore per età e il confronto «quanti dichiarano meno di te»: la consegna chiede la classe, non una posizione. Lo snapshot ora conserva anche gli ammontari ufficiali in euro per cella.
 
 ## Pagina dedicata: regioni e residuo fiscale
 

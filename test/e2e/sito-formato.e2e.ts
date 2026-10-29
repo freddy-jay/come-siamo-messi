@@ -133,7 +133,7 @@ function describeFocus(fieldBoxSelector: string): FocusStop | null {
     x: Math.round(rect.left),
     ring: `${style.outlineStyle} ${style.outlineWidth} ${colorName}`,
     offset: style.outlineOffset,
-    inTable: element.closest("table, .income-heat, [class*='income-']") !== null,
+    inTable: element.closest("table") !== null,
     onDarkPanel: dark,
     ownerIsFieldBox: box !== null,
     ownerIsSelf: owner === element,
@@ -191,8 +191,8 @@ interface RingProblem {
   readonly why: string;
 }
 
-// Distanza dell'anello: 2 px fuori dal comando; sulle celle dense della tabella di /redditi l'anello sta dentro
-// (`focus-offset-inset` del design system, -2 px), voluto.
+// Distanza dell'anello: 2 px fuori dal comando. Dentro una tabella si accetta anche -2 px (l'anello dentro
+// il bordo), come quando c'era la tabella fitta di /redditi.
 function ringProblems(stops: readonly FocusStop[]): { readonly firm: readonly string[] } {
   const firm: string[] = [];
   const problems: RingProblem[] = [];

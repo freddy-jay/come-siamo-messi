@@ -21,7 +21,7 @@ const RING = "var(--focus-width) solid var(--focus)";
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   outline: [RING, "0"],
   "outline-color": ["var(--focus)", "var(--focus-inverse)"],
-  "outline-offset": ["var(--focus-offset)", "var(--focus-offset-inset)"]
+  "outline-offset": ["var(--focus-offset)"]
 };
 
 void test("il fuoco ha un anello solo, fatto con i gettoni del design system", async () => {
@@ -98,7 +98,6 @@ const ROUND_BUTTONS = [
   ".inflation-panel-close",
   ".timeline-compare button",
   ".dialog-close",
-  ".income-row-close",
   ".year-picker-close"
 ] as const;
 
@@ -205,7 +204,6 @@ void test("/europa e /redditi usano il campo del sito", async () => {
       /<label for="income-amount" class="field-box"><span>[^<]+<\/span><div class="field-number"><input id="income-amount"/,
       `${page}: l'importo`
     );
-    assert.match(html, /<label for="income-age" class="field-box"><span>[^<]+<\/span><select id="income-age"/, `${page}: la fascia d'età`);
   }
 });
 
