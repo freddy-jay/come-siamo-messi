@@ -101,9 +101,6 @@ export function collectElements(root: Document): PageElements {
   return {
     navToggle: query(root, ".nav-toggle", HTMLButtonElement),
     primaryNav: query(root, "#primary-nav", HTMLElement),
-    datasetCount: query(root, "#dataset-count", HTMLElement),
-    familyCount: query(root, "#family-count", HTMLElement),
-    themeCount: query(root, "#theme-count", HTMLElement),
     themeStrip: query(root, "#theme-strip", HTMLElement),
     form: query(root, "#catalog-form", HTMLFormElement),
     search: query(root, "#search", HTMLInputElement),
@@ -118,8 +115,6 @@ export function collectElements(root: Document): PageElements {
     reset: query(root, "#reset-filters", HTMLButtonElement),
     dialog: query(root, "#dataset-dialog", HTMLDialogElement),
     dialogContent: query(root, "#dialog-content", HTMLElement),
-    retrievedAt: query(root, "#retrieved-at", HTMLElement),
-    license: query(root, "#license", HTMLElement),
     atlasGrid: query(root, "#atlas-grid", HTMLElement),
     atlasMethod: query(root, "#atlas-method", HTMLElement),
     accountYear: query(root, "#account-year", HTMLSelectElement),

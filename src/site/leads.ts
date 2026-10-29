@@ -9,7 +9,7 @@
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import type { CatalogIndexSnapshot, DebtHoldersRow, DebtSnapshot, EuropeObservation, StateAccountSnapshot, Translate, WealthCoverage } from "./types.ts";
+import type { DebtHoldersRow, DebtSnapshot, EuropeObservation, StateAccountSnapshot, Translate, WealthCoverage } from "./types.ts";
 
 // Il t`…` del sito sopra una tabella di traduzioni: la chiave è il testo italiano con {0}, {1}
 // al posto dei valori, e in inglese i valori si rimettono anche in un ordine diverso. In
@@ -85,33 +85,6 @@ export function wealthPartialQuarter(t: Translate, coverage: WealthCoverage, yea
   if (year !== coverage.latestYear || coverage.latestQuarter === null) return null;
   const words: Readonly<Record<number, string>> = { 1: t`primo`, 2: t`secondo`, 3: t`terzo` };
   return words[coverage.latestQuarter] ?? null;
-}
-
-// /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che
-// sync-catalog.ts dà alle spese e al bilancio dello Stato. Calcolo del portale sui conteggi.
-export const STATE_THEMES: readonly string[] = ["Gestione delle spese dello Stato", "Bilancio finanziario dello Stato"];
-
-export function catalogLead(t: Translate, lang: string, index: CatalogIndexSnapshot): string | null {
-  const { themes, totalDatasets } = index.stats;
-  const stateCount = themes.filter(theme => STATE_THEMES.includes(theme.name)).reduce((sum, theme) => sum + theme.count, 0);
-  if (stateCount <= 0 || totalDatasets <= 0) return null;
-  const share = Math.round((stateCount / totalDatasets) * 100);
-  const article = percentArticle(lang, share);
-  return share > 50
-    ? t`Soprattutto i conti dello Stato: ${article}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`
-    : t`I conti dello Stato prima di tutto: ${article}${share}% delle pubblicazioni riguarda le sue spese e il suo bilancio.`;
-}
-
-// I tre conteggi sotto il titolo di /catalogo: pubblicazioni, famiglie, temi.
-export function catalogCounts(
-  formatters: MoneyFormatters,
-  index: CatalogIndexSnapshot
-): { readonly datasets: string; readonly families: string; readonly themes: string } {
-  return {
-    datasets: formatters.integer.format(index.stats.totalDatasets),
-    families: formatters.integer.format(index.stats.totalFamilies),
-    themes: formatters.integer.format(index.stats.themes.length)
-  };
 }
 
 // Un importo in miliardi con una cifra decimale: "3.095,9 mld €". È il corpo di formatBillions

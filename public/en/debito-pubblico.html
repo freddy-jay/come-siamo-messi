@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=295">
-    <link rel="stylesheet" href="/styles.css?v=295">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
+    <link rel="stylesheet" href="/styles.css?v=296">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -230,9 +230,9 @@
       <p>Stock, composition and maturities come from Eurostat, data transmitted by Italy through ISTAT; the card on interest comes from the State account published by BDAP (the MEF open-data portal).</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
-        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
-        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+        <a href="/en/catalogo#copertura">What the data measure</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the public debt data. Reload the page to try again.</div>
@@ -271,7 +271,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=295" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
     </script>
     <!-- caricatore:fine -->
   </body>

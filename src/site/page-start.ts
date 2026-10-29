@@ -113,15 +113,15 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   ["taxes", { selector: "#tax-search", data: ["/data/irpef.json"], later: [], charts: false, modules: ["/taxes-page.js"] }],
-  // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
-  // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
-  // d'avvio, quindi non sta né in data né in later.
+  // /catalogo, «Da dove vengono i numeri?»: la mappa delle fonti è HTML statico (scripts/build-sources.ts).
+  // Il catalogo BDAP in fondo sta chiuso: catalog-families.json e l'atlante arrivano quando lo si apre (later,
+  // non precaricati), catalog.json solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts).
   [
     "catalog",
     {
       selector: "#dataset-grid",
-      data: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
-      later: [],
+      data: [],
+      later: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
       charts: false,
       modules: ["/app/catalog.js"]
     }

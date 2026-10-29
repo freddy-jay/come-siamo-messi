@@ -40,7 +40,7 @@ function translator(lang: VocabularyLanguage): Translate {
 // Le domande del sito sono il registro NAV_LINKS (con i gruppi di NAV_GROUPS), letto dal sorgente
 // come fa test/static-nav.test.ts: app/nav.ts in Node non si carica, e qui servono tutte e due le
 // lingue nello stesso processo.
-interface NavPage {
+export interface NavPage {
   readonly href: string;
   readonly group: string;
   readonly label: string;
@@ -51,7 +51,7 @@ function translateKey(lang: VocabularyLanguage, key: string): string {
   return lang === "en" ? (EN[key] ?? key) : key;
 }
 
-function navPages(lang: VocabularyLanguage): NavPage[] {
+export function navPages(lang: VocabularyLanguage): NavPage[] {
   const block = /export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1];
   if (block === undefined) throw new ScriptError("NAV_LINKS non trovato nei moduli del sito");
   return [...block.matchAll(/href: "([^"]+)",\s*group: "([^"]+)",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`/g)].map(match => {
@@ -85,7 +85,7 @@ function relatedQuestions(lang: VocabularyLanguage, href: (path: string) => stri
 
 // Gli indirizzi interni nella forma che il server risponde senza redirect: /en#conti, non
 // /en/#conti (Vercel ha trailingSlash: false), come vuole test/indexing.test.ts.
-function canonicalHref(lang: VocabularyLanguage): (path: string) => string {
+export function canonicalHref(lang: VocabularyLanguage): (path: string) => string {
   if (lang === "it") return path => path;
   return path => (path.startsWith("/#") ? `/en${path.slice(1)}` : `/en${path}`);
 }

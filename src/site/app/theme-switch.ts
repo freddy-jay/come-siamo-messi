@@ -151,7 +151,7 @@ export type ThemeSwitchPlace = "header" | "panel";
 // premuto, che è il difetto che l'interruttore euro/quota aveva già avuto.
 export function renderThemeSwitch(place: ThemeSwitchPlace): string {
   const next = otherTheme(currentTheme());
-  // Nel pannello il bottone sta in una riga di parole, accanto a "Catalogo dei dati": un segno da
+  // Nel pannello il bottone sta in una riga di parole, accanto a "Fonti dei dati": un segno da
   // solo, lì, si legge come una decorazione. Prende quindi anche l'etichetta, che su schermo largo
   // il CSS toglie. L'etichetta è il verbo intero, uguale ad aria-label ("Passa alla pagina scura"):
   // "Pagina scura" da sola, su una pagina chiara, si leggeva come lo stato di adesso (HIG Menus,

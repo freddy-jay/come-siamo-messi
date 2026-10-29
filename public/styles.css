@@ -442,7 +442,6 @@
      puo' essere --primary-active, che nel tema scuro diventa chiaro e sparisce (1,33:1).
      Trovato misurando il rendering vero, non i token: erano le uniche sei coppie sotto soglia. */
   --on-dark-accent-ink: var(--it-color-blue-20);      /* su --on-dark-accent 6,89:1 */
-  --on-dark-accent-ink-soft: var(--it-color-blue-25); /* su --on-dark-accent 5,61:1: il secondo livello */
   --toast-bg: var(--error-ink);      /* il messaggio d'errore in basso a destra: --white sopra
                                         12,06:1. Non è --error-bg (quello è la pastiglia chiara):
                                         il toast è rosso scuro con la scritta bianca in tutti e
@@ -706,7 +705,7 @@ body {
   line-height: 1.55;
 }
 body::before { content: ""; position: absolute; z-index: 200; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--flag-green) 0 33.33%, var(--flag-white) 33.33% 66.66%, var(--flag-red) 66.66%); }
-.section-heading > *, .method-grid > *{ min-width: 0; }
+.section-heading > * { min-width: 0; }
 button, input, select { font: inherit; }
 /* ---------------------------------------------------------------- il fuoco
    Un anello solo per tutto il sito, quello del design system: 2px d'inchiostro a 2px dal bordo
@@ -722,7 +721,7 @@ button, input, select { font: inherit; }
   outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);
 }
 :where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .search-field) :is(select, input):focus-visible { outline: 0; }
-:is(.analysis-card-dark, .connections-section, .method-section, [data-footer]) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
+:is(.analysis-card-dark, [data-footer]) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
 html { -webkit-tap-highlight-color: transparent; }
 /* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
    sottolineatura ai link, e il colore da solo non basta a distinguerli (WCAG 1.4.1). Menu, chip,
@@ -740,9 +739,9 @@ a:active { color: var(--primary-active); }
    schede hanno un loro <footer class="playground-foot"> chiaro, e il solo "footer" le prendeva
    dentro, con l'anello bianco su fondo bianco. Un attributo pesa quanto una classe, quindi le
    regole dei link del piede (.footer-group a) continuano a vincere come prima. */
-:is(.analysis-card-dark, .connections-section, .method-section, [data-footer]) a { color: var(--primary-light); }
+:is(.analysis-card-dark, [data-footer]) a { color: var(--primary-light); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.analysis-card-dark, .connections-section, .method-section, [data-footer]) a:hover { color: var(--on-dark); }
+  :is(.analysis-card-dark, [data-footer]) a:hover { color: var(--on-dark); }
 }
 
 .skip-link { position: fixed; left: 1rem; top: -5rem; z-index: 100; padding: .7rem 1rem; color: var(--on-primary); background: var(--primary); border-radius: var(--radius); }
@@ -889,7 +888,7 @@ html.nav-locked { overflow: hidden; }
    sull'ultima riga ("Un dato, tanti / anni.", "… cercano lavoro o non lo / cercano?"). Il
    bilanciamento non aggiunge righe: divide le stesse righe in parti simili. Il ruolo display no:
    dove va a capo il titolo della pagina lo decide la copia, a volte con un <br>. */
-.home-hero h1, .section-heading :is(h1, h2), .method-grid h2 {
+.home-hero h1, .section-heading :is(h1, h2) {
   margin: 0; font: 700 var(--type-display)/.98 var(--font-display); letter-spacing: var(--tracking-tight);
 }
 .explorer-intro :is(h2, h3), .vocabulary-group h2, .vocabulary-method h2, .thread-step > h2, .home-questions > h2 {
@@ -898,7 +897,7 @@ html.nav-locked { overflow: hidden; }
 .analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.inflation-panel :is(h2, h3), .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
+.inflation-panel :is(h2, h3), .atlas-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
@@ -966,15 +965,12 @@ html.nav-locked { overflow: hidden; }
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
    valgono in larghezza e in altezza: larghi 20px, i bersagli dei punti vicini si toccavano. */
 
-.hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
-.hero-proof span { display: flex; align-items: baseline; gap: 8px; }
-.hero-proof b { color: var(--primary); font-family: var(--font-display); font-size: 18px; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: transparent; font-weight: 700; text-decoration: none; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .button:hover { transform: translateY(-1px); }
 }
 
-.analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
+.analysis-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
 
 /* La domanda del conto (quella del menu) e la risposta con le due cifre, prima dell'anno e della
    rivalutazione: il lettore sa che cosa guarda prima di toccare un comando. */
@@ -1649,9 +1645,6 @@ a.term-link { padding-block: 12px; }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; }
 .big-story-number b { display: block; font-family: var(--font-display); font-size: var(--type-hero-figure); letter-spacing: var(--tracking-tight); line-height: .86; }
 .big-story-number span { color: var(--muted); }
-/* L'apertura di /catalogo parte a 20px dall'intestazione (0 sul telefono), come .analysis-section
-   di /pensioni; l'allineamento in alto è quello di .section-heading per tutti. */
-.catalog-section { padding-top: 20px; }
 
 /* Le tappe di una scheda leggera (D38) non si allungano sotto il palco. */
 .playground-light > .playground-stage:has(> .flow-steps) { padding-bottom: 16px; }
@@ -1691,7 +1684,6 @@ a.term-link { padding-block: 12px; }
 .inflation-panel .eyebrow { margin-bottom: 16px; }
 .inflation-panel :is(h2, h3) { margin: 0 0 12px; }
 
-.catalog-section { background: var(--card); }
 /* Una colonna a ogni larghezza: la frase-risposta sta sotto il titolo, sul lato da cui si comincia a
    leggere. Su schermo largo stava nella colonna di destra, più piccola del titolo e lontana da lui,
    cioè la cosa più importante della pagina sul lato che si legge per ultimo (HIG Layout, «place
@@ -1763,7 +1755,6 @@ a.term-link { padding-block: 12px; }
 .empty-state h3 { margin-bottom: 0; }
 .empty-state p { margin-top: 4px; color: var(--muted); }
 
-.atlas-section { background: var(--surface-soft); }
 .atlas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .atlas-card { padding: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .atlas-card-head { display: flex; justify-content: space-between; align-items: center; }
@@ -1781,45 +1772,8 @@ a.term-link { padding-block: 12px; }
 .atlas-evidence { margin-top: 20px; color: var(--muted); font-size: 12px; }
 .atlas-evidence code { display: inline-block; margin: 4px 2px; padding: 2px 4px; border-radius: var(--radius); color: var(--primary); background: var(--surface-soft); font-size: 12px; }
 
-.connections-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); color: var(--on-dark); background: var(--surface-dark); }
-.section-heading.light .eyebrow { color: var(--on-dark-accent); }
-.section-heading.light > p { color: var(--on-dark-soft); }
-.connection-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.connection-card { position: relative; min-height: 200px; padding: 24px; overflow: hidden; border: 1px solid var(--on-dark-divider); border-radius: var(--radius); background: var(--on-dark-fill); }
-.connection-card.featured { grid-column: span 2; background: var(--on-dark-accent); color: var(--on-dark-accent-ink); }
-.card-kicker { margin: 0 0 24px; color: var(--on-dark-accent); font-size: 12px; font-weight: 700; }
-.featured .card-kicker { color: var(--on-dark-accent-ink); }
-.connection-card h3 { max-width: 500px; margin: 0 0 16px; }
-.connection-card p:not(.card-kicker) { color: var(--on-dark-soft); font-size: 16px; }
-.featured p:not(.card-kicker) { color: var(--on-dark-accent-ink-soft); }
-.connection-tags { margin-top: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.connection-tags span { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
 
-.coverage-section { background: var(--paper); }
-/* «Di più» del catalogo (D38): incroci possibili e copertura delle domande, chiusi alla prima resa. */
-.catalog-more { background: var(--paper); }
-.catalog-more > summary { min-height: 44px; padding: 24px max(32px, calc((100% - 1320px) / 2)); border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; cursor: pointer; }
-@media (max-width: 767px) {
-  .catalog-more > summary { padding-inline: 16px; }
-}
-.coverage-table { border-top: 2px solid var(--ink); }
-.coverage-row { min-height: 88px; padding: 20px 8px; display: grid; grid-template-columns: 1.25fr .45fr 1fr; gap: 32px; align-items: center; border-bottom: 1px solid var(--line); }
-.coverage-row > strong { font-family: var(--font-display); font-size: 16px; }
-.coverage-row p { margin: 0; color: var(--muted); font-size: 14px; }
-.coverage-head { min-height: auto; padding-block: 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.status { width: fit-content; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; }
-.status.direct { color: var(--success-ink); background: var(--success-bg); }
-.status.derived { color: var(--warning-ink); background: var(--warning-bg); }
-.status.limited { color: var(--error-ink); background: var(--error-bg); }
 
-.method-section { color: var(--on-dark); background: var(--surface-dark); }
-.method-section .eyebrow { color: var(--on-dark-accent); }
-.method-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 96px; }
-.method-copy > p { margin: 0 0 32px; color: var(--on-dark-soft); font-size: 16px; }
-.method-copy dl { margin: 0; border-top: 1px solid var(--on-dark-divider); }
-.method-copy dl div { padding: 16px 0; display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--on-dark-divider); }
-.method-copy dt { color: var(--on-dark-muted); font-size: 14px; }
-.method-copy dd { margin: 0; font-size: 14px; font-weight: 700; text-align: right; }
 
 footer { padding: 32px max(32px, calc((100% - 1320px) / 2)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; color: var(--on-dark-muted); background: var(--surface-dark); font-size: 12px; }
 /* Elenco completo delle pagine, per gruppo, prima della riga con marchio e fonti. */
@@ -2004,13 +1958,13 @@ dialog h3 { margin-top: 32px; }
 
 @media (max-width: 767px) {
 
-  .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: var(--section-pad) 16px; }
+  .analysis-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
 
   .next-grid { grid-template-columns: 1fr; }
 
-  .analysis-section, .catalog-section { padding-top: 0; }
+  .analysis-section { padding-top: 0; }
 
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
 
@@ -2066,11 +2020,6 @@ dialog h3 { margin-top: 32px; }
   .results-line { flex-direction: column; align-items: flex-start; gap: 12px; }
   .result-actions { width: 100%; justify-content: space-between; }
   .dataset-card { min-height: 340px; }
-  .connection-board { grid-template-columns: 1fr; }
-  .connection-card.featured { grid-column: span 1; }
-  .coverage-head { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-  .coverage-row { padding-block: 24px; grid-template-columns: 1fr; gap: 8px; }
-  .method-grid { grid-template-columns: 1fr; gap: 40px; }
   footer { padding: 32px 16px; flex-direction: column; align-items: flex-start; }
   .footer-pages { grid-template-columns: 1fr; gap: 20px; }
   #dialog-content { padding: 32px 24px; }
@@ -2436,19 +2385,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    forma già usata da .sankey-detail[hidden] e .unit-note[hidden]. Vale anche per
    .load-more, che eredita display: inline-flex da .button e finora restava in pagina
    anche quando renderCatalog lo dichiarava nascosto. */
-.hero-proof[hidden], .theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
+.theme-strip[hidden], .catalog-tools[hidden], .results-line[hidden],
 .view-switch-note[hidden], .load-more[hidden], .europe-panel[hidden] { display: none; }
-
-/* La pastiglia di copertura ora vive dentro una cella, per poterle premettere il nome
-   della colonna quando l'intestazione non si vede (vedi il blocco mobile qui sotto). */
-.coverage-cell .status { display: inline-block; }
-
-@media (max-width: 767px) {
-  /* "Copertura: Non normativa": senza l'intestazione la pastiglia da sola non dice di che
-     cosa sia il valore. L'etichetta arriva da data-label, tradotto nella pagina inglese,
-     non da una stringa scritta nel CSS. */
-  .coverage-cell::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 700; }
-}
 
 /* Home (index.html): correzioni della critica di design sulla scheda del conto e sul
    pannello storico. */
@@ -2537,10 +2475,25 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* La scheda del caso usato (/viaggio-di-un-euro, seconda domanda): una tabella di quattro righe, scelta e
    caso, che va a capo invece di scorrere, perché le celle sono parole. */
-.journey-case, .vocabulary-case { width: 100%; max-width: var(--measure); margin: 16px 0; border-collapse: collapse; color: var(--ink); font-size: 14px; line-height: 1.45; }
-.journey-case th, .journey-case td, .vocabulary-case th, .vocabulary-case td { padding: 8px 12px 8px 0; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
-.journey-case thead th, .vocabulary-case thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
-.journey-case tbody th, .vocabulary-case tbody th { width: 40%; font-weight: 700; }
+.journey-case, .vocabulary-case, .sources-case { width: 100%; max-width: var(--measure); margin: 16px 0; border-collapse: collapse; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.journey-case th, .journey-case td, .vocabulary-case th, .vocabulary-case td, .sources-case th, .sources-case td { padding: 8px 12px 8px 0; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.journey-case thead th, .vocabulary-case thead th, .sources-case thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+.journey-case tbody th, .vocabulary-case tbody th, .sources-case tbody th { width: 40%; font-weight: 700; }
+
+/* Le tabelle di /catalogo («Da dove vengono i numeri?»): la variante .sources-case, con sotto il nome della
+   fonte (o del file) una riga che dice che cosa copre, e nomi lunghi che vanno a capo invece di scorrere.
+   Nei dettagli della prima domanda la mappa completa, pagina per pagina: la pagina con la sua domanda, poi
+   un punto per dataset, che cosa misura e, sotto, fonte, codice e file. */
+.sources-case small { margin-top: 4px; display: block; color: var(--ink-secondary); font-weight: 400; }
+.sources-case a { overflow-wrap: anywhere; }
+.sources-map { margin: 0; display: grid; gap: 20px; }
+.sources-map dt { display: grid; gap: 2px; color: var(--ink); font-weight: 700; }
+.sources-map dt span { color: var(--ink-secondary); font-weight: 400; }
+.sources-map dd { margin: 8px 0 0; }
+.sources-map ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.sources-map li p { margin: 0; color: var(--ink); }
+.sources-map li .sources-map-meta { color: var(--ink-secondary); }
+.sources-map code { font-family: var(--font-mono); font-size: 13px; }
 .journey-case td { font-variant-numeric: tabular-nums; }
 
 /* Una tabella corta che si legge intera, senza scorrere in altezza (il viaggio passaggio per passaggio di

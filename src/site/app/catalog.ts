@@ -1,12 +1,22 @@
-// Pagina del catalogo: ricerca e filtri sulle famiglie di dataset BDAP, le schede, la
-// finestra di dettaglio e l'atlante delle amministrazioni.
+// Il catalogo dei dati aperti del MEF su BDAP, in fondo a /catalogo («Da dove vengono i numeri?»), dentro
+// un dettaglio chiuso: ricerca e filtri sulle famiglie di dataset, le schede, la finestra di dettaglio e
+// l'atlante dei sistemi. La mappa delle fonti sopra è HTML statico (scripts/build-sources.ts).
 
 import type { AppContext } from "../context.ts";
 import { must, mustBe } from "../errors.ts";
-import type { CatalogCount, CatalogDataset, CatalogFamily, CatalogFilters, CatalogMode, CatalogResource, CatalogSnapshot } from "../types.ts";
-import { catalogCounts, catalogLead } from "../leads.ts";
-import { MONEY_FORMATTERS, countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
-import { LANG, dataLabel, t } from "./i18n.ts";
+import type {
+  AtlasSnapshot,
+  CatalogCount,
+  CatalogDataset,
+  CatalogFamily,
+  CatalogFilters,
+  CatalogIndexSnapshot,
+  CatalogMode,
+  CatalogResource,
+  CatalogSnapshot
+} from "../types.ts";
+import { countLabel, escapeHtml, escapeLabel, formatBytes, formatDate, normalizeSearch, numberFormatter } from "./format.ts";
+import { dataLabel, t } from "./i18n.ts";
 import { pageSize } from "./state.ts";
 
 function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount[]): void {
@@ -16,27 +26,12 @@ function populateSelect(select: HTMLSelectElement, values: readonly CatalogCount
   );
 }
 
+// I menu dei filtri e le pillole dei temi, dai conteggi del catalogo. Prima qui si scrivevano anche
+// i conteggi in cima alla pagina e la quota delle pubblicazioni sui conti dello Stato: la consegna li
+// toglie, perché il numero di file che il MEF pubblica non dice niente sulla qualità dei dati.
 export function renderSummary(ctx: AppContext): void {
   const { elements } = ctx;
-  const { stats, source } = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
-  // Conteggi e frase-risposta sono già nell'HTML (scripts/build-leads.ts, stesse funzioni di
-  // leads.ts): si riscrivono solo se lo snapshot arrivato dice altro.
-  const index = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
-  const counts = catalogCounts(MONEY_FORMATTERS, index);
-  for (const [node, text] of [
-    [must(elements.datasetCount, "#dataset-count"), counts.datasets],
-    [must(elements.familyCount, "#family-count"), counts.families],
-    [must(elements.themeCount, "#theme-count"), counts.themes]
-  ] as const) {
-    if (node.textContent !== text) node.textContent = text;
-  }
-  must(elements.retrievedAt, "#retrieved-at").textContent = source.retrievedAt ? formatDate(source.retrievedAt) : t`Snapshot non ancora sincronizzato`;
-  must(elements.license, "#license").textContent = source.license;
-  // La risposta alla domanda della pagina: la quota delle pubblicazioni sui conti dello Stato,
-  // calcolo del portale sui conteggi del catalogo (catalogLead in leads.ts).
-  const answer = document.getElementById("catalog-answer");
-  const lead = catalogLead(t, LANG, index);
-  if (answer && lead !== null && answer.textContent !== lead) answer.textContent = lead;
+  const { stats } = must(ctx.state.catalogIndex ?? ctx.state.catalog, "catalog-families.json");
   populateSelect(must(elements.contentFilter, "#content-filter"), stats.contentTypes);
   populateSelect(must(elements.themeFilter, "#theme-filter"), stats.themes);
 
@@ -349,36 +344,6 @@ export function renderAtlas(ctx: AppContext): void {
   const { elements } = ctx;
   const atlas = must(ctx.state.atlas, "atlas.json");
   const grid = must(elements.atlasGrid, "#atlas-grid");
-  // Le schede dell'atlante stanno in un dettaglio chiuso: chi arriva da «Atlante dei sistemi»
-  // (/catalogo#atlante, nel piè di pagina di ogni pagina) le trova già aperte, anche quando il
-  // collegamento lo tocca dalla stessa pagina. renderAtlas gira una volta sola per pagina, quindi
-  // l'ascolto dell'ancora si registra una volta sola.
-  const details = grid.closest("details");
-  if (details) {
-    const openOnAnchor = (): void => {
-      if (window.location.hash === "#atlante") details.open = true;
-    };
-    openOnAnchor();
-    window.addEventListener("hashchange", openOnAnchor);
-    // Su /catalogo#atlante il collegamento del piè di pagina porta alla stessa ancora: l'indirizzo
-    // non cambia e hashchange non arriva, quindi un atlante richiuso si riapre al tocco del link.
-    document.addEventListener("click", event => {
-      if (event.target instanceof Element && event.target.closest('a[href$="#atlante"]')) details.open = true;
-    });
-  }
-  // Incroci possibili e «Quali domande reggono i dati?» stanno dietro «Di più» (D38): chi arriva da
-  // un collegamento con #collegamenti o #copertura (il piè di pagina di ogni pagina) li trova aperti.
-  const more = document.getElementById("catalog-more");
-  if (more instanceof HTMLDetailsElement) {
-    const openMore = (): void => {
-      if (window.location.hash === "#copertura" || window.location.hash === "#collegamenti") more.open = true;
-    };
-    openMore();
-    window.addEventListener("hashchange", openMore);
-    document.addEventListener("click", event => {
-      if (event.target instanceof Element && event.target.closest('a[href$="#copertura"], a[href$="#collegamenti"]')) more.open = true;
-    });
-  }
   must(elements.atlasMethod, "#atlas-method").textContent = atlas.method;
   grid.innerHTML = atlas.profiles
     .map(
@@ -524,4 +489,63 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
     event.preventDefault();
     must(elements.search, "#search").focus();
   });
+}
+
+// Quello che il catalogo chiede quando si apre: l'indice delle famiglie e l'atlante (start), e il catalogo
+// completo delle pubblicazioni quando il lettore lo vuole (full). Arrivano da app.ts, che ha fetchJson.
+export interface CatalogLoaders {
+  readonly start: () => Promise<readonly [CatalogIndexSnapshot, AtlasSnapshot]>;
+  readonly full: (ctx: AppContext) => Promise<CatalogSnapshot>;
+}
+
+// Il catalogo dei dati aperti del MEF sta in fondo a /catalogo, dentro un dettaglio chiuso: la pagina
+// risponde prima a «Da dove vengono i numeri?», e chi vuole cercare fra le 3.660 pubblicazioni lo apre.
+// I dati arrivano solo allora, una volta sola. Chi arriva con #catalogo o con #atlante («Atlante dei
+// sistemi» nel piè di pagina di ogni pagina, anche toccato dalla stessa pagina, dove l'indirizzo non
+// cambia e hashchange non arriva) lo trova già aperto, e con #atlante anche le schede dei dieci sistemi.
+export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
+  const outer = mustBe(document.getElementById("catalogo"), HTMLDetailsElement, "details#catalogo");
+  const atlas = mustBe(document.getElementById("atlante"), HTMLDetailsElement, "details#atlante");
+  const status = { started: false };
+  const load = (): void => {
+    if (status.started) return;
+    status.started = true;
+    void loaders.start().then(
+      ([index, atlasData]) => {
+        ctx.state.catalogIndex = index;
+        ctx.state.atlas = atlasData;
+        renderSummary(ctx);
+        // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo caricato,
+        // quando la larghezza dello schermo non è ancora stata guardata.
+        renderCatalog(ctx, { resetVisible: true });
+        renderAtlas(ctx);
+        bindCatalog(ctx, loaders.full);
+      },
+      () => {
+        // Si può riprovare richiudendo e riaprendo il dettaglio: la richiesta riparte.
+        status.started = false;
+        const grid = must(ctx.elements.grid, "#dataset-grid");
+        grid.setAttribute("aria-busy", "false");
+        grid.innerHTML = `<p class="grid-error" role="alert">${t`Il catalogo non è arrivato. Chiudi e riapri questa sezione, o ricarica la pagina, per riprovare.`}</p>`;
+      }
+    );
+  };
+  outer.addEventListener("toggle", () => {
+    if (outer.open) load();
+  });
+  const openFor = (hash: string): void => {
+    if (hash === "#atlante") {
+      outer.open = true;
+      atlas.open = true;
+    } else if (hash === "#catalogo") outer.open = true;
+  };
+  openFor(window.location.hash);
+  window.addEventListener("hashchange", () => {
+    openFor(window.location.hash);
+  });
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href$="#atlante"], a[href$="#catalogo"]') : null;
+    if (link) openFor(new URL(link.getAttribute("href") ?? "", window.location.href).hash);
+  });
+  if (outer.open) load();
 }

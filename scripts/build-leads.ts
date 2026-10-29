@@ -25,8 +25,6 @@ import { EN } from "../src/site/i18n/en.ts";
 import { journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
   type MoneyFormatters,
-  catalogCounts,
-  catalogLead,
   moneyFormatters,
   perResidentLine,
   perResidentMethod,
@@ -48,7 +46,6 @@ import {
   type TerritorialAccountsSnapshot,
   type Translate,
   type WealthSnapshot,
-  isCatalogIndexSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
@@ -268,10 +265,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...executionLeads(executionTexts),
   // /le-mie-tasse sul modello A2, come /redditi: frasi, cifre e righe da src/site/taxes-model.ts.
   ...taxesLeads(taxesTexts),
-  catalog: ({ t, locale }) => catalogLead(t, locale.slice(0, 2), snapshot("catalog-families.json", isCatalogIndexSnapshot)),
-  "catalog-datasets": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).datasets,
-  "catalog-families": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).families,
-  "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
   ...incomeLeads(incomeTexts),
   // /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e righe da src/site/euro-journey-model.ts.

@@ -2047,9 +2047,6 @@ export interface AppState {
 export interface PageElements {
   readonly navToggle: HTMLButtonElement | null;
   readonly primaryNav: HTMLElement | null;
-  readonly datasetCount: HTMLElement | null;
-  readonly familyCount: HTMLElement | null;
-  readonly themeCount: HTMLElement | null;
   readonly themeStrip: HTMLElement | null;
   readonly form: HTMLFormElement | null;
   readonly search: HTMLInputElement | null;
@@ -2064,8 +2061,6 @@ export interface PageElements {
   readonly reset: HTMLButtonElement | null;
   readonly dialog: HTMLDialogElement | null;
   readonly dialogContent: HTMLElement | null;
-  readonly retrievedAt: HTMLElement | null;
-  readonly license: HTMLElement | null;
   readonly atlasGrid: HTMLElement | null;
   readonly atlasMethod: HTMLElement | null;
   readonly accountYear: HTMLSelectElement | null;

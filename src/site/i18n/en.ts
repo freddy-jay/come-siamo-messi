@@ -16,11 +16,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Banca dati Eurostat": "Eurostat database",
   "Conti distributivi Banca d’Italia": "Banca d’Italia distributional accounts",
   "API ufficiali BDAP": "Official BDAP APIs",
-  "Catalogo dei dati": "Data catalogue",
+  "Fonti dei dati": "Data sources",
   pagina: "page",
   pagine: "pages",
   "Atlante dei sistemi": "Atlas of the systems",
-  "Quali domande reggono i dati": "Which questions the data can answer",
+  "Che cosa misurano i dati": "What the data measure",
   "Non dichiarata": "Not stated",
   "{0}{1}\u00a0mld\u00a0€": "{0}€{1}bn",
   "n.d.": "n/a",
@@ -28,7 +28,6 @@ export const EN: Readonly<Record<string, string>> = {
   "serie non disponibile": "series not available",
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
   "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
-  "Snapshot non ancora sincronizzato": "Snapshot not yet synced",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
   "{0} rispetto al {1}": "{0} vs {1}",
@@ -193,10 +192,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel rendiconto: “{0}”": "In the final accounts: “{0}”",
   "Dettagli, metodo e fonte": "Details, method and source",
   Quota: "Share",
-  "I conti dello Stato prima di tutto: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
-    "The State’s accounts first: {0}{1}% of the publications are about its spending and its budget.",
-  "Soprattutto i conti dello Stato: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
-    "Mostly the State’s accounts: {0}{1}% of the publications are about its spending and its budget.",
   "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…": "The family’s publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
@@ -2004,5 +1999,99 @@ export const EN: Readonly<Record<string, string>> = {
   "Il Bollettino petrolifero non ha ancora la media di quest’anno: la sola benzina non ha il dato.":
     "The Oil Bulletin does not yet have this year’s average: petrol only has no figure.",
   "I dati non sono arrivati: la tabella non è disponibile. Ricarica la pagina per riprovare, oppure scarica il file dei dati qui sotto.":
-    "The data did not arrive: the table is not available. Reload the page to try again, or download the data file below."
+    "The data did not arrive: the table is not available. Reload the page to try again, or download the data file below.",
+  "Il catalogo non è arrivato. Chiudi e riapri questa sezione, o ricarica la pagina, per riprovare.":
+    "The catalogue did not arrive. Close and reopen this section, or reload the page, to try again.",
+  "MEF · Ragioneria Generale dello Stato (BDAP)": "MEF · State General Accounting Department (BDAP)",
+  "Il bilancio dello Stato: previsioni definitive, pagamenti e riscossioni": "The State budget: final forecasts, payments and collections",
+  Eurostat: "Eurostat",
+  "Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti":
+    "Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents",
+  "La ricchezza delle famiglie": "Household wealth",
+  "MEF · Dipartimento delle Finanze": "MEF · Dipartimento delle Finanze",
+  "Redditi e IRPEF dichiarati": "Declared income and IRPEF",
+  "Conti Pubblici Territoriali · Presidenza del Consiglio": "Conti Pubblici Territoriali · Presidenza del Consiglio",
+  "Entrate e spese pubbliche attribuite alle regioni": "Public revenue and spending attributed to the regions",
+  "Commissione europea · Bollettino petrolifero settimanale": "European Commission · Weekly Oil Bulletin",
+  "Il prezzo della benzina, con e senza tasse": "The price of petrol, with and without taxes",
+  ISTAT: "ISTAT",
+  "I prezzi al consumo, per «Rivalutato a oggi»": "Consumer prices, for “In today’s euros”",
+  "Presidenza del Consiglio · i governi": "Presidenza del Consiglio · the governments",
+  "Le date dei governi, non dati": "The dates of the governments, not data",
+  "Normattiva ed EUR-Lex · le norme": "Normattiva and EUR-Lex · the laws",
+  "Le aliquote IVA e le regole sull’accisa, non dati": "VAT rates and the rules on excise duty, not data",
+  "Governi cessati e in carica": "Past and current governments",
+  "Weekly Oil Bulletin, storico dei prezzi": "Weekly Oil Bulletin, price history",
+  "Dichiarazioni {0}, anno d’imposta {1}": "{0} tax returns, tax year {1}",
+  "Entrate previste e spese autorizzate del bilancio dello Stato (previsioni definitive), anno per anno":
+    "Expected revenue and authorised spending in the State budget (final forecasts), year by year",
+  "Spese autorizzate per missione": "Authorised spending by mission",
+  "Entrate previste per imposta": "Expected revenue by tax",
+  "Indice dei prezzi per «Rivalutato a oggi»: la rivalutazione è un calcolo del portale":
+    "Price index for “In today’s euros”: the revaluation is a portal calculation",
+  "Spese dello Stato capitolo per capitolo: autorizzato, impegnato e pagato": "State spending chapter by chapter: authorised, committed and paid",
+  "Entrate dello Stato articolo per articolo: previsto, accertato, riscosso e versato, anche per tipo di imposta":
+    "State revenue article by article: forecast, assessed, collected and paid in, also by type of tax",
+  "Debito di tutte le amministrazioni pubbliche a fine anno, in euro e in % del PIL": "Debt of all general government at year end, in euros and as % of GDP",
+  "Chi detiene il debito: Banca d’Italia, banche, altri intermediari, famiglie e imprese, estero":
+    "Who holds the debt: Banca d’Italia, banks, other intermediaries, households and firms, abroad",
+  "In che forma è il debito: titoli, prestiti, valuta e depositi": "What form the debt takes: securities, loans, currency and deposits",
+  "Il debito per durata dei titoli all’emissione": "Debt by the securities’ maturity at issue",
+  "Interessi passivi pagati in un anno da tutte le amministrazioni pubbliche": "Interest paid in a year by all general government",
+  "Spesa per interessi del solo bilancio dello Stato (previsione definitiva), accanto a quella Eurostat":
+    "Interest spending of the State budget alone (final forecast), next to the Eurostat figure",
+  "Il debito dei 27 paesi UE, in % del PIL e in euro": "The debt of the 27 EU countries, as % of GDP and in euros",
+  "Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale": "Residents on 1 January, for the debt per resident calculated by the portal",
+  "Spesa per pensioni in % del PIL, Italia e UE-27": "Pension spending as % of GDP, Italy and EU-27",
+  "Spesa per pensioni in euro: vecchiaia, superstiti, invalidità": "Pension spending in euros: old age, survivors, disability",
+  "Entrate di tutta la protezione sociale, non delle sole pensioni": "Receipts of all social protection, not of pensions alone",
+  "Persone con almeno una pensione al 31 dicembre: Italia, Francia, Germania, Spagna":
+    "People with at least one pension on 31 December: Italy, France, Germany, Spain",
+  "Occupati da 15 a 64 anni, media dell’anno, negli stessi quattro paesi": "Employed people aged 15 to 64, annual average, in the same four countries",
+  "Entrate di tutta la pubblica amministrazione attribuite a ogni regione": "Revenue of all general government attributed to each region",
+  "Spese di tutta la pubblica amministrazione attribuite a ogni regione": "Spending of all general government attributed to each region",
+  "Interessi sul debito, tolti dalla spesa nel residuo calcolato dal portale":
+    "Interest on the debt, taken out of spending in the balance calculated by the portal",
+  "Abitanti di ogni regione al 1° gennaio, per i valori per abitante calcolati dal portale":
+    "Residents of each region on 1 January, for the per-resident values calculated by the portal",
+  "Spesa delle amministrazioni pubbliche in % del PIL, in totale e per funzione, nei 27 paesi e nell’UE-27":
+    "General government spending as % of GDP, in total and by function, in the 27 countries and the EU-27",
+  "Tasso di occupazione da 15 a 64 anni, per trimestre, Italia e UE-27, donne e uomini":
+    "Employment rate aged 15 to 64, by quarter, Italy and EU-27, women and men",
+  "Tasso di attività da 15 a 64 anni (chi lavora o cerca lavoro), per dire chi non lavora":
+    "Activity rate aged 15 to 64 (people working or looking for work), to tell who is not working",
+  "PIL in volume, indice 2015 = 100, per trimestre, nei 27 paesi e nell’UE-27":
+    "GDP in volume, index 2015 = 100, by quarter, in the 27 countries and the EU-27",
+  "Inizio e fine di ogni governo, per i periodi dei governi": "Start and end of each government, for the government periods",
+  "Tasse e contributi sociali in % del PIL, nei 27 paesi e nell’UE-27": "Taxes and social contributions as % of GDP, in the 27 countries and the EU-27",
+  "Imposte sui redditi delle società in % del PIL: Italia, Germania, Francia, Spagna, UE-27":
+    "Taxes on corporate income as % of GDP: Italy, Germany, France, Spain, EU-27",
+  "IRPEF dichiarata per classe di reddito: contribuenti, reddito e imposta netta": "Declared IRPEF by income class: taxpayers, income and net tax",
+  "Dal costo del lavoro allo stipendio netto del lavoratore single con lo stipendio medio: contributi e imposta sul reddito":
+    "From labour cost to take-home pay for the single worker on the average wage: contributions and income tax",
+  "IVA e accise incassate in un anno, per la parte di tasse nel carrello stimata dal portale":
+    "VAT and excise duties collected in a year, for the share of taxes in the basket estimated by the portal",
+  "Spesa per consumi delle famiglie, l’altra metà della stessa stima": "Household consumption spending, the other half of the same estimate",
+  "Prezzo della benzina in Italia con e senza tasse, settimana per settimana": "Price of petrol in Italy with and without taxes, week by week",
+  "Aliquote IVA ordinaria, ridotta e minima": "Standard, reduced and super-reduced VAT rates",
+  "La benzina paga l’aliquota IVA ordinaria": "Petrol pays the standard VAT rate",
+  "L’IVA si calcola su un prezzo che comprende l’accisa": "VAT is charged on a price that includes excise duty",
+  "Contribuenti per classe di reddito complessivo dichiarato": "Taxpayers by class of declared total income",
+  "Contribuenti e reddito complessivo per classe di età": "Taxpayers and total income by age group",
+  "Patrimonio netto delle famiglie: mediana, media, quote e soglie dei decili, per trimestre; statistiche sperimentali":
+    "Household net wealth: median, mean, decile shares and thresholds, by quarter; experimental statistics",
+  "Rapporto S80/S20 del reddito disponibile, nei 27 paesi e nell’UE-27": "S80/S20 ratio of disposable income, in the 27 countries and the EU-27",
+  "Parte del reddito di ogni quinto della popolazione, Italia": "Share of income of each fifth of the population, Italy",
+  "Reddito disponibile medio, Italia, per le medie dei quinti stimate dal portale":
+    "Mean disposable income, Italy, for the quintile means estimated by the portal",
+  "Persone a rischio di povertà (sotto il 60% del reddito mediano), Italia e UE-27": "People at risk of poverty (below 60% of median income), Italy and EU-27",
+  "Soglia di rischio di povertà in euro l’anno, per tipo di famiglia": "At-risk-of-poverty threshold in euros a year, by household type",
+  "Le {0} pagine di dati del sito usano {1} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), il debito pubblico e i confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.":
+    "The site’s {0} data pages use {1} official sources: the State budget comes from the MEF (BDAP), public debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.",
+  file: "file",
+  "Pagine:": "Pages:",
+  "Serie curata a mano dal portale sui dati ISTAT, fino al {0}.": "Series kept by hand by the portal from ISTAT data, up to {0}.",
+  "Letto il {0}; pubblicato dalla fonte il {1}.": "Read on {0}; published by the source on {1}.",
+  "Letto il {0}.": "Read on {0}.",
+  "{0} fonti → {1} pagine": "{0} sources → {1} pages"
 };

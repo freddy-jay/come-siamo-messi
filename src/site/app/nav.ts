@@ -233,7 +233,7 @@ export function renderSiteHeader(): void {
       ${groups}
       <div class="nav-panel-tools">
         ${renderThemeSwitch("panel")}
-        <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Catalogo dei dati`}</a>
+        <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Fonti dei dati`}</a>
       </div>
     </nav>
     <div class="header-tools">
@@ -396,9 +396,9 @@ export function renderSiteFooter(): void {
     "beforeend",
     `
       <a href="${localHref("/vocabolario")}">${t`Vocabolario`}</a>
-      <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
+      <a href="${localHref("/catalogo")}">${t`Fonti dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
-      <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>
+      <a href="${localHref("/catalogo#copertura")}">${t`Che cosa misurano i dati`}</a>
       ${sourceLink}`
   );
 }

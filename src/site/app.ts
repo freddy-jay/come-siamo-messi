@@ -390,26 +390,23 @@ function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
   return request;
 }
 
-// /catalogo disegna conteggi, menu e schede delle famiglie da catalog-families.json (il catalogo
-// senza le 3.659 pubblicazioni, scritto da sync-catalog.ts): 18 KB compressi invece di 330.
+// /catalogo, «Da dove vengono i numeri?»: la risposta, le tre domande e la mappa delle fonti sono HTML
+// statico (scripts/build-sources.ts), e all'avvio non si chiede nessuno snapshot. Il catalogo BDAP sta
+// chiuso in fondo: catalog-families.json (il catalogo senza le 3.659 pubblicazioni, 18 KB compressi) e
+// l'atlante arrivano quando il lettore lo apre, o quando arriva con #catalogo o #atlante (mountCatalog).
 async function initializeCatalog(context: AppContext): Promise<void> {
-  const { state } = context;
-  const [catalogIndex, atlas, { bindCatalog, renderAtlas, renderCatalog, renderSummary }] = await Promise.all([
-    fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
-    // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
-    fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot),
-    // Il modulo del catalogo lo carica solo questa pagina (page-start.ts lo precarica).
-    import("./app/catalog.ts")
-  ]);
-  state.catalogIndex = catalogIndex;
-  state.atlas = atlas;
-  renderSummary(context);
-  // resetVisible allinea state.visible a pageSize(): lo stato iniziale nasce a modulo
-  // caricato, quando la larghezza dello schermo non è ancora stata guardata.
-  renderCatalog(context, { resetVisible: true });
-  renderAtlas(context);
   bindEvents(context);
-  bindCatalog(context, loadFullCatalog);
+  // Il modulo del catalogo lo carica solo questa pagina (page-start.ts lo precarica).
+  const { mountCatalog } = await import("./app/catalog.ts");
+  mountCatalog(context, {
+    start: () =>
+      Promise.all([
+        fetchJson("/data/catalog-families.json", isCatalogIndexSnapshot),
+        // L'atlante è testo scritto dal portale: in inglese c'è la copia tradotta atlas.en.json.
+        fetchJson(LANG === "en" ? "/data/atlas.en.json" : "/data/atlas.json", isAtlasSnapshot)
+      ]),
+    full: loadFullCatalog
+  });
   if (window.location.hash) {
     const anchor = hashTarget();
     if (anchor)
@@ -890,7 +887,7 @@ async function initialize(context: AppContext): Promise<void> {
       elements.grid.setAttribute("aria-busy", "false");
       elements.grid.innerHTML = `<p class="grid-error" role="alert">${t`Il catalogo non è disponibile in questo momento. Riprova ricaricando la pagina.`}</p>`;
       must(elements.loadMore, "#load-more").hidden = true;
-      document.querySelectorAll(".hero-proof, .results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => {
+      document.querySelectorAll(".results-line, .view-switch-note, .catalog-tools, .theme-strip").forEach(node => {
         mustBe(node, HTMLElement, "sezione del catalogo").hidden = true;
       });
       return;

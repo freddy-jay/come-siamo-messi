@@ -31,7 +31,7 @@
     "sync:inequality": "node scripts/sync-inequality.ts && npm run build:leads",
     "sync:regions": "node scripts/sync-territorial-accounts.ts && node scripts/sync-state-spending-regions.ts",
     "build:site": "tsc -p tsconfig.site.json --noCheck",
-    "build:leads": "node scripts/build-leads.ts",
+    "build:leads": "node scripts/build-leads.ts && node scripts/build-sources.ts",
     "build:preloads": "npm run build:site && node scripts/build-preloads.ts",
     "typecheck": "tsc -b --noEmit",
     "dev:site": "tsc -p tsconfig.site.json --noCheck --watch",
