@@ -128,9 +128,9 @@ void test("il campo del patrimonio legge i numeri come li scrive una persona", (
   assert.equal(parseTypedAmount("12.34.5"), null, "gruppi che non sono migliaia");
 });
 
-// /debito-pubblico: nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno.
-// debtSliceAnswer (app/debt.ts) stampa quello che pickBreakdown sceglie: la voce, il totale delle
-// barre e la quota. La voce di partenza (la prima barra) non sta nella scelta del lettore: la si
+// Nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno: la risposta stampa
+// quello che pickBreakdown sceglie, la voce, il totale delle barre e la quota (qui sui detentori del
+// debito, una scomposizione vera). La voce di partenza (la prima barra) non sta nella scelta del lettore: la si
 // prende con un ripiego, e una chiave che non c'è ricade lì.
 void test("la risposta di una scomposizione del debito è la voce scelta, con la stessa quota della barra", async () => {
   const data = await debtSnapshot();
@@ -169,7 +169,6 @@ void test("il grafico a voci e le risposte delle schede usano lo stesso cento pe
     3,
     "categoryBarStage, mountCategoryBars e categoryListStage (l'elenco della scheda leggera) misurano le barre con breakdownTotal"
   );
-  assert.match(await read("../src/site/app/debt.ts"), /pickBreakdown\(/, "le scomposizioni del debito scelgono la voce con pickBreakdown");
   assert.match(await read("../src/site/app/wealth.ts"), /pickBreakdown\(/, "la composizione della ricchezza sceglie la voce con pickBreakdown");
 });
 

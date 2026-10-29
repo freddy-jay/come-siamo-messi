@@ -118,9 +118,8 @@ function repaintPage(context: AppContext): void {
   // Senza argomento il pannello delle pensioni ridisegna anche la frase d'apertura e la scheda del
   // bilancio in «Altre domande».
   if (elements.pensionsPlayground) context.playgrounds.get("pensions")?.render();
-  // Senza argomento render ridisegna tutte le schede della pagina. La frase d'apertura del debito
-  // resta com'è: è «come pubblicato», non cambia con la rivalutazione né con il tema.
-  if (elements.debtPlayground) context.playgrounds.get("debt")?.render();
+  // /debito-pubblico (src/site/debt-page.ts): il tema cambia i colori dei suoi quattro grafici.
+  context.playgrounds.get("debt")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
@@ -550,37 +549,24 @@ function releaseWaitingCards(): void {
   for (const card of document.querySelectorAll('.analysis-playground[aria-busy="true"]')) card.removeAttribute("aria-busy");
 }
 
+// /debito-pubblico sul modello A2: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
+// modulo della pagina (import(), solo qui) disegna i quattro grafici a linee quando arrivano i dati.
 async function initializeDebt(context: AppContext): Promise<void> {
   const { state } = context;
-  try {
-    // I dati partono subito; il modulo della pagina arriva intanto (import(), solo su questa
-    // pagina: le altre non scaricano il codice del debito) e le schede nascono prima dei dati.
-    const data = Promise.all([
-      fetchJson("/data/state-account.json", isStateAccountSnapshot),
-      fetchJson("/data/inflation.json", isInflationSnapshot),
-      fetchJson("/data/debt.json", isDebtSnapshot)
-    ]);
-    const { createDebtPlayground, debtScenes, renderDebtExplorer, restoreDebtLocation } = await import("./app/debt.ts");
-    context.playgrounds.set("debt", createDebtPlayground(context));
-    const [accounts, inflation, debt] = await data;
-    state.accounts = accounts;
-    state.inflation = inflation;
-    state.debt = debt;
-    state.inflationIndex = inflation.index;
-    state.inflationBaseYear = accounts.coverage.latestActualYear;
-    rebuildDisplaySeries(context);
-    const requestedScene = new URLSearchParams(window.location.search).get("scene");
-    const debtScene = debtScenes.find(item => item.id === requestedScene);
-    if (debtScene) state.debtSceneId = debtScene.id;
-    renderInflationNote(context);
-    bindEvents(context);
-    renderDebtExplorer(context);
-    // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
-    // contiene se è chiuso.
-    restoreDebtLocation();
-  } finally {
-    releaseWaitingCards();
-  }
+  const data = Promise.all([
+    fetchJson("/data/state-account.json", isStateAccountSnapshot),
+    fetchJson("/data/debt.json", isDebtSnapshot),
+    fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot)
+  ]);
+  const { createDebtController, restoreDebtLocation } = await import("./debt-page.ts");
+  const [account, debt, europe] = await data;
+  state.accounts = account;
+  state.debt = debt;
+  const page = createDebtController(context, { account, debt, europe });
+  context.playgrounds.set("debt", page);
+  bindEvents(context);
+  page.render();
+  restoreDebtLocation();
 }
 
 async function initializeTaxes(context: AppContext): Promise<void> {

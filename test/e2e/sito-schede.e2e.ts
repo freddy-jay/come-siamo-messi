@@ -175,7 +175,6 @@ interface Timeline {
 
 const TIMELINES: readonly Timeline[] = [
   { name: "la spesa pensionistica di /pensioni", path: "/pensioni", card: "#pensions-playground", far: 2000, pair: [2005, 2015], last: 2024, money: true },
-  { name: "il debito di /debito-pubblico", path: "/debito-pubblico", card: "#debt-playground", far: 2005, pair: [2000, 2010], last: 2025, money: false },
   { name: "la ricchezza di /ricchezza", path: "/ricchezza", card: "#wealth-playground", far: 2012, pair: [2012, 2020], last: 2026, money: true }
 ];
 
@@ -386,7 +385,8 @@ check(
 
 toConfirm(run, "SITO-49", "su una serie in quota la differenza è in punti, non in percentuale", async ({ open, observe }) => {
   const page = await open("/debito-pubblico", sizeFor(1280));
-  const chart = chartOf(page, "#debt-playground");
+  // Il grafico della quota sul PIL di /debito-pubblico, il secondo della scheda scura.
+  const chart = chartOf(page, "#sempre-cosi .chart-panel:last-child");
   await dragYears(page, chart, 2000, 2010);
   const panel = await compareText(chart);
   observe("pannello", panel);
@@ -579,14 +579,15 @@ toConfirm(run, "SITO-54", "il confronto parte dall'anno prima di quello scelto, 
 check(
   run,
   "SITO-55",
-  "/debito-pubblico: «Rivalutato a oggi» è un commutatore solo, nell'apertura, e vale per le schede in euro; l'indirizzo prende ?euro=oggi, spegnendolo tutto torna come pubblicato",
+  "/pensioni: «Rivalutato a oggi» è un commutatore solo, nell'apertura, e vale per le schede in euro; l'indirizzo prende ?euro=oggi, spegnendolo tutto torna come pubblicato",
   async ({ open }) => {
-    const page = await open("/debito-pubblico", sizeFor(1280));
+    // Su /debito-pubblico, sul modello A2, tutte le cifre sono come pubblicate e il commutatore non c'è.
+    const page = await open("/pensioni", sizeFor(1280));
     // Dalla D38 il commutatore c'è una volta per pagina, nell'apertura, e nelle schede non c'è più.
     assert.equal(await page.locator('[data-value-mode="real"]').count(), 1, "un solo commutatore sulla pagina");
     assert.equal(await page.locator(".euro-switch, [data-euro-mode]").count(), 0, "nessun commutatore dentro le schede");
     assert.equal(await page.locator("main .section-heading #value-mode-switch").count(), 1, "sta nell'apertura");
-    const interest = page.locator("#debt-interest [data-playground-answer]");
+    const interest = page.locator("#pensions-playground [data-playground-answer]");
     const nominal = normalizeText(await interest.innerText());
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "false");
     await toggleEuroSwitch(valueSwitch(page));
@@ -632,7 +633,6 @@ check(
 
 for (const entry of [
   { path: "/pensioni", name: "pensioni" },
-  { path: "/debito-pubblico", name: "debito" },
   { path: "/ricchezza", name: "ricchezza" }
 ] as const) {
   check(run, "SITO-57", `${entry.path}?euro=oggi si apre già in euro di oggi`, async ({ open }) => {
@@ -650,41 +650,14 @@ check(run, "SITO-57", "la home con ?euro=oggi si apre già in «Rivalutato a ogg
 
 toConfirm(run, "SITO-57", "passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata", async ({ open, observe }) => {
   const page = await open("/pensioni?euro=oggi", sizeFor(1280));
-  await page.locator('header.site-header .nav-group-toggle[aria-controls="nav-group-stato"]').click();
-  await page.locator('#nav-group-stato a[href="/debito-pubblico"]').click();
-  await page.waitForURL(url => url.pathname === "/debito-pubblico");
+  await page.locator('[data-footer] a[href="/ricchezza"]').first().click();
+  await page.waitForURL(url => url.pathname === "/ricchezza");
   await waitForData(page);
   const state = await euroSwitchChecked(valueSwitch(page));
   observe("commutatore sull'altra pagina", state);
   observe("indirizzo", page.url());
   assert.equal(state, "false");
 });
-
-// SITO-56 (D38): una quota non cambia con l'inflazione. Il commutatore è uno per pagina e le schede in
-// quota non lo portano più, con la riga «Una quota non cambia con l'inflazione» che prima ne teneva il
-// posto: la scheda resta uguale a commutatore acceso, e il confronto fra due anni lo dice.
-check(
-  run,
-  "SITO-56",
-  "/debito-pubblico, scheda in quota: nessun commutatore nella scheda; con «Rivalutato a oggi» la quota non cambia, la cifra in euro dei dettagli resta come pubblicata e il confronto dice che un rapporto non cambia con l'inflazione",
-  async ({ open }) => {
-    const page = await open("/debito-pubblico", sizeFor(1280));
-    const card = page.locator("#debt-playground");
-    assert.equal(await card.locator(".euro-switch, [data-euro-mode], [data-value-mode]").count(), 0, "niente commutatore su una quota");
-    const before = normalizeText(await card.locator("[data-playground-answer]").innerText());
-    assert.match(before, /% del PIL/, "la scheda parte in quota");
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-    assert.equal(normalizeText(await card.locator("[data-playground-answer]").innerText()), before, "la quota non cambia con la rivalutazione");
-    await openDetails(card);
-    const details = normalizeText(await card.locator("details.card-details").first().innerText());
-    assert.match(details, /euro come pubblicati dalla fonte/, `la cifra in euro dei dettagli resta come pubblicata: «${details.slice(0, 200)}»`);
-    await dragYears(page, chartOf(page, "#debt-playground"), 2000, 2010);
-    const panel = await compareText(chartOf(page, "#debt-playground"));
-    assert.match(panel, /Essendo un rapporto, non cambia con la rivalutazione per l’inflazione/, `pannello: «${panel}»`);
-  }
-);
 
 // ─── SITO-58…60: Condividi e indirizzi ──────────────────────────────────────────────────────
 

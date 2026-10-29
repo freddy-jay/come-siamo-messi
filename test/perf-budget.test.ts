@@ -56,8 +56,9 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 const SHARED_JS_CEILING = 57 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
-  // Debito: 11,4 KB con budget.js e chart-notes.js.
-  "/app/debt.js": 12 * KB,
+  // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
+  // answer-bars.js, 5,6 KB (le cinque schede di prima, app/debt.js, erano 11,4 KB).
+  "/debt-page.js": 6 * KB,
   "/app/execution.js": 3 * KB,
   // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,

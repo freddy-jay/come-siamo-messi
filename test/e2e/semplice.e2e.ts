@@ -228,10 +228,7 @@ for (const [path, scene, id] of MOVED_CARDS) {
 
 // L'indirizzo condiviso con un confronto (?da.<chiave>=…&a.<chiave>=…) riapre la scheda con i suoi
 // «Dettagli» aperti e il pannello del confronto in vista: il pannello sta lì dentro (D38).
-for (const [path, id] of [
-  ["/pensioni", "pensions-playground"],
-  ["/debito-pubblico", "debt-playground"]
-] as const) {
+for (const [path, id] of [["/pensioni", "pensions-playground"]] as const) {
   check(run, "SITO-75", `${path}: un indirizzo con un confronto apre i «Dettagli» di #${id} col pannello in vista`, async ({ open }) => {
     const first = await open(path, { width: 1280, height: 800, share: "clipboard" });
     const card = first.locator(`#${id}`);

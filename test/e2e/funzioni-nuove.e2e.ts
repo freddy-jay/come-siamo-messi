@@ -979,7 +979,7 @@ for (const lang of ["it", "en"] as const) {
   check(
     run,
     "DEB-26",
-    `/debito-pubblico (${lang}): sul grafico dello stock c'è una sola nota, sul salto più ampio della quota sul PIL, calcolata su debt.json`,
+    `/debito-pubblico (${lang}): sul grafico della quota sul PIL c'è una sola nota, sul salto più ampio, calcolata su debt.json`,
     async ({ open }) => {
       const page = await open("/debito-pubblico", { lang, width: 1280, height: 800 });
       await openAllDetails(page);
@@ -987,14 +987,6 @@ for (const lang of ["it", "en"] as const) {
     }
   );
 }
-
-check(run, "DEB-27", "/debito-pubblico: con «Rivalutato a oggi» la nota sul salto della quota sul PIL resta, la stessa", async ({ open }) => {
-  const page = await open("/debito-pubblico", { width: 1280, height: 800 });
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  assert.equal(await valueSwitch(page).locator('[data-value-mode="real"]').getAttribute("aria-pressed"), "true", "«Rivalutato a oggi» è scelto");
-  assertOneNote(await pageNotes(page), debtNote, "it", "/debito-pubblico, rivalutato");
-});
 
 for (const lang of ["it", "en"] as const) {
   check(

@@ -55,8 +55,6 @@ export type CatalogMode = "families" | "datasets";
 
 export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
 
-export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
-
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
 // Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
@@ -1830,8 +1828,6 @@ export interface AppState {
   // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
   // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
   taxReceiptExpanded: boolean | null;
-  debtSceneId: DebtSceneId;
-  debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
   wealth: WealthSnapshot | null;
   wealthSceneId: WealthSceneId;
   wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
@@ -1936,8 +1932,6 @@ export interface PageElements {
   readonly taxFacts: HTMLElement | null;
   readonly taxContrib: HTMLElement | null;
   readonly taxBoundary: HTMLElement | null;
-  readonly debtIntroAnswer: HTMLElement | null;
-  readonly debtPlayground: HTMLElement | null;
   readonly pensionsPlayground: HTMLElement | null;
   readonly pensionsIntroAnswer: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;

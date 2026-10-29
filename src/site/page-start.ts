@@ -80,11 +80,11 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   [
     "debt",
     {
-      selector: "#debt-playground",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"],
+      selector: "#quanto-debito",
+      data: ["/data/state-account.json", "/data/debt.json", "/data/europe-debt.json"],
       later: [],
       charts: true,
-      modules: ["/app/debt.js"]
+      modules: ["/debt-page.js"]
     }
   ],
   [

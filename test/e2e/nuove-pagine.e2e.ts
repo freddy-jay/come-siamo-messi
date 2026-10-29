@@ -892,7 +892,7 @@ const INSIGHTS: Readonly<Record<Lang, Readonly<Record<InsightId, Insight>>>> = {
 
 // Dove porta «Apri la pagina» di ogni scheda: la pagina che spiega il fatto per intero.
 const GRA_TARGET: Readonly<Record<InsightId, string>> = {
-  interest: "/debito-pubblico#debt-interest",
+  interest: "/debito-pubblico#interessi",
   growth: "/crescita",
   debtRank: "/europa",
   workers: "/pensioni",
@@ -1325,8 +1325,8 @@ for (const lang of LANG_LIST) {
       await page.locator("#insight-interest a.insight-open").click();
       await page.waitForURL(url => url.pathname === pathFor("/debito-pubblico", lang));
       assert.equal(await page.evaluate(() => document.documentElement.lang), lang, "la pagina d'arrivo è nella lingua della pagina");
-      assert.equal(new URL(page.url()).hash, "#debt-interest");
-      await page.waitForSelector("#debt-interest");
+      assert.equal(new URL(page.url()).hash, "#interessi");
+      await page.waitForSelector("#interessi");
     }
   );
 }

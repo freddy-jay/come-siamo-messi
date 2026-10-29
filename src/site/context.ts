@@ -85,8 +85,6 @@ export function createAppState(): AppState {
     pensionCardYear: null,
     taxFocus: null,
     taxReceiptExpanded: null,
-    debtSceneId: "stock",
-    debtSelections: {},
     wealth: null,
     // La prima scheda di /ricchezza: è quella che l’URL racconta finché il lettore non ne tocca un’altra.
     wealthSceneId: "distribuzione",
@@ -207,8 +205,6 @@ export function collectElements(root: Document): PageElements {
     taxFacts: query(root, "#tax-facts", HTMLElement),
     taxContrib: query(root, "#tax-contrib", HTMLElement),
     taxBoundary: query(root, "#tax-boundary", HTMLElement),
-    debtIntroAnswer: query(root, "#debito-intro-answer", HTMLElement),
-    debtPlayground: query(root, "#debt-playground", HTMLElement),
     pensionsPlayground: query(root, "#pensions-playground", HTMLElement),
     pensionsIntroAnswer: query(root, "#pensioni-intro-answer", HTMLElement),
     wealthPlayground: query(root, "#wealth-playground", HTMLElement),

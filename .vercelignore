@@ -32,7 +32,6 @@
 !/public/app/chart-controls.js
 !/public/app/chart-state.js
 !/public/app/charts.js
-!/public/app/debt.js
 !/public/app/execution.js
 !/public/app/format.js
 !/public/app/home.js
@@ -57,6 +56,8 @@
 !/public/page-start.js
 !/public/home-page.js
 !/public/budget-items.js
+!/public/debt-model.js
+!/public/debt-page.js
 !/public/home-model.js
 !/public/answer-bars.js
 !/public/series-break.js

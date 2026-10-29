@@ -2,7 +2,15 @@ import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchEurostatCsv, parseEurostatCsv } from "./sync-households.ts";
-import type { DebtHoldersRow, DebtInstrumentsRow, DebtInterestRow, DebtMaturityRow, DebtSnapshot, DebtStockRow, EurostatDatasetRef } from "../src/site/types.ts";
+import type {
+  DebtHoldersRow,
+  DebtInstrumentsRow,
+  DebtInterestRow,
+  DebtMaturityRow,
+  DebtSnapshot,
+  DebtStockRow,
+  EurostatDatasetRef
+} from "../src/site/types.ts";
 import { OfficialHostError, SnapshotShapeError } from "./errors.ts";
 
 const DEFAULT_OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/data/debt.json");

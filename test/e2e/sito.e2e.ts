@@ -479,14 +479,15 @@ check(run, "SITO-13", "/pensioni: l'anno scelto resta dopo un cambio di tema", a
   assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "la cifra grande è ancora quella del 2022");
 });
 
-check(run, "SITO-13", "/debito-pubblico: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
+check(run, "SITO-13", "/debito-pubblico: l'anno scelto su un grafico resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/debito-pubblico", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#debt-playground"), 2010);
-  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "2010 è scelto");
+  const panel = page.locator("#sempre-cosi .chart-panel").last();
+  await pickYearFromAll(page, panel, 2010);
+  const chip = panel.locator('.year-chip[data-year="2010"]').first();
+  assert.equal(await chip.getAttribute("aria-pressed"), "true", "2010 è scelto");
   await pressThemeToggle(page);
   await waitForData(page);
-  assert.equal(await page.locator('#debt-playground .year-chip[data-year="2010"]').first().getAttribute("aria-pressed"), "true", "2010 è ancora scelto");
-  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "la cifra grande è ancora quella del 2010");
+  assert.equal(await chip.getAttribute("aria-pressed"), "true", "2010 è ancora scelto dopo il cambio di tema");
 });
 
 // /regioni e /europa tengono la scelta del lettore dopo un cambio di tema: la pagina si rimonta,

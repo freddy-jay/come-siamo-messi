@@ -640,7 +640,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat pubblica questi dati con un ritardo di {0} {1} rispetto al conto dello Stato: il {2} è l’anno più recente disponibile.":
     "Eurostat publishes this data with a lag of {0} {1} behind the State account: {2} is the most recent year available.",
   "Il {0} è l’anno più recente pubblicato da Eurostat.": "{0} is the most recent year published by Eurostat.",
-  "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT.": "Source: {0}, data transmitted by Italy via ISTAT.",
   "Spesa pensionistica dal {0} al {1}": "Pension spending from {0} to {1}",
   "Quota vecchiaia": "Old-age share",
   "Include tutte le prestazioni pensionistiche italiane rilevate da Eurostat (INPS e altri enti), non solo la quota che compare nel bilancio dello Stato.":
@@ -668,14 +667,9 @@ export const EN: Readonly<Record<string, string>> = {
     "This card shows how many people turn {0} every year, as a rough indication of who is approaching retirement, not a forecast of how many pensions will actually be granted.",
   "L’età pensionabile effettiva non è un singolo numero: dipende dalla storia contributiva. Gli anni dopo il {0} sono la previsione di popolazione di Eurostat (scenario base), non un dato osservato né una stima del portale.":
     "The actual retirement age isn’t a single number: it depends on each person’s contribution history. The years after {0} are Eurostat’s population forecast (baseline scenario), not observed data or a portal estimate.",
-  "In che forma è il debito?": "What form is the debt in?",
-  "Con quale durata è emesso il debito?": "With what maturity is the debt issued?",
   " · dato provvisorio, Eurostat può ancora rivederlo": " · provisional figure, Eurostat may still revise it",
-  "Nessun anno con la scomposizione {0} completa in questi dati.": "No year has the full {0} breakdown in this data.",
-  "Fonte: {0}, dati trasmessi dall’Italia tramite ISTAT": "Source: {0}, data transmitted by Italy via ISTAT",
   "apri la serie": "open the series",
   "Nessun anno di questa serie è disponibile in questi dati.": "No year of this series is available in this data.",
-  "per strumento": "by instrument",
   "Titoli di Stato": "Government bonds",
   "BTP, BOT, CCT e altri titoli negoziabili emessi sul mercato: la grande maggioranza del debito italiano.":
     "BTP, BOT, CCT and other tradeable bonds issued on the market: the large majority of Italy’s debt.",
@@ -686,7 +680,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.":
     "Banknotes, coins and deposits that fall within the statistical definition of public debt.",
   "dal {0}": "from {0}",
-  "per detentore": "by holder",
   "Banca d’Italia": "Banca d’Italia",
   "Banca d’Italia, come parte dell’Eurosistema: titoli acquistati nell’ambito dei programmi di politica monetaria della BCE.":
     "Banca d’Italia, as part of the Eurosystem: bonds bought under the ECB’s monetary policy programmes.",
@@ -702,8 +695,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Società italiane non finanziarie.": "Italian non-financial companies.",
   "Investitori esteri": "Foreign investors",
   "Governi, banche centrali, fondi e altri investitori fuori dall’Italia.": "Governments, central banks, funds and other investors outside Italy.",
-  "Detenuto in Italia": "Held in Italy",
-  "per durata all’emissione": "by maturity at issue",
   "Fino a 1 anno": "Up to 1 year",
   "Emesso con durata originaria non superiore a un anno: BOT e altri strumenti a breve. Nella classificazione europea è la definizione di “debito a breve termine”.":
     "Issued with an original maturity of no more than a year: BOT and other short-term instruments. In the European classification this is the definition of “short-term debt”.",
@@ -1426,17 +1417,7 @@ export const EN: Readonly<Record<string, string>> = {
   "variazione della quota dal primo anno pubblicato al {0}; nel mezzo il massimo è {1} nel {2}":
     "change in the share from the first published year to {0}; in between, the peak is {1} in {2}",
   "divario fra i gruppi: calcolo del portale": "gap between the groups: portal calculation",
-  "Fonte: BDAP, conto dello Stato (solo amministrazione centrale, non Regioni, Comuni ed enti di previdenza)":
-    "Source: BDAP, the State account (central government only, not regions, municipalities and social security bodies)",
-  "quota sulle spese finali non disponibile": "share of final spending not available",
-  "apri le serie": "open the series",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
-  "anno pubblicato": "published year",
-  "anni pubblicati": "published years",
-  "somma delle cinque componenti italiane, calcolo del portale; il resto è in mano a investitori esteri":
-    "sum of the five Italian components, calculated by this site; the rest is held by foreign investors",
-  "Una quota più alta a breve termine espone a rifinanziamenti più frequenti, non necessariamente a un costo maggiore: il tasso pagato dipende dalle condizioni di mercato al momento dell’emissione.":
-    "A higher short-term share means more frequent refinancing, not necessarily a higher cost: the rate paid depends on market conditions at the time of issue.",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
   "Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.":
     "The count starts from the first quarter available, not from the day the government took office.",
@@ -1496,8 +1477,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.":
     "Eurostat flags no break in the series in those years and gives no reason for the movement.",
   "{0}, {1}": "{0}, {1}",
-  "La quota sul PIL può scendere anche quando il debito in euro sale: succede quando il PIL cresce più del debito.":
-    "The share of GDP can fall even when the debt in euros rises: it happens when GDP grows faster than the debt.",
   Mediana: "Median",
   Media: "Average",
   "Nel {0} la media è {1} volte la mediana (rapporto calcolato dal portale): i patrimoni grandi tirano su la media.":
@@ -1782,21 +1761,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation on the ISTAT consumer price index (NIC), with {0}, the index’s latest year, as the base: it is the country’s average basket, not your household’s spending. It is the same formula as the “In today’s euros” button, which brings figures to the euros of the latest year of the final accounts.",
   "Oltre {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
   "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average.",
-  "Anche senza contare gli interessi il conto dello Stato sarebbe già in rosso; con gli interessi si arriva a {0} da finanziare nel {1}.":
-    "Even without counting interest the State account would already be in the red; with interest it reaches {0} to be financed in {1}.",
-  "Senza contare gli interessi il conto dello Stato sarebbe in attivo; sono gli interessi a portarlo a {0} nel {1}.":
-    "Without counting interest the State account would be in surplus; it is interest that takes it to {0} in {1}.",
-  "Spesa per interessi del conto dello Stato, dal {0} al {1}": "Interest spending in the State account, {0} to {1}",
-  "Sono previsioni definitive del bilancio: la spesa che lo Stato autorizza per l’anno, non quella già pagata.":
-    "These are final budget forecasts: the spending the State authorises for the year, not what has already been paid.",
-  "Qui c’è solo il conto dello Stato (l’amministrazione centrale): il debito delle altre schede è quello di tutto il settore pubblico, Regioni, Comuni ed enti di previdenza compresi.":
-    "This is only the State account (central government): the debt in the other cards is that of the whole public sector, including Regions, Municipalities and social security bodies.",
-  "Quanto ci costano gli interessi?": "How much does interest cost us?",
-  "Sulle spese finali, {0}": "Of final spending, {0}",
-  "degli euro che lo Stato autorizza a spendere, calcolo del portale": "of the euros the State authorises to spend, portal calculation",
-  "Interessi che il bilancio dello Stato autorizza ogni anno (BDAP): previsione definitiva, non pagato. Solo lo Stato centrale.":
-    "Interest the State budget authorises each year (BDAP): final appropriation, not payments. Central government only.",
-  "Quanto è grande il debito?": "How big is the debt?",
   "In Debito pubblico gli interessi del {0} sono {1}: è la riga «Spese per interessi» dei saldi del bilancio, mentre qui «Interessi e oneri sul debito» è la voce «Oneri del debito pubblico» della spesa corrente. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
     "On the Public debt page, interest for {0} is {1}: that is the “Spese per interessi” line of the budget balances, while here “Interest and charges on the debt” is the item “Oneri del debito pubblico” of current spending. They are two tables of the same final accounts that classify items differently, both final appropriations: they are not Eurostat data.",
   "Nella home «Interessi e oneri sul debito» del {0} vale {1}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per interessi» dei saldi del bilancio. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
@@ -1844,28 +1808,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The household halfway up the ranking (median): half own less, half more. Euros of each year, Banca d’Italia data; homes at market value.",
   "{0}, patrimonio della famiglia a metà classifica": "{0}, wealth of the household in the middle of the ranking",
   "{0}, quota di tutta la ricchezza netta": "{0}, share of all net wealth",
-  "Chi possiede il debito?": "Who holds the debt?",
-  "In euro, {0}": "In euros, {0}",
-  "debito a fine anno, euro come pubblicati dalla fonte": "debt at year end, euros as published by the source",
-  "Debito pubblico in % del PIL, dal {0} al {1}": "Public debt as a % of GDP, {0} to {1}",
-  "Debito in % del PIL": "Debt as a % of GDP",
-  "Debito di tutto il settore pubblico a fine anno, in % del PIL (Eurostat): è il totale accumulato, non il prestito di un anno.":
-    "Debt of the whole public sector at year end, as a % of GDP (Eurostat): it is the accumulated total, not one year’s borrowing.",
-  "Composizione del debito per strumento nel {0}: quota di ogni voce sul totale, calcolo del portale":
-    "Debt by instrument in {0}: share of each item in the total, portal calculation",
-  "Quote sul debito totale di fine anno: calcolo del portale su dati Eurostat, pubblicati dal {0}.":
-    "Shares of total debt at year end: portal calculation on Eurostat data, published since {0}.",
-  "Chi possiede il debito pubblico nel {0}: quota di ogni gruppo sul totale, calcolo del portale":
-    "Who held the public debt in {0}: share of each group in the total, portal calculation",
-  "Quote sul debito totale di fine anno: calcolo del portale.": "Shares of total debt at year end: portal calculation.",
-  "Dati {0} provvisori.": "{0} figures are provisional.",
-  "Durata all’emissione del debito nel {0}: quota di ogni classe sul totale, calcolo del portale":
-    "Debt by original maturity in {0}: share of each class in the total, portal calculation",
-  "{0}, dal {1}": "{0}, since {1}",
-  "era {0}% nel {1}, primo anno della serie; variazione della quota, calcolo del portale":
-    "it was {0}% in {1}, the first year of the series; change in the share, portal calculation",
-  "Durata con cui il debito è stato emesso, non quanto manca al rimborso. Quote: calcolo del portale su dati Eurostat.":
-    "The term the debt was issued for, not the time left to repayment. Shares: portal calculation on Eurostat data.",
   "{0}, debito in % del PIL": "{0}, debt as a % of GDP",
   "{0}, spesa per interessi nel bilancio dello Stato": "{0}, interest spending in the State budget",
   "{0}, {1}: il gruppo più grande": "{0}, {1}: the largest group",
@@ -1886,16 +1828,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The thresholds are published by Banca d’Italia ({0}) and apply to the net wealth of the whole household, not of a single person. The median wealth in the button is that of the household in the middle of the ranking: half of households own less, half own more. Between one threshold and the next, the position is a portal estimate found by interpolation, which is why we say “about”. The group averages come from the same source; the housing share and the wealth without property are portal calculations on those averages. This card stays as published, with no revaluation: thresholds and averages are from the latest available year, so “In today’s euros” on the other cards does not change them.",
   "Sono euro come pubblicati: in euro di oggi il {0} varrebbe {1}, quindi dal {2} al {3} la variazione al netto dell’inflazione è {4}. Per vederla sul grafico scegli «Rivalutato a oggi», qui sopra.":
     "These are euros as published: in today’s euros {0} would be worth {1}, so from {2} to {3} the change after inflation is {4}. To see it on the chart, pick “In today’s euros” above.",
-  "È il debito di tutto il settore pubblico italiano messo insieme (Stato, Regioni, Comuni, enti di previdenza), contando una sola volta i debiti che questi enti hanno tra loro. È la misura che l’Europa usa per confrontare i paesi: in gergo si chiama debito di Maastricht.":
-    "This is the debt of the whole Italian public sector put together (the State, Regions, Municipalities, pension bodies), counting only once the debts these bodies have between themselves. It’s the measure Europe uses to compare countries: in jargon it’s called Maastricht debt.",
-  "La scomposizione per strumento è disponibile su un periodo più corto dello stock totale: Eurostat la pubblica dal {0}.":
-    "The breakdown by instrument is available over a shorter period than the total stock: Eurostat has published it since {0}.",
-  "Nei {0} i titoli di Stato non scendono mai sotto {1}{2}% del totale: è un conto del portale sulle quote Eurostat.":
-    "Across the {0} government bonds never fall below {1}{2}% of the total: that count is made by this site from the Eurostat shares.",
-  "La classificazione segue la residenza del proprietario finale dichiarata a Eurostat, non chi ha collocato il titolo sul mercato.":
-    "The classification follows the residence of the final owner as declared to Eurostat, not who placed the bond on the market.",
-  "La scomposizione per detentore è disponibile solo dal {0}: Eurostat non la pubblica per gli anni precedenti, mentre lo stock totale parte dal {1}. Banca d’Italia è qui separata dalle altre banche perché i suoi acquisti rispondono alla politica monetaria comune, non a una scelta di investimento.":
-    "The breakdown by holder is only available from {0}: Eurostat does not publish it for earlier years, while the total stock starts in {1}. Banca d’Italia is shown separately from other banks here because its purchases follow common monetary policy, not an investment choice.",
   "Patrimonio netto: tutto quello che le famiglie possiedono (case e immobili a valore di mercato, conti, titoli, imprese) meno mutui e altri debiti.":
     "Net wealth: everything households own (homes and property at market value, accounts, securities, businesses) minus mortgages and other debts.",
   "Ogni anno mostra il valore di fine anno (ultimo trimestre pubblicato). La mediana dice com’è messa la famiglia a metà classifica; la media risente dei patrimoni più grandi, e la distanza fra le due è già una misura di quanto la ricchezza è concentrata.":
@@ -1912,15 +1844,6 @@ export const EN: Readonly<Record<string, string>> = {
     "That’s why the first bar has to be compared with the sum of the other five, not with a single one. If wealth were shared out equally, the less wealthy half would have 50% of it and the wealthiest 10% would have 10%: the bars show how far reality is from that.{0} The groups are ordered by wealth, not by income: a household with a high salary and a rented home can rank low.",
   "Per questo possono raccontare storie diverse sullo stesso anno. In Italia dal 2010 sono saliti entrambi. Ogni anno è fotografato all’ultimo trimestre pubblicato dalla Banca d’Italia: il quarto, tranne l’anno più recente se la serie si ferma prima. Le medie per fascia sono pubblicate dalla fonte; la sottrazione e il rapporto in volte sono calcoli del portale.":
     "That’s why they can tell different stories about the same year. In Italy, both have risen since 2010. Each year is a snapshot of the latest quarter Banca d’Italia has published: the fourth, except the most recent year if the series stops earlier. The averages by group are published by the source; the subtraction and the ratio in times over are portal calculations.",
-  "Il debito è il totale accumulato in decenni, non quanto lo Stato prende in prestito quest’anno.":
-    "The debt is the total built up over decades, not how much the State borrows this year.",
-  "Non coincide con i titoli emessi nell’anno.": "It doesn’t match the bonds issued in the year.",
-  "Questa scheda non dice quanto debito scade nei prossimi dodici mesi.": "This card does not say how much debt falls due in the next twelve months.",
-  "Un BTP trentennale emesso anni fa resta in “oltre 30 anni” anche quando manca poco al rimborso: quanto manca lo dice la vita media residua, una misura diversa che questa serie non contiene.":
-    "A thirty-year BTP issued years ago stays in “over 30 years” even when there is little time left to repayment: the time left is given by the average residual maturity, a different measure that this series does not contain.",
-  "La scomposizione appare solo negli anni in cui Eurostat pubblica tutte le sue componenti.":
-    "The breakdown appears only in the years when Eurostat publishes all its components.",
-  "Una riga incompleta darebbe quote che non sommano al totale.": "An incomplete row would give shares that do not add up to the total.",
   "Case e immobili sono contati a valore di mercato: quando i loro prezzi salgono, il patrimonio sale anche senza nuovi risparmi.":
     "Homes and property are counted at market value: when their prices rise, wealth rises even without new savings.",
   "Le quote sono rapporti fra le voci pubblicate, calcolati dal portale: ogni barra somma al 100% le attività medie della fascia.":
@@ -2343,5 +2266,28 @@ export const EN: Readonly<Record<string, string>> = {
   "Da finanziare, dal {0} al {1}": "Left to finance, {0} to {1}",
   "No.": "No.",
   "Da finanziare, anno per anno": "Left to finance, year by year",
-  "Le entrate bastano per le spese?": "Does revenue cover spending?"
+  "Le entrate bastano per le spese?": "Does revenue cover spending?",
+  "Debito pubblico a fine {0}": "Public debt at the end of {0}",
+  "di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza": "of all general government: State, local authorities, social security",
+  "Il gruppo più grande, fine {0}": "The largest group, end of {0}",
+  "{0}: {1} del debito": "{0}: {1} of the debt",
+  "Quote sul totale dei sei gruppi: calcolo del portale. Dati {0} provvisori (Eurostat).":
+    "Shares of the total of the six groups: a portal calculation. {0} data provisional (Eurostat).",
+  "Quote sul totale dei sei gruppi: calcolo del portale.": "Shares of the total of the six groups: a portal calculation.",
+  "{0} · {1}": "{0} · {1}",
+  "Interessi passivi nel {0}": "Interest payable in {0}",
+  "di tutta la pubblica amministrazione, registrati quando maturano (Eurostat)": "of all general government, recorded as it accrues (Eurostat)",
+  "Il bilancio dello Stato autorizza invece {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva del solo Stato centrale, non un pagamento. Le due cifre hanno perimetri e regole diverse e non si sottraggono.":
+    "The State budget instead authorises {0} for interest and other financial charges in {1}: a final appropriation of the central State only, not a payment. The two figures differ in scope and rules and are not subtracted from each other.",
+  "In che forma è il debito? Fine {0}": "What form does the debt take? End of {0}",
+  "Con quale durata è emesso il debito? Fine {0}": "What maturity is the debt issued with? End of {0}",
+  "Debito in percentuale del PIL, {0}": "Debt as a percentage of GDP, {0}",
+  "Debito pubblico in euro, anno per anno": "Public debt in euros, year by year",
+  "Debito pubblico in percentuale del PIL, anno per anno": "Public debt as a percentage of GDP, year by year",
+  "Interessi passivi di tutta la pubblica amministrazione, anno per anno": "Interest payable by all general government, year by year",
+  "Interessi della PA": "General government interest",
+  "Interessi autorizzati dal bilancio dello Stato, anno per anno": "Interest authorised by the State budget, year by year",
+  "Autorizzati dallo Stato": "Authorised by the State",
+  "In euro il debito è passato da {0} a {1}. In percentuale del PIL da {2} a {3}, con il salto più grande nel {4}.":
+    "In euros the debt went from {0} to {1}. As a percentage of GDP from {2} to {3}, with the largest step in {4}."
 };

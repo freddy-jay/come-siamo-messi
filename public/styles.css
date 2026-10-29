@@ -989,7 +989,7 @@ html.nav-locked { overflow: hidden; }
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
-.page-detail > summary, .income-row-panel-head h3,
+.page-detail > summary, .income-row-panel-head h3, .chart-panel > h3,
 .account-ledger-group h3, .next-chapter a {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
@@ -1553,7 +1553,9 @@ a.term-link { padding-block: 12px; }
 .card-tools:empty { display: none; }
 .card-tools > :is(.timeline-controls, .timeline-price-coverage, .timeline-compare) { margin: 0; padding: 0; }
 /* La tabella dei valori: anno e valore, dal più recente, in una scatola che scorre dentro di sé. */
-.card-table { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); overscroll-behavior: contain; }
+/* La tabella ha la sua superficie: il testo è --ink, e dentro una scheda scura (i dettagli trasparenti
+   della home e di /debito-pubblico) senza fondo resterebbe inchiostro scuro su fondo scuro. */
+.card-table { max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overscroll-behavior: contain; }
 .card-table table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .card-table caption { padding: 8px 12px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
 .card-table th, .card-table td { padding: 6px 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 400; }
@@ -1647,20 +1649,27 @@ a.term-link { padding-block: 12px; }
 .analysis-card-dark .view-switch button { color: var(--on-dark-soft); }
 .analysis-card-dark .view-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
 .home-history-chart { margin-top: 16px; }
+/* Due grafici della stessa domanda, ognuno con la sua scala: due misure non si mettono mai su due assi
+   della stessa tela (/debito-pubblico: euro e % del PIL; interessi della PA e dello Stato). Uno sotto
+   l'altro sul telefono, affiancati da 992px. Ogni riquadro ha la sua tabella nei dettagli. */
+.chart-panels { margin-top: 16px; display: grid; gap: 24px; }
+.chart-panel { min-width: 0; }
+.chart-panel > h3 { margin: 0 0 4px; }
+.chart-panel > .card-details { margin-top: 8px; }
+/* Una frase che non va persa sotto i dettagli: due cifre che non si sottraggono, un limite di lettura. */
+.card-callout { max-width: var(--measure); margin: 16px 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.55; }
 /* Didascalia e dettagli delle schede A2 sul bordo della scheda: .analysis-card ha già il suo margine
    interno, e il rientro dei dettagli (24px) lo raddoppiava. */
 :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-caption { padding-inline: 0; }
 :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -32px; }
 :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 32px; }
-.analysis-card-dark > .card-details { background: transparent; }
+.analysis-card-dark > .card-details, .analysis-card-dark .chart-panel > .card-details { background: transparent; }
 .home-questions { padding: 80px 0 56px; }
 .home-questions > h2 { margin: 0 0 24px; }
 .home-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 @media (min-width: 992px) {
   .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
-  .step-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
-  .step-card > .answer-bars { margin-top: 0; }
-  .step-card > :is(.card-caption, .card-details) { grid-column: 1 / -1; }
+  .chart-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 767px) {
   .question-thread { padding-left: 24px; gap: 48px; }
