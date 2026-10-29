@@ -491,8 +491,8 @@
         "en": "How much does debt interest cost?"
       },
       "answer": {
-        "it": "Nel 2025, gli interessi passivi dell’intera pubblica amministrazione sono stati 87,2 miliardi di euro secondo Eurostat. Nello stesso anno, il rendiconto BDAP registra 104,8 miliardi per il bilancio dello Stato centrale.",
-        "en": "In 2025, interest payable for all general government was €87.2 billion according to Eurostat. In the same year, the BDAP account records €104.8 billion for the central State budget."
+        "it": "Nel 2025 gli interessi passivi maturati per l’intera pubblica amministrazione sono 87,2 miliardi di euro nei conti Eurostat. Il bilancio dello Stato autorizza invece 104,8 miliardi per interessi e altri oneri finanziari: quel numero è un’autorizzazione di spesa, con un perimetro e una voce diversi.",
+        "en": "In 2025 accrued interest for general government is €87.2 billion in Eurostat accounts. The State budget instead authorizes €104.8 billion for interest and other financial charges: that figure is a spending authorization with a different scope and category."
       },
       "figure": {
         "it": "87,2 mld",
@@ -503,15 +503,15 @@
         "en": "general government interest payable · 2025 · Eurostat"
       },
       "bridge": {
-        "it": "La PA comprende amministrazioni centrali e locali ed enti di previdenza. Il bilancio dello Stato centrale è una parte del perimetro: resta in un pannello separato.",
-        "en": "General government includes central and local administrations and social security institutions. The central State budget is part of that scope and remains in a separate panel."
+        "it": "Eurostat usa la competenza economica e consolida le amministrazioni pubbliche (S.13). BDAP riporta il rendiconto finanziario del solo Stato centrale, con le registrazioni di competenza e di cassa proprie del bilancio statale. Perimetro e tempi contabili differiscono: i due importi restano separati e non si riconciliano sottraendoli.",
+        "en": "Eurostat uses accrual accounting and consolidates general government (S.13). BDAP reports the financial account of the central State alone, using the competence and cash entries of the State budget. Scope and timing differ, so the two amounts remain separate and cannot be reconciled by subtraction."
       },
       "source": "Eurostat; BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "evidence/debito-pubblico/eurostat-gov_10a_main-D41PAY-IT.csv; evidence/debito-pubblico/state-account.json#/series",
       "method": {
-        "it": "PA: Eurostat `gov_10a_main`, annuale, MIO_EUR, settore S.13, voce D41PAY (interessi passivi), Italia; convertito in miliardi. Stato: serie annuale del rendiconto BDAP, campo interessi passivi, intero bilancio dello Stato. I perimetri sono diversi e le serie non si sommano.",
-        "en": "General government: Eurostat `gov_10a_main`, annual, MIO_EUR, sector S.13, item D41PAY (interest payable), Italy; converted to billions. State: annual BDAP State account series, interest payable field, the full State budget. The scopes differ and the series should not be added."
+        "it": "PA: Eurostat `gov_10a_main`, annuale, MIO_EUR, settore S.13 consolidato, voce D41PAY (interessi passivi secondo ESA 2010); convertito in miliardi. Stato: serie del rendiconto BDAP `RND_SAL_CRU_ESERC_001`, voce di spesa per interessi passivi del bilancio finanziario dello Stato centrale, esercizio 2025. La contabilità di bilancio distingue competenza e cassa; il dato statale non ha il perimetro consolidato S.13 né coincide per definizione con D41PAY. Non si propone una riconciliazione numerica. Il campo interestSpending del rendiconto coincide con la previsione definitiva della categoria 9 in execution.json: nel 2025 104.769.499.855,89 euro; i pagamenti in conto competenza di quella categoria sono 95.195.676.723,58 euro. Non chiamare il primo importo spesa pagata.",
+        "en": "General government: Eurostat `gov_10a_main`, annual, MIO_EUR, consolidated sector S.13, item D41PAY (interest payable under ESA 2010); converted to billions. State: BDAP published account series `RND_SAL_CRU_ESERC_001`, interest expenditure in the central State financial budget, 2025 financial year. State-budget accounting distinguishes competence and cash; this State figure does not have the consolidated S.13 scope and is not definitionally equivalent to D41PAY. No numerical reconciliation is proposed. The interestSpending field equals final appropriations for category 9 in execution.json: €104,769,499,855.89 in 2025; current-year payments for that category are €95,195,676,723.58. The first amount must not be called paid expenditure."
       },
       "chart": {
         "kind": "panels",
@@ -664,8 +664,8 @@
           {
             "kind": "line",
             "title": {
-              "it": "Interessi passivi · Stato centrale · BDAP · 2003–2025",
-              "en": "Interest payable · central State · BDAP · 2003–2025"
+              "it": "Stato: autorizzazioni per interessi e oneri finanziari · 2003–2025",
+              "en": "State: interest and financial-charge authorizations · 2003–2025"
             },
             "unit": {
               "it": "miliardi di euro · serie annuale",
@@ -674,8 +674,8 @@
             "series": [
               {
                 "name": {
-                  "it": "Stato · rendiconto BDAP",
-                  "en": "State · BDAP account"
+                  "it": "Autorizzazioni definitive · Stato",
+                  "en": "Final authorizations · State"
                 },
                 "points": [
                   {
@@ -775,7 +775,34 @@
             ]
           }
         ]
-      }
+      },
+      "note": {
+        "it": "La PA comprende Stato, enti territoriali e previdenza; Eurostat elimina i rapporti interni e registra gli interessi quando maturano. Il rendiconto finanziario dello Stato distingue autorizzazioni e pagamenti. Per questo la somma autorizzata dallo Stato può superare il costo registrato per tutta la PA: non si possono sottrarre i due numeri per ricavare gli interessi degli altri enti.",
+        "en": "General government includes the State, local governments and social-security funds; Eurostat consolidates internal transactions and records interest as it accrues. The State’s financial accounts distinguish authorizations from payments. Authorized State spending can therefore exceed the cost recorded for general government: subtracting the figures does not give other bodies’ interest."
+      },
+      "sourceLinks": [
+        {
+          "label": {
+            "it": "Eurostat: interessi PA",
+            "en": "Eurostat: government interest"
+          },
+          "url": "https://ec.europa.eu/eurostat/databrowser/"
+        },
+        {
+          "label": {
+            "it": "BDAP: autorizzazioni dello Stato",
+            "en": "BDAP: State authorizations"
+          },
+          "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/07f10fda-ff7b-4020-9c1a-ae1d4a763c27.csv"
+        },
+        {
+          "label": {
+            "it": "Eurostat: criterio di registrazione degli interessi",
+            "en": "Eurostat: when interest is recorded"
+          },
+          "url": "https://ec.europa.eu/eurostat/documents/3217494/7784358/KS-GP-16-002-EN-N.pdf/af4b1474-cc3a-4453-9814-bfbcb74e31d0?t=1483966712000"
+        }
+      ]
     }
   ],
   "revision": 3,

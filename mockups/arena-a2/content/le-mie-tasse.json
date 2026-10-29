@@ -9,8 +9,8 @@
     "en": "People"
   },
   "lead": {
-    "it": "Nella classe MEF da 29.000 a 35.000 € dell’anno d’imposta 2024, l’IRPEF netta media è 5.341 € per contribuente.",
-    "en": "In the MEF €29,000–€35,000 class for tax year 2024, average net IRPEF is €5,341 per taxpayer."
+    "it": "Nelle dichiarazioni relative al 2024 risultano 197,4 miliardi di euro di IRPEF netta su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa 18,7 euro di IRPEF ogni 100 euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente.",
+    "en": "Returns for tax year 2024 report €197.4 billion in net IRPEF on €1,052.9 billion of total income excluding the flat tax on rents. That is about €18.7 of IRPEF per €100 of income. It is a ratio of totals, not every taxpayer’s tax rate."
   },
   "related": [
     "redditi",
@@ -22,62 +22,73 @@
     {
       "key": "classe",
       "question": {
-        "it": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "en": "How much IRPEF does someone with an income like yours pay?"
+        "it": "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "en": "How much IRPEF is reported relative to declared income?"
       },
       "answer": {
-        "it": "Nella classe MEF 29.000–35.000 €, l’IRPEF netta media è 5.341 € per contribuente. È una media della classe osservata nelle dichiarazioni 2025, non il calcolo dell’imposta di una persona.",
-        "en": "In the MEF €29,000–€35,000 class, average net IRPEF is €5,341 per taxpayer. This is the average for the class observed in 2025 tax returns, not an individual tax calculation."
+        "it": "Nelle dichiarazioni relative al 2024 risultano 197,4 miliardi di euro di IRPEF netta su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa 18,7 euro di IRPEF ogni 100 euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente.",
+        "en": "Returns for tax year 2024 report €197.4 billion in net IRPEF on €1,052.9 billion of total income excluding the flat tax on rents. That is about €18.7 of IRPEF per €100 of income. It is a ratio of totals, not every taxpayer’s tax rate."
       },
       "figure": {
-        "it": "5.341 €",
-        "en": "€5,341"
+        "it": "18,7 €",
+        "en": "18.7 €"
       },
       "unit": {
-        "it": "media per contribuente · anno d’imposta 2024",
-        "en": "average per taxpayer · 2024 tax year"
+        "it": "di IRPEF netta ogni 100 € di reddito · anno d’imposta 2024",
+        "en": "of net IRPEF per €100 of income · 2024 tax year"
       },
       "bridge": {
-        "it": "La media di classe non mostra quanto pesa l’imposta rispetto al reddito. Come cambia il rapporto nelle fasce più alte?",
-        "en": "A class average does not show how tax compares with income. How does the ratio change in higher bands?"
+        "it": "Il rapporto cambia molto tra le fasce di reddito.",
+        "en": "This ratio varies substantially between income bands."
       },
       "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
-      "sourcePath": "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
+      "sourcePath": "evidence/mef-irpef-classes-2025.csv#TOTALE",
       "method": {
-        "it": "La classe ufficiale è definita dal reddito complessivo dichiarato. Media del portale = ammontare MEF di “Imposta netta” diviso per “Numero contribuenti” della classe; gli importi in CSV sono in migliaia di euro. Include anche contribuenti con imposta netta pari a zero nel denominatore: è una media per tutti i dichiaranti della classe. Anno d’imposta 2024, dichiarazioni 2025.",
-        "en": "The official class is based on declared total income. Portal average = MEF total “Imposta netta” divided by “Numero contribuenti” in the class; CSV amounts are in thousands of euros. The denominator includes people in the class with zero net tax, so this is an average across all taxpayers in the class. 2024 tax year, 2025 returns."
+        "it": "Calcolo del portale: 197.394.111 migliaia di euro di imposta netta / 1.052.889.309 migliaia di euro di reddito complessivo al netto della cedolare secca × 100. Sono i totali ufficiali MEF, non la somma degli importi di classe arrotondati. Redditi del quadro LM esclusi. Dichiarazioni 2025, anno d’imposta 2024.",
+        "en": "Portal calculation: €197,394,111 thousand in net tax / €1,052,889,309 thousand in total income excluding the flat tax on rents × 100. These are official MEF totals, rather than a sum of rounded class amounts. LM-form income is excluded. Returns filed in 2025, tax year 2024."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "IRPEF netta media nella classe da 29.000 a 35.000 €",
-          "en": "Average net IRPEF in the €29,000–€35,000 class"
+          "it": "Due totali dalle stesse dichiarazioni",
+          "en": "Two totals from the same tax returns"
         },
         "unit": {
-          "it": "euro per contribuente · 2024",
-          "en": "euros per taxpayer · 2024"
+          "it": "miliardi di euro · anno d’imposta 2024",
+          "en": "billion euros · 2024 tax year"
         },
         "rows": [
           {
             "label": {
-              "it": "Classe MEF 29.000–35.000 €",
-              "en": "MEF class €29,000–€35,000"
+              "it": "Reddito complessivo al netto della cedolare secca",
+              "en": "Total income excluding the flat tax on rents"
             },
-            "value": 5340.79
+            "value": 1052.889309
+          },
+          {
+            "label": {
+              "it": "IRPEF netta dichiarata",
+              "en": "Declared net IRPEF"
+            },
+            "value": 197.394111
           }
         ]
+      },
+      "note": {
+        "it": "Qui seguiamo una sola imposta, l’IRPEF: quanta ne risulta nelle dichiarazioni e come si distribuisce tra classi di reddito. Non stiamo calcolando tasse personali né indicando quanto è stato incassato.",
+        "en": "This page follows one tax, IRPEF: how much is reported in tax returns and how it is distributed across income classes. It does not calculate personal taxes or show cash collected."
       }
     },
     {
       "key": "rapporto",
       "question": {
-        "it": "E chi dichiara di più?",
-        "en": "And what about people who report more income?"
+        "it": "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "en": "How much IRPEF is recorded for every €100 of income?"
       },
       "answer": {
-        "it": "Il rapporto fra imposta netta totale e reddito complessivo totale al netto della cedolare secca cresce da 6,7 € ogni 100 € fino a 20.000 € a 34,2 € oltre 100.000 €. Nei gruppi intermedi è 14,6, 21,2 e 26,9 € ogni 100 €.",
-        "en": "The ratio of total net tax to total income excluding the flat tax on rents rises from €6.7 per €100 up to €20,000 to €34.2 over €100,000. The three middle groups are €14.6, €21.2, and €26.9 per €100."
+        "it": "Il rapporto fra i totali dichiarati varia da 6,7 euro di imposta netta ogni 100 euro di reddito complessivo al netto della cedolare secca nella fascia fino a 20.000 euro a 34,2 euro oltre 100.000 euro. Nelle tre fasce intermedie è 14,6, 21,2 e 26,9 euro.",
+        "en": "The ratio of reported totals ranges from €6.7 of net tax per €100 of total income excluding the flat tax on rents in the band up to €20,000 to €34.2 above €100,000. In the three middle bands it is €14.6, €21.2 and €26.9."
       },
       "figure": {
         "it": "34,2 €",
@@ -88,8 +99,8 @@
         "en": "ratio of totals · euros per €100 declared"
       },
       "bridge": {
-        "it": "Il rapporto confronta i totali dei gruppi. Ora confrontiamo la quota dei contribuenti con la quota dell’IRPEF netta.",
-        "en": "This ratio compares group totals. Next, compare each group’s share of taxpayers with its share of net IRPEF."
+        "it": "Il rapporto confronta i totali. Le quote mostrano invece quale parte dei contribuenti e dell’IRPEF netta dichiarata appartiene a ciascuna fascia.",
+        "en": "The ratio compares totals. Shares show what portion of taxpayers and reported net IRPEF belongs to each band."
       },
       "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
@@ -145,17 +156,21 @@
             "value": 34.18
           }
         ]
+      },
+      "note": {
+        "it": "Queste sono fasce usate per raggruppare le dichiarazioni, non gli scaglioni di legge. Ogni barra divide tutta l’IRPEF netta della fascia per tutti i suoi redditi: include gli effetti di deduzioni e detrazioni.",
+        "en": "These are bands used to group tax returns, not statutory tax brackets. Each bar divides the band’s total net IRPEF by its total income, including the effects of allowances and tax credits."
       }
     },
     {
       "key": "quote",
       "question": {
-        "it": "Chi versa la quota maggiore?",
-        "en": "Who pays the largest share?"
+        "it": "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "en": "Which bands account for the most taxpayers and reported IRPEF?"
       },
       "answer": {
-        "it": "La fascia da 20.000 a 35.000 € rappresenta la quota più ampia dell’IRPEF netta dichiarata: 28,7%, con il 34,1% dei contribuenti. Sopra 100.000 €, l’1,8% dei contribuenti rappresenta il 22,6% dell’imposta.",
-        "en": "The €20,000–€35,000 band accounts for the largest share of declared net IRPEF: 28.7%, with 34.1% of taxpayers. Above €100,000, 1.8% of taxpayers account for 22.6% of the tax."
+        "it": "La fascia da 20.000 a 35.000 euro raccoglie il 34,1% dei contribuenti e il 28,7% dell’IRPEF netta dichiarata. Oltre 100.000 euro, l’1,8% dei contribuenti rappresenta il 22,6% dell’IRPEF netta dichiarata.",
+        "en": "The €20,000–€35,000 band contains 34.1% of taxpayers and 28.7% of reported net IRPEF. Above €100,000, 1.8% of taxpayers account for 22.6% of reported net IRPEF."
       },
       "figure": {
         "it": "28,7%",
@@ -166,8 +181,8 @@
         "en": "share of net IRPEF · 2024 tax year"
       },
       "bridge": {
-        "it": "Le medie nazionali non dicono quanto risulta nella singola classe. Qui puoi confrontare l’importo medio della fascia MEF.",
-        "en": "National shares do not show the amount recorded in an individual class. Next, compare the average for a specific MEF class."
+        "it": "Se vuoi, puoi cercare la classe che contiene un reddito dichiarato e leggere la media osservata per quella classe.",
+        "en": "If you like, you can find the class containing a reported income and see the observed average for that class."
       },
       "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
@@ -257,8 +272,8 @@
     {
       "key": "fascia",
       "question": {
-        "it": "E nella tua fascia?",
-        "en": "And what about your income band?"
+        "it": "Qual è la media nella classe che comprende il tuo reddito?",
+        "en": "What is the average in the class containing your income?"
       },
       "answer": {
         "it": "Un reddito complessivo dichiarato di 30.000 € rientra nella classe MEF da 29.000 a 35.000 €. Nelle dichiarazioni 2025, l’IRPEF netta media della classe è 5.341 € per contribuente.",
@@ -273,8 +288,8 @@
         "en": "observed MEF class average · 2024 tax year"
       },
       "bridge": {
-        "it": "Questo è il valore medio pubblicato per una classe, non l’imposta personale di chi dichiara 30.000 €. La spesa pubblica si legge nel bilancio complessivo.",
-        "en": "This is the observed average for one class, not the personal tax bill of someone reporting €30,000. Public spending is shown in the overall budget."
+        "it": "È una media amministrativa di classe; l’importo effettivamente versato non si ricava da questo dato.",
+        "en": "This is an administrative class average; the amount actually paid cannot be inferred from it."
       },
       "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",

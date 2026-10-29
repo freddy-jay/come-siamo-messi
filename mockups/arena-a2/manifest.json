@@ -32,10 +32,10 @@
       "public/data/state-account.json#/series"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Il filo A2 è già costruito. La linea storica bilancia le due ripartizioni a barre.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -66,10 +66,10 @@
       "public/data/*#/source"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Rendere il catalogo una pagina di provenienza dei numeri. Nessun grafico ornamentale o conteggio fermo nel tempo.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -97,7 +97,7 @@
       "bars",
       "line",
       "dots",
-      "table"
+      "government-changes"
     ],
     "sources": [
       "public/data/come-va.json#/gdp",
@@ -106,10 +106,10 @@
       "public/data/come-va.json#/gdp + #/governments"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Dare alla storia una domanda concreta sul recupero del livello precedente. Non scrivere «ci siamo fermati».",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -146,10 +146,10 @@
       "evidence/debito-pubblico/eurostat-gov_10a_main-D41PAY-IT.csv; evidence/debito-pubblico/state-account.json#/series"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Riunire le due domande storiche in una scheda con misure distinte: quattro passaggi, non cinque.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -175,21 +175,21 @@
     ],
     "charts": [
       "bars",
-      "line",
+      "panels",
       "bars",
       "panels"
     ],
     "sources": [
       "evidence/eurostat-ilc_di11-all.json#/freq=A,age=TOTAL,sex=T,unit=RAT,time=2025",
-      "evidence/eurostat-ilc_di11.json#/Italy; evidence/eurostat-ilc_di11-eu27.json#/EU27_2020",
+      "evidence/eurostat-ilc_di11.json; evidence/social/ilc_di03-mean-income-IT-2014-2025.csv; evidence/social/ilc_di01-qu1-share-history.csv; evidence/social/ilc_di01-qu5-share-history.csv",
       "evidence/eurostat-ilc_di01.json#/time=2025,statinfo=SHARE,quant_inc=QU1..QU5",
       "evidence/eurostat-ilc_li02-it-rate-below60.json#/; evidence/eurostat-ilc_li02-eu-rate-below60.json#/; evidence/eurostat-ilc_li01-it-threshold-below60.json#/"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "La classifica dei 27 va nei dettagli del confronto iniziale; non diventa una quinta domanda.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -212,7 +212,7 @@
     "charts": [
       "dots",
       "line",
-      "dots"
+      "bars"
     ],
     "sources": [
       "public/data/europe.json#/series/TOTAL/PC_GDP/IT",
@@ -220,10 +220,10 @@
       "public/data/europe.json#/series"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Titolo coerente con tutta la PA, non solo con lo Stato. Tre domande, come nel piano dettagliato.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -231,8 +231,8 @@
     "id": "in-un-grafico",
     "questions": [
       {
-        "it": "Il PIL nel tempo",
-        "en": "GDP over time"
+        "it": "Che fine fa «In un grafico»?",
+        "en": "What happens to “One chart”?"
       },
       {
         "it": "Interessi e istruzione",
@@ -248,10 +248,10 @@
       "docs/design/arena-2026-10-28/storylines.json#in-un-grafico"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Non costruire un’altra galleria di grafici. Portare i contenuti distintivi nelle pagine pertinenti e poi valutare il ritiro.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -288,10 +288,10 @@
       "evidence/lavoro-rate-total.csv; evidence/lavoro-activity-rate-2026-Q2.json"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Mantenere il filo del vincitore; rendere la quarta domanda indipendente dal numero dell’ultimo trimestre.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -299,20 +299,20 @@
     "id": "le-mie-tasse",
     "questions": [
       {
-        "it": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "en": "How much IRPEF does someone with an income like yours pay?"
+        "it": "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "en": "How much IRPEF is reported relative to declared income?"
       },
       {
-        "it": "E chi dichiara di più?",
-        "en": "And what about people who report more income?"
+        "it": "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "en": "How much IRPEF is recorded for every €100 of income?"
       },
       {
-        "it": "Chi versa la quota maggiore?",
-        "en": "Who pays the largest share?"
+        "it": "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "en": "Which bands account for the most taxpayers and reported IRPEF?"
       },
       {
-        "it": "E nella tua fascia?",
-        "en": "And what about your income band?"
+        "it": "Qual è la media nella classe che comprende il tuo reddito?",
+        "en": "What is the average in the class containing your income?"
       }
     ],
     "charts": [
@@ -322,16 +322,16 @@
       "placement"
     ],
     "sources": [
-      "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
+      "evidence/mef-irpef-classes-2025.csv#TOTALE",
       "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
       "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
       "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Eliminare la ripetizione fra apertura e prima domanda. «E dove vanno?» rimanda alla home senza fingere una destinazione contabile dell’IRPEF personale.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -359,19 +359,19 @@
       "dots",
       "line",
       "bars",
-      "bars"
+      "dots"
     ],
     "sources": [
       "public/data/europe.json#/series/pensions/PC_GDP",
       "public/data/europe.json#/series/pensions/PC_GDP",
       "public/data/pensions.json#/expenditure/34",
-      "public/data/pensions.json#/workersAndPensioners"
+      "evidence/social/spr_pns_ben-2023.csv; evidence/social/lfsi_emp_a-2023.csv"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "La storia passa alla seconda domanda. Il vincitore la metteva dopo altri due confronti e usava ancora molte barre.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -393,25 +393,31 @@
       {
         "it": "Come cambia nei periodi dei governi?",
         "en": "How does it change during governments’ terms?"
+      },
+      {
+        "it": "Quanto pesano le imposte sui redditi delle società?",
+        "en": "How much do taxes on company income contribute?"
       }
     ],
     "charts": [
       "bars",
       "line",
       "dots",
-      "table"
+      "government-changes",
+      "dots"
     ],
     "sources": [
       "public/data/come-va.json#/taxes",
       "public/data/come-va.json#/taxes",
       "public/data/come-va.json#/taxes/series",
-      "public/data/come-va.json#/taxes + #/governments"
+      "public/data/come-va.json#/taxes + #/governments",
+      "evidence/social/gov_10a_taxag-d51bc2-2024.csv#/na_item=D51B_C2,unit=PC_GDP,sector=S13,time=2024"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Conservare il filo; il confronto tra due livelli può usare punti collegati anziché altre barre.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -427,17 +433,22 @@
         "en": "What about other years?"
       },
       {
-        "it": "Quali voci hanno quote pagate più basse?",
-        "en": "Which items have the lowest paid shares?"
+        "it": "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "en": "Where are payments above or below the initial budget?"
       },
       {
         "it": "E delle entrate previste, quanto è stato riscosso?",
         "en": "How much of forecast revenue was collected?"
+      },
+      {
+        "it": "Da quali imposte viene lo scarto rispetto alle previsioni?",
+        "en": "Which taxes account for the difference from forecasts?"
       }
     ],
     "charts": [
       "bars",
       "line",
+      "bars",
       "bars",
       "bars"
     ],
@@ -445,13 +456,14 @@
       "public/data/execution.json#/budgetExecution/14",
       "public/data/execution.json#/budgetExecution",
       "public/data/execution.json#/budgetExecution/14/categories",
-      "public/data/execution.json#/revenueCollection/14"
+      "public/data/execution.json#/revenueCollection/14",
+      "evidence/revenue-detail-2025.json#/rows"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Portare le variazioni della previsione nei dettagli della prima domanda: il filo principale resta di quattro risposte.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -459,39 +471,33 @@
     "id": "redditi",
     "questions": [
       {
-        "it": "Quanto dichiarano i contribuenti?",
-        "en": "How much income do taxpayers declare?"
+        "it": "Come si distribuiscono i redditi dichiarati?",
+        "en": "How is reported income distributed?"
       },
       {
-        "it": "Come si distribuiscono i redditi?",
-        "en": "How are incomes distributed?"
+        "it": "Come cambia il reddito dichiarato con l’età?",
+        "en": "How does declared income vary with age?"
       },
       {
-        "it": "Cambia con l’età?",
-        "en": "Does it change with age?"
-      },
-      {
-        "it": "E tu, dove ti collochi?",
-        "en": "And where do you fit?"
+        "it": "In quale classe rientra un reddito dichiarato?",
+        "en": "Which income class contains a reported income?"
       }
     ],
     "charts": [
-      "stack",
       "bars",
-      "range",
+      "quantile-intervals",
       "placement"
     ],
     "sources": [
       "public/data/income.json#/groups",
       "public/data/income.json#/groups",
-      "public/data/income.json#/groups",
       "public/data/income.json#/bands"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Sostituire la seconda sequenza di barre cumulative con la distribuzione completa. Il vincitore non risolveva abbastanza il problema delle «sole barre».",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -522,10 +528,10 @@
       "evidence/regioni-eur-pro-capite.json#/territories/*/series"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Il confronto personale è una scelta di territorio dopo il quadro generale. La scheda BDAP resta separata dai CPT.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -541,8 +547,8 @@
         "en": "Is that more or less than in 2010?"
       },
       {
-        "it": "Quanta ricchezza è nelle mani di pochi?",
-        "en": "How much wealth is held by a few?"
+        "it": "Quanto patrimonio ha il 10% più ricco?",
+        "en": "How much wealth does the richest 10% hold?"
       },
       {
         "it": "E la tua famiglia, dove si colloca?",
@@ -550,7 +556,7 @@
       }
     ],
     "charts": [
-      "dots",
+      "median-mean",
       "line",
       "stack",
       "placement"
@@ -562,10 +568,10 @@
       "public/data/wealth.json#/thresholds/16"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Anticipare la storia e spostare il confronto personale in fondo. Il selettore personale non cambia l’intero racconto nazionale.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -573,20 +579,20 @@
     "id": "viaggio-di-un-euro",
     "questions": [
       {
-        "it": "Dove finiscono 100 euro spesi dall’azienda?",
-        "en": "Where does €100 spent by an employer go?"
+        "it": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
+        "en": "How much of €100 in labour cost reaches the basket?"
       },
       {
         "it": "Che cosa significa «stipendio medio»?",
         "en": "What does “average pay” mean here?"
       },
       {
-        "it": "Quanto cambia con un altro carrello?",
-        "en": "How does another basket change the result?"
+        "it": "Quanto resta in carrelli diversi?",
+        "en": "How much is left in different baskets?"
       }
     ],
     "charts": [
-      "flow",
+      "waterfall",
       "table",
       "dots"
     ],
@@ -596,10 +602,10 @@
       "public/data/euro-journey.json"
     ],
     "editorial": {
-      "source": "Existing supplementary model, outside the synthesis",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Pagina aggiuntiva, non compresa nei 16 percorsi della sintesi.",
-        "en": "Supplementary page, outside the 16 synthesis profiles."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   },
@@ -630,10 +636,10 @@
       "src/site/vocabolario.ts#impegno"
     ],
     "editorial": {
-      "source": "Sintesi editoriale proposta",
+      "source": "Revisione dei 29 commenti · 29 ottobre 2026",
       "rationale": {
-        "it": "Non applicare quattro capitoli A2 a un dizionario. Conservare indice, ancore e accesso diretto alla voce.",
-        "en": "Editorial revision of the Arena recommendations; exact proposed question sequence."
+        "it": "Revisione basata sui commenti del lettore; fonti e calcoli dichiarati nelle singole risposte.",
+        "en": "Revision based on reader comments; sources and calculations declared beside each answer."
       }
     }
   }

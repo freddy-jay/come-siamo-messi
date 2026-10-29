@@ -1,0 +1,147 @@
+# Uno standard migliore per i confronti nei grafici
+
+## Assunzioni
+
+- La specifica sostituisce solo i grafici di confronto: serie storiche, tabelle, CSV, fonti e contenuti restano disponibili e invariati.
+- Uso i dati forniti per i casi richiesti. Non deduco distribuzioni o valori ulteriori dai rapporti fra mediana e media.
+- Per i grafici su 390 px assumo un’etichetta di categoria a sinistra e un’area di tracciamento a destra; su schermi più larghi cresce soprattutto l’area di tracciamento.
+
+## Scelta
+
+L’opzione ovvia è convertire ogni riga in una barra con asse comune. La respingo come standard universale: funziona per quantità non negative, ma rende ambigui gli scostamenti con segno e suggerisce una forma distributiva che i due soli valori di ricchezza non descrivono. Anche il grafico a due punti per mediana e media mostra una distanza senza spiegare che cosa misurano i due indicatori.
+
+Tre forme possibili:
+
+1. Barre orizzontali a zero per quantità; barre divergenti per differenze; richiamo testuale per mediana/media.
+2. Una scala lineare comune per tutti i casi, con valori rappresentati come punti e segni aggiunti alle differenze.
+3. Barre su scala comune per quantità, barre divergenti centrate sullo zero per differenze e confronto testuale affiancato da una rappresentazione della mediana come metà delle famiglie.
+
+Scelgo la terza: conserva la lettura immediata delle barre dove lo zero è un riferimento reale, rende espliciti segno e riferimento per gli scostamenti, e spiega mediana e media senza inventare una distribuzione. Sono tre varianti di uno standard, non tre componenti aggiuntivi per ogni grafico.
+
+## Regole dello standard
+
+- Ogni confronto ha **un asse numerico visibile e condiviso**: stesse tacche, stesso dominio e stessa scala per tutte le righe del grafico. Non ridimensionare le singole righe.
+- Specificare nell’intestazione che cosa misura l’asse e l’unità: per esempio `Pressione fiscale (% del PIL)` o `Scostamento dall’UE (punti di PIL)`.
+- Scegliere il dominio dai dati mostrati, includendo il riferimento necessario e lasciando margine alle estremità. Arrotondare il dominio e i tick a valori semplici e leggibili; non mostrare più cifre di quelle giustificate dai dati. Il valore testuale conserva la precisione della fonte.
+- Le barre partono da zero quando zero è un’origine significativa. Per dati con segno, zero è al centro e le barre si estendono in entrambe le direzioni.
+- Visualizzare il valore vicino alla categoria, non soltanto con un punto o una posizione sulla traccia. La tabella completa rimane disponibile per il resto dei dati.
+- Evidenziare il riferimento e l’Italia con etichetta testuale, forma o tratto distinto e colore. Il significato non deve dipendere dal colore.
+- Ordinare per valore in modo coerente con la domanda, dichiarandolo: crescente o decrescente. Se la posizione dell’Italia nel ranking è il punto del grafico, usarla come selezione esplicita e indicare che gli altri territori sono esclusi; non far apparire una selezione parziale come un confronto completo.
+- Non usare barre per soglie personali o target senza un significato definito nei dati.
+
+## Specifica implementabile
+
+### Schema dati
+
+```js
+{
+  title: "Pressione fiscale per paese",
+  measure: "Pressione fiscale",
+  unit: "% del PIL",
+  mode: "quantity", // oppure "difference" o "median-mean"
+  sort: "descending",
+  domain: [20, 46], // esempio: arrotondato, non calcolato per ogni riga
+  ticks: [20, 25, 30, 35, 40, 45],
+  reference: {
+    id: "eu",
+    label: "UE",
+    value: 40.0
+  },
+  rows: [
+    { id: "it", label: "Italia", value: 42.2, role: "focus" },
+    { id: "eu", label: "UE", value: 40.0, role: "reference" }
+  ]
+}
+```
+
+Per `difference`, i valori sono scostamenti rispetto al riferimento e il dominio include valori negativi e positivi. Per `median-mean`, non passare una distribuzione o barre proporzionali: fornire i due valori, il periodo e le definizioni testuali. Il generatore calcola l’asse soltanto una volta per grafico e lo applica a tutte le righe.
+
+### Dimensioni e densità
+
+- A 390 px: padding orizzontale 16 px; etichetta 88 px, spazio 8 px, area dati circa 262 px. Etichette su una o due righe; riga 36–40 px. Con 21 righe, area grafico circa 756–840 px, più intestazione e legenda. Nessun limite di altezza che nasconda territori.
+- A 825 px: etichetta 150 px, area dati restante; righe 30–34 px.
+- A 1280 px: larghezza massima del contenuto circa 960 px, centrata; etichetta 190 px e area dati restante; righe 30–34 px. Evitare di allungare il grafico su tutta la viewport se ciò riduce la leggibilità dei tick o dei valori.
+- Sotto i 400 px, nomi lunghi vanno a capo senza troncamento. Le righe mantengono allineati area dati e asse. Non usare scroll orizzontale per leggere l’asse.
+- I tick sono pochi e leggibili: circa 5–7, ridotti se si sovrappongono. Mostrare griglie verticali leggere allineate ai tick; la linea dello zero è più marcata nelle differenze.
+- Su schermi stretti, posizionare i valori in una colonna compatta a destra della barra se c’è spazio; altrimenti accanto all’etichetta, con segno e unità nell’intestazione. Evitare sovrapposizioni con le barre.
+
+### Rendering
+
+Markup orientativo:
+
+```html
+<figure class="comparison" data-mode="quantity">
+  <figcaption>
+    <strong>Pressione fiscale per paese</strong>
+    <span>Percentuale del PIL, 2024 · ordine decrescente</span>
+  </figcaption>
+
+  <div class="chart" role="img"
+       aria-label="Pressione fiscale per paese, percentuale del PIL. Asse comune da 20 a 46.">
+    <div class="axis" aria-hidden="true">
+      <!-- tick e griglia generati dalla stessa scala delle barre -->
+    </div>
+    <div class="row is-focus">
+      <span class="label">Italia</span>
+      <span class="track"><span class="bar" style="--start:0%;--width:85.4%"></span></span>
+      <span class="value">42,2</span>
+    </div>
+  </div>
+</figure>
+```
+
+In produzione, fornire una tabella accessibile con gli stessi dati, oppure righe HTML semantiche e intestazioni esplicite; non affidarsi solo a `role="img"` per comunicare ogni valore. Le barre decorative e le griglie sono `aria-hidden="true"`. Il focus non si distingue solo con il colore: usare grassetto per l’Italia e un bordo o motivo diverso; etichettare la UE come riferimento. In tema scuro mantenere contrasto adeguato per testo, griglia, zero e barre. Numeri formattati con locale italiano (`42,2`, `−0,7`, `178.262 €`) e unità dichiarata una sola volta nell’intestazione, salvo quando utile ripeterla nel valore.
+
+Pseudocodice per l’asse comune:
+
+```text
+domain = dati del grafico + riferimento, se presente
+se mode == quantity:
+    min = 0 se zero è origine significativa, altrimenti tick inferiore arrotondato
+    max = tick superiore arrotondato oltre il massimo
+se mode == difference:
+    min = tick negativo arrotondato
+    max = tick positivo arrotondato
+    includi sempre zero
+ticks = genera 5–7 valori semplici nel dominio
+per ogni riga:
+    start = scala(min)
+    end = scala(value)
+    disegna barra tra start ed end
+disegna una sola volta asse, tick e griglia per tutte le righe
+```
+
+Per quantità con valori stretti rispetto al massimo, l’asse parte comunque da zero quando zero è l’origine. Se zero non è significativo, un dominio ritagliato è ammesso soltanto se chiaramente segnalato e identico per tutte le righe; preferire i valori diretti e un punto sulla scala al taglio implicito della barra.
+
+## Applicazione ai casi
+
+### Pressione fiscale
+
+Usare barre orizzontali su un asse comune da zero, con tick leggibili, unità `% del PIL` e ordine decrescente. Per i valori indicati, l’area mostrata va da 22,5 a 45,4: un dominio didattico da **0 a 50** comunica che le barre rappresentano quote del PIL senza ingrandire artificialmente differenze di pochi punti. Tick ogni 10, con 0, 10, 20, 30, 40 e 50; se la larghezza disponibile lo consente, tick ogni 5.
+
+Mostrare Italia `42,2` e UE `40,0` con etichette testuali. Italia in grassetto e bordo della barra; UE con etichetta `UE` e trama o bordo distinto. Evidenziare la differenza `+2,2 punti rispetto all’UE` in un sottotitolo o callout: le due barre rispondono al confronto assoluto, il callout al confronto relativo. Mostrare gli 8 paesi selezionati e mantenere accessibile la tabella completa dei 27, rendendo esplicito che il grafico non elenca tutti i paesi.
+
+### Europa
+
+Usare barre divergenti su dominio simmetrico centrato sullo zero, in `punti di PIL`, ordinate per scostamento. L’asse deve mostrare tick negativi, zero marcato e tick positivi. Per i valori citati, almeno da −1 a +2; scegliere tick semplici, ad esempio −1, 0, +1, +2, se il resto dei dati rientra nel dominio, altrimenti espandere i due lati simmetricamente al tick successivo. Nessuna riga ha una propria scala.
+
+Etichettare i valori con segno, per esempio `+1,8`, `+1,7`, `−0,7`, `−0,3`; indicare `Italia meno UE` nell’intestazione. Le barre positive vanno a destra, le negative a sinistra. Il segno più e la posizione rispetto allo zero rendono immediati i due versi anche senza colore.
+
+### Regioni
+
+Mostrare **tutti i 21 territori** in un solo elenco ordinato per saldo pro capite. Usare unità `euro per residente` (o la formulazione esatta del contenuto), dominio comune simmetrico se il saldo ha valori positivi e negativi, linea zero marcata e valori con segno. L’ampiezza del dominio e i tick vanno calcolati sui dati esatti nel contenuto/evidenza, arrotondati a tick semplici; non attribuire valori non verificati. Etichette lunghe vanno a capo su 390 px, senza abbreviazioni ambigue. Il sottotitolo spiega il saldo nella formulazione dei dati e chiarisce il verso: valori positivi indicano entrate superiori alle uscite (o la definizione esatta della fonte), negativi il contrario. Conservare fonte e tabella. Non ricostruisco qui i 21 numeri perché non sono riportati nel testo della richiesta: dominio e tick specifici restano da verificare nel record di evidenza.
+
+### Ricchezza: mediana e media
+
+Non disegnare due barre sulla stessa scala: con due statistiche di natura diversa, le barre enfatizzano il rapporto di grandezza e possono essere scambiate per due famiglie o due distribuzioni. Usare un pannello esplicativo con:
+
+- `Mediana · 178.262 €`: ordinando le famiglie per patrimonio, metà si trova sotto e metà sopra questo valore.
+- Una barra semplice divisa in due metà uguali con etichette `50% delle famiglie` a ciascun lato della mediana; è uno schema concettuale, non una distribuzione di patrimoni.
+- `Media · 450.767 €`: patrimonio totale diviso per numero di famiglie.
+- Una frase breve: `La media è molto più alta della mediana; questo indica che i valori elevati la spingono verso l’alto, ma questi due numeri non dicono come sia distribuito il patrimonio.`
+
+Etichettare chiaramente il periodo `2026 Q1`. Non disegnare famiglie rappresentative, istogrammi, code, proporzioni tra famiglie o quantità intermedie: i dati disponibili non li giustificano. La concentrazione e il confronto personale restano nei contenuti successivi.
+
+## Verifica prima dell’adozione
+
+Applicare il generatore ai quattro record e controllare a 390, 825 e 1280 px che: tick e valori non si sovrappongano; tutti i 21 territori siano visibili; zero e segni siano leggibili nei grafici divergenti; nomi lunghi vadano a capo; Italia e UE siano distinguibili anche in scala di grigi e con screen reader; i domini contengano tutti i valori senza scale separate per riga. Tenere grafici storici a linee separati e conservare fonti, tabella e CSV.

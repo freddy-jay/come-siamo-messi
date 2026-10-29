@@ -1,6 +1,7 @@
-﻿Voce,euro su 100 di costo del lavoro
-Contributi del datore,24
-Contributi del lavoratore,7
-Imposte sul reddito,16
-IVA e accise,8
-Spesa nel carrello,45
+﻿Passaggio,Prima,Dopo,Variazione
+Costo del lavoro,0,100,100
+Contributi del datore,100,76,-24
+Contributi del lavoratore,76,69,-7
+Imposta sul reddito,69,53,-16
+IVA e accise nel carrello,53,45,-8
+Beni e servizi nel carrello,0,45,45

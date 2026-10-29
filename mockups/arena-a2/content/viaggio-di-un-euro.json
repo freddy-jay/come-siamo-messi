@@ -9,8 +9,8 @@
     "en": "Economy"
   },
   "lead": {
-    "it": "Nel caso Eurostat di un single con stipendio medio, su 100 euro di costo del lavoro circa 45 diventano beni e servizi nel carrello medio, al netto delle imposte sui consumi. Anno 2025, calcolo del portale.",
-    "en": "In Eurostat’s worked case of a single person on average pay, about €45 of each €100 in labour cost becomes goods and services in the average basket, after consumption taxes. Year 2025, portal calculation."
+    "it": "Nel caso Eurostat 2025 di una persona single senza figli con stipendio medio, ogni 100 euro di costo del lavoro lascia circa 45 euro di beni e servizi nel carrello medio, dopo contributi e imposte. È un esempio modellato dal portale.",
+    "en": "In Eurostat’s 2025 case of a single person without children on average pay, every €100 of labour cost leaves about €45 of goods and services in the average basket after contributions and taxes. This is a portal model."
   },
   "related": [
     "pressione-fiscale",
@@ -21,77 +21,98 @@
     {
       "key": "journey",
       "question": {
-        "it": "Dove finiscono 100 euro spesi dall’azienda?",
-        "en": "Where does €100 spent by an employer go?"
+        "it": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
+        "en": "How much of €100 in labour cost reaches the basket?"
       },
       "answer": {
-        "it": "Nel caso illustrato del 2025 il carrello riceve circa 45 euro al netto di IVA e accise. Le cinque parti sono arrotondate a euro interi e sommano 100: è un esempio modellato, non la busta paga di una persona.",
-        "en": "In the illustrated 2025 case, about €45 reaches the basket after VAT and excise duties. The five parts are rounded to whole euros and add to 100: this is a modelled example, not an individual payslip."
+        "it": "Nel modello 2025, ogni 100 euro di costo del lavoro si riducono a 76 dopo i contributi del datore, a 69 dopo i contributi del lavoratore, a 53 dopo l’imposta sul reddito e a circa 45 euro di beni e servizi dopo IVA e accise. Le uscite sono arrotondate a euro interi; il carrello è il residuo. Non è la busta paga osservata di una persona.",
+        "en": "In the 2025 model, each €100 of labour cost falls to €76 after employer contributions, €69 after employee contributions, €53 after income tax, and about €45 of goods and services after VAT and excise. Deductions are rounded to whole euros; the basket is the remainder. This is not an observed individual payslip."
       },
       "figure": {
-        "it": "Circa 45 su 100",
-        "en": "About 45 out of 100"
+        "it": "Circa 45 €",
+        "en": "About €45"
       },
       "unit": {
-        "it": "euro nel carrello · 2025",
-        "en": "euros in the basket · 2025"
+        "it": "valori cumulativi su 100 € di costo del lavoro · 2025",
+        "en": "cumulative amounts per €100 labour cost · 2025"
       },
       "bridge": {
-        "it": "La cifra è una ripartizione calcolata: vediamo le tappe e le ipotesi.",
-        "en": "This figure is a calculated allocation; here are its steps and assumptions."
+        "it": "Il grafico parte da 100 euro e sottrae ogni voce fino al valore dei beni nel carrello. Stipendio e costo del lavoro sono i valori del profilo Eurostat; il totale visualizzato è normalizzato e arrotondato dal portale.",
+        "en": "The chart starts at €100 and subtracts each item until it reaches the goods in the basket. Pay and labour cost come from the Eurostat profile; the displayed total is normalised and rounded by the portal."
       },
       "source": "Eurostat · Commissione europea",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "public/data/euro-journey.json#/cases/1/years/23",
       "method": {
-        "it": "Caso esplicito: single con stipendio medio, carrello della spesa media, anno 2025. Il portale scala le componenti del modello su 100 euro di costo del lavoro e arrotonda le monete separatamente. Le stime sono un esempio modellato, non la busta paga di una persona.",
-        "en": "Explicit case: single worker with average pay, average-spending basket, year 2025. The portal scales model components to €100 of labour cost and rounds the four outflows separately; the basket is the remainder. This is a modelled example, not one person’s payslip."
+        "it": "Caso Eurostat 2025, codice profilo `P1_NCH_AW100`: single senza figli con salario medio. Nel dataset il lordo annuo è 40.056 euro e il costo del lavoro 52.905,96 euro. Il portale normalizza le componenti su 100 euro e arrotonda separatamente ogni uscita a euro interi; il valore dei beni nel carrello è il residuo che fa tornare la somma a 100. I passaggi del grafico mostrano quindi quote arrotondate, non una riconciliazione al centesimo degli importi originali. Il carrello applica al netto il rapporto tra IVA e accise e consumi delle famiglie nel 2025. È un esempio modellato, non una famiglia o busta paga rappresentativa di tutti.",
+        "en": "Eurostat 2025 case, profile code `P1_NCH_AW100`: a single person without children on average pay. In the dataset, annual gross pay is €40,056 and labour cost is €52,905.96. The portal normalises the components to €100 and rounds each outflow separately to whole euros; goods in the basket are the remainder that makes the total equal €100. The chart therefore shows rounded shares, not a cent-by-cent reconciliation of the source amounts. The basket applies the 2025 ratio of VAT and excise to household consumption to net pay. This is a modelled example, not a household or payslip representative of everyone."
       },
       "chart": {
-        "kind": "flow",
+        "kind": "waterfall",
         "title": {
-          "it": "Ripartizione del costo del lavoro modellato",
-          "en": "Allocation of modelled labour cost"
+          "it": "Da 100 euro di costo del lavoro ai beni nel carrello · 2025",
+          "en": "From €100 in labour cost to goods in the basket · 2025"
         },
         "unit": {
-          "it": "euro su 100 di costo del lavoro",
-          "en": "euros per €100 labour cost"
+          "it": "euro cumulativi per 100 euro di costo del lavoro · arrotondamento del portale",
+          "en": "cumulative euros per €100 labour cost · rounded by the portal"
         },
         "rows": [
+          {
+            "label": {
+              "it": "Costo del lavoro",
+              "en": "Labour cost"
+            },
+            "start": 0,
+            "end": 100,
+            "delta": 100,
+            "total": true
+          },
           {
             "label": {
               "it": "Contributi del datore",
               "en": "Employer contributions"
             },
-            "value": 24
+            "start": 100,
+            "end": 76,
+            "delta": -24
           },
           {
             "label": {
               "it": "Contributi del lavoratore",
               "en": "Employee contributions"
             },
-            "value": 7
+            "start": 76,
+            "end": 69,
+            "delta": -7
           },
           {
             "label": {
-              "it": "Imposte sul reddito",
+              "it": "Imposta sul reddito",
               "en": "Income tax"
             },
-            "value": 16
+            "start": 69,
+            "end": 53,
+            "delta": -16
           },
           {
             "label": {
-              "it": "IVA e accise",
-              "en": "VAT and excise"
+              "it": "IVA e accise nel carrello",
+              "en": "VAT and excise in the basket"
             },
-            "value": 8
+            "start": 53,
+            "end": 45,
+            "delta": -8
           },
           {
             "label": {
-              "it": "Spesa nel carrello",
-              "en": "Basket spending"
+              "it": "Beni e servizi nel carrello",
+              "en": "Goods and services in the basket"
             },
-            "value": 45
+            "start": 0,
+            "end": 45,
+            "delta": 45,
+            "total": true
           }
         ]
       }
@@ -103,16 +124,16 @@
         "en": "What does “average pay” mean here?"
       },
       "answer": {
-        "it": "È il profilo modellato nel dataset per un single: non è lo stipendio mediano e non rappresenta tutti i lavoratori. Il carrello medio applica la quota d’imposta sui consumi registrata per le famiglie.",
-        "en": "It is the dataset’s modelled single-worker profile: it is not median pay and does not represent all workers. The average basket applies the consumption-tax share recorded for households."
+        "it": "È un caso preciso del modello Eurostat: una persona single senza figli, con salario lordo annuo medio di 40.056 euro nel 2025. Il costo totale per il datore è 52.905,96 euro. Il portale riduce questi importi a 100 euro per mostrare le quote; non sono importi mensili né il netto tipico di ogni lavoratore.",
+        "en": "This is one specific Eurostat model case: a single person without children, with average annual gross pay of €40,056 in 2025. Total labour cost to the employer is €52,905.96. The portal scales these amounts to €100 to show the shares; they are not monthly amounts or typical take-home pay for every worker."
       },
       "figure": {
-        "it": "1 profilo · 1 carrello",
-        "en": "1 profile · 1 basket"
+        "it": "40.056 € lordi",
+        "en": "€40,056 gross"
       },
       "unit": {
-        "it": "assunzioni dello scenario",
-        "en": "scenario assumptions"
+        "it": "salario annuo del caso Eurostat · 2025",
+        "en": "annual pay in the Eurostat case · 2025"
       },
       "bridge": {
         "it": "La stessa regola per 100 euro consente di confrontare i diversi carrelli disponibili.",
@@ -122,8 +143,8 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "public/data/euro-journey.json#/cases/1/years/23",
       "method": {
-        "it": "Il modello tratta imposte e contributi secondo le ipotesi della pagina; i trasferimenti ricevuti non riducono le uscite e sono rappresentati separatamente. Dal 2024 c’è una discontinuità del modello: non va presentata come serie omogenea attraverso il taglio.",
-        "en": "The model treats taxes and contributions according to the page’s assumptions; transfers received do not reduce outflows and are represented separately. The model has a break in 2024; it must not be presented as one uniform time series across that break."
+        "it": "Codice profilo Eurostat `P1_NCH_AW100` nel dataset `euro-journey.json`: single senza figli, 100% del salario medio. Per il 2025, lordo annuo €40.056, costo del lavoro €52.905,96. Il carrello medio non assume una composizione familiare: il modello applica al netto la quota aggregata di IVA e accise sui consumi delle famiglie, 2025. Stipendio medio significa profilo medio definito dal dataset, non mediana né salario di ogni singolo.",
+        "en": "Eurostat profile code `P1_NCH_AW100` in `euro-journey.json`: single person without children, 100% of average pay. In 2025, annual gross pay was €40,056 and labour cost €52,905.96. The average basket does not assume a household composition: the model applies the aggregate 2025 share of VAT and excise in household consumption to net pay. Average pay means the dataset’s defined average-pay case, not the median or every individual’s salary."
       },
       "chart": {
         "kind": "table",
@@ -140,49 +161,62 @@
         "rows": [
           {
             "label": {
-              "it": "Profilo",
-              "en": "Profile"
+              "it": "Persona",
+              "en": "Person"
             },
             "cells": [
               {
-                "it": "Stipendio medio (average)",
-                "en": "Average pay (average)"
+                "it": "Single senza figli",
+                "en": "Single, no children"
               }
             ]
           },
           {
             "label": {
-              "it": "Carrello",
-              "en": "Basket"
+              "it": "Salario annuo lordo",
+              "en": "Gross annual pay"
             },
             "cells": [
-              {
-                "it": "Spesa media (average)",
-                "en": "Average spending (average)"
-              }
+              40056
             ]
           },
           {
             "label": {
-              "it": "Anno",
-              "en": "Year"
+              "it": "Costo annuo per il datore",
+              "en": "Annual employer cost"
             },
             "cells": [
-              2025
+              52905.96
+            ]
+          },
+          {
+            "label": {
+              "it": "Come si spende il netto",
+              "en": "How take-home pay is spent"
+            },
+            "cells": [
+              {
+                "it": "Paniere con il peso medio di IVA e accise osservato sui consumi delle famiglie",
+                "en": "Basket using the average VAT and excise share observed in household consumption"
+              }
             ]
           }
         ]
+      },
+      "note": {
+        "it": "“Medio” indica una media: il totale diviso per il numero di persone o famiglie considerate. Il salario medio non è lo stipendio mediano. Il paniere medio è un’ipotesi di spesa del modello, non la spesa di ogni famiglia.",
+        "en": "“Average” means a mean: the total divided by the number of people or households considered. Mean pay is not median pay. The average basket is a model assumption, not every household’s spending."
       }
     },
     {
       "key": "baskets",
       "question": {
-        "it": "Quanto cambia con un altro carrello?",
-        "en": "How does another basket change the result?"
+        "it": "Quanto resta in carrelli diversi?",
+        "en": "How much is left in different baskets?"
       },
       "answer": {
-        "it": "Con lo stesso stipendio, il valore al netto delle imposte sui consumi è 21,3 euro se tutto il netto compra benzina e 50,5 euro se compra pane e latte. Sono scenari estremi del modello, non le abitudini reali di una famiglia.",
-        "en": "With the same pay, the value after consumption taxes is €21.3 if all take-home pay buys petrol, and €50.5 if it buys bread and milk. These are extreme model scenarios, not a household’s actual habits."
+        "it": "Con lo stesso profilo e costo del lavoro, il modello lascia più beni nel paniere pane e latte (50,5 euro per 100 euro di costo), poi bar e ristorante (47,7), spesa media (44,6), vestiti e telefono (43,1) e solo benzina (21,3). Sono scenari modellati, dal valore più alto al più basso, non le abitudini osservate delle famiglie.",
+        "en": "For the same profile and labour cost, the model leaves the most goods in the bread-and-milk basket (€50.5 per €100 of labour cost), followed by bars and restaurants (€47.7), average spending (€44.6), clothes and phones (€43.1), and petrol only (€21.3). These are modelled scenarios, ordered from highest to lowest, not observed household spending patterns."
       },
       "figure": {
         "it": "21,3–50,5 €",
@@ -193,41 +227,27 @@
         "en": "goods and services per €100 labour cost · 2025"
       },
       "bridge": {
-        "it": "I risultati dipendono dalle ipotesi e dai dati di partenza.",
-        "en": "Results depend on the assumptions and input data."
+        "it": "L’ordine va dal paniere con più beni e servizi per 100 euro di costo del lavoro a quello con meno. Cambia solo il trattamento di IVA e accise sul carrello.",
+        "en": "The order runs from the basket with the most goods and services per €100 of labour cost to the one with the least. Only the VAT and excise treatment of the basket changes."
       },
       "source": "Eurostat · Commissione europea",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "public/data/euro-journey.json",
       "method": {
-        "it": "Calcolo del portale con journey(snapshot, average, basket, 2025). Il paniere medio usa il rapporto gettito IVA e accise / consumi delle famiglie; gli altri panieri applicano aliquote IVA o il cuneo fiscale del prezzo della benzina. Tutto il netto è speso nello stesso paniere in ogni scenario. Valori non arrotondati a monete; non confrontare la serie fra 2023 e 2024 senza tener conto del cambio di modello Eurostat.",
-        "en": "Portal calculation using journey(snapshot, average, basket, 2025). The average basket uses VAT and excise receipts divided by household consumption; other baskets use VAT rates or the tax share of petrol prices. All take-home pay is spent in the same basket in each scenario. Values are not rounded into coins; comparisons across 2023 and 2024 require accounting for Eurostat’s model change."
+        "it": "Calcolo del portale con journey(snapshot, average, basket, 2025). Il paniere medio usa il rapporto gettito IVA e accise / consumi delle famiglie; gli altri panieri applicano aliquote IVA o il cuneo fiscale del prezzo della benzina. Tutto il netto è speso nello stesso paniere in ogni scenario. Valori non arrotondati a monete; non confrontare la serie fra 2023 e 2024 senza tener conto del cambio di modello Eurostat. Le righe sono ordinate dal valore più alto al più basso di beni e servizi per 100 euro di costo del lavoro.",
+        "en": "Portal calculation using journey(snapshot, average, basket, 2025). The average basket uses VAT and excise receipts divided by household consumption; other baskets use VAT rates or the tax share of petrol prices. All take-home pay is spent in the same basket in each scenario. Values are not rounded into coins; comparisons across 2023 and 2024 require accounting for Eurostat’s model change. Rows are ordered from the highest to the lowest value of goods and services per €100 of labour cost."
       },
       "chart": {
         "kind": "dots",
         "title": {
-          "it": "Stesso reddito, carrelli diversi",
-          "en": "Same pay, different baskets"
+          "it": "Beni e servizi rimasti per 100 € di costo del lavoro · 2025",
+          "en": "Goods and services left per €100 of labour cost · 2025"
         },
         "unit": {
-          "it": "valore netto d’imposte su 100 € di costo del lavoro",
-          "en": "value after taxes per €100 labour cost"
+          "it": "euro di beni e servizi · dal più al meno · 2025",
+          "en": "euros of goods and services · highest to lowest · 2025"
         },
         "rows": [
-          {
-            "label": {
-              "it": "Spesa media",
-              "en": "Average spending"
-            },
-            "value": 44.5740951064728
-          },
-          {
-            "label": {
-              "it": "Solo benzina",
-              "en": "Only petrol"
-            },
-            "value": 21.269096358374938
-          },
           {
             "label": {
               "it": "Pane e latte",
@@ -244,10 +264,24 @@
           },
           {
             "label": {
+              "it": "Spesa media",
+              "en": "Average spending"
+            },
+            "value": 44.5740951064728
+          },
+          {
+            "label": {
               "it": "Vestiti e telefono",
               "en": "Clothes and phones"
             },
             "value": 43.0514420086595
+          },
+          {
+            "label": {
+              "it": "Solo benzina",
+              "en": "Only petrol"
+            },
+            "value": 21.269096358374938
           }
         ]
       }

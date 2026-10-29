@@ -45,8 +45,8 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di11?lang=en",
       "sourcePath": "evidence/eurostat-ilc_di11-all.json#/freq=A,age=TOTAL,sex=T,unit=RAT,time=2025",
       "method": {
-        "it": "S80/S20 è il rapporto fra il reddito disponibile equivalente totale del 20% più ricco (quinto superiore) e quello del 20% più povero (quinto inferiore). I redditi sono quelli del 2024, rilevati nell’indagine 2025. Il rango discendente fra i 27 Stati UE è calcolo del portale; un valore più alto segnala una distanza maggiore, non un giudizio sulla qualità del paese. LT è provvisorio; alcune celle hanno note di discontinuità. Fonte ufficiale: Eurostat, codice ilc_di11.",
-        "en": "S80/S20 is the ratio between the total equivalised disposable income of the richest 20% (top quintile) and that of the poorest 20% (bottom quintile). The income data refer to 2024 and were collected in the 2025 survey. The descending rank among the 27 EU Member States is a portal calculation; a higher value means a larger gap, not a judgement about a country. LT is provisional; some cells carry time-series-break flags. Official source: Eurostat, code ilc_di11."
+        "it": "S80/S20 è il rapporto fra il reddito disponibile equivalente complessivo del 20% delle persone con i redditi più alti (S80) e quello del 20% con i redditi più bassi (S20). Non indica il reddito di una singola persona all’80° o al 20° percentile. Il reddito disponibile è ciò che resta dopo imposte e trasferimenti; è equivalente perché corretto per dimensione e composizione familiare. Fonte: Eurostat, EU-SILC, ilc_di11.",
+        "en": "S80/S20 is the ratio of the total equivalised disposable income received by the 20% of people with the highest incomes (S80) to that received by the 20% with the lowest incomes (S20). It does not mean the income of a single person at the 80th or 20th percentile. Disposable income is what remains after taxes and transfers; it is equivalised to account for household size and composition. Source: Eurostat, EU-SILC, ilc_di11."
       },
       "chart": {
         "kind": "bars",
@@ -293,7 +293,27 @@
           }
         ],
         "digits": 2
-      }
+      },
+      "note": {
+        "it": "S80/S20 confronta il reddito complessivo di due gruppi, ciascuno formato dal 20% delle persone. Non indica il reddito delle persone all’80° e al 20° percentile.",
+        "en": "S80/S20 compares total income received by two groups, each made up of 20% of people. It does not mean the income of people at the 80th and 20th percentiles."
+      },
+      "sourceLinks": [
+        {
+          "label": {
+            "it": "Eurostat: dati S80/S20",
+            "en": "Eurostat: S80/S20 data"
+          },
+          "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di11?lang=en"
+        },
+        {
+          "label": {
+            "it": "Definizione ufficiale dell’indicatore",
+            "en": "Official indicator definition"
+          },
+          "url": "https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm"
+        }
+      ]
     },
     {
       "key": "storia",
@@ -302,184 +322,318 @@
         "en": "Is this gap getting smaller?"
       },
       "answer": {
-        "it": "In Italia il rapporto è sceso da 5,38 nel 2010 a 5,13 nel 2025, dopo un massimo di 6,27 nel 2016. Nell’UE-27 è passato da 4,89 a 4,62.",
-        "en": "Italy’s ratio fell from 5.38 in 2010 to 5.13 in 2025, after peaking at 6.27 in 2016. The EU-27 ratio moved from 4.89 to 4.62."
+        "it": "Dal reddito 2013 al 2024, S80/S20 è sceso da 5,78 a 5,13. Le medie stimate in euro correnti sono salite in entrambi i gruppi: da 6.091 a 9.379 euro nel quinto inferiore (+54%) e da 35.201 a 48.396 euro nel superiore (+38%).",
+        "en": "From income year 2013 to 2024, S80/S20 fell from 5.78 to 5.13. Estimated means in current euros rose in both groups: from €6,091 to €9,379 in the bottom quintile (+54%) and from €35,201 to €48,396 in the top quintile (+38%)."
       },
       "figure": {
-        "it": "5,13",
-        "en": "5.13"
+        "it": "6091 → 9379 €",
+        "en": "€6,091 → €9,379"
       },
       "unit": {
-        "it": "rapporto S80/S20 · indagine 2025",
-        "en": "S80/S20 ratio · 2025 survey"
+        "it": "euro correnti · redditi 2013–2024",
+        "en": "current euros · income years 2013–2024"
       },
       "bridge": {
         "it": "Il rapporto confronta soltanto i due estremi; le quote mostrano come si divide il reddito fra tutti e cinque i quinti.",
         "en": "The ratio compares only the two ends; the shares show how income is split across all five quintiles."
       },
       "source": "Eurostat · EU-SILC",
-      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di11?geo=IT&lang=en",
-      "sourcePath": "evidence/eurostat-ilc_di11.json#/Italy; evidence/eurostat-ilc_di11-eu27.json#/EU27_2020",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/ilc_di03",
+      "sourcePath": "evidence/eurostat-ilc_di11.json; evidence/social/ilc_di03-mean-income-IT-2014-2025.csv; evidence/social/ilc_di01-qu1-share-history.csv; evidence/social/ilc_di01-qu5-share-history.csv",
       "method": {
-        "it": "Serie annuale Eurostat dal 2010, primo anno con Italia e UE-27 entrambe disponibili. Dati dell’indagine EU-SILC; l’anno osservato corrisponde ai redditi dell’anno precedente. Per l’UE-27, le osservazioni 2014–2018 sono segnalate da Eurostat come stimate; la serie completa e i contrassegni originali sono conservati nell’evidenza. Non si attribuisce una causa alle variazioni.",
-        "en": "Annual Eurostat series from 2010, the first year available for both Italy and the EU-27. EU-SILC survey data; each survey year refers to income from the previous year. Eurostat flags EU-27 observations for 2014–2018 as estimated; the full series and original flags are preserved in the evidence. The changes are not attributed to a cause."
+        "it": "La serie S80/S20 Eurostat ilc_di11 è per anno d’indagine; l’anno d’indagine segue di un anno quello del reddito. Eurostat ilc_di03 fornisce la media nazionale del reddito disponibile equivalente (età TOTAL, sesso T, MEAN_EI, EUR, Italia). Il portale stima la media del quintile come media nazionale × 5 × quota pubblicata in ilc_di01 (SHARE, QU1 o QU5) ÷ 100. Le quote arrotondate rendono i risultati approssimati. Confronto nominale, non rivalutato.",
+        "en": "Eurostat ilc_di11 reports S80/S20 by survey year, one year after the income reference year. Eurostat ilc_di03 gives the national mean equivalised disposable income (age TOTAL, sex T, MEAN_EI, EUR, Italy). The portal estimates each quintile mean as national mean × 5 × the published ilc_di01 share (SHARE, QU1 or QU5) ÷ 100. Rounded shares make estimates approximate. Nominal, not inflation-adjusted comparison."
       },
       "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Rapporto S80/S20 nel tempo",
-          "en": "S80/S20 ratio over time"
-        },
-        "unit": {
-          "it": "rapporto",
-          "en": "ratio"
-        },
-        "series": [
+        "kind": "panels",
+        "panels": [
           {
-            "name": {
-              "it": "Italia",
-              "en": "Italy"
+            "kind": "line",
+            "title": {
+              "it": "Rapporto S80/S20 nel tempo",
+              "en": "S80/S20 ratio over time"
             },
-            "points": [
+            "unit": {
+              "it": "rapporto",
+              "en": "ratio"
+            },
+            "series": [
               {
-                "x": "2010",
-                "y": 5.38
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "2010",
+                    "y": 5.38
+                  },
+                  {
+                    "x": "2011",
+                    "y": 5.73
+                  },
+                  {
+                    "x": "2012",
+                    "y": 5.64
+                  },
+                  {
+                    "x": "2013",
+                    "y": 5.85
+                  },
+                  {
+                    "x": "2014",
+                    "y": 5.78
+                  },
+                  {
+                    "x": "2015",
+                    "y": 5.84
+                  },
+                  {
+                    "x": "2016",
+                    "y": 6.27
+                  },
+                  {
+                    "x": "2017",
+                    "y": 5.92
+                  },
+                  {
+                    "x": "2018",
+                    "y": 6.09
+                  },
+                  {
+                    "x": "2019",
+                    "y": 6.01
+                  },
+                  {
+                    "x": "2020",
+                    "y": 5.75
+                  },
+                  {
+                    "x": "2021",
+                    "y": 5.86
+                  },
+                  {
+                    "x": "2022",
+                    "y": 5.62
+                  },
+                  {
+                    "x": "2023",
+                    "y": 5.27
+                  },
+                  {
+                    "x": "2024",
+                    "y": 5.53
+                  },
+                  {
+                    "x": "2025",
+                    "y": 5.13
+                  }
+                ]
               },
               {
-                "x": "2011",
-                "y": 5.73
-              },
-              {
-                "x": "2012",
-                "y": 5.64
-              },
-              {
-                "x": "2013",
-                "y": 5.85
-              },
-              {
-                "x": "2014",
-                "y": 5.78
-              },
-              {
-                "x": "2015",
-                "y": 5.84
-              },
-              {
-                "x": "2016",
-                "y": 6.27
-              },
-              {
-                "x": "2017",
-                "y": 5.92
-              },
-              {
-                "x": "2018",
-                "y": 6.09
-              },
-              {
-                "x": "2019",
-                "y": 6.01
-              },
-              {
-                "x": "2020",
-                "y": 5.75
-              },
-              {
-                "x": "2021",
-                "y": 5.86
-              },
-              {
-                "x": "2022",
-                "y": 5.62
-              },
-              {
-                "x": "2023",
-                "y": 5.27
-              },
-              {
-                "x": "2024",
-                "y": 5.53
-              },
-              {
-                "x": "2025",
-                "y": 5.13
+                "name": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "points": [
+                  {
+                    "x": "2010",
+                    "y": 4.89
+                  },
+                  {
+                    "x": "2011",
+                    "y": 4.99
+                  },
+                  {
+                    "x": "2012",
+                    "y": 4.98
+                  },
+                  {
+                    "x": "2013",
+                    "y": 5.05
+                  },
+                  {
+                    "x": "2014",
+                    "y": 5.22
+                  },
+                  {
+                    "x": "2015",
+                    "y": 5.22
+                  },
+                  {
+                    "x": "2016",
+                    "y": 5.16
+                  },
+                  {
+                    "x": "2017",
+                    "y": 5.03
+                  },
+                  {
+                    "x": "2018",
+                    "y": 5.05
+                  },
+                  {
+                    "x": "2019",
+                    "y": 4.99
+                  },
+                  {
+                    "x": "2020",
+                    "y": 4.89
+                  },
+                  {
+                    "x": "2021",
+                    "y": 4.98
+                  },
+                  {
+                    "x": "2022",
+                    "y": 4.74
+                  },
+                  {
+                    "x": "2023",
+                    "y": 4.72
+                  },
+                  {
+                    "x": "2024",
+                    "y": 4.66
+                  },
+                  {
+                    "x": "2025",
+                    "y": 4.62
+                  }
+                ]
               }
             ]
           },
           {
-            "name": {
-              "it": "UE-27",
-              "en": "EU-27"
+            "kind": "line",
+            "title": {
+              "it": "Media stimata del reddito disponibile equivalente per quinto",
+              "en": "Estimated mean equivalised disposable income by quintile"
             },
-            "points": [
+            "unit": {
+              "it": "euro correnti · anno del reddito",
+              "en": "current euros · income reference year"
+            },
+            "series": [
               {
-                "x": "2010",
-                "y": 4.89
+                "name": {
+                  "it": "Quinto inferiore · media stimata",
+                  "en": "Bottom quintile · estimated mean"
+                },
+                "points": [
+                  {
+                    "x": "2013",
+                    "y": 6091
+                  },
+                  {
+                    "x": "2014",
+                    "y": 5993
+                  },
+                  {
+                    "x": "2015",
+                    "y": 5760
+                  },
+                  {
+                    "x": "2016",
+                    "y": 6176
+                  },
+                  {
+                    "x": "2017",
+                    "y": 6339
+                  },
+                  {
+                    "x": "2018",
+                    "y": 6444
+                  },
+                  {
+                    "x": "2019",
+                    "y": 6953
+                  },
+                  {
+                    "x": "2020",
+                    "y": 6895
+                  },
+                  {
+                    "x": "2021",
+                    "y": 7568
+                  },
+                  {
+                    "x": "2022",
+                    "y": 8403
+                  },
+                  {
+                    "x": "2023",
+                    "y": 8514
+                  },
+                  {
+                    "x": "2024",
+                    "y": 9379
+                  }
+                ]
               },
               {
-                "x": "2011",
-                "y": 4.99
-              },
-              {
-                "x": "2012",
-                "y": 4.98
-              },
-              {
-                "x": "2013",
-                "y": 5.05
-              },
-              {
-                "x": "2014",
-                "y": 5.22
-              },
-              {
-                "x": "2015",
-                "y": 5.22
-              },
-              {
-                "x": "2016",
-                "y": 5.16
-              },
-              {
-                "x": "2017",
-                "y": 5.03
-              },
-              {
-                "x": "2018",
-                "y": 5.05
-              },
-              {
-                "x": "2019",
-                "y": 4.99
-              },
-              {
-                "x": "2020",
-                "y": 4.89
-              },
-              {
-                "x": "2021",
-                "y": 4.98
-              },
-              {
-                "x": "2022",
-                "y": 4.74
-              },
-              {
-                "x": "2023",
-                "y": 4.72
-              },
-              {
-                "x": "2024",
-                "y": 4.66
-              },
-              {
-                "x": "2025",
-                "y": 4.62
+                "name": {
+                  "it": "Quinto superiore · media stimata",
+                  "en": "Top quintile · estimated mean"
+                },
+                "points": [
+                  {
+                    "x": "2013",
+                    "y": 35201
+                  },
+                  {
+                    "x": "2014",
+                    "y": 34975
+                  },
+                  {
+                    "x": "2015",
+                    "y": 36115
+                  },
+                  {
+                    "x": "2016",
+                    "y": 36867
+                  },
+                  {
+                    "x": "2017",
+                    "y": 38416
+                  },
+                  {
+                    "x": "2018",
+                    "y": 38665
+                  },
+                  {
+                    "x": "2019",
+                    "y": 40285
+                  },
+                  {
+                    "x": "2020",
+                    "y": 40455
+                  },
+                  {
+                    "x": "2021",
+                    "y": 42527
+                  },
+                  {
+                    "x": "2022",
+                    "y": 44286
+                  },
+                  {
+                    "x": "2023",
+                    "y": 46829
+                  },
+                  {
+                    "x": "2024",
+                    "y": 48396
+                  }
+                ]
               }
             ]
           }
         ]
+      },
+      "note": {
+        "it": "Stima del portale, non importi pubblicati per quintile: media nazionale Eurostat × 5 × quota del quintile ÷ 100. La quota QU1 è passata dal 6,8% al 7,5%; QU5 dal 39,3% al 38,7%. Quote arrotondate a un decimale rendono approssimate le stime. Euro correnti, non corretti per inflazione: l’aumento nominale non misura da solo il potere d’acquisto.",
+        "en": "Portal estimates, not quintile amounts published by Eurostat: national mean × 5 × quintile share ÷ 100. The QU1 share rose from 6.8% to 7.5%; QU5 moved from 39.3% to 38.7%. Shares are rounded to one decimal, so estimates are approximate. Current euros, not inflation-adjusted: nominal increases alone do not measure purchasing power."
       }
     },
     {
@@ -558,6 +712,10 @@
             "value": 38.7
           }
         ]
+      },
+      "note": {
+        "it": "“Su 100 €” è una normalizzazione: si immagina il reddito disponibile equivalente complessivo come un totale di 100 euro e si mostra quanti euro spettano a ciascun quinto. Non sono 100 euro per persona né una paga individuale.",
+        "en": "“Out of €100” is a normalisation: total equivalised disposable income is treated as a €100 whole, and the figures show how much goes to each fifth. This is not €100 per person or an individual wage."
       }
     },
     {

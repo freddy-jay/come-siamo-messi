@@ -957,7 +957,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -974,7 +974,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -991,7 +991,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -1008,7 +1008,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -1025,7 +1025,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -1042,7 +1042,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "Quanto distano i redditi alti da quelli bassi?",
       "questionMismatch": false
     },
@@ -1059,7 +1059,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1076,7 +1076,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1093,7 +1093,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1110,7 +1110,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1127,7 +1127,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1144,7 +1144,7 @@
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
-      "lines": 5,
+      "lines": 7,
       "title": "How far apart are high and low incomes?",
       "questionMismatch": false
     },
@@ -1344,7 +1344,7 @@
       "page": "in-un-grafico-it-light-390",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1352,14 +1352,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-it-light-820",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1367,14 +1367,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-it-light-1280",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1382,14 +1382,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-it-dark-390",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1397,14 +1397,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-it-dark-820",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1412,14 +1412,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-it-dark-1280",
       "overflow": false,
       "questions": [
-        "Il PIL nel tempo",
+        "Che fine fa «In un grafico»?",
         "Interessi e istruzione"
       ],
       "questionCount": 2,
@@ -1427,14 +1427,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Il PIL nel tempo",
+      "title": "Che fine fa «In un grafico»?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-light-390",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1442,14 +1442,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-light-820",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1457,14 +1457,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-light-1280",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1472,14 +1472,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-dark-390",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1487,14 +1487,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-dark-820",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1502,14 +1502,14 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
       "page": "in-un-grafico-en-dark-1280",
       "overflow": false,
       "questions": [
-        "GDP over time",
+        "What happens to “One chart”?",
         "Interest and education"
       ],
       "questionCount": 2,
@@ -1517,7 +1517,7 @@
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "GDP over time",
+      "title": "What happens to “One chart”?",
       "questionMismatch": false
     },
     {
@@ -1728,204 +1728,204 @@
       "page": "le-mie-tasse-it-light-390",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-it-light-820",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-it-light-1280",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-it-dark-390",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-it-dark-820",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-it-dark-1280",
       "overflow": false,
       "questions": [
-        "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
-        "E chi dichiara di più?",
-        "Chi versa la quota maggiore?",
-        "E nella tua fascia?"
+        "Quanto pesa l’IRPEF sui redditi dichiarati?",
+        "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+        "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+        "Qual è la media nella classe che comprende il tuo reddito?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+      "title": "Quanto pesa l’IRPEF sui redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-light-390",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-light-820",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-light-1280",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-dark-390",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-dark-820",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
       "page": "le-mie-tasse-en-dark-1280",
       "overflow": false,
       "questions": [
-        "How much IRPEF does someone with an income like yours pay?",
-        "And what about people who report more income?",
-        "Who pays the largest share?",
-        "And what about your income band?"
+        "How much IRPEF is reported relative to declared income?",
+        "How much IRPEF is recorded for every €100 of income?",
+        "Which bands account for the most taxpayers and reported IRPEF?",
+        "What is the average in the class containing your income?"
       ],
       "questionCount": 4,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much IRPEF does someone with an income like yours pay?",
+      "title": "How much IRPEF is reported relative to declared income?",
       "questionMismatch": false
     },
     {
@@ -2139,9 +2139,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2156,9 +2157,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2173,9 +2175,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2190,9 +2193,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2207,9 +2211,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2224,9 +2229,10 @@
         "Quanto pesano tasse e contributi sul PIL?",
         "È sempre stata sopra l’UE-27?",
         "E negli altri paesi?",
-        "Come cambia nei periodi dei governi?"
+        "Come cambia nei periodi dei governi?",
+        "Quanto pesano le imposte sui redditi delle società?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2241,9 +2247,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2258,9 +2265,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2275,9 +2283,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2292,9 +2301,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2309,9 +2319,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2326,9 +2337,10 @@
         "How large are taxes and contributions as a share of GDP?",
         "Has it always been above the EU-27?",
         "What about other countries?",
-        "How does it change during governments’ terms?"
+        "How does it change during governments’ terms?",
+        "How much do taxes on company income contribute?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2342,10 +2354,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2359,10 +2372,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2376,10 +2390,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2393,10 +2408,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2410,10 +2426,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2427,10 +2444,11 @@
       "questions": [
         "Quanto è stato pagato dell’autorizzato?",
         "E negli altri anni?",
-        "Quali voci hanno quote pagate più basse?",
-        "E delle entrate previste, quanto è stato riscosso?"
+        "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+        "E delle entrate previste, quanto è stato riscosso?",
+        "Da quali imposte viene lo scarto rispetto alle previsioni?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2444,10 +2462,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2461,10 +2480,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2478,10 +2498,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2495,10 +2516,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2512,10 +2534,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2529,10 +2552,11 @@
       "questions": [
         "How much of the authorised amount was paid?",
         "What about other years?",
-        "Which items have the lowest paid shares?",
-        "How much of forecast revenue was collected?"
+        "Where are payments above or below the initial budget?",
+        "How much of forecast revenue was collected?",
+        "Which taxes account for the difference from forecasts?"
       ],
-      "questionCount": 4,
+      "questionCount": 5,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
@@ -2544,204 +2568,192 @@
       "page": "redditi-it-light-390",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-it-light-820",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-it-light-1280",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-it-dark-390",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-it-dark-820",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-it-dark-1280",
       "overflow": false,
       "questions": [
-        "Quanto dichiarano i contribuenti?",
-        "Come si distribuiscono i redditi?",
-        "Cambia con l’età?",
-        "E tu, dove ti collochi?"
+        "Come si distribuiscono i redditi dichiarati?",
+        "Come cambia il reddito dichiarato con l’età?",
+        "In quale classe rientra un reddito dichiarato?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Quanto dichiarano i contribuenti?",
+      "title": "Come si distribuiscono i redditi dichiarati?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-light-390",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-light-820",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-light-1280",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-dark-390",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-dark-820",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
       "page": "redditi-en-dark-1280",
       "overflow": false,
       "questions": [
-        "How much income do taxpayers declare?",
-        "How are incomes distributed?",
-        "Does it change with age?",
-        "And where do you fit?"
+        "How is reported income distributed?",
+        "How does declared income vary with age?",
+        "Which income class contains a reported income?"
       ],
-      "questionCount": 4,
+      "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "How much income do taxpayers declare?",
+      "title": "How is reported income distributed?",
       "questionMismatch": false
     },
     {
@@ -2942,7 +2954,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -2959,7 +2971,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -2976,7 +2988,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -2993,7 +3005,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -3010,7 +3022,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -3027,7 +3039,7 @@
       "questions": [
         "Quanto possiede una famiglia italiana?",
         "È più o meno che nel 2010?",
-        "Quanta ricchezza è nelle mani di pochi?",
+        "Quanto patrimonio ha il 10% più ricco?",
         "E la tua famiglia, dove si colloca?"
       ],
       "questionCount": 4,
@@ -3044,7 +3056,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3061,7 +3073,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3078,7 +3090,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3095,7 +3107,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3112,7 +3124,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3129,7 +3141,7 @@
       "questions": [
         "How much does an Italian household own?",
         "Is that more or less than in 2010?",
-        "How much wealth is held by a few?",
+        "How much wealth does the richest 10% hold?",
         "And where does your household fit?"
       ],
       "questionCount": 4,
@@ -3144,192 +3156,192 @@
       "page": "viaggio-di-un-euro-it-light-390",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-it-light-820",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-it-light-1280",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-it-dark-390",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-it-dark-820",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-it-dark-1280",
       "overflow": false,
       "questions": [
-        "Dove finiscono 100 euro spesi dall’azienda?",
+        "Quanto resta nel carrello da 100 euro di costo del lavoro?",
         "Che cosa significa «stipendio medio»?",
-        "Quanto cambia con un altro carrello?"
+        "Quanto resta in carrelli diversi?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Dove finiscono 100 euro spesi dall’azienda?",
+      "title": "Quanto resta nel carrello da 100 euro di costo del lavoro?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-light-390",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-light-820",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-light-1280",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-dark-390",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-dark-820",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
       "page": "viaggio-di-un-euro-en-dark-1280",
       "overflow": false,
       "questions": [
-        "Where does €100 spent by an employer go?",
+        "How much of €100 in labour cost reaches the basket?",
         "What does “average pay” mean here?",
-        "How does another basket change the result?"
+        "How much is left in different baskets?"
       ],
       "questionCount": 3,
       "smallTargets": [],
       "clippedText": [],
       "brokenImages": 0,
       "lines": 0,
-      "title": "Where does €100 spent by an employer go?",
+      "title": "How much of €100 in labour cost reaches the basket?",
       "questionMismatch": false
     },
     {
@@ -3525,8 +3537,24 @@
       "questionMismatch": false
     }
   ],
-  "targetedRecheckViews": 60,
-  "notes": [
-    "Final copy corrections on Growth and Tax burden rechecked after restarting the preview with HTTP/1.1 persistent connections; initial targeted retry encountered a local ERR_NO_BUFFER_SPACE. Final retry passed."
+  "targetedRecheckViews": 36,
+  "targetedRechecks": [
+    {
+      "pages": [
+        "pensioni",
+        "regioni"
+      ],
+      "views": 24,
+      "errors": 0,
+      "findings": 0
+    },
+    {
+      "pages": [
+        "pensioni"
+      ],
+      "views": 12,
+      "errors": 0,
+      "findings": 0
+    }
   ]
 }

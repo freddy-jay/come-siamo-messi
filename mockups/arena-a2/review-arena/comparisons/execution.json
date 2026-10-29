@@ -1,0 +1,146 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "jobs": 1,
+  "agents": 2,
+  "seed": 29,
+  "started": "2026-10-29T10:01:02+0100",
+  "calls": 7,
+  "completed": 7,
+  "failed": 0,
+  "job_results": [
+    {
+      "job": "a001.spawn",
+      "kind": "competitor",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 29.54,
+      "usage": {
+        "input_tokens": 17577,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3075,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\a001.spawn.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\a001.spawn.last.txt"
+    },
+    {
+      "job": "a002.spawn",
+      "kind": "competitor",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 24.74,
+      "usage": {
+        "input_tokens": 17575,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2494,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\a002.spawn.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\a002.spawn.last.txt"
+    },
+    {
+      "job": "r1-m01.a001.attack",
+      "kind": "attacker",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 7.54,
+      "usage": {
+        "input_tokens": 21286,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 448,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a001.attack.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a001.attack.last.txt"
+    },
+    {
+      "job": "r1-m01.a002.attack",
+      "kind": "attacker",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 10.06,
+      "usage": {
+        "input_tokens": 23479,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 620,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a002.attack.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a002.attack.last.txt"
+    },
+    {
+      "job": "r1-m01.a001.defend",
+      "kind": "defender",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 26.06,
+      "usage": {
+        "input_tokens": 19549,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2821,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a001.defend.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a001.defend.last.txt"
+    },
+    {
+      "job": "r1-m01.a002.defend",
+      "kind": "defender",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 24.93,
+      "usage": {
+        "input_tokens": 18787,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2696,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a002.defend.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.a002.defend.last.txt"
+    },
+    {
+      "job": "r1-m01.judge",
+      "kind": "judge",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 6.06,
+      "usage": {
+        "input_tokens": 24473,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 303,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.judge.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\logs\\r1-m01.judge.last.txt"
+    }
+  ],
+  "usage": {
+    "input_tokens": 142726,
+    "cached_input_tokens": 70656,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 12457,
+    "reasoning_output_tokens": 0
+  }
+}

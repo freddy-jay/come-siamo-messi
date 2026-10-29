@@ -1,0 +1,26 @@
+{
+  "governments": {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "jobs": 7,
+    "completed": 7,
+    "failed": 0,
+    "usage": {
+      "input_tokens": 143462,
+      "cached_input_tokens": 42624,
+      "output_tokens": 11295
+    }
+  },
+  "comparisons": {
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "jobs": 7,
+    "completed": 7,
+    "failed": 0,
+    "usage": {
+      "input_tokens": 142726,
+      "cached_input_tokens": 70656,
+      "output_tokens": 12457
+    }
+  }
+}

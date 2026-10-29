@@ -557,7 +557,7 @@
         "en": "Portal calculation: Italian share minus the EU-27 aggregate for each COFOG function, in the same year 2024 and for all general government. The chart shows the eight largest absolute differences; all ten functions are in the table. These are neither per-person differences nor measures of effectiveness."
       },
       "chart": {
-        "kind": "dots",
+        "kind": "bars",
         "title": {
           "it": "Differenza Italia meno UE-27, per funzione",
           "en": "Italy minus EU-27, by function"
@@ -589,33 +589,13 @@
           },
           {
             "label": {
-              "it": "Sanità",
-              "en": "Health"
+              "it": "Ordine pubblico e sicurezza",
+              "en": "Public order and safety"
             },
-            "value": -0.7,
-            "italy": 6.6,
-            "eu27": 7.3,
-            "code": "GF07"
-          },
-          {
-            "label": {
-              "it": "Istruzione",
-              "en": "Education"
-            },
-            "value": -0.7,
-            "italy": 4,
-            "eu27": 4.7,
-            "code": "GF09"
-          },
-          {
-            "label": {
-              "it": "Tempo libero, cultura e religione",
-              "en": "Recreation, culture and religion"
-            },
-            "value": -0.3,
-            "italy": 0.9,
-            "eu27": 1.2,
-            "code": "GF08"
+            "value": 0.1,
+            "italy": 1.8,
+            "eu27": 1.7,
+            "code": "GF03"
           },
           {
             "label": {
@@ -639,13 +619,33 @@
           },
           {
             "label": {
-              "it": "Ordine pubblico e sicurezza",
-              "en": "Public order and safety"
+              "it": "Tempo libero, cultura e religione",
+              "en": "Recreation, culture and religion"
             },
-            "value": 0.1,
-            "italy": 1.8,
-            "eu27": 1.7,
-            "code": "GF03"
+            "value": -0.3,
+            "italy": 0.9,
+            "eu27": 1.2,
+            "code": "GF08"
+          },
+          {
+            "label": {
+              "it": "Sanità",
+              "en": "Health"
+            },
+            "value": -0.7,
+            "italy": 6.6,
+            "eu27": 7.3,
+            "code": "GF07"
+          },
+          {
+            "label": {
+              "it": "Istruzione",
+              "en": "Education"
+            },
+            "value": -0.7,
+            "italy": 4,
+            "eu27": 4.7,
+            "code": "GF09"
           }
         ],
         "tableRows": [
@@ -749,7 +749,12 @@
             "eu27": 0.7,
             "code": "GF06"
           }
-        ]
+        ],
+        "mode": "difference",
+        "referenceNote": {
+          "it": "Sinistra: quota più bassa dell’UE-27. Destra: quota più alta. Zero: stessa quota.",
+          "en": "Left: lower share than EU-27. Right: higher share. Zero: the same share."
+        }
       }
     }
   ],

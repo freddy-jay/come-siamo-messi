@@ -1283,12 +1283,12 @@
         "en": "The table compares Italian and EU-27 real GDP change between the quarterly observations nearest each government’s start and end. Terms have different lengths; the comparison does not assign responsibility."
       },
       "figure": {
-        "it": "Descrittivo",
-        "en": "Descriptive"
+        "it": "3,0% / 4,1%",
+        "en": "3.0% / 4.1%"
       },
       "unit": {
-        "it": "variazione tra trimestri · durata indicata",
-        "en": "change between quarters · term duration shown"
+        "it": "Italia / UE · ultimo periodo, ancora parziale",
+        "en": "Italy / EU · latest period, still partial"
       },
       "bridge": {
         "it": "Le osservazioni sono gli ultimi trimestri disponibili prima delle date iniziale e finale. Il governo in carica è parziale, con dati fino al T2 2026.",
@@ -1302,7 +1302,437 @@
         "en": "For each government: percentage change between the latest quarter on or before its start date and the latest quarter on or before its end date. Term length uses Presidency dates. Descriptive, not causal."
       },
       "chart": {
-        "kind": "table",
+        "kind": "government-changes",
+        "title": {
+          "it": "Variazioni nei periodi dei governi, in ordine cronologico",
+          "en": "Changes during government periods, in chronological order"
+        },
+        "unit": {
+          "it": "variazione cumulata del PIL reale · %",
+          "en": "cumulative real GDP change · %"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Berlusconi II",
+              "en": "Berlusconi II"
+            },
+            "period": {
+              "it": "2001-Q1 → 2005-Q1",
+              "en": "2001-Q1 → 2005-Q1"
+            },
+            "duration": {
+              "it": "46 mesi",
+              "en": "46 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 1.5
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 5.5
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -4,0 punti.",
+              "en": "Italy minus EU change: -4.0 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Berlusconi III",
+              "en": "Berlusconi III"
+            },
+            "period": {
+              "it": "2005-Q1 → 2006-Q1",
+              "en": "2005-Q1 → 2006-Q1"
+            },
+            "duration": {
+              "it": "13 mesi",
+              "en": "13 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 2.2
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 3.3
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -1,1 punti.",
+              "en": "Italy minus EU change: -1.1 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Prodi II",
+              "en": "Prodi II"
+            },
+            "period": {
+              "it": "2006-Q1 → 2008-Q1",
+              "en": "2006-Q1 → 2008-Q1"
+            },
+            "duration": {
+              "it": "24 mesi",
+              "en": "24 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 3.0
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 6.2
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -3,2 punti.",
+              "en": "Italy minus EU change: -3.2 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Berlusconi IV",
+              "en": "Berlusconi IV"
+            },
+            "period": {
+              "it": "2008-Q1 → 2011-Q3",
+              "en": "2008-Q1 → 2011-Q3"
+            },
+            "duration": {
+              "it": "42 mesi",
+              "en": "42 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": -5.1
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": -1.2
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -3,9 punti.",
+              "en": "Italy minus EU change: -3.9 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Monti",
+              "en": "Monti"
+            },
+            "period": {
+              "it": "2011-Q3 → 2013-Q1",
+              "en": "2011-Q3 → 2013-Q1"
+            },
+            "duration": {
+              "it": "17 mesi",
+              "en": "17 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": -4.8
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": -1.6
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -3,3 punti.",
+              "en": "Italy minus EU change: -3.3 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Letta",
+              "en": "Letta"
+            },
+            "period": {
+              "it": "2013-Q1 → 2013-Q4",
+              "en": "2013-Q1 → 2013-Q4"
+            },
+            "duration": {
+              "it": "10 mesi",
+              "en": "10 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 0.4
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 1.3
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -0,9 punti.",
+              "en": "Italy minus EU change: -0.9 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Renzi",
+              "en": "Renzi"
+            },
+            "period": {
+              "it": "2013-Q4 → 2016-Q3",
+              "en": "2013-Q4 → 2016-Q3"
+            },
+            "duration": {
+              "it": "34 mesi",
+              "en": "34 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 2.8
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 5.5
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -2,7 punti.",
+              "en": "Italy minus EU change: -2.7 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Gentiloni",
+              "en": "Gentiloni"
+            },
+            "period": {
+              "it": "2016-Q3 → 2018-Q1",
+              "en": "2016-Q3 → 2018-Q1"
+            },
+            "duration": {
+              "it": "18 mesi",
+              "en": "18 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 1.9
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 4.3
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -2,4 punti.",
+              "en": "Italy minus EU change: -2.4 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Conte I",
+              "en": "Conte I"
+            },
+            "period": {
+              "it": "2018-Q1 → 2019-Q2",
+              "en": "2018-Q1 → 2019-Q2"
+            },
+            "duration": {
+              "it": "15 mesi",
+              "en": "15 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 1.4
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 2.6
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -1,2 punti.",
+              "en": "Italy minus EU change: -1.2 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Conte II",
+              "en": "Conte II"
+            },
+            "period": {
+              "it": "2019-Q2 → 2020-Q4",
+              "en": "2019-Q2 → 2020-Q4"
+            },
+            "duration": {
+              "it": "17 mesi",
+              "en": "17 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": -6.0
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": -3.2
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -2,8 punti.",
+              "en": "Italy minus EU change: -2.8 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Draghi",
+              "en": "Draghi"
+            },
+            "period": {
+              "it": "2020-Q4 → 2022-Q3",
+              "en": "2020-Q4 → 2022-Q3"
+            },
+            "duration": {
+              "it": "20 mesi",
+              "en": "20 months"
+            },
+            "partial": false,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 11.3
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 8.1
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: 3,2 punti.",
+              "en": "Italy minus EU change: 3.2 points."
+            }
+          },
+          {
+            "label": {
+              "it": "Meloni · in corso",
+              "en": "Meloni · ongoing"
+            },
+            "period": {
+              "it": "2022-Q3 → 2026-Q2",
+              "en": "2022-Q3 → 2026-Q2"
+            },
+            "duration": {
+              "it": "44 mesi · periodo parziale",
+              "en": "44 months · partial term"
+            },
+            "partial": true,
+            "measures": [
+              {
+                "label": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "value": 3.0
+              },
+              {
+                "label": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "value": 4.1
+              }
+            ],
+            "extra": {
+              "it": "Differenza Italia meno UE: -1,1 punti.",
+              "en": "Italy minus EU change: -1.1 points."
+            }
+          }
+        ],
         "columns": [
           {
             "it": "Governo",
@@ -1329,7 +1759,7 @@
             "en": "Italy−EU gap · percentage points"
           }
         ],
-        "rows": [
+        "tableRows": [
           {
             "label": {
               "it": "Berlusconi II",
@@ -1667,6 +2097,10 @@
             ]
           }
         ]
+      },
+      "note": {
+        "it": "I periodi hanno durate diverse. Il grafico descrive variazioni osservate e non misura l’effetto di un governo. I dati annuali o trimestrali possono comprendere mesi di governi diversi.",
+        "en": "Periods have different lengths. The chart describes observed changes and does not measure a government’s effect. Annual or quarterly data can include months under different governments."
       }
     }
   ],

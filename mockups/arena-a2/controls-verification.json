@@ -4,253 +4,421 @@
       "lang": "it",
       "code": "10",
       "figure": "938 €",
-      "last": 938
+      "last": 938,
+      "barWidths": [
+        44.21,
+        41.865
+      ]
     },
     {
       "lang": "it",
       "code": "11",
       "figure": "1089 €",
-      "last": 1089
+      "last": 1089,
+      "barWidths": [
+        44.6475,
+        41.9225
+      ]
     },
     {
       "lang": "it",
       "code": "12",
       "figure": "301 €",
-      "last": 301
+      "last": 301,
+      "barWidths": [
+        53.355,
+        52.6025
+      ]
     },
     {
       "lang": "it",
       "code": "13",
       "figure": "-578 €",
-      "last": -578
+      "last": -578,
+      "barWidths": [
+        39.2625,
+        40.7075
+      ]
     },
     {
       "lang": "it",
       "code": "14",
       "figure": "-288 €",
-      "last": -288
+      "last": -288,
+      "barWidths": [
+        40.35,
+        41.07
+      ]
     },
     {
       "lang": "it",
       "code": "15",
       "figure": "-1084 €",
-      "last": -1084
+      "last": -1084,
+      "barWidths": [
+        30.655,
+        33.365
+      ]
     },
     {
       "lang": "it",
       "code": "16",
       "figure": "-1702 €",
-      "last": -1702
+      "last": -1702,
+      "barWidths": [
+        31.2475,
+        35.505
+      ]
     },
     {
       "lang": "it",
       "code": "17",
       "figure": "-1399 €",
-      "last": -1399
+      "last": -1399,
+      "barWidths": [
+        35.5225,
+        39.0225
+      ]
     },
     {
       "lang": "it",
       "code": "18",
       "figure": "-2537 €",
-      "last": -2537
+      "last": -2537,
+      "barWidths": [
+        29.4775,
+        35.8175
+      ]
     },
     {
       "lang": "it",
       "code": "19",
       "figure": "-3273 €",
-      "last": -3273
+      "last": -3273,
+      "barWidths": [
+        29.595,
+        37.7775
+      ]
     },
     {
       "lang": "it",
       "code": "20",
       "figure": "-4213 €",
-      "last": -4213
+      "last": -4213,
+      "barWidths": [
+        34.7075,
+        45.24
+      ]
     },
     {
       "lang": "it",
       "code": "21",
       "figure": "6 €",
-      "last": 6
+      "last": 6,
+      "barWidths": [
+        58.2975,
+        58.285
+      ]
     },
     {
       "lang": "it",
       "code": "22",
       "figure": "2097 €",
-      "last": 2097
+      "last": 2097,
+      "barWidths": [
+        70.55,
+        65.3075
+      ]
     },
     {
       "lang": "it",
       "code": "01",
       "figure": "1168 €",
-      "last": 1168
+      "last": 1168,
+      "barWidths": [
+        50.925,
+        48.005
+      ]
     },
     {
       "lang": "it",
       "code": "02",
       "figure": "5574 €",
-      "last": 5574
+      "last": 5574,
+      "barWidths": [
+        76.185,
+        62.25
+      ]
     },
     {
       "lang": "it",
       "code": "03",
       "figure": "6966 €",
-      "last": 6966
+      "last": 6966,
+      "barWidths": [
+        62.4975,
+        45.0825
+      ]
     },
     {
       "lang": "it",
       "code": "05",
       "figure": "3541 €",
-      "last": 3541
+      "last": 3541,
+      "barWidths": [
+        50.57,
+        41.7175
+      ]
     },
     {
       "lang": "it",
       "code": "06",
       "figure": "-614 €",
-      "last": -614
+      "last": -614,
+      "barWidths": [
+        54.1075,
+        55.6425
+      ]
     },
     {
       "lang": "it",
       "code": "07",
       "figure": "1433 €",
-      "last": 1433
+      "last": 1433,
+      "barWidths": [
+        52.4575,
+        48.875
+      ]
     },
     {
       "lang": "it",
       "code": "08",
       "figure": "4206 €",
-      "last": 4206
+      "last": 4206,
+      "barWidths": [
+        57.375,
+        46.86
+      ]
     },
     {
       "lang": "it",
       "code": "09",
       "figure": "2478 €",
-      "last": 2478
+      "last": 2478,
+      "barWidths": [
+        49.1325,
+        42.9375
+      ]
     },
     {
       "lang": "en",
       "code": "10",
       "figure": "€938",
-      "last": 938
+      "last": 938,
+      "barWidths": [
+        44.21,
+        41.865
+      ]
     },
     {
       "lang": "en",
       "code": "11",
       "figure": "€1,089",
-      "last": 1089
+      "last": 1089,
+      "barWidths": [
+        44.6475,
+        41.9225
+      ]
     },
     {
       "lang": "en",
       "code": "12",
       "figure": "€301",
-      "last": 301
+      "last": 301,
+      "barWidths": [
+        53.355,
+        52.6025
+      ]
     },
     {
       "lang": "en",
       "code": "13",
       "figure": "-€578",
-      "last": -578
+      "last": -578,
+      "barWidths": [
+        39.2625,
+        40.7075
+      ]
     },
     {
       "lang": "en",
       "code": "14",
       "figure": "-€288",
-      "last": -288
+      "last": -288,
+      "barWidths": [
+        40.35,
+        41.07
+      ]
     },
     {
       "lang": "en",
       "code": "15",
       "figure": "-€1,084",
-      "last": -1084
+      "last": -1084,
+      "barWidths": [
+        30.655,
+        33.365
+      ]
     },
     {
       "lang": "en",
       "code": "16",
       "figure": "-€1,702",
-      "last": -1702
+      "last": -1702,
+      "barWidths": [
+        31.2475,
+        35.505
+      ]
     },
     {
       "lang": "en",
       "code": "17",
       "figure": "-€1,399",
-      "last": -1399
+      "last": -1399,
+      "barWidths": [
+        35.5225,
+        39.0225
+      ]
     },
     {
       "lang": "en",
       "code": "18",
       "figure": "-€2,537",
-      "last": -2537
+      "last": -2537,
+      "barWidths": [
+        29.4775,
+        35.8175
+      ]
     },
     {
       "lang": "en",
       "code": "19",
       "figure": "-€3,273",
-      "last": -3273
+      "last": -3273,
+      "barWidths": [
+        29.595,
+        37.7775
+      ]
     },
     {
       "lang": "en",
       "code": "20",
       "figure": "-€4,213",
-      "last": -4213
+      "last": -4213,
+      "barWidths": [
+        34.7075,
+        45.24
+      ]
     },
     {
       "lang": "en",
       "code": "21",
       "figure": "€6",
-      "last": 6
+      "last": 6,
+      "barWidths": [
+        58.2975,
+        58.285
+      ]
     },
     {
       "lang": "en",
       "code": "22",
       "figure": "€2,097",
-      "last": 2097
+      "last": 2097,
+      "barWidths": [
+        70.55,
+        65.3075
+      ]
     },
     {
       "lang": "en",
       "code": "01",
       "figure": "€1,168",
-      "last": 1168
+      "last": 1168,
+      "barWidths": [
+        50.925,
+        48.005
+      ]
     },
     {
       "lang": "en",
       "code": "02",
       "figure": "€5,574",
-      "last": 5574
+      "last": 5574,
+      "barWidths": [
+        76.185,
+        62.25
+      ]
     },
     {
       "lang": "en",
       "code": "03",
       "figure": "€6,966",
-      "last": 6966
+      "last": 6966,
+      "barWidths": [
+        62.4975,
+        45.0825
+      ]
     },
     {
       "lang": "en",
       "code": "05",
       "figure": "€3,541",
-      "last": 3541
+      "last": 3541,
+      "barWidths": [
+        50.57,
+        41.7175
+      ]
     },
     {
       "lang": "en",
       "code": "06",
       "figure": "-€614",
-      "last": -614
+      "last": -614,
+      "barWidths": [
+        54.1075,
+        55.6425
+      ]
     },
     {
       "lang": "en",
       "code": "07",
       "figure": "€1,433",
-      "last": 1433
+      "last": 1433,
+      "barWidths": [
+        52.4575,
+        48.875
+      ]
     },
     {
       "lang": "en",
       "code": "08",
       "figure": "€4,206",
-      "last": 4206
+      "last": 4206,
+      "barWidths": [
+        57.375,
+        46.86
+      ]
     },
     {
       "lang": "en",
       "code": "09",
       "figure": "€2,478",
-      "last": 2478
+      "last": 2478,
+      "barWidths": [
+        49.1325,
+        42.9375
+      ]
     }
   ],
   "taxLookups": [

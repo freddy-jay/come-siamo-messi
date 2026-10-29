@@ -24,11 +24,11 @@
         "en": "Which territories contribute more than they receive?"
       },
       "answer": {
-        "it": "Nel 2023 il residuo pro capite più alto era in Lombardia: €6966. Il più basso era in Sardegna: −€4213. Il calcolo esclude gli interessi attribuiti dai CPT.",
-        "en": "In 2023, the highest per-resident residual was in Lombardia: €6,966. The lowest was in Sardegna: −€4,213. The calculation excludes CPT-attributed interest."
+        "it": "Nel 2023, nel calcolo del portale, la Lombardia ha il residuo per abitante più alto: 6.966 euro. La Sardegna ha il più basso: −4.213 euro. Il confronto include tutti i 21 territori e riguarda entrate e spese pubbliche attribuite ai territori dai CPT, al netto degli interessi; non misura le tasse versate dai residenti né i trasferimenti tra regioni.",
+        "en": "In 2023, in the portal’s calculation, Lombardia had the highest residual per resident at €6,966. Sardegna had the lowest at −€4,213. The comparison includes all 21 territories and concerns public revenue and spending attributed to territories by the CPT, excluding interest; it does not measure taxes paid by residents or transfers between regions."
       },
       "figure": {
-        "it": "€6966",
+        "it": "6.966 €",
         "en": "€6,966"
       },
       "unit": {
@@ -36,8 +36,8 @@
         "en": "euro per resident"
       },
       "bridge": {
-        "it": "Il residuo è entrate meno spese al netto degli interessi. Rappresenta le attribuzioni territoriali dei CPT, non quanto versano i residenti né trasferimenti tra regioni.",
-        "en": "Residual means revenue minus spending excluding interest. It reflects CPT territorial attribution, not residents’ contributions or transfers between regions."
+        "it": "Il residuo è entrate pubbliche attribuite al territorio meno spese attribuite, al netto degli interessi. Non è un saldo fiscale individuale: non dice quanto i residenti pagano e ricevono, né descrive trasferimenti tra regioni.",
+        "en": "The residual is public revenue attributed to the territory minus attributed spending, excluding interest. It is not an individual fiscal balance: it does not say how much residents pay or receive, or describe transfers between regions."
       },
       "source": "Conti Pubblici Territoriali (CPT) · Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione",
       "sourceUrl": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
@@ -49,8 +49,8 @@
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Residuo per abitante, territori · 2023",
-          "en": "Residual per resident, territories · 2023"
+          "it": "Residuo per abitante, tutti i 21 territori · 2023",
+          "en": "Residual per resident, all 21 territories · 2023"
         },
         "unit": {
           "it": "euro per abitante",
@@ -88,17 +88,101 @@
           },
           {
             "label": {
-              "it": "Sardegna",
-              "en": "Sardegna"
+              "it": "Toscana",
+              "en": "Toscana"
             },
-            "value": -4213
+            "value": 2478
           },
           {
             "label": {
-              "it": "Sicilia",
-              "en": "Sicilia"
+              "it": "Provincia Autonoma di Bolzano",
+              "en": "Provincia Autonoma di Bolzano"
             },
-            "value": -3273
+            "value": 2097
+          },
+          {
+            "label": {
+              "it": "Liguria",
+              "en": "Liguria"
+            },
+            "value": 1433
+          },
+          {
+            "label": {
+              "it": "Piemonte",
+              "en": "Piemonte"
+            },
+            "value": 1168
+          },
+          {
+            "label": {
+              "it": "Marche",
+              "en": "Marche"
+            },
+            "value": 1089
+          },
+          {
+            "label": {
+              "it": "Umbria",
+              "en": "Umbria"
+            },
+            "value": 938
+          },
+          {
+            "label": {
+              "it": "Lazio",
+              "en": "Lazio"
+            },
+            "value": 301
+          },
+          {
+            "label": {
+              "it": "Provincia Autonoma di Trento",
+              "en": "Provincia Autonoma di Trento"
+            },
+            "value": 6
+          },
+          {
+            "label": {
+              "it": "Molise",
+              "en": "Molise"
+            },
+            "value": -288
+          },
+          {
+            "label": {
+              "it": "Abruzzo",
+              "en": "Abruzzo"
+            },
+            "value": -578
+          },
+          {
+            "label": {
+              "it": "Friuli Venezia Giulia",
+              "en": "Friuli Venezia Giulia"
+            },
+            "value": -614
+          },
+          {
+            "label": {
+              "it": "Campania",
+              "en": "Campania"
+            },
+            "value": -1084
+          },
+          {
+            "label": {
+              "it": "Basilicata",
+              "en": "Basilicata"
+            },
+            "value": -1399
+          },
+          {
+            "label": {
+              "it": "Puglia",
+              "en": "Puglia"
+            },
+            "value": -1702
           },
           {
             "label": {
@@ -109,10 +193,17 @@
           },
           {
             "label": {
-              "it": "Puglia",
-              "en": "Puglia"
+              "it": "Sicilia",
+              "en": "Sicilia"
             },
-            "value": -1702
+            "value": -3273
+          },
+          {
+            "label": {
+              "it": "Sardegna",
+              "en": "Sardegna"
+            },
+            "value": -4213
           }
         ],
         "tableRows": [
@@ -415,7 +506,12 @@
         ],
         "selectedTerritoryCode": "01",
         "populationSourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?lang=EN&freq=A&unit=NR&sex=T&age=TOTAL&sinceTimePeriod=2000&untilTimePeriod=2023&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=ITH2&geo=ITH1&geo=ITC1&geo=ITC2&geo=ITC4&geo=ITH3&geo=ITH4&geo=ITC3&geo=ITH5&geo=ITI1",
-        "digits": 0
+        "digits": 0,
+        "mode": "difference"
+      },
+      "note": {
+        "it": "Il residuo è la differenza tra le entrate e le spese pubbliche attribuite a un territorio, qui escludendo gli interessi. Positivo: le entrate attribuite superano le spese. Negativo: le spese superano le entrate. È un calcolo del portale su dati CPT, non un conto tra regioni.",
+        "en": "The residual is the difference between public revenue and spending attributed to a territory, here excluding interest. Positive: attributed revenue exceeds spending. Negative: spending exceeds revenue. It is a portal calculation from CPT data, not a settlement between regions."
       }
     },
     {
@@ -429,7 +525,7 @@
         "en": "In Piemonte in 2023, CPT data attribute €20,370 in revenue and €19,202 in spending excluding interest per resident. The residual is €1,168 per resident."
       },
       "figure": {
-        "it": "€1168",
+        "it": "1.168 €",
         "en": "€1,168"
       },
       "unit": {
@@ -624,7 +720,11 @@
         ],
         "selectedTerritoryCode": "01",
         "populationSourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_d2jan?lang=EN&freq=A&unit=NR&sex=T&age=TOTAL&sinceTimePeriod=2000&untilTimePeriod=2023&geo=ITI2&geo=ITI3&geo=ITI4&geo=ITF1&geo=ITF2&geo=ITF3&geo=ITF4&geo=ITF5&geo=ITF6&geo=ITG1&geo=ITG2&geo=ITH2&geo=ITH1&geo=ITC1&geo=ITC2&geo=ITC4&geo=ITH3&geo=ITH4&geo=ITC3&geo=ITH5&geo=ITI1",
-        "digits": 0
+        "digits": 0,
+        "domain": [
+          0,
+          40000
+        ]
       }
     },
     {
@@ -638,7 +738,7 @@
         "en": "In Piemonte, the per-resident residual moved from €3,094 in 2001 to €1,168 in 2023. Values are in current euros."
       },
       "figure": {
-        "it": "€1168",
+        "it": "1.168 €",
         "en": "€1,168"
       },
       "unit": {
@@ -4225,7 +4325,8 @@
           }
         ]
       }
-    }
+    },
+    "comparisonMaximum": 40000
   },
   "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

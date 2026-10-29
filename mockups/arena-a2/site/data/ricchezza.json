@@ -9,8 +9,8 @@
     "en": "People"
   },
   "lead": {
-    "it": "Nel primo trimestre 2026, il patrimonio netto mediano delle famiglie è 178.262 euro: metà ne ha meno e metà di più.",
-    "en": "In the first quarter of 2026, median household net wealth was €178,262: half had less and half had more."
+    "it": "Nel primo trimestre 2026, metà delle famiglie aveva un patrimonio netto sotto 178.262 euro e metà sopra.",
+    "en": "In the first quarter of 2026, half of households had net wealth below €178,262 and half above."
   },
   "related": [
     "pensioni",
@@ -26,8 +26,8 @@
         "en": "How much does an Italian household own?"
       },
       "answer": {
-        "it": "La famiglia a metà classifica ha 178.262 euro di patrimonio netto, cioè beni e risparmi meno debiti. La media è più alta, 450.767 euro: è il totale diviso per il numero di famiglie.",
-        "en": "The middle-ranked household has €178,262 in net wealth: assets and savings minus debt. The mean is higher, €450,767: total wealth divided by the number of households."
+        "it": "Il patrimonio netto mediano è 178.262 euro. La mediana è il valore centrale: si ordinano i patrimoni dal più basso al più alto e si prende quello in mezzo. Il patrimonio netto comprende beni e risparmi meno debiti.",
+        "en": "Median net wealth is €178,262. The median is the central value: wealth amounts are ordered from lowest to highest and the middle value is taken. Net wealth includes assets and savings minus debts."
       },
       "figure": {
         "it": "178.262 €",
@@ -45,36 +45,21 @@
       "sourceUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
       "sourcePath": "public/data/wealth.json#/series/16/medianWealth",
       "method": {
-        "it": "Patrimonio netto: attività meno passività. La mediana divide le famiglie in due metà uguali, non è la media. DWA è classificato sperimentale dalla Banca d’Italia. Fonte ufficiale.",
-        "en": "Net wealth means assets minus liabilities. The median splits households into two equal halves; it is not the mean. The Bank of Italy classifies DWA as experimental. Official source."
+        "it": "Patrimonio netto: attività meno passività. Mediana: il valore che divide le famiglie in due metà, una sotto e una sopra; media: totale diviso per il numero di famiglie. DWA è classificato sperimentale dalla Banca d’Italia. Fonte ufficiale.",
+        "en": "Net wealth: assets minus liabilities. Median: the value that divides households into two halves, one below and one above; mean: total divided by the number of households. The Bank of Italy classifies DWA as experimental. Official source."
       },
       "chart": {
-        "kind": "dots",
+        "kind": "median-mean",
         "title": {
-          "it": "Due modi diversi di descrivere una famiglia",
-          "en": "Two different ways to describe a household"
+          "it": "Mediana e media rispondono a due domande diverse",
+          "en": "Median and mean answer two different questions"
         },
         "unit": {
-          "it": "euro di patrimonio netto · 2026 T1",
-          "en": "euros of net wealth · 2026 Q1"
+          "it": "patrimonio netto per famiglia · 2026 T1",
+          "en": "net wealth per household · 2026 Q1"
         },
-        "digits": 0,
-        "rows": [
-          {
-            "label": {
-              "it": "Mediana: metà ha meno, metà ha più",
-              "en": "Median: half have less, half more"
-            },
-            "value": 178262
-          },
-          {
-            "label": {
-              "it": "Media: totale diviso per le famiglie",
-              "en": "Mean: total divided by households"
-            },
-            "value": 450767
-          }
-        ]
+        "median": 178262,
+        "mean": 450767
       }
     },
     {
@@ -199,12 +184,12 @@
     {
       "key": "concentrazione",
       "question": {
-        "it": "Quanta ricchezza è nelle mani di pochi?",
-        "en": "How much wealth is held by a few?"
+        "it": "Quanto patrimonio ha il 10% più ricco?",
+        "en": "How much wealth does the richest 10% hold?"
       },
       "answer": {
-        "it": "Nel 2026 T1, il 10% più ricco detiene il 60,4% del patrimonio netto; la metà meno ricca il 7,3%.",
-        "en": "In 2026 Q1, the richest 10% held 60.4% of net wealth; the less wealthy half held 7.3%."
+        "it": "Nel primo trimestre 2026, il 10% più ricco delle famiglie deteneva il 60,4% del patrimonio netto. La metà meno ricca ne deteneva il 7,3%.",
+        "en": "In the first quarter of 2026, the richest 10% of households held 60.4% of net wealth. The less wealthy half held 7.3%."
       },
       "figure": {
         "it": "60,4%",

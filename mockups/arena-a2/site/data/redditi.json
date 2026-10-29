@@ -22,88 +22,31 @@
     {
       "key": "apertura",
       "question": {
-        "it": "Quanto dichiarano i contribuenti?",
-        "en": "How much income do taxpayers declare?"
+        "it": "Come si distribuiscono i redditi dichiarati?",
+        "en": "How is reported income distributed?"
       },
       "answer": {
-        "it": "Nel 2024 circa 47,1 contribuenti su 100 dichiarano fino a 20.000 euro. Il totale è 42,8 milioni di contribuenti, nelle dichiarazioni presentate nel 2025.",
-        "en": "In 2024, about 47.1 in every 100 taxpayers report up to €20,000. There are 42.8 million taxpayers in the returns filed in 2025."
+        "it": "Nell’anno d’imposta 2024, la fascia più numerosa è quella fino a 20.000 euro: il 47,1% dei 42.837.963 contribuenti, quindi meno della metà. Le dichiarazioni sono state presentate nel 2025.",
+        "en": "For tax year 2024, the largest band is up to €20,000: 47.1% of the 42,837,963 taxpayers, so less than half. The returns were filed in 2025."
       },
       "figure": {
-        "it": "47,1 su 100",
-        "en": "47.1 in 100"
+        "it": "47,1%",
+        "en": "47.1%"
       },
       "unit": {
-        "it": "contribuenti · anno d’imposta 2024",
-        "en": "taxpayers · 2024 tax year"
+        "it": "dei contribuenti · fino a 20.000 € · anno d’imposta 2024",
+        "en": "of taxpayers · up to €20,000 · 2024 tax year"
       },
       "bridge": {
-        "it": "Questa prima soglia nasconde le differenze fra le fasce.",
-        "en": "This first threshold hides the differences between income bands."
+        "it": "Le cinque fasce non si sovrappongono e coprono l’intera distribuzione; dopo il quadro generale, vediamo come varia con l’età.",
+        "en": "The five bands do not overlap and cover the full distribution; next, see how it varies by age."
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
       "sourcePath": "public/data/income.json#/groups",
       "method": {
-        "it": "Quote arrotondate a un decimale. Il conteggio fino a 20.000 euro è fra 20.188.865 e 20.189.693 su 42.837.963: entrambi gli estremi danno 47,1%. L’altra quota è il complemento. Calcolo del portale; le celle soppresse non sono zeri.",
-        "en": "Shares rounded to one decimal. The count up to €20,000 is between 20,188,865 and 20,189,693 out of 42,837,963: both endpoints give 47.1%. The other share is the complement. Portal calculation; suppressed cells are not zeros."
-      },
-      "chart": {
-        "kind": "stack",
-        "title": {
-          "it": "Il reddito dichiarato, in un primo sguardo",
-          "en": "Declared income at a glance"
-        },
-        "unit": {
-          "it": "% dei contribuenti · 2024",
-          "en": "% of taxpayers · 2024"
-        },
-        "rows": [
-          {
-            "label": {
-              "it": "Fino a 20.000 €",
-              "en": "Up to €20,000"
-            },
-            "value": 47.1
-          },
-          {
-            "label": {
-              "it": "Oltre 20.000 €",
-              "en": "Over €20,000"
-            },
-            "value": 52.9
-          }
-        ]
-      }
-    },
-    {
-      "key": "fasce",
-      "question": {
-        "it": "Come si distribuiscono i redditi?",
-        "en": "How are incomes distributed?"
-      },
-      "answer": {
-        "it": "Le cinque fasce non si sovrappongono: il 34,1% dichiara oltre 20.000 e fino a 35.000 euro; l’11,1% oltre 35.000 e fino a 50.000. Le due fasce più alte raccolgono circa il 7,7%.",
-        "en": "The five bands do not overlap: 34.1% report over €20,000 and up to €35,000; 11.1% over €35,000 and up to €50,000. The two highest bands together account for about 7.7%."
-      },
-      "figure": {
-        "it": "34,1%",
-        "en": "34.1%"
-      },
-      "unit": {
-        "it": "oltre 20.000 e fino a 35.000 € · 2024",
-        "en": "over €20,000 and up to €35,000 · 2024"
-      },
-      "bridge": {
-        "it": "Le fasce cambiano anche con l’età.",
-        "en": "The bands also differ by age."
-      },
-      "source": "MEF · Dipartimento delle Finanze",
-      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
-      "sourcePath": "public/data/income.json#/groups",
-      "method": {
-        "it": "Calcolo del portale: le classi ufficiali MEF sono aggregate in cinque fasce disgiunte. Le celle soppresse non sono zeri: il modello calcola un intervallo usando i totali per età. Gli estremi di ogni quota coincidono al decimale mostrato. Per la prima fascia i conteggi possibili sono da 20.188.865 a 20.189.693. Il reddito include la cedolare secca, ma esclude il quadro LM dei regimi forfetario e di vantaggio.",
-        "en": "Portal calculation: official MEF classes are combined into five disjoint bands. Suppressed cells are not zeros: the model calculates bounds using age-group totals. Both endpoints of each share round to the same displayed decimal. For the first band, the possible count is 20,188,865 to 20,189,693. Income includes the flat tax on rents but excludes the LM form for flat-rate and advantageous regimes."
+        "it": "Calcoli del portale su classi ufficiali MEF aggregate in cinque fasce disgiunte; valori in percentuale dei 42.837.963 contribuenti. Le celle soppresse non sono zeri: i conteggi possibili sono indicati come intervalli, usando i totali per età. Il reddito include la cedolare secca, ma esclude il quadro LM dei regimi forfetario e di vantaggio.",
+        "en": "Portal calculations from official MEF classes aggregated into five disjoint bands; percentages of 42,837,963 taxpayers. Suppressed cells are not zeros: possible counts are shown as intervals, using age-group totals. Income includes the flat tax on rents but excludes the LM form for flat-rate and advantageous regimes."
       },
       "chart": {
         "kind": "bars",
@@ -177,82 +120,177 @@
     {
       "key": "eta",
       "question": {
-        "it": "Cambia con l’età?",
-        "en": "Does it change with age?"
+        "it": "Come cambia il reddito dichiarato con l’età?",
+        "en": "How does declared income vary with age?"
       },
       "answer": {
-        "it": "La mediana, la fascia che contiene il contribuente a metà classifica, varia con l’età: 0–1.000 euro per 0–14 anni, 4.000–5.000 per 15–24, 15.000–20.000 per 25–44 e 20.000–26.000 per 45–64 e oltre 64 anni.",
-        "en": "The median, the band containing the middle-ranked taxpayer, varies by age: €0–€1,000 for ages 0–14, €4,000–€5,000 for 15–24, €15,000–€20,000 for 25–44, and €20,000–€26,000 for ages 45–64 and over 64."
+        "it": "Il grafico delimita P10, primo quartile, mediana, terzo quartile e P90 con le classi MEF per età. Le medie sono calcolabili solo dove gli importi MEF sono completi: 21.102 € per 25–44 anni e 29.192 € per 45–64 anni.",
+        "en": "The chart bounds P10, first quartile, median, third quartile and P90 using MEF age classes. Means can be calculated only where MEF amounts are complete: €21,102 for ages 25–44 and €29,192 for ages 45–64."
       },
       "figure": {
-        "it": "4–26 mila €",
-        "en": "€4–26k"
+        "it": "Quartili per età",
+        "en": "Quartiles by age"
       },
       "unit": {
-        "it": "intervalli MEF · anno d’imposta 2024",
-        "en": "MEF intervals · 2024 tax year"
+        "it": "intervalli delle classi MEF · euro annui · 2024",
+        "en": "MEF band intervals · annual euros · 2024"
       },
       "bridge": {
-        "it": "Queste fasce aiutano a leggere il dato, ma non calcolano l’IRPEF personale.",
-        "en": "These bands help read the data, but they do not calculate personal IRPEF."
+        "it": "Le fasce descrivono i redditi dichiarati. Quanto risulta invece di IRPEF nelle dichiarazioni?",
+        "en": "These bands describe reported income. How much IRPEF is recorded in the returns?"
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
       "sourcePath": "public/data/income.json#/groups",
       "method": {
-        "it": "La classe mediana si individua cumulando i conteggi pubblicati fino a metà del totale del gruppo; non è un importo puntuale né una media. Gli intervalli mostrano i confini della classe MEF. Le celle soppresse restano mancanti.",
-        "en": "The median band is identified by accumulating published counts up to half of the group total; it is not a point amount or mean. Intervals show MEF band boundaries. Suppressed cells remain missing."
+        "it": "Elaborazione del portale sui conteggi per classe MEF e gruppo d’età. Gli intervalli indicano i limiti delle classi che possono contenere ciascun quartile, tenendo conto delle celle soppresse come intervalli di conteggio; non sono percentili puntuali. La media è il reddito complessivo MEF (“Reddito complessivo - Ammontare in euro”) diviso per “Numero contribuenti”, aggregati sulle classi della stessa età; include cedolare secca ed esclude i redditi del quadro LM. Gli importi sono completi per 25–44 e 45–64 anni, non per gli altri gruppi, quindi la media resta mancante per questi ultimi. La classe di reddito più alta è aperta: il suo limite superiore non è noto. Gli intervalli P10 e P90 sono calcolati con la stessa regola usata per Q1, mediana e Q3. Mostrano le classi possibili per i due punti, non estremi della distribuzione.",
+        "en": "Portal calculation from MEF class counts by age group. Intervals show the bounds of classes that may contain each quartile, accounting for suppressed cells as count intervals; they are not exact percentile values. Mean is MEF total income (“Reddito complessivo - Ammontare in euro”) divided by “Numero contribuenti”, aggregated over classes within each age group; it includes the flat tax on rents and excludes income reported in form LM. Amounts are complete for ages 25–44 and 45–64, but not the other groups, so their means are unavailable. The highest income class is open and has no known upper bound. P10 and P90 intervals use the same method as Q1, median and Q3. They show the possible classes for these percentiles, not distribution extremes."
       },
       "chart": {
-        "kind": "range",
+        "kind": "quantile-intervals",
         "title": {
-          "it": "Classe ufficiale che contiene il contribuente mediano",
-          "en": "Official band containing the median taxpayer"
+          "it": "Intervallo P10–P90 e quartili del reddito per età",
+          "en": "Income P10–P90 range and quartiles by age"
         },
         "unit": {
-          "it": "euro di reddito complessivo annuo",
-          "en": "annual total income in euros"
+          "it": "euro annui · anno d’imposta 2024",
+          "en": "annual euros · 2024 tax year"
         },
         "rows": [
           {
             "label": {
-              "it": "0–14 anni",
+              "it": "0 - 14 anni",
               "en": "Ages 0 - 14"
             },
-            "low": 0,
-            "high": 1000
+            "q1": {
+              "low": 0,
+              "high": 1000
+            },
+            "median": {
+              "low": 0,
+              "high": 1000
+            },
+            "q3": {
+              "low": 1500,
+              "high": 2000
+            },
+            "mean": null,
+            "p10": {
+              "low": 0,
+              "high": 0
+            },
+            "p90": {
+              "low": 4000,
+              "high": 5000
+            }
           },
           {
             "label": {
-              "it": "15–24 anni",
+              "it": "15 - 24 anni",
               "en": "Ages 15 - 24"
             },
-            "low": 4000,
-            "high": 5000
+            "q1": {
+              "low": 1000,
+              "high": 1500
+            },
+            "median": {
+              "low": 4000,
+              "high": 5000
+            },
+            "q3": {
+              "low": 12000,
+              "high": 15000
+            },
+            "mean": null,
+            "p10": {
+              "low": 0,
+              "high": 1000
+            },
+            "p90": {
+              "low": 20000,
+              "high": 26000
+            }
           },
           {
             "label": {
-              "it": "25–44 anni",
+              "it": "25 - 44 anni",
               "en": "Ages 25 - 44"
             },
-            "low": 15000,
-            "high": 20000
+            "q1": {
+              "low": 7500,
+              "high": 10000
+            },
+            "median": {
+              "low": 15000,
+              "high": 20000
+            },
+            "q3": {
+              "low": 26000,
+              "high": 29000
+            },
+            "mean": 21101.97,
+            "p10": {
+              "low": 0,
+              "high": 1000
+            },
+            "p90": {
+              "low": 35000,
+              "high": 40000
+            }
           },
           {
             "label": {
-              "it": "45–64 anni",
+              "it": "45 - 64 anni",
               "en": "Ages 45 - 64"
             },
-            "low": 20000,
-            "high": 26000
+            "q1": {
+              "low": 10000,
+              "high": 12000
+            },
+            "median": {
+              "low": 20000,
+              "high": 26000
+            },
+            "q3": {
+              "low": 29000,
+              "high": 35000
+            },
+            "mean": 29192.4,
+            "p10": {
+              "low": 2000,
+              "high": 2500
+            },
+            "p90": {
+              "low": 50000,
+              "high": 55000
+            }
           },
           {
             "label": {
               "it": "oltre 64 anni",
-              "en": "Over age 64"
+              "en": "Ages oltre 64"
             },
-            "low": 20000,
-            "high": 26000
+            "q1": {
+              "low": 12000,
+              "high": 15000
+            },
+            "median": {
+              "low": 20000,
+              "high": 26000
+            },
+            "q3": {
+              "low": 29000,
+              "high": 35000
+            },
+            "mean": null,
+            "p10": {
+              "low": 7500,
+              "high": 10000
+            },
+            "p90": {
+              "low": 40000,
+              "high": 50000
+            }
           }
         ]
       }
@@ -260,12 +298,12 @@
     {
       "key": "posizione",
       "question": {
-        "it": "E tu, dove ti collochi?",
-        "en": "And where do you fit?"
+        "it": "In quale classe rientra un reddito dichiarato?",
+        "en": "Which income class contains a reported income?"
       },
       "answer": {
-        "it": "Inserisci facoltativamente il reddito complessivo annuo dichiarato. Il confronto restituisce la classe ufficiale MEF che lo contiene, senza stimare una posizione all’interno della fascia.",
-        "en": "Optionally enter your declared annual total income. The comparison returns the official MEF class containing it, without estimating a position inside the band."
+        "it": "Puoi inserire facoltativamente un reddito complessivo annuo e vedere la classe ufficiale MEF che lo contiene. Il confronto non stima una posizione all’interno della classe.",
+        "en": "Optionally enter annual total income to see the official MEF class containing it. The comparison does not estimate a position within the class."
       },
       "figure": {
         "it": "La tua fascia",
@@ -276,8 +314,8 @@
         "en": "annual income · 2025 returns"
       },
       "bridge": {
-        "it": "Il dato riguarda i contribuenti, non tutte le persone residenti.",
-        "en": "The data concern taxpayers, not every resident."
+        "it": "Il dato descrive i contribuenti, non tutte le persone residenti.",
+        "en": "These data describe taxpayers, not all residents."
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
@@ -506,7 +544,8 @@
             "upper": null
           }
         ],
-        "placementKind": "income"
+        "placementKind": "income",
+        "placementOnly": true
       }
     }
   ],

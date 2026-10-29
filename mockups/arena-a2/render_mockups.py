@@ -1,8 +1,9 @@
 from pathlib import Path
 import json, html, shutil, csv, io, re, argparse
+from review_charts import REVIEW_CSS, render_review_chart, review_rows
 
-ROOT=Path(r'C:/Users/feder/.codex/worktrees/editorial-storylines/come-siamo-messi')
 BASE=Path(__file__).resolve().parent
+ROOT=BASE.parents[1]
 SYNTHESIS={p['id']:p for p in json.loads((BASE/'synthesis.json').read_text(encoding='utf-8-sig'))}
 OUT=BASE/'site'
 
@@ -44,13 +45,13 @@ JS=r'''
       svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.replaceChildren();
       const values=data.series.flatMap(series=>series.points.map(point=>point.y).filter(value=>typeof value==='number'&&Number.isFinite(value)));
       if(!values.length)return;
-      let low=Math.min(...values),high=Math.max(...values);const pad=(high-low||Math.abs(high)||1)*.12;low-=pad;high+=pad;
+      let low=Math.min(...values),high=Math.max(...values);const span=high-low||Math.abs(high)*.1||1;const power=10**Math.floor(Math.log10(span/4));const step=[1,2,2.5,5,10].map(v=>v*power).find(v=>v>=span/4)||power*10;low=Math.floor(low/step)*step;high=Math.ceil(high/step)*step;if(low===high){low-=step;high+=step;}
       const keys=[...new Set(data.series.flatMap(series=>series.points.map(point=>String(point.x))))].sort();
       const time=key=>{const match=/^(\d{4})(?:[- ]?(?:Q|T)([1-4]))?/.exec(String(key));return match?Number(match[1])+(Number(match[2]||1)-1)/4:keys.indexOf(String(key));};
       const start=time(keys[0]),end=time(keys.at(-1));
       const x=key=>left+((time(key)-start)/Math.max(.25,end-start))*(width-left-right);
       const y=value=>height-bottom-((value-low)/(high-low))*(height-top-bottom);
-      for(let index=0;index<4;index++){const value=low+(high-low)*index/3;const ordinate=y(value);svg.append(svgNode('line',{x1:left,x2:width-right,y1:ordinate,y2:ordinate,class:'grid-line'}));svg.append(svgNode('text',{x:left-7,y:ordinate+4,'text-anchor':'end'},number(value)));}
+      for(let value=low;value<=high+step/100;value+=step){const ordinate=y(value);svg.append(svgNode('line',{x1:left,x2:width-right,y1:ordinate,y2:ordinate,class:'grid-line'}));svg.append(svgNode('text',{x:left-7,y:ordinate+4,'text-anchor':'end'},number(value)));}
       const tickIndices=[...new Set([0,Math.round((keys.length-1)/3),Math.round((keys.length-1)*2/3),keys.length-1])];
       for(const index of tickIndices){const key=keys[index];svg.append(svgNode('text',{x:x(key),y:height-12,'text-anchor':index===0?'start':index===keys.length-1?'end':'middle'},key));}
       for(const [seriesIndex,series]of data.series.entries()){
@@ -78,8 +79,8 @@ JS=r'''
       component.querySelector('.prototype-figure').textContent=money(area.balancePerCapita);
       component.querySelector('.prototype-answer p').textContent=language==='it'?`In ${name}, nel ${area.year} i CPT attribuiscono ${money(area.revenuePerCapita)} di entrate e ${money(area.spendingPerCapita)} di spesa al netto degli interessi per abitante. Il residuo è ${money(area.balancePerCapita)} per abitante.`:`In ${name} in ${area.year}, CPT data attribute ${money(area.revenuePerCapita)} in revenue and ${money(area.spendingPerCapita)} in spending excluding interest per resident. The residual is ${money(area.balancePerCapita)} per resident.`;
       component.querySelector('.prototype-chart-title').textContent=language==='it'?`Entrate e spese per abitante · ${name} · ${area.year}`:`Revenue and spending per resident · ${name} · ${area.year}`;
-      const values=[area.revenuePerCapita,area.spendingPerCapita],max=Math.max(...values);
-      component.querySelectorAll('.bar-row').forEach((row,i)=>{row.querySelector('.bar-row-figure').textContent=number(values[i]);row.querySelector('.bar-row-bar').style.width=(values[i]/max*100)+'%';});
+      const values=[area.revenuePerCapita,area.spendingPerCapita],max=data.comparisonMaximum||Math.max(...values);
+      component.querySelectorAll('.comparison-row').forEach((row,i)=>{row.querySelector('.comparison-value').textContent=number(values[i]);row.querySelector('.comparison-bar').style.width=(values[i]/max*100)+'%';});
       updateTable(component,values.map((v,i)=>[words[i],v]));
       const first=area.history[0],last=area.history.at(-1);
       history.querySelector('.prototype-figure').textContent=money(last.balance);
@@ -143,7 +144,7 @@ def rows_for_table(chart,lang):
     return [text('Voce','Item',lang),tr(chart.get('unit',''),lang)],[[tr(r['label'],lang)+(' · '+r['official']if r.get('official')else''),r.get('value')]for r in chart.get('tableRows',chart.get('rows',[]))]
 
 def cell_html(value,lang):
-    label=html.escape(fmt(value,lang) if isinstance(value,(int,float)) else tr(value,lang))
+    label=html.escape(fmt(value,lang,0 if isinstance(value,int) else 1) if isinstance(value,(int,float)) else tr(value,lang))
     if isinstance(value,dict) and value.get('url'):
         url=value['url']
         if url.startswith('data/') and lang=='en':url='../'+url
@@ -189,20 +190,17 @@ def placement_form(chart,lang,key):
     return '<div class="prototype-placement" data-placement><label for="placement-'+key+'">'+esc(chart.get('inputLabel',{'it':'E il tuo valore?','en':'And your value?'}),lang)+'</label><input type="number" step="any" id="placement-'+key+'" inputmode="decimal" placeholder="'+esc(chart.get('inputUnit','€'),lang)+'"><output aria-live="polite"></output><script type="application/json">'+json.dumps({'rows':chart['rows'],'bands':chart.get('bands')},ensure_ascii=False).replace('</','<\\/')+'</script></div>'
 
 def read_decision(page):
+    review=json.loads((BASE/'review-decisions.json').read_text(encoding='utf-8'))
+    expected=review[page['id']]['questions']
     selected=page['sections']
-    proposal=SYNTHESIS.get(page['id'])
-    if proposal:
-        expected=[row[0] for row in proposal['flow']]
-        actual=[section['question']['it'] for section in selected]
-        if actual!=expected:raise ValueError('Synthesis mismatch '+page['id']+' '+repr(actual))
-    elif page['id']!='viaggio-di-un-euro':raise ValueError('Unknown editorial profile '+page['id'])
-    return selected,{'source':'Sintesi editoriale proposta' if proposal else 'Existing supplementary model, outside the synthesis','rationale':{'it':proposal['change'] if proposal else 'Pagina aggiuntiva, non compresa nei 16 percorsi della sintesi.','en':'Editorial revision of the Arena recommendations; exact proposed question sequence.' if proposal else 'Supplementary page, outside the 16 synthesis profiles.'}}
+    if [s['question']['it'] for s in selected]!=expected:raise ValueError('Review question mismatch '+page['id'])
+    return selected,{'source':'Revisione dei 29 commenti · 29 ottobre 2026','rationale':review[page['id']]['rationale']}
 
 def shell(title,body,lang,pages,slug=None):
     prefix='../' if lang=='en' else ''
     home='index.html';other=('../'+(slug+'.html'if slug else'index.html')) if lang=='en' else ('en/'+(slug+'.html'if slug else'index.html'))
     menu=''.join('<a href="'+p['id']+'.html">'+esc(p['label'],lang)+'</a>'for p in pages)
-    return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+html.escape(title)+' · Come siamo messi?</title><link rel="stylesheet" href="'+prefix+'assets/tokens-italia.css"><link rel="stylesheet" href="'+prefix+'assets/styles.css"><link rel="stylesheet" href="'+prefix+'assets/mockup.css"></head><body><div class="prototype-review"><a href="'+home+'">'+text('Tutti i mockup aggiornati','All updated mockups',lang)+'</a><a href="'+'decisioni.html">'+text('Sintesi editoriale proposta','Editorial synthesis',lang)+'</a></div><header class="prototype-header"><a class="brand" href="'+home+'"><span class="brand-mark" aria-hidden="true">▥</span> Come siamo messi?</a><div class="prototype-tools"><a href="'+other+'" lang="'+('it'if lang=='en'else'en')+'">'+('IT'if lang=='en'else'EN')+'</a><button data-theme-toggle type="button" aria-label="'+text('Tema scuro','Dark theme',lang)+'" aria-pressed="false">◐</button><details class="prototype-menu"><summary aria-label="'+text('Menu delle pagine','Page menu',lang)+'">☰</summary><div class="prototype-menu-links">'+menu+'</div></details></div></header>'+body+'<footer class="prototype-footer"><b>Come siamo messi?</b><p>'+text('Mockup aggiornato per la revisione. Dati ufficiali e calcoli del portale dichiarati accanto a ogni risposta.','Updated mockup for review. Official data and portal calculations declared beside each answer.',lang)+'</p><nav><a href="'+home+'">'+text('Tutte le pagine','All pages',lang)+'</a><a href="catalogo.html">'+text('Fonti e dati','Sources and data',lang)+'</a><a href="vocabolario.html">'+text('Vocabolario','Glossary',lang)+'</a></nav></footer><script>'+JS+'</script></body></html>'
+    return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+html.escape(title)+' · Come siamo messi?</title><link rel="stylesheet" href="'+prefix+'assets/tokens-italia.css"><link rel="stylesheet" href="'+prefix+'assets/styles.css"><link rel="stylesheet" href="'+prefix+'assets/mockup.css"></head><body><div class="prototype-review"><a href="'+home+'">'+text('Tutti i mockup aggiornati','All updated mockups',lang)+'</a><a href="'+'decisioni.html">'+text('Revisione dei commenti','Comment review',lang)+'</a></div><header class="prototype-header"><a class="brand" href="'+home+'"><span class="brand-mark" aria-hidden="true">▥</span> Come siamo messi?</a><div class="prototype-tools"><a href="'+other+'" lang="'+('it'if lang=='en'else'en')+'">'+('IT'if lang=='en'else'EN')+'</a><button data-theme-toggle type="button" aria-label="'+text('Tema scuro','Dark theme',lang)+'" aria-pressed="false">◐</button><details class="prototype-menu"><summary aria-label="'+text('Menu delle pagine','Page menu',lang)+'">☰</summary><div class="prototype-menu-links">'+menu+'</div></details></div></header>'+body+'<footer class="prototype-footer"><b>Come siamo messi?</b><p>'+text('Mockup aggiornato per la revisione. Dati ufficiali e calcoli del portale dichiarati accanto a ogni risposta.','Updated mockup for review. Official data and portal calculations declared beside each answer.',lang)+'</p><nav><a href="'+home+'">'+text('Tutte le pagine','All pages',lang)+'</a><a href="catalogo.html">'+text('Fonti e dati','Sources and data',lang)+'</a><a href="vocabolario.html">'+text('Vocabolario','Glossary',lang)+'</a></nav></footer><script>'+JS+'</script></body></html>'
 
 def glossary_index(page,lang):
     if not page.get('glossaryEntries'):return ''
@@ -230,6 +228,18 @@ def glossary_dictionary(page,lang):
 def source_links(section,lang):
     return ' '.join('<a href="'+esc(item['url'])+'" target="_blank" rel="noopener">'+esc(item['label'],lang)+'</a>' for item in section.get('sourceLinks',[{'url':section['sourceUrl'],'label':{'it':'Apri la fonte ufficiale','en':'Open the official source'}}]))
 
+legacy_chart_html=chart_html
+legacy_rows_for_table=rows_for_table
+def chart_html(chart,lang,key):
+    if chart['kind']=='placement':
+        return '<p class="prototype-chart-title">'+esc(chart.get('title',''),lang)+'</p><p class="prototype-chart-unit">'+esc(chart.get('unit',''),lang)+'</p>'+placement_form(chart,lang,key)
+    revised=render_review_chart(chart,lang,key,esc,tr,fmt)
+    return revised if revised is not None else legacy_chart_html(chart,lang,key)
+def rows_for_table(chart,lang):
+    revised=review_rows(chart,lang,tr)
+    return revised if revised is not None else legacy_rows_for_table(chart,lang)
+CSS+=REVIEW_CSS+'\n.prototype-review-note a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--primary)}\n'
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--only-home',action='store_true');parser.add_argument('--pages',nargs='*');args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True);(OUT/'en').mkdir(exist_ok=True);(OUT/'data').mkdir(exist_ok=True);(OUT/'assets'/'fonts').mkdir(parents=True,exist_ok=True)
@@ -243,6 +253,9 @@ def main():
     if args.pages:pages=[p for p in pages if p['id'] in args.pages]
     pages.sort(key=lambda p:(p['id']!='home',p['id']))
     if not args.only_home and not args.pages and len(pages)!=17:raise ValueError('Expected17 contentpages, got '+str(len(pages)))
+    for path in (BASE/'evidence').rglob('*'):
+        if path.is_file() and path.suffix in ['.csv','.json']:
+            target=OUT/'data'/'evidence'/path.relative_to(BASE/'evidence');target.parent.mkdir(parents=True,exist_ok=True);shutil.copy(path,target)
     manifest=[]
     for page in pages:
         sections,decision=read_decision(page);page=dict(page,sections=sections)
@@ -261,7 +274,7 @@ def main():
                 body+='<li class="thread-step" id="'+section['key']+'"><p class="thread-question">'+text(f'Domanda {i+1} di {len(sections)}',f'Question {i+1} of {len(sections)}',lang)+'</p>'
                 if i>0 or page['id']=='home':body+='<h2>'+esc(section['question'],lang)+'</h2>'
                 if page.get('territories') and section['key']=='components':body+=territory_selector(page,lang)
-                body+='<article class="analysis-card prototype-card'+(' is-wide-card' if chart['kind']=='table' and len(chart['columns'])>=5 else '')+'"><div class="prototype-answer"><b class="prototype-figure">'+figure+'</b><span class="prototype-unit">'+esc(section.get('unit',''),lang)+'</span><p>'+esc(section['answer'],lang)+'</p></div><div class="prototype-visual">'+chart_html(chart,lang,key)+'<p class="prototype-source">'+text('Fonte: ','Source: ',lang)+esc(section['source'])+'</p></div><details class="prototype-details"><summary>'+text('Dati, metodo e fonte','Data, method and source',lang)+'</summary><div class="prototype-details-body"><p>'+esc(section['method'],lang)+'</p>'+source_links(section,lang)+'<p class="prototype-table-hint">'+text('La tabella riporta i valori del grafico. Se serve, scorre in orizzontale.','The table contains the chart values. Scroll horizontally if needed.',lang)+'</p>'+table(chart,lang)+'<a download href="'+relative+'data/'+csvname+'">CSV</a> · <a download href="'+relative+'data/'+page['id']+'.json">JSON</a></div></details></article>'
+                body+='<article class="analysis-card prototype-card'+(' is-wide-card' if chart['kind']=='government-changes' or chart['kind']=='table' and len(chart['columns'])>=5 else '')+'"><div class="prototype-answer"><b class="prototype-figure">'+figure+'</b><span class="prototype-unit">'+esc(section.get('unit',''),lang)+'</span><p>'+esc(section['answer'],lang)+'</p>'+('<aside class="review-note">'+esc(section['note'],lang)+'</aside>' if section.get('note') else '')+'</div><div class="prototype-visual">'+chart_html(chart,lang,key)+'<p class="prototype-source">'+text('Fonte: ','Source: ',lang)+esc(section['source'])+'</p></div><details class="prototype-details"><summary>'+text('Dati, metodo e fonte','Data, method and source',lang)+'</summary><div class="prototype-details-body"><p>'+esc(section['method'],lang)+'</p>'+source_links(section,lang)+'<p class="prototype-table-hint">'+text('La tabella riporta i valori del grafico. Se serve, scorre in orizzontale.','The table contains the chart values. Scroll horizontally if needed.',lang)+'</p>'+table(chart,lang)+'<a download href="'+relative+'data/'+csvname+'">CSV</a> · <a download href="'+relative+'data/'+page['id']+'.json">JSON</a></div></details></article>'
                 if i<len(sections)-1 and section.get('bridge'):body+='<p class="prototype-bridge">'+esc(section['bridge'],lang)+'</p>'
                 body+='</li>'
             body+='</ol>'+glossary_dictionary(page,lang)+'<section class="prototype-related"><h2>'+text('Altre domande che puoi fare'if page['id']=='home'else'Dove andare adesso','Other questions you can ask'if page['id']=='home'else'Where to go next',lang)+'</h2><div class="prototype-next-grid">'
@@ -273,19 +286,19 @@ def main():
             destination=OUT/('en'if lang=='en'else'')/(page['id']+'.html');destination.write_text(shell(tr(sections[0]['question'],lang),body,lang,pages,page['id']),encoding='utf-8')
         manifest.append({'id':page['id'],'questions':[s['question']for s in sections],'charts':[s['chart']['kind']for s in sections],'sources':[s['sourcePath']for s in sections],'editorial':decision})
     for lang in ['it','en']:
-        body='<main class="prototype-main"><div class="prototype-intro"><p class="eyebrow">'+text('29 ottobre 2026 · Sintesi editoriale proposta','29 October 2026 · Proposed editorial synthesis',lang)+'</p><h1>'+text('Una domanda tira l’altra.','One question leads to the next.',lang)+'</h1><p class="prototype-lead">'+text('17 pagine ridisegnate sul filo della home: una risposta subito, poi le domande che nascono leggendo i dati. Apri una pagina per vedere l’intero percorso.','17 pages redesigned around the home’s question thread: an immediate answer, then the questions raised by the data. Open a page to see the complete story.',lang)+'</p></div><div class="prototype-index-meta"><span>'+text('17 pagine complete','17 complete pages',lang)+'</span><span>IT / EN</span><span>'+text('Chiaro / scuro','Light / dark',lang)+'</span><span>'+text('Sintesi editoriale proposta','Proposed editorial synthesis',lang)+'</span></div><div class="prototype-grid">'
+        body='<main class="prototype-main"><div class="prototype-intro"><p class="eyebrow">'+text('29 ottobre 2026 · 29 commenti rivisti','29 October 2026 · 29 comments addressed',lang)+'</p><h1>'+text('Una domanda tira l’altra.','One question leads to the next.',lang)+'</h1><p class="prototype-lead">'+text('17 pagine ridisegnate sul filo della home: una risposta subito, poi le domande che nascono leggendo i dati. Apri una pagina per vedere l’intero percorso.','17 pages redesigned around the home’s question thread: an immediate answer, then the questions raised by the data. Open a page to see the complete story.',lang)+'</p></div><div class="prototype-index-meta"><span>'+text('17 pagine complete','17 complete pages',lang)+'</span><span>IT / EN</span><span>'+text('Chiaro / scuro','Light / dark',lang)+'</span><span>'+text('Revisione dei commenti','Reader comment revision',lang)+'</span></div><div class="prototype-grid">'
         for page in pages:
             sections,decision=read_decision(page)
             body+='<a class="prototype-index-card" href="'+page['id']+'.html"><small>'+esc(page['label'],lang)+'</small><h2>'+esc(sections[0]['question'],lang)+'</h2><p>'+esc(sections[1]['question'],lang)+'</p><span>'+text(f'{len(sections)} domande · apri la pagina',f'{len(sections)} questions · open page',lang)+' →</span></a>'
-        body+='</div><p class="prototype-review-note">'+text('Mockup della sintesi editoriale proposta. La produzione viene aggiornata solo quando il disegno sarà integrato.','Mockups of the proposed editorial synthesis. Production will be updated when this design is integrated.',lang)+'</p></main>'
+        body+='</div><p class="prototype-review-note">'+text('Mockup aggiornati in base ai 29 commenti. La revisione è documentata punto per punto.','Mockups updated from all 29 comments, with a point-by-point review.',lang)+'</p></main>'
         (OUT/('en'if lang=='en'else'')/'index.html').write_text(shell(text('Tutti i mockup aggiornati','All updated mockups',lang),body,lang,pages),encoding='utf-8')
     for lang in ['it','en']:
-        decisions='<main class="prototype-main"><div class="prototype-intro"><p class="eyebrow">Sintesi editoriale proposta</p><h1>'+text('Le domande scelte, pagina per pagina','The selected questions, page by page',lang)+'</h1><p class="prototype-lead">'+text('Queste pagine applicano la revisione editoriale successiva ai risultati Arena. Le domande e il loro ordine coincidono con la sintesi proposta; non è stato svolto un nuovo torneo. Il viaggio di un euro resta un percorso aggiuntivo, esterno ai 16 profili della sintesi.','These pages apply the editorial revision following the Arena results. Questions and order match the proposed synthesis; no new tournament was run. The one-euro journey remains supplementary, outside the synthesis’s 16 profiles.',lang)+'</p></div>'
+        decisions='<main class="prototype-main"><div class="prototype-intro"><p class="eyebrow">Revisione dei commenti</p><h1>'+text('Le domande scelte, pagina per pagina','The selected questions, page by page',lang)+'</h1><p class="prototype-lead">'+text('Queste pagine incorporano i 29 commenti del lettore. Due Arena mirate hanno scelto lo standard dei confronti e i grafici sui periodi dei governi. I dati e le elaborazioni sono verificati separatamente.','These pages incorporate the reader’s 29 comments. Two focused Arenas selected the comparison standard and the government-period charts. Data and calculations are checked separately.',lang)+'</p></div>'
         for page in pages:
             selected,decision=read_decision(page)
             decisions+='<section style="margin-bottom:44px"><h2><a href="'+page['id']+'.html">'+esc(page['label'],lang)+'</a></h2><ol class="prototype-decision-list">'+''.join('<li>'+esc(s['question'],lang)+'</li>'for s in selected)+'</ol><p>'+esc(decision.get('rationale',{'it':'','en':''}),lang)+'</p></section>'
         decisions+='</main>'
-        (OUT/('en'if lang=='en'else'')/'decisioni.html').write_text(shell(text('Sintesi editoriale proposta','Editorial synthesis',lang),decisions,lang,pages,'decisioni'),encoding='utf-8')
+        (OUT/('en'if lang=='en'else'')/'decisioni.html').write_text(shell(text('Revisione dei commenti','Comment review',lang),decisions,lang,pages,'decisioni'),encoding='utf-8')
     (BASE/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(json.dumps({'pages':len(pages),'html':len(list(OUT.rglob('*.html'))),'sections':sum(len(item['questions'])for item in manifest),'output':str(OUT)},ensure_ascii=False))
 

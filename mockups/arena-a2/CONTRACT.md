@@ -1,11 +1,7 @@
-# Fonte editoriale applicata
+# Revisione dei commenti del proprietario
 
-L’istruzione del proprietario del 29 ottobre 2026 è «update the mockups with sintesi editoriale proposta». Sostituisce il precedente vincolo di riusare soltanto le sezioni esistenti e le selezioni dei tornei successivi.
+L’istruzione corrente è «pls address comments», con 29 annotazioni. Sostituisce, dove richiesto, le formulazioni e l’ordine bloccati nella precedente sintesi. `review-decisions.json` registra le domande applicate; `comments-addressed.json` ne documenta le ragioni.
 
-1. Le domande e l’ordine dei 16 profili sono esattamente `synthesis.json` → `flow`. Nessuna nuova selezione Arena.
-2. I grafici devono rispondere a quelle domande: acquisire e verificare le nuove fonti necessarie, anziché sostituire la domanda con una più facile.
-3. Dati ufficiali, elaborazioni, definizioni, anno e popolazione sono dichiarati. Mancante non significa zero. I dati negativi non diventano basi per percentuali.
-4. Storia, confronti, distribuzioni e intervalli usano forme diverse; scale e unità distinte richiedono pannelli distinti.
-5. Confronti personali e scelta del territorio funzionano; il primo schermo contiene già una risposta senza usare i controlli.
-6. Viaggio di un euro resta aggiuntivo, fuori dai 16 profili. In un grafico è una proposta di trasferimento, non una rimozione dalla produzione. Vocabolario conserva indice e accesso diretto.
-7. La galleria esistente resta privata e contiene tutte le 17 pagine in entrambe le lingue, come già autorizzato dal proprietario.
+Applicare le due rappresentazioni selezionate dai giudici Arena, mantenendo separata la verifica dei dati. Nuovi approfondimenti richiedono fonti ufficiali, denominatori, periodi e formule. Le limitazioni statistiche restano visibili; nessuna interpolazione dei percentili, media da punti medi di classe o causalità dedotta da periodi politici.
+
+I mockup restano bilingui, in due temi, leggibili a 390/820/1280 px. Fonti, tabelle e CSV restano consultabili. I controlli personali e territoriali funzionano senza essere necessari per leggere il primo fatto. La galleria esistente resta privata, secondo l’autorizzazione già fornita per tutte le 17 pagine e i dati di supporto.

@@ -1,16 +1,16 @@
 {
   "id": "in-un-grafico",
   "label": {
-    "it": "In un grafico",
-    "en": "In one chart"
+    "it": "In un grafico · da accorpare",
+    "en": "One chart · to be merged"
   },
   "group": {
     "it": "Lo Stato",
     "en": "The State"
   },
   "lead": {
-    "it": "Proposta editoriale: portare i due confronti nelle pagine che ne spiegano il contesto. Qui puoi vedere le due destinazioni; la pagina di produzione non viene rimossa da questo mockup.",
-    "en": "Editorial proposal: move the two comparisons to the pages that explain their context. Here are the two destinations; this mockup does not remove the production page."
+    "it": "La proposta è eliminare «In un grafico» come pagina autonoma. Il PIL va in Crescita; il confronto fra interessi e istruzione va in Debito soltanto se i dati sono omogenei. Qui sono indicate le destinazioni.",
+    "en": "The proposal is to retire “One chart” as a standalone page. GDP goes to Growth; the interest-versus-education comparison goes to Debt only if the data are comparable. The destinations are shown here."
   },
   "related": [
     "debito-pubblico",
@@ -20,12 +20,12 @@
     {
       "key": "pil",
       "question": {
-        "it": "Il PIL nel tempo",
-        "en": "GDP over time"
+        "it": "Che fine fa «In un grafico»?",
+        "en": "What happens to “One chart”?"
       },
       "answer": {
-        "it": "La serie completa del PIL appartiene a Crescita: prima il confronto con l’UE, poi il ritorno al livello del 2008 e le differenze fra paesi.",
-        "en": "The full GDP series belongs in Growth: first the EU comparison, then the return to the 2008 level and the differences between countries."
+        "it": "Integrare la serie del PIL in Crescita (/crescita.html), dove sono previste il confronto con l’UE, il ritorno al livello del 2008 e le differenze fra paesi. Dopo l’integrazione, la pagina «In un grafico» può essere ritirata; il suo eventuale indirizzo rimanda al Catalogo.",
+        "en": "Integrate the GDP series into Growth (/crescita.html), which covers the EU comparison, the return to the 2008 level, and differences between countries. Once integration is complete, “In a chart” can be retired; its former address would redirect to the Catalogue."
       },
       "figure": {
         "it": "→ Crescita",
@@ -55,8 +55,8 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table",
       "source": "Eurostat · namq_10_gdp",
       "method": {
-        "it": "Proposta di trasferimento editoriale. Non introduce una nuova serie né un confronto fra perimetri diversi.",
-        "en": "Editorial transfer proposal. It introduces no new series or comparison across different scopes."
+        "it": "Raccomandazione editoriale: integrare prima il percorso in Crescita, pagina attualmente esistente. Solo dopo ritirare «In un grafico» e reindirizzare il suo indirizzo a `/catalogo.html`. Nessuna rimozione della pagina di produzione è prevista da questa proposta.",
+        "en": "Editorial recommendation: first integrate the story into the existing Growth page. Only then retire “In a chart” and redirect its address to `/catalogo.html`. This proposal does not remove the production page."
       }
     },
     {
@@ -66,8 +66,8 @@
         "en": "Interest and education"
       },
       "answer": {
-        "it": "Il confronto può entrare in Debito soltanto con spesa per interessi e istruzione dello stesso perimetro, anno e criterio contabile. Le missioni del bilancio dello Stato non bastano a costruire quel confronto per tutte le amministrazioni pubbliche.",
-        "en": "The comparison can enter Debt only when interest and education expenditure share the same scope, year and accounting basis. State-budget missions cannot establish that comparison for general government."
+        "it": "Il confronto tra interessi e istruzione potrà entrare in Debito pubblico (/debito-pubblico.html) solo se si verificano spesa per interessi e istruzione con lo stesso perimetro, anno e criterio contabile. Se i dati non sono omogenei, il confronto non si trasferisce.",
+        "en": "The interest-versus-education comparison can move to Public debt (/debito-pubblico.html) only if interest and education spending are verified for the same scope, year, and accounting basis. If the data are not comparable, the comparison will not be transferred."
       },
       "figure": {
         "it": "→ Debito pubblico",
@@ -97,8 +97,8 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "source": "Proposta editoriale del portale",
       "method": {
-        "it": "Proposta di trasferimento editoriale. Non introduce una nuova serie né un confronto fra perimetri diversi.",
-        "en": "Editorial transfer proposal. It introduces no new series or comparison across different scopes."
+        "it": "Destinazione proposta: `/debito-pubblico.html`, pagina attualmente esistente. L’integrazione è subordinata alla verifica di perimetro, anno e criterio contabile; ritirare «In un grafico» solo dopo l’integrazione, quindi indirizzare la vecchia pagina a `/catalogo.html`. Nessuna modifica alla produzione è inclusa.",
+        "en": "Proposed destination: `/debito-pubblico.html`, an existing page. Integration depends on verifying scope, year, and accounting basis; retire “In a chart” only after integration, then direct its former address to `/catalogo.html`. No production change is included."
       }
     }
   ],

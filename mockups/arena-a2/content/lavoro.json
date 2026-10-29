@@ -82,27 +82,27 @@
         "en": "Has it always been this way?"
       },
       "answer": {
-        "it": "Dal 2009 al T2 2026, il tasso italiano è passato da 57.4% a 63.2%. Nel T2 2026 la distanza dall’UE-27 era 8.0 punti.",
-        "en": "From 2009 to Q2 2026, Italy’s rate moved from 57.4% to 63.2%. In Q2 2026, the gap to the EU-27 was 8.0 points."
+        "it": "Dal 2009 al secondo trimestre 2026, il tasso di occupazione in Italia è salito dal 57,4% al 63,2%: 5,8 punti percentuali in più. Nel secondo trimestre 2026 il divario rispetto all’UE-27 era di 8,0 punti.",
+        "en": "From 2009 to the second quarter of 2026, Italy’s employment rate rose from 57.4% to 63.2%, an increase of 5.8 percentage points. In the second quarter of 2026, the gap with the EU-27 was 8.0 points."
       },
       "figure": {
-        "it": "63.2%",
-        "en": "63.2%"
+        "it": "+5,8 p.p.",
+        "en": "+5.8 pp"
       },
       "unit": {
-        "it": "tasso di occupazione · T2 2026",
-        "en": "employment rate · Q2 2026"
+        "it": "variazione del tasso di occupazione · punti percentuali · 2009–T2 2026",
+        "en": "change in employment rate · percentage points · 2009–Q2 2026"
       },
       "bridge": {
-        "it": "La distanza tra le due linee può cambiare anche quando entrambe le quote salgono o scendono.",
-        "en": "The distance between the lines can change even when both rates rise or fall."
+        "it": "I livelli restano percentuali della popolazione tra 15 e 64 anni; la differenza tra due livelli si esprime in punti percentuali.",
+        "en": "The levels remain percentages of the population aged 15–64; the difference between two levels is expressed in percentage points."
       },
       "source": "Eurostat",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/page/lfsi_emp_q",
       "sourcePath": "evidence/lavoro-rate-total.csv",
       "method": {
-        "it": "Eurostat, dataset LFSI_EMP_Q. Frequenza trimestrale, indicatore EMP_LFS, destagionalizzato, totale, 15–64 anni, unità PC_POP. Confronto sul T2 2026; differenza in punti percentuali calcolata dal portale. Serie completa disponibile nella prova CSV. Le differenze tra le quote sono calcoli del portale. L’osservazione italiana 2018-Q1 è marcata b (rottura di serie): il grafico interrompe la linea in quel punto; il valore segnalato resta nel CSV.",
-        "en": "Eurostat dataset LFSI_EMP_Q. Quarterly frequency, EMP_LFS indicator, seasonally adjusted, total, ages 15–64, unit PC_POP. Comparison is for Q2 2026; the percentage-point difference is calculated by the portal. The complete series is in the CSV evidence. Differences between the rates are portal calculations. Eurostat flags the Italian 2018-Q1 observation with b (break in time series): the chart breaks the line there; the flagged value remains in the CSV."
+        "it": "Eurostat, dataset LFSI_EMP_Q. Frequenza trimestrale, indicatore EMP_LFS, destagionalizzato, totale, 15–64 anni, unità PC_POP. Confronto sul T2 2026; differenza in punti percentuali calcolata dal portale. Serie completa disponibile nella prova CSV. Le differenze tra le quote sono calcoli del portale. L’osservazione italiana 2018-Q1 è marcata b (rottura di serie): il grafico interrompe la linea in quel punto; il valore segnalato resta nel CSV. La variazione 63,2 − 57,4 = 5,8 è un calcolo del portale in punti percentuali, non una crescita percentuale del tasso.",
+        "en": "Eurostat dataset LFSI_EMP_Q. Quarterly frequency, EMP_LFS indicator, seasonally adjusted, total, ages 15–64, unit PC_POP. Comparison is for Q2 2026; the percentage-point difference is calculated by the portal. The complete series is in the CSV evidence. Differences between the rates are portal calculations. Eurostat flags the Italian 2018-Q1 observation with b (break in time series): the chart breaks the line there; the flagged value remains in the CSV. The 63.2 − 57.4 = 5.8 change is a portal calculation in percentage points, not a percentage growth rate."
       },
       "chart": {
         "kind": "panels",
