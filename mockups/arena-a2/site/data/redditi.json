@@ -20,14 +20,14 @@
   ],
   "sections": [
     {
-      "key": "fasce",
+      "key": "apertura",
       "question": {
-        "it": "Quale quota dichiara fino a 20.000 euro?",
-        "en": "What share report up to €20,000?"
+        "it": "Quanto dichiarano i contribuenti?",
+        "en": "How much income do taxpayers declare?"
       },
       "answer": {
-        "it": "Quasi la metà dei 42,8 milioni di contribuenti dichiara fino a 20.000 euro. Qui ogni contribuente appartiene a una sola fascia: le barre non si sovrappongono.",
-        "en": "Almost half of the 42.8 million taxpayers report up to €20,000. Here each taxpayer belongs to one band, so the bars do not overlap."
+        "it": "Nel 2024 circa 47,1 contribuenti su 100 dichiarano fino a 20.000 euro. Il totale è 42,8 milioni di contribuenti, nelle dichiarazioni presentate nel 2025.",
+        "en": "In 2024, about 47.1 in every 100 taxpayers report up to €20,000. There are 42.8 million taxpayers in the returns filed in 2025."
       },
       "figure": {
         "it": "47,1 su 100",
@@ -38,8 +38,65 @@
         "en": "taxpayers · 2024 tax year"
       },
       "bridge": {
-        "it": "Quasi la metà dichiara fino a 20.000 euro, distribuita in più fasce; quanto è diffuso superare le soglie più alte?",
-        "en": "Almost half report up to €20,000, across several bands; how common is it to exceed the higher thresholds?"
+        "it": "Questa prima soglia nasconde le differenze fra le fasce.",
+        "en": "This first threshold hides the differences between income bands."
+      },
+      "source": "MEF · Dipartimento delle Finanze",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
+      "sourcePath": "public/data/income.json#/groups",
+      "method": {
+        "it": "Quote arrotondate a un decimale. Il conteggio fino a 20.000 euro è fra 20.188.865 e 20.189.693 su 42.837.963: entrambi gli estremi danno 47,1%. L’altra quota è il complemento. Calcolo del portale; le celle soppresse non sono zeri.",
+        "en": "Shares rounded to one decimal. The count up to €20,000 is between 20,188,865 and 20,189,693 out of 42,837,963: both endpoints give 47.1%. The other share is the complement. Portal calculation; suppressed cells are not zeros."
+      },
+      "chart": {
+        "kind": "stack",
+        "title": {
+          "it": "Il reddito dichiarato, in un primo sguardo",
+          "en": "Declared income at a glance"
+        },
+        "unit": {
+          "it": "% dei contribuenti · 2024",
+          "en": "% of taxpayers · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Fino a 20.000 €",
+              "en": "Up to €20,000"
+            },
+            "value": 47.1
+          },
+          {
+            "label": {
+              "it": "Oltre 20.000 €",
+              "en": "Over €20,000"
+            },
+            "value": 52.9
+          }
+        ]
+      }
+    },
+    {
+      "key": "fasce",
+      "question": {
+        "it": "Come si distribuiscono i redditi?",
+        "en": "How are incomes distributed?"
+      },
+      "answer": {
+        "it": "Le cinque fasce non si sovrappongono: il 34,1% dichiara oltre 20.000 e fino a 35.000 euro; l’11,1% oltre 35.000 e fino a 50.000. Le due fasce più alte raccolgono circa il 7,7%.",
+        "en": "The five bands do not overlap: 34.1% report over €20,000 and up to €35,000; 11.1% over €35,000 and up to €50,000. The two highest bands together account for about 7.7%."
+      },
+      "figure": {
+        "it": "34,1%",
+        "en": "34.1%"
+      },
+      "unit": {
+        "it": "oltre 20.000 e fino a 35.000 € · 2024",
+        "en": "over €20,000 and up to €35,000 · 2024"
+      },
+      "bridge": {
+        "it": "Le fasce cambiano anche con l’età.",
+        "en": "The bands also differ by age."
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
@@ -118,102 +175,26 @@
       }
     },
     {
-      "key": "soglie",
-      "question": {
-        "it": "Quanto è diffuso dichiarare redditi sopra le soglie più alte?",
-        "en": "How common is it to report income above the higher thresholds?"
-      },
-      "answer": {
-        "it": "Circa 7,7 contribuenti su 100 dichiarano più di 50.000 euro. Oltre 100.000 euro la quota scende a circa 1,8 su 100.",
-        "en": "About 7.7 in every 100 taxpayers report more than €50,000. Above €100,000, the share falls to about 1.8 in 100."
-      },
-      "figure": {
-        "it": "7,7 su 100",
-        "en": "7.7 in 100"
-      },
-      "unit": {
-        "it": "contribuenti oltre 50.000 € · anno d’imposta 2024",
-        "en": "taxpayers above €50,000 · 2024 tax year"
-      },
-      "bridge": {
-        "it": "La quota oltre 50.000 euro è contenuta; per la fascia mediana, come variano gli intervalli con l’età?",
-        "en": "The share above €50,000 is small; for the median band, how do the intervals vary by age?"
-      },
-      "source": "MEF · Dipartimento delle Finanze",
-      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
-      "sourcePath": "public/data/income.json#/groups",
-      "method": {
-        "it": "Calcolo del portale con nationalBounds di income-model: quote oltre soglie che coincidono con confini delle classi MEF. Le tre quote si sovrappongono e non vanno sommate. Gli estremi dovuti alle celle soppresse danno lo stesso decimale mostrato.",
-        "en": "Portal calculation using nationalBounds from the income model: shares above thresholds that match MEF class boundaries. The three shares overlap and must not be added. Bounds caused by suppressed cells round to the same displayed decimal."
-      },
-      "chart": {
-        "kind": "dots",
-        "title": {
-          "it": "Contribuenti oltre ciascuna soglia",
-          "en": "Taxpayers above each threshold"
-        },
-        "unit": {
-          "it": "quote cumulative, non sommabili · %",
-          "en": "cumulative shares, not additive · %"
-        },
-        "rows": [
-          {
-            "label": {
-              "it": "Oltre 35.000 €",
-              "en": "Over €35,000"
-            },
-            "value": 18.778035734332185,
-            "countBounds": [
-              8044128,
-              8044956
-            ]
-          },
-          {
-            "label": {
-              "it": "Oltre 50.000 €",
-              "en": "Over €50,000"
-            },
-            "value": 7.655114226603164,
-            "countBounds": [
-              3279295,
-              3280123
-            ]
-          },
-          {
-            "label": {
-              "it": "Oltre 100.000 €",
-              "en": "Over €100,000"
-            },
-            "value": 1.7517849763304572,
-            "countBounds": [
-              750429,
-              751264
-            ]
-          }
-        ]
-      }
-    },
-    {
       "key": "eta",
       "question": {
-        "it": "Qual è la fascia mediana pubblicata per ciascuna età?",
-        "en": "What is the published median band for each age group?"
+        "it": "Cambia con l’età?",
+        "en": "Does it change with age?"
       },
       "answer": {
-        "it": "La fascia mediana pubblicata varia con l’età: 0–1.000 euro per 0–14 anni, 10.000–12.000 per 15–24, 15.000–20.000 per 25–44 e 20.000–26.000 per 45–64 e oltre 64 anni.",
-        "en": "The published median band varies by age: €0–€1,000 for ages 0–14, €10,000–€12,000 for 15–24, €15,000–€20,000 for 25–44, and €20,000–€26,000 for ages 45–64 and over 64."
+        "it": "La mediana, la fascia che contiene il contribuente a metà classifica, varia con l’età: 0–1.000 euro per 0–14 anni, 4.000–5.000 per 15–24, 15.000–20.000 per 25–44 e 20.000–26.000 per 45–64 e oltre 64 anni.",
+        "en": "The median, the band containing the middle-ranked taxpayer, varies by age: €0–€1,000 for ages 0–14, €4,000–€5,000 for 15–24, €15,000–€20,000 for 25–44, and €20,000–€26,000 for ages 45–64 and over 64."
       },
       "figure": {
-        "it": "10–26 mila €",
-        "en": "€10–26k"
+        "it": "4–26 mila €",
+        "en": "€4–26k"
       },
       "unit": {
         "it": "intervalli MEF · anno d’imposta 2024",
         "en": "MEF intervals · 2024 tax year"
       },
       "bridge": {
-        "it": "Queste fasce descrivono gruppi d’età; se vuoi confrontare un reddito annuo dichiarato, quale fascia ufficiale lo contiene?",
-        "en": "These bands describe age groups; if you want to compare declared annual income, which official band contains it?"
+        "it": "Queste fasce aiutano a leggere il dato, ma non calcolano l’IRPEF personale.",
+        "en": "These bands help read the data, but they do not calculate personal IRPEF."
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
@@ -279,8 +260,8 @@
     {
       "key": "posizione",
       "question": {
-        "it": "Vuoi confrontare un reddito dichiarato con una fascia MEF?",
-        "en": "Would you like to compare declared income with an MEF band?"
+        "it": "E tu, dove ti collochi?",
+        "en": "And where do you fit?"
       },
       "answer": {
         "it": "Inserisci facoltativamente il reddito complessivo annuo dichiarato. Il confronto restituisce la classe ufficiale MEF che lo contiene, senza stimare una posizione all’interno della fascia.",
@@ -295,8 +276,8 @@
         "en": "annual income · 2025 returns"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "Il dato riguarda i contribuenti, non tutte le persone residenti.",
+        "en": "The data concern taxpayers, not every resident."
       },
       "source": "MEF · Dipartimento delle Finanze",
       "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/",
@@ -528,5 +509,6 @@
         "placementKind": "income"
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

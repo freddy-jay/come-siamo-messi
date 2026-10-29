@@ -1,32 +1,63 @@
-﻿Period,Italy
-1995,119.1
-1996,118.9
-1997,116.5
-1998,113.9
-1999,113.1
-2000,108.7
-2001,108.5
-2002,105.9
-2003,105.1
-2004,104.7
-2005,106.2
-2006,106.3
-2007,103.5
-2008,105.8
-2009,116.1
-2010,118.8
-2011,119.1
-2012,125.9
-2013,131.9
-2014,134.8
-2015,134.8
-2016,134.2
-2017,133.7
-2018,134.2
-2019,133.9
-2020,154.4
-2021,145.8
-2022,138.4
-2023,133.9
-2024,134.7
-2025,137.1
+﻿Chart,Period or item,Series,Values
+Debt in nominal euros,1995,Italy,1096.6
+Debt in nominal euros,1996,Italy,1260.4
+Debt in nominal euros,1997,Italy,1271.9
+Debt in nominal euros,1998,Italy,1299.7
+Debt in nominal euros,1999,Italy,1331.3
+Debt in nominal euros,2000,Italy,1353.6
+Debt in nominal euros,2001,Italy,1420
+Debt in nominal euros,2002,Italy,1436.1
+Debt in nominal euros,2003,Italy,1471
+Debt in nominal euros,2004,Italy,1526.5
+Debt in nominal euros,2005,Italy,1591.7
+Debt in nominal euros,2006,Italy,1657.5
+Debt in nominal euros,2007,Italy,1677.9
+Debt in nominal euros,2008,Italy,1739.1
+Debt in nominal euros,2009,Italy,1839.8
+Debt in nominal euros,2010,Italy,1921.4
+Debt in nominal euros,2011,Italy,1974.4
+Debt in nominal euros,2012,Italy,2055.8
+Debt in nominal euros,2013,Italy,2137.7
+Debt in nominal euros,2014,Italy,2205.1
+Debt in nominal euros,2015,Italy,2241.9
+Debt in nominal euros,2016,Italy,2288.6
+Debt in nominal euros,2017,Italy,2333.1
+Debt in nominal euros,2018,Italy,2385.7
+Debt in nominal euros,2019,Italy,2415.6
+Debt in nominal euros,2020,Italy,2578.2
+Debt in nominal euros,2021,Italy,2686.7
+Debt in nominal euros,2022,Italy,2764.5
+Debt in nominal euros,2023,Italy,2870
+Debt in nominal euros,2024,Italy,2967
+Debt in nominal euros,2025,Italy,3095.9
+Debt as a percentage of GDP,1995,Italy,119.1
+Debt as a percentage of GDP,1996,Italy,118.9
+Debt as a percentage of GDP,1997,Italy,116.5
+Debt as a percentage of GDP,1998,Italy,113.9
+Debt as a percentage of GDP,1999,Italy,113.1
+Debt as a percentage of GDP,2000,Italy,108.7
+Debt as a percentage of GDP,2001,Italy,108.5
+Debt as a percentage of GDP,2002,Italy,105.9
+Debt as a percentage of GDP,2003,Italy,105.1
+Debt as a percentage of GDP,2004,Italy,104.7
+Debt as a percentage of GDP,2005,Italy,106.2
+Debt as a percentage of GDP,2006,Italy,106.3
+Debt as a percentage of GDP,2007,Italy,103.5
+Debt as a percentage of GDP,2008,Italy,105.8
+Debt as a percentage of GDP,2009,Italy,116.1
+Debt as a percentage of GDP,2010,Italy,118.8
+Debt as a percentage of GDP,2011,Italy,119.1
+Debt as a percentage of GDP,2012,Italy,125.9
+Debt as a percentage of GDP,2013,Italy,131.9
+Debt as a percentage of GDP,2014,Italy,134.8
+Debt as a percentage of GDP,2015,Italy,134.8
+Debt as a percentage of GDP,2016,Italy,134.2
+Debt as a percentage of GDP,2017,Italy,133.7
+Debt as a percentage of GDP,2018,Italy,134.2
+Debt as a percentage of GDP,2019,Italy,133.9
+Debt as a percentage of GDP,2020,Italy,154.4
+Debt as a percentage of GDP,2021,Italy,145.8
+Debt as a percentage of GDP,2022,Italy,138.4
+Debt as a percentage of GDP,2023,Italy,133.9
+Debt as a percentage of GDP,2024,Italy,134.7
+Debt as a percentage of GDP,2025,Italy,137.1

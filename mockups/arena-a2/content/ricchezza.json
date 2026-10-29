@@ -22,12 +22,12 @@
     {
       "key": "mediana",
       "question": {
-        "it": "Quanto possiede la famiglia a metà classifica?",
-        "en": "How much does the middle-ranked household own?"
+        "it": "Quanto possiede una famiglia italiana?",
+        "en": "How much does an Italian household own?"
       },
       "answer": {
-        "it": "La mediana del patrimonio netto è 178.262 euro nel primo trimestre 2026.",
-        "en": "Median net wealth was €178,262 in the first quarter of 2026."
+        "it": "La famiglia a metà classifica ha 178.262 euro di patrimonio netto, cioè beni e risparmi meno debiti. La media è più alta, 450.767 euro: è il totale diviso per il numero di famiglie.",
+        "en": "The middle-ranked household has €178,262 in net wealth: assets and savings minus debt. The mean is higher, €450,767: total wealth divided by the number of households."
       },
       "figure": {
         "it": "178.262 €",
@@ -42,36 +42,37 @@
         "en": "How has the median changed over time?"
       },
       "source": "Banca d’Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
       "sourcePath": "public/data/wealth.json#/series/16/medianWealth",
       "method": {
         "it": "Patrimonio netto: attività meno passività. La mediana divide le famiglie in due metà uguali, non è la media. DWA è classificato sperimentale dalla Banca d’Italia. Fonte ufficiale.",
         "en": "Net wealth means assets minus liabilities. The median splits households into two equal halves; it is not the mean. The Bank of Italy classifies DWA as experimental. Official source."
       },
       "chart": {
-        "kind": "bars",
+        "kind": "dots",
         "title": {
-          "it": "Patrimonio netto mediano",
-          "en": "Median net wealth"
+          "it": "Due modi diversi di descrivere una famiglia",
+          "en": "Two different ways to describe a household"
         },
         "unit": {
-          "it": "euro per famiglia",
-          "en": "euros per household"
+          "it": "euro di patrimonio netto · 2026 T1",
+          "en": "euros of net wealth · 2026 Q1"
         },
+        "digits": 0,
         "rows": [
           {
             "label": {
-              "it": "2010 T4",
-              "en": "2010 Q4"
+              "it": "Mediana: metà ha meno, metà ha più",
+              "en": "Median: half have less, half more"
             },
-            "value": 200104
+            "value": 178262
           },
           {
             "label": {
-              "it": "2026 T1",
-              "en": "2026 Q1"
+              "it": "Media: totale diviso per le famiglie",
+              "en": "Mean: total divided by households"
             },
-            "value": 178262
+            "value": 450767
           }
         ]
       }
@@ -79,27 +80,27 @@
     {
       "key": "storia",
       "question": {
-        "it": "Come è cambiata la mediana dal 2010?",
-        "en": "How has the median changed since 2010?"
+        "it": "È più o meno che nel 2010?",
+        "en": "Is that more or less than in 2010?"
       },
       "answer": {
-        "it": "La mediana passa da 200.104 euro nel 2010 T4 a 178.262 euro nel 2026 T1, con i valori annuali intermedi osservati.",
-        "en": "The median moves from €200,104 in 2010 Q4 to €178,262 in 2026 Q1, with all observed annual values in between."
+        "it": "La mediana è più bassa di 21.842 euro rispetto al 2010: da 200.104 a 178.262 euro. Sono importi nominali, senza correzione per il rincaro dei prezzi.",
+        "en": "The median is €21,842 below 2010: from €200,104 to €178,262. These are nominal amounts, without adjustment for rising prices."
       },
       "figure": {
-        "it": "178.262 € · 2026 T1",
-        "en": "€178,262 · 2026 Q1"
+        "it": "−21.842 €",
+        "en": "−€21,842"
       },
       "unit": {
-        "it": "ultimo trimestre pubblicato per anno",
-        "en": "latest published quarter in each year"
+        "it": "differenza nominale · 2010 T4–2026 T1",
+        "en": "nominal difference · 2010 Q4–2026 Q1"
       },
       "bridge": {
         "it": "La mediana descrive il centro; quanto è concentrato il patrimonio?",
         "en": "The median describes the middle; how concentrated is wealth?"
       },
       "source": "Banca d’Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
       "sourcePath": "public/data/wealth.json#/series",
       "method": {
         "it": "Valori nominali, senza rivalutazione. Per ogni anno si usa l’ultimo trimestre disponibile: il 2026 si ferma al primo trimestre. La serie non isola l’effetto di prezzi, debiti o composizione delle famiglie. Fonte ufficiale; DWA sperimentale.",
@@ -198,8 +199,8 @@
     {
       "key": "concentrazione",
       "question": {
-        "it": "Quanta ricchezza possiede il 10% più ricco?",
-        "en": "How much wealth does the richest 10% hold?"
+        "it": "Quanta ricchezza è nelle mani di pochi?",
+        "en": "How much wealth is held by a few?"
       },
       "answer": {
         "it": "Nel 2026 T1, il 10% più ricco detiene il 60,4% del patrimonio netto; la metà meno ricca il 7,3%.",
@@ -218,14 +219,14 @@
         "en": "Placing a household requires observed thresholds, not an interpolated rank."
       },
       "source": "Banca d’Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
       "sourcePath": "public/data/wealth.json#/series/16/top10Share",
       "method": {
         "it": "Quote pubblicate sul patrimonio netto. Per il 40% centrale, sottraendo 60,4 e 7,3 da 100 si ottengono 32,3 punti: calcolo del portale, non voce pubblicata. Fonte ufficiale; DWA sperimentale.",
         "en": "Published shares of net wealth. Subtracting 60.4 and 7.3 from 100 gives 32.3 points for the middle 40%: a portal calculation, not a published category. Official source; DWA is experimental."
       },
       "chart": {
-        "kind": "bars",
+        "kind": "stack",
         "title": {
           "it": "Quote di patrimonio netto",
           "en": "Shares of net wealth"
@@ -262,8 +263,8 @@
     {
       "key": "soglie",
       "question": {
-        "it": "Quali soglie separano le fasce di patrimonio?",
-        "en": "What thresholds separate wealth groups?"
+        "it": "E la tua famiglia, dove si colloca?",
+        "en": "And where does your household fit?"
       },
       "answer": {
         "it": "Nel primo trimestre 2026, la soglia p90 è 766.481 euro: oltre questa soglia si entra nel decimo più ricco.",
@@ -282,7 +283,7 @@
         "en": "Thresholds mark observed groups; they do not give an exact position within them."
       },
       "source": "Banca d’Italia · Conti distributivi sulla ricchezza delle famiglie italiane (DWA)",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
       "sourcePath": "public/data/wealth.json#/thresholds/16",
       "method": {
         "it": "Soglie percentile pubblicate dalla Banca d’Italia per il patrimonio netto familiare. L’input restituisce l’intervallo ufficiale tra le soglie, senza inventare un percentile interpolato. Fonte ufficiale; DWA classificato sperimentale.",
@@ -316,7 +317,7 @@
           {
             "label": {
               "it": "p50 · mediana €",
-              "en": "p50 · mediana €"
+              "en": "p50 · median €"
             },
             "value": 178262
           },
@@ -344,7 +345,7 @@
           {
             "label": {
               "it": "p90 · soglia del decimo più ricco €",
-              "en": "p90 · soglia del decimo più ricco €"
+              "en": "p90 · richest-tenth threshold €"
             },
             "value": 766481
           }
@@ -359,5 +360,6 @@
         }
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

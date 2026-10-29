@@ -21,8 +21,8 @@
     {
       "key": "journey",
       "question": {
-        "it": "Quanto del costo del lavoro arriva nel carrello?",
-        "en": "How much of labour cost reaches the basket?"
+        "it": "Dove finiscono 100 euro spesi dall’azienda?",
+        "en": "Where does €100 spent by an employer go?"
       },
       "answer": {
         "it": "Nel caso illustrato del 2025 il carrello riceve circa 45 euro al netto di IVA e accise. Le cinque parti sono arrotondate a euro interi e sommano 100: è un esempio modellato, non la busta paga di una persona.",
@@ -37,8 +37,8 @@
         "en": "euros in the basket · 2025"
       },
       "bridge": {
-        "it": "Il risultato dipende dal profilo di lavoratore e dal carrello scelti per l’esempio: che cosa rappresentano?",
-        "en": "The result depends on the worker profile and basket chosen for the example: what do they represent?"
+        "it": "La cifra è una ripartizione calcolata: vediamo le tappe e le ipotesi.",
+        "en": "This figure is a calculated allocation; here are its steps and assumptions."
       },
       "source": "Eurostat · Commissione europea",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
@@ -99,8 +99,8 @@
     {
       "key": "assumptions",
       "question": {
-        "it": "Che cosa rappresentano il profilo e il carrello?",
-        "en": "What do the profile and basket represent?"
+        "it": "Che cosa significa «stipendio medio»?",
+        "en": "What does “average pay” mean here?"
       },
       "answer": {
         "it": "È il profilo modellato nel dataset per un single: non è lo stipendio mediano e non rappresenta tutti i lavoratori. Il carrello medio applica la quota d’imposta sui consumi registrata per le famiglie.",
@@ -115,8 +115,8 @@
         "en": "scenario assumptions"
       },
       "bridge": {
-        "it": "Il modello usa un carrello medio: come si confronta con scenari in cui si acquistano beni diversi?",
-        "en": "The model uses an average basket: how does it compare with scenarios involving different goods?"
+        "it": "La stessa regola per 100 euro consente di confrontare i diversi carrelli disponibili.",
+        "en": "The same per-€100 rule allows comparison across the available baskets."
       },
       "source": "Eurostat · Commissione europea",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
@@ -177,8 +177,8 @@
     {
       "key": "baskets",
       "question": {
-        "it": "Quanto valgono beni e servizi dopo le imposte sui consumi, con carrelli diversi?",
-        "en": "What are goods and services worth after consumption taxes with different baskets?"
+        "it": "Quanto cambia con un altro carrello?",
+        "en": "How does another basket change the result?"
       },
       "answer": {
         "it": "Con lo stesso stipendio, il valore al netto delle imposte sui consumi è 21,3 euro se tutto il netto compra benzina e 50,5 euro se compra pane e latte. Sono scenari estremi del modello, non le abitudini reali di una famiglia.",
@@ -193,8 +193,8 @@
         "en": "goods and services per €100 labour cost · 2025"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "I risultati dipendono dalle ipotesi e dai dati di partenza.",
+        "en": "Results depend on the assumptions and input data."
       },
       "source": "Eurostat · Commissione europea",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
@@ -252,5 +252,6 @@
         ]
       }
     }
-  ]
+  ],
+  "editorialSource": "Percorso aggiuntivo, esterno ai 16 profili della sintesi"
 }

@@ -9,8 +9,8 @@
     "en": "The State"
   },
   "lead": {
-    "it": "Nel 2025, nella scomposizione per missioni la missione 034 «Debito pubblico» vale 99,2 miliardi, contro 58,2 per la missione 022 «Scuola». È un confronto tra missioni, non tra il totale degli interessi e tutta la spesa scolastica.",
-    "en": "In 2025, mission 034 “Public debt” amounts to €99.2 billion in the mission breakdown, versus €58.2 billion for mission 022 “Schools”. This compares missions, not total interest with all school spending."
+    "it": "Proposta editoriale: portare i due confronti nelle pagine che ne spiegano il contesto. Qui puoi vedere le due destinazioni; la pagina di produzione non viene rimossa da questo mockup.",
+    "en": "Editorial proposal: move the two comparisons to the pages that explain their context. Here are the two destinations; this mockup does not remove the production page."
   },
   "related": [
     "debito-pubblico",
@@ -18,387 +18,89 @@
   ],
   "sections": [
     {
-      "key": "comparison",
+      "key": "pil",
       "question": {
-        "it": "Quanto vale la spesa per debito pubblico e scuola?",
-        "en": "How much is spent on public debt and schools?"
+        "it": "Il PIL nel tempo",
+        "en": "GDP over time"
       },
       "answer": {
-        "it": "Nel 2025, la missione 034 «Debito pubblico» vale 99,2 miliardi di euro; la missione 022 «Scuola» 58,2 miliardi.",
-        "en": "In 2025, mission 034 “Public debt” amounts to €99.2 billion; mission 022 “Schools” amounts to €58.2 billion."
+        "it": "La serie completa del PIL appartiene a Crescita: prima il confronto con l’UE, poi il ritorno al livello del 2008 e le differenze fra paesi.",
+        "en": "The full GDP series belongs in Growth: first the EU comparison, then the return to the 2008 level and the differences between countries."
       },
       "figure": {
-        "it": "99,2",
-        "en": "99.2"
+        "it": "→ Crescita",
+        "en": "→ Growth"
       },
       "unit": {
-        "it": "miliardi di euro · 2025",
-        "en": "€ billion · 2025"
-      },
-      "bridge": {
-        "it": "Con i due importi del 2025, possiamo confrontare le voci.",
-        "en": "With both 2025 amounts, we can compare the items."
-      },
-      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
-      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
-      "sourcePath": "public/data/state-account.json#/series/22/deepDetails",
-      "method": {
-        "it": "Valori delle missioni 034 e 022: somme delle spese correnti e in conto capitale nello snapshot BDAP. Non sostituiscono il dato complessivo degli interessi.",
-        "en": "Values for missions 034 and 022: sums of current and capital spending in the BDAP snapshot. They do not replace the total interest figure."
+        "it": "destinazione proposta",
+        "en": "proposed destination"
       },
       "chart": {
-        "kind": "bars",
-        "title": {
-          "it": "Spesa autorizzata per missione",
-          "en": "Authorised spending by mission"
-        },
-        "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
-        },
-        "rows": [
+        "kind": "definition",
+        "items": [
           {
-            "label": {
-              "it": "034 · Debito pubblico",
-              "en": "034 · Public debt"
+            "term": {
+              "it": "Apri il percorso sul PIL",
+              "en": "Open the GDP story"
             },
-            "value": 99.2
-          },
-          {
-            "label": {
-              "it": "022 · Scuola",
-              "en": "022 · Schools"
+            "description": {
+              "it": "Il grafico resta accanto alle domande che lo spiegano.",
+              "en": "The chart stays beside the questions that explain it."
             },
-            "value": 58.2
+            "url": "crescita.html"
           }
         ]
+      },
+      "sourcePath": "public/data/come-va.json#/gdp",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table",
+      "source": "Eurostat · namq_10_gdp",
+      "method": {
+        "it": "Proposta di trasferimento editoriale. Non introduce una nuova serie né un confronto fra perimetri diversi.",
+        "en": "Editorial transfer proposal. It introduces no new series or comparison across different scopes."
       }
     },
     {
-      "key": "difference",
+      "key": "interessi",
       "question": {
-        "it": "Di quanto la spesa per debito pubblico supera quella per la scuola?",
-        "en": "By how much does spending on public debt exceed spending on schools?"
+        "it": "Interessi e istruzione",
+        "en": "Interest and education"
       },
       "answer": {
-        "it": "Nel 2025, la missione 034 supera la 022 di 41,0 miliardi di euro; è una sottrazione del portale fra le due voci dello stesso rendiconto.",
-        "en": "In 2025, mission 034 exceeds mission 022 by €41.0 billion; this is a portal subtraction between two items in the same account."
+        "it": "Il confronto può entrare in Debito soltanto con spesa per interessi e istruzione dello stesso perimetro, anno e criterio contabile. Le missioni del bilancio dello Stato non bastano a costruire quel confronto per tutte le amministrazioni pubbliche.",
+        "en": "The comparison can enter Debt only when interest and education expenditure share the same scope, year and accounting basis. State-budget missions cannot establish that comparison for general government."
       },
       "figure": {
-        "it": "41,0",
-        "en": "41.0"
+        "it": "→ Debito pubblico",
+        "en": "→ Public debt"
       },
       "unit": {
-        "it": "miliardi di euro · 2025",
-        "en": "€ billion · 2025"
-      },
-      "bridge": {
-        "it": "Dopo il confronto nel 2025, guardiamo agli importi delle due missioni negli anni precedenti.",
-        "en": "After comparing them in 2025, let’s look at the amounts for both missions in earlier years."
-      },
-      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
-      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
-      "sourcePath": "public/data/state-account.json#/series/22/deepDetails",
-      "method": {
-        "it": "Calcolo del portale: missione 034 meno missione 022, entrambe somme di spesa corrente e in conto capitale.",
-        "en": "Portal calculation: mission 034 minus mission 022, both sums of current and capital spending."
+        "it": "trasferimento subordinato alla confrontabilità",
+        "en": "transfer subject to comparability"
       },
       "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Differenza tra le due missioni",
-          "en": "Difference between the two missions"
-        },
-        "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
-        },
-        "series": [
+        "kind": "definition",
+        "items": [
           {
-            "name": {
-              "it": "034 meno 022 · calcolo del portale",
-              "en": "034 minus 022 · portal calculation"
+            "term": {
+              "it": "Apri il percorso sul debito",
+              "en": "Open the debt story"
             },
-            "points": [
-              {
-                "x": "2008",
-                "y": 37.9
-              },
-              {
-                "x": "2009",
-                "y": 32.3
-              },
-              {
-                "x": "2010",
-                "y": 30.1
-              },
-              {
-                "x": "2011",
-                "y": 36.5
-              },
-              {
-                "x": "2012",
-                "y": 46.1
-              },
-              {
-                "x": "2013",
-                "y": 47.6
-              },
-              {
-                "x": "2014",
-                "y": 48
-              },
-              {
-                "x": "2015",
-                "y": 37.3
-              },
-              {
-                "x": "2016",
-                "y": 33.6
-              },
-              {
-                "x": "2017",
-                "y": 26.2
-              },
-              {
-                "x": "2018",
-                "y": 22.2
-              },
-              {
-                "x": "2019",
-                "y": 24.5
-              },
-              {
-                "x": "2020",
-                "y": 22.1
-              },
-              {
-                "x": "2021",
-                "y": 22.8
-              },
-              {
-                "x": "2022",
-                "y": 14.2
-              },
-              {
-                "x": "2023",
-                "y": 24.2
-              },
-              {
-                "x": "2024",
-                "y": 38.1
-              },
-              {
-                "x": "2025",
-                "y": 41
-              }
-            ]
+            "description": {
+              "it": "Gli interessi sono letti insieme al debito e alle loro definizioni.",
+              "en": "Interest is read alongside debt and its definitions."
+            },
+            "url": "debito-pubblico.html"
           }
         ]
-      }
-    },
-    {
-      "key": "history",
-      "question": {
-        "it": "Come sono cambiati nel tempo gli importi delle due missioni?",
-        "en": "How have the amounts for the two missions changed over time?"
       },
-      "answer": {
-        "it": "Nel 2008 la missione 034 era 85,0 miliardi e la 022 47,2; nel 2025 sono rispettivamente 99,2 e 58,2 miliardi.",
-        "en": "In 2008, mission 034 was €85.0 billion and mission 022 was €47.2 billion; in 2025, they were €99.2 billion and €58.2 billion."
-      },
-      "figure": {
-        "it": "99,2",
-        "en": "99.2"
-      },
-      "unit": {
-        "it": "miliardi di euro · 2008–2025",
-        "en": "€ billion · 2008–2025"
-      },
-      "bridge": {
-        "it": "",
-        "en": ""
-      },
-      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
-      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
-      "sourcePath": "public/data/state-account.json#/series",
+      "sourcePath": "docs/design/arena-2026-10-28/storylines.json#in-un-grafico",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
+      "source": "Proposta editoriale del portale",
       "method": {
-        "it": "Ogni punto somma le spese correnti e in conto capitale per il codice missione. Nessuna interpolazione; valori in euro correnti.",
-        "en": "Each point sums current and capital spending for the mission code. No interpolation; values are in current euros."
-      },
-      "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Due missioni del bilancio dello Stato",
-          "en": "Two State budget missions"
-        },
-        "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
-        },
-        "series": [
-          {
-            "name": {
-              "it": "034 · Debito pubblico",
-              "en": "034 · Public debt"
-            },
-            "points": [
-              {
-                "x": "2008",
-                "y": 85
-              },
-              {
-                "x": "2009",
-                "y": 78.6
-              },
-              {
-                "x": "2010",
-                "y": 75.2
-              },
-              {
-                "x": "2011",
-                "y": 79.3
-              },
-              {
-                "x": "2012",
-                "y": 88.4
-              },
-              {
-                "x": "2013",
-                "y": 89.8
-              },
-              {
-                "x": "2014",
-                "y": 90.5
-              },
-              {
-                "x": "2015",
-                "y": 80.4
-              },
-              {
-                "x": "2016",
-                "y": 79.1
-              },
-              {
-                "x": "2017",
-                "y": 73.1
-              },
-              {
-                "x": "2018",
-                "y": 71.6
-              },
-              {
-                "x": "2019",
-                "y": 74.3
-              },
-              {
-                "x": "2020",
-                "y": 73.2
-              },
-              {
-                "x": "2021",
-                "y": 76.3
-              },
-              {
-                "x": "2022",
-                "y": 70.1
-              },
-              {
-                "x": "2023",
-                "y": 81.3
-              },
-              {
-                "x": "2024",
-                "y": 93.8
-              },
-              {
-                "x": "2025",
-                "y": 99.2
-              }
-            ]
-          },
-          {
-            "name": {
-              "it": "022 · Scuola",
-              "en": "022 · Schools"
-            },
-            "points": [
-              {
-                "x": "2008",
-                "y": 47.2
-              },
-              {
-                "x": "2009",
-                "y": 46.3
-              },
-              {
-                "x": "2010",
-                "y": 45
-              },
-              {
-                "x": "2011",
-                "y": 42.9
-              },
-              {
-                "x": "2012",
-                "y": 42.2
-              },
-              {
-                "x": "2013",
-                "y": 42.1
-              },
-              {
-                "x": "2014",
-                "y": 42.5
-              },
-              {
-                "x": "2015",
-                "y": 43.1
-              },
-              {
-                "x": "2016",
-                "y": 45.5
-              },
-              {
-                "x": "2017",
-                "y": 46.9
-              },
-              {
-                "x": "2018",
-                "y": 49.3
-              },
-              {
-                "x": "2019",
-                "y": 49.8
-              },
-              {
-                "x": "2020",
-                "y": 51.1
-              },
-              {
-                "x": "2021",
-                "y": 53.5
-              },
-              {
-                "x": "2022",
-                "y": 55.9
-              },
-              {
-                "x": "2023",
-                "y": 57.1
-              },
-              {
-                "x": "2024",
-                "y": 55.7
-              },
-              {
-                "x": "2025",
-                "y": 58.2
-              }
-            ]
-          }
-        ]
+        "it": "Proposta di trasferimento editoriale. Non introduce una nuova serie né un confronto fra perimetri diversi.",
+        "en": "Editorial transfer proposal. It introduces no new series or comparison across different scopes."
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

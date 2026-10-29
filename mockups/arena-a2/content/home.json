@@ -79,8 +79,8 @@
     {
       "key": "missions",
       "question": {
-        "it": "E dove vanno i 941,6 miliardi?",
-        "en": "Where does the €941.6 billion go?"
+        "it": "E dove vanno le spese autorizzate?",
+        "en": "And where does authorized spending go?"
       },
       "answer": {
         "it": "Tra le missioni, la più grande è «Soldi a Regioni e Comuni (dentro c’è la sanità)»: 154,1 miliardi di euro nel 2025.",
@@ -186,8 +186,8 @@
     {
       "key": "taxes",
       "question": {
-        "it": "E da dove arrivano i 754,6 miliardi?",
-        "en": "Where does the €754.6 billion come from?"
+        "it": "E da dove arrivano le entrate previste?",
+        "en": "And where do expected revenues come from?"
       },
       "answer": {
         "it": "Nel 2025 l’IRPEF, l’imposta sul reddito delle persone, è la maggiore fra le imposte dettagliate: 244,8 miliardi di euro.",
@@ -270,7 +270,7 @@
       "key": "history",
       "question": {
         "it": "È sempre stato così?",
-        "en": "Has it always been this way?"
+        "en": "Has it always been like this?"
       },
       "answer": {
         "it": "La differenza tra spese autorizzate ed entrate previste è stata 186,9 miliardi nel 2025; la serie mostra anche gli anni precedenti.",
@@ -409,5 +409,6 @@
         ]
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

@@ -1,4 +1,7 @@
-﻿Step,Where to check
-Source,Official statistical agency
-Dataset,Code and definition
-Snapshot,JSON file and update date
+﻿Topic,File used,Source check
+Budget and payments,JSON snapshot · state-account.json,Metadata and official source
+Household wealth,JSON snapshot · wealth.json,Metadata and official source
+European comparisons,JSON snapshot · europe.json,Metadata and official source
+Income and IRPEF,JSON snapshot · income.json,Metadata and official source
+Territorial accounts,JSON snapshot · territorial-accounts.json,Metadata and official source
+Petrol in the one-euro model,JSON snapshot · euro-journey.json,Metadata and official source

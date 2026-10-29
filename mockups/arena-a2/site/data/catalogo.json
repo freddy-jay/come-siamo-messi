@@ -21,78 +21,142 @@
     {
       "key": "sources",
       "question": {
-        "it": "Da dove vengono i numeri?",
-        "en": "Where do the figures come from?"
+        "it": "Da dove vengono i numeri del sito?",
+        "en": "Where do the site’s numbers come from?"
       },
       "answer": {
-        "it": "Le fonti e i codici dataset sono registrati negli snapshot. Per esempio, la serie su PIL, occupazione e imposte usa dataset Eurostat; ogni voce va letta con il proprio periodo e la propria unità.",
-        "en": "Sources and dataset codes are recorded in the available datas. For example, GDP, employment and tax series use Eurostat datasets; each item should be read with its own period and unit."
+        "it": "I numeri collegano sei famiglie di fonti ufficiali alle pagine che le usano. Il bilancio dello Stato viene da BDAP, la ricchezza dalla Banca d’Italia, il debito e i confronti armonizzati da Eurostat.",
+        "en": "The figures connect six families of official sources to the pages that use them. The State budget comes from BDAP, wealth from the Bank of Italy, debt and harmonized comparisons from Eurostat."
       },
       "figure": {
-        "it": "Fonti e dataset dichiarati",
-        "en": "Declared sources and datasets"
+        "it": "Fonti → pagine",
+        "en": "Sources → pages"
       },
       "unit": {
         "it": "codici ufficiali negli snapshot",
         "en": "official codes in snapshots"
       },
       "bridge": {
-        "it": "Le fonti e i codici aiutano a identificare le serie; per leggerle, conta anche che cosa misura ciascuna.",
-        "en": "Sources and codes help identify the series; to read them, it also matters what each one measures."
+        "it": "La fonte da sola non dice quale domanda i dati possono sostenere.",
+        "en": "A source alone does not tell us which questions its data can support."
       },
-      "source": "Fonti ufficiali indicate nei metadati",
+      "source": "Metadati ufficiali dei singoli snapshot",
       "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/come-va.json#/source/datasets",
+      "sourcePath": "public/data/*#/source",
       "method": {
-        "it": "Questa sezione riporta esempi verificabili nei metadati: Eurostat `namq_10_gdp`, `lfsi_emp_q`, `gov_10a_taxag`. Le date di aggiornamento sono quelle registrate nei singoli snapshot.",
-        "en": "This section lists examples verified in metadata: Eurostat `namq_10_gdp`, `lfsi_emp_q` and `gov_10a_taxag`. Update dates are those recorded in each snapshot."
+        "it": "Mappa editoriale costruita dai metadati degli snapshot. I codici dataset, gli URL originali e le date restano nei file scaricabili.",
+        "en": "Editorial map built from snapshot metadata. Dataset codes, original URLs and dates remain in the downloadable files."
       },
       "chart": {
         "kind": "table",
         "columns": [
           {
-            "it": "Dato",
-            "en": "Data"
+            "it": "Tema",
+            "en": "Topic"
           },
           {
-            "it": "Fonte e dataset",
-            "en": "Source and dataset"
+            "it": "Fonte ufficiale",
+            "en": "Official source"
+          },
+          {
+            "it": "Pagine",
+            "en": "Pages"
           }
         ],
         "rows": [
           {
             "label": {
-              "it": "PIL trimestrale",
-              "en": "Quarterly GDP"
+              "it": "Bilancio e pagamenti",
+              "en": "Budget and payments"
             },
             "cells": [
               {
-                "it": "Eurostat · `namq_10_gdp`",
-                "en": "Eurostat · `namq_10_gdp`"
+                "it": "BDAP / MEF · RGS",
+                "en": "BDAP / MEF · RGS"
+              },
+              {
+                "it": "Home, Previsto e speso",
+                "en": "Home, Authorized and paid"
               }
             ]
           },
           {
             "label": {
-              "it": "Occupazione",
-              "en": "Employment"
+              "it": "Ricchezza delle famiglie",
+              "en": "Household wealth"
             },
             "cells": [
               {
-                "it": "Eurostat · `lfsi_emp_q`",
-                "en": "Eurostat · `lfsi_emp_q`"
+                "it": "Banca d’Italia",
+                "en": "Banca d’Italia"
+              },
+              {
+                "it": "Ricchezza",
+                "en": "Wealth"
               }
             ]
           },
           {
             "label": {
-              "it": "Imposte e contributi",
-              "en": "Taxes and contributions"
+              "it": "Confronti europei",
+              "en": "European comparisons"
             },
             "cells": [
               {
-                "it": "Eurostat · `gov_10a_taxag`",
-                "en": "Eurostat · `gov_10a_taxag`"
+                "it": "Eurostat",
+                "en": "Eurostat"
+              },
+              {
+                "it": "Debito pubblico, Crescita, Lavoro, Europa, Pensioni, Disuguaglianza, Pressione fiscale",
+                "en": "Public debt, Growth, Labour, Europe, Pensions, Inequality, Tax burden"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Redditi e IRPEF",
+              "en": "Income and IRPEF"
+            },
+            "cells": [
+              {
+                "it": "MEF · Dipartimento delle Finanze",
+                "en": "MEF · Dipartimento delle Finanze"
+              },
+              {
+                "it": "Redditi, Le mie tasse",
+                "en": "Income, My taxes"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Conti territoriali",
+              "en": "Territorial accounts"
+            },
+            "cells": [
+              {
+                "it": "Conti Pubblici Territoriali · Presidenza del Consiglio",
+                "en": "Conti Pubblici Territoriali · Presidenza del Consiglio"
+              },
+              {
+                "it": "Regioni",
+                "en": "Regions"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Benzina nel modello di un euro",
+              "en": "Petrol in the one-euro model"
+            },
+            "cells": [
+              {
+                "it": "Commissione europea · Weekly Oil Bulletin",
+                "en": "Commissione europea · Weekly Oil Bulletin"
+              },
+              {
+                "it": "Viaggio di un euro",
+                "en": "Journey of one euro"
               }
             ]
           }
@@ -102,12 +166,12 @@
     {
       "key": "scope",
       "question": {
-        "it": "Che cosa misurano davvero queste serie?",
-        "en": "What do these series actually measure?"
+        "it": "Che cosa misurano, e che cosa resta fuori?",
+        "en": "What do they measure, and what is left out?"
       },
       "answer": {
-        "it": "Una serie descrive ciò che misura la sua definizione: il tasso di occupazione è una quota di popolazione; il PIL è una misura economica aggregata. Nessuna delle due, da sola, spiega le cause dei cambiamenti.",
-        "en": "A series describes what its definition measures: the employment rate is a share of a population; GDP is an aggregate economic measure. Neither alone explains why changes occur."
+        "it": "Prima di confrontare due numeri serve controllare chi è contato, che cosa viene misurato e in quale anno. I limiti cambiano con la fonte: questa tabella li mette accanto al relativo tema.",
+        "en": "Before comparing two figures, check who is counted, what is measured and in which year. Limits depend on the source: this table places them next to the relevant topic."
       },
       "figure": {
         "it": "Definizioni prima dei confronti",
@@ -118,12 +182,12 @@
         "en": "basis, measure, period"
       },
       "bridge": {
-        "it": "Chiarite le definizioni, resta da vedere che cosa documentano il link ufficiale e il JSON locale.",
-        "en": "With the definitions clear, the next question is what the official link and local JSON document."
+        "it": "Per controllare un numero si può tornare al file e ai metadati della sua fonte.",
+        "en": "To check a figure, readers can return to its source file and metadata."
       },
       "source": "Eurostat · snapshot del portale",
       "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/come-va.json#/source",
+      "sourcePath": "public/data/*#/source",
       "method": {
         "it": "Esempi di limiti editoriali: un tasso non è un conteggio; un indice del PIL non è PIL per abitante; un’associazione temporale non dimostra causalità. Sono note del portale, non risultati aggiuntivi della fonte.",
         "en": "Examples of editorial limits: a rate is not a count; a GDP index is not GDP per capita; a temporal association does not prove causation. These are portal notes, not additional source findings."
@@ -132,48 +196,84 @@
         "kind": "table",
         "columns": [
           {
-            "it": "Prima di leggere",
-            "en": "Before reading"
+            "it": "Perimetro",
+            "en": "Scope"
           },
           {
-            "it": "Controllare",
-            "en": "Check"
+            "it": "Che cosa resta fuori",
+            "en": "What remains outside"
           }
         ],
         "rows": [
           {
             "label": {
-              "it": "Confronto",
-              "en": "Comparison"
+              "it": "Bilancio dello Stato",
+              "en": "State budget"
             },
             "cells": [
               {
-                "it": "Stessa definizione e periodo comune",
-                "en": "Same definition and common period"
+                "it": "Previsioni definitive, pagamenti e riscossioni sono fasi diverse; non sono tutta la PA.",
+                "en": "Final forecasts, payments and collections are different stages; they do not cover all general government."
               }
             ]
           },
           {
             "label": {
-              "it": "Percentuale",
-              "en": "Percentage"
+              "it": "PA europea",
+              "en": "European general government"
             },
             "cells": [
               {
-                "it": "Denominatore e unità",
-                "en": "Denominator and unit"
+                "it": "Definizioni armonizzate; anni comuni, revisioni e rotture di serie dichiarati.",
+                "en": "Harmonized definitions; common years, revisions and series breaks declared."
               }
             ]
           },
           {
             "label": {
-              "it": "Dato assente",
-              "en": "Missing value"
+              "it": "Ricchezza delle famiglie",
+              "en": "Household wealth"
             },
             "cells": [
               {
-                "it": "Vuoto o nota, mai zero",
-                "en": "Gap or note, never zero"
+                "it": "DWA sperimentale. Patrimonio netto, non reddito annuo; valori nominali.",
+                "en": "Experimental DWA. Net wealth, not annual income; nominal values."
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Dichiarazioni fiscali",
+              "en": "Tax returns"
+            },
+            "cells": [
+              {
+                "it": "Contribuenti, non tutti i residenti. Reddito complessivo, non stipendio netto; quadro LM escluso.",
+                "en": "Taxpayers, not all residents. Total income, not take-home pay; LM form excluded."
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Territori CPT",
+              "en": "CPT territories"
+            },
+            "cells": [
+              {
+                "it": "Residuo e valori per abitante sono calcoli del portale; non misurano la qualità dei servizi.",
+                "en": "Balances and per-capita figures are portal calculations; they do not measure service quality."
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Modello di un euro",
+              "en": "One-euro model"
+            },
+            "cells": [
+              {
+                "it": "Caso esemplificativo e paniere dichiarato, non una busta paga individuale.",
+                "en": "Worked example and specified basket, not an individual payslip."
               }
             ]
           }
@@ -183,12 +283,12 @@
     {
       "key": "download",
       "question": {
-        "it": "Che cosa documentano il link ufficiale e il JSON locale?",
-        "en": "What do the official link and local JSON document?"
+        "it": "Come posso controllarli?",
+        "en": "How can I check them?"
       },
       "answer": {
-        "it": "Ogni snapshot conserva i metadati della fonte e il codice del dataset. Il link ufficiale porta alla fonte; il JSON locale documenta i dati usati in questa fotografia del sito.",
-        "en": "Each snapshot keeps source metadata and the dataset code. The official link leads to the source; the local JSON documents the data used in this site snapshot."
+        "it": "Apri un file JSON per controllare numeri, codici dataset, URL e data di acquisizione. Nelle singole risposte trovi anche la tabella dei valori mostrati e il CSV. I file originali e le elaborazioni del portale restano distinti.",
+        "en": "Open a JSON file to check figures, dataset codes, URLs and retrieval date. Each answer also provides its displayed values as a table and CSV. Original files and portal calculations remain distinct."
       },
       "figure": {
         "it": "Fonte → dataset → snapshot",
@@ -199,12 +299,12 @@
         "en": "three checking steps"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "Le definizioni dei nomi tecnici sono raccolte nel vocabolario.",
+        "en": "Definitions of technical terms are collected in the glossary."
       },
-      "source": "Eurostat",
+      "source": "Metadati ufficiali dei singoli snapshot",
       "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/come-va.json#/source",
+      "sourcePath": "public/data/*#/source",
       "method": {
         "it": "Il catalogo non attribuisce significato ai conteggi dei file: la suddivisione in pubblicazioni o temi non misura il peso informativo. Intervalli dei dataset non garantiscono continuità o confrontabilità.",
         "en": "The catalogue does not assign meaning to file counts: subdivisions into publications or themes do not measure information weight. Dataset date ranges do not guarantee continuity or comparability."
@@ -213,53 +313,138 @@
         "kind": "table",
         "columns": [
           {
-            "it": "Passaggio",
-            "en": "Step"
+            "it": "Tema",
+            "en": "Topic"
           },
           {
-            "it": "Dove controllare",
-            "en": "Where to check"
+            "it": "File usato",
+            "en": "File used"
+          },
+          {
+            "it": "Controllo della fonte",
+            "en": "Source check"
           }
         ],
         "rows": [
           {
             "label": {
-              "it": "Fonte",
-              "en": "Source"
+              "it": "Bilancio e pagamenti",
+              "en": "Budget and payments"
             },
             "cells": [
               {
-                "it": "Ente statistico ufficiale",
-                "en": "Official statistical agency"
+                "it": "Snapshot JSON · state-account.json",
+                "en": "JSON snapshot · state-account.json",
+                "url": "data/snapshots/state-account.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=07f10fda-ff7b-4020-9c1a-ae1d4a763c27"
               }
             ]
           },
           {
             "label": {
-              "it": "Dataset",
-              "en": "Dataset"
+              "it": "Ricchezza delle famiglie",
+              "en": "Household wealth"
             },
             "cells": [
               {
-                "it": "Codice e definizione",
-                "en": "Code and definition"
+                "it": "Snapshot JSON · wealth.json",
+                "en": "JSON snapshot · wealth.json",
+                "url": "data/snapshots/wealth.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
               }
             ]
           },
           {
             "label": {
-              "it": "Snapshot",
-              "en": "Snapshot"
+              "it": "Confronti europei",
+              "en": "European comparisons"
             },
             "cells": [
               {
-                "it": "File JSON e data di aggiornamento",
-                "en": "JSON file and update date"
+                "it": "Snapshot JSON · europe.json",
+                "en": "JSON snapshot · europe.json",
+                "url": "data/snapshots/europe.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://ec.europa.eu/eurostat/databrowser/"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Redditi e IRPEF",
+              "en": "Income and IRPEF"
+            },
+            "cells": [
+              {
+                "it": "Snapshot JSON · income.json",
+                "en": "JSON snapshot · income.json",
+                "url": "data/snapshots/income.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://www1.finanze.gov.it/finanze/analisi_stat/"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Conti territoriali",
+              "en": "Territorial accounts"
+            },
+            "cells": [
+              {
+                "it": "Snapshot JSON · territorial-accounts.json",
+                "en": "JSON snapshot · territorial-accounts.json",
+                "url": "data/snapshots/territorial-accounts.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "Benzina nel modello di un euro",
+              "en": "Petrol in the one-euro model"
+            },
+            "cells": [
+              {
+                "it": "Snapshot JSON · euro-journey.json",
+                "en": "JSON snapshot · euro-journey.json",
+                "url": "data/snapshots/euro-journey.json"
+              },
+              {
+                "it": "Metadati e fonte ufficiale",
+                "en": "Metadata and official source",
+                "url": "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en"
               }
             ]
           }
         ]
       }
     }
-  ]
+  ],
+  "snapshotFiles": [
+    "state-account",
+    "wealth",
+    "europe",
+    "income",
+    "territorial-accounts",
+    "euro-journey"
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

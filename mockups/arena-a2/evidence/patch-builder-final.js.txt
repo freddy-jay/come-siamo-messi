@@ -1,0 +1,12 @@
+﻿const fs=require('node:fs');
+const file=process.argv[2];
+let text=fs.readFileSync(file,'utf8');
+const replacements=[
+ ["chart:{kind:'table',title:{it:'Quote di contribuenti e di IRPEF netta per fascia'", "chart:{kind:'paired',title:{it:'Quote di contribuenti e di IRPEF netta dichiarata per fascia'"],
+ ["{it:'IRPEF netta',en:'Net IRPEF'}],unit:{it:'percento dei rispettivi totali · 2024'", "{it:'IRPEF netta dichiarata',en:'Declared net IRPEF'}],unit:{it:'percento dei rispettivi totali · 2024'"],
+ ["en:`${index===0?'Poorest fifth':index===4?'Richest fifth':`${index+1}th fifth`}`", "en:`${index===0?'Poorest fifth':index===1?'Second fifth':index===2?'Third fifth':index===3?'Fourth fifth':'Richest fifth'}`"],
+ ["label:{it:item.label+' €',en:item.label.replaceAll('.' , ',')+' €'},sourceLabel:item.label", "label:{it:item.label+' €',en:bounds.lower===null?'Below €1,000':bounds.upper===null?`Over €${bounds.lower.toLocaleString('en-US')}`:bounds.lower===bounds.upper?`€${bounds.lower.toLocaleString('en-US')}`:`€${bounds.lower.toLocaleString('en-US')} to €${bounds.upper.toLocaleString('en-US')}`},sourceLabel:item.label"],
+ ["‘Imposta netta’ is the declared amount, not cash actually collected.", "‘Imposta netta’ is the declared amount, not cash actually collected."]
+];
+for(const [from,to] of replacements){if(!text.includes(from))throw new Error('Patch target missing: '+from.slice(0,80));text=text.replace(from,to);}
+fs.writeFileSync(file,text);

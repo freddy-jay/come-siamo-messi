@@ -21,12 +21,12 @@
     {
       "key": "level",
       "question": {
-        "it": "Quanto pesa la spesa pubblica italiana rispetto all’economia?",
-        "en": "How large is Italian public spending relative to the economy?"
+        "it": "La spesa pubblica italiana è più alta che negli altri paesi UE?",
+        "en": "Is Italian public spending higher than in other EU countries?"
       },
       "answer": {
-        "it": "Nel 2024 la spesa di tutte le amministrazioni pubbliche italiane era il 50,4% del PIL. Il dato UE-27 era 48,8%.",
-        "en": "In 2024, spending by all Italian general-government bodies was 50.4% of GDP. The EU-27 figure was 48.8%."
+        "it": "Nel 2024 la spesa delle amministrazioni pubbliche italiane è il 50,4% del PIL, contro il 48,8% nell’UE-27. Diversi paesi spendono una quota più alta: il confronto usa lo stesso anno e la stessa definizione.",
+        "en": "In 2024 Italian general-government spending is 50.4% of GDP, compared with 48.8% in the EU-27. Several countries spend a higher share: the comparison uses the same year and definition."
       },
       "figure": {
         "it": "50,4%",
@@ -37,34 +37,61 @@
         "en": "of GDP · 2024"
       },
       "bridge": {
-        "it": "Per confrontare Italia e UE nelle singole funzioni, guardiamo alla quota di PIL destinata a ciascuna.",
-        "en": "To compare Italy and the EU by function, let’s look at the share of GDP allocated to each."
+        "it": "Un solo anno non mostra come è cambiata la spesa nel tempo.",
+        "en": "One year alone does not show how spending has changed over time."
       },
       "source": "Eurostat",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp?lang=EN&freq=A&unit=PC_GDP&sector=S13&na_item=TE&sinceTimePeriod=2000",
       "sourcePath": "public/data/europe.json#/series/TOTAL/PC_GDP/IT",
       "method": {
-        "it": "Spesa totale delle amministrazioni pubbliche, codice Eurostat `gov_10a_exp`, percentuale del PIL. Include amministrazioni centrali, regionali, locali ed enti di previdenza; Francia, Germania e Spagna hanno dati provvisori nello snapshot.",
-        "en": "Total general-government expenditure, Eurostat code `gov_10a_exp`, as a percentage of GDP. It includes central, regional and local government and social-security funds; France, Germany and Spain are provisional in the snapshot."
+        "it": "Eurostat gov_10a_exp, settore S13, spesa totale TE. Il grafico mostra Finlandia, Francia, Belgio, Italia, Germania, Spagna, Irlanda e UE-27; la tabella riporta tutti i 27 paesi, ordinati per quota. La quota non misura qualità o efficienza dei servizi.",
+        "en": "Eurostat gov_10a_exp, sector S13, total expenditure TE. The chart shows Finland, France, Belgium, Italy, Germany, Spain, Ireland and EU-27; the table contains all 27 countries, ordered by share. The share does not measure service quality or efficiency."
       },
       "chart": {
-        "kind": "bars",
+        "kind": "dots",
         "title": {
-          "it": "Spesa pubblica in rapporto al PIL, 2024",
-          "en": "Public spending relative to GDP, 2024"
+          "it": "Italia nel confronto europeo",
+          "en": "Italy in the European comparison"
         },
         "unit": {
-          "it": "% del PIL",
-          "en": "% of GDP"
+          "it": "% del PIL · 2024 · selezione; tabella con tutti i 27 paesi",
+          "en": "% of GDP · 2024 · selection; all 27 countries in the table"
         },
         "rows": [
+          {
+            "label": {
+              "it": "Finlandia",
+              "en": "Finland"
+            },
+            "value": 57.7
+          },
+          {
+            "label": {
+              "it": "Francia",
+              "en": "France"
+            },
+            "value": 57.3
+          },
+          {
+            "label": {
+              "it": "Belgio",
+              "en": "Belgium"
+            },
+            "value": 54.1
+          },
           {
             "label": {
               "it": "Italia",
               "en": "Italy"
             },
-            "value": 50.4,
-            "highlight": true
+            "value": 50.4
+          },
+          {
+            "label": {
+              "it": "Germania",
+              "en": "Germany"
+            },
+            "value": 49.4
           },
           {
             "label": {
@@ -72,6 +99,430 @@
               "en": "EU-27"
             },
             "value": 48.8
+          },
+          {
+            "label": {
+              "it": "Spagna",
+              "en": "Spain"
+            },
+            "value": 45.5
+          },
+          {
+            "label": {
+              "it": "Irlanda",
+              "en": "Ireland"
+            },
+            "value": 22.4
+          }
+        ],
+        "tableRows": [
+          {
+            "label": {
+              "it": "Finlandia",
+              "en": "Finland"
+            },
+            "value": 57.7
+          },
+          {
+            "label": {
+              "it": "Francia",
+              "en": "France"
+            },
+            "value": 57.3
+          },
+          {
+            "label": {
+              "it": "Austria",
+              "en": "Austria"
+            },
+            "value": 55.2
+          },
+          {
+            "label": {
+              "it": "Belgio",
+              "en": "Belgium"
+            },
+            "value": 54.1
+          },
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 50.4
+          },
+          {
+            "label": {
+              "it": "Svezia",
+              "en": "Sweden"
+            },
+            "value": 50
+          },
+          {
+            "label": {
+              "it": "Germania",
+              "en": "Germany"
+            },
+            "value": 49.4
+          },
+          {
+            "label": {
+              "it": "Polonia",
+              "en": "Poland"
+            },
+            "value": 49.4
+          },
+          {
+            "label": {
+              "it": "Grecia",
+              "en": "Greece"
+            },
+            "value": 48.2
+          },
+          {
+            "label": {
+              "it": "Croazia",
+              "en": "Croatia"
+            },
+            "value": 48
+          },
+          {
+            "label": {
+              "it": "Slovacchia",
+              "en": "Slovakia"
+            },
+            "value": 47.5
+          },
+          {
+            "label": {
+              "it": "Danimarca",
+              "en": "Denmark"
+            },
+            "value": 47.3
+          },
+          {
+            "label": {
+              "it": "Ungheria",
+              "en": "Hungary"
+            },
+            "value": 47.1
+          },
+          {
+            "label": {
+              "it": "Lussemburgo",
+              "en": "Luxembourg"
+            },
+            "value": 46.8
+          },
+          {
+            "label": {
+              "it": "Slovenia",
+              "en": "Slovenia"
+            },
+            "value": 46.5
+          },
+          {
+            "label": {
+              "it": "Lettonia",
+              "en": "Latvia"
+            },
+            "value": 45.6
+          },
+          {
+            "label": {
+              "it": "Spagna",
+              "en": "Spain"
+            },
+            "value": 45.5
+          },
+          {
+            "label": {
+              "it": "Paesi Bassi",
+              "en": "Netherlands"
+            },
+            "value": 44.4
+          },
+          {
+            "label": {
+              "it": "Estonia",
+              "en": "Estonia"
+            },
+            "value": 44
+          },
+          {
+            "label": {
+              "it": "Romania",
+              "en": "Romania"
+            },
+            "value": 43.3
+          },
+          {
+            "label": {
+              "it": "Cechia",
+              "en": "Czechia"
+            },
+            "value": 42.9
+          },
+          {
+            "label": {
+              "it": "Portogallo",
+              "en": "Portugal"
+            },
+            "value": 42.4
+          },
+          {
+            "label": {
+              "it": "Lituania",
+              "en": "Lithuania"
+            },
+            "value": 39.4
+          },
+          {
+            "label": {
+              "it": "Bulgaria",
+              "en": "Bulgaria"
+            },
+            "value": 39.2
+          },
+          {
+            "label": {
+              "it": "Cipro",
+              "en": "Cyprus"
+            },
+            "value": 38.3
+          },
+          {
+            "label": {
+              "it": "Malta",
+              "en": "Malta"
+            },
+            "value": 37.3
+          },
+          {
+            "label": {
+              "it": "Irlanda",
+              "en": "Ireland"
+            },
+            "value": 22.4
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "È sempre stato così?",
+        "en": "Has it always been like this?"
+      },
+      "answer": {
+        "it": "Nel 2024 la spesa italiana è il 50,4% del PIL. La linea permette di confrontare tutti gli anni disponibili con l’aggregato UE-27, pari al 48,8% nello stesso anno.",
+        "en": "In 2024, Italian spending is 50.4% of GDP. The line compares every available year with the EU-27 aggregate, at 48.8% in the same year."
+      },
+      "figure": {
+        "it": "50,4%",
+        "en": "50.4%"
+      },
+      "unit": {
+        "it": "spesa sul PIL · Italia 2024",
+        "en": "spending as a share of GDP · Italy 2024"
+      },
+      "bridge": {
+        "it": "Il totale si compone di funzioni diverse, che non vanno sommate di nuovo al totale.",
+        "en": "The total consists of different functions, which should not be added to the total again."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10a_exp?lang=EN&freq=A&unit=PC_GDP&sector=S13&na_item=TE&sinceTimePeriod=2000",
+      "sourcePath": "public/data/europe.json#/series/TOTAL/PC_GDP",
+      "method": {
+        "it": "Serie annuale; non interpolare i valori mancanti e non collegare punti attraverso una discontinuità metodologica marcata dalla fonte.",
+        "en": "Annual series; do not interpolate missing values or connect points across a methodological break flagged by the source."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spesa pubblica nel tempo",
+          "en": "Public spending over time"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "series": [
+          {
+            "points": [
+              {
+                "x": "2000",
+                "y": 46.4
+              },
+              {
+                "x": "2001",
+                "y": 47.1
+              },
+              {
+                "x": "2002",
+                "y": 46.5
+              },
+              {
+                "x": "2003",
+                "y": 47
+              },
+              {
+                "x": "2004",
+                "y": 46.7
+              },
+              {
+                "x": "2005",
+                "y": 47.1
+              },
+              {
+                "x": "2006",
+                "y": 47.6
+              },
+              {
+                "x": "2007",
+                "y": 46.6
+              },
+              {
+                "x": "2008",
+                "y": 47.8
+              },
+              {
+                "x": "2009",
+                "y": 51.1
+              },
+              {
+                "x": "2010",
+                "y": 49.8
+              },
+              {
+                "x": "2011",
+                "y": 49
+              },
+              {
+                "x": "2012",
+                "y": 50.5
+              },
+              {
+                "x": "2013",
+                "y": 50.9
+              },
+              {
+                "x": "2014",
+                "y": 50.7
+              },
+              {
+                "x": "2015",
+                "y": 50.2
+              },
+              {
+                "x": "2016",
+                "y": 49
+              },
+              {
+                "x": "2017",
+                "y": 48.8
+              },
+              {
+                "x": "2018",
+                "y": 48.3
+              },
+              {
+                "x": "2019",
+                "y": 48.4
+              },
+              {
+                "x": "2020",
+                "y": 56.8
+              },
+              {
+                "x": "2021",
+                "y": 56
+              },
+              {
+                "x": "2022",
+                "y": 54.9
+              },
+              {
+                "x": "2023",
+                "y": 53.6
+              },
+              {
+                "x": "2024",
+                "y": 50.4
+              }
+            ],
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            }
+          },
+          {
+            "points": [
+              {
+                "x": "2010",
+                "y": 50.7
+              },
+              {
+                "x": "2011",
+                "y": 49.3
+              },
+              {
+                "x": "2012",
+                "y": 50
+              },
+              {
+                "x": "2013",
+                "y": 50
+              },
+              {
+                "x": "2014",
+                "y": 49.3
+              },
+              {
+                "x": "2015",
+                "y": 48.3
+              },
+              {
+                "x": "2016",
+                "y": 47.5
+              },
+              {
+                "x": "2017",
+                "y": 46.9
+              },
+              {
+                "x": "2018",
+                "y": 46.6
+              },
+              {
+                "x": "2019",
+                "y": 46.6
+              },
+              {
+                "x": "2020",
+                "y": 52.8
+              },
+              {
+                "x": "2021",
+                "y": 51.1
+              },
+              {
+                "x": "2022",
+                "y": 49.1
+              },
+              {
+                "x": "2023",
+                "y": 48.8
+              },
+              {
+                "x": "2024",
+                "y": 48.8
+              }
+            ],
+            "name": {
+              "it": "UE-27",
+              "en": "EU-27"
+            }
           }
         ]
       }
@@ -79,8 +530,8 @@
     {
       "key": "functions",
       "question": {
-        "it": "In quali funzioni l’Italia spende una quota maggiore o minore del PIL rispetto all’UE?",
-        "en": "In which functions does Italy spend a larger or smaller share of GDP than the EU?"
+        "it": "In quali voci si concentra la differenza?",
+        "en": "Which functions account for the difference?"
       },
       "answer": {
         "it": "La protezione sociale pesa 1,8 punti di PIL in più in Italia; i servizi pubblici generali 1,7 in più. Sanità e istruzione pesano ciascuna 0,7 punti in meno. Le differenze riguardano la quota sul PIL, non la qualità dei servizi.",
@@ -95,11 +546,11 @@
         "en": "social protection: Italy minus EU-27 · 2024"
       },
       "bridge": {
-        "it": "Il confronto tra funzioni è uno sguardo sul 2024; la serie mostra come è cambiata nel tempo la spesa in rapporto al PIL.",
-        "en": "The comparison by function is a snapshot of 2024; the series shows how spending relative to GDP has changed over time."
+        "it": "Le tavole ufficiali permettono di controllare definizioni, anni e valori per ciascuna funzione.",
+        "en": "Official tables let readers check definitions, years and values for each function."
       },
       "source": "Eurostat",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table",
       "sourcePath": "public/data/europe.json#/series",
       "method": {
         "it": "Calcolo del portale: quota italiana meno aggregato UE-27 per ciascuna funzione COFOG, nello stesso anno 2024 e per l’intera PA. Otto differenze maggiori per valore assoluto nel grafico; tutte le dieci funzioni nella tabella. Non sono differenze pro capite né misure di efficacia.",
@@ -300,225 +751,7 @@
           }
         ]
       }
-    },
-    {
-      "key": "history",
-      "question": {
-        "it": "Come è cambiata nel tempo la spesa pubblica italiana rispetto al PIL?",
-        "en": "How has Italian public spending as a share of GDP changed over time?"
-      },
-      "answer": {
-        "it": "Nel 2024 la spesa italiana è il 50,4% del PIL. La linea permette di confrontare tutti gli anni disponibili con l’aggregato UE-27, pari al 48,8% nello stesso anno.",
-        "en": "In 2024, Italian spending is 50.4% of GDP. The line compares every available year with the EU-27 aggregate, at 48.8% in the same year."
-      },
-      "figure": {
-        "it": "50,4%",
-        "en": "50.4%"
-      },
-      "unit": {
-        "it": "spesa sul PIL · Italia 2024",
-        "en": "spending as a share of GDP · Italy 2024"
-      },
-      "bridge": {
-        "it": "",
-        "en": ""
-      },
-      "source": "Eurostat",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/europe.json#/series/TOTAL/PC_GDP",
-      "method": {
-        "it": "Serie annuale; non interpolare i valori mancanti e non collegare punti attraverso una discontinuità metodologica marcata dalla fonte.",
-        "en": "Annual series; do not interpolate missing values or connect points across a methodological break flagged by the source."
-      },
-      "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Spesa pubblica nel tempo",
-          "en": "Public spending over time"
-        },
-        "unit": {
-          "it": "% del PIL",
-          "en": "% of GDP"
-        },
-        "series": [
-          {
-            "points": [
-              {
-                "x": "2000",
-                "y": 46.4
-              },
-              {
-                "x": "2001",
-                "y": 47.1
-              },
-              {
-                "x": "2002",
-                "y": 46.5
-              },
-              {
-                "x": "2003",
-                "y": 47
-              },
-              {
-                "x": "2004",
-                "y": 46.7
-              },
-              {
-                "x": "2005",
-                "y": 47.1
-              },
-              {
-                "x": "2006",
-                "y": 47.6
-              },
-              {
-                "x": "2007",
-                "y": 46.6
-              },
-              {
-                "x": "2008",
-                "y": 47.8
-              },
-              {
-                "x": "2009",
-                "y": 51.1
-              },
-              {
-                "x": "2010",
-                "y": 49.8
-              },
-              {
-                "x": "2011",
-                "y": 49
-              },
-              {
-                "x": "2012",
-                "y": 50.5
-              },
-              {
-                "x": "2013",
-                "y": 50.9
-              },
-              {
-                "x": "2014",
-                "y": 50.7
-              },
-              {
-                "x": "2015",
-                "y": 50.2
-              },
-              {
-                "x": "2016",
-                "y": 49
-              },
-              {
-                "x": "2017",
-                "y": 48.8
-              },
-              {
-                "x": "2018",
-                "y": 48.3
-              },
-              {
-                "x": "2019",
-                "y": 48.4
-              },
-              {
-                "x": "2020",
-                "y": 56.8
-              },
-              {
-                "x": "2021",
-                "y": 56
-              },
-              {
-                "x": "2022",
-                "y": 54.9
-              },
-              {
-                "x": "2023",
-                "y": 53.6
-              },
-              {
-                "x": "2024",
-                "y": 50.4
-              }
-            ],
-            "name": {
-              "it": "Italia",
-              "en": "Italy"
-            }
-          },
-          {
-            "points": [
-              {
-                "x": "2010",
-                "y": 50.7
-              },
-              {
-                "x": "2011",
-                "y": 49.3
-              },
-              {
-                "x": "2012",
-                "y": 50
-              },
-              {
-                "x": "2013",
-                "y": 50
-              },
-              {
-                "x": "2014",
-                "y": 49.3
-              },
-              {
-                "x": "2015",
-                "y": 48.3
-              },
-              {
-                "x": "2016",
-                "y": 47.5
-              },
-              {
-                "x": "2017",
-                "y": 46.9
-              },
-              {
-                "x": "2018",
-                "y": 46.6
-              },
-              {
-                "x": "2019",
-                "y": 46.6
-              },
-              {
-                "x": "2020",
-                "y": 52.8
-              },
-              {
-                "x": "2021",
-                "y": 51.1
-              },
-              {
-                "x": "2022",
-                "y": 49.1
-              },
-              {
-                "x": "2023",
-                "y": 48.8
-              },
-              {
-                "x": "2024",
-                "y": 48.8
-              }
-            ],
-            "name": {
-              "it": "UE-27",
-              "en": "EU-27"
-            }
-          }
-        ]
-      }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

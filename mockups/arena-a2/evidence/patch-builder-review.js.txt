@@ -1,0 +1,14 @@
+﻿const fs=require('node:fs');
+const file=process.argv[2];
+let text=fs.readFileSync(file,'utf8');
+const oldIt="`Le classi oltre 100.000 € comprendono l’1,8% dei contribuenti e il 22,6% dell’IRPEF netta. Quelle da 20.000 a 35.000 € comprendono il 34,1% dei contribuenti e il 28,7% dell’imposta.`";
+const newIt="`La fascia da 20.000 a 35.000 € rappresenta la quota più ampia dell’IRPEF netta dichiarata: 28,7%, con il 34,1% dei contribuenti. Sopra 100.000 €, l’1,8% dei contribuenti rappresenta il 22,6% dell’imposta.`";
+const oldEn="`Classes above €100,000 contain 1.8% of taxpayers and account for 22.6% of net IRPEF. Classes from €20,000 to €35,000 contain 34.1% of taxpayers and account for 28.7% of the tax.`";
+const newEn="`The €20,000–€35,000 band accounts for the largest share of declared net IRPEF: 28.7%, with 34.1% of taxpayers. Above €100,000, 1.8% of taxpayers account for 22.6% of the tax.`";
+if(!text.includes(oldIt)||!text.includes(oldEn))throw Error('Q3 answer text not found');
+text=text.replace(oldIt,newIt).replace(oldEn,newEn);
+const line="const placementBands=facts.mef.classes.map(item=>{const bounds=boundsFor(item);return {label:{it:item.label+' €',en:bounds.lower===null?'Below €1,000':bounds.upper===null?`Over €${bounds.lower.toLocaleString('en-US')}`:bounds.lower===bounds.upper?`€${bounds.lower.toLocaleString('en-US')}`:`€${bounds.lower.toLocaleString('en-US')} to €${bounds.upper.toLocaleString('en-US')}`},sourceLabel:item.label,...bounds,taxpayerCount:item.taxpayers,netTaxAmountEuro:item.netTaxEuro,averageNetTaxPerTaxpayer:item.meanNetTaxPerTaxpayer===null?null:number(item.meanNetTaxPerTaxpayer,2)}});";
+const replacement="function englishEur(value){return value<0?`−€${Math.abs(value).toLocaleString('en-US')}`:`€${value.toLocaleString('en-US')}`;}\nconst placementBands=facts.mef.classes.map(item=>{const bounds=boundsFor(item);return {label:{it:item.label+' €',en:bounds.lower===null?`Below ${englishEur(bounds.upper)}`:bounds.upper===null?`Over ${englishEur(bounds.lower)}`:bounds.lower===bounds.upper?englishEur(bounds.lower):`${englishEur(bounds.lower)} to ${englishEur(bounds.upper)}`},sourceLabel:item.label,...bounds,taxpayerCount:item.taxpayers,netTaxAmountEuro:item.netTaxEuro,averageNetTaxPerTaxpayer:item.meanNetTaxPerTaxpayer===null?null:number(item.meanNetTaxPerTaxpayer,2)}});";
+if(!text.includes(line))throw Error('placement band builder not found');
+text=text.replace(line,replacement);
+fs.writeFileSync(file,text);

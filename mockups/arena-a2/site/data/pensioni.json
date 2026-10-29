@@ -9,8 +9,8 @@
     "en": "People"
   },
   "lead": {
-    "it": "Nel 2024 Eurostat registra 350,4 miliardi di euro di spesa pensionistica ESSPROS in Italia.",
-    "en": "In 2024, Eurostat records €350.4 billion in ESSPROS pension expenditure in Italy."
+    "it": "Nel 2024 le pensioni assorbono il 15,91% del PIL italiano, contro il 12,62% nell’UE-27 (dato provvisorio). In Italia sono 350,4 miliardi di euro.",
+    "en": "In 2024 pensions account for 15.91% of Italian GDP, compared with 12.62% in the EU-27 (provisional). Italian expenditure is €350.4 billion."
   },
   "related": [
     "ricchezza",
@@ -22,56 +22,281 @@
     {
       "key": "peso",
       "question": {
-        "it": "Quanto vale la spesa per le pensioni?",
-        "en": "How much is spent on pensions?"
+        "it": "Quanto pesano le pensioni?",
+        "en": "How much do pensions weigh?"
       },
       "answer": {
-        "it": "Nel 2024 la spesa pensionistica ESSPROS è stata di 350,367 miliardi di euro.",
-        "en": "In 2024, ESSPROS pension expenditure was €350.367 billion."
+        "it": "Nel 2024 le pensioni assorbono il 15,91% del PIL italiano, contro il 12,62% nell’UE-27 (dato provvisorio). In Italia sono 350,4 miliardi di euro.",
+        "en": "In 2024 pensions account for 15.91% of Italian GDP, compared with 12.62% in the EU-27 (provisional). Italian expenditure is €350.4 billion."
       },
       "figure": {
-        "it": "350,4 mld €",
-        "en": "€350.4bn"
+        "it": "15,91% del PIL",
+        "en": "15.91% of GDP"
       },
       "unit": {
-        "it": "miliardi di euro · 2024",
-        "en": "billion euros · 2024"
+        "it": "pensioni ESSPROS · 2024",
+        "en": "ESSPROS pensions · 2024"
       },
       "bridge": {
-        "it": "Il totale dà la misura della spesa; le categorie indicano quali voci ESSPROS sono coperte.",
-        "en": "The total shows the scale of spending; the categories indicate which ESSPROS items are covered."
+        "it": "Il peso sul PIL cambia anche quando cambia il PIL. Guardiamo l’intera serie.",
+        "en": "The share also changes when GDP changes. Here is the full series."
       },
       "source": "Eurostat · ESSPROS",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/pensions.json#/expenditure",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_pens?lang=EN&freq=A&spdepb=TOTAL&spdepm=TOTAL&unit=PC_GDP&sinceTimePeriod=2000",
+      "sourcePath": "public/data/europe.json#/series/pensions/PC_GDP",
       "method": {
-        "it": "Totale della funzione pensioni, convertito da euro: il dato comprende vecchiaia, superstiti e invalidità secondo ESSPROS. La spesa è nominale e non misura da sola il potere d’acquisto. Fonte ufficiale. Il residuo rispetto alle tre categorie coperte è 39,0 miliardi, calcolo del portale, senza etichetta ufficiale disponibile nello snapshot.",
-        "en": "Total for the pensions function, converted to euros: the figure covers old age, survivors and disability under ESSPROS. It is nominal expenditure and does not by itself measure purchasing power. Official source. The remainder after the three covered categories is €39.0 billion, a portal calculation with no official label available in the snapshot."
+        "it": "Eurostat spr_exp_pens, spdepb=TOTAL e spdepm=TOTAL: stessa definizione ESSPROS per Italia e UE-27. La quota UE 2024 è provvisoria. Non sono le sole pensioni pagate dal bilancio dello Stato. Il totale italiano in euro coincide nei due snapshot.",
+        "en": "Eurostat spr_exp_pens, spdepb=TOTAL and spdepm=TOTAL: the same ESSPROS definition for Italy and EU-27. The EU 2024 share is provisional. These are not only pensions paid from the State budget. The Italian euro total matches in both snapshots."
       },
       "chart": {
-        "kind": "bars",
+        "kind": "dots",
+        "digits": 2,
         "title": {
-          "it": "Spesa pensionistica: gli ultimi due anni",
-          "en": "Pension expenditure: the latest two years"
+          "it": "Pensioni: stessa definizione, stesso anno",
+          "en": "Pensions: same definition, same year"
         },
         "unit": {
-          "it": "miliardi di euro",
-          "en": "billion euros"
+          "it": "% del PIL · 2024",
+          "en": "% of GDP · 2024"
         },
         "rows": [
           {
             "label": {
-              "it": "2023",
-              "en": "2023"
+              "it": "Italia",
+              "en": "Italy"
             },
-            "value": 331.851
+            "value": 15.91
           },
           {
             "label": {
-              "it": "2024",
-              "en": "2024"
+              "it": "UE-27 · provvisorio",
+              "en": "EU-27 · provisional"
             },
-            "value": 350.367
+            "value": 12.62
+          }
+        ]
+      }
+    },
+    {
+      "key": "storia",
+      "question": {
+        "it": "Come è cambiato questo peso?",
+        "en": "How has this share changed?"
+      },
+      "answer": {
+        "it": "In Italia il peso passa dal 13,76% del PIL nel 2000 al 15,91% nel 2024. Nel 2020 raggiunge il 17,53%: una quota più alta può dipendere anche da un PIL più basso.",
+        "en": "In Italy the share rises from 13.76% of GDP in 2000 to 15.91% in 2024. It reaches 17.53% in 2020: a higher share can also reflect lower GDP."
+      },
+      "figure": {
+        "it": "13,76 → 15,91%",
+        "en": "13.76 → 15.91%"
+      },
+      "unit": {
+        "it": "del PIL · 2000–2024",
+        "en": "of GDP · 2000–2024"
+      },
+      "bridge": {
+        "it": "Il totale cresce, ma quali prestazioni sono coperte nelle categorie ufficiali?",
+        "en": "The total grows, but which benefits appear in the covered official categories?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_pens?lang=EN&freq=A&spdepb=TOTAL&spdepm=TOTAL&unit=PC_GDP&sinceTimePeriod=2000",
+      "sourcePath": "public/data/europe.json#/series/pensions/PC_GDP",
+      "method": {
+        "it": "Punti annuali osservati, non interpolati. Italia dal 2000, UE-27 dal 2008. Le quote UE sono stimate nel 2008–2019 e nel 2022–2023, provvisorie nel 2020–2021 e 2024. Il rapporto non separa le variazioni delle pensioni da quelle del PIL.",
+        "en": "Observed annual points, without interpolation. Italy starts in 2000, EU-27 in 2008. EU shares are estimated in 2008–2019 and 2022–2023, provisional in 2020–2021 and 2024. The ratio does not separate changes in pensions from changes in GDP."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spesa pensionistica in rapporto al PIL",
+          "en": "Pension expenditure relative to GDP"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "points": [
+              {
+                "x": "2000",
+                "y": 13.76
+              },
+              {
+                "x": "2001",
+                "y": 13.67
+              },
+              {
+                "x": "2002",
+                "y": 13.92
+              },
+              {
+                "x": "2003",
+                "y": 13.99
+              },
+              {
+                "x": "2004",
+                "y": 13.95
+              },
+              {
+                "x": "2005",
+                "y": 14.01
+              },
+              {
+                "x": "2006",
+                "y": 13.92
+              },
+              {
+                "x": "2007",
+                "y": 13.88
+              },
+              {
+                "x": "2008",
+                "y": 14.23
+              },
+              {
+                "x": "2009",
+                "y": 15.34
+              },
+              {
+                "x": "2010",
+                "y": 15.36
+              },
+              {
+                "x": "2011",
+                "y": 15.35
+              },
+              {
+                "x": "2012",
+                "y": 15.93
+              },
+              {
+                "x": "2013",
+                "y": 16.39
+              },
+              {
+                "x": "2014",
+                "y": 16.36
+              },
+              {
+                "x": "2015",
+                "y": 16.35
+              },
+              {
+                "x": "2016",
+                "y": 15.92
+              },
+              {
+                "x": "2017",
+                "y": 15.72
+              },
+              {
+                "x": "2018",
+                "y": 15.71
+              },
+              {
+                "x": "2019",
+                "y": 15.83
+              },
+              {
+                "x": "2020",
+                "y": 17.53
+              },
+              {
+                "x": "2021",
+                "y": 16.19
+              },
+              {
+                "x": "2022",
+                "y": 15.48
+              },
+              {
+                "x": "2023",
+                "y": 15.49
+              },
+              {
+                "x": "2024",
+                "y": 15.91
+              }
+            ]
+          },
+          {
+            "name": "UE-27",
+            "points": [
+              {
+                "x": "2008",
+                "y": 11.81
+              },
+              {
+                "x": "2009",
+                "y": 12.76
+              },
+              {
+                "x": "2010",
+                "y": 12.72
+              },
+              {
+                "x": "2011",
+                "y": 12.67
+              },
+              {
+                "x": "2012",
+                "y": 12.93
+              },
+              {
+                "x": "2013",
+                "y": 13.15
+              },
+              {
+                "x": "2014",
+                "y": 13.12
+              },
+              {
+                "x": "2015",
+                "y": 12.97
+              },
+              {
+                "x": "2016",
+                "y": 12.88
+              },
+              {
+                "x": "2017",
+                "y": 12.68
+              },
+              {
+                "x": "2018",
+                "y": 12.6
+              },
+              {
+                "x": "2019",
+                "y": 12.59
+              },
+              {
+                "x": "2020",
+                "y": 13.53
+              },
+              {
+                "x": "2021",
+                "y": 12.78
+              },
+              {
+                "x": "2022",
+                "y": 12.22
+              },
+              {
+                "x": "2023",
+                "y": 12.31
+              },
+              {
+                "x": "2024",
+                "y": 12.62
+              }
+            ]
           }
         ]
       }
@@ -79,8 +304,8 @@
     {
       "key": "composizione",
       "question": {
-        "it": "Quali categorie sono comprese nel dettaglio disponibile?",
-        "en": "Which categories are included in the available breakdown?"
+        "it": "Quali pensioni formano il totale?",
+        "en": "Which pensions make up the total?"
       },
       "answer": {
         "it": "Nel 2024 le tre categorie coperte sommano 311,394 miliardi; il residuo rispetto al totale è 38,973 miliardi.",
@@ -95,11 +320,11 @@
         "en": "billion in covered categories · 2024"
       },
       "bridge": {
-        "it": "Il totale e le categorie si riferiscono al 2024; la serie mostra come è cambiato il totale negli anni.",
-        "en": "The total and categories refer to 2024; the series shows how the total changed over the years."
+        "it": "I conteggi di persone sono un’altra misura: come si confrontano?",
+        "en": "People counts are a different measure: how do they compare?"
       },
       "source": "Eurostat · ESSPROS",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.IT?format=SDMX-CSV",
       "sourcePath": "public/data/pensions.json#/expenditure/34",
       "method": {
         "it": "Vecchiaia, superstiti e invalidità sono le etichette ufficiali presenti nello snapshot. La loro somma, 311,394 miliardi, e il residuo di 38,973 miliardi rispetto al totale sono calcoli del portale; il residuo non viene rinominato né attribuito a una categoria.",
@@ -141,201 +366,10 @@
       }
     },
     {
-      "key": "storia",
-      "question": {
-        "it": "Come è cambiata la spesa pensionistica nel tempo?",
-        "en": "How has pension spending changed over time?"
-      },
-      "answer": {
-        "it": "La spesa nominale è passata da 90,166 miliardi nel 1990 a 350,367 nel 2024.",
-        "en": "Nominal expenditure rose from €90.166 billion in 1990 to €350.367 billion in 2024."
-      },
-      "figure": {
-        "it": "90,166 → 350,367 mld €",
-        "en": "€90.166 → 350.367bn"
-      },
-      "unit": {
-        "it": "miliardi di euro · 1990–2024",
-        "en": "billion euros · 1990–2024"
-      },
-      "bridge": {
-        "it": "La serie segue l’importo della spesa; un conteggio distinto mostra quante persone risultano pensionate nel 2024.",
-        "en": "The series tracks the amount spent; a separate count shows how many people are counted as pensioners in 2024."
-      },
-      "source": "Eurostat · ESSPROS",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/pensions.json#/expenditure",
-      "method": {
-        "it": "Punti annuali osservati, in euro correnti. La linea non separa variazioni dei prezzi e dei volumi e non attribuisce cause. Fonte ufficiale.",
-        "en": "Observed annual points in current euros. The line does not separate price and volume changes or attribute causes. Official source."
-      },
-      "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Spesa pensionistica totale",
-          "en": "Total pension expenditure"
-        },
-        "unit": {
-          "it": "miliardi di euro",
-          "en": "billion euros"
-        },
-        "series": [
-          {
-            "name": {
-              "it": "Italia",
-              "en": "Italy"
-            },
-            "points": [
-              {
-                "x": "1990",
-                "y": 90.166
-              },
-              {
-                "x": "1991",
-                "y": 99.935
-              },
-              {
-                "x": "1992",
-                "y": 111.71
-              },
-              {
-                "x": "1993",
-                "y": 118.755
-              },
-              {
-                "x": "1994",
-                "y": 127.881
-              },
-              {
-                "x": "1995",
-                "y": 132.456
-              },
-              {
-                "x": "1996",
-                "y": 144.881
-              },
-              {
-                "x": "1997",
-                "y": 156.538
-              },
-              {
-                "x": "1998",
-                "y": 158.178
-              },
-              {
-                "x": "1999",
-                "y": 167.193
-              },
-              {
-                "x": "2000",
-                "y": 171.274
-              },
-              {
-                "x": "2001",
-                "y": 178.874
-              },
-              {
-                "x": "2002",
-                "y": 188.663
-              },
-              {
-                "x": "2003",
-                "y": 195.708
-              },
-              {
-                "x": "2004",
-                "y": 203.269
-              },
-              {
-                "x": "2005",
-                "y": 210.038
-              },
-              {
-                "x": "2006",
-                "y": 217.16
-              },
-              {
-                "x": "2007",
-                "y": 225.104
-              },
-              {
-                "x": "2008",
-                "y": 233.841
-              },
-              {
-                "x": "2009",
-                "y": 243.066
-              },
-              {
-                "x": "2010",
-                "y": 248.597
-              },
-              {
-                "x": "2011",
-                "y": 254.347
-              },
-              {
-                "x": "2012",
-                "y": 260.102
-              },
-              {
-                "x": "2013",
-                "y": 265.657
-              },
-              {
-                "x": "2014",
-                "y": 267.592
-              },
-              {
-                "x": "2015",
-                "y": 271.89
-              },
-              {
-                "x": "2016",
-                "y": 271.484
-              },
-              {
-                "x": "2017",
-                "y": 274.178
-              },
-              {
-                "x": "2018",
-                "y": 279.234
-              },
-              {
-                "x": "2019",
-                "y": 285.612
-              },
-              {
-                "x": "2020",
-                "y": 292.692
-              },
-              {
-                "x": "2021",
-                "y": 298.337
-              },
-              {
-                "x": "2022",
-                "y": 309.254
-              },
-              {
-                "x": "2023",
-                "y": 331.851
-              },
-              {
-                "x": "2024",
-                "y": 350.367
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
       "key": "persone",
       "question": {
-        "it": "Quante persone sono conteggiate come pensionati?",
-        "en": "How many people are counted as pensioners?"
+        "it": "Quanti pensionati e quanti occupati?",
+        "en": "How many pensioners and employed people?"
       },
       "answer": {
         "it": "Nel 2024 Eurostat conta 15,8 milioni di pensionati; gli occupati tra 15 e 64 anni sono 23,2 milioni.",
@@ -350,11 +384,11 @@
         "en": "pensioners · people counted once · 2024"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "Sono conteggi di popolazioni diverse, non un rapporto di finanziamento.",
+        "en": "These are counts of different populations, not a funding ratio."
       },
       "source": "Eurostat · beneficiari ESSPROS e indagine sulle forze di lavoro",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table",
       "sourcePath": "public/data/pensions.json#/workersAndPensioners",
       "method": {
         "it": "I pensionati sono persone con almeno una pensione, contate una volta; gli occupati sono la media annua per età 15–64. Le definizioni e rilevazioni differiscono: non si deduce da questi conteggi chi finanzia le prestazioni. Fonte ufficiale.",
@@ -386,7 +420,24 @@
             "value": 23.15
           }
         ]
-      }
+      },
+      "sourceLinks": [
+        {
+          "label": {
+            "it": "Beneficiari: spr_pns_ben",
+            "en": "Beneficiaries: spr_pns_ben"
+          },
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table"
+        },
+        {
+          "label": {
+            "it": "Occupati: lfsi_emp_a",
+            "en": "Employment: lfsi_emp_a"
+          },
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table"
+        }
+      ]
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

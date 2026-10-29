@@ -9,8 +9,8 @@
     "en": "The State"
   },
   "lead": {
-    "it": "Nel 2025, lo Stato ha pagato 843,9 miliardi dei 941,6 autorizzati: 97,7 miliardi non risultano pagati entro l’anno.",
-    "en": "In 2025, the State paid €843.9 billion of the €941.6 billion authorised: €97.7 billion were not recorded as paid within the year."
+    "it": "Nel 2025 il rendiconto registra 941,6 miliardi di euro di spese autorizzate definitivamente e 843,9 miliardi pagati nell’anno.",
+    "en": "In 2025, the accounts record €941.6 billion in final authorised spending and €843.9 billion paid during the year."
   },
   "related": [
     "home",
@@ -20,31 +20,31 @@
     {
       "key": "execution",
       "question": {
-        "it": "Lo Stato paga quello che autorizza?",
-        "en": "Does the State pay what it authorises?"
+        "it": "Quanto è stato pagato dell’autorizzato?",
+        "en": "How much of the authorised amount was paid?"
       },
       "answer": {
-        "it": "Nel 2025, sono stati pagati 843,9 miliardi dei 941,6 autorizzati; la differenza è 97,7 miliardi.",
-        "en": "In 2025, €843.9 billion were paid out of €941.6 billion authorised; the difference is €97.7 billion."
+        "it": "Nel 2025, su 941,6 miliardi di euro di spese autorizzate definitivamente, 843,9 miliardi sono stati pagati nell’anno. Il pagato è riferito alla competenza dell’anno.",
+        "en": "In 2025, of €941.6 billion in final authorised spending, €843.9 billion was paid during the year. The paid amount is charged to that year."
       },
       "figure": {
-        "it": "97,7",
-        "en": "97.7"
+        "it": "843,9 mld",
+        "en": "€843.9bn"
       },
       "unit": {
         "it": "miliardi di euro · 2025",
         "en": "€ billion · 2025"
       },
       "bridge": {
-        "it": "Non pagato entro l’anno non significa risparmio: possono esserci pagamenti successivi.",
-        "en": "Not paid within the year does not mean saved: payments may happen later."
+        "it": "La differenza non è automaticamente un risparmio: indica quanto non è stato pagato nell’anno.",
+        "en": "The difference is not automatically a saving: it is the amount not paid during that year."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
       "sourcePath": "public/data/execution.json#/budgetExecution/14",
       "method": {
-        "it": "Somma dei capitoli di spesa finale, escluso il rimborso dei prestiti. Pagato di competenza: pagamenti riferiti alle spese dell’anno. La differenza è un calcolo del portale. La differenza di 97,7 miliardi usa gli importi arrotondati mostrati: 941,6 meno 843,9. È un calcolo illustrativo del portale; sui valori non arrotondati la differenza è 97,6 miliardi.",
-        "en": "Sum of final spending chapters, excluding loan repayments. Competence payments are payments recorded for that year’s spending. The difference is calculated by the portal. The €97.7 billion gap uses the displayed rounded amounts: 941.6 minus 843.9. This is an illustrative portal calculation; using unrounded amounts gives €97.6 billion."
+        "it": "Somma delle categorie del rendiconto, escluso il rimborso delle passività finanziarie (codice 61). Importi definitivi e pagamenti in conto competenza, convertiti in miliardi di euro.",
+        "en": "Sum of account categories, excluding repayment of financial liabilities (code 61). Final amounts and payments against current-year appropriations, converted to € billions."
       },
       "chart": {
         "kind": "bars",
@@ -53,21 +53,21 @@
           "en": "Authorised and paid"
         },
         "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
+          "it": "miliardi di euro · 2025",
+          "en": "€ billion · 2025"
         },
         "rows": [
           {
             "label": {
-              "it": "Autorizzato",
-              "en": "Authorised"
+              "it": "Autorizzato definitivamente",
+              "en": "Finally authorised"
             },
             "value": 941.6
           },
           {
             "label": {
-              "it": "Pagato nell’anno",
-              "en": "Paid in the year"
+              "it": "Pagato in conto competenza",
+              "en": "Paid against current-year appropriations"
             },
             "value": 843.9
           }
@@ -77,16 +77,16 @@
     {
       "key": "history",
       "question": {
-        "it": "Come è cambiato il rapporto tra autorizzato e pagato?",
-        "en": "How has the relationship between authorised and paid spending changed?"
+        "it": "E negli altri anni?",
+        "en": "What about other years?"
       },
       "answer": {
-        "it": "Nel 2025 il pagato è stato il 89,6% dell’autorizzato; nel 2020 era il 81,6%.",
-        "en": "In 2025, payments were 89.6% of authorised spending; in 2020, they were 81.6%."
+        "it": "La serie dal 2011 al 2025 affianca autorizzazioni definitive e pagamenti in conto competenza. Nell’ultimo anno: 941,6 miliardi autorizzati e 843,9 pagati.",
+        "en": "The series from 2011 to 2025 places final authorisations and payments against current-year appropriations side by side. In the latest year: €941.6 billion authorised and €843.9 billion paid."
       },
       "figure": {
-        "it": "89,6",
-        "en": "89.6"
+        "it": "2025",
+        "en": "2025"
       },
       "unit": {
         "it": "percentuale dell’autorizzato · 2020–2025",
@@ -100,85 +100,153 @@
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
       "sourcePath": "public/data/execution.json#/budgetExecution",
       "method": {
-        "it": "Il grafico usa gli anni disponibili nello snapshot. Le percentuali non sono riportate quando mancano le voci.",
-        "en": "The chart uses years available in the snapshot. Percentages are omitted when the source values are missing."
+        "it": "Serie annuale dal rendiconto BDAP. Rimborso passività finanziarie escluso; pagamenti di competenza e autorizzazioni definitive convertiti in miliardi di euro.",
+        "en": "Annual BDAP account series. Repayment of financial liabilities excluded; current-year payments and final authorisations converted to € billions."
       },
       "chart": {
         "kind": "line",
         "title": {
-          "it": "Pagato in percentuale dell’autorizzato",
-          "en": "Paid as a percentage of authorised spending"
+          "it": "Autorizzazioni definitive e pagamenti in conto competenza",
+          "en": "Final authorisations and payments against current-year appropriations"
         },
         "unit": {
-          "it": "percentuale",
-          "en": "percent"
+          "it": "miliardi di euro",
+          "en": "€ billion"
         },
         "series": [
           {
             "name": {
-              "it": "Pagato / autorizzato",
-              "en": "Paid / authorised"
+              "it": "Autorizzato definitivamente",
+              "en": "Finally authorised"
             },
             "points": [
               {
                 "x": "2011",
-                "y": 87.3
+                "y": 539.3
               },
               {
                 "x": "2012",
-                "y": 88.9
+                "y": 555.3
               },
               {
                 "x": "2013",
-                "y": 87.3
+                "y": 600
               },
               {
                 "x": "2014",
-                "y": 84.9
+                "y": 620.8
               },
               {
                 "x": "2015",
-                "y": 87.7
+                "y": 624.7
               },
               {
                 "x": "2016",
-                "y": 86.2
+                "y": 610.5
               },
               {
                 "x": "2017",
-                "y": 85.8
+                "y": 631.7
               },
               {
                 "x": "2018",
-                "y": 86.5
+                "y": 628.4
               },
               {
                 "x": "2019",
-                "y": 88.2
+                "y": 642.2
               },
               {
                 "x": "2020",
-                "y": 81.6
+                "y": 875
               },
               {
                 "x": "2021",
-                "y": 87.8
+                "y": 871.8
               },
               {
                 "x": "2022",
-                "y": 87.2
+                "y": 883.3
               },
               {
                 "x": "2023",
-                "y": 89.5
+                "y": 906.1
               },
               {
                 "x": "2024",
-                "y": 90.2
+                "y": 923.3
               },
               {
                 "x": "2025",
-                "y": 89.6
+                "y": 941.6
+              }
+            ]
+          },
+          {
+            "name": {
+              "it": "Pagato in conto competenza",
+              "en": "Paid against current-year appropriations"
+            },
+            "points": [
+              {
+                "x": "2011",
+                "y": 471
+              },
+              {
+                "x": "2012",
+                "y": 493.5
+              },
+              {
+                "x": "2013",
+                "y": 523.9
+              },
+              {
+                "x": "2014",
+                "y": 526.8
+              },
+              {
+                "x": "2015",
+                "y": 548.1
+              },
+              {
+                "x": "2016",
+                "y": 526.3
+              },
+              {
+                "x": "2017",
+                "y": 542.3
+              },
+              {
+                "x": "2018",
+                "y": 543.7
+              },
+              {
+                "x": "2019",
+                "y": 566.3
+              },
+              {
+                "x": "2020",
+                "y": 713.6
+              },
+              {
+                "x": "2021",
+                "y": 765.2
+              },
+              {
+                "x": "2022",
+                "y": 770.6
+              },
+              {
+                "x": "2023",
+                "y": 810.8
+              },
+              {
+                "x": "2024",
+                "y": 832.7
+              },
+              {
+                "x": "2025",
+                "y": 843.9
               }
             ]
           }
@@ -188,84 +256,268 @@
     {
       "key": "categories",
       "question": {
-        "it": "Quali sono le principali voci di spesa?",
-        "en": "What are the largest spending items?"
+        "it": "Quali voci hanno quote pagate più basse?",
+        "en": "Which items have the lowest paid shares?"
       },
       "answer": {
-        "it": "Nel 2025, i trasferimenti correnti alle amministrazioni pubbliche sono la voce più grande, con 376,3 miliardi autorizzati.",
-        "en": "In 2025, current transfers to public administrations were the largest item, with €376.3 billion authorised."
+        "it": "Nel 2025, la quota più bassa tra le categorie con autorizzazione positiva è 0%: risultano pagati zero euro in conto competenza su circa 318,6 milioni autorizzati per «FONDI DA RIPARTIRE IN CONTO CAPITALE».",
+        "en": "In 2025, the lowest share among categories with positive authorisation is 0%: zero euros were paid against current-year appropriations out of about €318.6 million authorised for “FONDI DA RIPARTIRE IN CONTO CAPITALE”."
       },
       "figure": {
-        "it": "376,3",
-        "en": "376.3"
+        "it": "0,0%",
+        "en": "0.0%"
       },
       "unit": {
-        "it": "miliardi di euro · 2025",
-        "en": "€ billion · 2025"
+        "it": "quota pagata in conto competenza / autorizzazione definitiva · 2025",
+        "en": "paid against current-year appropriations / final authorisation · 2025"
       },
       "bridge": {
-        "it": "Il nome ufficiale BDAP resta disponibile insieme alla descrizione della voce.",
-        "en": "The official BDAP name remains available with the item description."
+        "it": "La quota misura l’esecuzione nell’anno e non dice se l’importo verrà pagato in seguito.",
+        "en": "The share measures execution in that year and does not say whether the amount will be paid later."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
       "sourcePath": "public/data/execution.json#/budgetExecution/14/categories",
       "method": {
-        "it": "Voci del rendiconto, al netto del rimborso dei prestiti. I valori sono previsioni definitive, non pagamenti.",
-        "en": "Account items, excluding loan repayments. Values are final authorisations, not payments."
+        "it": "Per categoria: pagato in conto competenza diviso autorizzazione definitiva, per 100. Sono incluse voci con importo autorizzato positivo; codice 61 escluso. Ordinamento crescente. I nomi riportano le denominazioni ufficiali BDAP.",
+        "en": "For each item: payment against current-year appropriations divided by final authorisation, times 100. Items with positive authorisation are included; code 61 excluded. Sorted ascending. Names follow official BDAP labels."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Principali voci autorizzate",
-          "en": "Largest authorised items"
+          "it": "Le quote pagate più basse",
+          "en": "The lowest paid shares"
         },
         "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
+          "it": "percentuale dell’autorizzazione definitiva",
+          "en": "percent of final authorisation"
         },
         "rows": [
           {
             "label": {
-              "it": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE",
-              "en": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE"
+              "it": "FONDI DA RIPARTIRE IN CONTO CAPITALE · 27",
+              "en": "FONDI DA RIPARTIRE IN CONTO CAPITALE · 27"
             },
-            "value": 376.3
+            "value": 0,
+            "amount": 318630152
           },
           {
             "label": {
-              "it": "REDDITI DA LAVORO DIPENDENTE",
-              "en": "REDDITI DA LAVORO DIPENDENTE"
+              "it": "FONDI DA RIPARTIRE DI PARTE CORRENTE · 13",
+              "en": "FONDI DA RIPARTIRE DI PARTE CORRENTE · 13"
             },
-            "value": 119.2
+            "value": 24.6,
+            "amount": 1328808966
           },
           {
             "label": {
-              "it": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE",
-              "en": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE"
+              "it": "CONTRIBUTI AGLI INVESTIMENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 24",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 24"
             },
-            "value": 110.4
+            "value": 42.2,
+            "amount": 355920952
           },
           {
             "label": {
-              "it": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI",
-              "en": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI"
+              "it": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE · 22",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE · 22"
             },
-            "value": 104.8
+            "value": 56.9,
+            "amount": 46952395714
           },
           {
             "label": {
-              "it": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE",
-              "en": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE"
+              "it": "ACQUISIZIONI DI ATTIVITA' FINANZIARIE · 31",
+              "en": "ACQUISIZIONI DI ATTIVITA' FINANZIARIE · 31"
             },
-            "value": 81.8
+            "value": 68.1,
+            "amount": 3246012258
           },
           {
             "label": {
-              "it": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE",
-              "en": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE"
+              "it": "INVESTIMENTI FISSI LORDI E ACQUISTI DI TERRENI · 21",
+              "en": "INVESTIMENTI FISSI LORDI E ACQUISTI DI TERRENI · 21"
             },
-            "value": 47
+            "value": 70.4,
+            "amount": 14654977598.260002
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI A ESTERO · 25",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI A ESTERO · 25"
+            },
+            "value": 84.1,
+            "amount": 618489176
+          },
+          {
+            "label": {
+              "it": "ALTRI TRASFERIMENTI IN CONTO CAPITALE · 26",
+              "en": "ALTRI TRASFERIMENTI IN CONTO CAPITALE · 26"
+            },
+            "value": 88.2,
+            "amount": 4523643215
+          }
+        ],
+        "tableRows": [
+          {
+            "label": {
+              "it": "FONDI DA RIPARTIRE IN CONTO CAPITALE · 27",
+              "en": "FONDI DA RIPARTIRE IN CONTO CAPITALE · 27"
+            },
+            "value": 0,
+            "amount": 318630152
+          },
+          {
+            "label": {
+              "it": "FONDI DA RIPARTIRE DI PARTE CORRENTE · 13",
+              "en": "FONDI DA RIPARTIRE DI PARTE CORRENTE · 13"
+            },
+            "value": 24.6,
+            "amount": 1328808966
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 24",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 24"
+            },
+            "value": 42.2,
+            "amount": 355920952
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE · 22",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI AD AMMINISTRAZIONI PUBBLICHE · 22"
+            },
+            "value": 56.9,
+            "amount": 46952395714
+          },
+          {
+            "label": {
+              "it": "ACQUISIZIONI DI ATTIVITA' FINANZIARIE · 31",
+              "en": "ACQUISIZIONI DI ATTIVITA' FINANZIARIE · 31"
+            },
+            "value": 68.1,
+            "amount": 3246012258
+          },
+          {
+            "label": {
+              "it": "INVESTIMENTI FISSI LORDI E ACQUISTI DI TERRENI · 21",
+              "en": "INVESTIMENTI FISSI LORDI E ACQUISTI DI TERRENI · 21"
+            },
+            "value": 70.4,
+            "amount": 14654977598.260002
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI A ESTERO · 25",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI A ESTERO · 25"
+            },
+            "value": 84.1,
+            "amount": 618489176
+          },
+          {
+            "label": {
+              "it": "ALTRI TRASFERIMENTI IN CONTO CAPITALE · 26",
+              "en": "ALTRI TRASFERIMENTI IN CONTO CAPITALE · 26"
+            },
+            "value": 88.2,
+            "amount": 4523643215
+          },
+          {
+            "label": {
+              "it": "CONSUMI INTERMEDI · 2",
+              "en": "CONSUMI INTERMEDI · 2"
+            },
+            "value": 89,
+            "amount": 18090500887.659996
+          },
+          {
+            "label": {
+              "it": "REDDITI DA LAVORO DIPENDENTE · 1",
+              "en": "REDDITI DA LAVORO DIPENDENTE · 1"
+            },
+            "value": 89.7,
+            "amount": 119194411083.46
+          },
+          {
+            "label": {
+              "it": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE · 4",
+              "en": "TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE · 4"
+            },
+            "value": 90.1,
+            "amount": 376269871806.07
+          },
+          {
+            "label": {
+              "it": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI · 9",
+              "en": "INTERESSI PASSIVI E ALTRI ONERI FINANZIARI · 9"
+            },
+            "value": 90.9,
+            "amount": 104769499855.89
+          },
+          {
+            "label": {
+              "it": "TRASFERIMENTI CORRENTI A ESTERO · 7",
+              "en": "TRASFERIMENTI CORRENTI A ESTERO · 7"
+            },
+            "value": 92.4,
+            "amount": 1837144148.18
+          },
+          {
+            "label": {
+              "it": "TRASFERIMENTI CORRENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 5",
+              "en": "TRASFERIMENTI CORRENTI A FAMIGLIE E ISTITUZIONI SOCIALI PRIVATE · 5"
+            },
+            "value": 92.5,
+            "amount": 15982174081.85
+          },
+          {
+            "label": {
+              "it": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE · 23",
+              "en": "CONTRIBUTI AGLI INVESTIMENTI AD IMPRESE · 23"
+            },
+            "value": 93.9,
+            "amount": 81840226904
+          },
+          {
+            "label": {
+              "it": "ALTRE USCITE CORRENTI · 12",
+              "en": "ALTRE USCITE CORRENTI · 12"
+            },
+            "value": 93.9,
+            "amount": 3297525424.12
+          },
+          {
+            "label": {
+              "it": "TRASFERIMENTI CORRENTI A IMPRESE · 6",
+              "en": "TRASFERIMENTI CORRENTI A IMPRESE · 6"
+            },
+            "value": 94.4,
+            "amount": 10032259669.14
+          },
+          {
+            "label": {
+              "it": "IMPOSTE PAGATE SULLA PRODUZIONE · 3",
+              "en": "IMPOSTE PAGATE SULLA PRODUZIONE · 3"
+            },
+            "value": 95.6,
+            "amount": 6306008967.82
+          },
+          {
+            "label": {
+              "it": "RISORSE PROPRIE UE · 8",
+              "en": "RISORSE PROPRIE UE · 8"
+            },
+            "value": 96.3,
+            "amount": 21560000000
+          },
+          {
+            "label": {
+              "it": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE · 10",
+              "en": "RIMBORSI E POSTE CORRETTIVE DELLE ENTRATE · 10"
+            },
+            "value": 99.6,
+            "amount": 110387514399.55
           }
         ]
       }
@@ -273,49 +525,49 @@
     {
       "key": "revenue",
       "question": {
-        "it": "Quanto delle entrate accertate è stato riscosso?",
-        "en": "How much assessed revenue was collected?"
+        "it": "E delle entrate previste, quanto è stato riscosso?",
+        "en": "How much of forecast revenue was collected?"
       },
       "answer": {
-        "it": "Nel 2025, il rendiconto registra 728,4 miliardi riscossi su 783,2 accertati.",
-        "en": "In 2025, the account records €728.4 billion collected out of €783.2 billion assessed."
+        "it": "Nel 2025, sono stati riscossi 728,4 miliardi di euro su 754,6 miliardi di entrate previste in via definitiva. Il riscosso non è il solo versato in Tesoreria.",
+        "en": "In 2025, €728.4 billion was collected out of €754.6 billion in final forecast revenue. “Collected” is not limited to amounts paid into the Treasury."
       },
       "figure": {
-        "it": "728,4",
-        "en": "728.4"
+        "it": "728,4 mld",
+        "en": "€728.4bn"
       },
       "unit": {
-        "it": "miliardi di euro · 2025",
-        "en": "€ billion · 2025"
+        "it": "riscosso su previsione definitiva · miliardi di euro · 2025",
+        "en": "collected out of final forecast · € billion · 2025"
       },
       "bridge": {
-        "it": "La differenza non misura l’evasione fiscale.",
-        "en": "The difference is not a measure of tax evasion."
+        "it": "Riscosso e versato sono fasi diverse. La differenza non misura l’evasione fiscale.",
+        "en": "Collected and paid into the Treasury are separate stages. The difference does not measure tax evasion."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
       "sourcePath": "public/data/execution.json#/revenueCollection/14",
       "method": {
-        "it": "Accertato e riscosso sono grandezze del rendiconto; il portale somma le categorie escludendo i nuovi prestiti.",
-        "en": "Assessed and collected are account measures; the portal sums categories excluding new borrowing."
+        "it": "Totali delle entrate definitive e riscosse, sommati per categoria ed esclusa l’accensione di prestiti (codice 4). Il riscosso comprende versato in Tesoreria più riscosso in attesa di trasferimento; non si usa l’accertato come sostituto della previsione.",
+        "en": "Final forecast and collected revenue summed by category, excluding borrowing (code 4). Collected includes Treasury payments plus collected amounts awaiting transfer; assessed revenue is not used as a substitute for the forecast."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Entrate accertate e riscosse",
-          "en": "Assessed and collected revenue"
+          "it": "Entrate previste definitivamente e riscosse",
+          "en": "Final forecast and collected revenue"
         },
         "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
+          "it": "miliardi di euro · 2025",
+          "en": "€ billion · 2025"
         },
         "rows": [
           {
             "label": {
-              "it": "Accertate",
-              "en": "Assessed"
+              "it": "Previste definitivamente",
+              "en": "Final forecast"
             },
-            "value": 783.2
+            "value": 754.6
           },
           {
             "label": {
@@ -327,5 +579,7 @@
         ]
       }
     }
-  ]
+  ],
+  "revision": 3,
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

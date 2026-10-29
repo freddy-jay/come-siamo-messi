@@ -1,4 +1,7 @@
-﻿Passaggio,Dove controllare
-Fonte,Ente statistico ufficiale
-Dataset,Codice e definizione
-Snapshot,File JSON e data di aggiornamento
+﻿Tema,File usato,Controllo della fonte
+Bilancio e pagamenti,Snapshot JSON · state-account.json,Metadati e fonte ufficiale
+Ricchezza delle famiglie,Snapshot JSON · wealth.json,Metadati e fonte ufficiale
+Confronti europei,Snapshot JSON · europe.json,Metadati e fonte ufficiale
+Redditi e IRPEF,Snapshot JSON · income.json,Metadati e fonte ufficiale
+Conti territoriali,Snapshot JSON · territorial-accounts.json,Metadati e fonte ufficiale
+Benzina nel modello di un euro,Snapshot JSON · euro-journey.json,Metadati e fonte ufficiale

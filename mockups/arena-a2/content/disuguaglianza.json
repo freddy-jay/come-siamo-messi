@@ -9,8 +9,8 @@
     "en": "People"
   },
   "lead": {
-    "it": "Nel 2025, l’indice di Gini dei redditi disponibili in Italia è 31,0 su 100; nell’UE-27 è 29,2.",
-    "en": "In 2025, Italy’s disposable-income Gini index was 31.0 out of 100; the EU-27 was 29.2."
+    "it": "Nel 2025 il 20% più ricco ha ricevuto 5,13 volte il reddito del 20% più povero in Italia; nell’UE-27 il rapporto è 4,62.",
+    "en": "In 2025, the richest 20% received 5.13 times the income of the poorest 20% in Italy; the EU-27 ratio was 4.62."
   },
   "related": [
     "redditi",
@@ -20,43 +20,43 @@
   ],
   "sections": [
     {
-      "key": "gini",
+      "key": "distanza",
       "question": {
-        "it": "Quanto è diseguale il reddito in Italia?",
-        "en": "How unequal are incomes in Italy?"
+        "it": "Quanto distano i redditi alti da quelli bassi?",
+        "en": "How far apart are high and low incomes?"
       },
       "answer": {
-        "it": "Nel 2025 l’indice di Gini è 31,0 in Italia e 29,2 nell’UE-27. Zero indica redditi uguali; valori più alti indicano maggiore disuguaglianza.",
-        "en": "In 2025 the Gini index was 31.0 in Italy and 29.2 in the EU-27. Zero means equal incomes; higher values mean greater inequality."
+        "it": "Nel 2025 il reddito disponibile equivalente del quinto più ricco è 5,13 volte quello del quinto più povero in Italia; nell’UE-27 è 4,62. L’Italia è 6ª su 27 per rapporto S80/S20, calcolo del portale.",
+        "en": "In 2025, equivalised disposable income in the richest fifth was 5.13 times that of the poorest fifth in Italy; the EU-27 ratio was 4.62. Italy ranked 6th of 27 on S80/S20, a portal calculation."
       },
       "figure": {
-        "it": "31,0",
-        "en": "31.0"
+        "it": "5,13 volte",
+        "en": "5.13 times"
       },
       "unit": {
-        "it": "indice di Gini su 100 · 2025",
-        "en": "Gini index out of 100 · 2025"
+        "it": "rapporto S80/S20 · indagine 2025",
+        "en": "S80/S20 ratio · 2025 survey"
       },
       "bridge": {
-        "it": "Il Gini riassume la distribuzione in un indice: come si è mosso negli anni?",
-        "en": "Gini summarises distribution in one index: how has it moved over time?"
+        "it": "Il confronto mostra la distanza in un anno; la serie mostra se questa distanza si sta riducendo.",
+        "en": "The comparison shows the gap in one year; the time series shows whether it is narrowing."
       },
       "source": "Eurostat · EU-SILC",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/inequality.json#/gini",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di11?lang=en",
+      "sourcePath": "evidence/eurostat-ilc_di11-all.json#/freq=A,age=TOTAL,sex=T,unit=RAT,time=2025",
       "method": {
-        "it": "Il Gini misura la disuguaglianza del reddito disponibile equivalente, considerando dimensione e composizione familiare. Non descrive le quote dei singoli gruppi e non è il rapporto S80/S20. Differenza di 1,8 punti rispetto all’UE-27: calcolo del portale sui valori pubblicati. Fonte ufficiale.",
-        "en": "Gini measures inequality in equivalised disposable income, accounting for household size and composition. It does not show shares held by groups and is not the S80/S20 ratio. The 1.8-point difference from the EU-27 is a portal calculation from published values. Official source."
+        "it": "S80/S20 è il rapporto fra il reddito disponibile equivalente totale del 20% più ricco (quinto superiore) e quello del 20% più povero (quinto inferiore). I redditi sono quelli del 2024, rilevati nell’indagine 2025. Il rango discendente fra i 27 Stati UE è calcolo del portale; un valore più alto segnala una distanza maggiore, non un giudizio sulla qualità del paese. LT è provvisorio; alcune celle hanno note di discontinuità. Fonte ufficiale: Eurostat, codice ilc_di11.",
+        "en": "S80/S20 is the ratio between the total equivalised disposable income of the richest 20% (top quintile) and that of the poorest 20% (bottom quintile). The income data refer to 2024 and were collected in the 2025 survey. The descending rank among the 27 EU Member States is a portal calculation; a higher value means a larger gap, not a judgement about a country. LT is provisional; some cells carry time-series-break flags. Official source: Eurostat, code ilc_di11."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Indice di Gini del reddito disponibile",
-          "en": "Disposable-income Gini index"
+          "it": "Rapporto S80/S20 per reddito disponibile equivalente",
+          "en": "S80/S20 ratio for equivalised disposable income"
         },
         "unit": {
-          "it": "punti su 100 · 2025",
-          "en": "points out of 100 · 2025"
+          "it": "rapporto · indagine 2025",
+          "en": "ratio · 2025 survey"
         },
         "rows": [
           {
@@ -64,56 +64,275 @@
               "it": "Italia",
               "en": "Italy"
             },
-            "value": 31
+            "value": 5.13
           },
           {
             "label": {
               "it": "UE-27",
               "en": "EU-27"
             },
-            "value": 29.2
+            "value": 4.62
           }
-        ]
+        ],
+        "tableRows": [
+          {
+            "label": {
+              "it": "1. Bulgaria",
+              "en": "1. Bulgaria"
+            },
+            "value": 6.94,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "2. Lettonia",
+              "en": "2. Latvia"
+            },
+            "value": 6.68,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "3. Lituania",
+              "en": "3. Lithuania"
+            },
+            "value": 6.54,
+            "flag": "p"
+          },
+          {
+            "label": {
+              "it": "4. Spagna",
+              "en": "4. Spain"
+            },
+            "value": 5.24,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "5. Grecia",
+              "en": "5. Greece"
+            },
+            "value": 5.17,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "6. Italia",
+              "en": "6. Italy"
+            },
+            "value": 5.13,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "7. Estonia",
+              "en": "7. Estonia"
+            },
+            "value": 5.07,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "8. Portogallo",
+              "en": "8. Portugal"
+            },
+            "value": 4.86,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "9. Croazia",
+              "en": "9. Croatia"
+            },
+            "value": 4.78,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "10. Francia",
+              "en": "10. France"
+            },
+            "value": 4.74,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "11. Germania",
+              "en": "11. Germany"
+            },
+            "value": 4.68,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "12. Ungheria",
+              "en": "12. Hungary"
+            },
+            "value": 4.68,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "13. Cipro",
+              "en": "13. Cyprus"
+            },
+            "value": 4.6,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "14. Lussemburgo",
+              "en": "14. Luxembourg"
+            },
+            "value": 4.6,
+            "flag": "b"
+          },
+          {
+            "label": {
+              "it": "15. Svezia",
+              "en": "15. Sweden"
+            },
+            "value": 4.58,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "16. Malta",
+              "en": "16. Malta"
+            },
+            "value": 4.49,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "17. Romania",
+              "en": "17. Romania"
+            },
+            "value": 4.37,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "18. Austria",
+              "en": "18. Austria"
+            },
+            "value": 4.25,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "19. Danimarca",
+              "en": "19. Denmark"
+            },
+            "value": 4.12,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "20. Finlandia",
+              "en": "20. Finland"
+            },
+            "value": 3.93,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "21. Irlanda",
+              "en": "21. Ireland"
+            },
+            "value": 3.89,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "22. Paesi Bassi",
+              "en": "22. Netherlands"
+            },
+            "value": 3.76,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "23. Polonia",
+              "en": "23. Poland"
+            },
+            "value": 3.63,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "24. Slovenia",
+              "en": "24. Slovenia"
+            },
+            "value": 3.55,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "25. Cechia",
+              "en": "25. Czechia"
+            },
+            "value": 3.34,
+            "flag": null
+          },
+          {
+            "label": {
+              "it": "26. Slovacchia",
+              "en": "26. Slovakia"
+            },
+            "value": 3.27,
+            "flag": "b"
+          },
+          {
+            "label": {
+              "it": "27. Belgio",
+              "en": "27. Belgium"
+            },
+            "value": 3.25,
+            "flag": null
+          }
+        ],
+        "digits": 2
       }
     },
     {
       "key": "storia",
       "question": {
-        "it": "Come è cambiato il Gini dal 2014?",
-        "en": "How has Gini changed since 2014?"
+        "it": "Questa distanza si sta riducendo?",
+        "en": "Is this gap getting smaller?"
       },
       "answer": {
-        "it": "In Italia l’indice è passato da 32,4 nel 2014 a 31,0 nel 2025; la serie UE-27 copre lo stesso periodo.",
-        "en": "Italy’s index moved from 32.4 in 2014 to 31.0 in 2025; the EU-27 series covers the same period."
+        "it": "In Italia il rapporto è sceso da 5,38 nel 2010 a 5,13 nel 2025, dopo un massimo di 6,27 nel 2016. Nell’UE-27 è passato da 4,89 a 4,62.",
+        "en": "Italy’s ratio fell from 5.38 in 2010 to 5.13 in 2025, after peaking at 6.27 in 2016. The EU-27 ratio moved from 4.89 to 4.62."
       },
       "figure": {
-        "it": "2014–2025",
-        "en": "2014–2025"
+        "it": "5,13",
+        "en": "5.13"
       },
       "unit": {
-        "it": "serie annuale · Gini su 100",
-        "en": "annual series · Gini out of 100"
+        "it": "rapporto S80/S20 · indagine 2025",
+        "en": "S80/S20 ratio · 2025 survey"
       },
       "bridge": {
-        "it": "Un altro indicatore risponde a una domanda diversa: quante persone sono sotto una soglia relativa?",
-        "en": "Another indicator answers a different question: how many people are below a relative threshold?"
+        "it": "Il rapporto confronta soltanto i due estremi; le quote mostrano come si divide il reddito fra tutti e cinque i quinti.",
+        "en": "The ratio compares only the two ends; the shares show how income is split across all five quintiles."
       },
       "source": "Eurostat · EU-SILC",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/inequality.json#/gini",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di11?geo=IT&lang=en",
+      "sourcePath": "evidence/eurostat-ilc_di11.json#/Italy; evidence/eurostat-ilc_di11-eu27.json#/EU27_2020",
       "method": {
-        "it": "Serie Eurostat EU-SILC completa, 2014–2025. La fonte segnala una discontinuità della serie UE-27 nel 2020: il grafico interrompe quella linea e non collega i due lati come se fossero confrontabili. Le variazioni non dimostrano una causa.",
-        "en": "Complete Eurostat EU-SILC series, 2014–2025. The source flags a break in the EU-27 series in 2020: the chart interrupts that line rather than joining the two sides as fully comparable. Changes do not establish a cause."
+        "it": "Serie annuale Eurostat dal 2010, primo anno con Italia e UE-27 entrambe disponibili. Dati dell’indagine EU-SILC; l’anno osservato corrisponde ai redditi dell’anno precedente. Per l’UE-27, le osservazioni 2014–2018 sono segnalate da Eurostat come stimate; la serie completa e i contrassegni originali sono conservati nell’evidenza. Non si attribuisce una causa alle variazioni.",
+        "en": "Annual Eurostat series from 2010, the first year available for both Italy and the EU-27. EU-SILC survey data; each survey year refers to income from the previous year. Eurostat flags EU-27 observations for 2014–2018 as estimated; the full series and original flags are preserved in the evidence. The changes are not attributed to a cause."
       },
       "chart": {
         "kind": "line",
         "title": {
-          "it": "Indice di Gini del reddito disponibile",
-          "en": "Disposable-income Gini index"
+          "it": "Rapporto S80/S20 nel tempo",
+          "en": "S80/S20 ratio over time"
         },
         "unit": {
-          "it": "punti su 100",
-          "en": "points out of 100"
+          "it": "rapporto",
+          "en": "ratio"
         },
         "series": [
           {
@@ -123,55 +342,70 @@
             },
             "points": [
               {
+                "x": "2010",
+                "y": 5.38
+              },
+              {
+                "x": "2011",
+                "y": 5.73
+              },
+              {
+                "x": "2012",
+                "y": 5.64
+              },
+              {
+                "x": "2013",
+                "y": 5.85
+              },
+              {
                 "x": "2014",
-                "y": 32.4
+                "y": 5.78
               },
               {
                 "x": "2015",
-                "y": 32.4
+                "y": 5.84
               },
               {
                 "x": "2016",
-                "y": 33.1
+                "y": 6.27
               },
               {
                 "x": "2017",
-                "y": 32.7
+                "y": 5.92
               },
               {
                 "x": "2018",
-                "y": 33.4
+                "y": 6.09
               },
               {
                 "x": "2019",
-                "y": 32.8
+                "y": 6.01
               },
               {
                 "x": "2020",
-                "y": 32.5
+                "y": 5.75
               },
               {
                 "x": "2021",
-                "y": 32.9
+                "y": 5.86
               },
               {
                 "x": "2022",
-                "y": 32.7
+                "y": 5.62
               },
               {
                 "x": "2023",
-                "y": 31.5
+                "y": 5.27
               },
               {
                 "x": "2024",
-                "y": 32.2
+                "y": 5.53
               },
               {
                 "x": "2025",
-                "y": 31
+                "y": 5.13
               }
-            ],
-            "breaks": []
+            ]
           },
           {
             "name": {
@@ -180,120 +414,501 @@
             },
             "points": [
               {
+                "x": "2010",
+                "y": 4.89
+              },
+              {
+                "x": "2011",
+                "y": 4.99
+              },
+              {
+                "x": "2012",
+                "y": 4.98
+              },
+              {
+                "x": "2013",
+                "y": 5.05
+              },
+              {
                 "x": "2014",
-                "y": 30.9
+                "y": 5.22
               },
               {
                 "x": "2015",
-                "y": 30.8
+                "y": 5.22
               },
               {
                 "x": "2016",
-                "y": 30.6
+                "y": 5.16
               },
               {
                 "x": "2017",
-                "y": 30.3
+                "y": 5.03
               },
               {
                 "x": "2018",
-                "y": 30.4
+                "y": 5.05
               },
               {
                 "x": "2019",
-                "y": 30.1
+                "y": 4.99
               },
               {
                 "x": "2020",
-                "y": 30
+                "y": 4.89
               },
               {
                 "x": "2021",
-                "y": 30.2
+                "y": 4.98
               },
               {
                 "x": "2022",
-                "y": 29.6
+                "y": 4.74
               },
               {
                 "x": "2023",
-                "y": 29.6
+                "y": 4.72
               },
               {
                 "x": "2024",
-                "y": 29.4
+                "y": 4.66
               },
               {
                 "x": "2025",
-                "y": 29.2
+                "y": 4.62
               }
-            ],
-            "breaks": [
-              "2020"
             ]
           }
-        ],
-        "breaks": [
-          "2020"
+        ]
+      }
+    },
+    {
+      "key": "quinti",
+      "question": {
+        "it": "Come si dividono 100 euro di reddito?",
+        "en": "How is €100 of income divided?"
+      },
+      "answer": {
+        "it": "Su 100 € di reddito disponibile equivalente in Italia, il quinto più povero ne riceve 7,5; il secondo 13,2; il terzo 17,7; il quarto 22,9; il quinto più ricco 38,7.",
+        "en": "Out of every €100 of equivalised disposable income in Italy, the poorest fifth receives €7.5; the second €13.2; the third €17.7; the fourth €22.9; and the richest fifth €38.7."
+      },
+      "figure": {
+        "it": "38,7 €",
+        "en": "€38.7"
+      },
+      "unit": {
+        "it": "quota del reddito disponibile equivalente · indagine 2025",
+        "en": "share of equivalised disposable income · 2025 survey"
+      },
+      "bridge": {
+        "it": "Le quote descrivono la distribuzione del reddito. Ora guardiamo alla quota di persone sotto una soglia relativa.",
+        "en": "These shares describe how income is distributed. Next is the share of people below a relative threshold."
+      },
+      "source": "Eurostat · EU-SILC",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di01?geo=IT&lang=en",
+      "sourcePath": "evidence/eurostat-ilc_di01.json#/time=2025,statinfo=SHARE,quant_inc=QU1..QU5",
+      "method": {
+        "it": "Eurostat ordina le persone in cinque gruppi di uguale numerosità secondo il reddito disponibile equivalente (reddito familiare dopo imposte e trasferimenti, corretto per dimensione e composizione della famiglia). Le quote pubblicate sommano 100,0% dopo arrotondamento a un decimale. Il rapporto S80/S20 è calcolato sui valori non arrotondati: 38,7 diviso 7,5 non lo ricostruisce esattamente. Anno d’indagine 2025, redditi 2024. Codice Eurostat ilc_di01.",
+        "en": "Eurostat sorts people into five equally sized groups by equivalised disposable income (household income after taxes and transfers, adjusted for household size and composition). The published shares add to 100.0% after rounding to one decimal. S80/S20 uses unrounded values, so dividing 38.7 by 7.5 does not reproduce it exactly. Survey year 2025, income year 2024. Eurostat code ilc_di01."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Quota del reddito per quinto della popolazione",
+          "en": "Income share by population quintile"
+        },
+        "unit": {
+          "it": "euro ogni 100 € · indagine 2025",
+          "en": "euros per €100 · 2025 survey"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Quinto più povero",
+              "en": "Poorest fifth"
+            },
+            "value": 7.5
+          },
+          {
+            "label": {
+              "it": "2° quinto",
+              "en": "Second fifth"
+            },
+            "value": 13.2
+          },
+          {
+            "label": {
+              "it": "3° quinto",
+              "en": "Third fifth"
+            },
+            "value": 17.7
+          },
+          {
+            "label": {
+              "it": "4° quinto",
+              "en": "Fourth fifth"
+            },
+            "value": 22.9
+          },
+          {
+            "label": {
+              "it": "Quinto più ricco",
+              "en": "Richest fifth"
+            },
+            "value": 38.7
+          }
         ]
       }
     },
     {
       "key": "poverta",
       "question": {
-        "it": "Quante persone sono a rischio di povertà?",
+        "it": "Quanti sono a rischio di povertà?",
         "en": "How many people are at risk of poverty?"
       },
       "answer": {
-        "it": "Nel 2025 è a rischio di povertà il 18,6% delle persone in Italia, contro il 16,3% nell’UE-27. La soglia è il 60% del reddito disponibile equivalente mediano nazionale: è una misura relativa.",
-        "en": "In 2025, 18.6% of people in Italy were at risk of poverty, compared with 16.3% in the EU-27. The threshold is 60% of national median equivalised disposable income: this is a relative measure."
+        "it": "Nell’indagine 2025, il 18,6% delle persone in Italia e il 16,3% nell’UE-27 era sotto la soglia relativa. Per una persona sola, la soglia italiana annua era 13.237 €.",
+        "en": "In the 2025 survey, 18.6% of people in Italy and 16.3% in the EU-27 were below the relative threshold. For a single adult, Italy’s annual threshold was €13,237."
       },
       "figure": {
         "it": "18,6%",
         "en": "18.6%"
       },
       "unit": {
-        "it": "popolazione · anno d’indagine 2025",
-        "en": "population · 2025 survey year"
+        "it": "persone · indagine 2025; redditi 2024",
+        "en": "people · 2025 survey; 2024 income"
       },
       "bridge": {
-        "it": "La soglia è relativa al reddito mediano nazionale, non una misura diretta del benessere materiale.",
-        "en": "The threshold is relative to national median income, not a direct measure of material well-being."
+        "it": "La soglia dipende dal reddito mediano nazionale: indica un reddito basso rispetto agli altri, non misura da sola le condizioni materiali.",
+        "en": "The threshold depends on the national median income: it indicates low income relative to others and does not by itself measure material living conditions."
       },
       "source": "Eurostat · EU-SILC",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/inequality.json#/poverty",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/view/ilc_li02/default/table?lang=en",
+      "sourcePath": "evidence/eurostat-ilc_li02-it-rate-below60.json#/; evidence/eurostat-ilc_li02-eu-rate-below60.json#/; evidence/eurostat-ilc_li01-it-threshold-below60.json#/",
       "method": {
-        "it": "Quota con reddito disponibile equivalente sotto il 60% della mediana nazionale. L’anno d’indagine 2025 si riferisce ai redditi 2024. È una percentuale pubblicata, non un conteggio assoluto. Fonte ufficiale.",
-        "en": "Share with equivalised disposable income below 60% of the national median. Survey year 2025 refers to 2024 income. This published percentage is not an absolute headcount. Official source."
+        "it": "Il rischio di povertà relativa è la quota di persone con reddito disponibile equivalente sotto il 60% della mediana nazionale, dopo i trasferimenti sociali. Non è un conteggio assoluto di persone né una soglia identica in ogni paese. La soglia di 13.237 € è annua e riguarda un adulto solo; il valore cambia per composizione familiare. Serie Eurostat ilc_li02; soglia ilc_li01. La soglia segue l’anno d’indagine 2025 e i redditi 2024.",
+        "en": "Relative at-risk-of-poverty is the share of people whose equivalised disposable income is below 60% of the national median after social transfers. It is not an absolute headcount, and the threshold differs by country. The €13,237 threshold is annual and applies to a single adult; it changes with household composition. Eurostat series ilc_li02; threshold ilc_li01. The 2025 survey year refers to 2024 income."
       },
       "chart": {
-        "kind": "bars",
-        "title": {
-          "it": "Popolazione a rischio di povertà",
-          "en": "Population at risk of poverty"
-        },
-        "unit": {
-          "it": "percento · indagine 2025",
-          "en": "percent · 2025 survey"
-        },
-        "rows": [
+        "kind": "panels",
+        "panels": [
           {
-            "label": {
-              "it": "Italia",
-              "en": "Italy"
+            "kind": "line",
+            "title": {
+              "it": "Persone sotto la soglia relativa",
+              "en": "People below the relative threshold"
             },
-            "value": 18.6
+            "unit": {
+              "it": "percento della popolazione",
+              "en": "percent of population"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "2004",
+                    "y": 18.9
+                  },
+                  {
+                    "x": "2005",
+                    "y": 19.2
+                  },
+                  {
+                    "x": "2006",
+                    "y": 19.3
+                  },
+                  {
+                    "x": "2007",
+                    "y": 19.5
+                  },
+                  {
+                    "x": "2008",
+                    "y": 18.9
+                  },
+                  {
+                    "x": "2009",
+                    "y": 18.4
+                  },
+                  {
+                    "x": "2010",
+                    "y": 18.7
+                  },
+                  {
+                    "x": "2011",
+                    "y": 19.8
+                  },
+                  {
+                    "x": "2012",
+                    "y": 19.5
+                  },
+                  {
+                    "x": "2013",
+                    "y": 19.3
+                  },
+                  {
+                    "x": "2014",
+                    "y": 19.4
+                  },
+                  {
+                    "x": "2015",
+                    "y": 19.9
+                  },
+                  {
+                    "x": "2016",
+                    "y": 20.6
+                  },
+                  {
+                    "x": "2017",
+                    "y": 20.3
+                  },
+                  {
+                    "x": "2018",
+                    "y": 20.3
+                  },
+                  {
+                    "x": "2019",
+                    "y": 20.1
+                  },
+                  {
+                    "x": "2020",
+                    "y": 20
+                  },
+                  {
+                    "x": "2021",
+                    "y": 20.1
+                  },
+                  {
+                    "x": "2022",
+                    "y": 20.1
+                  },
+                  {
+                    "x": "2023",
+                    "y": 18.9
+                  },
+                  {
+                    "x": "2024",
+                    "y": 18.9
+                  },
+                  {
+                    "x": "2025",
+                    "y": 18.6
+                  }
+                ]
+              },
+              {
+                "name": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "points": [
+                  {
+                    "x": "2004",
+                    "y": null
+                  },
+                  {
+                    "x": "2005",
+                    "y": null
+                  },
+                  {
+                    "x": "2006",
+                    "y": null
+                  },
+                  {
+                    "x": "2007",
+                    "y": null
+                  },
+                  {
+                    "x": "2008",
+                    "y": null
+                  },
+                  {
+                    "x": "2009",
+                    "y": null
+                  },
+                  {
+                    "x": "2010",
+                    "y": null
+                  },
+                  {
+                    "x": "2011",
+                    "y": null
+                  },
+                  {
+                    "x": "2012",
+                    "y": null
+                  },
+                  {
+                    "x": "2013",
+                    "y": 16.8
+                  },
+                  {
+                    "x": "2014",
+                    "y": 17.3
+                  },
+                  {
+                    "x": "2015",
+                    "y": 17.4
+                  },
+                  {
+                    "x": "2016",
+                    "y": 17.5
+                  },
+                  {
+                    "x": "2017",
+                    "y": 16.9
+                  },
+                  {
+                    "x": "2018",
+                    "y": 16.8
+                  },
+                  {
+                    "x": "2019",
+                    "y": 16.5
+                  },
+                  {
+                    "x": "2020",
+                    "y": 16.7
+                  },
+                  {
+                    "x": "2021",
+                    "y": 16.8
+                  },
+                  {
+                    "x": "2022",
+                    "y": 16.5
+                  },
+                  {
+                    "x": "2023",
+                    "y": 16.2
+                  },
+                  {
+                    "x": "2024",
+                    "y": 16.2
+                  },
+                  {
+                    "x": "2025",
+                    "y": 16.3
+                  }
+                ]
+              }
+            ]
           },
           {
-            "label": {
-              "it": "UE-27",
-              "en": "EU-27"
+            "kind": "line",
+            "title": {
+              "it": "Soglia annua per una persona sola in Italia",
+              "en": "Annual threshold for a single adult in Italy"
             },
-            "value": 16.3
+            "unit": {
+              "it": "euro · soglia al 60% della mediana",
+              "en": "euros · 60% of median threshold"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Italia · una persona",
+                  "en": "Italy · one person"
+                },
+                "points": [
+                  {
+                    "x": "2004",
+                    "y": 8179
+                  },
+                  {
+                    "x": "2005",
+                    "y": 8584
+                  },
+                  {
+                    "x": "2006",
+                    "y": 8736
+                  },
+                  {
+                    "x": "2007",
+                    "y": 9064
+                  },
+                  {
+                    "x": "2008",
+                    "y": 9384
+                  },
+                  {
+                    "x": "2009",
+                    "y": 9363
+                  },
+                  {
+                    "x": "2010",
+                    "y": 9578
+                  },
+                  {
+                    "x": "2011",
+                    "y": 9582
+                  },
+                  {
+                    "x": "2012",
+                    "y": 9587
+                  },
+                  {
+                    "x": "2013",
+                    "y": 9440
+                  },
+                  {
+                    "x": "2014",
+                    "y": 9455
+                  },
+                  {
+                    "x": "2015",
+                    "y": 9508
+                  },
+                  {
+                    "x": "2016",
+                    "y": 9748
+                  },
+                  {
+                    "x": "2017",
+                    "y": 9925
+                  },
+                  {
+                    "x": "2018",
+                    "y": 10106
+                  },
+                  {
+                    "x": "2019",
+                    "y": 10299
+                  },
+                  {
+                    "x": "2020",
+                    "y": 10840
+                  },
+                  {
+                    "x": "2021",
+                    "y": 10519
+                  },
+                  {
+                    "x": "2022",
+                    "y": 11155
+                  },
+                  {
+                    "x": "2023",
+                    "y": 11891
+                  },
+                  {
+                    "x": "2024",
+                    "y": 12363
+                  },
+                  {
+                    "x": "2025",
+                    "y": 13237
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

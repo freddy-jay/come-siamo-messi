@@ -9,8 +9,8 @@
     "en": "People"
   },
   "lead": {
-    "it": "Con 30.000 euro di reddito imponibile, le regole IRPEF 2026 danno una stima lorda di 7.100 euro, prima di detrazioni e addizionali.",
-    "en": "With €30,000 of taxable income, the 2026 IRPEF rules give a gross estimate of €7,100, before tax credits and local surtaxes."
+    "it": "Nella classe MEF da 29.000 a 35.000 € dell’anno d’imposta 2024, l’IRPEF netta media è 5.341 € per contribuente.",
+    "en": "In the MEF €29,000–€35,000 class for tax year 2024, average net IRPEF is €5,341 per taxpayer."
   },
   "related": [
     "redditi",
@@ -20,215 +20,1268 @@
   ],
   "sections": [
     {
-      "key": "stima",
+      "key": "classe",
       "question": {
-        "it": "Con 30.000 euro imponibili, quanta IRPEF lorda si stima?",
-        "en": "With €30,000 in taxable income, how much gross IRPEF is estimated?"
+        "it": "Quanta IRPEF paga chi dichiara un reddito come il tuo?",
+        "en": "How much IRPEF does someone with an income like yours pay?"
       },
       "answer": {
-        "it": "Con 30.000 euro imponibili, la stima lorda a scaglioni è 7.100 euro: 6.440 euro sui primi 28.000 e 660 sui restanti 2.000.",
-        "en": "With €30,000 taxable income, the gross bracket estimate is €7,100: €6,440 on the first €28,000 and €660 on the remaining €2,000."
+        "it": "Nella classe MEF 29.000–35.000 €, l’IRPEF netta media è 5.341 € per contribuente. È una media della classe osservata nelle dichiarazioni 2025, non il calcolo dell’imposta di una persona.",
+        "en": "In the MEF €29,000–€35,000 class, average net IRPEF is €5,341 per taxpayer. This is the average for the class observed in 2025 tax returns, not an individual tax calculation."
       },
       "figure": {
-        "it": "7.100 €",
-        "en": "€7,100"
+        "it": "5.341 €",
+        "en": "€5,341"
       },
       "unit": {
-        "it": "esempio · imponibile 30.000 € · regole 2026",
-        "en": "example · €30,000 taxable income · 2026 rules"
+        "it": "media per contribuente · anno d’imposta 2024",
+        "en": "average per taxpayer · 2024 tax year"
       },
       "bridge": {
-        "it": "La stima riguarda l’imposta lorda: per capire il risultato individuale, bisogna considerare detrazioni e addizionali.",
-        "en": "The estimate covers gross tax: to understand an individual result, deductions and local surcharges must be considered."
+        "it": "La media di classe non mostra quanto pesa l’imposta rispetto al reddito. Come cambia il rapporto nelle fasce più alte?",
+        "en": "A class average does not show how tax compares with income. How does the ratio change in higher bands?"
       },
-      "source": "Agenzia delle Entrate · Aliquote e calcolo dell’IRPEF",
-      "sourceUrl": "https://www.agenziaentrate.gov.it/portale/schede/pagamenti/irpef/aliquote-e-calcolo-dell-irpef",
-      "sourcePath": "src/site/irpef.ts#IRPEF_BRACKETS",
+      "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
+      "sourcePath": "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
       "method": {
-        "it": "Esempio del portale, non dato individuale: 28.000 × 23% + 2.000 × 33% = 7.100 euro. Presuppone reddito imponibile interamente soggetto all’IRPEF ordinaria. Non include detrazioni, addizionali, bonus o il taglio del beneficio del 33% oltre 200.000 euro. Scaglioni dal 2026, stima lorda.",
-        "en": "Portal example, not an individual record: €28,000 × 23% + €2,000 × 33% = €7,100. It assumes taxable income fully subject to ordinary IRPEF. It excludes deductions, local surcharges, bonuses, and the reduction of the 33% benefit above €200,000. Brackets from 2026; gross estimate."
+        "it": "La classe ufficiale è definita dal reddito complessivo dichiarato. Media del portale = ammontare MEF di “Imposta netta” diviso per “Numero contribuenti” della classe; gli importi in CSV sono in migliaia di euro. Include anche contribuenti con imposta netta pari a zero nel denominatore: è una media per tutti i dichiaranti della classe. Anno d’imposta 2024, dichiarazioni 2025.",
+        "en": "The official class is based on declared total income. Portal average = MEF total “Imposta netta” divided by “Numero contribuenti” in the class; CSV amounts are in thousands of euros. The denominator includes people in the class with zero net tax, so this is an average across all taxpayers in the class. 2024 tax year, 2025 returns."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Imposta lorda per porzione di reddito",
-          "en": "Gross tax by income slice"
+          "it": "IRPEF netta media nella classe da 29.000 a 35.000 €",
+          "en": "Average net IRPEF in the €29,000–€35,000 class"
         },
         "unit": {
-          "it": "euro · esempio 30.000 €",
-          "en": "euros · €30,000 example"
+          "it": "euro per contribuente · 2024",
+          "en": "euros per taxpayer · 2024"
         },
         "rows": [
           {
             "label": {
-              "it": "Primi 28.000 € · 23%",
-              "en": "First €28,000 · 23%"
+              "it": "Classe MEF 29.000–35.000 €",
+              "en": "MEF class €29,000–€35,000"
             },
-            "value": 6440
-          },
-          {
-            "label": {
-              "it": "Successivi 2.000 € · 33%",
-              "en": "Next €2,000 · 33%"
-            },
-            "value": 660
+            "value": 5340.79
           }
         ]
       }
     },
     {
-      "key": "limiti",
+      "key": "rapporto",
       "question": {
-        "it": "Quali elementi fanno variare il risultato individuale?",
-        "en": "Which factors make an individual result vary?"
+        "it": "E chi dichiara di più?",
+        "en": "And what about people who report more income?"
       },
       "answer": {
-        "it": "La stima riguarda solo l’IRPEF lorda sugli scaglioni: detrazioni e addizionali cambiano il risultato individuale.",
-        "en": "The estimate covers only gross IRPEF by bracket; deductions and local surcharges change an individual result."
+        "it": "Il rapporto fra imposta netta totale e reddito complessivo totale al netto della cedolare secca cresce da 6,7 € ogni 100 € fino a 20.000 € a 34,2 € oltre 100.000 €. Nei gruppi intermedi è 14,6, 21,2 e 26,9 € ogni 100 €.",
+        "en": "The ratio of total net tax to total income excluding the flat tax on rents rises from €6.7 per €100 up to €20,000 to €34.2 over €100,000. The three middle groups are €14.6, €21.2, and €26.9 per €100."
       },
       "figure": {
-        "it": "3",
-        "en": "3"
+        "it": "34,2 €",
+        "en": "€34.2"
       },
       "unit": {
-        "it": "aliquote progressive dal 2026",
-        "en": "progressive rates from 2026"
+        "it": "rapporto fra totali · euro per 100 € dichiarati",
+        "en": "ratio of totals · euros per €100 declared"
       },
       "bridge": {
-        "it": "Dal risultato individuale si passa al bilancio pubblico: come si collega l’IRPEF di una persona alle spese?",
-        "en": "From an individual result, the focus shifts to the public budget: how does one person’s IRPEF relate to spending?"
+        "it": "Il rapporto confronta i totali dei gruppi. Ora confrontiamo la quota dei contribuenti con la quota dell’IRPEF netta.",
+        "en": "This ratio compares group totals. Next, compare each group’s share of taxpayers with its share of net IRPEF."
       },
-      "source": "Agenzia delle Entrate · Aliquote e calcolo dell’IRPEF",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "src/site/irpef.ts#IRPEF_BRACKETS",
+      "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
+      "sourcePath": "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
       "method": {
-        "it": "Gli scaglioni sono progressivi: ogni aliquota vale solo sulla parte di reddito nella fascia corrispondente. Dal 2026 sono 23%, 33% e 43%. L’importo dipende anche da detrazioni, addizionali e situazione personale.",
-        "en": "The brackets are progressive: each rate applies only to the portion of income in that band. From 2026 rates are 23%, 33% and 43%. The amount also depends on deductions, local surcharges and personal circumstances."
+        "it": "Calcolo del portale per ogni gruppo: somma dell’“Imposta netta” divisa per somma del “Reddito complessivo al netto della cedolare secca”, moltiplicata per 100. Le cinque fasce aggregano classi MEF ufficiali disgiunte. Non è l’aliquota media individuale né una stima dovuta da chiunque sia nella fascia. Importi in migliaia di euro nel CSV. Le somme per classe possono differire di 3.000 € dal totale MEF perché gli importi sono pubblicati in migliaia e arrotondati.",
+        "en": "Portal calculation for each group: total “Imposta netta” divided by total “Reddito complessivo al netto della cedolare secca”, multiplied by 100. The five bands aggregate disjoint official MEF classes. This is not the average individual tax rate or a tax estimate for each person in a band. CSV amounts are in thousands of euros. Summed class amounts differ from the MEF total by €3,000 because figures are rounded to thousands."
       },
       "chart": {
-        "kind": "table",
+        "kind": "bars",
         "title": {
-          "it": "Aliquote IRPEF 2026",
-          "en": "2026 IRPEF rates"
+          "it": "IRPEF netta ogni 100 € di reddito della fascia",
+          "en": "Net IRPEF per €100 of income in each band"
+        },
+        "unit": {
+          "it": "euro ogni 100 € di reddito complessivo al netto della cedolare secca · 2024",
+          "en": "euros per €100 of total income excluding the flat tax on rents · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Fino a 20.000 €",
+              "en": "Up to €20,000"
+            },
+            "value": 6.69
+          },
+          {
+            "label": {
+              "it": "Oltre 20.000 e fino a 35.000 €",
+              "en": "Over €20,000 and up to €35,000"
+            },
+            "value": 14.58
+          },
+          {
+            "label": {
+              "it": "Oltre 35.000 e fino a 50.000 €",
+              "en": "Over €35,000 and up to €50,000"
+            },
+            "value": 21.2
+          },
+          {
+            "label": {
+              "it": "Oltre 50.000 e fino a 100.000 €",
+              "en": "Over €50,000 and up to €100,000"
+            },
+            "value": 26.94
+          },
+          {
+            "label": {
+              "it": "Oltre 100.000 €",
+              "en": "Over €100,000"
+            },
+            "value": 34.18
+          }
+        ]
+      }
+    },
+    {
+      "key": "quote",
+      "question": {
+        "it": "Chi versa la quota maggiore?",
+        "en": "Who pays the largest share?"
+      },
+      "answer": {
+        "it": "La fascia da 20.000 a 35.000 € rappresenta la quota più ampia dell’IRPEF netta dichiarata: 28,7%, con il 34,1% dei contribuenti. Sopra 100.000 €, l’1,8% dei contribuenti rappresenta il 22,6% dell’imposta.",
+        "en": "The €20,000–€35,000 band accounts for the largest share of declared net IRPEF: 28.7%, with 34.1% of taxpayers. Above €100,000, 1.8% of taxpayers account for 22.6% of the tax."
+      },
+      "figure": {
+        "it": "28,7%",
+        "en": "28.7%"
+      },
+      "unit": {
+        "it": "quota dell’IRPEF netta · anno d’imposta 2024",
+        "en": "share of net IRPEF · 2024 tax year"
+      },
+      "bridge": {
+        "it": "Le medie nazionali non dicono quanto risulta nella singola classe. Qui puoi confrontare l’importo medio della fascia MEF.",
+        "en": "National shares do not show the amount recorded in an individual class. Next, compare the average for a specific MEF class."
+      },
+      "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
+      "sourcePath": "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
+      "method": {
+        "it": "Quota contribuenti = numero contribuenti della fascia diviso il totale MEF (42.837.963). Quota IRPEF = somma dell’imposta netta della fascia divisa il totale MEF (197,394 miliardi di euro). Calcoli del portale sui totali MEF; importi in migliaia di euro, quindi le quote possono non sommare esattamente per arrotondamento. ‘Imposta netta’ è l’importo dichiarato, non il versamento effettivamente incassato. Le fasce aggregano classi ufficiali.",
+        "en": "Taxpayer share = number of taxpayers in the band divided by the MEF total (42,837,963). IRPEF share = total net tax in the band divided by the MEF total (€197.394 billion). Portal calculations from MEF totals; amounts are in thousands of euros, so shares may not sum exactly because of rounding. ‘Imposta netta’ is the declared amount, not cash actually collected. Bands aggregate official classes."
+      },
+      "chart": {
+        "kind": "paired",
+        "title": {
+          "it": "Quote di contribuenti e di IRPEF netta dichiarata per fascia",
+          "en": "Taxpayer and net IRPEF shares by band"
         },
         "columns": [
           {
-            "it": "Fascia imponibile",
-            "en": "Taxable income band"
+            "it": "Fascia di reddito complessivo",
+            "en": "Total income band"
           },
           {
-            "it": "Aliquota",
-            "en": "Rate"
+            "it": "Contribuenti",
+            "en": "Taxpayers"
+          },
+          {
+            "it": "IRPEF netta dichiarata",
+            "en": "Declared net IRPEF"
           }
         ],
+        "unit": {
+          "it": "percento dei rispettivi totali · 2024",
+          "en": "percent of each total · 2024"
+        },
         "rows": [
           {
             "label": {
-              "it": "Fino a 28.000 €",
-              "en": "Up to €28,000"
+              "it": "Fino a 20.000 €",
+              "en": "Up to €20,000"
             },
             "cells": [
-              {
-                "it": "23%",
-                "en": "23%"
-              }
+              47.13,
+              6.16
             ]
           },
           {
             "label": {
-              "it": "Da 28.000 a 50.000 €",
-              "en": "€28,000 to €50,000"
+              "it": "Oltre 20.000 e fino a 35.000 €",
+              "en": "Over €20,000 and up to €35,000"
             },
             "cells": [
-              {
-                "it": "33%",
-                "en": "33%"
-              }
+              34.09,
+              28.72
             ]
           },
           {
             "label": {
-              "it": "Oltre 50.000 €",
-              "en": "Over €50,000"
+              "it": "Oltre 35.000 e fino a 50.000 €",
+              "en": "Over €35,000 and up to €50,000"
             },
             "cells": [
-              {
-                "it": "43%",
-                "en": "43%"
-              }
+              11.12,
+              20.31
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 50.000 e fino a 100.000 €",
+              "en": "Over €50,000 and up to €100,000"
+            },
+            "cells": [
+              5.9,
+              22.22
+            ]
+          },
+          {
+            "label": {
+              "it": "Oltre 100.000 €",
+              "en": "Over €100,000"
+            },
+            "cells": [
+              1.75,
+              22.6
             ]
           }
         ]
       }
     },
     {
-      "key": "bilancio",
+      "key": "fascia",
       "question": {
-        "it": "La mia IRPEF finanzia una specifica missione di spesa?",
-        "en": "Does my IRPEF fund a specific spending mission?"
+        "it": "E nella tua fascia?",
+        "en": "And what about your income band?"
       },
       "answer": {
-        "it": "Non esiste una corrispondenza diretta tra l’IRPEF di una persona e una missione di spesa: il bilancio si finanzia con entrate diverse.",
-        "en": "There is no direct match between one person’s IRPEF and a spending mission: the budget draws on different revenue sources."
+        "it": "Un reddito complessivo dichiarato di 30.000 € rientra nella classe MEF da 29.000 a 35.000 €. Nelle dichiarazioni 2025, l’IRPEF netta media della classe è 5.341 € per contribuente.",
+        "en": "Declared total income of €30,000 falls in the MEF €29,000–€35,000 class. In 2025 returns, the class’s average net IRPEF was €5,341 per taxpayer."
       },
       "figure": {
-        "it": "1 su 1",
-        "en": "1 to 1"
+        "it": "5.341 €",
+        "en": "€5,341"
       },
       "unit": {
-        "it": "nessuna destinazione individuale tracciata",
-        "en": "no individual destination is traced"
+        "it": "media osservata nella classe MEF · anno d’imposta 2024",
+        "en": "observed MEF class average · 2024 tax year"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "Questo è il valore medio pubblicato per una classe, non l’imposta personale di chi dichiara 30.000 €. La spesa pubblica si legge nel bilancio complessivo.",
+        "en": "This is the observed average for one class, not the personal tax bill of someone reporting €30,000. Public spending is shown in the overall budget."
       },
-      "source": "MEF · Ragioneria Generale dello Stato · BDAP",
-      "sourceUrl": "https://ec.europa.eu/eurostat/",
-      "sourcePath": "public/data/state-account.json#/series",
+      "source": "MEF · Dipartimento delle Finanze · Open Data Dichiarazioni",
+      "sourceUrl": "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&media=no&page=3&personalizza=no&tree=2025AAPFTOT020602",
+      "sourcePath": "evidence/mef-irpef-classes-2025.csv#Classi%20di%20reddito%20complessivo",
       "method": {
-        "it": "La ripartizione illustrativa dello scontrino applica le quote delle missioni sul totale delle spese autorizzate all’esempio IRPEF. È un’allocazione del portale, non il tracciamento delle imposte di una persona né una misura del finanziamento causale delle missioni. Fonte spese: BDAP/MEF.",
-        "en": "The receipt’s illustrative split applies each mission’s share of total authorised spending to the IRPEF example. It is a portal allocation, not a trace of one person’s taxes or a measure of causal funding for missions. Spending source: BDAP/MEF."
+        "it": "Ricerca della classe ufficiale tramite l’intervallo di reddito complessivo dichiarato; il valore è ammontare di imposta netta diviso il numero complessivo di contribuenti della classe. È un dato amministrativo aggregato e non contiene il calcolo o la dichiarazione individuale del lettore. Il gruppo della classe è consultabile nella tabella; importi MEF in migliaia di euro, media e valore medio sono elaborazioni del portale. Anno d’imposta 2024, dichiarazioni 2025.",
+        "en": "Find the official class using the interval of declared total income; the value is net tax amount divided by the total number of taxpayers in that class. This is aggregated administrative data, not the reader’s personal return or tax calculation. The class breakdown is available in the table; MEF amounts are in thousands of euros, and the average is calculated by the portal. 2024 tax year, 2025 returns."
       },
       "chart": {
-        "kind": "definition",
+        "kind": "placement",
         "title": {
-          "it": "Come leggere la ripartizione",
-          "en": "How to read the allocation"
+          "it": "Classe MEF e IRPEF netta media osservata",
+          "en": "MEF class and observed average net IRPEF"
         },
-        "items": [
+        "unit": {
+          "it": "euro per contribuente · anno d’imposta 2024",
+          "en": "euros per taxpayer · 2024 tax year"
+        },
+        "inputLabel": {
+          "it": "Reddito complessivo dichiarato",
+          "en": "Declared total income"
+        },
+        "inputUnit": {
+          "it": "euro",
+          "en": "euros"
+        },
+        "rows": [
           {
-            "term": {
-              "it": "IRPEF lorda stimata",
-              "en": "Estimated gross IRPEF"
+            "label": {
+              "it": "Soglia -1000 €",
+              "en": "€-1,000 threshold"
             },
-            "description": {
-              "it": "Calcolo a scaglioni su un esempio di reddito.",
-              "en": "Bracket calculation for an income example."
-            }
+            "value": -1000
           },
           {
-            "term": {
-              "it": "Missioni del bilancio",
-              "en": "Budget missions"
+            "label": {
+              "it": "Soglia 0 €",
+              "en": "€0 threshold"
             },
-            "description": {
-              "it": "Voci di spesa autorizzata, finanziate dal complesso delle entrate.",
-              "en": "Authorised spending categories funded by all revenue together."
-            }
+            "value": 0
           },
           {
-            "term": {
-              "it": "Quota sullo scontrino",
-              "en": "Receipt share"
+            "label": {
+              "it": "Soglia 1000 €",
+              "en": "€1,000 threshold"
             },
-            "description": {
-              "it": "Allocazione illustrativa del portale, non destinazione tracciata.",
-              "en": "Illustrative portal allocation, not a traced destination."
-            }
+            "value": 1000
+          },
+          {
+            "label": {
+              "it": "Soglia 1500 €",
+              "en": "€1,500 threshold"
+            },
+            "value": 1500
+          },
+          {
+            "label": {
+              "it": "Soglia 2000 €",
+              "en": "€2,000 threshold"
+            },
+            "value": 2000
+          },
+          {
+            "label": {
+              "it": "Soglia 2500 €",
+              "en": "€2,500 threshold"
+            },
+            "value": 2500
+          },
+          {
+            "label": {
+              "it": "Soglia 3000 €",
+              "en": "€3,000 threshold"
+            },
+            "value": 3000
+          },
+          {
+            "label": {
+              "it": "Soglia 3500 €",
+              "en": "€3,500 threshold"
+            },
+            "value": 3500
+          },
+          {
+            "label": {
+              "it": "Soglia 4000 €",
+              "en": "€4,000 threshold"
+            },
+            "value": 4000
+          },
+          {
+            "label": {
+              "it": "Soglia 5000 €",
+              "en": "€5,000 threshold"
+            },
+            "value": 5000
+          },
+          {
+            "label": {
+              "it": "Soglia 6000 €",
+              "en": "€6,000 threshold"
+            },
+            "value": 6000
+          },
+          {
+            "label": {
+              "it": "Soglia 7500 €",
+              "en": "€7,500 threshold"
+            },
+            "value": 7500
+          },
+          {
+            "label": {
+              "it": "Soglia 10.000 €",
+              "en": "€10,000 threshold"
+            },
+            "value": 10000
+          },
+          {
+            "label": {
+              "it": "Soglia 12.000 €",
+              "en": "€12,000 threshold"
+            },
+            "value": 12000
+          },
+          {
+            "label": {
+              "it": "Soglia 15.000 €",
+              "en": "€15,000 threshold"
+            },
+            "value": 15000
+          },
+          {
+            "label": {
+              "it": "Soglia 20.000 €",
+              "en": "€20,000 threshold"
+            },
+            "value": 20000
+          },
+          {
+            "label": {
+              "it": "Soglia 26.000 €",
+              "en": "€26,000 threshold"
+            },
+            "value": 26000
+          },
+          {
+            "label": {
+              "it": "Soglia 29.000 €",
+              "en": "€29,000 threshold"
+            },
+            "value": 29000
+          },
+          {
+            "label": {
+              "it": "Soglia 35.000 €",
+              "en": "€35,000 threshold"
+            },
+            "value": 35000
+          },
+          {
+            "label": {
+              "it": "Soglia 40.000 €",
+              "en": "€40,000 threshold"
+            },
+            "value": 40000
+          },
+          {
+            "label": {
+              "it": "Soglia 50.000 €",
+              "en": "€50,000 threshold"
+            },
+            "value": 50000
+          },
+          {
+            "label": {
+              "it": "Soglia 55.000 €",
+              "en": "€55,000 threshold"
+            },
+            "value": 55000
+          },
+          {
+            "label": {
+              "it": "Soglia 60.000 €",
+              "en": "€60,000 threshold"
+            },
+            "value": 60000
+          },
+          {
+            "label": {
+              "it": "Soglia 70.000 €",
+              "en": "€70,000 threshold"
+            },
+            "value": 70000
+          },
+          {
+            "label": {
+              "it": "Soglia 75.000 €",
+              "en": "€75,000 threshold"
+            },
+            "value": 75000
+          },
+          {
+            "label": {
+              "it": "Soglia 80.000 €",
+              "en": "€80,000 threshold"
+            },
+            "value": 80000
+          },
+          {
+            "label": {
+              "it": "Soglia 90.000 €",
+              "en": "€90,000 threshold"
+            },
+            "value": 90000
+          },
+          {
+            "label": {
+              "it": "Soglia 100.000 €",
+              "en": "€100,000 threshold"
+            },
+            "value": 100000
+          },
+          {
+            "label": {
+              "it": "Soglia 120.000 €",
+              "en": "€120,000 threshold"
+            },
+            "value": 120000
+          },
+          {
+            "label": {
+              "it": "Soglia 150.000 €",
+              "en": "€150,000 threshold"
+            },
+            "value": 150000
+          },
+          {
+            "label": {
+              "it": "Soglia 200.000 €",
+              "en": "€200,000 threshold"
+            },
+            "value": 200000
+          },
+          {
+            "label": {
+              "it": "Soglia 300.000 €",
+              "en": "€300,000 threshold"
+            },
+            "value": 300000
+          }
+        ],
+        "bands": [
+          {
+            "label": {
+              "it": "minore di -1.000 €",
+              "en": "Below −€1,000"
+            },
+            "sourceLabel": "minore di -1.000",
+            "lower": null,
+            "upper": -1000,
+            "taxpayerCount": 1779,
+            "netTaxAmountEuro": 0,
+            "averageNetTaxPerTaxpayer": 0
+          },
+          {
+            "label": {
+              "it": "da -1.000 a 0 €",
+              "en": "−€1,000 to €0"
+            },
+            "sourceLabel": "da -1.000 a 0",
+            "lower": -1000,
+            "upper": 0,
+            "taxpayerCount": 740,
+            "netTaxAmountEuro": 0,
+            "averageNetTaxPerTaxpayer": 0
+          },
+          {
+            "label": {
+              "it": "zero €",
+              "en": "€0"
+            },
+            "sourceLabel": "zero",
+            "lower": 0,
+            "upper": 0,
+            "taxpayerCount": 1146178,
+            "netTaxAmountEuro": 0,
+            "averageNetTaxPerTaxpayer": 0
+          },
+          {
+            "label": {
+              "it": "da 0 a 1.000 €",
+              "en": "€0 to €1,000"
+            },
+            "sourceLabel": "da 0 a 1.000",
+            "lower": 0,
+            "upper": 1000,
+            "taxpayerCount": 2211066,
+            "netTaxAmountEuro": 34245000,
+            "averageNetTaxPerTaxpayer": 15.49
+          },
+          {
+            "label": {
+              "it": "da 1.000 a 1.500 €",
+              "en": "€1,000 to €1,500"
+            },
+            "sourceLabel": "da 1.000 a 1.500",
+            "lower": 1000,
+            "upper": 1500,
+            "taxpayerCount": 537603,
+            "netTaxAmountEuro": 26279000,
+            "averageNetTaxPerTaxpayer": 48.88
+          },
+          {
+            "label": {
+              "it": "da 1.500 a 2.000 €",
+              "en": "€1,500 to €2,000"
+            },
+            "sourceLabel": "da 1.500 a 2.000",
+            "lower": 1500,
+            "upper": 2000,
+            "taxpayerCount": 447397,
+            "netTaxAmountEuro": 30086000,
+            "averageNetTaxPerTaxpayer": 67.25
+          },
+          {
+            "label": {
+              "it": "da 2.000 a 2.500 €",
+              "en": "€2,000 to €2,500"
+            },
+            "sourceLabel": "da 2.000 a 2.500",
+            "lower": 2000,
+            "upper": 2500,
+            "taxpayerCount": 399285,
+            "netTaxAmountEuro": 32813000,
+            "averageNetTaxPerTaxpayer": 82.18
+          },
+          {
+            "label": {
+              "it": "da 2.500 a 3.000 €",
+              "en": "€2,500 to €3,000"
+            },
+            "sourceLabel": "da 2.500 a 3.000",
+            "lower": 2500,
+            "upper": 3000,
+            "taxpayerCount": 372576,
+            "netTaxAmountEuro": 34260000,
+            "averageNetTaxPerTaxpayer": 91.95
+          },
+          {
+            "label": {
+              "it": "da 3.000 a 3.500 €",
+              "en": "€3,000 to €3,500"
+            },
+            "sourceLabel": "da 3.000 a 3.500",
+            "lower": 3000,
+            "upper": 3500,
+            "taxpayerCount": 335661,
+            "netTaxAmountEuro": 33617000,
+            "averageNetTaxPerTaxpayer": 100.15
+          },
+          {
+            "label": {
+              "it": "da 3.500 a 4.000 €",
+              "en": "€3,500 to €4,000"
+            },
+            "sourceLabel": "da 3.500 a 4.000",
+            "lower": 3500,
+            "upper": 4000,
+            "taxpayerCount": 330827,
+            "netTaxAmountEuro": 36857000,
+            "averageNetTaxPerTaxpayer": 111.41
+          },
+          {
+            "label": {
+              "it": "da 4.000 a 5.000 €",
+              "en": "€4,000 to €5,000"
+            },
+            "sourceLabel": "da 4.000 a 5.000",
+            "lower": 4000,
+            "upper": 5000,
+            "taxpayerCount": 635631,
+            "netTaxAmountEuro": 79187000,
+            "averageNetTaxPerTaxpayer": 124.58
+          },
+          {
+            "label": {
+              "it": "da 5.000 a 6.000 €",
+              "en": "€5,000 to €6,000"
+            },
+            "sourceLabel": "da 5.000 a 6.000",
+            "lower": 5000,
+            "upper": 6000,
+            "taxpayerCount": 610223,
+            "netTaxAmountEuro": 84591000,
+            "averageNetTaxPerTaxpayer": 138.62
+          },
+          {
+            "label": {
+              "it": "da 6.000 a 7.500 €",
+              "en": "€6,000 to €7,500"
+            },
+            "sourceLabel": "da 6.000 a 7.500",
+            "lower": 6000,
+            "upper": 7500,
+            "taxpayerCount": 939866,
+            "netTaxAmountEuro": 167434000,
+            "averageNetTaxPerTaxpayer": 178.15
+          },
+          {
+            "label": {
+              "it": "da 7.500 a 10.000 €",
+              "en": "€7,500 to €10,000"
+            },
+            "sourceLabel": "da 7.500 a 10.000",
+            "lower": 7500,
+            "upper": 10000,
+            "taxpayerCount": 2830999,
+            "netTaxAmountEuro": 553358000,
+            "averageNetTaxPerTaxpayer": 195.46
+          },
+          {
+            "label": {
+              "it": "da 10.000 a 12.000 €",
+              "en": "€10,000 to €12,000"
+            },
+            "sourceLabel": "da 10.000 a 12.000",
+            "lower": 10000,
+            "upper": 12000,
+            "taxpayerCount": 1762064,
+            "netTaxAmountEuro": 1005682000,
+            "averageNetTaxPerTaxpayer": 570.74
+          },
+          {
+            "label": {
+              "it": "da 12.000 a 15.000 €",
+              "en": "€12,000 to €15,000"
+            },
+            "sourceLabel": "da 12.000 a 15.000",
+            "lower": 12000,
+            "upper": 15000,
+            "taxpayerCount": 2833176,
+            "netTaxAmountEuro": 2946317000,
+            "averageNetTaxPerTaxpayer": 1039.93
+          },
+          {
+            "label": {
+              "it": "da 15.000 a 20.000 €",
+              "en": "€15,000 to €20,000"
+            },
+            "sourceLabel": "da 15.000 a 20.000",
+            "lower": 15000,
+            "upper": 20000,
+            "taxpayerCount": 4793797,
+            "netTaxAmountEuro": 7089664000,
+            "averageNetTaxPerTaxpayer": 1478.92
+          },
+          {
+            "label": {
+              "it": "da 20.000 a 26.000 €",
+              "en": "€20,000 to €26,000"
+            },
+            "sourceLabel": "da 20.000 a 26.000",
+            "lower": 20000,
+            "upper": 26000,
+            "taxpayerCount": 6650736,
+            "netTaxAmountEuro": 18775272000,
+            "averageNetTaxPerTaxpayer": 2823.04
+          },
+          {
+            "label": {
+              "it": "da 26.000 a 29.000 €",
+              "en": "€26,000 to €29,000"
+            },
+            "sourceLabel": "da 26.000 a 29.000",
+            "lower": 26000,
+            "upper": 29000,
+            "taxpayerCount": 3053842,
+            "netTaxAmountEuro": 11749355000,
+            "averageNetTaxPerTaxpayer": 3847.4
+          },
+          {
+            "label": {
+              "it": "da 29.000 a 35.000 €",
+              "en": "€29,000 to €35,000"
+            },
+            "sourceLabel": "da 29.000 a 35.000",
+            "lower": 29000,
+            "upper": 35000,
+            "taxpayerCount": 4899564,
+            "netTaxAmountEuro": 26167523000,
+            "averageNetTaxPerTaxpayer": 5340.79
+          },
+          {
+            "label": {
+              "it": "da 35.000 a 40.000 €",
+              "en": "€35,000 to €40,000"
+            },
+            "sourceLabel": "da 35.000 a 40.000",
+            "lower": 35000,
+            "upper": 40000,
+            "taxpayerCount": 2477448,
+            "netTaxAmountEuro": 18158503000,
+            "averageNetTaxPerTaxpayer": 7329.52
+          },
+          {
+            "label": {
+              "it": "da 40.000 a 50.000 €",
+              "en": "€40,000 to €50,000"
+            },
+            "sourceLabel": "da 40.000 a 50.000",
+            "lower": 40000,
+            "upper": 50000,
+            "taxpayerCount": 2287385,
+            "netTaxAmountEuro": 21927014000,
+            "averageNetTaxPerTaxpayer": 9586.06
+          },
+          {
+            "label": {
+              "it": "da 50.000 a 55.000 €",
+              "en": "€50,000 to €55,000"
+            },
+            "sourceLabel": "da 50.000 a 55.000",
+            "lower": 50000,
+            "upper": 55000,
+            "taxpayerCount": 602928,
+            "netTaxAmountEuro": 7429399000,
+            "averageNetTaxPerTaxpayer": 12322.2
+          },
+          {
+            "label": {
+              "it": "da 55.000 a 60.000 €",
+              "en": "€55,000 to €60,000"
+            },
+            "sourceLabel": "da 55.000 a 60.000",
+            "lower": 55000,
+            "upper": 60000,
+            "taxpayerCount": 431530,
+            "netTaxAmountEuro": 6026546000,
+            "averageNetTaxPerTaxpayer": 13965.53
+          },
+          {
+            "label": {
+              "it": "da 60.000 a 70.000 €",
+              "en": "€60,000 to €70,000"
+            },
+            "sourceLabel": "da 60.000 a 70.000",
+            "lower": 60000,
+            "upper": 70000,
+            "taxpayerCount": 593331,
+            "netTaxAmountEuro": 9771100000,
+            "averageNetTaxPerTaxpayer": 16468.21
+          },
+          {
+            "label": {
+              "it": "da 70.000 a 75.000 €",
+              "en": "€70,000 to €75,000"
+            },
+            "sourceLabel": "da 70.000 a 75.000",
+            "lower": 70000,
+            "upper": 75000,
+            "taxpayerCount": 218686,
+            "netTaxAmountEuro": 4215682000,
+            "averageNetTaxPerTaxpayer": 19277.33
+          },
+          {
+            "label": {
+              "it": "da 75.000 a 80.000 €",
+              "en": "€75,000 to €80,000"
+            },
+            "sourceLabel": "da 75.000 a 80.000",
+            "lower": 75000,
+            "upper": 80000,
+            "taxpayerCount": 185582,
+            "netTaxAmountEuro": 3912337000,
+            "averageNetTaxPerTaxpayer": 21081.45
+          },
+          {
+            "label": {
+              "it": "da 80.000 a 90.000 €",
+              "en": "€80,000 to €90,000"
+            },
+            "sourceLabel": "da 80.000 a 90.000",
+            "lower": 80000,
+            "upper": 90000,
+            "taxpayerCount": 290443,
+            "netTaxAmountEuro": 6883068000,
+            "averageNetTaxPerTaxpayer": 23698.52
+          },
+          {
+            "label": {
+              "it": "da 90.000 a 100.000 €",
+              "en": "€90,000 to €100,000"
+            },
+            "sourceLabel": "da 90.000 a 100.000",
+            "lower": 90000,
+            "upper": 100000,
+            "taxpayerCount": 206961,
+            "netTaxAmountEuro": 5622162000,
+            "averageNetTaxPerTaxpayer": 27165.32
+          },
+          {
+            "label": {
+              "it": "da 100.000 a 120.000 €",
+              "en": "€100,000 to €120,000"
+            },
+            "sourceLabel": "da 100.000 a 120.000",
+            "lower": 100000,
+            "upper": 120000,
+            "taxpayerCount": 258659,
+            "netTaxAmountEuro": 8282925000,
+            "averageNetTaxPerTaxpayer": 32022.57
+          },
+          {
+            "label": {
+              "it": "da 120.000 a 150.000 €",
+              "en": "€120,000 to €150,000"
+            },
+            "sourceLabel": "da 120.000 a 150.000",
+            "lower": 120000,
+            "upper": 150000,
+            "taxpayerCount": 198247,
+            "netTaxAmountEuro": 8031719000,
+            "averageNetTaxPerTaxpayer": 40513.7
+          },
+          {
+            "label": {
+              "it": "da 150.000 a 200.000 €",
+              "en": "€150,000 to €200,000"
+            },
+            "sourceLabel": "da 150.000 a 200.000",
+            "lower": 150000,
+            "upper": 200000,
+            "taxpayerCount": 144716,
+            "netTaxAmountEuro": 7934669000,
+            "averageNetTaxPerTaxpayer": 54829.24
+          },
+          {
+            "label": {
+              "it": "da 200.000 a 300.000 €",
+              "en": "€200,000 to €300,000"
+            },
+            "sourceLabel": "da 200.000 a 300.000",
+            "lower": 200000,
+            "upper": 300000,
+            "taxpayerCount": 90098,
+            "netTaxAmountEuro": 7281815000,
+            "averageNetTaxPerTaxpayer": 80821.05
+          },
+          {
+            "label": {
+              "it": "oltre 300.000 €",
+              "en": "Over €300,000"
+            },
+            "sourceLabel": "oltre 300.000",
+            "lower": 300000,
+            "upper": null,
+            "taxpayerCount": 58939,
+            "netTaxAmountEuro": 13070629000,
+            "averageNetTaxPerTaxpayer": 221765.37
+          }
+        ],
+        "placementKind": "income",
+        "tableRows": [
+          {
+            "label": {
+              "it": "minore di -1 000 €",
+              "en": "minore di -1,000 €"
+            },
+            "cells": [
+              1779,
+              0
+            ]
+          },
+          {
+            "label": {
+              "it": "da -1 000 a 0 €",
+              "en": "da -1,000 a 0 €"
+            },
+            "cells": [
+              740,
+              0
+            ]
+          },
+          {
+            "label": {
+              "it": "zero €",
+              "en": "zero €"
+            },
+            "cells": [
+              1146178,
+              0
+            ]
+          },
+          {
+            "label": {
+              "it": "da 0 a 1 000 €",
+              "en": "da 0 a 1,000 €"
+            },
+            "cells": [
+              2211066,
+              15
+            ]
+          },
+          {
+            "label": {
+              "it": "da 1 000 a 1 500 €",
+              "en": "da 1,000 a 1,500 €"
+            },
+            "cells": [
+              537603,
+              49
+            ]
+          },
+          {
+            "label": {
+              "it": "da 1 500 a 2 000 €",
+              "en": "da 1,500 a 2,000 €"
+            },
+            "cells": [
+              447397,
+              67
+            ]
+          },
+          {
+            "label": {
+              "it": "da 2 000 a 2 500 €",
+              "en": "da 2,000 a 2,500 €"
+            },
+            "cells": [
+              399285,
+              82
+            ]
+          },
+          {
+            "label": {
+              "it": "da 2 500 a 3 000 €",
+              "en": "da 2,500 a 3,000 €"
+            },
+            "cells": [
+              372576,
+              92
+            ]
+          },
+          {
+            "label": {
+              "it": "da 3 000 a 3 500 €",
+              "en": "da 3,000 a 3,500 €"
+            },
+            "cells": [
+              335661,
+              100
+            ]
+          },
+          {
+            "label": {
+              "it": "da 3 500 a 4 000 €",
+              "en": "da 3,500 a 4,000 €"
+            },
+            "cells": [
+              330827,
+              111
+            ]
+          },
+          {
+            "label": {
+              "it": "da 4 000 a 5 000 €",
+              "en": "da 4,000 a 5,000 €"
+            },
+            "cells": [
+              635631,
+              125
+            ]
+          },
+          {
+            "label": {
+              "it": "da 5 000 a 6 000 €",
+              "en": "da 5,000 a 6,000 €"
+            },
+            "cells": [
+              610223,
+              139
+            ]
+          },
+          {
+            "label": {
+              "it": "da 6 000 a 7 500 €",
+              "en": "da 6,000 a 7,500 €"
+            },
+            "cells": [
+              939866,
+              178
+            ]
+          },
+          {
+            "label": {
+              "it": "da 7 500 a 10 000 €",
+              "en": "da 7,500 a 10,000 €"
+            },
+            "cells": [
+              2830999,
+              195
+            ]
+          },
+          {
+            "label": {
+              "it": "da 10 000 a 12 000 €",
+              "en": "da 10,000 a 12,000 €"
+            },
+            "cells": [
+              1762064,
+              571
+            ]
+          },
+          {
+            "label": {
+              "it": "da 12 000 a 15 000 €",
+              "en": "da 12,000 a 15,000 €"
+            },
+            "cells": [
+              2833176,
+              1040
+            ]
+          },
+          {
+            "label": {
+              "it": "da 15 000 a 20 000 €",
+              "en": "da 15,000 a 20,000 €"
+            },
+            "cells": [
+              4793797,
+              1479
+            ]
+          },
+          {
+            "label": {
+              "it": "da 20 000 a 26 000 €",
+              "en": "da 20,000 a 26,000 €"
+            },
+            "cells": [
+              6650736,
+              2823
+            ]
+          },
+          {
+            "label": {
+              "it": "da 26 000 a 29 000 €",
+              "en": "da 26,000 a 29,000 €"
+            },
+            "cells": [
+              3053842,
+              3847
+            ]
+          },
+          {
+            "label": {
+              "it": "da 29 000 a 35 000 €",
+              "en": "da 29,000 a 35,000 €"
+            },
+            "cells": [
+              4899564,
+              5341
+            ]
+          },
+          {
+            "label": {
+              "it": "da 35 000 a 40 000 €",
+              "en": "da 35,000 a 40,000 €"
+            },
+            "cells": [
+              2477448,
+              7330
+            ]
+          },
+          {
+            "label": {
+              "it": "da 40 000 a 50 000 €",
+              "en": "da 40,000 a 50,000 €"
+            },
+            "cells": [
+              2287385,
+              9586
+            ]
+          },
+          {
+            "label": {
+              "it": "da 50 000 a 55 000 €",
+              "en": "da 50,000 a 55,000 €"
+            },
+            "cells": [
+              602928,
+              12322
+            ]
+          },
+          {
+            "label": {
+              "it": "da 55 000 a 60 000 €",
+              "en": "da 55,000 a 60,000 €"
+            },
+            "cells": [
+              431530,
+              13966
+            ]
+          },
+          {
+            "label": {
+              "it": "da 60 000 a 70 000 €",
+              "en": "da 60,000 a 70,000 €"
+            },
+            "cells": [
+              593331,
+              16468
+            ]
+          },
+          {
+            "label": {
+              "it": "da 70 000 a 75 000 €",
+              "en": "da 70,000 a 75,000 €"
+            },
+            "cells": [
+              218686,
+              19277
+            ]
+          },
+          {
+            "label": {
+              "it": "da 75 000 a 80 000 €",
+              "en": "da 75,000 a 80,000 €"
+            },
+            "cells": [
+              185582,
+              21081
+            ]
+          },
+          {
+            "label": {
+              "it": "da 80 000 a 90 000 €",
+              "en": "da 80,000 a 90,000 €"
+            },
+            "cells": [
+              290443,
+              23699
+            ]
+          },
+          {
+            "label": {
+              "it": "da 90 000 a 100 000 €",
+              "en": "da 90,000 a 100,000 €"
+            },
+            "cells": [
+              206961,
+              27165
+            ]
+          },
+          {
+            "label": {
+              "it": "da 100 000 a 120 000 €",
+              "en": "da 100,000 a 120,000 €"
+            },
+            "cells": [
+              258659,
+              32023
+            ]
+          },
+          {
+            "label": {
+              "it": "da 120 000 a 150 000 €",
+              "en": "da 120,000 a 150,000 €"
+            },
+            "cells": [
+              198247,
+              40514
+            ]
+          },
+          {
+            "label": {
+              "it": "da 150 000 a 200 000 €",
+              "en": "da 150,000 a 200,000 €"
+            },
+            "cells": [
+              144716,
+              54829
+            ]
+          },
+          {
+            "label": {
+              "it": "da 200 000 a 300 000 €",
+              "en": "da 200,000 a 300,000 €"
+            },
+            "cells": [
+              90098,
+              80821
+            ]
+          },
+          {
+            "label": {
+              "it": "oltre 300 000 €",
+              "en": "oltre 300,000 €"
+            },
+            "cells": [
+              58939,
+              221765
+            ]
           }
         ]
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

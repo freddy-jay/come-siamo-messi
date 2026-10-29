@@ -1,15 +1,38 @@
 {
   "project_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5",
-  "url": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site",
-  "audience": "owner-only",
-  "source_commit": "b82156471df2cbfab277c54dc3f492e6c0df359d",
-  "version_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_7e2e8ec3e24c819192e87ff26ecaeee6",
-  "deployment_id": "appgdep_6ae27f1578308191970c8de1415b7151",
-  "status": "succeeded",
-  "published_at": "2026-10-28T23:02:59.832606+00:00",
-  "pages": 17,
+  "checkout_path": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\mobile-preview-site",
+  "commit_sha": "acccb94264c65554c1174545eebd0bdd009a90dd",
+  "archive": "C:/Users/feder/.codex/visualizations/2026/10/28/01a183a6-2efd-7cc1-8a6e-3c988ae01ee9/synthesis-mockups-2026-10-29.tar.gz",
+  "deployment": {
+    "id": "appgdep_6ae30299f60c8191b5ba474a0a782254",
+    "project_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5",
+    "title": "Come siamo messi? · Anteprime delle pagine",
+    "version_id": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_bee7334712c48191bcec6c29b6cdc615",
+    "type": "publish",
+    "status": "succeeded",
+    "url": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site",
+    "has_mcp": false,
+    "screenshot_asset_pointer": null,
+    "provider_deployment_id": "site---6ae2674ecfc88191b0e73bdaf3030bb5",
+    "failure_message": null,
+    "env_set_revision": 0,
+    "updated_at": "2026-10-29T08:24:19.995462+00:00"
+  },
+  "editorial_source": "Sintesi editoriale proposta · synthesis.json/flow",
+  "profiles": 16,
+  "mockup_pages": 17,
   "languages": [
     "it",
     "en"
-  ]
+  ],
+  "audience": "owner-only (preserved)",
+  "validation": {
+    "repository_tests": 486,
+    "browser_views": 204,
+    "targeted_recheck_views": 60,
+    "territory_checks": 42,
+    "tax_lookup_checks": 26,
+    "glossary_anchors": 46,
+    "chart_csv_files": 122
+  }
 }

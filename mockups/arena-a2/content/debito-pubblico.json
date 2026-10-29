@@ -9,8 +9,8 @@
     "en": "The State"
   },
   "lead": {
-    "it": "A fine 2025, il debito pubblico italiano era 3095,9 miliardi di euro, pari al 137,1% del PIL.",
-    "en": "At the end of 2025, Italy’s public debt was €3,095.9 billion, or 137.1% of GDP."
+    "it": "A fine 2025, il debito pubblico italiano era 3.095,9 miliardi di euro, pari al 137,1% del prodotto interno lordo (PIL).",
+    "en": "At the end of 2025, Italian public debt was €3,095.9 billion, or 137.1% of gross domestic product (GDP)."
   },
   "related": [
     "previsto-e-speso",
@@ -21,19 +21,19 @@
       "key": "stock",
       "question": {
         "it": "Quanto debito abbiamo?",
-        "en": "How much public debt does Italy have?"
+        "en": "How much debt does Italy have?"
       },
       "answer": {
-        "it": "A fine 2025, il debito era 3095,9 miliardi di euro, il 137,1% del PIL. Il PIL è il valore dei beni e servizi prodotti in un anno.",
-        "en": "At the end of 2025, debt was €3,095.9 billion, or 137.1% of GDP. GDP is the value of goods and services produced in a year."
+        "it": "A fine 2025, il debito pubblico lordo consolidato delle amministrazioni pubbliche era 3.095,9 miliardi di euro. Nel 2025 era pari al 137,1% del PIL in Italia e all’81,7% nell’UE-27.",
+        "en": "At the end of 2025, gross consolidated general government debt was €3,095.9 billion. In 2025 it was 137.1% of GDP in Italy and 81.7% in the EU-27."
       },
       "figure": {
-        "it": "3095,9",
-        "en": "3,095.9"
+        "it": "3.095,9 mld",
+        "en": "€3,095.9bn"
       },
       "unit": {
-        "it": "miliardi di euro · fine 2025",
-        "en": "€ billion · end 2025"
+        "it": "stock nominale · fine 2025",
+        "en": "nominal stock · end 2025"
       },
       "bridge": {
         "it": "Il rapporto con il PIL aggiunge una misura della dimensione dell’economia al valore in euro del debito.",
@@ -41,35 +41,35 @@
       },
       "source": "Eurostat",
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
-      "sourcePath": "public/data/debt.json#/stock",
+      "sourcePath": "public/data/debt.json#/stock + evidence/debito-pubblico/europe.json#/series/debt/PC_GDP",
       "method": {
-        "it": "Debito lordo consolidato delle amministrazioni pubbliche a fine anno, secondo la definizione di Maastricht.",
-        "en": "Gross consolidated general government debt at year end under the Maastricht definition."
+        "it": "Lo stock nominale italiano viene dalla serie Eurostat sul debito lordo consolidato a fine 2025. Il confronto Italia/UE usa il dataset Eurostat `gov_10dd_edpt1`, voce GD, settore S.13, rapporto sul PIL; 2025 è l’ultimo anno comune. La quota italiana coincide con quella nel dataset sullo stock.",
+        "en": "Italy’s nominal amount comes from the Eurostat series on gross consolidated debt at end 2025. The Italy/EU comparison uses Eurostat `gov_10dd_edpt1`, item GD, sector S.13, debt-to-GDP ratio; 2025 is the latest common year. Italy’s ratio matches the stock dataset."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Debito pubblico negli ultimi due anni",
-          "en": "Public debt in the latest two years"
+          "it": "Debito pubblico in percentuale del PIL · 2025",
+          "en": "Public debt as a percentage of GDP · 2025"
         },
         "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
+          "it": "percentuale del PIL · 2025",
+          "en": "percent of GDP · 2025"
         },
         "rows": [
           {
             "label": {
-              "it": "Fine 2024",
-              "en": "End 2024"
+              "it": "Italia",
+              "en": "Italy"
             },
-            "value": 2967.0041
+            "value": 137.1
           },
           {
             "label": {
-              "it": "Fine 2025",
-              "en": "End 2025"
+              "it": "UE-27",
+              "en": "EU-27"
             },
-            "value": 3095.8876
+            "value": 81.7
           }
         ]
       }
@@ -81,16 +81,16 @@
         "en": "Has it always been this way?"
       },
       "answer": {
-        "it": "La quota sul PIL è passata dal 119,1% nel 1995 al 137,1% nel 2025; la linea riporta i valori annuali pubblicati.",
-        "en": "The debt-to-GDP ratio moved from 119.1% in 1995 to 137.1% in 2025; the line shows published annual values."
+        "it": "Dal 1995 al 2025, il debito nominale è passato da 1.096,6 a 3.095,9 miliardi di euro; il rapporto sul PIL da 119,1% a 137,1%. Sono due misure diverse.",
+        "en": "From 1995 to 2025, nominal debt rose from €1,096.6 billion to €3,095.9 billion; the debt-to-GDP ratio moved from 119.1% to 137.1%. These are two different measures."
       },
       "figure": {
-        "it": "137,1",
-        "en": "137.1"
+        "it": "Due serie",
+        "en": "Two series"
       },
       "unit": {
-        "it": "percentuale del PIL · 1995–2025",
-        "en": "percent of GDP · 1995–2025"
+        "it": "euro nominali e percentuale del PIL · 1995–2025",
+        "en": "nominal euros and percent of GDP · 1995–2025"
       },
       "bridge": {
         "it": "Il rapporto può cambiare perché cambia il debito, il PIL o entrambi.",
@@ -100,149 +100,299 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "public/data/debt.json#/stock",
       "method": {
-        "it": "Serie annuale Eurostat, stock di fine anno; nessuna interpolazione.",
-        "en": "Eurostat annual series, year-end stock; no interpolation."
+        "it": "Le due serie annuali Eurostat sono mostrate in pannelli separati e su scale proprie. Lo stock nominale non è corretto per l’inflazione; non si interpolano anni.",
+        "en": "The two annual Eurostat series are shown in separate panels with their own scales. Nominal stock is not adjusted for inflation; no years are interpolated."
       },
       "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Debito pubblico in percentuale del PIL",
-          "en": "Public debt as a percentage of GDP"
-        },
-        "unit": {
-          "it": "percentuale del PIL",
-          "en": "percent of GDP"
-        },
-        "series": [
+        "kind": "panels",
+        "panels": [
           {
-            "name": {
-              "it": "Italia",
-              "en": "Italy"
+            "kind": "line",
+            "title": {
+              "it": "Debito in euro nominali",
+              "en": "Debt in nominal euros"
             },
-            "points": [
+            "unit": {
+              "it": "miliardi di euro",
+              "en": "€ billion"
+            },
+            "series": [
               {
-                "x": "1995",
-                "y": 119.1
-              },
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "1995",
+                    "y": 1096.6
+                  },
+                  {
+                    "x": "1996",
+                    "y": 1260.4
+                  },
+                  {
+                    "x": "1997",
+                    "y": 1271.9
+                  },
+                  {
+                    "x": "1998",
+                    "y": 1299.7
+                  },
+                  {
+                    "x": "1999",
+                    "y": 1331.3
+                  },
+                  {
+                    "x": "2000",
+                    "y": 1353.6
+                  },
+                  {
+                    "x": "2001",
+                    "y": 1420
+                  },
+                  {
+                    "x": "2002",
+                    "y": 1436.1
+                  },
+                  {
+                    "x": "2003",
+                    "y": 1471
+                  },
+                  {
+                    "x": "2004",
+                    "y": 1526.5
+                  },
+                  {
+                    "x": "2005",
+                    "y": 1591.7
+                  },
+                  {
+                    "x": "2006",
+                    "y": 1657.5
+                  },
+                  {
+                    "x": "2007",
+                    "y": 1677.9
+                  },
+                  {
+                    "x": "2008",
+                    "y": 1739.1
+                  },
+                  {
+                    "x": "2009",
+                    "y": 1839.8
+                  },
+                  {
+                    "x": "2010",
+                    "y": 1921.4
+                  },
+                  {
+                    "x": "2011",
+                    "y": 1974.4
+                  },
+                  {
+                    "x": "2012",
+                    "y": 2055.8
+                  },
+                  {
+                    "x": "2013",
+                    "y": 2137.7
+                  },
+                  {
+                    "x": "2014",
+                    "y": 2205.1
+                  },
+                  {
+                    "x": "2015",
+                    "y": 2241.9
+                  },
+                  {
+                    "x": "2016",
+                    "y": 2288.6
+                  },
+                  {
+                    "x": "2017",
+                    "y": 2333.1
+                  },
+                  {
+                    "x": "2018",
+                    "y": 2385.7
+                  },
+                  {
+                    "x": "2019",
+                    "y": 2415.6
+                  },
+                  {
+                    "x": "2020",
+                    "y": 2578.2
+                  },
+                  {
+                    "x": "2021",
+                    "y": 2686.7
+                  },
+                  {
+                    "x": "2022",
+                    "y": 2764.5
+                  },
+                  {
+                    "x": "2023",
+                    "y": 2870
+                  },
+                  {
+                    "x": "2024",
+                    "y": 2967
+                  },
+                  {
+                    "x": "2025",
+                    "y": 3095.9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "line",
+            "title": {
+              "it": "Debito in percentuale del PIL",
+              "en": "Debt as a percentage of GDP"
+            },
+            "unit": {
+              "it": "percentuale del PIL",
+              "en": "percent of GDP"
+            },
+            "series": [
               {
-                "x": "1996",
-                "y": 118.9
-              },
-              {
-                "x": "1997",
-                "y": 116.5
-              },
-              {
-                "x": "1998",
-                "y": 113.9
-              },
-              {
-                "x": "1999",
-                "y": 113.1
-              },
-              {
-                "x": "2000",
-                "y": 108.7
-              },
-              {
-                "x": "2001",
-                "y": 108.5
-              },
-              {
-                "x": "2002",
-                "y": 105.9
-              },
-              {
-                "x": "2003",
-                "y": 105.1
-              },
-              {
-                "x": "2004",
-                "y": 104.7
-              },
-              {
-                "x": "2005",
-                "y": 106.2
-              },
-              {
-                "x": "2006",
-                "y": 106.3
-              },
-              {
-                "x": "2007",
-                "y": 103.5
-              },
-              {
-                "x": "2008",
-                "y": 105.8
-              },
-              {
-                "x": "2009",
-                "y": 116.1
-              },
-              {
-                "x": "2010",
-                "y": 118.8
-              },
-              {
-                "x": "2011",
-                "y": 119.1
-              },
-              {
-                "x": "2012",
-                "y": 125.9
-              },
-              {
-                "x": "2013",
-                "y": 131.9
-              },
-              {
-                "x": "2014",
-                "y": 134.8
-              },
-              {
-                "x": "2015",
-                "y": 134.8
-              },
-              {
-                "x": "2016",
-                "y": 134.2
-              },
-              {
-                "x": "2017",
-                "y": 133.7
-              },
-              {
-                "x": "2018",
-                "y": 134.2
-              },
-              {
-                "x": "2019",
-                "y": 133.9
-              },
-              {
-                "x": "2020",
-                "y": 154.4
-              },
-              {
-                "x": "2021",
-                "y": 145.8
-              },
-              {
-                "x": "2022",
-                "y": 138.4
-              },
-              {
-                "x": "2023",
-                "y": 133.9
-              },
-              {
-                "x": "2024",
-                "y": 134.7
-              },
-              {
-                "x": "2025",
-                "y": 137.1
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "1995",
+                    "y": 119.1
+                  },
+                  {
+                    "x": "1996",
+                    "y": 118.9
+                  },
+                  {
+                    "x": "1997",
+                    "y": 116.5
+                  },
+                  {
+                    "x": "1998",
+                    "y": 113.9
+                  },
+                  {
+                    "x": "1999",
+                    "y": 113.1
+                  },
+                  {
+                    "x": "2000",
+                    "y": 108.7
+                  },
+                  {
+                    "x": "2001",
+                    "y": 108.5
+                  },
+                  {
+                    "x": "2002",
+                    "y": 105.9
+                  },
+                  {
+                    "x": "2003",
+                    "y": 105.1
+                  },
+                  {
+                    "x": "2004",
+                    "y": 104.7
+                  },
+                  {
+                    "x": "2005",
+                    "y": 106.2
+                  },
+                  {
+                    "x": "2006",
+                    "y": 106.3
+                  },
+                  {
+                    "x": "2007",
+                    "y": 103.5
+                  },
+                  {
+                    "x": "2008",
+                    "y": 105.8
+                  },
+                  {
+                    "x": "2009",
+                    "y": 116.1
+                  },
+                  {
+                    "x": "2010",
+                    "y": 118.8
+                  },
+                  {
+                    "x": "2011",
+                    "y": 119.1
+                  },
+                  {
+                    "x": "2012",
+                    "y": 125.9
+                  },
+                  {
+                    "x": "2013",
+                    "y": 131.9
+                  },
+                  {
+                    "x": "2014",
+                    "y": 134.8
+                  },
+                  {
+                    "x": "2015",
+                    "y": 134.8
+                  },
+                  {
+                    "x": "2016",
+                    "y": 134.2
+                  },
+                  {
+                    "x": "2017",
+                    "y": 133.7
+                  },
+                  {
+                    "x": "2018",
+                    "y": 134.2
+                  },
+                  {
+                    "x": "2019",
+                    "y": 133.9
+                  },
+                  {
+                    "x": "2020",
+                    "y": 154.4
+                  },
+                  {
+                    "x": "2021",
+                    "y": 145.8
+                  },
+                  {
+                    "x": "2022",
+                    "y": 138.4
+                  },
+                  {
+                    "x": "2023",
+                    "y": 133.9
+                  },
+                  {
+                    "x": "2024",
+                    "y": 134.7
+                  },
+                  {
+                    "x": "2025",
+                    "y": 137.1
+                  }
+                ]
               }
             ]
           }
@@ -252,20 +402,20 @@
     {
       "key": "holders",
       "question": {
-        "it": "Chi possiede il debito pubblico?",
-        "en": "Who holds the public debt?"
+        "it": "Chi detiene il debito?",
+        "en": "Who holds the debt?"
       },
       "answer": {
-        "it": "Gli investitori fuori dall’Italia detengono 1.063,2 miliardi di euro. Il resto è detenuto da Banca d’Italia, banche, altri intermediari, famiglie e imprese residenti.",
-        "en": "Investors outside Italy hold €1,063.2 billion. The rest is held by Banca d’Italia, banks, other financial institutions, resident households and firms."
+        "it": "A fine 2025, gli investitori esteri detenevano 1.063,2 miliardi di euro. Il resto era presso Banca d’Italia, banche e altri intermediari residenti, famiglie e imprese.",
+        "en": "At the end of 2025, foreign investors held €1,063.2 billion. The rest was held by Banca d’Italia, resident banks and other financial institutions, households and firms."
       },
       "figure": {
-        "it": "1.063,2",
-        "en": "1,063.2"
+        "it": "1063,2 mld",
+        "en": "€1063.2bn"
       },
       "unit": {
-        "it": "miliardi detenuti all’estero · fine 2025 · provvisorio",
-        "en": "billion held abroad · end 2025 · provisional"
+        "it": "detenuto all’estero · fine 2025",
+        "en": "held abroad · end 2025"
       },
       "bridge": {
         "it": "I detentori fotografano lo stock. Il costo annuo degli interessi è un’altra misura.",
@@ -275,202 +425,352 @@
       "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
       "sourcePath": "public/data/debt.json#/holders/5",
       "method": {
-        "it": "Eurostat, debito lordo consolidato delle amministrazioni pubbliche, per settore detentore. Tutte le categorie si riferiscono a fine 2025 e sommano allo stock di 3.095,9 miliardi; dati provvisori. «Famiglie e altri» include istituzioni senza scopo di lucro. Non sono soltanto i titoli comprati direttamente dai risparmiatori.",
-        "en": "Eurostat gross consolidated general government debt by holder sector. All categories refer to end 2025 and add to the €3,095.9 billion stock; data are provisional. “Households and others” includes non-profit institutions. It is not limited to securities bought directly by savers."
+        "it": "Categorie Eurostat per settore detentore, tutte riferite allo stesso anno e sommate allo stock. Dati provvisori dove indicato nella fonte. «Famiglie e altri» comprende istituzioni senza scopo di lucro.",
+        "en": "Eurostat categories by holder sector, all for the same year and adding up to the stock. Provisional where indicated by the source. “Households and others” includes non-profit institutions."
       },
       "chart": {
         "kind": "bars",
         "title": {
-          "it": "Chi detiene il debito pubblico",
-          "en": "Who holds the public debt"
+          "it": "Composizione per detentore",
+          "en": "Composition by holder"
         },
         "unit": {
-          "it": "miliardi di euro · fine 2025 · provvisorio",
-          "en": "billion euros · end 2025 · provisional"
+          "it": "miliardi di euro · fine 2025",
+          "en": "€ billion · end 2025"
         },
         "rows": [
           {
             "label": {
               "it": "Investitori esteri",
-              "en": "Foreign investors"
+              "en": "Rest of the world"
             },
-            "value": 1063.2275
+            "value": 1063.2
           },
           {
             "label": {
               "it": "Banche residenti",
               "en": "Resident banks"
             },
-            "value": 618.0664
+            "value": 618.1
           },
           {
             "label": {
               "it": "Banca d’Italia",
               "en": "Banca d’Italia"
             },
-            "value": 574.0729
+            "value": 574.1
           },
           {
             "label": {
               "it": "Altri intermediari finanziari residenti",
               "en": "Other resident financial institutions"
             },
-            "value": 392.7154
+            "value": 392.7
           },
           {
             "label": {
               "it": "Famiglie e istituzioni senza scopo di lucro",
               "en": "Households and non-profit institutions"
             },
-            "value": 365.3026
+            "value": 365.3
           },
           {
             "label": {
               "it": "Imprese non finanziarie residenti",
               "en": "Resident non-financial corporations"
             },
-            "value": 82.5028
+            "value": 82.5
           }
         ]
       }
     },
     {
-      "key": "state-interest",
+      "key": "interest",
       "question": {
-        "it": "Quanto spende lo Stato per interessi?",
-        "en": "How much does the State spend on interest?"
+        "it": "Quanto costano gli interessi?",
+        "en": "How much does debt interest cost?"
       },
       "answer": {
-        "it": "Nel 2025, il rendiconto dello Stato registra 104,8 miliardi di euro di spesa per interessi autorizzata.",
-        "en": "In 2025, the State account records €104.8 billion in authorised interest spending."
+        "it": "Nel 2025, gli interessi passivi dell’intera pubblica amministrazione sono stati 87,2 miliardi di euro secondo Eurostat. Nello stesso anno, il rendiconto BDAP registra 104,8 miliardi per il bilancio dello Stato centrale.",
+        "en": "In 2025, interest payable for all general government was €87.2 billion according to Eurostat. In the same year, the BDAP account records €104.8 billion for the central State budget."
       },
       "figure": {
-        "it": "104,8",
-        "en": "104.8"
+        "it": "87,2 mld",
+        "en": "€87.2bn"
       },
       "unit": {
-        "it": "miliardi di euro · 2025",
-        "en": "€ billion · 2025"
+        "it": "interessi passivi dell’intera pubblica amministrazione · 2025 · Eurostat",
+        "en": "general government interest payable · 2025 · Eurostat"
       },
       "bridge": {
-        "it": "È il bilancio dello Stato centrale. Non è una misura degli interessi dell’intera pubblica amministrazione e non va confrontata direttamente con i dati Eurostat sul debito.",
-        "en": "This is the central State budget. It is not a measure of interest for all general government and should not be directly compared with Eurostat debt data."
+        "it": "La PA comprende amministrazioni centrali e locali ed enti di previdenza. Il bilancio dello Stato centrale è una parte del perimetro: resta in un pannello separato.",
+        "en": "General government includes central and local administrations and social security institutions. The central State budget is part of that scope and remains in a separate panel."
       },
-      "source": "BDAP Open Data · Ragioneria Generale dello Stato",
-      "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
-      "sourcePath": "public/data/state-account.json#/series/22/actual/interestSpending",
+      "source": "Eurostat; BDAP Open Data · Ragioneria Generale dello Stato",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/",
+      "sourcePath": "evidence/debito-pubblico/eurostat-gov_10a_main-D41PAY-IT.csv; evidence/debito-pubblico/state-account.json#/series",
       "method": {
-        "it": "Previsione definitiva BDAP del rendiconto dello Stato. Per interessi dell’intera PA servirebbe una serie armonizzata distinta, non contenuta in questo snapshot.",
-        "en": "BDAP final estimate in the State account. A separate harmonised series would be needed for general government interest; it is not in this snapshot."
+        "it": "PA: Eurostat `gov_10a_main`, annuale, MIO_EUR, settore S.13, voce D41PAY (interessi passivi), Italia; convertito in miliardi. Stato: serie annuale del rendiconto BDAP, campo interessi passivi, intero bilancio dello Stato. I perimetri sono diversi e le serie non si sommano.",
+        "en": "General government: Eurostat `gov_10a_main`, annual, MIO_EUR, sector S.13, item D41PAY (interest payable), Italy; converted to billions. State: annual BDAP State account series, interest payable field, the full State budget. The scopes differ and the series should not be added."
       },
       "chart": {
-        "kind": "line",
-        "title": {
-          "it": "Spesa autorizzata per interessi nel bilancio dello Stato",
-          "en": "Authorised interest spending in the State budget"
-        },
-        "unit": {
-          "it": "miliardi di euro",
-          "en": "€ billion"
-        },
-        "series": [
+        "kind": "panels",
+        "panels": [
           {
-            "name": {
-              "it": "Stato · BDAP",
-              "en": "State · BDAP"
+            "kind": "line",
+            "title": {
+              "it": "Interessi passivi · intera PA · Eurostat · 1995–2025",
+              "en": "Interest payable · all general government · Eurostat · 1995–2025"
             },
-            "points": [
+            "unit": {
+              "it": "miliardi di euro · serie annuale",
+              "en": "€ billion · annual series"
+            },
+            "series": [
               {
-                "x": "2003",
-                "y": 76.1
-              },
+                "name": {
+                  "it": "PA · S.13 · D41PAY",
+                  "en": "General government · S.13 · D41PAY"
+                },
+                "points": [
+                  {
+                    "x": "1995",
+                    "y": 99.8
+                  },
+                  {
+                    "x": "1996",
+                    "y": 114.2
+                  },
+                  {
+                    "x": "1997",
+                    "y": 100.2
+                  },
+                  {
+                    "x": "1998",
+                    "y": 89
+                  },
+                  {
+                    "x": "1999",
+                    "y": 75
+                  },
+                  {
+                    "x": "2000",
+                    "y": 76
+                  },
+                  {
+                    "x": "2001",
+                    "y": 79.1
+                  },
+                  {
+                    "x": "2002",
+                    "y": 73.5
+                  },
+                  {
+                    "x": "2003",
+                    "y": 69.1
+                  },
+                  {
+                    "x": "2004",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2005",
+                    "y": 67.2
+                  },
+                  {
+                    "x": "2006",
+                    "y": 68.9
+                  },
+                  {
+                    "x": "2007",
+                    "y": 76.7
+                  },
+                  {
+                    "x": "2008",
+                    "y": 80.7
+                  },
+                  {
+                    "x": "2009",
+                    "y": 69.5
+                  },
+                  {
+                    "x": "2010",
+                    "y": 68.9
+                  },
+                  {
+                    "x": "2011",
+                    "y": 76.6
+                  },
+                  {
+                    "x": "2012",
+                    "y": 83.6
+                  },
+                  {
+                    "x": "2013",
+                    "y": 77.7
+                  },
+                  {
+                    "x": "2014",
+                    "y": 74.5
+                  },
+                  {
+                    "x": "2015",
+                    "y": 68.1
+                  },
+                  {
+                    "x": "2016",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2017",
+                    "y": 65.3
+                  },
+                  {
+                    "x": "2018",
+                    "y": 64.3
+                  },
+                  {
+                    "x": "2019",
+                    "y": 60.2
+                  },
+                  {
+                    "x": "2020",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2021",
+                    "y": 63
+                  },
+                  {
+                    "x": "2022",
+                    "y": 81.6
+                  },
+                  {
+                    "x": "2023",
+                    "y": 77.8
+                  },
+                  {
+                    "x": "2024",
+                    "y": 85.5
+                  },
+                  {
+                    "x": "2025",
+                    "y": 87.2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "line",
+            "title": {
+              "it": "Interessi passivi · Stato centrale · BDAP · 2003–2025",
+              "en": "Interest payable · central State · BDAP · 2003–2025"
+            },
+            "unit": {
+              "it": "miliardi di euro · serie annuale",
+              "en": "€ billion · annual series"
+            },
+            "series": [
               {
-                "x": "2004",
-                "y": 75.1
-              },
-              {
-                "x": "2005",
-                "y": 76.4
-              },
-              {
-                "x": "2006",
-                "y": 75.7
-              },
-              {
-                "x": "2007",
-                "y": 76.5
-              },
-              {
-                "x": "2008",
-                "y": 85.5
-              },
-              {
-                "x": "2009",
-                "y": 79
-              },
-              {
-                "x": "2010",
-                "y": 75.3
-              },
-              {
-                "x": "2011",
-                "y": 79.6
-              },
-              {
-                "x": "2012",
-                "y": 88.5
-              },
-              {
-                "x": "2013",
-                "y": 89.9
-              },
-              {
-                "x": "2014",
-                "y": 90.8
-              },
-              {
-                "x": "2015",
-                "y": 80.9
-              },
-              {
-                "x": "2016",
-                "y": 79.5
-              },
-              {
-                "x": "2017",
-                "y": 77.4
-              },
-              {
-                "x": "2018",
-                "y": 75.4
-              },
-              {
-                "x": "2019",
-                "y": 77
-              },
-              {
-                "x": "2020",
-                "y": 74.5
-              },
-              {
-                "x": "2021",
-                "y": 78.2
-              },
-              {
-                "x": "2022",
-                "y": 73.7
-              },
-              {
-                "x": "2023",
-                "y": 85.5
-              },
-              {
-                "x": "2024",
-                "y": 95.8
-              },
-              {
-                "x": "2025",
-                "y": 104.8
+                "name": {
+                  "it": "Stato · rendiconto BDAP",
+                  "en": "State · BDAP account"
+                },
+                "points": [
+                  {
+                    "x": "2003",
+                    "y": 76.1
+                  },
+                  {
+                    "x": "2004",
+                    "y": 75.1
+                  },
+                  {
+                    "x": "2005",
+                    "y": 76.4
+                  },
+                  {
+                    "x": "2006",
+                    "y": 75.7
+                  },
+                  {
+                    "x": "2007",
+                    "y": 76.5
+                  },
+                  {
+                    "x": "2008",
+                    "y": 85.5
+                  },
+                  {
+                    "x": "2009",
+                    "y": 79
+                  },
+                  {
+                    "x": "2010",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2011",
+                    "y": 79.6
+                  },
+                  {
+                    "x": "2012",
+                    "y": 88.5
+                  },
+                  {
+                    "x": "2013",
+                    "y": 89.9
+                  },
+                  {
+                    "x": "2014",
+                    "y": 90.8
+                  },
+                  {
+                    "x": "2015",
+                    "y": 80.9
+                  },
+                  {
+                    "x": "2016",
+                    "y": 79.5
+                  },
+                  {
+                    "x": "2017",
+                    "y": 77.4
+                  },
+                  {
+                    "x": "2018",
+                    "y": 75.4
+                  },
+                  {
+                    "x": "2019",
+                    "y": 77
+                  },
+                  {
+                    "x": "2020",
+                    "y": 74.5
+                  },
+                  {
+                    "x": "2021",
+                    "y": 78.2
+                  },
+                  {
+                    "x": "2022",
+                    "y": 73.7
+                  },
+                  {
+                    "x": "2023",
+                    "y": 85.5
+                  },
+                  {
+                    "x": "2024",
+                    "y": 95.8
+                  },
+                  {
+                    "x": "2025",
+                    "y": 104.8
+                  }
+                ]
               }
             ]
           }
@@ -478,5 +778,6 @@
       }
     }
   ],
-  "revision": 2
+  "revision": 3,
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

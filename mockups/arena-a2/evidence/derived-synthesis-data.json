@@ -1,0 +1,1005 @@
+{
+  "eurostat": {
+    "s80s20": {
+      "italy": [
+        {
+          "x": "2010",
+          "y": 5.38
+        },
+        {
+          "x": "2011",
+          "y": 5.73
+        },
+        {
+          "x": "2012",
+          "y": 5.64
+        },
+        {
+          "x": "2013",
+          "y": 5.85
+        },
+        {
+          "x": "2014",
+          "y": 5.78
+        },
+        {
+          "x": "2015",
+          "y": 5.84
+        },
+        {
+          "x": "2016",
+          "y": 6.27
+        },
+        {
+          "x": "2017",
+          "y": 5.92
+        },
+        {
+          "x": "2018",
+          "y": 6.09
+        },
+        {
+          "x": "2019",
+          "y": 6.01
+        },
+        {
+          "x": "2020",
+          "y": 5.75
+        },
+        {
+          "x": "2021",
+          "y": 5.86
+        },
+        {
+          "x": "2022",
+          "y": 5.62
+        },
+        {
+          "x": "2023",
+          "y": 5.27
+        },
+        {
+          "x": "2024",
+          "y": 5.53
+        },
+        {
+          "x": "2025",
+          "y": 5.13
+        }
+      ],
+      "eu27": [
+        {
+          "x": "2010",
+          "y": 4.89
+        },
+        {
+          "x": "2011",
+          "y": 4.99
+        },
+        {
+          "x": "2012",
+          "y": 4.98
+        },
+        {
+          "x": "2013",
+          "y": 5.05
+        },
+        {
+          "x": "2014",
+          "y": 5.22,
+          "flag": "e"
+        },
+        {
+          "x": "2015",
+          "y": 5.22,
+          "flag": "e"
+        },
+        {
+          "x": "2016",
+          "y": 5.16,
+          "flag": "e"
+        },
+        {
+          "x": "2017",
+          "y": 5.03,
+          "flag": "e"
+        },
+        {
+          "x": "2018",
+          "y": 5.05,
+          "flag": "e"
+        },
+        {
+          "x": "2019",
+          "y": 4.99
+        },
+        {
+          "x": "2020",
+          "y": 4.89
+        },
+        {
+          "x": "2021",
+          "y": 4.98
+        },
+        {
+          "x": "2022",
+          "y": 4.74
+        },
+        {
+          "x": "2023",
+          "y": 4.72
+        },
+        {
+          "x": "2024",
+          "y": 4.66
+        },
+        {
+          "x": "2025",
+          "y": 4.62
+        }
+      ],
+      "ranking2025": [
+        {
+          "rank": 1,
+          "geo": "BG",
+          "value": 6.94,
+          "flag": null
+        },
+        {
+          "rank": 2,
+          "geo": "LV",
+          "value": 6.68,
+          "flag": null
+        },
+        {
+          "rank": 3,
+          "geo": "LT",
+          "value": 6.54,
+          "flag": "p"
+        },
+        {
+          "rank": 4,
+          "geo": "ES",
+          "value": 5.24,
+          "flag": null
+        },
+        {
+          "rank": 5,
+          "geo": "EL",
+          "value": 5.17,
+          "flag": null
+        },
+        {
+          "rank": 6,
+          "geo": "IT",
+          "value": 5.13,
+          "flag": null
+        },
+        {
+          "rank": 7,
+          "geo": "EE",
+          "value": 5.07,
+          "flag": null
+        },
+        {
+          "rank": 8,
+          "geo": "PT",
+          "value": 4.86,
+          "flag": null
+        },
+        {
+          "rank": 9,
+          "geo": "HR",
+          "value": 4.78,
+          "flag": null
+        },
+        {
+          "rank": 10,
+          "geo": "FR",
+          "value": 4.74,
+          "flag": null
+        },
+        {
+          "rank": 11,
+          "geo": "DE",
+          "value": 4.68,
+          "flag": null
+        },
+        {
+          "rank": 12,
+          "geo": "HU",
+          "value": 4.68,
+          "flag": null
+        },
+        {
+          "rank": 13,
+          "geo": "CY",
+          "value": 4.6,
+          "flag": null
+        },
+        {
+          "rank": 14,
+          "geo": "LU",
+          "value": 4.6,
+          "flag": "b"
+        },
+        {
+          "rank": 15,
+          "geo": "SE",
+          "value": 4.58,
+          "flag": null
+        },
+        {
+          "rank": 16,
+          "geo": "MT",
+          "value": 4.49,
+          "flag": null
+        },
+        {
+          "rank": 17,
+          "geo": "RO",
+          "value": 4.37,
+          "flag": null
+        },
+        {
+          "rank": 18,
+          "geo": "AT",
+          "value": 4.25,
+          "flag": null
+        },
+        {
+          "rank": 19,
+          "geo": "DK",
+          "value": 4.12,
+          "flag": null
+        },
+        {
+          "rank": 20,
+          "geo": "FI",
+          "value": 3.93,
+          "flag": null
+        },
+        {
+          "rank": 21,
+          "geo": "IE",
+          "value": 3.89,
+          "flag": null
+        },
+        {
+          "rank": 22,
+          "geo": "NL",
+          "value": 3.76,
+          "flag": null
+        },
+        {
+          "rank": 23,
+          "geo": "PL",
+          "value": 3.63,
+          "flag": null
+        },
+        {
+          "rank": 24,
+          "geo": "SI",
+          "value": 3.55,
+          "flag": null
+        },
+        {
+          "rank": 25,
+          "geo": "CZ",
+          "value": 3.34,
+          "flag": null
+        },
+        {
+          "rank": 26,
+          "geo": "SK",
+          "value": 3.27,
+          "flag": "b"
+        },
+        {
+          "rank": 27,
+          "geo": "BE",
+          "value": 3.25,
+          "flag": null
+        }
+      ],
+      "eu27Value2025": 4.62
+    },
+    "quintileShares2025": [
+      {
+        "index": 1,
+        "value": 7.5,
+        "flag": null
+      },
+      {
+        "index": 2,
+        "value": 13.2,
+        "flag": null
+      },
+      {
+        "index": 3,
+        "value": 17.7,
+        "flag": null
+      },
+      {
+        "index": 4,
+        "value": 22.9,
+        "flag": null
+      },
+      {
+        "index": 5,
+        "value": 38.7,
+        "flag": null
+      }
+    ],
+    "povertyRate": {
+      "italy": [
+        {
+          "x": "2004",
+          "y": 18.9,
+          "flag": "b"
+        },
+        {
+          "x": "2005",
+          "y": 19.2
+        },
+        {
+          "x": "2006",
+          "y": 19.3
+        },
+        {
+          "x": "2007",
+          "y": 19.5
+        },
+        {
+          "x": "2008",
+          "y": 18.9
+        },
+        {
+          "x": "2009",
+          "y": 18.4
+        },
+        {
+          "x": "2010",
+          "y": 18.7
+        },
+        {
+          "x": "2011",
+          "y": 19.8
+        },
+        {
+          "x": "2012",
+          "y": 19.5
+        },
+        {
+          "x": "2013",
+          "y": 19.3
+        },
+        {
+          "x": "2014",
+          "y": 19.4
+        },
+        {
+          "x": "2015",
+          "y": 19.9
+        },
+        {
+          "x": "2016",
+          "y": 20.6
+        },
+        {
+          "x": "2017",
+          "y": 20.3
+        },
+        {
+          "x": "2018",
+          "y": 20.3
+        },
+        {
+          "x": "2019",
+          "y": 20.1
+        },
+        {
+          "x": "2020",
+          "y": 20
+        },
+        {
+          "x": "2021",
+          "y": 20.1
+        },
+        {
+          "x": "2022",
+          "y": 20.1
+        },
+        {
+          "x": "2023",
+          "y": 18.9
+        },
+        {
+          "x": "2024",
+          "y": 18.9
+        },
+        {
+          "x": "2025",
+          "y": 18.6
+        }
+      ],
+      "eu27": [
+        {
+          "x": "2004",
+          "y": null
+        },
+        {
+          "x": "2005",
+          "y": null
+        },
+        {
+          "x": "2006",
+          "y": null
+        },
+        {
+          "x": "2007",
+          "y": null
+        },
+        {
+          "x": "2008",
+          "y": null
+        },
+        {
+          "x": "2009",
+          "y": null
+        },
+        {
+          "x": "2010",
+          "y": null
+        },
+        {
+          "x": "2011",
+          "y": null
+        },
+        {
+          "x": "2012",
+          "y": null
+        },
+        {
+          "x": "2013",
+          "y": 16.8
+        },
+        {
+          "x": "2014",
+          "y": 17.3
+        },
+        {
+          "x": "2015",
+          "y": 17.4
+        },
+        {
+          "x": "2016",
+          "y": 17.5
+        },
+        {
+          "x": "2017",
+          "y": 16.9
+        },
+        {
+          "x": "2018",
+          "y": 16.8
+        },
+        {
+          "x": "2019",
+          "y": 16.5
+        },
+        {
+          "x": "2020",
+          "y": 16.7
+        },
+        {
+          "x": "2021",
+          "y": 16.8
+        },
+        {
+          "x": "2022",
+          "y": 16.5
+        },
+        {
+          "x": "2023",
+          "y": 16.2
+        },
+        {
+          "x": "2024",
+          "y": 16.2
+        },
+        {
+          "x": "2025",
+          "y": 16.3
+        }
+      ]
+    },
+    "povertyThresholdSingleAdult": [
+      {
+        "x": "2004",
+        "y": 8179,
+        "flag": "b"
+      },
+      {
+        "x": "2005",
+        "y": 8584
+      },
+      {
+        "x": "2006",
+        "y": 8736
+      },
+      {
+        "x": "2007",
+        "y": 9064
+      },
+      {
+        "x": "2008",
+        "y": 9384
+      },
+      {
+        "x": "2009",
+        "y": 9363
+      },
+      {
+        "x": "2010",
+        "y": 9578
+      },
+      {
+        "x": "2011",
+        "y": 9582
+      },
+      {
+        "x": "2012",
+        "y": 9587
+      },
+      {
+        "x": "2013",
+        "y": 9440
+      },
+      {
+        "x": "2014",
+        "y": 9455
+      },
+      {
+        "x": "2015",
+        "y": 9508
+      },
+      {
+        "x": "2016",
+        "y": 9748
+      },
+      {
+        "x": "2017",
+        "y": 9925
+      },
+      {
+        "x": "2018",
+        "y": 10106
+      },
+      {
+        "x": "2019",
+        "y": 10299
+      },
+      {
+        "x": "2020",
+        "y": 10840
+      },
+      {
+        "x": "2021",
+        "y": 10519
+      },
+      {
+        "x": "2022",
+        "y": 11155
+      },
+      {
+        "x": "2023",
+        "y": 11891
+      },
+      {
+        "x": "2024",
+        "y": 12363
+      },
+      {
+        "x": "2025",
+        "y": 13237
+      }
+    ]
+  },
+  "mef": {
+    "taxYear": 2024,
+    "declarationYear": 2025,
+    "sourceUpdated": "2026-04-23",
+    "totals": {
+      "taxpayers": 42837963,
+      "incomeEuro": 1076317631000,
+      "netTaxEuro": 197394111000,
+      "netTaxPayers": 34105072
+    },
+    "groups": [
+      {
+        "key": "under20",
+        "label": {
+          "it": "Fino a 20.000 €",
+          "en": "Up to €20,000"
+        },
+        "taxpayers": 20188868,
+        "incomeEuro": 185264653000,
+        "incomeNetRentEuro": 181788692000,
+        "netTaxEuro": 12154390000,
+        "taxPer100IncomeNetRent": 6.685998928910275,
+        "contributorShare": 47.12845006192288,
+        "irpefShare": 6.157422801736978,
+        "meanNetTaxPerTaxpayer": 602.034249765762
+      },
+      {
+        "key": "20to35",
+        "label": {
+          "it": "Oltre 20.000 e fino a 35.000 €",
+          "en": "Over €20,000 and up to €35,000"
+        },
+        "taxpayers": 14604142,
+        "incomeEuro": 393060747000,
+        "incomeNetRentEuro": 388702833000,
+        "netTaxEuro": 56692150000,
+        "taxPer100IncomeNetRent": 14.584959302316172,
+        "contributorShare": 34.09158834186397,
+        "irpefShare": 28.720284365524968,
+        "meanNetTaxPerTaxpayer": 3881.9226764571313
+      },
+      {
+        "key": "35to50",
+        "label": {
+          "it": "Oltre 35.000 e fino a 50.000 €",
+          "en": "Over €35,000 and up to €50,000"
+        },
+        "taxpayers": 4764833,
+        "incomeEuro": 193743439000,
+        "incomeNetRentEuro": 189100140000,
+        "netTaxEuro": 40085517000,
+        "taxPer100IncomeNetRent": 21.198036659306545,
+        "contributorShare": 11.122921507729021,
+        "irpefShare": 20.307352026322608,
+        "meanNetTaxPerTaxpayer": 8412.785295937969
+      },
+      {
+        "key": "50to100",
+        "label": {
+          "it": "Oltre 50.000 e fino a 100.000 €",
+          "en": "Over €50,000 and up to €100,000"
+        },
+        "taxpayers": 2529461,
+        "incomeEuro": 169085344000,
+        "incomeNetRentEuro": 162806086000,
+        "netTaxEuro": 43860294000,
+        "taxPer100IncomeNetRent": 26.940205417136553,
+        "contributorShare": 5.904718205205042,
+        "irpefShare": 22.21965679614424,
+        "meanNetTaxPerTaxpayer": 17339.778711749263
+      },
+      {
+        "key": "over100",
+        "label": {
+          "it": "Oltre 100.000 €",
+          "en": "Over €100,000"
+        },
+        "taxpayers": 750659,
+        "incomeEuro": 135163449000,
+        "incomeNetRentEuro": 130491558000,
+        "netTaxEuro": 44601757000,
+        "taxPer100IncomeNetRent": 34.17980265052855,
+        "contributorShare": 1.7523218832790906,
+        "irpefShare": 22.595282490469028,
+        "meanNetTaxPerTaxpayer": 59416.80177017794
+      }
+    ],
+    "classes": [
+      {
+        "label": "minore di -1.000",
+        "code": "minore di -1000",
+        "taxpayers": 1779,
+        "incomeEuro": -19471000,
+        "netTaxPayers": 0,
+        "netTaxEuro": 0,
+        "meanNetTaxPerTaxpayer": 0
+      },
+      {
+        "label": "da -1.000 a 0",
+        "code": "-1000-0",
+        "taxpayers": 740,
+        "incomeEuro": -308000,
+        "netTaxPayers": 0,
+        "netTaxEuro": 0,
+        "meanNetTaxPerTaxpayer": 0
+      },
+      {
+        "label": "zero",
+        "code": "zero",
+        "taxpayers": 1146178,
+        "incomeEuro": 0,
+        "netTaxPayers": 4,
+        "netTaxEuro": 0,
+        "meanNetTaxPerTaxpayer": 0
+      },
+      {
+        "label": "da 0 a 1.000",
+        "code": "0-1000",
+        "taxpayers": 2211066,
+        "incomeEuro": 942906000,
+        "netTaxPayers": 587689,
+        "netTaxEuro": 34245000,
+        "meanNetTaxPerTaxpayer": 15.488004428633067
+      },
+      {
+        "label": "da 1.000 a 1.500",
+        "code": "1000-1500",
+        "taxpayers": 537603,
+        "incomeEuro": 668644000,
+        "netTaxPayers": 173503,
+        "netTaxEuro": 26279000,
+        "meanNetTaxPerTaxpayer": 48.8817956745033
+      },
+      {
+        "label": "da 1.500 a 2.000",
+        "code": "1500-2000",
+        "taxpayers": 447397,
+        "incomeEuro": 784938000,
+        "netTaxPayers": 141870,
+        "netTaxEuro": 30086000,
+        "meanNetTaxPerTaxpayer": 67.246762942085
+      },
+      {
+        "label": "da 2.000 a 2.500",
+        "code": "2000-2500",
+        "taxpayers": 399285,
+        "incomeEuro": 900116000,
+        "netTaxPayers": 123216,
+        "netTaxEuro": 32813000,
+        "meanNetTaxPerTaxpayer": 82.1793956697597
+      },
+      {
+        "label": "da 2.500 a 3.000",
+        "code": "2500-3000",
+        "taxpayers": 372576,
+        "incomeEuro": 1025516000,
+        "netTaxPayers": 106402,
+        "netTaxEuro": 34260000,
+        "meanNetTaxPerTaxpayer": 91.95439319762947
+      },
+      {
+        "label": "da 3.000 a 3.500",
+        "code": "3000-3500",
+        "taxpayers": 335661,
+        "incomeEuro": 1090511000,
+        "netTaxPayers": 94078,
+        "netTaxEuro": 33617000,
+        "meanNetTaxPerTaxpayer": 100.15164109026666
+      },
+      {
+        "label": "da 3.500 a 4.000",
+        "code": "3500-4000",
+        "taxpayers": 330827,
+        "incomeEuro": 1240755000,
+        "netTaxPayers": 90674,
+        "netTaxEuro": 36857000,
+        "meanNetTaxPerTaxpayer": 111.40868187904857
+      },
+      {
+        "label": "da 4.000 a 5.000",
+        "code": "4000-5000",
+        "taxpayers": 635631,
+        "incomeEuro": 2868046000,
+        "netTaxPayers": 162921,
+        "netTaxEuro": 79187000,
+        "meanNetTaxPerTaxpayer": 124.58014162304859
+      },
+      {
+        "label": "da 5.000 a 6.000",
+        "code": "5000-6000",
+        "taxpayers": 610223,
+        "incomeEuro": 3360629000,
+        "netTaxPayers": 150622,
+        "netTaxEuro": 84591000,
+        "meanNetTaxPerTaxpayer": 138.62309352482617
+      },
+      {
+        "label": "da 6.000 a 7.500",
+        "code": "6000-7500",
+        "taxpayers": 939866,
+        "incomeEuro": 6358695000,
+        "netTaxPayers": 390366,
+        "netTaxEuro": 167434000,
+        "meanNetTaxPerTaxpayer": 178.14667197238757
+      },
+      {
+        "label": "da 7.500 a 10.000",
+        "code": "7500-10000",
+        "taxpayers": 2830999,
+        "incomeEuro": 24358317000,
+        "netTaxPayers": 1231107,
+        "netTaxEuro": 553358000,
+        "meanNetTaxPerTaxpayer": 195.46386275657463
+      },
+      {
+        "label": "da 10.000 a 12.000",
+        "code": "10000-12000",
+        "taxpayers": 1762064,
+        "incomeEuro": 19399603000,
+        "netTaxPayers": 1467940,
+        "netTaxEuro": 1005682000,
+        "meanNetTaxPerTaxpayer": 570.7409038491224
+      },
+      {
+        "label": "da 12.000 a 15.000",
+        "code": "12000-15000",
+        "taxpayers": 2833176,
+        "incomeEuro": 38229256000,
+        "netTaxPayers": 2612019,
+        "netTaxEuro": 2946317000,
+        "meanNetTaxPerTaxpayer": 1039.9343351772004
+      },
+      {
+        "label": "da 15.000 a 20.000",
+        "code": "15000-20000",
+        "taxpayers": 4793797,
+        "incomeEuro": 84056500000,
+        "netTaxPayers": 4426804,
+        "netTaxEuro": 7089664000,
+        "meanNetTaxPerTaxpayer": 1478.9245351857828
+      },
+      {
+        "label": "da 20.000 a 26.000",
+        "code": "20000-26000",
+        "taxpayers": 6650736,
+        "incomeEuro": 153416662000,
+        "netTaxPayers": 6507713,
+        "netTaxEuro": 18775272000,
+        "meanNetTaxPerTaxpayer": 2823.0367285665825
+      },
+      {
+        "label": "da 26.000 a 29.000",
+        "code": "26000-29000",
+        "taxpayers": 3053842,
+        "incomeEuro": 83828281000,
+        "netTaxPayers": 3006430,
+        "netTaxEuro": 11749355000,
+        "meanNetTaxPerTaxpayer": 3847.401077069475
+      },
+      {
+        "label": "da 29.000 a 35.000",
+        "code": "29000-35000",
+        "taxpayers": 4899564,
+        "incomeEuro": 155815804000,
+        "netTaxPayers": 4848590,
+        "netTaxEuro": 26167523000,
+        "meanNetTaxPerTaxpayer": 5340.786037288216
+      },
+      {
+        "label": "da 35.000 a 40.000",
+        "code": "35000-40000",
+        "taxpayers": 2477448,
+        "incomeEuro": 92518903000,
+        "netTaxPayers": 2458466,
+        "netTaxEuro": 18158503000,
+        "meanNetTaxPerTaxpayer": 7329.519327953604
+      },
+      {
+        "label": "da 40.000 a 50.000",
+        "code": "40000-50000",
+        "taxpayers": 2287385,
+        "incomeEuro": 101224536000,
+        "netTaxPayers": 2269785,
+        "netTaxEuro": 21927014000,
+        "meanNetTaxPerTaxpayer": 9586.0618129436
+      },
+      {
+        "label": "da 50.000 a 55.000",
+        "code": "50000-55000",
+        "taxpayers": 602928,
+        "incomeEuro": 31565112000,
+        "netTaxPayers": 598312,
+        "netTaxEuro": 7429399000,
+        "meanNetTaxPerTaxpayer": 12322.199333917151
+      },
+      {
+        "label": "da 55.000 a 60.000",
+        "code": "55000-60000",
+        "taxpayers": 431530,
+        "incomeEuro": 24762566000,
+        "netTaxPayers": 427852,
+        "netTaxEuro": 6026546000,
+        "meanNetTaxPerTaxpayer": 13965.53194447663
+      },
+      {
+        "label": "da 60.000 a 70.000",
+        "code": "60000-70000",
+        "taxpayers": 593331,
+        "incomeEuro": 38336950000,
+        "netTaxPayers": 588386,
+        "netTaxEuro": 9771100000,
+        "meanNetTaxPerTaxpayer": 16468.21083004259
+      },
+      {
+        "label": "da 70.000 a 75.000",
+        "code": "70000-75000",
+        "taxpayers": 218686,
+        "incomeEuro": 15839265000,
+        "netTaxPayers": 216887,
+        "netTaxEuro": 4215682000,
+        "meanNetTaxPerTaxpayer": 19277.32913858226
+      },
+      {
+        "label": "da 75.000 a 80.000",
+        "code": "75000-80000",
+        "taxpayers": 185582,
+        "incomeEuro": 14367440000,
+        "netTaxPayers": 184077,
+        "netTaxEuro": 3912337000,
+        "meanNetTaxPerTaxpayer": 21081.44647649018
+      },
+      {
+        "label": "da 80.000 a 90.000",
+        "code": "80000-90000",
+        "taxpayers": 290443,
+        "incomeEuro": 24608009000,
+        "netTaxPayers": 288342,
+        "netTaxEuro": 6883068000,
+        "meanNetTaxPerTaxpayer": 23698.515715648165
+      },
+      {
+        "label": "da 90.000 a 100.000",
+        "code": "90000-100000",
+        "taxpayers": 206961,
+        "incomeEuro": 19606002000,
+        "netTaxPayers": 205402,
+        "netTaxEuro": 5622162000,
+        "meanNetTaxPerTaxpayer": 27165.32100250772
+      },
+      {
+        "label": "da 100.000 a 120.000",
+        "code": "100000-120000",
+        "taxpayers": 258659,
+        "incomeEuro": 28187433000,
+        "netTaxPayers": 256724,
+        "netTaxEuro": 8282925000,
+        "meanNetTaxPerTaxpayer": 32022.566390498687
+      },
+      {
+        "label": "da 120.000 a 150.000",
+        "code": "120000-150000",
+        "taxpayers": 198247,
+        "incomeEuro": 26407393000,
+        "netTaxPayers": 196838,
+        "netTaxEuro": 8031719000,
+        "meanNetTaxPerTaxpayer": 40513.69755910556
+      },
+      {
+        "label": "da 150.000 a 200.000",
+        "code": "150000-200000",
+        "taxpayers": 144716,
+        "incomeEuro": 24764715000,
+        "netTaxPayers": 143795,
+        "netTaxEuro": 7934669000,
+        "meanNetTaxPerTaxpayer": 54829.24486580613
+      },
+      {
+        "label": "da 200.000 a 300.000",
+        "code": "200000-300000",
+        "taxpayers": 90098,
+        "incomeEuro": 21490502000,
+        "netTaxPayers": 89558,
+        "netTaxEuro": 7281815000,
+        "meanNetTaxPerTaxpayer": 80821.05041177385
+      },
+      {
+        "label": "oltre 300.000",
+        "code": "oltre 300000",
+        "taxpayers": 58939,
+        "incomeEuro": 34313406000,
+        "netTaxPayers": 58700,
+        "netTaxEuro": 13070629000,
+        "meanNetTaxPerTaxpayer": 221765.36758343372
+      }
+    ]
+  }
+}

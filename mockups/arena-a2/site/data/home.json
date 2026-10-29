@@ -38,8 +38,8 @@
         "en": "€ billion · 2025, final forecasts"
       },
       "bridge": {
-        "it": "Partiamo dal confronto complessivo e vediamo dove si concentra la spesa.",
-        "en": "Starting with the overall comparison, let’s see where spending is concentrated."
+        "it": "Il confronto riguarda il bilancio dello Stato: non è il deficit Eurostat dell’intera pubblica amministrazione.",
+        "en": "This compares the State budget; it is not Eurostat’s deficit for general government."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
@@ -79,8 +79,8 @@
     {
       "key": "missions",
       "question": {
-        "it": "E dove vanno i 941,6 miliardi?",
-        "en": "Where does the €941.6 billion go?"
+        "it": "E dove vanno le spese autorizzate?",
+        "en": "And where does authorized spending go?"
       },
       "answer": {
         "it": "Tra le missioni, la più grande è «Soldi a Regioni e Comuni (dentro c’è la sanità)»: 154,1 miliardi di euro nel 2025.",
@@ -95,8 +95,8 @@
         "en": "€ billion · 2025"
       },
       "bridge": {
-        "it": "Dalla spesa passiamo alle imposte dettagliate: qual è la maggiore?",
-        "en": "From spending, let’s turn to detailed taxes: which is the largest?"
+        "it": "Le missioni raggruppano le finalità della spesa dello Stato. Le entrate non sono assegnate a singole missioni.",
+        "en": "Missions group the purposes of State spending. Revenue is not assigned to individual missions."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
@@ -186,8 +186,8 @@
     {
       "key": "taxes",
       "question": {
-        "it": "E da dove arrivano i 754,6 miliardi?",
-        "en": "Where does the €754.6 billion come from?"
+        "it": "E da dove arrivano le entrate previste?",
+        "en": "And where do expected revenues come from?"
       },
       "answer": {
         "it": "Nel 2025 l’IRPEF, l’imposta sul reddito delle persone, è la maggiore fra le imposte dettagliate: 244,8 miliardi di euro.",
@@ -202,8 +202,8 @@
         "en": "€ billion · 2025"
       },
       "bridge": {
-        "it": "Dopo aver visto la missione e l’imposta maggiori, seguiamo nel tempo la differenza complessiva.",
-        "en": "After seeing the largest mission and tax, let’s follow the overall gap over time."
+        "it": "Le imposte sono solo una parte delle entrate: il totale comprende anche entrate non tributarie e altre voci.",
+        "en": "Taxes are only part of revenue: the total also includes non-tax revenue and other items."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
@@ -270,7 +270,7 @@
       "key": "history",
       "question": {
         "it": "È sempre stato così?",
-        "en": "Has it always been this way?"
+        "en": "Has it always been like this?"
       },
       "answer": {
         "it": "La differenza tra spese autorizzate ed entrate previste è stata 186,9 miliardi nel 2025; la serie mostra anche gli anni precedenti.",
@@ -285,8 +285,8 @@
         "en": "€ billion · 2003–2025"
       },
       "bridge": {
-        "it": "",
-        "en": ""
+        "it": "La serie descrive il bilancio dello Stato e non spiega da sola le cause dei cambiamenti.",
+        "en": "The series describes the State budget and does not by itself explain why it changed."
       },
       "source": "BDAP Open Data · Ragioneria Generale dello Stato",
       "sourceUrl": "https://bdap-opendata.rgs.mef.gov.it/",
@@ -409,5 +409,6 @@
         ]
       }
     }
-  ]
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
 }

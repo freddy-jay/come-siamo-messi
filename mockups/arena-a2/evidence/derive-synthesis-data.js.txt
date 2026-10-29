@@ -1,0 +1,85 @@
+﻿const fs = require('node:fs');
+const path = require('node:path');
+const dir = __dirname;
+function json(file) { let text = fs.readFileSync(path.join(dir, file), 'utf8'); if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); return JSON.parse(text); }
+function at(dataset, selected) {
+  let offset = 0;
+  dataset.id.forEach((dimension, index) => {
+    const position = dataset.dimension[dimension].category.index[selected[dimension]];
+    if (position === undefined) throw new Error(`${dimension}=${selected[dimension]} not found`);
+    offset = offset * dataset.size[index] + position;
+  });
+  return { value: dataset.value?.[offset] ?? null, flag: dataset.status?.[offset] ?? null };
+}
+function series(file, selected, start) {
+  const dataset = json(file);
+  return Object.keys(dataset.dimension.time.category.index).filter(year => Number(year) >= start).map(year => {
+    const observation = at(dataset, { ...selected, time: year });
+    return { x: year, y: observation.value, ...(observation.flag ? { flag: observation.flag } : {}) };
+  });
+}
+const countries = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE'];
+const s80 = json('eurostat-ilc_di11-all.json');
+const s80Selected = { freq:'A', age:'TOTAL', sex:'T', unit:'RAT' };
+const ranking = countries.map(geo => ({ geo, ...at(s80, { ...s80Selected, geo, time:'2025' }) })).filter(row => row.value !== null).sort((a,b) => b.value - a.value);
+const shares = json('eurostat-ilc_di01.json');
+const quintiles = ['QU1','QU2','QU3','QU4','QU5'].map((code, index) => ({ index: index + 1, ...at(shares, { freq:'A', quant_inc:code, statinfo:'SHARE', unit:'EUR', geo:'IT', time:'2025' }) }));
+const povertyIT = { freq:'A', statinfo:'MED_EI', unit:'PC', rskpovth:'B_60', sex:'T', age:'TOTAL', geo:'IT' };
+const povertyEU = { ...povertyIT, geo:'EU27_2020' };
+const threshold = { freq:'A', statinfo:'MED_EI', hhcomp:'A1', rskpovth:'B_60', unit:'EUR', geo:'IT' };
+const csv = fs.readFileSync(path.join(dir, 'mef-irpef-classes-2025.csv'), 'utf8').replace(/^\uFEFF/, '');
+const lines = csv.split(/\r?\n/);
+const headerIndex = lines.findIndex(line => line.startsWith('Classi di reddito complessivo in euro;'));
+if (headerIndex < 0) throw new Error('MEF table header missing');
+const headers = lines[headerIndex].split(';');
+const col = name => { const index = headers.indexOf(name); if (index < 0) throw new Error(`MEF column ${name} missing`); return index; };
+const n = text => { const value = text.trim(); if (!value || value === '***') return null; return Number(value.replaceAll('.', '').replaceAll(' ', '').replace(',', '.')); };
+const rows = lines.slice(headerIndex + 1).filter(line => line && !line.startsWith('TOTALE;') && !line.startsWith('Ammontare ')).map(line => {
+  const cells = line.split(';');
+  return {
+    officialLabel: cells[0], code: cells[1].trim(), taxpayers: n(cells[col('Numero contribuenti')]),
+    incomeThousandEuro: n(cells[col('Reddito complessivo - Ammontare')]),
+    incomeNetRentThousandEuro: n(cells[col('Reddito complessivo al netto della cedolare secca - Ammontare')]),
+    netTaxPayers: n(cells[col('Imposta netta - Frequenza')]), netTaxThousandEuro: n(cells[col('Imposta netta - Ammontare')])
+  };
+});
+function classBounds(code) {
+  if (code === 'zero') return { lower:0, upper:0 };
+  const match = /^(\d+)-(\d+)$/.exec(code);
+  if (match) return { lower:Number(match[1]), upper:Number(match[2]) };
+  if (code.startsWith('minore')) return { lower:-Infinity, upper:-1000 };
+  if (code.startsWith('oltre')) return { lower:Number(code.replace(/\D/g,'')), upper:Infinity };
+  const neg = /^(-?\d+)-(-?\d+)$/.exec(code);
+  return neg ? { lower:Number(neg[1]), upper:Number(neg[2]) } : null;
+}
+rows.forEach(row => { row.bounds = classBounds(row.code); });
+const groupDefs = [
+  { key:'under20', label:{it:'Fino a 20.000 €',en:'Up to €20,000'}, test:b => b && b.upper <= 20000 },
+  { key:'20to35', label:{it:'Oltre 20.000 e fino a 35.000 €',en:'Over €20,000 and up to €35,000'}, test:b => b && b.lower >= 20000 && b.upper <= 35000 },
+  { key:'35to50', label:{it:'Oltre 35.000 e fino a 50.000 €',en:'Over €35,000 and up to €50,000'}, test:b => b && b.lower >= 35000 && b.upper <= 50000 },
+  { key:'50to100', label:{it:'Oltre 50.000 e fino a 100.000 €',en:'Over €50,000 and up to €100,000'}, test:b => b && b.lower >= 50000 && b.upper <= 100000 },
+  { key:'over100', label:{it:'Oltre 100.000 €',en:'Over €100,000'}, test:b => b && b.lower >= 100000 }
+];
+const groups = groupDefs.map(def => {
+  const groupRows = rows.filter(row => def.test(row.bounds));
+  const sum = key => groupRows.reduce((acc,row) => acc + (row[key] ?? 0), 0);
+  return { key:def.key, label:def.label, taxpayers:sum('taxpayers'), incomeEuro:sum('incomeThousandEuro')*1000, incomeNetRentEuro:sum('incomeNetRentThousandEuro')*1000, netTaxEuro:sum('netTaxThousandEuro')*1000 };
+});
+const totalRow = lines.find(line => line.startsWith('TOTALE;'))?.split(';');
+const totals = { taxpayers:n(totalRow[col('Numero contribuenti')]), incomeEuro:n(totalRow[col('Reddito complessivo - Ammontare')])*1000, netTaxEuro:n(totalRow[col('Imposta netta - Ammontare')])*1000, netTaxPayers:n(totalRow[col('Imposta netta - Frequenza')]) };
+const mefClasses = rows.map(row => ({ label:row.officialLabel, code:row.code, taxpayers:row.taxpayers, incomeEuro:row.incomeThousandEuro === null ? null : row.incomeThousandEuro*1000, netTaxPayers:row.netTaxPayers, netTaxEuro:row.netTaxThousandEuro === null ? null : row.netTaxThousandEuro*1000, meanNetTaxPerTaxpayer:row.taxpayers && row.netTaxThousandEuro !== null ? row.netTaxThousandEuro*1000/row.taxpayers : null }));
+const facts = {
+  eurostat: {
+    s80s20: { italy:series('eurostat-ilc_di11.json',{...s80Selected,geo:'IT'},2010), eu27:series('eurostat-ilc_di11-eu27.json',{...s80Selected,geo:'EU27_2020'},2010), ranking2025:ranking.map((r,index)=>({rank:index+1,geo:r.geo,value:r.value,flag:r.flag})), eu27Value2025:at(s80,{...s80Selected,geo:'EU27_2020',time:'2025'}).value },
+    quintileShares2025:quintiles,
+    povertyRate: { italy:series('eurostat-ilc_li02-it-rate-below60.json',povertyIT,2004), eu27:series('eurostat-ilc_li02-eu-rate-below60.json',povertyEU,2004) },
+    povertyThresholdSingleAdult:series('eurostat-ilc_li01-it-threshold-below60.json',threshold,2004)
+  },
+  mef: { taxYear:2024, declarationYear:2025, sourceUpdated:'2026-04-23', totals, groups:groups.map(g=>({...g,taxPer100IncomeNetRent:g.incomeNetRentEuro ? g.netTaxEuro/g.incomeNetRentEuro*100 : null, contributorShare:g.taxpayers/totals.taxpayers*100, irpefShare:g.netTaxEuro/totals.netTaxEuro*100, meanNetTaxPerTaxpayer:g.netTaxEuro/g.taxpayers})), classes:mefClasses }
+};
+if (groups.reduce((a,g)=>a+g.taxpayers,0)!==totals.taxpayers) throw new Error('sum='+groups.reduce((a,g)=>a+g.taxpayers,0)+' total='+totals.taxpayers);
+const groupTaxSum=groups.reduce((a,g)=>a+g.netTaxEuro,0);
+console.log('MEF class totals differ from total by euro',totals.netTaxEuro-groupTaxSum);
+if (quintiles.reduce((a,q)=>a+q.value,0)!==100) throw new Error('Quintile shares do not sum to 100');
+fs.writeFileSync(path.join(dir,'derived-synthesis-data.json'), JSON.stringify(facts,null,2)+'\n');
+console.log(JSON.stringify({rankItaly:ranking.findIndex(row=>row.geo==='IT')+1, ranking2025:ranking.map((row,index)=>[index+1,row.geo,row.value,row.flag]), quintiles, povertyIT2025:at(json('eurostat-ilc_li02-it-rate-below60.json'),{...povertyIT,time:'2025'}), povertyEU2025:at(json('eurostat-ilc_li02-eu-rate-below60.json'),{...povertyEU,time:'2025'}), threshold2025:at(json('eurostat-ilc_li01-it-threshold-below60.json'),{...threshold,time:'2025'}), totals, groups: facts.mef.groups, selectedClass:mefClasses.find(row=>row.code==='29000-35000')},null,2));
