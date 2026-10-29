@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=289">
-    <link rel="stylesheet" href="/styles.css?v=289">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=290">
+    <link rel="stylesheet" href="/styles.css?v=290">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -167,7 +167,7 @@
       <section class="home-questions" aria-labelledby="home-questions-title">
         <h2 id="home-questions-title">More questions you can ask</h2>
         <div class="next-grid">
-          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much was planned, and how much actually went out?</h3></a>
+          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much of the authorised amount was paid?</h3></a>
           <a href="/en/in-un-grafico"><span>In one chart</span><h3>What do the accounts say, in one chart?</h3></a>
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3></a>
           <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions weigh?</h3></a>
@@ -213,7 +213,6 @@
         "/app/theme-switch.js",
         "/breakdown.js",
         "/budget-items.js",
-        "/budget-totals.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
@@ -228,7 +227,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=289" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=290" }));
     </script>
     <!-- caricatore:fine -->
   </body>

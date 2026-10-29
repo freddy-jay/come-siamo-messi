@@ -32,7 +32,6 @@
 !/public/app/chart-controls.js
 !/public/app/chart-state.js
 !/public/app/charts.js
-!/public/app/execution.js
 !/public/app/format.js
 !/public/app/home.js
 !/public/app/i18n.js
@@ -105,6 +104,8 @@
 !/public/europe-page.js
 !/public/europe-wire.js
 !/public/europe.js
+!/public/execution-model.js
+!/public/execution-page.js
 !/public/echarts.js
 !/public/apple-touch-icon.png
 !/public/favicon.png

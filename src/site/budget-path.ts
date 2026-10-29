@@ -36,7 +36,7 @@ export interface BudgetStep {
 export function budgetPath(t: Translate): readonly BudgetStep[] {
   return [
     { id: "revenue", path: "/#conti", label: t`Entrate`, question: t`Le entrate bastano per le spese?` },
-    { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Quanto era previsto e quanto è uscito davvero?` },
+    { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Quanto è stato pagato dell’autorizzato?` },
     { id: "gap", path: "/#da-finanziare", label: t`Da finanziare`, question: t`Quanto resta da finanziare?` },
     { id: "debt", path: "/debito-pubblico", label: t`Debito`, question: t`Quanto debito abbiamo e chi lo possiede?` }
   ];

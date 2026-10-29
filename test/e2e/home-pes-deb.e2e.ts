@@ -1,4 +1,4 @@
-// I controlli di docs/comportamento-atteso.md per la home (HOME-01…42), /previsto-e-speso (PES-01…15)
+// I controlli di docs/comportamento-atteso.md per la home (HOME-01…42), /previsto-e-speso (PES-01…24)
 // e /debito-pubblico (DEB-01…25). Ogni test porta il codice del suo controllo. I numeri attesi si
 // leggono da public/data/*.json, mai da una cifra scritta qui: la #34 e ogni sincronizzazione futura
 // li cambiano (docs/comportamento-atteso.md, «Cifre»).
@@ -20,10 +20,8 @@ import {
   check,
   firstScreen,
   normalizeText,
-  scrollToTop,
   settle,
   startE2E,
-  toConfirm,
   waitForData,
   toggleEuroSwitch,
   euroSwitchChecked,
@@ -102,38 +100,6 @@ async function bottomOf(locator: Locator): Promise<number> {
   return locator.evaluate(element => Math.round(element.getBoundingClientRect().bottom));
 }
 
-// ─── /previsto-e-speso ───────────────────────────────────────────────────────────────────────
-
-const SPENDING_EXCLUDED = "61";
-const REVENUE_EXCLUDED = "4";
-
-const latestExecution = must(analyses.budgetExecution.at(-1), "analyses.budgetExecution");
-const latestRevenue = must(analyses.revenueCollection.find(row => row.year === latestExecution.year) ?? analyses.revenueCollection.at(-1), "revenueCollection");
-
-function sumSpending(year: number, field: "initial" | "definitive" | "paidCompetence" | "paidResiduals", code: string | null): number {
-  const row = must(
-    analyses.budgetExecution.find(item => item.year === year),
-    `budgetExecution ${year}`
-  );
-  return row.categories.filter(item => (code === null ? item.code !== SPENDING_EXCLUDED : item.code === code)).reduce((sum, item) => sum + item[field], 0);
-}
-
-const AUTHORISED = sumSpending(latestExecution.year, "definitive", null);
-const PAID = sumSpending(latestExecution.year, "paidCompetence", null);
-
-const PES_HEIGHT = FIRST_SCREEN.height;
-
-// La scheda delle spese (scheda leggera, D38): la risposta è il rimasto sulla carta, il percorso ha due
-// tappe (Autorizzato, Pagato nell'anno); le cifre di contorno (legge di bilancio, «Su 100 euro
-// autorizzati», arretrati) stanno nell'unico «Dettagli, metodo e fonte».
-function spendingCard(page: Page): Locator {
-  return page.locator("#execution-summary #spese-finali");
-}
-
-function spendingAnswerFigure(page: Page): Locator {
-  return spendingCard(page).locator(".playground-answer b").first();
-}
-
 // Apre l'unico «Dettagli, metodo e fonte» di una scheda leggera (D38), se non è già aperto.
 async function openCardDetails(page: Page, card: Locator): Promise<void> {
   const details = card.locator("details.card-details").first();
@@ -143,262 +109,263 @@ async function openCardDetails(page: Page, card: Locator): Promise<void> {
   }
 }
 
-// Una tappa del percorso di una scheda leggera: la cifra sotto l'etichetta data.
-function flowStep(card: Locator, label: string): Locator {
-  return card.locator(".flow-step", { has: card.page().locator("span", { hasText: new RegExp(`^${label}$`) }) }).locator("b");
+// ─── /previsto-e-speso ───────────────────────────────────────────────────────────────────────
+// Sul modello A2 (CLAUDE.md, «Il modello A2»): l'apertura con la risposta, poi cinque domande che si
+// seguono e la striscia «Il bilancio in 4 domande». Frasi, cifre e barre sono già nell'HTML
+// (scripts/build-leads.ts da src/site/execution-model.ts); il grafico della seconda domanda e le tabelle
+// li scrive src/site/execution-page.ts. Le cifre attese si ricalcolano qui dallo snapshot, non dal modello.
+
+const PES_PATH = "/previsto-e-speso";
+const SPENDING_EXCLUDED = "61";
+const REVENUE_EXCLUDED = "4";
+
+const latestExecution = must(analyses.budgetExecution.at(-1), "analyses.budgetExecution");
+const latestRevenue = must(
+  analyses.revenueCollection.find(row => row.year === latestExecution.year),
+  "revenueCollection dell'ultimo anno"
+);
+const spendingCategories = latestExecution.categories.filter(item => item.code !== SPENDING_EXCLUDED);
+const sumOf = (field: "initial" | "definitive" | "paidCompetence"): number => spendingCategories.reduce((sum, item) => sum + item[field], 0);
+const INITIAL = sumOf("initial");
+const AUTHORISED = sumOf("definitive");
+const PAID = sumOf("paidCompetence");
+const PES_HEIGHT = FIRST_SCREEN.height;
+
+// «941,6» come lo scrive il sito, senza unità (le righe delle barre e la frase d'apertura).
+function bn(euro: number, lang: "it" | "en" = "it"): string {
+  return num(euro / 1e9, 1, lang);
 }
 
-check(run, "PES-01", "l'h1 è «Quanto era previsto e quanto è uscito davvero?»", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  assert.equal((await firstScreen(page)).h1, "Quanto era previsto e quanto è uscito davvero?");
-});
+// «+8,0», «−31,2»: una differenza in miliardi con il segno, come le righe dei grafici degli scarti.
+function signedBn(euro: number): string {
+  const shown = bn(Math.abs(euro));
+  if (shown === "0,0") return shown;
+  return `${euro < 0 ? MINUS : "+"}${shown}`;
+}
 
-check(run, "PES-02", "la frase in grassetto dà autorizzato, pagato e rimasto sulla carta dell'ultimo anno, dai valori dello snapshot", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const answer = page.locator("#execution-answer");
-  assert.equal(await answer.evaluate(element => element.tagName), "B", "la frase è in grassetto");
-  const parts = new RegExp(
-    `^Nel (\\d{4}) lo Stato aveva autorizzato ([\\d.,]+)${NBSP}mld${NBSP}€ di spese e nell’anno ne ha pagati ([\\d.,]+)${NBSP}mld${NBSP}€: ([\\d.,]+)${NBSP}mld${NBSP}€ sono rimasti sulla carta\\.$`
-  ).exec(await textOf(answer));
-  assert.notEqual(parts, null, `forma della frase: ${await textOf(answer)}`);
-  const [, year, authorised, paid, unspent] = must(parts, "frase");
-  assert.equal(Number(year), latestExecution.year, "l'anno è l'ultimo del rendiconto");
-  assert.equal(`${authorised}${NBSP}mld${NBSP}€`, billions(AUTHORISED), "autorizzato = previsione definitiva delle spese finali");
-  assert.equal(`${paid}${NBSP}mld${NBSP}€`, billions(PAID), "pagato = pagato di competenza delle spese finali");
-  const expected = (AUTHORISED - PAID) / 1e9;
-  assert.ok(
-    Math.abs(figureOf(must(unspent, "rimasto")) - expected) <= 0.1 + 1e-9,
-    `rimasto sulla carta ${String(unspent)} vs ${expected.toFixed(2)} (scarto ammesso 0,1)`
-  );
+// Le otto differenze più grandi in valore assoluto, a parità con il codice.
+function largestEight(rows: readonly { readonly code: string; readonly gap: number }[]): readonly string[] {
+  return [...rows]
+    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+    .slice(0, 8)
+    .map(row => row.code);
+}
+
+check(run, "PES-01", "l'h1 è «Quanto è stato pagato dell’autorizzato?», la domanda del menu", async ({ open }) => {
+  const page = await open(PES_PATH);
+  assert.equal((await firstScreen(page)).h1, "Quanto è stato pagato dell’autorizzato?");
 });
 
 check(
   run,
-  "PES-03",
-  "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, somme e differenza dette calcoli del portale",
+  "PES-16",
+  "la frase in grassetto dà autorizzato e pagato nell'anno delle spese finali dell'ultimo anno, dai valori dello snapshot",
   async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const paragraph = page.locator("#execution-answer").locator("xpath=..");
-    const after = (await textOf(paragraph)).replace(await textOf(page.locator("#execution-answer")), "").trim();
-    assert.match(after, /^Autorizzato vuol dire previsione definitiva/);
-    assert.match(after, /Somme e differenza sono calcoli del portale\.$/);
+    const page = await open(PES_PATH);
+    const answer = page.locator("#execution-answer");
+    assert.equal(await answer.evaluate(element => element.tagName), "B", "la frase è in grassetto");
+    assert.equal(
+      await textOf(answer),
+      `Nel ${String(latestExecution.year)} il rendiconto dello Stato registra ${bn(AUTHORISED)}${NBSP}miliardi di euro di spese autorizzate in via definitiva e ${bn(PAID)}${NBSP}miliardi pagati nell’anno.`
+    );
   }
 );
 
+check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, con il collegamento al vocabolario", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const source = page.locator("#previsto .home-source");
+  assert.match(await textOf(source), /«Autorizzato» vuol dire previsione definitiva/);
+  assert.equal(await source.locator('a[href="/vocabolario#previsione-definitiva"]').count(), 1);
+});
+
 for (const lang of ["it", "en"] as const) {
-  check(run, "PES-04", `a 390×844 (${lang}) si vedono titolo, frase e la prima cifra delle tessere, e nessun comando`, async ({ open }) => {
-    const page = await open("/previsto-e-speso", { lang });
+  check(run, "PES-04", `a 390×844 (${lang}) si vedono titolo, frase e la cifra della prima domanda, e nessun comando`, async ({ open }) => {
+    const page = await open(PES_PATH, { lang });
     const screen = await firstScreen(page);
     assert.ok(screen.h1InFirstScreen, "titolo nella prima schermata");
     assert.ok(screen.answerInFirstScreen, "frase nella prima schermata");
-    const firstFigure = spendingAnswerFigure(page);
-    assert.ok((await bottomOf(firstFigure)) <= PES_HEIGHT, "la prima cifra delle tessere sta nella prima schermata");
-    const reachable = await page.locator("main").evaluate((main, height) => {
-      return [...main.querySelectorAll('button, select, input:not([type="hidden"]), summary, [role="slider"]')]
-        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-        .filter(element => element.getBoundingClientRect().top < height)
-        .map(element => element.tagName.toLowerCase());
-    }, PES_HEIGHT);
-    assert.deepEqual(reachable, [], "nessun comando nella prima schermata");
+    assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
+    const figure = page.locator('#pagato [data-lead="exec-paid-value"]');
+    const bottom = await bottomOf(figure);
+    assert.ok(bottom <= PES_HEIGHT, `la cifra della prima domanda finisce a ${String(bottom)} px`);
   });
 }
 
-// D38: la scheda delle spese ha un percorso di due tappe (Autorizzato, Pagato nell'anno) e l'anno sta
-// nell'etichetta della risposta («Spese, <anno>: …»), non più in ogni tessera.
-check(run, "PES-05", "«autorizzato» e «pagato» della frase sono le due tappe del percorso della scheda delle spese, dello stesso anno", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const card = spendingCard(page);
-  const year = String(latestExecution.year);
-  assert.ok((await textOf(card.locator(".playground-answer span").first())).startsWith(`Spese, ${year}:`), "la risposta della scheda è dell'anno della frase");
-  const sentence = await textOf(page.locator("#execution-answer"));
-  assert.ok(sentence.includes(`autorizzato ${await textOf(flowStep(card, "Autorizzato"))} di spese`), "autorizzato della frase = tappa «Autorizzato»");
-  assert.ok(sentence.includes(`ne ha pagati ${await textOf(flowStep(card, "Pagato nell’anno"))}:`), "pagato della frase = tappa «Pagato nell’anno»");
-});
-
-// D38: la risposta della scheda è il rimasto sulla carta senza nota; la proporzione è una cifra di
-// contorno dentro «Dettagli, metodo e fonte».
 check(
   run,
-  "PES-06",
-  "nei dettagli della scheda delle spese la proporzione («Su 100 euro autorizzati») è un calcolo del portale e non ripete l'importo rimasto sulla carta",
+  "PES-17",
+  "cinque domande nell'ordine della consegna, poi la striscia del bilancio; nessuna scheda scura né «Rivalutato a oggi»",
   async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const card = spendingCard(page);
-    await openCardDetails(page, card);
-    const year = String(latestExecution.year);
-    const cell = card.locator(".playground-readout > div", { has: page.locator("span", { hasText: new RegExp(`^Su 100 euro autorizzati · ${year}$`) }) });
-    const share = (100 * (AUTHORISED - PAID)) / AUTHORISED;
-    assert.equal(await textOf(cell.locator("b")), `${num(share, 1)} non pagati`);
-    assert.match(await textOf(cell.locator("small")), /calcolo del portale/);
-    const text = await textOf(cell);
-    assert.ok(!text.includes("mld"), `la proporzione non ripete l'importo: ${text}`);
+    const page = await open(PES_PATH);
+    assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), [
+      "Domanda 1 di 5",
+      "Domanda 2 di 5",
+      "Domanda 3 di 5",
+      "Domanda 4 di 5",
+      "Domanda 5 di 5"
+    ]);
+    assert.deepEqual(await page.locator("main .question-thread h2").allInnerTexts(), [
+      "E negli altri anni?",
+      "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+      "E delle entrate previste, quanto è stato riscosso?",
+      "Da quali imposte viene lo scarto rispetto alle previsioni?"
+    ]);
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 0);
+    assert.equal(await page.locator("main [data-value-mode], main .euro-switch").count(), 0);
+    assert.equal(await page.locator("main nav.budget-path").count(), 1);
   }
 );
 
-// I tre menu della terza scheda stanno dietro «Scegli una voce» (D38): si apre prima il sommario.
-async function chooseControl(page: Page, control: "mode" | "year" | "category", value: string): Promise<void> {
-  const chooser = page.locator("#analysis-playground details.card-choose");
-  if (!(await chooser.evaluate(element => element instanceof HTMLDetailsElement && element.open))) {
-    await chooser.locator("> summary").click();
-  }
-  await page.locator(`#playground-controls [data-control="${control}"]`).selectOption(value);
+check(run, "PES-18", "domanda 1: iniziale, definitivo e pagato delle spese finali sulla stessa scala da zero, il pagato in primario", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const card = page.locator("#pagato");
+  assert.equal(await textOf(card.locator('[data-lead="exec-paid-value"]')), billions(PAID));
+  assert.deepEqual(await card.locator(".bar-row-figure").allInnerTexts(), [bn(INITIAL), bn(AUTHORISED), bn(PAID)]);
+  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
+  assert.match(await textOf(card.locator(".card-callout")), /non è automaticamente un risparmio/);
+});
+
+check(run, "PES-19", "domanda 2: due linee, pagato e autorizzato, e nella tabella tutti gli anni dello snapshot", async ({ open }) => {
+  const page = await open(PES_PATH);
+  await waitForData(page);
+  const panel = page.locator("#storia .chart-panel");
+  await panel.locator("details.card-details > summary").click();
   await settle(page);
-}
-
-function voiceCard(page: Page): Locator {
-  return page.locator("#analysis-playground");
-}
-
-// Integrazione aaf06e26: il percorso della spesa è «Previsione iniziale + Variazioni» (quanto il piano votato
-// è cambiato in corso d'anno); previsione definitiva e pagato, già detti dalle altre schede, stanno nei dettagli.
-check(
-  run,
-  "PES-07",
-  "scegliere spesa o entrate cambia il percorso: dal piano votato e dalle variazioni ai soldi davvero mossi per quell'ambito",
-  async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const stage = page.locator("#playground-stage");
-    const initial = billions(sumSpending(latestExecution.year, "initial", null));
-    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/);
-    assert.ok((await textOf(stage)).includes(initial), `la previsione iniziale (${initial}) è nel percorso della spesa`);
-    await chooseControl(page, "mode", "entrate");
-    const revenue = await textOf(stage);
-    assert.match(revenue, /Previsione definitiva.*Accertato.*Riscosso.*Versato/);
-    const row = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED);
-    const collected = row.reduce((sum, item) => sum + item.collected, 0);
-    assert.ok(revenue.includes(billions(collected)), `il riscosso (${billions(collected)}) è nel percorso delle entrate`);
-    await chooseControl(page, "mode", "spesa");
-    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/, "tornando a «Spesa» il percorso torna quello della spesa");
-  }
-);
-
-check(run, "PES-08", "cambiare l'anno porta percorso e cifre a quell'anno", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const earlier = must(analyses.budgetExecution.at(-2), "analyses.budgetExecution").year;
-  await chooseControl(page, "year", String(earlier));
-  const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(earlier, "initial", null))), "la previsione iniziale del percorso è quella dell'anno scelto");
-  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
-  await openCardDetails(page, voiceCard(page));
-  const readout = await textOf(page.locator("#playground-readout"));
-  assert.ok(readout.includes(billions(sumSpending(earlier, "definitive", null))), "la previsione definitiva è quella dell'anno scelto");
-  assert.ok(readout.includes(billions(sumSpending(earlier, "paidCompetence", null))), "il pagato è quello dell'anno scelto");
-  assert.ok(readout.includes(`· ${String(earlier)}`), "le cifre dei dettagli dicono l'anno scelto");
-  assert.ok((await textOf(page.locator("[data-playground-answer]"))).includes(String(earlier)));
+  const rows = await panel.locator(".card-table tbody tr").count();
+  assert.equal(rows, analyses.budgetExecution.length);
+  const share = (PAID / AUTHORISED) * 100;
+  assert.equal(await textOf(page.locator('[data-lead="exec-history-value"]')), `${num(share, 1)}%`);
+  assert.match(await textOf(page.locator('[data-lead="exec-history-note"]')), /calcolo del portale/);
 });
 
-check(run, "PES-09", "cambiare la voce porta percorso e cifre a quella voce; la voce di partenza è il totale", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const category = page.locator('#playground-controls [data-control="category"]');
-  assert.equal(await category.inputValue(), "total", "la voce di partenza è il totale");
-  await chooseControl(page, "category", "9");
-  const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(latestExecution.year, "initial", "9"))), "la previsione iniziale è quella degli interessi");
-  assert.ok(!stage.includes(billions(sumSpending(latestExecution.year, "initial", null))), "non è più il totale");
-  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
-  await openCardDetails(page, voiceCard(page));
-  const readout = await textOf(page.locator("#playground-readout"));
-  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "definitive", "9"))), "la previsione definitiva è quella degli interessi");
-  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "paidCompetence", "9"))), "il pagato è quello degli interessi");
-  assert.ok(!readout.includes(billions(AUTHORISED)), "non è più il totale");
+check(run, "PES-20", "domanda 3: le otto differenze più grandi, pagato meno bilancio iniziale, nei due versi; la tabella le ha tutte", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const rows = spendingCategories.map(item => ({ code: item.code, gap: item.paidCompetence - item.initial }));
+  const shown = largestEight(rows);
+  const expected = rows
+    .filter(row => shown.includes(row.code))
+    .sort((a, b) => b.gap - a.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+    .map(row => signedBn(row.gap));
+  const card = page.locator("#categorie");
+  assert.deepEqual(await card.locator(".gap-row-figure").allInnerTexts(), expected);
+  const over = spendingCategories.filter(item => item.paidCompetence > item.definitive).length;
+  const callout = await textOf(card.locator(".card-callout"));
+  assert.match(callout, /bilancio iniziale/);
+  if (over === 0) assert.match(callout, /nessuna delle \d+ categorie ha pagato più della sua autorizzazione definitiva/);
+  await card.locator(":scope > details.card-details > summary").click();
+  await waitForData(page);
+  assert.equal(await card.locator('[data-execution-table="categories"] tbody tr').count(), spendingCategories.length);
+});
+
+check(run, "PES-21", "domanda 4: i titoli I, II e III, senza i prestiti, con riscosso meno previsione definitiva; l'accertato a parte", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const titles = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED).sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
+  const card = page.locator("#entrate");
+  assert.deepEqual(
+    await card.locator(".gap-row-figure").allInnerTexts(),
+    titles.map(item => signedBn(item.collected - item.definitive))
+  );
+  const collected = titles.reduce((sum, item) => sum + item.collected, 0);
+  assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), billions(collected));
+  assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
 });
 
 check(
   run,
-  "PES-10",
-  "ogni quota o differenza della scheda voce per voce porta «calcolo del portale»; dove la base è zero la quota è «n.d.»",
+  "PES-22",
+  "domanda 5: IVA e IRPEF sotto la previsione definitiva, otto tipologie nel grafico, tutte nella tabella, che tornano al Titolo I",
   async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    // Le cifre di contorno e la fonte stanno in «Dettagli, metodo e fonte» (D38).
-    await openCardDetails(page, voiceCard(page));
-    const foot = async (): Promise<string> =>
-      `${await textOf(page.locator("#playground-readout"))} ${await textOf(page.locator("[data-playground-answer]"))} ${await textOf(page.locator("#playground-source"))}`;
-    assert.match(await textOf(page.locator("[data-playground-answer]")), /calcolo del portale/);
-    assert.match(await textOf(page.locator("#playground-readout")), /calcolo del portale/);
-    assert.ok((await textOf(page.locator("#playground-source"))).includes("calcol"), "la fonte dice che quota e rimasto sono calcoli del portale");
-    // Una voce e un anno con previsione definitiva a zero: la quota non può essere un numero.
-    const zero = analyses.budgetExecution
-      .flatMap(row => row.categories.map(item => ({ year: row.year, code: item.code, definitive: item.definitive })))
-      .find(item => item.definitive === 0);
-    if (zero === undefined) {
-      // Nessuna base a zero nello snapshot di oggi: si prova solo che non esce mai NaN o Infinity.
-      await chooseControl(page, "category", "13");
-      assert.doesNotMatch(await foot(), BROKEN_WORDS);
-      return;
-    }
-    await chooseControl(page, "year", String(zero.year));
-    await chooseControl(page, "category", zero.code);
-    assert.match(await textOf(page.locator("[data-playground-answer]")), /n\.d\./);
+    const page = await open(PES_PATH);
+    const types = latestRevenue.taxTypes.map(item => ({ code: item.code, label: item.label, gap: item.collected - item.definitive }));
+    const gapOf = (label: string): number =>
+      must(
+        types.find(item => item.label === label),
+        label
+      ).gap;
+    assert.ok(gapOf("Imposta sul valore aggiunto") < 0 && gapOf("Imposta sul reddito delle persone fisiche") < 0);
+    const card = page.locator("#imposte");
+    assert.equal(await card.locator(".gap-row").count(), Math.min(8, types.length));
+    const shown = largestEight(types);
+    const expected = types
+      .filter(item => shown.includes(item.code))
+      .sort((a, b) => a.gap - b.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+      .map(item => signedBn(item.gap));
+    assert.deepEqual(await card.locator(".gap-row-figure").allInnerTexts(), expected);
+    await card.locator(":scope > details.card-details > summary").click();
+    await waitForData(page);
+    assert.equal(await card.locator('[data-execution-table="taxTypes"] tbody tr').count(), types.length);
+    const title = must(
+      latestRevenue.categories.find(item => item.code === "1"),
+      "Titolo I"
+    );
+    const reconcile = await textOf(card.locator('[data-lead="exec-tax-reconcile"]'));
+    assert.ok(reconcile.includes(Math.round(title.definitive).toLocaleString("it-IT", GROUPED)), reconcile);
   }
 );
 
-check(run, "PES-11", "i collegamenti «apri la pubblicazione» si aprono in una scheda nuova sulla pubblicazione BDAP", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  // Le fonti stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda (D38): si aprono prima.
-  for (const card of [spendingCard(page), page.locator("#entrate-finali"), voiceCard(page)]) await openCardDetails(page, card);
-  const links = page.locator("#execution-summary a[data-source-link]");
-  assert.deepEqual(await links.allInnerTexts(), ["apri la pubblicazione sulle spese ↗", "apri la pubblicazione sulle entrate ↗"]);
+check(run, "PES-11", "i CSV originali delle domande si aprono in una scheda nuova sulla pubblicazione BDAP dell'anno letto", async ({ open }) => {
+  const page = await open(PES_PATH);
+  await waitForData(page);
+  const links = page.locator("main a[data-execution-source]");
+  assert.equal(await links.count(), 5);
   for (const link of await links.all()) {
     assert.equal(await link.getAttribute("target"), "_blank");
     assert.match(must(await link.getAttribute("href"), "href"), /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it\//);
   }
-  const playground = page.locator("#playground-source a");
-  assert.equal(await playground.getAttribute("target"), "_blank");
 });
 
-toConfirm(run, "PES-12", "«previsione definitiva», «impegni», «accertato» portano al vocabolario, e la parola esiste", async ({ open, observe }) => {
-  const page = await open("/previsto-e-speso");
-  const hrefs = await page.locator("#execution-summary a.term-link").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-  observe("collegamenti", hrefs);
-  for (const word of ["previsione-definitiva", "impegno", "accertato"]) {
-    assert.ok(hrefs.includes(`/vocabolario#${word}`), `manca il collegamento a #${word}`);
+check(
+  run,
+  "PES-12",
+  "«previsione definitiva», «impegno», «pagato», «accertato», «riscosso» e «versato» portano al vocabolario, e la parola esiste",
+  async ({ open }) => {
+    const page = await open(PES_PATH);
+    const hrefs = await page.locator("main a.term-link").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
+    const words = ["previsione-definitiva", "impegno", "pagato", "accertato", "riscosso", "versato"];
+    for (const word of words) assert.ok(hrefs.includes(`/vocabolario#${word}`), `manca il collegamento a #${word}`);
+    const glossary = await open("/vocabolario");
+    for (const word of words) assert.equal(await glossary.locator(`[id="${word}"]`).count(), 1, `nel vocabolario non c'è #${word}`);
   }
-  const glossary = await open("/vocabolario");
-  for (const word of ["previsione-definitiva", "impegno", "accertato"]) {
-    assert.equal(await glossary.locator(`[id="${word}"]`).count(), 1, `nel vocabolario non c'è #${word}`);
+);
+
+check(run, "PES-23", "un link della pagina di prima porta alla domanda giusta e l'indirizzo si riscrive", async ({ open }) => {
+  for (const [path, id] of [
+    [`${PES_PATH}#spese-finali`, "pagato"],
+    [`${PES_PATH}#entrate-finali`, "entrate"],
+    [`${PES_PATH}?ambito=entrate&anno=2024`, "entrate"],
+    [`${PES_PATH}?voce=9`, "categorie"]
+  ] as const) {
+    const page = await open(path, { width: 1280, height: HEIGHTS[1280] });
+    await settle(page);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${path}: i parametri di prima si tolgono`);
+    assert.equal(url.hash, `#${id}`, path);
   }
 });
 
 check(run, "PES-13", "mai «ha speso» o «ha incassato» detti dell'autorizzato o del previsto", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
-    const page = await open("/previsto-e-speso", { lang });
+    const page = await open(PES_PATH, { lang });
     const text = await pageText(page);
     assert.doesNotMatch(text, /\bha speso\b|\bha incassato\b|\bhas spent\b|\bhas collected\b|\bspent\b/i, `testo ${lang}`);
-    assert.doesNotMatch(await textOf(page.locator("#execution-answer")), /ha speso/);
+    assert.doesNotMatch(text, BROKEN_WORDS, `testo ${lang}`);
   }
 });
 
-// D38: la risposta della scheda delle spese è proprio il rimasto sulla carta; il divieto resta che
-// l'importo non si ripeta dentro la scheda (nota, cifre di contorno, metodo): compare una volta sola.
-check(
-  run,
-  "PES-14",
-  "il rimasto sulla carta compare una volta sola nella scheda delle spese, nella risposta, e non si ripete nei dettagli",
-  async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const answer = await textOf(page.locator("#execution-answer"));
-    const unspent = must(must(/: ([\d.,]+)\smld\s€ sono rimasti/.exec(answer), "rimasto sulla carta")[1], "importo");
-    const card = spendingCard(page);
-    await openCardDetails(page, card);
-    assert.ok((await textOf(spendingAnswerFigure(page))).startsWith(unspent), "la risposta della scheda è il rimasto sulla carta");
-    const times = (await textOf(card)).split(unspent).length - 1;
-    assert.equal(times, 1, `${unspent} compare ${times} volte nella scheda delle spese`);
-  }
-);
+check(run, "PES-14", "il non pagato della prima domanda compare una volta sola nella sua scheda", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const card = page.locator("#pagato");
+  await card.locator(":scope > details.card-details > summary").click();
+  const note = await textOf(card.locator('[data-lead="exec-paid-note"]'));
+  const unspent = must(must(/, ([\d.,]+)\smiliardi non risultano pagati/.exec(note), "non pagato")[1], "importo");
+  const times = (await textOf(card)).split(`${unspent}${NBSP}miliardi`).length - 1;
+  assert.equal(times, 1, `${unspent} compare ${String(times)} volte nella scheda`);
+});
 
-// D38: la cifra della scheda delle spese è il rimasto sulla carta («€97.7bn left on paper»).
-check(run, "PES-15", "in inglese a 390 px la cifra della scheda delle spese sta sopra la piega", async ({ open }) => {
-  const page = await open("/previsto-e-speso", { lang: "en" });
-  await scrollToTop(page);
-  const figure = spendingAnswerFigure(page);
-  assert.ok((await figure.count()) > 0, "la cifra della scheda c'è");
-  assert.match(
-    await textOf(spendingCard(page).locator(".playground-answer span").first()),
-    /^Spending, \d{4}:/,
-    "la risposta della scheda è quella delle spese"
-  );
-  assert.match(await textOf(figure), /left on paper$/, "la cifra è il rimasto sulla carta");
-  assert.ok((await bottomOf(figure)) <= PES_HEIGHT, `la cifra della scheda finisce a ${String(await bottomOf(figure))} px, sotto i ${String(PES_HEIGHT)}`);
+check(run, "PES-24", "scarti mai chiamati risparmio, spreco o evasione se non per dire che non lo sono", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const sentences = (await pageText(page)).split(/(?<=[.:;])\s+/).filter(sentence => /risparmi|spreco|evasion/i.test(sentence));
+  for (const sentence of sentences) assert.match(sentence, /\bnon\b/, sentence);
 });
 
 // ─── /debito-pubblico ────────────────────────────────────────────────────────────────────────

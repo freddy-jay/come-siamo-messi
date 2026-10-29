@@ -111,7 +111,7 @@ export interface SitePage {
 
 export const SITE_PAGES = [
   { path: "/", code: "HOME", inMenu: true, answer: ".home-lead", ready: "#home-history-chart svg" },
-  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: "#execution-answer:not(:empty)" },
+  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: '[data-execution-table="history"] table' },
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
   { path: "/lavoro", code: "LAV", inMenu: true, answer: "#lavoro-intro-answer", ready: '[data-labour-table="history"] table' },

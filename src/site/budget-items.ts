@@ -152,6 +152,63 @@ export function taxLabels(t: Translate) {
   } as const;
 }
 
+// Le categorie economiche della spesa del rendiconto hanno nomi da contabilità pubblica, in maiuscolo
+// («TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE»): qui diventano leggibili. Il nome ufficiale
+// resta nei dati, nelle tabelle dei dettagli e nella fonte collegata. Le usano il pannello «Voce per
+// voce» di /analisi (app/budget.ts) e /previsto-e-speso (execution-model.ts).
+export function budgetCategoryLabels(t: Translate) {
+  return {
+    "1": t`Stipendi dei dipendenti pubblici`,
+    "2": t`Acquisti di beni e servizi`,
+    "3": t`Imposte che lo Stato paga a sé stesso`,
+    "4": t`Soldi girati a Regioni, Comuni e altri enti`,
+    "5": t`Sussidi e trasferimenti alle famiglie`,
+    "6": t`Trasferimenti alle imprese`,
+    "7": t`Trasferimenti all’estero`,
+    "8": t`Contributo dell’Italia al bilancio europeo`,
+    "9": t`Interessi sul debito`,
+    "10": t`Rimborsi d’imposta ai contribuenti`,
+    "12": t`Altre spese correnti`,
+    "13": t`Fondi non ancora assegnati (spesa corrente)`,
+    "21": t`Opere, immobili e terreni`,
+    "22": t`Contributi agli investimenti di enti pubblici`,
+    "23": t`Contributi agli investimenti delle imprese`,
+    "24": t`Contributi a investimenti di famiglie e no profit`,
+    "25": t`Contributi a investimenti all’estero`,
+    "26": t`Altri trasferimenti per investimenti`,
+    "27": t`Fondi non ancora assegnati (investimenti)`,
+    "31": t`Acquisto di partecipazioni e crediti`,
+    "61": t`Rimborso di prestiti in scadenza`
+  } as const;
+}
+
+// I quattro titoli delle entrate del rendiconto, per codice.
+export function revenueTitleLabels(t: Translate) {
+  return {
+    "1": t`Imposte e tasse`,
+    "2": t`Entrate non tributarie`,
+    "3": t`Vendita di beni pubblici e crediti riscossi`,
+    "4": t`Nuovi prestiti accesi dallo Stato`
+  } as const;
+}
+
+// Le tipologie di imposta del Titolo I (RevenueTaxType), per nome ufficiale in minuscolo: i codici sono
+// cambiati con la classificazione del 2024 (l'IVA era la tipologia 5, ora è la 21), il nome no. Le
+// imposte che la home già nomina hanno lo stesso nome leggibile; le altre restano col nome ufficiale.
+export function taxTypeLabels(t: Translate): Readonly<Record<string, string>> {
+  const home = taxLabels(t);
+  return {
+    "imposta sul reddito delle persone fisiche": home.irpef,
+    "imposta sul valore aggiunto": home.iva,
+    "imposta sul reddito delle societa'": home.ires,
+    "imposte sostitutive di imposte sui redditi": home["sostitutive-redditi"],
+    "accise sui prodotti energetici, sull'energia elettrica e sul gas naturale": home["accise-energia"],
+    "registro e bollo": t`Imposte di registro e di bollo`,
+    "tasse e imposte da attività di gioco": t`Imposte sui giochi`,
+    "entrate da vendita di generi di monopolio": t`Vendita di generi di monopolio`
+  };
+}
+
 export interface TaxTotal {
   readonly code: string;
   readonly label: string;

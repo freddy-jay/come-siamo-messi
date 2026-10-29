@@ -869,14 +869,11 @@ function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSe
 }
 
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
-  // «Voce per voce» di /previsto-e-speso è una scheda leggera (D38): la riconosce il suo unico
-  // «Dettagli, metodo e fonte» nel markup. /analisi (non pubblicata) resta la scheda di prima.
-  const lightDetails = document.getElementById("voce-per-voce-details");
-  const light = lightDetails instanceof HTMLDetailsElement;
+  // /analisi (non pubblicata) resta la scheda di prima. Fino al 29 ottobre 2026 la scena «budget» era
+  // anche «Voce per voce» di /previsto-e-speso, in versione leggera (D38); la pagina ora ha il modello A2.
   return mountPlayground<ExplorerId>(ctx, {
-    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL, come /pensioni.
+    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL.
     anatomy: true,
-    light,
     deck: {
       attr: "explorer-id",
       urlParam: "analysis",
@@ -888,8 +885,8 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
     deckScenes: explorerQuestions,
     deepScenes: deepDiveQuestions,
     readSelections: state => state.explorerSelections,
-    // «Voce per voce» di /previsto-e-speso: ambito, anno e voce nell'URL, così un link riapre la
-    // stessa lettura. Le altre scene del mazzo (/analisi, non pubblicata) non ne scrivono.
+    // La scena del rendiconto: ambito, anno e voce nell'URL, così un link riapre la stessa lettura. Le
+    // altre scene del mazzo non ne scrivono.
     sceneUrlKeys: { budget: { mode: "ambito", year: "anno", category: "voce" } },
     sceneUrlValues: (sceneId, restored) => budgetUrlValues(ctx, sceneId, restored),
     renderers: {
@@ -906,18 +903,17 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       deck: ctx.elements.analysisDeck,
       number: ctx.elements.playgroundNumber,
       title: ctx.elements.playgroundTitle,
-      lead: light ? null : ctx.elements.playgroundLead,
+      lead: ctx.elements.playgroundLead,
       controls: ctx.elements.playgroundControls,
       stage: ctx.elements.playgroundStage,
       readout: ctx.elements.playgroundReadout,
       boundary: ctx.elements.playgroundBoundary,
       source: ctx.elements.playgroundSource,
       playground: ctx.elements.analysisPlayground,
-      details: light ? lightDetails : null,
-      method: light ? document.getElementById("playground-method") : null
+      details: null,
+      method: null
     }),
-    // «Voce per voce» chiede solo il rendiconto (execution.json su /previsto-e-speso); le altre
-    // scene di /analisi anche le famiglie.
+    // La scena del rendiconto chiede solo il rendiconto; le altre scene anche le famiglie.
     guard: () => (ctx.state.explorerId === "budget" ? executionData(ctx) !== null : ctx.state.analyses !== null && ctx.state.households !== null),
     onControlChange: (sceneId, key, selection) => {
       // Le voci delle spese e delle entrate hanno codici diversi: cambiando ambito la voce torna

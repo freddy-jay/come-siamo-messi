@@ -62,7 +62,19 @@ export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
 export type PlaygroundId =
-  "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "europe" | "wealth" | "wealthLocator" | "inequality";
+  | "accounts"
+  | "drivers"
+  | "analysis"
+  | "execution"
+  | "pensions"
+  | "debt"
+  | "growth"
+  | "labour"
+  | "taxBurden"
+  | "europe"
+  | "wealth"
+  | "wealthLocator"
+  | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -499,6 +511,24 @@ export interface RevenueCollectionCategory {
   readonly collected: number;
 }
 
+// Una tipologia di imposta del Titolo I «Entrate tributarie» (IVA, IRPEF, registro e bollo…): la
+// somma degli articoli del rendiconto delle entrate con lo stesso «Codice Tipologia» e la stessa
+// «Tipologia». Si aggrega sulla coppia, non sul solo codice: fino al 2023 la classificazione ripeteva
+// gli stessi codici con nomi diversi («1 Imposta sui redditi» e «1 Sostitutive»). Riscosso = Versato CP
+// + Rimasto da Versare CP, come per i titoli; sync-analyses.ts controlla che le tipologie tornino ai
+// totali del Titolo I dello stesso anno.
+export interface RevenueTaxType {
+  readonly code: string;
+  readonly label: string;
+  // Quanti articoli del rendiconto (righe del CSV) ha la tipologia.
+  readonly articles: number;
+  readonly initial: number;
+  readonly definitive: number;
+  readonly paidToTreasury: number;
+  readonly awaitingTransfer: number;
+  readonly collected: number;
+}
+
 export interface RevenueCollectionYear {
   readonly year: number;
   readonly initial: number;
@@ -510,6 +540,8 @@ export interface RevenueCollectionYear {
   readonly awaitingCollection: number;
   readonly categories: readonly RevenueCollectionCategory[];
   readonly collected: number;
+  // Il Titolo I per tipologia di imposta, dalla previsione definitiva più alta.
+  readonly taxTypes: readonly RevenueTaxType[];
 }
 
 export interface MissionAmount {
@@ -720,10 +752,9 @@ export interface AnalysesSnapshot {
 }
 
 // public/data/execution.json: la parte di analyses.json che legge /previsto-e-speso (rendiconto
-// voce per voce, spese ed entrate, e le due pubblicazioni BDAP da citare). Lo scrive
-// sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava 4,4 MB
-// per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi, quindi le scene che
-// leggono il rendiconto accettano l'uno o l'altro (executionData in app/analyses.ts).
+// voce per voce, spese ed entrate con le tipologie di imposta, e le due pubblicazioni BDAP da citare).
+// Lo scrive sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava
+// 4,4 MB per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi.
 export interface ExecutionSource {
   readonly name: string;
   readonly retrievedAt: string;
@@ -736,14 +767,33 @@ export interface ExecutionSnapshot {
   readonly revenueCollection: readonly RevenueCollectionYear[];
 }
 
+// Le tipologie di imposta di ogni anno delle entrate: le legge la quinta domanda di /previsto-e-speso.
+function hasTaxTypes(value: Readonly<Record<string, unknown>>): boolean {
+  const rows = value["revenueCollection"];
+  return (
+    Array.isArray(rows) &&
+    rows.every(
+      row =>
+        isRecord(row) &&
+        Array.isArray(row["taxTypes"]) &&
+        row["taxTypes"].every(
+          (item: unknown) =>
+            isRecord(item) &&
+            hasStrings(item, ["code", "label"]) &&
+            hasNumbers(item, ["articles", "initial", "definitive", "paidToTreasury", "awaitingTransfer", "collected"])
+        )
+    )
+  );
+}
+
 export function isExecutionSnapshot(value: unknown): value is ExecutionSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"])) return false;
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"]) || !hasTaxTypes(value)) return false;
   const source = recordAt(value, "source");
   return source !== undefined && hasStrings(source, ["name", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])) return false;
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"]) || !hasTaxTypes(value)) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["name", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
   if (!hasStringArrays(source, ["governments"])) return false;
@@ -1963,8 +2013,6 @@ export interface AppState {
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
-  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
-  execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
   debt: DebtSnapshot | null;
   inflation: InflationSnapshot | null;
@@ -2049,8 +2097,6 @@ export interface PageElements {
   readonly inflationPanelClose: HTMLButtonElement | null;
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
-  readonly executionSummary: HTMLElement | null;
-  readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
   readonly playgroundLead: HTMLElement | null;

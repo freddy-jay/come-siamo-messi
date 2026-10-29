@@ -151,7 +151,7 @@ Valgono per le serie storiche con la scelta dell'anno: oggi le serie nel tempo d
 
 Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda di dati è leggera (`article.playground-light`): la domanda, una cifra di risposta prima di ogni comando, un grafico che disegna solo quello che risponde, una riga di didascalia, e tutto il resto dentro un solo «Dettagli, metodo e fonte». Le domande in più stanno dietro «Altre domande su …» (`details.page-detail`, chiuso), e restano schede: i controlli qui sotto le aprono prima di misurare.
 
-- **SITO-76.** In ogni scheda leggera, in italiano e in inglese → un solo dettaglio `details.card-details`, «Dettagli, metodo e fonte» («Details, method and source»), e nessun altro dettaglio nella scheda; fa eccezione «Scegli una voce» di /previsto-e-speso, che è la riga dei comandi [D38; #47; #48; #49; #50].
+- **SITO-76.** In ogni scheda leggera, in italiano e in inglese → un solo dettaglio `details.card-details`, «Dettagli, metodo e fonte» («Details, method and source»), e nessun altro dettaglio nella scheda [D38; #47; #48; #49; #50].
 - **SITO-77.** A 390 px, con i «Dettagli» chiusi → ogni scheda leggera è alta al massimo 675 px (0,8 della prima schermata); su /regioni, dove il lettore cerca la sua riga in una classifica, al massimo 844 px [D38].
 - **SITO-78.** Guardare i grafici delle schede leggere → nessuna legenda, né HTML né del grafico: le etichette stanno sul grafico, e se una chiave serve sta in parole colorate nella didascalia [D38].
 - **SITO-79.** Cercare «Come pubblicato / Rivalutato a oggi» → al massimo una volta per pagina, nell'apertura sotto la frase (sulla home nella sezione del conto), mai dentro una scheda; /ricchezza ce l'ha, /pensioni e /debito-pubblico sul modello A2 no, perché non rivalutano euro [D38]. (selettore: `main .section-heading #value-mode-switch`, `[data-value-mode]`)
@@ -221,29 +221,32 @@ La home sul modello A2 (28 ottobre 2026, approvata dal proprietario): la domanda
 
 ## Previsto e speso (`/previsto-e-speso`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Previsto e speso»): l'apertura con la risposta, poi cinque domande che si seguono e la striscia «Il bilancio in 4 domande». Frasi, cifre e larghezze delle barre le scrive `scripts/build-leads.ts` da `src/site/execution-model.ts`; il grafico della seconda domanda e le quattro tabelle dei dettagli li disegna `src/site/execution-page.ts`. Una fonte sola, `execution.json` (BDAP, rendiconto delle spese per capitolo e delle entrate per articolo, con le tipologie di imposta del Titolo I); spese finali senza il rimborso dei prestiti (categoria 61), entrate finali senza l'accensione di prestiti (Titolo IV); somme, quote e differenze sono calcoli del portale. Ritirati con il modello A2 le due schede leggere con il percorso di due tappe e «Voce per voce» con i suoi tre menu: PES-02, PES-05, PES-06, PES-07, PES-08, PES-09, PES-10 e PES-15.
+
 ### All'apertura
 
-- **PES-01.** Aprire la pagina → l'`h1` è «Quanto era previsto e quanto è uscito davvero?» [#38 c.1].
-- **PES-02.** Leggere la prima frase, in grassetto → «Nel <anno> lo Stato aveva autorizzato <X> mld € di spese e nell'anno ne ha pagati <Y> mld €: <Z> mld € sono rimasti sulla carta.», sulle spese finali dell'ultimo anno. Z è X meno Y calcolato sui valori pieni, quindi sulle cifre arrotondate può scostarsi di 0,1 (nella #38: 941,6 − 843,9 e 97,6; nell'integrazione del 1° ottobre 2026: 97,7) [#38 c.1]. (selettore: `#execution-answer`)
-- **PES-03.** Subito dopo la frase → «autorizzato» spiegato come previsione definitiva, e somme e differenza dette calcoli del portale [#38 c.1].
-- **PES-04.** Prima schermata a 390×844, italiano e inglese → titolo, frase e prima cifra delle tessere; nessun comando [#38; #38 c.6].
-- **PES-05.** Confrontare la frase con la scheda delle spese → «autorizzato» è la tappa «Autorizzato» (previsione definitiva) e «pagati» la tappa «Pagato nell'anno» (pagato di sola competenza) del suo percorso, dello stesso anno dell'etichetta «Spese, <anno>: …» [#38 c.1; D38]. (selettore: `#spese-finali .flow-step`)
-- **PES-06.** Aprire «Dettagli, metodo e fonte» della scheda delle spese → la proporzione «Su 100 euro autorizzati · <anno>: <n> non pagati», detta calcolo del portale, senza ripetere l'importo rimasto sulla carta [#38 c.1; D38].
+- **PES-01.** Aprire la pagina → l'`h1` è «Quanto è stato pagato dell’autorizzato?», la domanda del menu (in inglese «How much of the authorised amount was paid?») [consegna, Previsto e speso; NAV_LINKS].
+- **PES-16.** Leggere la prima frase, in grassetto → «Nel <anno> il rendiconto dello Stato registra <X> miliardi di euro di spese autorizzate in via definitiva e <Y> miliardi pagati nell’anno.», sulle spese finali dell'ultimo anno (con lo snapshot di oggi il 2025: 941,6 e 843,9), già nell'HTML e riscritta dallo snapshot (SITO-03) [consegna]. (selettore: `#execution-answer`)
+- **PES-03.** Subito dopo la frase → «autorizzato» spiegato come previsione definitiva, con il collegamento al vocabolario [#38 c.1; consegna]. (selettore: `#previsto .home-source`)
+- **PES-04.** Prima schermata a 390×844, italiano e inglese → titolo, frase e la cifra della prima domanda; nessun comando prima della frase [#38; modello A2].
+- **PES-17.** Scorrere la pagina → «Domanda 1 di 5» … «Domanda 5 di 5»: la prima risponde all'`h1` accanto alla frase, poi «E negli altri anni?», «Dove i pagamenti superano o restano sotto il bilancio iniziale?», «E delle entrate previste, quanto è stato riscosso?» e «Da quali imposte viene lo scarto rispetto alle previsioni?»; poi la striscia «Il bilancio in 4 domande» (SITO-82…87). Nessuna scheda scura, nessun «Come pubblicato / Rivalutato a oggi» [modello A2].
 
-### Controlli
+### Le cinque domande
 
-- **PES-07.** Nella scheda «Quanto sono cambiate le previsioni durante l’anno?», aperto «Scegli una voce», scegliere spesa o entrate → il percorso passa dal piano di partenza ai soldi davvero mossi per quell'ambito; il percorso della spesa è «Previsione iniziale + Variazioni», quello delle entrate resta di quattro tappe (previsione definitiva, accertato, riscosso, versato) [pagina; integrazione aaf06e26]. (selettore: `#playground-controls [data-control="mode"]`)
-- **PES-08.** Cambiare l'anno → percorso e cifre passano a quell'anno; la scena mostra la previsione iniziale, la previsione definitiva e il pagato stanno in «Dettagli, metodo e fonte» [pagina; integrazione aaf06e26]. (selettore: `[data-control="year"]`)
-- **PES-09.** Cambiare la voce → percorso e cifre passano a quella voce; la voce di partenza è il totale; la scena mostra la previsione iniziale, la previsione definitiva e il pagato stanno in «Dettagli, metodo e fonte» [pagina; integrazione aaf06e26]. (selettore: `[data-control="category"]`)
-- **PES-10.** Leggere la risposta e, in «Dettagli, metodo e fonte», le cifre della scheda voce per voce → ogni quota o differenza porta «calcolo del portale»; dove la base è zero o manca la quota è «n.d.» [brief 4; AGENTS.md p.3].
-- **PES-11.** Premere «apri la pubblicazione sulle spese ↗» o «… sulle entrate ↗» → si apre in una scheda nuova la pubblicazione BDAP [CLAUDE.md]. Le pubblicazioni stanno in «Dettagli, metodo e fonte» di ogni scheda [D38].
-- **PES-12.** Le parole «previsione definitiva», «impegni», «accertato» → portano al vocabolario (SITO-30) [#33] (da confermare all'unione: la #38 ha riscritto la frase-risposta che la #33 collegava; il ramo d'integrazione tiene le glosse in 903cd4a).
+- **PES-18.** Domanda 1 → la cifra è il pagato in conto competenza delle spese finali dell'ultimo anno; sotto, bilancio iniziale, autorizzazione definitiva e pagato sulla stessa scala da zero (con lo snapshot di oggi 915,8, 941,6 e 843,9 miliardi), il pagato in primario; la nota dice il non pagato, fatto sulle cifre stampate (941,6 − 843,9 = 97,7), e il riquadro accanto dice che lo scarto non è automaticamente un risparmio [consegna; data-plan, «Esecuzione e riscossione»]. (selettore: `#pagato`)
+- **PES-19.** Domanda 2 → la cifra è il pagato in % dell'autorizzazione definitiva dell'ultimo anno (calcolo del portale, sui valori pieni), la nota dice l'anno con la quota più bassa e quello con la più alta; il grafico ha due linee, pagato e autorizzato, in euro come pubblicati; «I valori, anno per anno» ha tutti gli anni dello snapshot, e valgono SITO-42…SITO-54 per anno scelto e confronto fra due anni [consegna]. (selettore: `#storia`)
+- **PES-20.** Domanda 3 → pagato in conto competenza meno bilancio iniziale per categoria economica (tutte tranne la 61): nel grafico le otto differenze più grandi in valore assoluto, dalla più alta alla più bassa, nei due versi su una scala simmetrica attorno allo zero, con il segno scritto; la cifra è la differenza positiva più grande; il riquadro dice che il confronto è con il bilancio iniziale, che superarlo non è superare il tetto finale e quante categorie hanno pagato più della loro autorizzazione definitiva (nel 2025 nessuna); la tabella dei dettagli ha tutte le categorie con iniziale, definitivo, pagato e il nome ufficiale [consegna; data-plan]. (selettore: `#categorie`)
+- **PES-21.** Domanda 4 → la cifra è il riscosso delle entrate finali (versato più riscosso e non ancora versato); la nota dice per ogni titolo riscosso, previsto e quota; il grafico ha i titoli I, II e III con riscosso meno previsione definitiva, il Titolo IV (prestiti) escluso; l'accertato sta nei dettagli, detto diverso sia dal previsto sia dal riscosso [consegna; data-plan]. (selettore: `#entrate`)
+- **PES-22.** Domanda 5 → riscosso meno previsione definitiva per tipologia di imposta del Titolo I (aggregata su «Codice Tipologia» e «Tipologia»): nel grafico le otto differenze più grandi in valore assoluto, dal minor riscosso più grande; IVA e IRPEF sotto la previsione, altre voci sopra; la tabella ha tutte le tipologie (13 nel 2025) e la frase dei dettagli dice che sommano gli articoli del Titolo I (515) e tornano ai suoi totali, 651.975.240.057 euro previsti e 631.498.831.309,37 riscossi [consegna; acceptance, «Riscossione»]. (selettore: `#imposte`)
+- **PES-11.** In ogni domanda, nei dettagli, il CSV originale → si apre in una scheda nuova sulla pubblicazione BDAP dell'anno letto: il rendiconto delle spese per le domande 1–3, quello delle entrate per le domande 4 e 5 [CLAUDE.md].
+- **PES-12.** Le parole «previsione definitiva», «impegno», «pagato», «accertato», «riscosso» e «versato» → portano al vocabolario (SITO-30) [#33; modello A2].
+- **PES-23.** Aprire un link della pagina di prima → `#spese-finali` e `#tre-numeri` portano alla domanda 1 (`#pagato`), `#entrate-finali` e `?ambito=entrate` alla domanda 4 (`#entrate`), `#voce-per-voce` e `?voce=`, `?anno=` alla domanda 3 (`#categorie`); l'indirizzo si riscrive con l'ancora nuova, senza i parametri di prima [consegna: le ancore pubbliche si migrano in modo esplicito].
 
 ### Da non vedere mai
 
-- **PES-13.** «ha speso» o «ha incassato» detti dell'autorizzato o del previsto; «lo Stato ha speso» al posto di «ha pagato» nella frase-risposta [CLAUDE.md; brief 4].
-- **PES-14.** Il rimasto sulla carta scritto più di una volta nella scheda delle spese: sta nella risposta («<Z> mld € rimasti sulla carta») e non si ripete nei dettagli [#38 c.1; D38; D27].
-- **PES-15.** In inglese a 390 px, la cifra della scheda delle spese («€<Z>bn left on paper») sotto la piega [#38 c.6; D38].
+- **PES-13.** «ha speso» o «ha incassato» detti dell'autorizzato o del previsto [CLAUDE.md; brief 4].
+- **PES-14.** Il non pagato della domanda 1 scritto più di una volta nella sua scheda: sta nella nota della risposta e non si ripete nei dettagli [#38 c.1; D27].
+- **PES-24.** Uno scarto chiamato risparmio, spreco o evasione: le parole compaiono solo per dire che lo scarto non lo è [consegna; data-plan].
 
 ## Debito pubblico (`/debito-pubblico`)
 
@@ -707,7 +710,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 ### Da confermare all'unione
 
-- PES-12: le glosse di /previsto-e-speso dopo la nuova frase-risposta della #38 (ramo d'integrazione, 903cd4a).
 - RIC-02: la frase in cima di /ricchezza con le parole della #39 e le cifre della #34.
 - VOC-17: il collegamento al vocabolario per la rivalutazione su /pensioni, /debito-pubblico e /ricchezza, rimasto senza posto (ramo d'integrazione, 3d7844e: da decidere).
 

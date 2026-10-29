@@ -1254,7 +1254,7 @@ check(run, "VOC-13", "versato: accertato, riscosso e versato ogni 100 €, con l
   );
   const totals = revenueCollectionTotals(last);
   const execution = await open("/previsto-e-speso");
-  // Il versato sta in «Metodo e limiti» della scheda delle entrate (D26): si apre prima di leggere.
+  // Accertato e versato stanno nei dettagli della quarta domanda (modello A2): si aprono prima di leggere.
   await openAllDetails(execution);
   const executionText = plain(await execution.locator("main").innerText());
   assert.ok(executionText.includes(`${oneDecimal.format(totals.assessed / 1e9)} mld €`), "su /previsto-e-speso la stessa somma accertata");

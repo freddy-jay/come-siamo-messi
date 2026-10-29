@@ -1569,6 +1569,9 @@ a.term-link { padding-block: 12px; }
 .chart-panel { min-width: 0; }
 .chart-panel > h3 { margin: 0 0 4px; }
 .chart-panel > .card-details { margin-top: 8px; }
+/* Un grafico subito sotto la risposta della scheda, senza una nota in mezzo: il suo titolo non si
+   attacca all'ultima riga della risposta. */
+.playground-answer + .chart-panel { margin-top: 16px; }
 /* Una frase che non va persa sotto i dettagli: due cifre che non si sottraggono, un limite di lettura. */
 .card-callout { max-width: var(--measure); margin: 16px 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.55; }
 /* /crescita, i periodi dei governi (consegna, «Periodi dei governi»): una scheda per periodo, in
@@ -1733,17 +1736,7 @@ i.mix-financial { background: var(--stack-3); }
 .tax-sources p { margin: 4px 0 12px; }
 .tax-sources a { display: inline-flex; align-items: center; min-height: 44px; margin: 0 24px 0 0; color: var(--primary); font-weight: 700; text-underline-offset: 4px; }
 
-/* Previsto e speso: i tre numeri di spese ed entrate, uno accanto all'altro. */
-/* /previsto-e-speso: le due schede condivise (spese, entrate) una sotto l'altra, poi «Voce per
-   voce», con lo stesso stacco di .playground-split + .playground-split. */
-.execution-summary { display: grid; gap: 24px; margin-bottom: 24px; }
-/* «Voce per voce»: i tre menu (spesa o entrate, anno, voce) stanno dietro «Scegli una voce» (D38):
-   la scheda si legge senza toccare nulla, con la scelta di partenza. */
-.card-choose { flex: 1 0 100%; min-width: 0; }
-.card-choose > summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--primary); font-weight: 600; cursor: pointer; }
-.card-choose[open] > summary { margin-bottom: 8px; }
-/* Le due tappe delle schede leggere stanno nella colonna della scheda, non a tutta larghezza. */
-.execution-summary .flow-steps { width: min(100%, 640px); }
+/* Le tappe di una scheda leggera (D38) non si allungano sotto il palco. */
 .playground-light > .playground-stage:has(> .flow-steps) { padding-bottom: 16px; }
 /* Sul telefono le tappe della scheda leggera sono più basse, e restano una sotto l'altra. */
 @media (max-width: 767px) {
@@ -2378,16 +2371,6 @@ dialog h3 { margin-top: 32px; }
   .related-questions { width: calc(100% - 32px); padding: 0 0 40px; }
   .related-questions .next-grid { grid-template-columns: 1fr; gap: 12px; }
   .related-questions .next-grid a { padding: 16px 20px; }
-}
-
-/* Pagina "Previsto e speso" (#voce-per-voce): il percorso a caselle e le tre cifre sotto.
-   Le regole restano circoscritte a questa pagina perché .flow-step e .playground-readout
-   servono anche alla home e alle altre schede. */
-@media (min-width: 768px) {
-  /* Le tre cifre si leggono in orizzontale: allineate in alto, con la nota appesa in basso,
-     restano sulla stessa linea di base anche quando una nota va a capo su due righe. */
-  #voce-per-voce .playground-readout > div { justify-content: flex-start; }
-  #voce-per-voce .playground-readout small { margin-top: auto; }
 }
 
 /* Sagome di attesa: finché lo snapshot non arriva, una scheda con il palco vuoto mostrava il titolo

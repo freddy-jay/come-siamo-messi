@@ -34,10 +34,7 @@ for (const entry of SITE_PAGES) {
             const name = card.id === "" ? (card.querySelector("h2")?.textContent ?? "scheda").trim().slice(0, 40) : card.id;
             const own = [...card.querySelectorAll("details")];
             const details = own.filter(item => item.classList.contains("card-details"));
-            // «Scegli una voce» di /previsto-e-speso è la riga dei comandi della scheda, non un secondo dettaglio.
-            const others = own.filter(
-              item => !item.classList.contains("card-details") && !item.classList.contains("card-choose") && item.closest(".card-details") === null
-            );
+            const others = own.filter(item => !item.classList.contains("card-details") && item.closest(".card-details") === null);
             const found: string[] = [];
             if (details.length !== 1) found.push(`${name}: ${details.length} «Dettagli»`);
             const summary = (details[0]?.querySelector("summary")?.textContent ?? "").replace(/\s+/g, " ").trim();

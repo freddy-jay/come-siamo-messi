@@ -69,8 +69,11 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // come-va-model.js, chart-frame.js e answer-bars.js, 8,8 KB (prima la pagina caricava come-va.js,
   // tetto 18 KB).
   "/tax-burden-page.js": 9 * KB,
-  "/app/execution.js": 3 * KB,
-  // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
+  // /previsto-e-speso sul modello A2 (29 ottobre 2026): execution-page.js con execution-model.js,
+  // budget-items.js, budget-totals.js, chart-frame.js e answer-bars.js, 10,9 KB (prima app/execution.js e
+  // app/analyses.js, tetti 3 e 14 KB).
+  "/execution-page.js": 11 * KB,
+  // Le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,
   // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
   // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js

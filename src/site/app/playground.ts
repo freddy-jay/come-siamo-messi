@@ -658,17 +658,17 @@ export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defa
   return selection;
 }
 
-// Il rendiconto voce per voce: execution.json su /previsto-e-speso, che scarica solo quello;
-// analyses.json sulle pagine che leggono anche le altre analisi. Stessa forma per questi campi.
+// Il rendiconto voce per voce della scena «budget» di /analisi (non pubblicata), da analyses.json.
+// /previsto-e-speso legge execution.json con un modulo suo (src/site/execution-page.ts).
 export function executionData(ctx: AppContext): ExecutionSnapshot | null {
-  return ctx.state.execution ?? ctx.state.analyses;
+  return ctx.state.analyses;
 }
 
 // Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e
 // sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda. Le pubblicazioni
-// delle altre analisi stanno solo in analyses.json; quelle del rendiconto anche in execution.json.
+// delle analisi stanno in analyses.json.
 export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
-  return (ctx.state.analyses ?? ctx.state.execution)?.source.datasets.filter(item => item.role === role).at(-1);
+  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
 }
 
 export interface SourceMarkupOptions {

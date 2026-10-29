@@ -30,12 +30,9 @@ import {
   catalogLead,
   type EuroJourneyLead,
   euroJourneyLead,
-  executionCardFigure,
-  executionLead,
   moneyFormatters,
   perResidentLine,
   perResidentMethod,
-  revenueCardFigure,
   type SpendingPerResident,
   spendingPerResident,
   translator,
@@ -47,6 +44,7 @@ import { escapeHtml } from "../src/site/text.ts";
 import {
   type ComeVaSnapshot,
   type EuropeWireSnapshot,
+  type ExecutionSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
   type InequalitySnapshot,
@@ -93,6 +91,7 @@ import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
+import { executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -229,6 +228,16 @@ function taxesLeads(read: (t: Translate, locale: string, data: IrpefSnapshot) =>
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /previsto-e-speso sul modello A2, come /europa: frasi, cifre e larghezze delle barre da execution.json,
+// con le funzioni di src/site/execution-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
+function executionLeads(
+  read: (t: Translate, locale: string, data: ExecutionSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): ExecutionSnapshot => snapshot("execution.json", isExecutionSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -247,7 +256,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
-  execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
+  // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
+  ...executionLeads(executionTexts),
   // /le-mie-tasse sul modello A2, come /redditi: frasi, cifre e righe da src/site/taxes-model.ts.
   ...taxesLeads(taxesTexts),
   catalog: ({ t, locale }) => catalogLead(t, locale.slice(0, 2), snapshot("catalog-families.json", isCatalogIndexSnapshot)),
@@ -263,19 +273,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
   ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
-  // /previsto-e-speso: le due schede leggere, risposta e percorso di due tappe.
-  ...lightCardLeads(
-    "execution-card",
-    ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
-  ),
-  "execution-from": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
-  "execution-to": ({ t, locale }) => executionCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
-  ...lightCardLeads(
-    "revenue-card",
-    ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.answer ?? null
-  ),
-  "revenue-from": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.from ?? null,
-  "revenue-to": ({ t, locale }) => revenueCardFigure(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot))?.to ?? null,
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...lightCardLeads("regions-card", regionsAnswerFor),
   "regions-caption": regionsCaptionFor,
@@ -336,7 +333,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsWidths(data)),
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
-  ...taxesLeads((_t, _locale, data) => taxesWidths(data))
+  ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
+  ...executionLeads((_t, _locale, data) => executionWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

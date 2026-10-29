@@ -146,8 +146,6 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
   const modules: readonly (readonly [string, string])[] = [
     ["app/home.ts", "previsione-definitiva"],
     ["app/home.ts", "saldo-netto-da-finanziare"],
-    ["app/execution.ts", "previsione-definitiva"],
-    ["app/execution.ts", "accertato"],
     ["app/wealth.ts", "mediana"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
@@ -171,7 +169,14 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     ["pressione-fiscale.html", "pil"],
     // /le-mie-tasse sul modello A2: le classi MEF non sono gli scaglioni di legge, e la parola porta
     // alla sua voce.
-    ["le-mie-tasse.html", "scaglione"]
+    ["le-mie-tasse.html", "scaglione"],
+    // /previsto-e-speso sul modello A2: le glosse stanno nell'apertura e nei dettagli delle domande.
+    ["previsto-e-speso.html", "previsione-definitiva"],
+    ["previsto-e-speso.html", "impegno"],
+    ["previsto-e-speso.html", "pagato"],
+    ["previsto-e-speso.html", "accertato"],
+    ["previsto-e-speso.html", "riscosso"],
+    ["previsto-e-speso.html", "versato"]
   ];
   for (const [page, id] of pages) {
     assert.ok((await readText(`public/${page}`)).includes(`href="/vocabolario#${id}"`), `public/${page}: manca il collegamento a #${id}`);

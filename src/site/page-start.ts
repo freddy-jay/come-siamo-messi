@@ -57,8 +57,8 @@ export interface StartEntry {
   // precarica la libreria (a priorità bassa, dopo i dati) invece di chiederla solo al primo
   // grafico. Misurato il 3 ottobre 2026 aprendo ogni pagina a 390 e 1280 px senza toccarla: la
   // chiedono la home, pensioni, debito, ricchezza, disuguaglianza, in un grafico, europa, regioni,
-  // lavoro, crescita, pressione fiscale e il viaggio di un euro; non la chiedono redditi, previsto
-  // e speso, le mie tasse, catalogo, vocabolario, analisi e la 404.
+  // lavoro, crescita, pressione fiscale, previsto e speso e il viaggio di un euro; non la chiedono
+  // redditi, le mie tasse, catalogo, vocabolario, analisi e la 404.
   readonly charts: boolean;
   // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
   readonly modules: readonly string[];
@@ -102,11 +102,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ],
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
-  [
-    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
-    "execution",
-    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], charts: false, modules: ["/app/execution.js", "/app/analyses.js"] }
-  ],
+  // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda
+  // domanda e scrive le tabelle. execution.json è il ritaglio di analyses.json che scrive sync-analyses.ts.
+  ["execution", { selector: "#execution-history-chart", data: ["/data/execution.json"], later: [], charts: true, modules: ["/execution-page.js"] }],
   [
     "analysis",
     {

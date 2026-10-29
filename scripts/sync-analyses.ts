@@ -28,6 +28,7 @@ import type {
   MonthlySpending,
   MonthlySpendingMonth,
   RevenueCollectionCategory,
+  RevenueTaxType,
   TerritoriesBlock,
   WorksProject,
   WorksRegion,
@@ -128,13 +129,13 @@ async function fetchJson(url: URL, signal?: AbortSignal): Promise<unknown> {
 
 type ColumnIndex = Readonly<Record<string, number>>;
 
-interface CsvTable {
+export interface CsvTable {
   readonly headers: readonly string[];
   readonly records: readonly (readonly string[])[];
   readonly columns: ColumnIndex;
 }
 
-function table(text: string): CsvTable {
+export function table(text: string): CsvTable {
   const [headers, ...records] = parseDelimited(text.replace(/^\uFEFF/, ""));
   if (!headers || !records.length) throw new ScriptError("CSV privo di righe dati.");
   const columns = Object.fromEntries(headers.map((header, index) => [header, index]));
@@ -212,6 +213,17 @@ interface CollectionStages {
   readonly awaitingCollection: number;
   readonly categories: readonly RevenueCollectionCategory[];
   readonly collected: number;
+  readonly taxTypes: readonly RevenueTaxType[];
+}
+
+interface TaxTypeDraft {
+  readonly code: string;
+  readonly label: string;
+  articles: number;
+  initial: number;
+  definitive: number;
+  paidToTreasury: number;
+  awaitingTransfer: number;
 }
 
 interface CollectionCategoryDraft {
@@ -258,7 +270,59 @@ function aggregateSpendingStages(csv: CsvTable): SpendingStages {
   return { ...total, categories: [...groups.values()].sort((left, right) => right.definitive - left.definitive) };
 }
 
-function aggregateCollectionStages(csv: CsvTable): CollectionStages {
+// Il Titolo I «Entrate tributarie» nel rendiconto delle entrate per articolo.
+export const TAX_TITLE_CODE = "1";
+// Quanto possono scostarsi le somme di due raggruppamenti degli stessi articoli: gli importi hanno
+// due decimali, e sommare centinaia di righe in virgola mobile lascia qualche frazione di centesimo.
+const RECONCILE_TOLERANCE_EUR = 0.01;
+
+// Le tipologie di imposta del Titolo I: gli articoli con lo stesso «Codice Tipologia» e la stessa
+// «Tipologia». La chiave è la coppia, non il codice da solo: fino al 2023 la classificazione usava gli
+// stessi codici a livelli diversi («1 Imposta sui redditi» e «1 Sostitutive»), e un raggruppamento per
+// codice avrebbe sommato imposte diverse. Riscosso = Versato CP + Rimasto da Versare CP, come per i
+// titoli. Escono dalla previsione definitiva più alta.
+export function aggregateTaxTypes(csv: CsvTable): RevenueTaxType[] {
+  const titleIndex = required(csv.columns, "Codice Titolo");
+  const codeIndex = required(csv.columns, "Codice Tipologia");
+  const labelIndex = required(csv.columns, "Tipologia");
+  const initial = required(csv.columns, "Previsioni Iniziali CP");
+  const definitive = required(csv.columns, "Previsioni Definitive CP");
+  const paidToTreasury = required(csv.columns, "Versato CP");
+  const awaitingTransfer = required(csv.columns, "Rimasto da Versare CP");
+  const groups = new Map<string, TaxTypeDraft>();
+  for (const record of csv.records) {
+    if (cell(record, titleIndex) !== TAX_TITLE_CODE) continue;
+    const code = cell(record, codeIndex) || "non-classificato";
+    const label = cell(record, labelIndex) || "Non classificato";
+    const key = `${code}\u0000${label}`;
+    const existing = groups.get(key);
+    const group = existing ?? { code, label, articles: 0, initial: 0, definitive: 0, paidToTreasury: 0, awaitingTransfer: 0 };
+    if (!existing) groups.set(key, group);
+    group.articles += 1;
+    group.initial += numeric(cell(record, initial));
+    group.definitive += numeric(cell(record, definitive));
+    group.paidToTreasury += numeric(cell(record, paidToTreasury));
+    group.awaitingTransfer += numeric(cell(record, awaitingTransfer));
+  }
+  return [...groups.values()]
+    .map(group => ({ ...group, collected: group.paidToTreasury + group.awaitingTransfer }))
+    .sort((left, right) => right.definitive - left.definitive || left.code.localeCompare(right.code));
+}
+
+// Le tipologie devono tornare ai totali del Titolo I dello stesso file: previsione iniziale e
+// definitiva, versato, rimasto da versare e riscosso. Se non tornano, una riga è finita fuori dai
+// gruppi (o dentro due volte) e lo snapshot non si scrive.
+export function reconcileTaxTypes(taxTypes: readonly RevenueTaxType[], title: RevenueCollectionCategory, source: string): void {
+  if (!taxTypes.length) throw new SnapshotShapeError(source, "Titolo I senza tipologie di imposta.");
+  const keys = ["initial", "definitive", "paidToTreasury", "awaitingTransfer", "collected"] as const;
+  for (const key of keys) {
+    const sum = taxTypes.reduce((total, item) => total + item[key], 0);
+    if (Math.abs(sum - title[key]) > RECONCILE_TOLERANCE_EUR)
+      throw new SnapshotShapeError(source, `Le tipologie del Titolo I non tornano sul campo ${key}: ${String(sum)} contro ${String(title[key])}.`);
+  }
+}
+
+export function aggregateCollectionStages(csv: CsvTable, source = "rendiconto delle entrate"): CollectionStages {
   const initial = required(csv.columns, "Previsioni Iniziali CP");
   const variations = required(csv.columns, "Variazioni CP");
   const definitive = required(csv.columns, "Previsioni Definitive CP");
@@ -306,7 +370,11 @@ function aggregateCollectionStages(csv: CsvTable): CollectionStages {
   const categories = [...groups.values()]
     .sort((left, right) => right.definitive - left.definitive)
     .map(group => ({ ...group, collected: group.paidToTreasury + group.awaitingTransfer }));
-  return { ...total, categories, collected: total.paidToTreasury + total.awaitingTransfer };
+  const title = categories.find(item => item.code === TAX_TITLE_CODE);
+  if (title === undefined) throw new SnapshotShapeError(source, "Titolo I «Entrate tributarie» mancante.");
+  const taxTypes = aggregateTaxTypes(csv);
+  reconcileTaxTypes(taxTypes, title, source);
+  return { ...total, categories, collected: total.paidToTreasury + total.awaitingTransfer, taxTypes };
 }
 
 interface YearlyExecution {
@@ -330,7 +398,11 @@ async function syncBudgetAndCollection(catalog: CatalogSnapshot, sources: Analys
       group => Promise.all([fetchText(csvResource(spendingDataset).url, group), fetchText(csvResource(revenueDataset).url, group)]),
       signal
     );
-    return { year, spending: aggregateSpendingStages(table(spendingText)), collection: aggregateCollectionStages(table(revenueText)) };
+    return {
+      year,
+      spending: aggregateSpendingStages(table(spendingText)),
+      collection: aggregateCollectionStages(table(revenueText), csvResource(revenueDataset).url)
+    };
   });
 }
 
