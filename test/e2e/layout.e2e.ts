@@ -31,30 +31,26 @@ for (const width of LAYOUT_WIDTHS) {
 }
 
 // Il link con cui l'anteprima mostrava il difetto era la scheda del finanziamento di /pensioni con i
-// contributi scelti; /pensioni sul modello A2 (29 ottobre 2026) non ha più schede con le voci da scegliere,
-// e lo stesso indirizzo profondo si prova sulla distribuzione di /ricchezza con il 10% più ricco scelto.
+// contributi scelti. Dal modello A2 nessuna pagina pubblicata ha più schede con ?scene= e voci da scegliere
+// (/ricchezza è stata l'ultima, 29 ottobre 2026): lo stesso indirizzo profondo, con una scelta del lettore e
+// l'ancora, si prova sulla seconda domanda di /ricchezza con il 2015 scelto.
 for (const width of [390, 1280, 1440] as const) {
-  check(
-    run,
-    "SITO-75",
-    `/ricchezza?scene=distribuzione&voce=d10 a ${width} px apre la scheda con la fascia scelta, senza difetti di impaginazione`,
-    async ({ open }) => {
-      const page = await open("/ricchezza?scene=distribuzione&voce=d10", { width, height: HEIGHTS[width] });
-      const card = page.locator("#wealth-distribuzione");
-      assert.equal(await card.locator('[data-stage-value="d10"]').first().getAttribute("aria-pressed"), "true", "la voce dell'indirizzo è quella scelta");
-      const top = await card.evaluate(element => element.getBoundingClientRect().top);
-      assert.ok(top >= 0 && top < HEIGHTS[width] / 2, `la scheda è in vista dopo l'apertura (bordo superiore a ${Math.round(top)} px)`);
-      const overflow = await horizontalOverflow(page, { openAllDetails: true });
-      assert.equal(overflow.overflows, false, `scorrimento orizzontale: ${overflow.offenders.join("; ")}`);
-      const broken = (await deadSpace(page, { cardSelector: "#wealth-distribuzione" })).filter(item => !item.ok);
-      const repeated = await repeatedFigures(page, { cardSelector: "#wealth-distribuzione" });
-      assert.deepEqual(
-        [
-          ...broken.map(item => `fascia vuota: ${item.emptyPx} px (${item.emptyPct}%), ${item.where}`),
-          ...repeated.map(item => `cifra ripetuta: «${item.figure}» ×${item.count}`)
-        ],
-        []
-      );
-    }
-  );
+  check(run, "SITO-75", `/ricchezza?anno=2015#storia a ${width} px apre la domanda con l'anno scelto, senza difetti di impaginazione`, async ({ open }) => {
+    const page = await open("/ricchezza?anno=2015#storia", { width, height: HEIGHTS[width] });
+    const card = page.locator("#storia");
+    assert.equal(await card.locator('[role="slider"]').first().getAttribute("aria-valuenow"), "2015", "l'anno dell'indirizzo è quello scelto");
+    const top = await card.evaluate(element => element.getBoundingClientRect().top);
+    assert.ok(top >= -10 && top < HEIGHTS[width] / 2, `la domanda è in vista dopo l'apertura (bordo superiore a ${Math.round(top)} px)`);
+    const overflow = await horizontalOverflow(page, { openAllDetails: true });
+    assert.equal(overflow.overflows, false, `scorrimento orizzontale: ${overflow.offenders.join("; ")}`);
+    const broken = (await deadSpace(page, { cardSelector: "#storia > .analysis-card" })).filter(item => !item.ok);
+    const repeated = await repeatedFigures(page, { cardSelector: "#storia > .analysis-card" });
+    assert.deepEqual(
+      [
+        ...broken.map(item => `fascia vuota: ${item.emptyPx} px (${item.emptyPct}%), ${item.where}`),
+        ...repeated.map(item => `cifra ripetuta: «${item.figure}» ×${item.count}`)
+      ],
+      []
+    );
+  });
 }

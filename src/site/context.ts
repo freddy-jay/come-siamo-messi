@@ -71,11 +71,6 @@ export function createAppState(): AppState {
     driverMeasure: "finalSpending",
     explorerId: "budget",
     explorerSelections: {},
-    wealth: null,
-    // La prima scheda di /ricchezza: è quella che l’URL racconta finché il lettore non ne tocca un’altra.
-    wealthSceneId: "distribuzione",
-    wealthSelections: {},
-    wealthAmountTouched: false,
     // La scheda "Un dato, tanti anni" apre sulle spese finali: è la grandezza di cui parla
     // il resto della home, si legge senza sapere che cos'è un saldo e non cambia segno, quindi
     // la variazione in percentuale sotto al grafico ha una base sempre valida. Il saldo netto
@@ -166,17 +161,6 @@ export function collectElements(root: Document): PageElements {
     playgroundReadout: query(root, "#playground-readout", HTMLElement),
     playgroundBoundary: query(root, "#playground-boundary", HTMLElement),
     playgroundSource: query(root, "#playground-source", HTMLElement),
-    wealthPlayground: query(root, "#wealth-playground", HTMLElement),
-    wealthForm: query(root, "#wealth-form", HTMLFormElement),
-    wealthAmount: query(root, "#wealth-amount", HTMLInputElement),
-    wealthMedian: query(root, "#wealth-median", HTMLButtonElement),
-    wealthPlacement: query(root, "#wealth-placement", HTMLElement),
-    wealthPlacementHeadline: query(root, "#wealth-placement-headline", HTMLElement),
-    wealthPlacementGroup: query(root, "#wealth-placement-group", HTMLElement),
-    wealthIntroAnswer: query(root, "#ricchezza-intro-answer", HTMLElement),
-    wealthIntroContext: query(root, "#ricchezza-intro-context", HTMLElement),
-    wealthEstimateMethod: query(root, "#wealth-estimate-method", HTMLElement),
-    wealthLocatorBoundary: query(root, "#wealth-locator-boundary", HTMLElement),
     error: query(root, "#error-toast", HTMLElement)
   };
 }

@@ -1,8 +1,11 @@
 // «Tutto il sito», terza parte (docs/comportamento-atteso.md): i grafici a serie storica e le
-// schede che li contengono (SITO-42…62, SITO-72). Si provavano su /pensioni, /debito-pubblico, /ricchezza; dal modello A2
-// (29 ottobre 2026) /pensioni e /debito-pubblico non hanno più le schede con la serie da scegliere, e restano su /ricchezza
-// e sul grafico dell'andamento della home, che hanno tutti «Tutti gli anni», il confronto e
-// Condividi. Le pagine hanno ognuna le sue prove in <pagina>.e2e.ts; qui sta quello che il documento
+// schede che li contengono (SITO-42…62, SITO-72). Si provavano su /pensioni, /debito-pubblico e /ricchezza; dal
+// modello A2 (29 ottobre 2026) nessuna pagina pubblicata ha più le schede con ?scene= e «Condividi»: i
+// controlli del grafico girano sulla linea della seconda domanda di /ricchezza (la mediana dal 2010, «Tutti
+// gli anni» e il confronto nei dettagli del grafico, la risposta che segue l'anno), quelli della
+// rivalutazione sulla scheda scura della home, l'unica con «Come pubblicato / Rivalutato a oggi».
+// Ritirati con il modello A2 di /ricchezza: SITO-48 (nessuna serie in euro con anni fuori dall'indice
+// ISTAT e il commutatore), SITO-58 e SITO-59 («Condividi»), le istanze ?scene= di SITO-60. Le pagine hanno ognuna le sue prove in <pagina>.e2e.ts; qui sta quello che il documento
 // chiede a ogni scheda. Dalla D38 («Un grafico, un messaggio») la scheda leggera tiene comandi degli
 // anni, confronto, tabella, metodo, fonte e Condividi dentro un solo «Dettagli, metodo e fonte», e il
 // commutatore «Come pubblicato / Rivalutato a oggi» è uno per pagina, nell'apertura. Ritirate con la
@@ -17,7 +20,6 @@ import {
   openAllDetails,
   openPage,
   settle,
-  sharedUrls,
   startE2E,
   toConfirm,
   waitForData,
@@ -116,15 +118,6 @@ async function openDetails(card: Locator): Promise<void> {
     });
 }
 
-// Sceglie un anno dall'elenco «Tutti gli anni ▾» (finestra sul telefono, riquadro sul computer):
-// dalla D38 le pillole degli ultimi anni non ci sono più.
-async function pickYear(page: Page, card: Locator, year: number): Promise<void> {
-  await openDetails(card);
-  await card.locator("[data-all-years]").first().click();
-  await card.locator(`.year-picker:visible .year-chip[data-year="${year}"]`).click();
-  await settle(page);
-}
-
 async function compareText(chart: Locator): Promise<string> {
   const panel = comparePanel(chart);
   return (await panel.isVisible()) ? normalizeText(await panel.innerText()) : "";
@@ -174,13 +167,16 @@ interface Timeline {
   readonly money: boolean;
 }
 
-// La serie su cui si provano i controlli di una sola pagina: la ricchezza di /ricchezza, dal 2010
-// (l'indice ISTAT dei prezzi arriva al 2025: il 2026 è un anno che non copre).
-const SERIES = { path: "/ricchezza", card: "#wealth-playground" } as const;
+// La serie su cui si provano i controlli di una sola pagina: la mediana del patrimonio di /ricchezza, dal
+// 2010, come pubblicata (la pagina non rivaluta).
+const SERIES = { path: "/ricchezza", card: "#storia" } as const;
 
 const TIMELINES: readonly Timeline[] = [
-  { name: "la ricchezza di /ricchezza", path: "/ricchezza", card: "#wealth-playground", far: 2012, pair: [2012, 2020], last: 2026, money: true }
+  { name: "la mediana di /ricchezza", path: "/ricchezza", card: "#storia", far: 2012, pair: [2012, 2020], last: 2026, money: false }
 ];
+
+// La serie in euro con «Come pubblicato / Rivalutato a oggi»: lo «Da finanziare» della scheda scura della home.
+const MONEY_SERIES = { path: "/", card: "#sempre-cosi" } as const;
 
 function openTimeline(open: OpenFn, timeline: Timeline, width: number): Promise<Page> {
   return open(timeline.path, sizeFor(width));
@@ -220,23 +216,6 @@ for (const timeline of TIMELINES) {
     );
   }
 }
-
-toConfirm(
-  run,
-  "SITO-42",
-  "/ricchezza, scheda della distribuzione: scegliendo un anno dopo aver scelto una fascia, la fascia resta",
-  async ({ open, observe }) => {
-    const page = await open("/ricchezza", sizeFor(1280));
-    const card = page.locator("#wealth-distribuzione");
-    await card.scrollIntoViewIfNeeded();
-    await card.locator('[data-stage-value="d10"]').click();
-    await pickYear(page, card, 2022);
-    const pressed = await card.locator("[data-stage-value][aria-pressed=true]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-stage-value")));
-    observe("voce dopo il cambio di anno", pressed);
-    observe("indirizzo", page.url());
-    assert.deepEqual(pressed, ["d10"]);
-  }
-);
 
 // SITO-42 sulla home è ritirato con la home A2: il grafico «Un dato, tanti anni» non c'è più.
 
@@ -354,17 +333,15 @@ check(run, "SITO-45", "la × del pannello ha il nome accessibile «Azzera il con
 check(
   run,
   "SITO-46",
-  "serie in euro, «In euro di oggi» spento: il pannello aggiunge la differenza al netto dell'inflazione, o dice che l'indice ISTAT non copre un anno; acceso, dice che i valori sono già rivalutati",
+  "serie in euro (la home), «Rivalutato a oggi» spento: il pannello aggiunge la differenza al netto dell'inflazione; acceso, dice che i valori sono già rivalutati",
   async ({ open }) => {
-    const page = await open(SERIES.path, sizeFor(1280));
-    const chart = chartOf(page, SERIES.card);
+    const page = await open(MONEY_SERIES.path, sizeFor(1280));
+    const chart = chartOf(page, MONEY_SERIES.card);
     await dragYears(page, chart, 2012, 2020);
     const covered = await compareText(chart);
     assert.match(covered, /Rivalutato a oggi, il 2012 vale/, `anni coperti: «${covered}»`);
     assert.match(covered, /al netto dell’inflazione la differenza è/);
-    await dragYears(page, chart, 2012, 2026);
-    const uncovered = await compareText(chart);
-    assert.match(uncovered, /L’indice ISTAT non copre uno dei due anni/, `anno scoperto: «${uncovered}»`);
+    await openDetails(page.locator(MONEY_SERIES.card));
     await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
     await dragYears(page, chart, 2012, 2020);
@@ -374,23 +351,6 @@ check(
 );
 
 // SITO-47 (valori di segno opposto) girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
-
-check(
-  run,
-  "SITO-48",
-  "con «In euro di oggi» acceso, un anno coperto dall'indice ISTAT e uno scoperto: nessuna differenza fra basi diverse, e il pannello dice come fare",
-  async ({ open }) => {
-    const page = await open(SERIES.path, sizeFor(1280));
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    const chart = chartOf(page, SERIES.card);
-    await dragYears(page, chart, 2012, 2026);
-    const mixed = await compareText(chart);
-    assert.match(mixed, /fra due basi diverse la differenza non si calcola/, `pannello: «${mixed}»`);
-    assert.match(mixed, /Scegli due anni coperti dall’indice ISTAT dei prezzi, oppure torna a «Come pubblicato»/);
-    assert.doesNotMatch(mixed, /[+−]\s?\d+[.,]?\d*\s?mld/, "nessuna differenza calcolata");
-  }
-);
 
 toConfirm(run, "SITO-49", "su una serie in quota la differenza è in punti, non in percentuale", async ({ open, observe }) => {
   const page = await open("/debito-pubblico", sizeFor(1280));
@@ -580,66 +540,29 @@ toConfirm(run, "SITO-54", "il confronto parte dall'anno prima di quello scelto, 
 check(
   run,
   "SITO-55",
-  "/ricchezza: «Rivalutato a oggi» è un commutatore solo, nell'apertura, e vale per le schede in euro; l'indirizzo prende ?euro=oggi, spegnendolo tutto torna come pubblicato",
+  "la home: «Rivalutato a oggi» è un commutatore solo, nei dettagli della scheda scura, e vale per la serie in euro; l'indirizzo prende ?euro=oggi, spegnendolo tutto torna come pubblicato",
   async ({ open }) => {
-    // Su /debito-pubblico e su /pensioni, sul modello A2, tutte le cifre sono come pubblicate e il
-    // commutatore non c'è.
-    const page = await open("/ricchezza", sizeFor(1280));
-    // Dalla D38 il commutatore c'è una volta per pagina, nell'apertura, e nelle schede non c'è più.
+    // Dal modello A2 di /pensioni, /debito-pubblico e /ricchezza (29 ottobre 2026) la home è l'unica pagina
+    // pubblicata che rivaluta euro: il commutatore sta nei dettagli di «È sempre stato così?».
+    const page = await open(MONEY_SERIES.path, sizeFor(1280));
     assert.equal(await page.locator('[data-value-mode="real"]').count(), 1, "un solo commutatore sulla pagina");
-    assert.equal(await page.locator(".euro-switch, [data-euro-mode]").count(), 0, "nessun commutatore dentro le schede");
-    assert.equal(await page.locator("main .section-heading #value-mode-switch").count(), 1, "sta nell'apertura");
-    const interest = page.locator("#wealth-playground [data-playground-answer]");
-    const nominal = normalizeText(await interest.innerText());
+    const card = page.locator(MONEY_SERIES.card);
+    await openDetails(card);
+    const chart = chartOf(page, MONEY_SERIES.card);
+    const nominal = (await chart.getAttribute("aria-valuetext")) ?? "";
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "false");
     await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", "il commutatore è su «Rivalutato a oggi»");
     assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi", "l'indirizzo prende ?euro=oggi");
-    const real = normalizeText(await interest.innerText());
-    assert.notEqual(real, nominal, "la scheda in euro cambia");
-    assert.match(real, /rivalutati a oggi/i, `la scheda in euro dice che è rivalutata: «${real}»`);
+    assert.notEqual((await chart.getAttribute("aria-valuetext")) ?? "", nominal, "la serie in euro cambia");
     await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "false", "spegnendolo tutto torna come pubblicato");
-    assert.equal(normalizeText(await interest.innerText()), nominal, "la scheda in euro è tornata com'era");
+    assert.equal((await chart.getAttribute("aria-valuetext")) ?? "", nominal, "la serie è tornata com'era");
     assert.equal(new URL(page.url()).searchParams.has("euro"), false, "euro esce dall'indirizzo");
   }
 );
-
-check(
-  run,
-  "SITO-55",
-  "/ricchezza: acceso, la cifra grande è rivalutata e nei dettagli compare quella come pubblicata; gli anni non coperti dall'indice restano disegnati con una riga che lo dice",
-  async ({ open }) => {
-    const page = await open("/ricchezza", sizeFor(1280));
-    const card = page.locator("#wealth-playground");
-    const before = normalizeText(await card.locator("[data-playground-answer]").innerText());
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-    const after = normalizeText(await card.locator("[data-playground-answer]").innerText());
-    assert.notEqual(after, before, "la cifra grande è cambiata");
-    assert.match(after, /rivalutati a oggi/i, `la cifra grande dice che è rivalutata: «${after}»`);
-    // La cifra come pubblicata sta nei dettagli (D38: sotto la cifra grande resta una nota sola).
-    await openDetails(card);
-    const details = normalizeText(await card.locator("details.card-details").first().innerText());
-    assert.match(details, /Come pubblicato: [\d.,]+/, `nei dettagli c'è la cifra come pubblicata: «${details.slice(0, 160)}»`);
-    const coverage = card.locator(".timeline-price-coverage");
-    assert.equal(await coverage.isVisible(), true, "la riga sugli anni non coperti");
-    assert.match(normalizeText(await coverage.innerText()), /ISTAT/);
-    const years = await chartYears(chartOf(page, "#wealth-playground"));
-    assert.equal(years.max, 2026, "gli anni scoperti restano disegnati (la serie arriva ancora al 2026, che l'indice non copre)");
-  }
-);
-
-for (const entry of [{ path: "/ricchezza", name: "ricchezza" }] as const) {
-  check(run, "SITO-57", `${entry.path}?euro=oggi si apre già in euro di oggi`, async ({ open }) => {
-    const page = await open(`${entry.path}?euro=oggi`, sizeFor(1280));
-    assert.equal(await valueSwitch(page).count(), 1, `${entry.name}: il commutatore dell'apertura c'è`);
-    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", `${entry.name}: la pagina si apre in euro di oggi`);
-  });
-}
 
 check(run, "SITO-57", "la home con ?euro=oggi si apre già in «Rivalutato a oggi»", async ({ open }) => {
   const page = await open("/?euro=oggi", sizeFor(1280));
@@ -648,7 +571,7 @@ check(run, "SITO-57", "la home con ?euro=oggi si apre già in «Rivalutato a ogg
 });
 
 toConfirm(run, "SITO-57", "passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata", async ({ open, observe }) => {
-  const page = await open("/ricchezza?euro=oggi", sizeFor(1280));
+  const page = await open("/?euro=oggi", sizeFor(1280));
   await page.locator("header.site-header a.brand").first().click();
   await page.waitForURL(url => url.pathname === "/");
   await waitForData(page);
@@ -658,122 +581,9 @@ toConfirm(run, "SITO-57", "passando a un'altra pagina la scelta non si porta die
   assert.equal(state, "false");
 });
 
-// ─── SITO-58…60: Condividi e indirizzi ──────────────────────────────────────────────────────
-
-check(
-  run,
-  "SITO-58",
-  "/ricchezza, sul computer: «Condividi» copia l'indirizzo con la scheda e le scelte, il pulsante dice «Link copiato» per circa due secondi",
-  async ({ open }) => {
-    const page = await open("/ricchezza", { ...sizeFor(1280), share: "clipboard" });
-    const card = page.locator("#wealth-distribuzione");
-    await card.scrollIntoViewIfNeeded();
-    await pickYear(page, card, 2022);
-    await card.locator('[data-stage-value="d10"]').click();
-    await settle(page);
-    const share = card.locator(".playground-share");
-    const label = normalizeText(await share.innerText());
-    await share.click();
-    await page.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
-    assert.match(normalizeText(await share.innerText()), /Link copiato/);
-    const urls = await sharedUrls(page);
-    assert.equal(urls.length, 1, "un solo indirizzo copiato");
-    const params = new URL(urls[0] ?? "", page.url()).searchParams;
-    assert.equal(params.get("scene"), "distribuzione", `la scheda: ${urls[0] ?? ""}`);
-    assert.equal(params.get("anno"), "2022");
-    assert.equal(params.get("voce"), "d10");
-    await page.waitForTimeout(2300);
-    assert.equal(normalizeText(await share.innerText()), label, "dopo circa due secondi il pulsante torna com'era");
-  }
-);
-
-check(
-  run,
-  "SITO-58",
-  "/ricchezza, sul telefono: «Condividi» apre la condivisione del sistema con lo stesso indirizzo; con euro di oggi e un confronto l'indirizzo li porta",
-  async ({ open }) => {
-    const page = await open("/ricchezza", { ...sizeFor(390), share: "system", touch: true });
-    const spend = page.locator("#wealth-playground");
-    await spend.scrollIntoViewIfNeeded();
-    await toggleEuroSwitch(valueSwitch(page));
-    await openDetails(spend);
-    await startCompare(spend);
-    await settle(page);
-    await spend.locator(".playground-share").click();
-    await page.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
-    const urls = await sharedUrls(page);
-    assert.equal(urls.length, 1);
-    const params = new URL(urls[0] ?? "", page.url()).searchParams;
-    assert.equal(params.get("scene"), "quanto", `la scheda: ${urls[0] ?? ""}`);
-    assert.equal(params.get("euro"), "oggi", "euro di oggi");
-    assert.ok(
-      [...params.keys()].some(key => key.startsWith("da.ricchezza")),
-      "l'estremo di partenza del confronto"
-    );
-    assert.ok(
-      [...params.keys()].some(key => key.startsWith("a.ricchezza")),
-      "l'estremo di arrivo del confronto"
-    );
-  }
-);
-
-check(run, "SITO-59", "/ricchezza: l'indirizzo copiato, aperto in una pagina nuova, riapre stessa scheda, anno, voce e confronto", async ({ open }) => {
-  const first = await open("/ricchezza", { ...sizeFor(1280), share: "clipboard" });
-  const funding = first.locator("#wealth-distribuzione");
-  await funding.scrollIntoViewIfNeeded();
-  await pickYear(first, funding, 2023);
-  await funding.locator('[data-stage-value="b50"]').click();
-  await funding.locator(".playground-share").click();
-  await first.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
-  const copied = (await sharedUrls(first))[0] ?? "";
-  const second = await open(`${new URL(copied, first.url()).pathname}${new URL(copied, first.url()).search}`, sizeFor(1280));
-  await settle(second);
-  assert.equal(await second.locator('#wealth-distribuzione [data-stage-value="b50"]').getAttribute("aria-pressed"), "true", "stessa voce");
-  assert.equal(await second.locator("#wealth-distribuzione [data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2023", "stesso anno");
-  const top = await second.locator("#wealth-distribuzione").evaluate(element => element.getBoundingClientRect().top);
-  assert.ok(top > -10 && top < 400, `la pagina è sulla scheda (bordo superiore a ${Math.round(top)} px)`);
-  // il confronto, su una serie
-  const spendFirst = await open(SERIES.path, { ...sizeFor(1280), share: "clipboard" });
-  const spendChart = chartOf(spendFirst, SERIES.card);
-  await dragYears(spendFirst, spendChart, 2012, 2020);
-  const text = await compareText(spendChart);
-  await spendFirst.locator(`${SERIES.card} .playground-share`).click();
-  await spendFirst.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
-  const url = new URL((await sharedUrls(spendFirst))[0] ?? "", spendFirst.url());
-  const third = await open(`${url.pathname}${url.search}`, sizeFor(1280));
-  // Il confronto riaperto dall'indirizzo riempie il pannello ma lascia chiusi i dettagli che lo
-  // contengono (a differenza del trascinamento, che li apre): per leggerlo li apro io.
-  await openDetails(third.locator(SERIES.card));
-  await settle(third);
-  assert.equal(await compareText(chartOf(third, SERIES.card)), text, "stesso confronto, col suo pannello");
-  assert.ok((await markBands(chartOf(third, SERIES.card))) >= 1, "e la fascia fra i due anni è evidenziata sul grafico");
-});
-
-for (const scene of ["distribuzione"] as const) {
-  check(run, "SITO-60", `/ricchezza?scene=${scene}: la pagina scorre fino alla scheda (bordo superiore a circa 96 px) e resta lì`, async ({ open }) => {
-    const page = await open(`/ricchezza?scene=${scene}`, sizeFor(1280));
-    await page.waitForTimeout(600);
-    await settle(page);
-    const id = `#wealth-${scene}`;
-    const top = await page.locator(id).evaluate(element => element.getBoundingClientRect().top);
-    assert.ok(top > 96 - 40 && top < 96 + 40, `${id}: bordo superiore a ${Math.round(top)} px`);
-    await page.waitForTimeout(800);
-    const later = await page.locator(id).evaluate(element => element.getBoundingClientRect().top);
-    assert.ok(Math.abs(later - top) < 4, `dopo un secondo la scheda non si è mossa (${Math.round(top)} → ${Math.round(later)})`);
-  });
-}
-
-check(run, "SITO-60", "/ricchezza?scene=conti: apre il details chiuso che contiene la scheda e scorre fino a lei", async ({ open }) => {
-  const page = await open("/ricchezza?scene=conti", sizeFor(1280));
-  await page.waitForTimeout(600);
-  await settle(page);
-  const state = await page
-    .locator("#wealth-conti")
-    .evaluate(element => ({ open: element.closest("details")?.open ?? true, top: element.getBoundingClientRect().top, visible: element.checkVisibility() }));
-  assert.equal(state.open, true, "il details è aperto");
-  assert.equal(state.visible, true);
-  assert.ok(state.top > 0 && state.top < 400, `la scheda è in vista (bordo superiore a ${Math.round(state.top)} px)`);
-});
+// ─── SITO-60: gli indirizzi ─────────────────────────────────────────────────────────────────
+// SITO-58 e SITO-59 («Condividi») e le istanze ?scene= di SITO-60 sono ritirati con il modello A2 di
+// /ricchezza: nessuna pagina pubblicata ha più schede con ?scene=. I link vecchi di /ricchezza sono RIC-29.
 
 check(run, "SITO-60", "con la prima scheda, o senza ?scene=, la pagina resta in cima", async ({ open }) => {
   for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"]) {
@@ -793,17 +603,18 @@ for (const timeline of TIMELINES) {
     async ({ open }) => {
       const page = await openTimeline(open, timeline, 1280);
       const card = page.locator(timeline.card);
-      const details = card.locator("details.card-details").first();
+      // Sul modello A2 il grafico ha i suoi dettagli («I valori, anno per anno»); quelli del metodo sono
+      // l'ultimo dettaglio della domanda, figlio della scheda.
+      const details = card.locator("article > details.card-details").last();
       await details.scrollIntoViewIfNeeded();
       assert.equal(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, "chiuso");
       assert.match(normalizeText(await details.locator("summary").innerText()), /^Dettagli, metodo e fonte/);
       await details.locator("summary").click();
       assert.equal(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, "si apre al tocco");
-      const foot = details.locator(".playground-foot");
-      const method = foot.locator(".card-method-text").first();
+      const method = details.locator(".card-details-body > p").first();
       assert.equal(await method.isVisible(), true, "il metodo si legge");
       assert.notEqual(normalizeText(await method.innerText()), "", "il metodo ha un testo");
-      const source = foot.locator('a[href^="http"]').first();
+      const source = details.locator('a[href^="http"]').first();
       assert.equal(await source.isVisible(), true, "la fonte ha il suo collegamento");
       assert.match((await source.getAttribute("href")) ?? "", /^https:\/\//);
     }

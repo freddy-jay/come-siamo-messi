@@ -274,9 +274,9 @@ for (const width of [390, 1280] as const) {
     "SITO-33",
     `a ${width} px Esc chiude l'elenco degli anni e il fuoco torna su «Tutti gli anni»; la × chiude senza cambiare`,
     async ({ open, observe }) => {
-      // /pensioni sul modello A2 non ha più «Tutti gli anni»: la scheda con la serie è quella di /ricchezza.
+      // /ricchezza sul modello A2: «Tutti gli anni» sta nei dettagli del grafico della seconda domanda.
       const page = await open("/ricchezza", sizeFor(width));
-      const card = page.locator("#wealth-playground");
+      const card = page.locator("#storia");
       const opener = card.locator("[data-all-years]");
       // Con D38 «Tutti gli anni ▾» sta dentro «Dettagli, metodo e fonte» (chiuso): si apre come farebbe il lettore.
       await card

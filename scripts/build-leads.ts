@@ -35,10 +35,7 @@ import {
   perResidentMethod,
   type SpendingPerResident,
   spendingPerResident,
-  translator,
-  wealthMedianCardFigure,
-  wealthTopCardFigure,
-  wealthLead
+  translator
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
 import {
@@ -52,6 +49,7 @@ import {
   type SnapshotGuard,
   type TerritorialAccountsSnapshot,
   type Translate,
+  type WealthSnapshot,
   isCatalogIndexSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
@@ -76,6 +74,7 @@ import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import {
   type Insight,
   debtRankInsight,
@@ -250,6 +249,14 @@ function regionsLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /ricchezza sul modello A2, come /regioni: frasi, cifre e larghezze delle barre da wealth.json, con le
+// funzioni di src/site/wealth-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
+function wealthLeads(read: (t: Translate, locale: string, data: WealthSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): WealthSnapshot => snapshot("wealth.json", isWealthSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -261,10 +268,12 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /pensioni sul modello A2, come /disuguaglianza: frasi, cifre e righe da src/site/pensions-model.ts.
   ...pensionsLeads(pensionsTexts),
   ...debtLeads(debtTexts),
-  wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
   // /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e righe da src/site/regioni-model.ts,
   // per il territorio di partenza.
   ...regionsLeads(regionsTexts),
+  // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
+  // anno della mediana.
+  ...wealthLeads(wealthTexts),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
@@ -281,9 +290,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
   "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
-  // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
-  ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
-  ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
   // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
@@ -344,7 +350,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
-  ...regionsLeads((_t, _locale, data) => regionsWidths(data))
+  ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
+  ...wealthLeads((_t, _locale, data) => wealthWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

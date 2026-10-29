@@ -89,7 +89,6 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
   // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
   "/pensions-page.js": 9 * KB,
-  "/app/wealth.js": 16 * KB,
   "/euro-journey.js": 14 * KB,
   "/europe.js": 14 * KB,
   // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e
@@ -110,6 +109,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /regioni sul modello A2 (29 ottobre 2026): regioni-page.js con regioni-model.js, chart-frame.js e
   // answer-bars.js, 6,2 KB (prima la pagina caricava regioni.js, tetto 11 KB).
   "/regioni-page.js": 7 * KB,
+  // /ricchezza sul modello A2 (29 ottobre 2026): wealth-page.js con wealth-model.js, income-classes.js
+  // (la lettura dell'importo scritto), chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava
+  // app/wealth.js, tetto 16 KB).
+  "/wealth-page.js": 8 * KB,
   "/vocabolario.js": 10 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;

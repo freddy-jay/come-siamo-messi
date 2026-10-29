@@ -9,17 +9,7 @@
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import type {
-  CatalogIndexSnapshot,
-  DebtHoldersRow,
-  DebtSnapshot,
-  EuropeObservation,
-  StateAccountSnapshot,
-  Translate,
-  WealthCoverage,
-  WealthSeriesRow,
-  WealthSnapshot
-} from "./types.ts";
+import type { CatalogIndexSnapshot, DebtHoldersRow, DebtSnapshot, EuropeObservation, StateAccountSnapshot, Translate, WealthCoverage } from "./types.ts";
 
 // Il t`…` del sito sopra una tabella di traduzioni: la chiave è il testo italiano con {0}, {1}
 // al posto dei valori, e in inglese i valori si rimettono anche in un ordine diverso. In
@@ -95,20 +85,6 @@ export function wealthPartialQuarter(t: Translate, coverage: WealthCoverage, yea
   if (year !== coverage.latestYear || coverage.latestQuarter === null) return null;
   const words: Readonly<Record<number, string>> = { 1: t`primo`, 2: t`secondo`, 3: t`terzo` };
   return words[coverage.latestQuarter] ?? null;
-}
-
-// /ricchezza: la famiglia a metà classifica (il patrimonio mediano) nell'ultimo periodo pubblicato dalla
-// Banca d'Italia, come pubblicato. null se l'ultimo anno non ha la mediana: allora la pagina dice
-// che manca (app/wealth.ts), e lo script si ferma invece di scrivere un numero vecchio.
-export function wealthLead(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): string | null {
-  const latest = data.series.at(-1);
-  const medianWealth = latest?.medianWealth ?? null;
-  if (latest === undefined || medianWealth === null) return null;
-  const quarter = wealthPartialQuarter(t, data.coverage, latest.year);
-  const median = compactMoney(t, formatters, medianWealth);
-  return quarter === null
-    ? t`A fine ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`
-    : t`Nel ${quarter} trimestre ${latest.year} la famiglia italiana a metà classifica possiede ${median} fra casa, conti e titoli, tolti i debiti.`;
 }
 
 // /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che
@@ -253,94 +229,12 @@ export function debtCardFigure(t: Translate, formatters: MoneyFormatters, data: 
     : debtChangeFigure(t, formatters, first.year, row.year, row.gdpShare - first.gdpShare);
 }
 
-// /ricchezza: il nome corto della fascia più alta, che la Banca d'Italia pubblica come decile.
-export function wealthTopLabel(t: Translate): string {
-  return t`10% più ricco`;
-}
-
 // Il periodo di un anno della serie nell'etichetta di una risposta: l'anno, oppure il trimestre
 // quando l'anno più recente si ferma prima del quarto («1° trimestre 2026»).
 export function wealthPeriodLabel(t: Translate, coverage: WealthCoverage, year: number): string {
   return year === coverage.latestYear && coverage.latestQuarter !== null && coverage.latestQuarter < 4
     ? t`${coverage.latestQuarter}° trimestre ${year}`
     : `${year}`;
-}
-
-// /ricchezza, «Quanto possiede la famiglia a metà classifica?»: il patrimonio mediano del periodo scelto, come
-// la Banca d'Italia lo pubblica. La nota resta solo con «Rivalutato a oggi», per dire in quali euro.
-export function wealthMedianFigure(
-  t: Translate,
-  formatters: MoneyFormatters,
-  coverage: WealthCoverage,
-  year: number,
-  value: number,
-  valueNote: string
-): CardFigure {
-  return {
-    label: t`${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia a metà classifica`,
-    value: euroAmount(t, formatters, value),
-    note: valueNote
-  };
-}
-
-// Il patrimonio della famiglia a metà classifica cambiato dal primo periodo del grafico all'anno scelto:
-// il passo dopo della storia che la linea racconta, calcolo del portale.
-export function wealthMedianChangeFigure(
-  t: Translate,
-  formatters: MoneyFormatters,
-  coverage: WealthCoverage,
-  firstYear: number,
-  year: number,
-  delta: number,
-  valueNote: string
-): CardFigure {
-  const sign = delta > 0 ? "+" : "";
-  return {
-    label: t`Dal ${firstYear} al ${wealthPeriodLabel(t, coverage, year)}, patrimonio della famiglia a metà classifica`,
-    value: `${sign}${euroAmount(t, formatters, delta)}`,
-    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
-  };
-}
-
-export function wealthMedianCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
-  const rows = data.series.filter(item => item.medianWealth !== null && Number.isFinite(item.medianWealth));
-  const first = rows[0];
-  const row = rows.at(-1);
-  if (first?.medianWealth == null || row?.medianWealth == null) return null;
-  return first.year === row.year
-    ? wealthMedianFigure(t, formatters, data.coverage, row.year, row.medianWealth, "")
-    : wealthMedianChangeFigure(t, formatters, data.coverage, first.year, row.year, row.medianWealth - first.medianWealth, "");
-}
-
-// /ricchezza, «Quanta ricchezza ha il 10% più ricco?»: la quota della fascia più alta (calcolo del portale sui
-// totali pubblicati dalla Banca d'Italia, scripts/sync-wealth.ts) sul
-// patrimonio di tutte le famiglie.
-export function wealthTopFigure(t: Translate, formatters: MoneyFormatters, coverage: WealthCoverage, share: number, year: number): CardFigure {
-  return { label: t`${wealthPeriodLabel(t, coverage, year)}, quota di tutta la ricchezza netta`, value: `${formatters.decimal.format(share)}%`, note: "" };
-}
-
-export function wealthTopCardFigure(t: Translate, formatters: MoneyFormatters, data: WealthSnapshot): CardFigure | null {
-  const row = data.series.filter(item => Number.isFinite(item.netWealth)).at(-1);
-  if (row === undefined) return null;
-  const computed = data.groups.find(group => group.key === "d10")?.years.find(item => item.year === row.year)?.shareOfNetWealth ?? null;
-  const share = wealthGroupShare(row, "d10", computed);
-  return share === null ? null : wealthTopFigure(t, formatters, data.coverage, share, row.year);
-}
-
-// La quota di una fascia sul patrimonio di tutte le famiglie. La Banca d'Italia pubblica come tali solo
-// le quote della metà meno ricca e del 10% più ricco (DWA …NWA.B50.PT e …NWA.T10.PT, in wealth.json
-// bottom50Share e top10Share): per quelle fasce vale la cifra pubblicata. Le fasce in mezzo (dal 50 al
-// 90%) non hanno una quota pubblicata: computed è il calcolo di scripts/sync-wealth.ts, patrimonio della
-// fascia diviso patrimonio di tutte le famiglie, e la pagina lo dice.
-export function wealthGroupShare(row: WealthSeriesRow, key: string, computed: number | null): number | null {
-  if (key === "d10") return row.top10Share ?? computed;
-  if (key === "b50") return row.bottom50Share ?? computed;
-  return computed;
-}
-
-// Le fasce la cui quota è pubblicata come tale dalla fonte (wealthGroupShare).
-export function isPublishedWealthShare(key: string): boolean {
-  return key === "d10" || key === "b50";
 }
 
 // /debito-pubblico, «Quanto ci costano gli interessi?»: la spesa per interessi che il bilancio dello

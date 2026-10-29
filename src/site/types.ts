@@ -53,8 +53,6 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
-
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
@@ -62,20 +60,7 @@ export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
 export type PlaygroundId =
-  | "accounts"
-  | "drivers"
-  | "analysis"
-  | "execution"
-  | "regions"
-  | "pensions"
-  | "debt"
-  | "growth"
-  | "labour"
-  | "taxBurden"
-  | "europe"
-  | "wealth"
-  | "wealthLocator"
-  | "inequality";
+  "accounts" | "drivers" | "analysis" | "execution" | "regions" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "europe" | "wealth" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -2048,10 +2033,6 @@ export interface AppState {
   driverMeasure: DriverMeasure;
   explorerId: ExplorerId;
   explorerSelections: Partial<Record<ExplorerSelectionId, SceneSelection>>;
-  wealth: WealthSnapshot | null;
-  wealthSceneId: WealthSceneId;
-  wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
-  wealthAmountTouched: boolean;
   historyMeasure: AccountMeasure;
   accountDetail: AccountDetailId | null;
   accountChild: AccountChild | null;
@@ -2126,16 +2107,5 @@ export interface PageElements {
   readonly playgroundReadout: HTMLElement | null;
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
-  readonly wealthPlayground: HTMLElement | null;
-  readonly wealthForm: HTMLFormElement | null;
-  readonly wealthAmount: HTMLInputElement | null;
-  readonly wealthMedian: HTMLButtonElement | null;
-  readonly wealthPlacement: HTMLElement | null;
-  readonly wealthPlacementHeadline: HTMLElement | null;
-  readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthIntroAnswer: HTMLElement | null;
-  readonly wealthIntroContext: HTMLElement | null;
-  readonly wealthEstimateMethod: HTMLElement | null;
-  readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;
 }

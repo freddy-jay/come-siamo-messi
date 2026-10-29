@@ -14,6 +14,20 @@ import {
 import { isWealthSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
+import { EN } from "../src/site/i18n/en.ts";
+import { translator } from "../src/site/leads.ts";
+import { escapeHtml, numberFormat } from "../src/site/text.ts";
+import {
+  concentrationOf,
+  historySeries,
+  latestConcentration,
+  latestMedianRow,
+  latestThresholds,
+  placementText,
+  placeWealth,
+  wealthTexts,
+  wealthWidths
+} from "../src/site/wealth-model.ts";
 
 // La pagina della Banca d'Italia usa apici singoli e va a capo dentro l'href:
 // il parser deve reggere il markup reale, non una versione ripulita.
@@ -188,70 +202,119 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
   assert.ok(topDeposits > bottomDeposits, "anche i depositi medi devono crescere con la fascia");
 });
 
-// La pagina apre con la domanda del menu e la risposta (la famiglia di mezzo, con la mediana spiegata
-// fra parentesi) e l'unico «Come pubblicato / Rivalutato a oggi» sotto la frase (D38). Poi tre domande
-// in vista, in quest'ordine: quanto possiede la famiglia di mezzo (la risposta della frase seguita nel
-// tempo), dove ti collochi, quanto ne ha il 10% più ricco. Le altre cinque, com'è fatta per prima,
-// stanno in «Altre domande sulla ricchezza», chiuso, in fondo alla pagina. Niente mazzo né ancore.
-void test("la pagina della ricchezza apre con la risposta, tre domande in vista e le altre in un dettaglio", async () => {
-  const visible = ["wealth-playground", "wealth-locator", "wealth-distribuzione"];
-  const folded = ["wealth-composizione", "wealth-distanza", "wealth-scenario", "wealth-gradino", "wealth-conti"];
-  for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
+// /ricchezza sul modello A2 (consegna «Ricchezza»): la domanda del menu come h1, la risposta con la
+// mediana già nell'HTML, poi quattro domande in quest'ordine con le ancore della consegna, senza
+// commutatore degli euro, senza mazzo né «Altre domande» e senza la vecchia scheda «Dove ti collochi?».
+void test("la pagina della ricchezza apre con la risposta e quattro domande in ordine, già scritte nell'HTML", async () => {
+  const data = await readWealthSnapshot();
+  for (const [page, lang] of [
+    ["../public/ricchezza.html", "it"],
+    ["../public/en/ricchezza.html", "en"]
+  ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
-    assert.match(html, /id="ricchezza"/);
-    // Come su /pensioni: la risposta in grassetto, poi la mediana spiegata fra parentesi.
+    const t = lang === "it" ? translator({}) : translator(EN);
+    const locale = lang === "it" ? "it-IT" : "en-GB";
+    const texts = must(wealthTexts(t, locale, data), "frasi della pagina");
+    const widths = must(wealthWidths(data), "larghezze della pagina");
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${page}: un h1`);
     assert.match(
       html,
-      /<p data-wealth-lead><b id="ricchezza-intro-answer"[^>]*>[^<]+<\/b> <span id="ricchezza-intro-context">[^<]*(?:mediano|median wealth) \([^)]+\)/,
-      `${page}: la risposta in grassetto e la mediana spiegata fra parentesi`
+      lang === "it"
+        ? /<h1 id="ricchezza-title">Quanto possiede una famiglia italiana\?<\/h1>/
+        : /<h1 id="ricchezza-title">How much does an Italian household own\?<\/h1>/
     );
-    assert.equal((html.match(/id="value-mode-switch"/g) ?? []).length, 1, `${page}: un solo interruttore degli euro, in testa alla pagina`);
-    assert.match(html, /<div class="view-switch value-switch opener-switch" id="value-mode-switch"/, `${page}: l’interruttore sotto la frase d’apertura`);
-    assert.doesNotMatch(html, /id="wealth-[a-z]+-euro"/, `${page}: nessun interruttore degli euro dentro le schede`);
-    assert.doesNotMatch(html, /id="wealth-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    for (const id of ["wealth-amount", "wealth-placement", "wealth-median"])
-      assert.match(html, new RegExp(`id="${id}"`), `${page}: la card «Dove ti collochi?» ha #${id}`);
-    for (const id of [...visible.filter(id => id !== "wealth-locator"), ...folded]) {
-      assert.match(
-        html,
-        new RegExp(`<article class="analysis-playground playground-split playground-light" id="${id}"`),
-        `${page}: #${id} è una scheda leggera`
-      );
-      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
-        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
-    }
-    // Le due schede in vista hanno la risposta già nell'HTML (D33).
-    for (const name of ["wealth-median-card", "wealth-top-card"])
-      assert.match(html, new RegExp(`data-lead="${name}-value">[^<]*\\d`), `${page}: la risposta di ${name} già nell'HTML`);
-    assert.equal((html.match(/<details class="page-detail"/g) ?? []).length, 1, `${page}: le altre domande stanno in un dettaglio solo`);
-    const detailsStart = html.indexOf('<details class="page-detail" id="wealth-more">');
-    const detailsEnd = html.indexOf('<p class="next-chapter">', detailsStart);
-    assert.ok(detailsStart > 0 && detailsEnd > detailsStart, `${page}: il dettaglio #wealth-more`);
-    assert.match(
-      html.slice(detailsStart),
-      /^<details class="page-detail" id="wealth-more">\s*<summary>(?:Altre domande sulla ricchezza|More questions about wealth)/,
-      `${page}: il dettaglio dice di che cosa sono le domande`
-    );
-    const order = ["data-wealth-lead", ...visible.map(id => `id="${id}"`)].map(marker => html.indexOf(marker));
-    assert.ok(!order.includes(-1), `${page}: ${JSON.stringify(order)}`);
+    for (const [name, text] of Object.entries(texts))
+      assert.ok(html.includes(`data-lead="${name}">${escapeHtml(text)}<`), `${page}: data-lead="${name}" dice «${text}»`);
+    for (const [name, width] of Object.entries(widths))
+      assert.ok(html.includes(`data-lead-width="${name}" style="width:${width}"`), `${page}: ${name} ${width}`);
+    const order = ["mediana", "storia", "concentrazione", "soglie"].map(id => html.indexOf(`id="${id}"`));
+    assert.ok(!order.includes(-1), `${page}: le quattro ancore della consegna`);
     assert.deepEqual(
       order,
-      [...order].sort((left, right) => left - right),
-      `${page}: risposta, la famiglia di mezzo, dove ti collochi, il 10% più ricco`
+      [...order].sort((a, b) => a - b),
+      `${page}: le domande nell'ordine della consegna`
     );
-    assert.ok(Math.max(...order) < detailsStart, `${page}: le tre domande in vista stanno prima del dettaglio`);
-    assert.equal((html.slice(0, detailsStart).match(/<article\b/g) ?? []).length, 3, `${page}: tre domande in vista, non di più`);
-    for (const id of folded) {
-      const at = html.indexOf(`id="${id}"`);
-      assert.ok(at > detailsStart && at < detailsEnd, `${page}: #${id} sta nel dettaglio delle altre domande`);
-    }
-    const foldedOrder = folded.map(id => html.indexOf(`id="${id}"`));
-    assert.deepEqual(
-      foldedOrder,
-      [...foldedOrder].sort((left, right) => left - right),
-      `${page}: nel dettaglio viene prima com’è fatta`
+    for (const n of [1, 2, 3, 4]) assert.match(html, lang === "it" ? new RegExp(`Domanda ${n} di 4`) : new RegExp(`Question ${n} of 4`));
+    assert.doesNotMatch(
+      html,
+      /id="value-mode-switch"|class="page-detail"|id="wealth-locator"|analysis-card-dark/,
+      `${page}: niente commutatore, niente dettaglio, niente scheda scura`
+    );
+    assert.match(html, /DWA/, `${page}: la fonte nominata`);
+    assert.match(html, lang === "it" ? /sperimentali/ : /experimental/, `${page}: DWA sperimentale, detto fuori dai dettagli`);
+    assert.match(
+      html,
+      lang === "it" ? /40% in mezzo, calcolo del portale/ : /Middle 40%, portal calculation/,
+      `${page}: il complemento è un calcolo del portale`
     );
   }
+});
+
+// Consegna, acceptance.md «Ricchezza»: mediana e media con definizioni e la stessa mediana delle soglie
+// (p50); quote che sommano 100; soglie p20…p90 senza percentile interpolato; i patrimoni 0, 178.262 e
+// 800.000 euro.
+void test("ricchezza: mediana e media con lo stesso valore delle soglie, quote che sommano 100", async () => {
+  const data = await readWealthSnapshot();
+  const row = must(latestMedianRow(data), "ultima mediana");
+  const thresholds = must(latestThresholds(data), "ultime soglie");
+  assert.equal(thresholds.year, row.year, "soglie e mediana dello stesso periodo");
+  assert.equal(thresholds.p50, row.medianWealth, "p50 è la mediana pubblicata");
+  const texts = must(wealthTexts(translator({}), "it-IT", data), "frasi");
+  const median = must(texts["wealth-median-value"], "mediana");
+  assert.equal(texts["wealth-threshold-p50"], median, "la soglia p50 e la mediana della prima domanda dicono la stessa cifra");
+  assert.match(must(texts["wealth-lead"], "frase"), new RegExp(median.replace("\u00a0€", "")), "la frase d'apertura dice la stessa mediana");
+  assert.match(must(texts["wealth-median-note"], "nota"), /^La media è [\d.]+\u00a0euro: circa \d+,\d volte la mediana, calcolo del portale\.$/);
+  const shares = must(latestConcentration(data), "quote");
+  assert.equal(Math.round((shares.top10 + shares.bottom50 + shares.middle40) * 10) / 10, 100, "le tre quote sommano 100");
+  assert.equal(shares.top10, data.series.at(-1)?.top10Share, "il 10% più ricco come pubblicato");
+  for (const item of data.series) {
+    const computed = concentrationOf(item);
+    if (computed !== null) assert.ok(computed.middle40 > 0 && computed.middle40 < 100, `${item.year}: il 40% in mezzo`);
+  }
+  // La seconda domanda segue l'anno scelto: la differenza dal primo anno, in euro correnti.
+  const points = historySeries(data);
+  const first = must(points[0], "primo anno");
+  assert.equal(first.year, 2010);
+  const at2016 = must(wealthTexts(translator({}), "it-IT", data, 2016), "frasi al 2016");
+  assert.match(must(at2016["wealth-history-label"], "etichetta"), /dal 2010 al 2016/);
+  const value2016 = must(points.find(point => point.year === 2016)?.value, "mediana 2016");
+  const first2010 = must(first.value, "mediana 2010");
+  assert.equal(
+    at2016["wealth-history-value"],
+    `${value2016 - first2010 < 0 ? "\u2212" : "+"}${numberFormat("it-IT").format(Math.abs(value2016 - first2010))}\u00a0€`
+  );
+});
+
+void test("ricchezza: la ricerca dà l'intervallo ufficiale fra due soglie, mai un percentile interpolato", async () => {
+  const data = await readWealthSnapshot();
+  const row = must(latestThresholds(data), "ultime soglie");
+  assert.deepEqual(placeWealth(row, 0), { kind: "below", upper: "p20" });
+  assert.deepEqual(placeWealth(row, -15_000), { kind: "below", upper: "p20" }, "un patrimonio negativo sta sotto p20");
+  assert.deepEqual(placeWealth(row, row.p50), { kind: "at", at: "p50" }, "la mediana è la soglia p50");
+  assert.deepEqual(placeWealth(row, 800_000 > row.p90 ? 800_000 : row.p90 + 1), { kind: "above", lower: "p90" });
+  assert.deepEqual(placeWealth(row, row.p20 + 1), { kind: "between", lower: "p20", upper: "p40" }, "fra p20 e p40 non c'è una soglia");
+  assert.deepEqual(placeWealth(row, row.p50 + 1), { kind: "between", lower: "p50", upper: "p60" });
+  assert.deepEqual(placeWealth(row, row.p90 - 1), { kind: "between", lower: "p80", upper: "p90" });
+  const it = translator({});
+  for (const value of [0, row.p50, 800_000, row.p40 + 1000]) {
+    const result = must(placementText(it, "it-IT", data, value), `risultato per ${value}`);
+    const text = [result.title, ...result.lines].join(" ");
+    assert.doesNotMatch(text, /circa|stimat/i, `${value}: nessuna posizione stimata: ${text}`);
+    assert.doesNotMatch(text, /\d+° percentile/, `${value}: nessun percentile interpolato`);
+  }
+  assert.match(must(placementText(it, "it-IT", data, row.p40 + 1000), "fra p40 e p50").lines.join(" "), /Fra il 40% e il 50% delle famiglie/);
+  assert.match(must(placementText(it, "it-IT", data, row.p50), "p50").title, /Esattamente la soglia p50, la mediana/);
+  assert.match(must(placementText(it, "it-IT", data, 0), "zero").title, /Sotto la soglia p20/);
+  assert.match(must(placementText(it, "it-IT", data, 800_000), "800.000").title, /Sopra la soglia p90/);
+});
+
+// Nella pagina nuova solo la scelta del lettore va nell'indirizzo: l'anno di partenza no, e il patrimonio
+// scritto mai.
+void test("ricchezza: l'anno di partenza e il patrimonio scritto non vanno nell'indirizzo", async () => {
+  const source = await readFile(new URL("../src/site/wealth-page.ts", import.meta.url), "utf8");
+  assert.match(source, /if \(year === last\) url\.searchParams\.delete\(YEAR_PARAM\)/, "l'ultimo anno non si scrive");
+  assert.doesNotMatch(source, /searchParams\.set\([^)]*input/, "il patrimonio scritto non va nell'indirizzo");
+  assert.doesNotMatch(source, /localStorage|sessionStorage|fetch\(/, "il patrimonio scritto non si salva e non parte");
 });
 
 // Il vincolo è che il browser non carichi nulla da terzi: gli asset devono restare locali.
@@ -274,16 +337,4 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
-});
-
-// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
-// del lettore. E nessuna scheda si prende l'URL perché la si ridisegna: onSelectYear arriva anche
-// al solo passaggio del puntatore sul grafico.
-void test("le scene della ricchezza non scrivono i valori di partenza nella scelta, e ridisegnare non sposta l'URL", async () => {
-  const source = await readFile(new URL("../src/site/app/wealth.ts", import.meta.url), "utf8");
-  const calls = [...source.matchAll(/wealthSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
-  assert.equal(calls.length, 7, "una chiamata per scena");
-  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
-  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
-  assert.doesNotMatch(source, /ctx\.state\.wealthSceneId\s*=/, "la scheda che racconta l'URL la decidono tocco, fuoco e comandi, non il ridisegno");
 });

@@ -91,16 +91,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["taxBurden", { selector: "#livello", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/tax-burden-page.js"] }],
   // /europa sul modello A2, come /pressione-fiscale: il modulo disegna il grafico della storia e le tabelle.
   ["europe", { selector: "#spesa-ue", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-page.js"] }],
-  [
-    "wealth",
-    {
-      selector: "#wealth-playground",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/wealth.json", "/data/households.json"],
-      later: [],
-      charts: true,
-      modules: ["/app/wealth.js"]
-    }
-  ],
+  // /ricchezza sul modello A2, come /regioni: il modulo disegna la mediana dal 2010, scrive le tabelle e
+  // accende la ricerca dell'intervallo; niente indice dei prezzi (la pagina non rivaluta euro).
+  ["wealth", { selector: "#wealth-history-chart", data: ["/data/wealth.json"], later: [], charts: true, modules: ["/wealth-page.js"] }],
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
   // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Quanto sono ricche le famiglie italiane: patrimonio netto, distribuzione per decili, conti e depositi, con i conti distributivi della Banca d’Italia. Scopri dove ti collochi.">
+    <meta name="description" content="Quanto possiede una famiglia italiana: il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e le soglie pubblicate per collocare la tua famiglia, con i conti distributivi della Banca d’Italia.">
     <link rel="canonical" href="https://www.comesiamomessi.it/ricchezza">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/ricchezza">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/ricchezza">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Ricchezza delle famiglie italiane: i dati della Banca d’Italia · Come siamo messi?">
-    <meta property="og:description" content="Quanto sono ricche le famiglie italiane: patrimonio netto, distribuzione per decili, conti e depositi, con i conti distributivi della Banca d’Italia. Scopri dove ti collochi.">
+    <meta property="og:description" content="Quanto possiede una famiglia italiana: il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e le soglie pubblicate per collocare la tua famiglia, con i conti distributivi della Banca d’Italia.">
     <meta property="og:url" content="https://www.comesiamomessi.it/ricchezza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,13 +25,10 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=292">
-    <link rel="stylesheet" href="/styles.css?v=292">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=293">
+    <link rel="stylesheet" href="/styles.css?v=293">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
-    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/households.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -64,164 +61,124 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section" id="ricchezza">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Banca d’Italia · Famiglie italiane</p>
-            <h1 id="ricchezza-title">Quanto sono ricche le famiglie italiane?</h1>
-          </div>
-          <!-- Testo di riserva con i numeri dello snapshot: app.js lo riscrive quando wealth.json arriva. -->
-          <p data-wealth-lead><b id="ricchezza-intro-answer" data-lead="wealth">Nel primo trimestre 2026 la famiglia italiana a metà classifica possiede 178.262 € fra casa, conti e titoli, tolti i debiti.</b> <span id="ricchezza-intro-context">È il patrimonio mediano (metà delle famiglie ha di meno, metà di più).</span></p>
-          <div class="view-switch value-switch opener-switch" id="value-mode-switch" role="group" aria-label="Le cifre in euro della pagina: come pubblicate o rivalutate a oggi">
-            <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">Come pubblicato</button>
-            <button type="button" data-value-mode="real" aria-pressed="false">Rivalutato a oggi</button>
-          </div>
+      <!-- /ricchezza sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
+           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Ricchezza»).
+           Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/wealth-model.ts:
+           la pagina si legge senza JavaScript. src/site/wealth-page.ts disegna la mediana dal 2010, scrive
+           le tabelle dei dettagli e accende la ricerca dell'intervallo fra le soglie. -->
+      <section class="home-hero" id="ricchezza">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Banca d’Italia · Conti distributivi sulla ricchezza delle famiglie</p>
+          <h1 id="ricchezza-title">Quanto possiede una famiglia italiana?</h1>
+          <p class="home-lead"><b id="ricchezza-intro-answer" data-lead="wealth-lead">Nel primo trimestre 2026, metà delle famiglie italiane aveva un patrimonio netto fino a 178.262 euro, l’altra metà da lì in su.</b></p>
+          <p class="home-source">Conti distributivi sulla ricchezza delle famiglie (DWA) della Banca d’Italia, statistiche che la fonte classifica sperimentali. Il <a class="term-link" href="/vocabolario#ricchezza-netta">patrimonio netto</a> è quello che una famiglia possiede (case, conti, titoli, imprese) meno mutui e altri debiti, a una data: non è il reddito di un anno.</p>
         </div>
-
-        <article class="analysis-playground playground-split playground-light" id="wealth-playground" data-skeleton aria-labelledby="wealth-playground-title" aria-busy="true">
-          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
-          <header class="playground-head">
-            <div><h2 id="wealth-playground-title">Quanto possiede la famiglia a metà classifica?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-median-card-label">Dal 2010 al 1° trimestre 2026, patrimonio della famiglia a metà classifica</span><b data-lead="wealth-median-card-value">−21.842 €</b></div></div></div>
-            <div class="playground-controls" id="wealth-playground-controls"></div>
-          </header>
-          <div class="playground-stage" id="wealth-playground-stage"></div>
-          <p class="card-caption" id="wealth-playground-boundary">La famiglia a metà classifica (mediana): metà possiede meno, metà di più. Euro dell’anno, dati Banca d’Italia; case a valore di mercato. Scegli un anno sul grafico.</p>
-          <details class="card-details" id="wealth-playground-details">
-            <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body">
-              <div class="playground-readout" id="wealth-playground-readout"></div>
-              <footer class="playground-foot"><div class="card-method-text" id="wealth-playground-method"></div><p id="wealth-playground-source"></p></footer>
+        <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
+          <p class="thread-question">Domanda 1 di 4</p>
+          <div class="playground-answer"><div><span data-lead="wealth-median-label">Patrimonio netto mediano per famiglia, 1° trimestre 2026</span><b data-lead="wealth-median-value">178.262 €</b><small data-lead="wealth-median-note">La media è 450.767 euro: circa 2,5 volte la mediana, calcolo del portale.</small></div></div>
+          <p class="card-callout">La <a class="term-link" href="/vocabolario#mediana">mediana</a> e la <a class="term-link" href="/vocabolario#media">media</a> rispondono a due domande diverse. La mediana: quanto ha la famiglia che sta a metà della fila. La media: quanto avrebbe ogni famiglia se il patrimonio di tutte fosse diviso in parti uguali.</p>
+          <div class="chart-panel">
+            <h3 data-lead="wealth-median-title">Mediana e media del patrimonio netto per famiglia, 1° trimestre 2026, euro</h3>
+            <ol class="bar-rows answer-bars" aria-label="Patrimonio netto mediano e medio per famiglia, in euro, sulla stessa scala che parte da zero">
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Mediana, la famiglia a metà della fila</span><span class="bar-row-figure" data-lead="wealth-median-median">178.262</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="wealth-median-median" style="width:35.7%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Media, il totale diviso per le famiglie</span><span class="bar-row-figure" data-lead="wealth-median-mean">450.767</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-median-mean" style="width:90.2%"></span></span></li>
+            </ol>
+            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-median-scale-high">500.000 €</span></p>
+            <div class="median-halves" role="img" aria-label="Schema della mediana: le famiglie in fila dal patrimonio netto più basso al più alto, divise in due metà dalla famiglia che sta in mezzo">
+              <span class="median-half">Metà delle famiglie, dal patrimonio più basso</span>
+              <span class="median-mark">mediana</span>
+              <span class="median-half">L’altra metà, fino al patrimonio più alto</span>
             </div>
+          </div>
+          <p class="card-caption">Le due barre partono da zero, sulla stessa scala. Sotto, lo schema della definizione, non la distribuzione dei patrimoni: le famiglie sono messe in fila per patrimonio, e più famiglie possono avere lo stesso valore.</p>
+          <details class="card-details" id="mediana-dettagli">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body"><p>Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie italiane (DWA): patrimonio netto (attività meno passività) mediano e medio per famiglia, in euro correnti. La Banca d’Italia ripartisce i conti patrimoniali nazionali fra le famiglie integrandoli con l’indagine campionaria europea sulle famiglie (HFCS), e classifica queste statistiche come sperimentali. Per ogni anno il portale usa l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente se la serie si ferma prima. Il rapporto fra media e mediana è un calcolo del portale.</p><div data-wealth-table="median"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
           </details>
         </article>
+      </section>
 
-        <article class="analysis-card analysis-card-dark" id="wealth-locator" aria-labelledby="wealth-locator-title">
-          <h2 id="wealth-locator-title">Dove si colloca la tua famiglia?</h2>
-          <div class="wealth-locator">
-            <form class="wealth-inputs" id="wealth-form" novalidate>
-              <label for="wealth-amount" class="field-box">
-                <span>Patrimonio netto della tua famiglia</span>
-                <div class="field-number"><input type="text" id="wealth-amount" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="wealth-amount-note"><b>€</b></div>
-              </label>
-              <p class="tax-field-note wealth-field-note" id="wealth-amount-note">Conta tutto quello che la famiglia possiede (casa al valore di mercato, conti, titoli, imprese) meno mutui e altri debiti. Debiti più grandi di quello che possedete? Scrivi 0: la risposta è la stessa, il 20% meno ricco.</p>
-              <button type="button" class="tax-average" id="wealth-median"></button>
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Domanda 2 di 4</p>
+          <h2 id="storia-title">È più o meno che nel 2010?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Patrimonio netto mediano, dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-history-value">−21.842 €</b><small data-lead="wealth-history-note">Da 200.104 euro a 178.262 euro: la differenza è un calcolo del portale. Il valore più basso della serie è del 2016: 156.341 euro. Euro correnti, non corretti per l’inflazione.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="wealth-history-title">Patrimonio netto mediano per famiglia, dal 2010 al 1° trimestre 2026, euro correnti</h3>
+              <div class="stage-echart chart-panel-chart" id="wealth-history-chart" role="img" aria-label="Patrimonio netto mediano per famiglia, anno per anno, in euro correnti. I valori sono nella tabella sotto il grafico."></div>
+              <details class="card-details">
+                <summary>I valori, anno per anno</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div>
+            <p class="card-caption">Una linea, in euro correnti, non rivalutati per l’inflazione. Scegli un anno sulla linea: la risposta qui sopra dice la differenza dal primo anno. Il grafico descrive i valori, non le loro cause.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>La stessa mediana della prima domanda, anno per anno. Per ogni anno l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente, che si ferma al trimestre scritto accanto. Valori nominali, come pubblicati: la serie non separa l’effetto dei prezzi delle case, dei debiti o della composizione delle famiglie. La differenza fra due anni è un calcolo del portale; nessun anno è stimato.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="concentrazione">
+          <p class="thread-question">Domanda 3 di 4</p>
+          <h2 id="concentrazione-title">Quanto patrimonio ha il 10% più ricco?</h2>
+          <article class="analysis-card step-card" aria-labelledby="concentrazione-title">
+            <div class="playground-answer"><div><span data-lead="wealth-top-label">Quota del patrimonio netto di tutte le famiglie che ha il 10% più ricco, 1° trimestre 2026</span><b data-lead="wealth-top-value">60,4%</b><small data-lead="wealth-top-note">La metà meno ricca ne aveva il 7,3%; il 40% in mezzo il 32,3%, cioè 100 meno le due quote pubblicate: calcolo del portale. Nel 2010 il 10% più ricco aveva il 52,0%.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="wealth-top-title">Quote del patrimonio netto di tutte le famiglie, 1° trimestre 2026, per cento</h3>
+              <ol class="bar-rows answer-bars" aria-label="Quote del patrimonio netto di tutte le famiglie, in per cento, su una scala da 0 a 100">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Metà meno ricca delle famiglie</span><span class="bar-row-figure" data-lead="wealth-share-bottom">7,3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-share-bottom" style="width:7.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">40% in mezzo, calcolo del portale</span><span class="bar-row-figure" data-lead="wealth-share-middle">32,3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-share-middle" style="width:32.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">10% più ricco</span><span class="bar-row-figure" data-lead="wealth-share-top">60,4%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="wealth-share-top" style="width:60.4%"></span></span></li>
+              </ol>
+              <p class="bar-scale" aria-hidden="true"><span>0</span><span>100%</span></p>
+            </div>
+            <p class="card-caption">Le tre righe sommano 100: ogni famiglia sta in una sola. Le quote della metà meno ricca e del 10% più ricco sono pubblicate dalla Banca d’Italia; quella del 40% in mezzo è 100 meno le altre due.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: quota del patrimonio netto di tutte le famiglie che va al 10% delle famiglie con il patrimonio netto più alto e alla metà con il patrimonio più basso, pubblicate con un decimale. Il 40% in mezzo, le famiglie fra la mediana e la soglia del 10% più ricco, non ha una quota pubblicata: il portale la calcola come 100 meno le due quote pubblicate, quindi porta il loro arrotondamento.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="soglie">
+          <p class="thread-question">Domanda 4 di 4</p>
+          <h2 id="soglie-title">E la tua famiglia, dove si colloca?</h2>
+          <article class="analysis-card step-card" aria-labelledby="soglie-title">
+            <div class="playground-answer"><div><span data-lead="wealth-p90-label">Soglia del 10% più ricco (p90), 1° trimestre 2026</span><b data-lead="wealth-p90-value">766.481 €</b><small data-lead="wealth-p90-note">Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. Sotto p20 c’è il 20% con il patrimonio più basso.</small></div></div>
+            <p class="card-callout">Il patrimonio che scrivi resta in questa pagina: non entra nell’indirizzo, non si salva e non viene inviato. Il risultato dice fra quali soglie pubblicate cade, non in che punto preciso: fra due soglie la Banca d’Italia non pubblica altro, e il portale non stima una posizione.</p>
+            <form id="wealth-search" class="income-search" aria-busy="true">
+              <label for="wealth-amount" class="field-box"><span>Patrimonio netto della famiglia</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
             </form>
-            <div class="wealth-placement" id="wealth-placement">
-              <div class="wealth-placement-headline" id="wealth-placement-headline" aria-live="polite" aria-atomic="true"></div>
-              <div class="wealth-placement-group" id="wealth-placement-group" hidden></div>
+            <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Scrivi il patrimonio netto della tua famiglia, anche zero o negativo, per vedere fra quali soglie pubblicate cade.</p></div>
+            <div class="chart-panel">
+              <h3 data-lead="wealth-thresholds-title">Le sette soglie pubblicate, patrimonio netto per famiglia, 1° trimestre 2026</h3>
+              <p class="bar-reference-note">Ogni soglia pXX è la cifra fino alla quale sta il XX% delle famiglie, messe in fila dal patrimonio netto più basso. Fra p20 e p40 la fonte non pubblica una soglia.</p>
+              <ol class="bar-rows" aria-label="Le soglie del patrimonio netto per famiglia pubblicate dalla Banca d’Italia, in euro">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p20</span><span class="bar-row-figure" data-lead="wealth-threshold-p20">26.016 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p40</span><span class="bar-row-figure" data-lead="wealth-threshold-p40">129.273 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p50, la mediana</span><span class="bar-row-figure" data-lead="wealth-threshold-p50">178.262 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p60</span><span class="bar-row-figure" data-lead="wealth-threshold-p60">233.753 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p70</span><span class="bar-row-figure" data-lead="wealth-threshold-p70">321.476 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p80</span><span class="bar-row-figure" data-lead="wealth-threshold-p80">463.431 €</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">p90, l’inizio del 10% più ricco</span><span class="bar-row-figure" data-lead="wealth-threshold-p90">766.481 €</span></li>
+              </ol>
             </div>
-          </div>
-          <div id="wealth-estimate-method" hidden>
-            <p class="wealth-estimate-note">Posizione stimata dal portale sulle soglie della Banca d’Italia: fra una soglia e l’altra è un “circa”.</p>
-            <details class="supporting-details"><summary>Come stimiamo la posizione</summary><p class="analysis-boundary" id="wealth-locator-boundary"></p></details>
-          </div>
-        </article>
-
-        <article class="analysis-playground playground-split playground-light" id="wealth-distribuzione" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="wealth-distribuzione-title" aria-busy="true">
-          <p class="visually-hidden loading-note">Caricamento dei dati…</p>
-          <header class="playground-head">
-            <div><h2 id="wealth-distribuzione-title">Quanta ricchezza ha il 10% più ricco?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="wealth-top-card-label">1° trimestre 2026, quota di tutta la ricchezza netta</span><b data-lead="wealth-top-card-value">60,4%</b></div></div></div>
-            <div class="playground-controls" id="wealth-distribuzione-controls"></div>
-          </header>
-          <div class="playground-stage" id="wealth-distribuzione-stage"></div>
-          <p class="card-caption" id="wealth-distribuzione-boundary">Metà meno ricca e 10% più ricco: quote della Banca d’Italia. Fasce in mezzo: calcolo del portale sui suoi totali.</p>
-          <details class="card-details" id="wealth-distribuzione-details">
-            <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body">
-              <div class="playground-readout" id="wealth-distribuzione-readout"></div>
-              <footer class="playground-foot"><div class="card-method-text" id="wealth-distribuzione-method"></div><p id="wealth-distribuzione-source"></p></footer>
-            </div>
-          </details>
-        </article>
-
-        <details class="page-detail" id="wealth-more">
-          <summary>Altre domande sulla ricchezza</summary>
-          <article class="analysis-playground playground-split playground-light" id="wealth-composizione" aria-labelledby="wealth-composizione-title">
-            <header class="playground-head">
-              <div><h2 id="wealth-composizione-title">Di che cosa è fatta la ricchezza delle famiglie?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-composizione-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-composizione-stage"></div>
-            <p class="card-caption" id="wealth-composizione-boundary"></p>
-            <details class="card-details" id="wealth-composizione-details">
+            <p class="card-caption">Un elenco, non un grafico: le soglie sono confini fra gruppi di famiglie, e la distanza fra l’una e l’altra non dice come sono distribuiti i patrimoni in mezzo. Un patrimonio uguale a una soglia è quella soglia; uno fra due soglie sta fra la più bassa e la più alta.</p>
+            <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout" id="wealth-composizione-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text" id="wealth-composizione-method"></div><p id="wealth-composizione-source"></p></footer>
-              </div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: soglie del patrimonio netto per famiglia (p20, p40, p50, p60, p70, p80, p90), in euro correnti; p50 è la mediana della prima domanda. La ricerca confronta l’importo scritto con le soglie dell’ultimo periodo pubblicato e restituisce l’intervallo ufficiale in cui cade: nessun percentile è interpolato fra due soglie. Sotto p20 e sopra p90 la fonte non pubblica soglie più fini. Un patrimonio negativo, con debiti più grandi dei beni, sta sotto p20.</p><div data-wealth-table="thresholds"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
+        </li>
+      </ol>
 
-          <article class="analysis-playground playground-split playground-light" id="wealth-distanza" aria-labelledby="wealth-distanza-title">
-            <header class="playground-head">
-              <div><h2 id="wealth-distanza-title">Quanta distanza c’è fra il 10% più ricco e la metà meno ricca?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-distanza-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-distanza-stage"></div>
-            <p class="card-caption" id="wealth-distanza-boundary"></p>
-            <details class="card-details" id="wealth-distanza-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout" id="wealth-distanza-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text" id="wealth-distanza-method"></div><p id="wealth-distanza-source"></p></footer>
-              </div>
-            </details>
-          </article>
-
-          <article class="analysis-playground playground-split playground-light" id="wealth-scenario" aria-labelledby="wealth-scenario-title">
-            <header class="playground-head">
-              <div><h2 id="wealth-scenario-title">Chi guadagnerebbe se le case valessero di più?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-scenario-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-scenario-stage"></div>
-            <p class="card-caption" id="wealth-scenario-boundary"></p>
-            <details class="card-details" id="wealth-scenario-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout" id="wealth-scenario-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text" id="wealth-scenario-method"></div><p id="wealth-scenario-source"></p></footer>
-              </div>
-            </details>
-          </article>
-
-          <article class="analysis-playground playground-split playground-light" id="wealth-gradino" aria-labelledby="wealth-gradino-title">
-            <header class="playground-head">
-              <div><h2 id="wealth-gradino-title">Chi spende per la casa più del 40% del reddito?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-gradino-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-gradino-stage"></div>
-            <p class="card-caption" id="wealth-gradino-boundary"></p>
-            <details class="card-details" id="wealth-gradino-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout" id="wealth-gradino-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text" id="wealth-gradino-method"></div><p id="wealth-gradino-source"></p></footer>
-              </div>
-            </details>
-          </article>
-
-          <article class="analysis-playground playground-split playground-light" id="wealth-conti" aria-labelledby="wealth-conti-title">
-            <header class="playground-head">
-              <div><h2 id="wealth-conti-title">Quanto c’è su conti e depositi?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <div class="playground-controls" id="wealth-conti-controls"></div>
-            </header>
-            <div class="playground-stage" id="wealth-conti-stage"></div>
-            <p class="card-caption" id="wealth-conti-boundary"></p>
-            <details class="card-details" id="wealth-conti-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body">
-                <div class="playground-readout" id="wealth-conti-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text" id="wealth-conti-method"></div><p id="wealth-conti-source"></p></footer>
-              </div>
-            </details>
-          </article>
-        </details>
+      <section class="analysis-section">
         <p class="next-chapter"><a href="/debito-pubblico">Continua: e il debito pubblico, quanto pesa?&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>Patrimonio, distribuzione per decili, soglie e depositi vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali); la scena sui costi della casa usa Eurostat (EU-SILC) e lo dichiara. La posizione stimata nella classifica, la distanza fra le fasce e la simulazione sul rincaro delle case sono calcoli del portale, dichiarati come tali.</p>
+      <p>Patrimonio netto mediano e medio, quote del 10% più ricco e della metà meno ricca e soglie del patrimonio vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali). Il 40% in mezzo, il rapporto fra media e mediana e le differenze fra due anni sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -233,6 +190,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -244,22 +202,22 @@
         "/app/playground.js",
         "/app/state.js",
         "/app/theme-switch.js",
-        "/app/wealth.js",
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
-        "/glossary.js",
+        "/income-classes.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js",
-        "/wealth-model.js"
+        "/wealth-model.js",
+        "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=292" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=293" }));
     </script>
     <!-- caricatore:fine -->
   </body>

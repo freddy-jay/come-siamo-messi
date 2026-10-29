@@ -1213,34 +1213,6 @@ a.term-link { padding-block: 12px; }
 .analysis-card-dark .analysis-number { color: var(--on-dark-accent); }
 .analysis-card-dark .analysis-play-hint { color: var(--on-dark-soft); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
-/* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra, con i campi scuriti
-   per stare nella card scura. */
-.wealth-locator { margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: center; }
-/* Il campo del patrimonio è una FieldBox (.field-box con .field-number, come su /redditi); il
-   modulo intorno mette in colonna campo, nota e pulsante della mediana. */
-.wealth-inputs { display: flex; flex-direction: column; gap: 16px; }
-.wealth-locator .wealth-inputs { grid-column: 1; }
-.wealth-locator .wealth-placement { grid-column: 2; }
-.wealth-locator .field-box { border-color: var(--on-dark-border); }
-/* La nota sotto il campo è una frase intera da leggere, non una didascalia: 14px come il resto del
-   testo di servizio delle schede (la regola comune dei campi la tiene a 12px). */
-.wealth-locator .wealth-field-note { color: var(--on-dark-soft); font-size: 14px; }
-.wealth-locator .tax-average { border-color: var(--on-dark-border); background: var(--on-dark-fill); color: var(--on-dark-accent); }
-@media (hover: hover) and (pointer: fine) {
-  .wealth-locator .tax-average:hover { border-color: var(--on-dark-accent); }
-}
-.wealth-placement { display: flex; flex-direction: column; gap: 16px; }
-.wealth-placement-headline span { color: var(--on-dark-soft); font-size: 12px; font-weight: 700; }
-.wealth-placement-headline b { display: block; margin-top: 4px; font-family: var(--font-display); font-size: clamp(24px, 2.5vw, 32px); line-height: 1.08; letter-spacing: var(--tracking-short); }
-.wealth-placement-headline small { display: block; margin-top: 8px; color: var(--on-dark-soft); font-size: 14px; line-height: 1.5; }
-.wealth-placement-group { padding-top: 8px; border-top: 1px solid var(--on-dark-divider); }
-.wealth-placement-group p { margin: 8px 0 0; color: var(--on-dark); font-size: 14px; line-height: 1.55; }
-.wealth-estimate-note { margin: 16px 0 0; color: var(--on-dark-soft); font-size: 14px; line-height: 1.55; }
-.wealth-placement-empty { margin: 0; color: var(--on-dark-soft); font-size: 16px; }
-@media (max-width: 767px) {
-  .wealth-locator { grid-template-columns: 1fr; }
-  .wealth-locator .wealth-inputs, .wealth-locator .wealth-placement { grid-column: 1; }
-}
 .analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
 @keyframes stage-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
@@ -1471,9 +1443,6 @@ a.term-link { padding-block: 12px; }
    destra non si legge come la sua colonna. Un nome lungo non va a capo («UE-/27»): la tabella scorre. */
 .card-table :is(td, thead th:not(:first-child)) { text-align: right; }
 .card-table td small { color: var(--muted); }
-/* La testa della pagina porta l'unico «Come pubblicato / Rivalutato a oggi» (D38): sotto la frase
-   d'apertura, nella sua colonna. */
-.opener-switch { justify-self: start; }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
    nome, cifra e barra, e la riga è il pulsante. Prima del tocco tutte le barre nel
@@ -1623,6 +1592,19 @@ a.term-link { padding-block: 12px; }
 /* Il tratteggio nell'inchiostro con una striscia del colore della scheda accanto: si legge sulla barra
    grigia come sul binario chiaro, nei due temi. */
 .bar-row-reference { position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; border-right: 2px dashed var(--ink); box-shadow: 2px 0 0 var(--card); pointer-events: none; }
+/* /ricchezza, lo schema della mediana (consegna «Mediana/media»: uno schema della definizione, non una
+   distribuzione osservata): le famiglie in fila, due metà della stessa larghezza e in mezzo la mediana,
+   con il tratteggio dei riferimenti. Nessuna cifra: le cifre stanno nelle barre sopra. */
+.median-halves { position: relative; margin: 8px 0 0; padding-top: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.median-half { padding: 8px 12px 0 0; border-top: var(--chart-list-bar) solid var(--track-fill); color: var(--ink-secondary); font-size: 14px; line-height: 1.4; }
+.median-half:last-child { padding: 8px 0 0 12px; text-align: right; }
+.median-mark { position: absolute; top: 0; bottom: 0; left: 50%; padding-left: 6px; border-left: 2px dashed var(--ink); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 16px; }
+/* /ricchezza, le sette soglie: un elenco di confini, non un grafico; da 768px va in colonne, così non
+   resta una fila lunga e vuota fra il nome e la cifra. */
+#soglie .income-search-result + .chart-panel { margin-top: 24px; }
+@media (min-width: 768px) {
+  #soglie .chart-panel > .bar-rows { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 48px; }
+}
 /* /europa, le voci di spesa: il nome è lungo («Cultura, ricreazione e religione»), quindi sta sopra la
    sua barra, a tutta riga, e sotto restano la barra e la cifra; le tacche seguono la colonna delle
    barre. */
@@ -1702,22 +1684,6 @@ a.term-link { padding-block: 12px; }
 .bar-list-legend button[aria-pressed="true"] span { color: var(--on-selected); }
 .bar-list-detail { width: 100%; margin-top: 4px; padding: 16px 20px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--card); box-shadow: var(--elevation-medium); }
 .bar-list-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.4; }
-/* La legenda della vista "Confronta le fasce" (le barre di "E se le case valessero di più?" sono
-   quelle del grafico a voci, con le regole di .bar-list-*). */
-.scenario-legend { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.scenario-legend span { display: inline-flex; align-items: center; gap: 8px; }
-.scenario-legend i { width: 16px; height: 8px; border-radius: var(--radius-pill); background: var(--line); }
-/* Vista "Confronta le fasce": una barra al 100% per fascia, tre voci di attività.
-   Stessi tre colori delle barre a tasselli del resto del portale. */
-.bandmix-board { width: min(100%, 880px); display: grid; gap: 16px; }
-.bandmix-row { display: grid; grid-template-columns: minmax(118px, 160px) 1fr auto; gap: 4px 16px; align-items: center; }
-.bandmix-row > span { overflow: hidden; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.bandmix-bar { display: flex; gap: 2px; height: 14px; overflow: hidden; border-radius: var(--radius-pill); }
-.bandmix-bar i { display: block; min-width: 3px; }
-.bandmix-row b { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-i.mix-housing { background: var(--primary); }
-i.mix-business { background: var(--stack-2); }
-i.mix-financial { background: var(--stack-3); }
 .tax-category-panel { margin-top: 20px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .tax-category-panel p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 .tax-category-panel p + p { margin-top: 8px; }
@@ -1733,13 +1699,6 @@ i.mix-financial { background: var(--stack-3); }
 /* L'apertura di /catalogo parte a 20px dall'intestazione (0 sul telefono), come .analysis-section
    di /pensioni; l'allineamento in alto è quello di .section-heading per tutti. */
 .catalog-section { padding-top: 20px; }
-/* Il pulsante che scrive un importo nel campo (la mediana di /ricchezza): bersaglio da 44px. */
-.tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .tax-average:hover { border-color: var(--primary); }
-}
-/* La nota sotto il campo di /ricchezza. */
-.tax-field-note { margin: -8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 /* Fonte in fondo alla pagina: prima
    qui non c'era né l'intestazione "Fonte" né un collegamento per risalire ai dati. */
 .tax-sources { margin-top: 20px; font-size: 14px; }
@@ -2141,9 +2100,6 @@ dialog h3 { margin-top: 32px; }
   .flow-step:not(:last-child)::after { content: "↓"; inset: auto auto -25px 50%; transform: translateX(-50%); }
   /* Sul telefono il nome della fascia sta sopra la barra e i numeri sotto,
      così la barra usa tutta la larghezza e nulla finisce tagliato. */
-  .bandmix-board { width: 100%; }
-  .bandmix-row { grid-template-columns: 1fr auto; }
-  .bandmix-bar { grid-column: 1 / -1; }
   .big-story-number { text-align: center; }
   .sankey-detail { padding: 24px 20px; grid-template-columns: 1fr; }
   .detail-breakdown { grid-column: auto; }
@@ -2568,44 +2524,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
 
 
-/* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
-   Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.
-   Le regole condivise restano quelle scritte sopra: qui non si riscrive niente. */
-
-/* Il pulsante "Usa il patrimonio mediano" era alto 37px: sotto il minimo da dito di 44px,
-   ed è uno dei due comandi principali della prima metà della pagina. Da disattivato resta
-   leggibile (porta il numero della mediana) ma non risponde. */
-.wealth-locator .tax-average { min-height: 44px; padding: 12px 16px; }
-.wealth-locator .tax-average:disabled { cursor: default; opacity: .55; }
-@media (hover: hover) and (pointer: fine) {
-  .wealth-locator .tax-average:disabled:hover { border-color: var(--on-dark-border); }
-}
-
-/* Vista "Confronta le fasce": le tre quote sono l'unico testo dei segmenti (la barra è
-   alta 14px e non ci sta un'etichetta dentro), quindi vanno scritte tutte e tre e devono
-   poter andare a capo sul telefono. */
-.bandmix-row b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; white-space: normal; }
-.bandmix-legend-note { color: var(--muted); font-weight: 400; }
-/* Le pastiglie della legenda erano 16×8px: a quella dimensione l'azzurro chiarissimo non
-   si distingueva dal fondo. Ora sono 22×12px con un contorno sottile, così ogni tinta ha
-   comunque un bordo a contrasto contro la carta. */
-.scenario-legend i { width: 22px; height: 12px; border-radius: var(--radius); box-shadow: var(--inset-legend); }
-i.mix-financial { background: var(--accent); }
-
-/* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
-   "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
-   restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
-   su sette. Sopra i 1100px le etichette hanno lo spazio che chiedono; fra 761 e 1099px i
-   comandi scendono sotto il titolo a tutta larghezza, come già fanno sotto i 760px. */
-@media (min-width: 1200px) {
-  #ricchezza .playground-controls label { min-width: 230px; }
-}
-@media (min-width: 768px) and (max-width: 1099px) {
-  #ricchezza .playground-head { flex-direction: column; align-items: stretch; }
-  #ricchezza .playground-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); justify-content: stretch; }
-  #ricchezza .playground-controls label { min-width: 0; max-width: none; }
-}
-
 /* ── Pagina /debito-pubblico ──────────────────────────────────────────────────
    Solo quello che serve a questa pagina: le componenti condivise (.analysis-echart e
    le schede con l'anatomia) restano come sono. */
@@ -2639,7 +2557,6 @@ i.mix-financial { background: var(--accent); }
 .supporting-details > p { margin: 0 0 12px; max-width: 75ch; }
 .analysis-card-dark .supporting-details { color: var(--on-dark-soft); }
 .analysis-card-dark .supporting-details > summary { color: var(--on-dark-accent); }
-.wealth-placement-group .supporting-details { margin: 0; }
 /* .value-switch-note è anche una disclosure: senza questa riga il margine negativo che
    la infila sotto all'interruttore perde contro .supporting-details, dichiarato dopo. */
 .supporting-details.value-switch-note { margin: -12px 0 24px; }
@@ -2910,8 +2827,8 @@ i.mix-financial { background: var(--accent); }
    «Riduci movimento» azzera la transizione (regola globale più su): resta lo stato, senza moto. */
 :where(button, .button, summary, select, label) { touch-action: manipulation; }
 :where(button, .button, summary) { -webkit-user-select: none; user-select: none; }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
-:where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
+:where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
 :where(button.bar-row, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

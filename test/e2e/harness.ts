@@ -121,7 +121,7 @@ export const SITE_PAGES = [
   { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "#pressione-fiscale-intro-answer", ready: '[data-tax-table="history"] table' },
   { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tasse-intro-answer", ready: '[data-irpef-table="classes"] table' },
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
-  { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },
+  { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" },

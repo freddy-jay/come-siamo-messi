@@ -18,7 +18,6 @@
   "app/playground.js",
   "app/state.js",
   "app/theme-switch.js",
-  "app/wealth.js",
   "apple-touch-icon.png",
   "breakdown.js",
   "budget-items.js",
@@ -154,5 +153,6 @@
   "viaggio-di-un-euro.html",
   "vocabolario.html",
   "vocabolario.js",
-  "wealth-model.js"
+  "wealth-model.js",
+  "wealth-page.js"
 ]

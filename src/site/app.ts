@@ -5,8 +5,8 @@
 // I moduli stanno in src/site/app/ e si importano staticamente: il browser scarica tutto
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
 // non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
-// pagina sola (app/home.ts, app/analyses.ts, app/wealth.ts, app/catalog.ts, e quelli di
-// previsto e speso, debito, le mie tasse, redditi, europa, regioni, crescita, lavoro,
+// pagina sola (app/home.ts, app/analyses.ts, app/catalog.ts, e quelli di
+// previsto e speso, debito, ricchezza, le mie tasse, redditi, europa, regioni, crescita, lavoro,
 // pressione fiscale, vocabolario e del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
 // src/site/page-start.ts li fa precaricare solo lì, così le altre pagine non ne scaricano il codice.
 // Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
@@ -132,11 +132,8 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("taxBurden")?.render();
   // /europa (src/site/europe-page.ts): il tema cambia i colori del grafico della storia.
   context.playgrounds.get("europe")?.render();
-  if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
-  // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
-  // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
-  // sono dei colori, non dei numeri.
-  if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
+  // /ricchezza (src/site/wealth-page.ts): il tema cambia i colori del grafico della mediana.
+  context.playgrounds.get("wealth")?.render();
   // /disuguaglianza (src/site/inequality-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("inequality")?.render();
 }
@@ -298,11 +295,8 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("accounts")?.bind();
   context.playgrounds.get("drivers")?.bind();
   context.playgrounds.get("analysis")?.bind();
-  // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
-  // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
+  // Il debito esiste solo sulla sua pagina, dove initializeDebt lo crea prima di chiamare bindEvents.
   context.playgrounds.get("debt")?.bind();
-  context.playgrounds.get("wealth")?.bind();
-  context.playgrounds.get("wealthLocator")?.bind();
   context.playgrounds.get("inequality")?.bind();
   // Le schede-missione (pensioni e interessi) sono gestite da ECharts:
   // click, trascinamento e tooltip arrivano dagli eventi della libreria.
@@ -529,13 +523,6 @@ async function initializePensions(context: AppContext): Promise<void> {
   }
 }
 
-// Disegnate o fallite, le schede non sono più in attesa. Il primo disegno di ogni scheda toglie già
-// aria-busy (mountPlayground), ma se i dati non arrivano non disegna nessuno: senza questo
-// main:has([aria-busy]) in styles.css terrebbe la pagina alta uno schermo, con le sagome accese.
-function releaseWaitingCards(): void {
-  for (const card of document.querySelectorAll('.analysis-playground[aria-busy="true"]')) card.removeAttribute("aria-busy");
-}
-
 // /debito-pubblico sul modello A2: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
 // modulo della pagina (import(), solo qui) disegna i quattro grafici a linee quando arrivano i dati.
 async function initializeDebt(context: AppContext): Promise<void> {
@@ -689,40 +676,32 @@ async function initializeTaxes(context: AppContext): Promise<void> {
   }
 }
 
+// /ricchezza sul modello A2, come /regioni: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
+// modulo della pagina (import(), solo qui) disegna la mediana dal 2010, scrive le tabelle dei dettagli e
+// accende la ricerca dell'intervallo fra le soglie quando arrivano i dati. Nessun euro da rivalutare: la
+// pagina non ha il commutatore «Come pubblicato / Rivalutato a oggi» e non chiede l'indice dei prezzi.
 async function initializeWealth(context: AppContext): Promise<void> {
-  const { state } = context;
+  const pageModule = import("./wealth-page.ts");
   try {
-    // Come per il debito: i dati partono, il modulo della pagina arriva con import(), le schede e
-    // la riga «Dove si colloca la tua famiglia?» nascono prima dei dati.
-    const data = Promise.all([
-      fetchJson("/data/state-account.json", isStateAccountSnapshot),
-      fetchJson("/data/inflation.json", isInflationSnapshot),
-      fetchJson("/data/wealth.json", isWealthSnapshot),
-      fetchJson("/data/households.json", isHouseholdsSnapshot)
-    ]);
-    const { createWealthLocator, createWealthPlayground, renderWealthExplorer, restoreWealthLocation, wealthScenes } = await import("./app/wealth.ts");
-    context.playgrounds.set("wealth", createWealthPlayground(context));
-    context.playgrounds.set("wealthLocator", createWealthLocator(context));
-    const [accounts, inflation, wealth, households] = await data;
-    state.accounts = accounts;
-    state.inflation = inflation;
-    state.wealth = wealth;
-    state.households = households;
-    state.inflationIndex = inflation.index;
-    state.inflationBaseYear = accounts.coverage.latestActualYear;
-    rebuildDisplaySeries(context);
-    const requestedScene = new URLSearchParams(window.location.search).get("scene");
-    const wealthScene = wealthScenes.find(item => item.id === requestedScene);
-    if (wealthScene) state.wealthSceneId = wealthScene.id;
-    renderInflationNote(context);
-    bindEvents(context);
-    playground(context, "wealthLocator").render();
-    renderWealthExplorer(context);
-    // Come su /pensioni e /debito-pubblico: ?scene= o l'ancora portano alla scheda, e aprono il
-    // dettaglio delle altre domande se la scheda sta lì dentro.
+    const data = fetchJson("/data/wealth.json", isWealthSnapshot);
+    const { createWealthController, restoreWealthLocation } = await pageModule;
+    // I link della pagina di prima si riscrivono prima che il grafico legga l'anno dall'indirizzo.
     restoreWealthLocation();
-  } finally {
-    releaseWaitingCards();
+    const page = createWealthController(context, await data);
+    context.playgrounds.set("wealth", page);
+    bindEvents(context);
+    page.render();
+    page.bind();
+    // Il grafico arriva con ECharts: allora la pagina si ridisegna.
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // La ricerca e il grafico dicono che non possono rispondere invece di restare spenti; il riquadro
+    // d'errore lo accende initialize().
+    const { showWealthUnavailable } = await pageModule;
+    showWealthUnavailable();
+    throw error;
   }
 }
 

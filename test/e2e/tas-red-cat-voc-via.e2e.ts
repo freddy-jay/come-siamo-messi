@@ -1324,16 +1324,16 @@ check(
   }
 );
 
-// /pensioni sul modello A2 (29 ottobre 2026) non rivaluta euro: il collegamento non le serve più.
-toConfirm(run, "VOC-17", "da /debito-pubblico e /ricchezza un collegamento al vocabolario per la rivalutazione", async ({ open, observe }) => {
+// /pensioni e /ricchezza sul modello A2 (29 ottobre 2026) non rivalutano euro: il collegamento non serve più.
+toConfirm(run, "VOC-17", "da /debito-pubblico un collegamento al vocabolario per la rivalutazione", async ({ open, observe }) => {
   let missing = 0;
-  for (const path of ["/debito-pubblico", "/ricchezza"]) {
+  for (const path of ["/debito-pubblico"]) {
     const page = await open(path);
     const hrefs = await page.locator('main a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
     observe(`collegamenti al vocabolario su ${path}`, hrefs);
     if (!hrefs.includes("/vocabolario#rivalutato-a-oggi")) missing += 1;
   }
-  assert.equal(missing, 0, `${missing} pagine su 2 senza il collegamento a #rivalutato-a-oggi`);
+  assert.equal(missing, 0, `${missing} pagine su 1 senza il collegamento a #rivalutato-a-oggi`);
 });
 
 for (const lang of LANGS_BOTH) {

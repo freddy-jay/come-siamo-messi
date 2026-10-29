@@ -152,8 +152,8 @@ export const NAV_LINKS = [
     href: "/ricchezza",
     group: "tu",
     label: t`Ricchezza`,
-    question: t`Quanto sono ricche le famiglie italiane?`,
-    blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
+    question: t`Quanto possiede una famiglia italiana?`,
+    blurb: t`Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.`
   },
   {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani

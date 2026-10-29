@@ -145,8 +145,7 @@ void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche,
 void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
   const modules: readonly (readonly [string, string])[] = [
     ["app/home.ts", "previsione-definitiva"],
-    ["app/home.ts", "saldo-netto-da-finanziare"],
-    ["app/wealth.ts", "mediana"]
+    ["app/home.ts", "saldo-netto-da-finanziare"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
   ];
@@ -162,6 +161,11 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     // l'interruttore «In euro di oggi»). Sulle tre pagine non resta un testo che nomini la
     // rivalutazione: la glossa va ridata nell'anatomia delle schede, o la promessa va tolta.
     ["regioni.html", "residuo-fiscale"],
+    // /ricchezza sul modello A2: patrimonio netto, mediana e media sono glossati nell'apertura e nella
+    // prima domanda, nell'HTML.
+    ["ricchezza.html", "ricchezza-netta"],
+    ["ricchezza.html", "mediana"],
+    ["ricchezza.html", "media"],
     // La glossa della pressione fiscale sta, in una riga, nell'apertura della pagina, con il PIL
     // (/pressione-fiscale sul modello A2 dal 29 ottobre 2026). Su
     // /crescita il PIL è glossato fra parentesi nella frase d'apertura, alla prima volta.
