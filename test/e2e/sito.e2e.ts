@@ -310,7 +310,7 @@ const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[
   { path: "/debito-pubblico", scope: "main .analysis-playground" },
   { path: "/lavoro", scope: "#labour-total-chart" },
   { path: "/regioni", scope: "main [_echarts_instance_]" },
-  { path: "/europa", scope: "#europe-comparison" }
+  { path: "/europa", scope: "#europe-history-chart" }
 ];
 
 for (const chart of THEMED_CHARTS) {
@@ -490,7 +490,7 @@ check(run, "SITO-13", "/debito-pubblico: l'anno scelto su un grafico resta dopo 
   assert.equal(await chip.getAttribute("aria-pressed"), "true", "2010 è ancora scelto dopo il cambio di tema");
 });
 
-// /regioni e /europa tengono la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
+// /regioni tiene la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
 // ma la scelta sta nell'indirizzo (D30) e il montaggio la rilegge. Il riquadro europeo di
 // /debito-pubblico non scrive l'indirizzo e torna alle scelte iniziali, comportamento dichiarato [#40].
 // Con D38 i menu stanno dentro i dettagli (il territorio di /regioni dietro «Di più», l'anno europeo
@@ -508,10 +508,7 @@ async function chooseOther(page: Page, control: string): Promise<{ readonly init
   return { initial, chosen };
 }
 
-for (const entry of [
-  { path: "/regioni", control: 'main select[data-control="region"]' },
-  { path: "/europa", control: "#europe-comparison select:visible" }
-] as const) {
+for (const entry of [{ path: "/regioni", control: 'main select[data-control="region"]' }] as const) {
   check(run, "SITO-13", `${entry.path}: dopo un cambio di tema la pagina si rimonta e tiene la scelta del lettore`, async ({ open }) => {
     const page = await open(entry.path, { ...sizeFor(1280) });
     const { chosen } = await chooseOther(page, entry.control);
@@ -553,6 +550,15 @@ check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
+});
+
+check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/europa", { ...sizeFor(1280) });
+  const details = page.locator("#storia .chart-panel > details.card-details");
+  await details.locator("> summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
 check(run, "SITO-13", "/pressione-fiscale: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {

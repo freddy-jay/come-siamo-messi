@@ -1,9 +1,9 @@
-// I testi della classifica di /europa, puri: i nomi delle voci e delle unità, il formato dei valori,
-// la scelta di partenza e la didascalia sotto le barre. Li usano la pagina (europe.ts), la scheda della
-// spesa (europe-spending-model.ts) e scripts/build-leads.ts, che scrive la didascalia nell'HTML: stessa
-// funzione, stessi byte, la pagina non salta quando i dati arrivano (D33). La frase d'apertura della
-// pagina è la risposta della prima scheda e sta in europe-spending-model.ts (spendingLead). Sta fuori
-// da europe-model.ts perché quello è anche sul percorso critico delle tre pagine "Come va l'Italia?".
+// I testi della classifica europea, puri: i nomi delle voci e delle unità, il formato dei valori, la
+// scelta di partenza e la didascalia sotto le barre. Li usano il confronto dentro /debito-pubblico
+// (europe.ts), /europa (europe-page-model.ts, i nomi delle voci COFOG), /in-un-grafico e
+// scripts/build-leads.ts, che scrive la didascalia nell'HTML: stessa funzione, stessi byte, la pagina
+// non salta quando i dati arrivano (D33). Sta fuori da europe-model.ts perché quello è anche sul
+// percorso critico delle pagine che europe.json non lo leggono.
 import { availableYears } from "./europe-model.ts";
 import type { EuropeChartMetric, EuropeDisplayUnit, EuropeSeriesHolder } from "./europe-model.ts";
 import { numberFormat } from "./text.ts";

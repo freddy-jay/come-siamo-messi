@@ -62,6 +62,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   growth: { file: "src/site/app.ts", fn: "initializeGrowth" },
   labour: { file: "src/site/app.ts", fn: "initializeLabour" },
   taxBurden: { file: "src/site/app.ts", fn: "initializeTaxBurden" },
+  europe: { file: "src/site/app.ts", fn: "initializeEurope" },
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },
@@ -73,8 +74,6 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   ownModule: { file: "src/site/app.ts", fn: null },
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
-  europe: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
-  europeSpending: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
   europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" },
   regions: { file: "src/site/app.ts", fn: "initializeRegions" },
   euroJourney: { file: "src/site/app.ts", fn: "initializeEuroJourney" }

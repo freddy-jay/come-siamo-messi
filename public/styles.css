@@ -463,12 +463,6 @@
   --chart-label-gap: 8px;         /* fra le tacche e il disegno; un anno più vicino di così a un altro cade */
   --chart-list-row: 54px;         /* una riga dell'elenco per voci (.bar-row): 6 + 20 di testo + 6 + barra + 8 */
   --chart-list-bar: 14px;         /* la barra dell'elenco per voci, dritta sullo zero */
-  --chart-dot-head: 24px;         /* il grafico a punti per voce di /europa: la riga delle intestazioni, */
-  --chart-dot-row: 30px;          /* una riga per voce (nome sopra, punti sotto), */
-  --chart-dot-foot: 20px;         /* i numeri dell'asse, */
-  --chart-dot-column: 40px;       /* le due colonne dei valori (Italia, UE-27), */
-  --chart-dot-column-gap: 14px;   /* lo spazio fra le due colonne */
-  --chart-dot-gap: 12px;          /* e fra le colonne e il disegno */
 
   /* ---------------------------------------------------------------- testo dentro un riempimento
      Il testo che sta SOPRA una tinta piena del sito, non sopra una superficie. Erano la parola
@@ -1574,6 +1568,9 @@ a.term-link { padding-block: 12px; }
   .bar-row-static:hover .bar-row-name { color: var(--ink); }
 }
 .bar-row-bar.is-context { background: var(--aggregate-grey); }
+/* Un aggregato in mezzo ai paesi (l'UE-27 di /europa): lo stesso grigio a righe, perché non è un paese
+   in più. Il nome scritto sulla riga resta il segno principale; le righe sono il secondo. */
+.bar-row-bar.is-aggregate { background: repeating-linear-gradient(135deg, var(--aggregate-grey) 0 4px, transparent 4px 7px); }
 /* ------------------------------------------------------------------ il modello A2
    La home e, una per volta, le pagine di dati (CLAUDE.md, «Il modello A2»): la risposta disegnata
    nell'apertura, accanto al titolo dal computer; un filo di domande che si seguono («Domanda n di
@@ -1680,10 +1677,16 @@ a.term-link { padding-block: 12px; }
 /* Il tratteggio nell'inchiostro con una striscia del colore della scheda accanto: si legge sulla barra
    grigia come sul binario chiaro, nei due temi. */
 .bar-row-reference { position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; border-right: 2px dashed var(--ink); box-shadow: 2px 0 0 var(--card); pointer-events: none; }
+/* /europa, le voci di spesa: il nome è lungo («Cultura, ricreazione e religione»), quindi sta sopra la
+   sua barra, a tutta riga, e sotto restano la barra e la cifra; le tacche seguono la colonna delle
+   barre. */
+.gap-rows-named { gap: 8px; }
+.gap-rows-named :is(.gap-row, .gap-scale) { grid-template-columns: minmax(0, 1fr) 5.5rem; row-gap: 2px; }
+.gap-rows-named .gap-row-name { grid-column: 1 / -1; }
 @media (min-width: 768px) {
   .government-period { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
   .government-period > :is(h3, .government-dates) { grid-column: 1; }
-  .gap-rows { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  .government-period > .gap-rows { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
   .government-gap { grid-column: 2; }
 }
 /* /crescita, «E gli altri paesi?»: la prima vista mostra otto paesi; «Mostra tutti i 27 paesi» la
@@ -1996,7 +1999,6 @@ i.mix-financial { background: var(--stack-3); }
    intorno. Col carattere di ripiego il grassetto alzava ogni sua riga di quasi un pixel, e quando
    arrivava Titillium la frase si accorciava e spostava la pagina (4px a 1280, con una risposta di
    sei righe). Con i caratteri caricati la resa non cambia. */
-.section-heading > p[data-europe-lead] b { line-height: 1; }
 .theme-strip { display: grid; grid-template-columns: repeat(6, 1fr); border-block: 1px solid var(--line); }
 .theme-pill { min-height: 138px; padding: 20px 16px; display: flex; flex-direction: column; align-items: flex-start; border: 0; border-right: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
 .theme-pill:last-child { border-right: 0; }
@@ -2417,13 +2419,6 @@ dialog h3 { margin-top: 32px; }
    il debito, sono otto righe, e la sagoma ha già l'altezza delle barre che arrivano. */
 .europe-bars { height: calc(8 * var(--chart-row) + 55px); width: 100%; }
 .europe-history { height: 320px; width: 100%; }
-/* Il grafico a punti della spesa per funzione: la riga delle intestazioni (l'unità, la chiave delle due
-   colonne), dieci righe (le voci COFOG, un insieme chiuso) da --chart-dot-row, nome sopra e punti sotto,
-   più la riga dei numeri dell'asse. L'altezza la decide qui il foglio di stile con le stesse variabili
-   che legge europe-spending.js: la sagoma ha già la misura del grafico che arriva (344px). */
-.europe-dots { height: calc(var(--chart-dot-head) + 10 * var(--chart-dot-row) + var(--chart-dot-foot)); width: 100%; }
-.europe-spending-table th[scope="row"] { white-space: normal; }
-.europe-spending-note { margin: 0; color: var(--muted); font-size: 14px; }
 .europe-details-output { display: grid; gap: 8px; min-width: 0; }
 .europe-details-output > p { margin: 0; }
 /* Senza un anno con il dato europe.ts nasconde palco e dettagli con hidden, ma i display qui sopra
@@ -2812,18 +2807,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 /* La fila degli anni ancora vuota tiene il posto della sua fila di pillole (bersaglio da 44px). */
 .analysis-playground[data-skeleton][aria-busy="true"] > .playground-years:empty { min-height: calc(44px + 12px); }
-/* La sagoma del confronto europeo (in europa.html e dentro debito-pubblico.html) è la scheda
-   leggera che europe.js disegna: le barre stanno nel colore delle sagome finché non arrivano. */
-[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
-[data-europe-spending][aria-busy="true"] .europe-dots {
+/* La sagoma del confronto europeo dentro debito-pubblico.html è la scheda leggera che europe.js
+   disegna: le barre stanno nel colore delle sagome finché non arrivano. */
+[data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) {
   border-left-color: transparent;
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history),
-  [data-europe-spending][aria-busy="true"] .europe-dots { animation: none; }
+  [data-europe][aria-busy="true"] :is(.europe-bars, .europe-history) { animation: none; }
 }
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 

@@ -103,8 +103,8 @@ export const NAV_LINKS = [
     href: "/europa",
     group: "confronti",
     label: t`Europa`,
-    question: t`E rispetto ai francesi? Ai tedeschi?`,
-    blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.`
+    question: t`La spesa pubblica italiana è più alta che negli altri paesi UE?`,
+    blurb: t`La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.`
   },
   {
     href: "/lavoro",

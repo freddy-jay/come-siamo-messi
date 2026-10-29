@@ -32,8 +32,8 @@ void test("featured ranking shows five countries, preserving Italy's actual posi
   assert.deepEqual(featuredCountries(rows.slice(0, 2)), rows.slice(0, 2));
 });
 
-// La pagina chiede «E rispetto ai francesi? Ai tedeschi?»: Francia e Germania stanno sempre nella
-// classifica breve, accanto all'Italia, anche quando sono lontane dalla cima (il debito: la
+// Il confronto europeo dentro /debito-pubblico (nato su /europa, che chiedeva «E rispetto ai francesi?
+// Ai tedeschi?»): Francia e Germania stanno sempre nella classifica breve, accanto all'Italia, anche quando sono lontane dalla cima (il debito: la
 // Germania è undicesima). Le altre righe restano i primi della classifica, nell'ordine vero.
 void test("la classifica breve tiene sempre l'Italia, la Francia e la Germania", () => {
   const debt = ["EL", "IT", "FR", "BE", "ES", "PT", "FI", "AT", "HU", "SI", "DE", "SK"].map((geo, i) => ({ geo, rank: i + 1 }));
@@ -317,7 +317,7 @@ const titleOf = (html: string): string | undefined =>
     .trim();
 
 void test("il titolo di /europa è la domanda del menu, in italiano e in inglese", async () => {
-  const question = "E rispetto ai francesi? Ai tedeschi?";
+  const question = "La spesa pubblica italiana è più alta che negli altri paesi UE?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.match(nav, new RegExp(`href: "/europa",[\\s\\S]{0,120}question: t\`${question.replace(/[?]/g, "\\?")}\``), "la domanda è quella di NAV_LINKS");
   assert.equal(titleOf(await readFile(new URL("../public/europa.html", import.meta.url), "utf8")), question);

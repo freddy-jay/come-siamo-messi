@@ -54,6 +54,7 @@ import {
 import { escapeHtml } from "../src/site/text.ts";
 import {
   type ComeVaSnapshot,
+  type EuropeWireSnapshot,
   type SnapshotGuard,
   type Translate,
   isCatalogIndexSnapshot,
@@ -75,7 +76,7 @@ import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
 import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rankingCardCaption } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
-import { spendingCaption, spendingCardFigure, spendingComparison, spendingLead } from "../src/site/europe-spending-model.ts";
+import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
 import {
   type Insight,
@@ -189,6 +190,17 @@ function comeVaLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) 
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /europa sul modello A2, come /pressione-fiscale: frasi, cifre, larghezze e classi delle barre da
+// europe.json (forma compatta), con le funzioni di src/site/europe-page-model.ts, che usa anche il
+// browser. Le chiavi si leggono in italiano.
+function europeLeads(
+  read: (t: Translate, locale: string, data: EuropeWireSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): EuropeWireSnapshot => snapshot("europe.json", isEuropeWireSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -204,9 +216,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
   regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
   "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
-  // /europa: la risposta della prima scheda (D9), dove l'Italia spende più e meno dell’UE-27.
-  europe: ({ t, locale }) => europeLeadFor(t, locale)?.answer ?? null,
-  "europe-context": ({ t, locale }) => europeLeadFor(t, locale)?.context ?? null,
+  // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
+  ...europeLeads(europePageTexts),
   execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
   // Non legge uno snapshot: la stima dipende solo dagli scaglioni e dal reddito di partenza.
   taxes: ({ t, locale }) => taxesLead(t, locale),
@@ -270,17 +281,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
   "litre-product": context => journeyFigures(context)?.litre.product ?? null,
   "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
-  // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
+  // /debito-pubblico: la didascalia della classifica europea, sotto le barre della sagoma.
   "europe-caption": ({ t }) => europeCaptionFor(t),
-  // /europa, prima scheda: la voce di spesa più lontana dall’UE-27 e la didascalia del grafico a punti.
-  ...lightCardLeads("europe-spending-card", ({ t, locale }) => {
-    const comparison = europeSpendingFor();
-    return comparison === null ? null : spendingCardFigure(t, locale, comparison);
-  }),
-  "europe-spending-caption": ({ t }) => {
-    const comparison = europeSpendingFor();
-    return comparison === null ? null : spendingCaption(t, comparison);
-  },
   // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
   "account-per-head": ({ t, locale }) => {
     const figure = perResidentFor();
@@ -316,7 +318,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
-  ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data))
+  ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
+  ...europeLeads((_t, _locale, data) => europePageWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -324,12 +327,9 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
-  ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data))
+  ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
+  ...europeLeads((_t, _locale, data) => europePageClasses(data))
 };
-
-function europeSpendingFor(): ReturnType<typeof spendingComparison> {
-  return spendingComparison(decodeEuropeSnapshot(snapshot("europe.json", isEuropeWireSnapshot)));
-}
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso
 // anno (europe.json, Eurostat demo_pjan).
@@ -362,11 +362,6 @@ function regionsAnswerFor({ t }: LeadContext): CardFigure | null {
 function regionsCaptionFor({ t }: LeadContext): string | null {
   const year = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot).years.at(-1);
   return year === undefined ? null : residualCaption(t, year);
-}
-
-function europeLeadFor(t: Translate, locale: string): ReturnType<typeof spendingLead> {
-  const comparison = europeSpendingFor();
-  return comparison === null ? null : spendingLead(t, locale, comparison);
 }
 
 function europeCaptionFor(t: Translate): string | null {

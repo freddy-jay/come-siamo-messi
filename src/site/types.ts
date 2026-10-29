@@ -67,7 +67,7 @@ export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
 export type PlaygroundId =
-  "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "wealth" | "wealthLocator" | "inequality";
+  "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "europe" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null

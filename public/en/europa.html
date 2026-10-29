@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Compare Italy with all 27 EU countries using an EU-27 reference: public debt, government spending and pensions, as percentages or euros per person. Official Eurostat data.">
+    <meta name="description" content="How much general government spends as a share of GDP in Italy, the EU-27 and the other 26 countries since 2000, and which functions account for the difference. Eurostat data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/europa">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/europa">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/europa">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Italy vs Europe: debt, expenditure and rankings · Come siamo messi?">
-    <meta property="og:description" content="Compare Italy with all 27 EU countries using an EU-27 reference: public debt, government spending and pensions, as percentages or euros per person. Official Eurostat data.">
+    <meta property="og:title" content="Is Italian public spending higher than in other EU countries? Italy, the EU-27 and the 27 countries · Come siamo messi?">
+    <meta property="og:description" content="How much general government spends as a share of GDP in Italy, the EU-27 and the other 26 countries since 2000, and which functions account for the difference. Eurostat data.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/europa">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Italy vs Europe: debt, expenditure and rankings · Come siamo messi?</title>
+    <title>Is Italian public spending higher than in other EU countries? Italy, the EU-27 and the 27 countries · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=284">
-    <link rel="stylesheet" href="/styles.css?v=284">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=285">
+    <link rel="stylesheet" href="/styles.css?v=285">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,46 +61,100 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section" id="europa">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Eurostat · 27 EU countries</p>
-            <h1>And compared with the French?<br> The Germans?</h1>
-          </div>
-          <!-- The answer is the first card's: npm run build:leads writes it from europe.json
-               (spendingLead, europe-spending-model.ts) and the page does not rewrite it. -->
-          <p data-europe-lead><b data-lead="europe">In 2024, Italy spends more than the EU-27 above all on social protection, +1.8 percentage points of GDP (gross domestic product: the value of everything the country produces), and less above all on healthcare and education, −0.7 points each.</b> <span data-lead="europe-context">Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.</span></p>
+      <!-- /en/europa on the A2 template, the English clone of /europa (same ids, classes and data
+           attributes). Sentences, figures, bar widths and classes are written by scripts/build-leads.ts
+           from src/site/europe-page-model.ts; src/site/europe-page.ts draws the history chart and the
+           detail tables. -->
+      <section class="home-hero" id="europa">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Eurostat · Italy and the 27 EU countries, since 2000</p>
+          <h1 id="europa-title">Is Italian public spending higher than in other EU countries?</h1>
+          <p class="home-lead"><b id="europa-intro-answer" data-lead="eu-lead">In 2024, general government spending was 50.4% of gross domestic product (GDP) in Italy and 48.8% in the EU-27. Same year and same definition for every country.</b></p>
+          <p class="home-source">Eurostat, general government spending: the State, regions, municipalities and social security funds together, measured with the same rules in every country and divided by <a class="term-link" href="/en/vocabolario#pil">GDP</a> (gross domestic product: the value of everything the country produces in a year).</p>
         </div>
-        <!-- La prima scheda: la spesa per funzione contro la UE-27 (europe-spending.ts). Risposta e
-             didascalia le scrive npm run build:leads da europe.json (europe-spending-model.ts); il
-             grafico ha già la sua altezza nel foglio di stile, così il primo disegno non sposta niente. -->
-        <article class="analysis-playground playground-split playground-light europe-panel europe-spending" id="europa-spesa" data-europe-spending aria-labelledby="europa-spesa-title" aria-busy="true">
-          <header class="playground-head">
-            <div><h2 id="europa-spesa-title">In which areas does Italy spend more and less than the EU-27?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="europe-spending-card-label">2024, the item furthest above the EU-27, in percentage points of GDP (a portal calculation)</span><b class="wordy" data-lead="europe-spending-card-value">Social protection: +1.8 points</b></div></div></div>
-          </header>
-          <div class="playground-stage europe-stage"><div class="europe-dots" data-spending-chart role="img"></div></div>
-          <p class="card-caption" data-lead="europe-spending-caption">Public spending as % of GDP in 2024, Eurostat data; the light dots are the other countries. Items sorted by gap from the EU-27: a portal calculation. Hollow dots are provisional data.</p>
+        <article class="analysis-card thread-card" id="spesa-ue" aria-labelledby="europa-title">
+          <p class="thread-question">Question 1 of 3</p>
+          <div class="playground-answer"><div><span data-lead="eu-level-label">Public spending in Italy as a share of GDP, 2024</span><b data-lead="eu-level-value">50.4%</b><small data-lead="eu-level-note">In the EU-27, 48.8%: Italy is 1.6 percentage points higher. 4 of the other 26 countries have a higher share.</small></div></div>
+          <p class="card-callout">This is the spending of all general government, not the State budget shown on the site’s other pages: the scope and the rules differ, and one does not replace the other. A higher share says nothing about the quality or efficiency of services.</p>
+          <div class="chart-panel">
+            <h3 data-lead="eu-level-title">Public spending, % of GDP, 2024: 7 of 27 countries and the EU-27</h3>
+            <p class="bar-reference-note" data-lead="eu-level-selection">In the chart: the highest share (Finland) and the lowest (Ireland), France, Germany and Spain, Italy and the countries closest to Italy in the ranking (Belgium), with the EU-27 in its place. All 27 countries are in the details table.</p>
+            <ol class="bar-rows answer-bars" aria-label="Public spending of the countries in the chart and of the EU-27 in the same year, in % of GDP, on a scale that starts at zero">
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-1-name">Finland</span><span class="bar-row-figure" data-lead="eu-level-1-value">57.7%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-1" class="bar-row-bar is-context" data-lead-width="eu-level-1" style="width:96.2%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-2-name">France</span><span class="bar-row-figure" data-lead="eu-level-2-value">57.3% (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-2" class="bar-row-bar is-context" data-lead-width="eu-level-2" style="width:95.5%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-3-name">Belgium</span><span class="bar-row-figure" data-lead="eu-level-3-value">54.1% (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-3" class="bar-row-bar is-context" data-lead-width="eu-level-3" style="width:90.2%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-4-name">Italy</span><span class="bar-row-figure" data-lead="eu-level-4-value">50.4%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-4" class="bar-row-bar is-answer" data-lead-width="eu-level-4" style="width:84%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-5-name">Germany</span><span class="bar-row-figure" data-lead="eu-level-5-value">49.4% (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-5" class="bar-row-bar is-context" data-lead-width="eu-level-5" style="width:82.3%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-6-name">EU-27</span><span class="bar-row-figure" data-lead="eu-level-6-value">48.8%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-6" class="bar-row-bar is-aggregate" data-lead-width="eu-level-6" style="width:81.3%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-7-name">Spain</span><span class="bar-row-figure" data-lead="eu-level-7-value">45.5% (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-7" class="bar-row-bar is-context" data-lead-width="eu-level-7" style="width:75.8%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="eu-level-8-name">Ireland</span><span class="bar-row-figure" data-lead="eu-level-8-value">22.4%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="eu-level-8" class="bar-row-bar is-context" data-lead-width="eu-level-8" style="width:37.3%"></span></span></li>
+            </ol>
+            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="eu-level-scale-high">60% of GDP</span></p>
+          </div>
+          <p class="card-caption"><span data-lead="eu-level-flags">Provisional value (p) according to Eurostat: France, Belgium, Germany and Spain.</span> The bars start at zero, on the same scale for every row; the EU-27, striped, is an aggregate of the 27 countries. Same year for all: the latest that the 27 countries and the EU-27 all have. The difference in points and the choice of countries in the chart are portal calculations.</p>
           <details class="card-details">
             <summary>Details, method and source</summary>
-            <div class="card-details-body" data-spending-details></div>
+            <div class="card-details-body"><p>Eurostat, gov_10a_exp: total expenditure (item TE) of general government (sector S13), as a percentage of GDP (PC_GDP), every year. The portal takes the latest year that all 27 countries and the EU-27 have: if a country does not have the latest year yet, the comparison stays on the year before for everyone. The EU-27 is the European total published by Eurostat, not the average of the countries, and it includes Italy; it is today’s 27 member states, also for the years when the Union had fewer. The table has all 27 countries, from the highest share; equal values are ordered by country code.</p><div data-europe-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
           </details>
         </article>
-        <div id="europe-comparison" data-europe="all" data-europe-full aria-busy="true">
-          <p class="visually-hidden">Loading official Eurostat data…</p>
-          <!-- Skeleton: the light card as europe.js draws it (question, control, bars at their height,
-               caption written by npm run build:leads, details) and the closed history; the first drawing
-               replaces it without moving the screen. -->
-          <div aria-hidden="true" inert>
-            <article class="analysis-playground playground-split playground-light europe-panel europe-ranking" data-skeleton aria-busy="true"><header class="playground-head"><div><h2>Where does Italy rank among the 27 EU countries?</h2></div><div class="playground-controls"><label><span>Item</span><select disabled><option>Public debt</option></select></label></div></header><div class="playground-stage europe-stage"><div class="europe-bars"></div></div><p class="card-caption" data-lead="europe-caption">Public debt, % of GDP, 2025: from the highest value to the lowest, not from best to worst.</p><details class="card-details"><summary>Details, method and source</summary></details></article>
-            <details class="page-detail europe-panel europe-history-panel"><summary>How has it changed over time?</summary></details>
-          </div>
-        </div>
-        <noscript><p>Enable JavaScript to explore the comparisons. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/en/crescita">Next: are we growing as much as other countries?&nbsp;→</a></p>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 2 of 3</p>
+          <h2 id="storia-title">Has it always been like this?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer"><div><span data-lead="eu-history-label">Years in which Italian public spending was above the EU-27’s, from 2010 to 2024</span><b data-lead="eu-history-value">13 of 15</b><small data-lead="eu-history-note">In 2024 Italy was 1.6 percentage points higher. The EU-27 has data from 2010: before that there is only Italy’s line, and those years are not counted. The highest Italian value in the series is from 2020: 56.8% of GDP.</small></div></div>
+            <div class="chart-panel" aria-busy="true">
+              <h3>Public spending, % of GDP, year by year</h3>
+              <div class="stage-echart chart-panel-chart" id="europe-history-chart" role="img" aria-label="Public spending in Italy since 2000 and in the EU-27 since 2010, year by year, in % of GDP. The values are in the table below the chart."></div>
+              <details class="card-details">
+                <summary>The values, year by year</summary>
+                <div class="card-details-body" data-europe-table="history"></div>
+              </details>
+            </div>
+            <p class="card-caption">Shares published by Eurostat; the count of years and the differences in points are portal calculations, on the values to one decimal place: a tie does not count as higher. Where a figure is missing there is no line, because a missing figure is not a zero.</p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Same Eurostat series (gov_10a_exp, TE, S13, PC_GDP), year by year. The portal counts the years that have both the Italian and the EU-27 figure, and among them those in which the Italian share was higher; no year is interpolated. Where Eurostat flags a break in the series («b») the line is interrupted and the point stays. The chart describes the values, not their causes.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="funzioni">
+          <p class="thread-question">Question 3 of 3</p>
+          <h2 id="funzioni-title">Which functions account for the difference?</h2>
+          <article class="analysis-card step-card" aria-labelledby="funzioni-title">
+            <div class="playground-answer"><div><span data-lead="eu-functions-label">Social protection, Italy minus EU-27, in points of GDP, 2024</span><b data-lead="eu-functions-value">+1.8 points</b><small data-lead="eu-functions-note">Then general public services, 1.7 points more. Below the EU-27 above all healthcare and education, 0.7 points less each. Differences in the share of GDP, not in the quality of services.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="eu-functions-title">Italy minus EU-27, by function, points of GDP, 2024: the 8 largest differences of 10</h3>
+              <p class="bar-reference-note">Left of zero, the functions with a lower share than in the EU-27; right of zero, those with a higher share; at zero, the same share. Same scale for every row.</p>
+              <ul class="gap-rows gap-rows-named" aria-label="Difference between Italian and EU-27 spending by function, in points of GDP, on a scale with zero in the middle">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-scale-ticks"><span data-lead="eu-functions-scale-low">−2</span><span>0</span><span data-lead="eu-functions-scale-high">+2</span></span><span></span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-1-name">Social protection</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-1-positive" style="width:90%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-1-value">+1.8 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-2-name">General public services</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-2-positive" style="width:85%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-2-value">+1.7 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-3-name">Public order and safety</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-3-positive" style="width:5%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-3-value">+0.1 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-4-name">Defence</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-4-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-4-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-4-value">−0.2 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-5-name">Economic affairs</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-5-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-5-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-5-value">−0.2 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-6-name">Recreation, culture and religion</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-6-negative" style="width:15%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-6-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-6-value">−0.3 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-7-name">Healthcare</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-7-negative" style="width:35%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-7-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-7-value">−0.7 points</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="eu-function-8-name">Education</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-8-negative" style="width:35%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="eu-function-8-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="eu-function-8-value">−0.7 points</span></li>
+              </ul>
+            </div>
+            <p class="card-caption">The ten functions are parts of the total spending in the first question: they should not be added to the total again. Same year for Italy and the EU-27 and for every function; the differences are a portal calculation, and they are neither per-person differences nor measures of effectiveness.</p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, gov_10a_exp: general government spending (sector S13) by function, according to the European COFOG classification, as a percentage of GDP. The portal takes the latest year in which Italy and the EU-27 have all ten functions and subtracts the EU-27 share from the Italian one, on the published values to one decimal place. The chart shows the eight largest differences in absolute value (ties in COFOG code order); the table has all ten functions. COFOG functions do not match the missions of the State budget; social protection covers more than pensions alone, and general public services also include interest on the debt.</p><div data-europe-table="functions"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_exp_esms.htm" target="_blank" rel="noreferrer">Eurostat methodology&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/en/crescita">Next: are we growing as fast as the others?&nbsp;→</a></p>
       </section>
     </main>
 
-    <footer data-footer><p>Official data: Eurostat, European Commission. Per-person amounts are calculations by this portal.</p>
+    <footer data-footer><p>General government spending as a % of GDP, in total and by function: Eurostat, European Commission. Differences in points, counts of years and the choice of countries in the chart are declared portal calculations.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
@@ -112,6 +166,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -125,16 +180,16 @@
         "/app/theme-switch.js",
         "/breakdown.js",
         "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
+        "/come-va-model.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
         "/europe-lead.js",
         "/europe-model.js",
-        "/europe-spending-model.js",
-        "/europe-spending.js",
-        "/europe-wire.js",
-        "/europe.js",
+        "/europe-page-model.js",
+        "/europe-page.js",
         "/i18n/en.js",
         "/income-model.js",
         "/irpef.js",
@@ -144,7 +199,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=284" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=285" }));
     </script>
     <!-- caricatore:fine -->
   </body>

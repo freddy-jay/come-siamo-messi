@@ -10,7 +10,7 @@
 
 // La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
 // selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
-// pagine che montano un modulo proprio (europa, regioni, il viaggio di un euro):
+// pagine che montano un modulo proprio (regioni, il viaggio di un euro):
 // la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
 // piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
@@ -20,6 +20,7 @@ export type MainPageId =
   | "growth"
   | "labour"
   | "taxBurden"
+  | "europe"
   | "wealth"
   | "inequality"
   | "execution"
@@ -34,7 +35,7 @@ export type MainPageId =
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico.
-export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "euroJourney";
+export type SideFeatureId = "europeDebt" | "regions" | "euroJourney";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -96,6 +97,8 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["labour", { selector: "#tasso-occupazione", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/labour-page.js"] }],
   // /pressione-fiscale sul modello A2, come /crescita: il modulo disegna il grafico della storia e le tabelle.
   ["taxBurden", { selector: "#livello", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/tax-burden-page.js"] }],
+  // /europa sul modello A2, come /pressione-fiscale: il modulo disegna il grafico della storia e le tabelle.
+  ["europe", { selector: "#spesa-ue", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-page.js"] }],
   [
     "wealth",
     {
@@ -152,18 +155,15 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/in-un-grafico.js"]
     }
   ],
-  ["ownModule", { selector: "[data-europe], [data-regions], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
+  ["ownModule", { selector: "[data-regions], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
   ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]
 ];
 
 export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
-  // /europa legge tutto il confronto; dentro /debito-pubblico il confronto è fermo sul debito e
-  // legge la sua fetta di europe.json (scripts/sync-europe.ts, debtSlice).
-  ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe.js"] }],
-  // La scheda della spesa per funzione, prima scheda di /europa: stesso europe.json, modulo suo.
-  ["europeSpending", { selector: "[data-europe-spending]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-spending.js"] }],
+  // Il confronto europeo dentro /debito-pubblico, fermo sul debito: legge la sua fetta di europe.json
+  // (scripts/sync-europe.ts, debtSlice). /europa è una pagina principale (MAIN_PAGES).
   ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }],
   [
     "regions",

@@ -92,18 +92,6 @@ export interface ChartGeometry {
   readonly labelBelow: number;
   readonly labelAbove: number;
   readonly labelGap: number;
-  // Il grafico a punti per voce (/europa): la riga delle intestazioni, una riga per voce, la riga dei
-  // numeri dell'asse, le due colonne dei valori, lo spazio fra loro e fra loro e il disegno.
-  readonly dot: ChartDotGeometry;
-}
-
-export interface ChartDotGeometry {
-  readonly head: number;
-  readonly row: number;
-  readonly foot: number;
-  readonly column: number;
-  readonly columnGap: number;
-  readonly gap: number;
 }
 
 // Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro: contributi del
@@ -354,15 +342,7 @@ function readTheme(): Theme {
       wide: readNumber("--chart-wide"),
       labelBelow: readNumber("--chart-label-below"),
       labelAbove: readNumber("--chart-label-above"),
-      labelGap: readNumber("--chart-label-gap"),
-      dot: Object.freeze({
-        head: readNumber("--chart-dot-head"),
-        row: readNumber("--chart-dot-row"),
-        foot: readNumber("--chart-dot-foot"),
-        column: readNumber("--chart-dot-column"),
-        columnGap: readNumber("--chart-dot-column-gap"),
-        gap: readNumber("--chart-dot-gap")
-      })
+      labelGap: readNumber("--chart-label-gap")
     }),
     // Il viaggio di un euro: le cinque destinazioni, nell'ordine del viaggio.
     journey: Object.freeze({

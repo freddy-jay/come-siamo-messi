@@ -123,8 +123,7 @@ const THEME: Readonly<Theme> = {
     wide: 700,
     labelBelow: 18,
     labelAbove: 12,
-    labelGap: 8,
-    dot: { head: 24, row: 30, foot: 20, column: 40, columnGap: 14, gap: 12 }
+    labelGap: 8
   }
 };
 

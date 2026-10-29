@@ -126,6 +126,8 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("labour")?.render();
   // /pressione-fiscale (src/site/tax-burden-page.ts): il tema cambia i colori del grafico della storia.
   context.playgrounds.get("taxBurden")?.render();
+  // /europa (src/site/europe-page.ts): il tema cambia i colori del grafico della storia.
+  context.playgrounds.get("europe")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
@@ -658,6 +660,34 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
   }
 }
 
+// /europa sul modello A2, come /pressione-fiscale: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
+// il modulo della pagina (import(), solo qui) disegna il grafico della storia e scrive le tabelle dei
+// dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts. Il confronto europeo
+// dentro /debito-pubblico resta di src/site/europe.ts (initializeEuropeDebt).
+async function initializeEurope(context: AppContext): Promise<void> {
+  try {
+    const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
+    const { createEuropeController, restoreEuropeLocation } = await import("./europe-page.ts");
+    const snapshot = await data;
+    const page = createEuropeController(snapshot);
+    context.playgrounds.set("europe", page);
+    bindEvents(context);
+    page.render();
+    restoreEuropeLocation();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
+    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    const chart = document.getElementById("europe-history-chart");
+    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
+    throw error;
+  }
+}
+
 async function initializeTaxes(context: AppContext): Promise<void> {
   // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
   const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
@@ -794,6 +824,9 @@ async function initialize(context: AppContext): Promise<void> {
       case "taxBurden":
         await initializeTaxBurden(context);
         break;
+      case "europe":
+        await initializeEurope(context);
+        break;
       case "wealth":
         await initializeWealth(context);
         break;
@@ -818,7 +851,7 @@ async function initialize(context: AppContext): Promise<void> {
       case "insights":
         await initializeInsights(context);
         break;
-      // Europa, regioni e il viaggio di un euro montano il loro modulo a parte (initializeEuropeComparison e
+      // Regioni e il viaggio di un euro montano il loro modulo a parte (initializeRegions e
       // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
       // questa riga il menu resta muto.
       // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
@@ -856,41 +889,9 @@ async function initialize(context: AppContext): Promise<void> {
 
 void initialize(ctx);
 
-// Il confronto europeo si carica per conto suo: se i dati Eurostat non arrivano, la pagina
-// del debito pubblico resta comunque utilizzabile con i soli dati italiani. /europa legge
-// europe.json intero; il confronto dentro /debito-pubblico, fermo sul debito, legge la sua fetta
-// (europe-debt.json, 11 KB invece di 51): due funzioni, una per indirizzo, come in page-start.ts.
-// Su /europa la scheda della spesa per funzione ([data-europe-spending], europe-spending.ts) legge lo
-// stesso europe.json: una richiesta sola per le due parti, perché una seconda fetch dello stesso file
-// è un giro di rete in più (304) sul telefono lento.
-async function initializeEuropeComparison(): Promise<void> {
-  const root = document.querySelector("[data-europe-full]");
-  const spending = document.querySelector("[data-europe-spending]");
-  if (!root && !spending) return;
-  const data = fetchJson("/data/europe.json", isEuropeWireSnapshot);
-  await Promise.all([root ? mountEurope(root, data) : null, spending ? mountEuropeSpendingCard(spending, data) : null]);
-}
-
-async function mountEuropeSpendingCard(root: Element, data: Promise<EuropeWireSnapshot>): Promise<void> {
-  try {
-    const [snapshot, { mountEuropeSpending }] = await Promise.all([data, import("./europe-spending.ts")]);
-    const card = mustBe(root, HTMLElement, "[data-europe-spending]");
-    let dispose: (() => void) | null = null;
-    const draw = (): void => {
-      dispose?.();
-      dispose = mountEuropeSpending(card, snapshot, { t, locale: LOCALE_TAG });
-    };
-    draw();
-    // Come il confronto: i colori del grafico sono cotti dentro setOption, al cambio di tema si rimonta.
-    onThemeChange(draw);
-  } catch (error) {
-    console.error(error);
-    root.removeAttribute("aria-busy");
-    const stage = root.querySelector("[data-spending-chart]");
-    if (stage) stage.textContent = t`Il confronto europeo non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-  }
-}
-
+// Il confronto europeo dentro /debito-pubblico si carica per conto suo: se i dati Eurostat non arrivano,
+// la pagina del debito resta comunque utilizzabile con i soli dati italiani. Fermo sul debito, legge la
+// sua fetta di europe.json (europe-debt.json, 11 KB invece di 51), come in page-start.ts.
 async function initializeEuropeDebt(): Promise<void> {
   const root = document.querySelector("[data-europe-debt]");
   if (root) await mountEurope(root, fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot));
@@ -929,7 +930,6 @@ async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Pr
   }
 }
 
-void initializeEuropeComparison();
 void initializeEuropeDebt();
 
 // Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello

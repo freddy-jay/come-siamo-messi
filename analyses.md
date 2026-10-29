@@ -121,7 +121,7 @@ Restano dati validi, ma non fanno più parte del set minimo di schede interattiv
 `analisi.html` e la sezione `#temi` della homepage non sono ancora pronte per il pubblico: i link sono stati rimossi da tutte le pagine e la griglia dei percorsi tematici è stata eliminata dalla homepage. Le pagine restano nel repository e continuano a funzionare digitando l’URL, ma nessuna pagina pubblicata le raggiunge — un test lo verifica. Di conseguenza le analisi elencate qui sopra (opere, territori, sanità, lavoro pubblico) al momento non sono raggiungibili dall’interfaccia: torneranno quando la sezione verrà pubblicata.
 # Confronti europei
 
-La pagina `/europa` confronta debito e spesa per funzione COFOG in tutti i 27 Stati UE, con aggregati UE-27 e area euro a composizione fissa. Espone % PIL, quota ufficiale sulla spesa totale e euro nominali per abitante; classifica descrittiva, anni comuni, fonti e flag espliciti. Il confronto sul debito è integrato anche in `/debito-pubblico`. Fonti esclusivamente Eurostat: `gov_10dd_edpt1`, `gov_10a_exp`, `demo_gind`, `demo_pjan`. La metodologia è documentata in README.
+La pagina `/europa` (modello A2, 29 ottobre 2026) confronta la spesa delle amministrazioni pubbliche in % del PIL: Italia, UE-27 e i 27 Stati nello stesso anno, la serie dal 2000 e le differenze con l’UE-27 per funzione COFOG; anni comuni, selezione dichiarata, fonti e flag espliciti. Il confronto sul debito (classifica, % PIL ed euro per abitante) è integrato in `/debito-pubblico`. Fonti esclusivamente Eurostat: `gov_10dd_edpt1`, `gov_10a_exp`, `demo_gind`, `demo_pjan`. La metodologia è documentata in README.
 
 # Redditi dichiarati per età
 

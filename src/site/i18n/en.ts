@@ -1017,9 +1017,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto costano le pensioni e chi le paga?": "How much do pensions cost, and who pays?",
   "Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.":
     "Pension spending, funding and beneficiaries, with Eurostat data transmitted by ISTAT.",
-  "E rispetto ai francesi? Ai tedeschi?": "And compared with the French? The Germans?",
-  "Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.":
-    "Debt, health, education: compare all 27 EU countries, with rankings and amounts per person.",
   "Dove vanno le mie tasse?": "Where do my taxes go?",
   "Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.":
     "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
@@ -1863,49 +1860,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Capitolo {0} di {1}": "Chapter {0} of {1}",
   "Continua: {0}": "Continue: {0}",
   // /europa: la spesa per funzione contro l’UE-27 e l'Italia sopra tutti gli altri Stati.
-  "{0}, la voce più sopra l’UE-27, in punti percentuali di PIL (calcolo del portale)":
-    "{0}, the item furthest above the EU-27, in percentage points of GDP (a portal calculation)",
-  "{0}, la voce più sotto l’UE-27, in punti percentuali di PIL (calcolo del portale)":
-    "{0}, the item furthest below the EU-27, in percentage points of GDP (a portal calculation)",
-  "{0}: {1}\u00a0punti": "{0}: {1}\u00a0points",
-  "Spesa pubblica in % del PIL nel {0}, dati Eurostat; i punti chiari sono gli altri Stati. Voci in ordine di scarto dall’UE-27: calcolo del portale.":
-    "Public spending as % of GDP in {0}, Eurostat data; the light dots are the other countries. Items sorted by gap from the EU-27: a portal calculation.",
-  "I dati Eurostat della spesa per funzione non sono disponibili in questo momento.": "Eurostat data on spending by function are not available right now.",
-  "Spesa pubblica per funzione in % del PIL nel {0}: Italia, UE-27 e gli altri Stati. I valori sono nella tabella dei dettagli.":
-    "Public spending by function as % of GDP in {0}: Italy, the EU-27 and the other countries. The values are in the table under details.",
   "Italia {0}": "Italy {0}",
   "UE-27 {0}": "EU-27 {0}",
-  "Altri Stati UE": "Other EU countries",
-  "Dati segnalati da Eurostat come «{0}», disegnati vuoti: {1}.": "Data flagged by Eurostat as “{0}”, drawn hollow: {1}.",
-  "Senza dato nel {0} per almeno una voce: {1}.": "No data in {0} for at least one item: {1}.",
-  "Spesa pubblica in % del PIL, {0}. Scarto: Italia meno UE-27, in punti, calcolo del portale.":
-    "Public spending as % of GDP, {0}. Gap: Italy minus EU-27, in points, a portal calculation.",
-  Scarto: "Gap",
-  "più dell’UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
-    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
-  "più dell’UE-27 soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
-    "more than the EU-27 above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
-  "meno soprattutto in {0}, {1}\u00a0punti ciascuna": "less above all on {0}, {1}\u00a0points each",
-  "meno soprattutto in {0}, {1}\u00a0punti": "less above all on {0}, {1}\u00a0points",
-  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL ciascuna (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
-    "less above all on {0}, {1}\u00a0percentage points of GDP each (gross domestic product: the value of everything the country produces)",
-  "meno soprattutto in {0}, {1}\u00a0punti percentuali di PIL (prodotto interno lordo: il valore di tutto ciò che il paese produce)":
-    "less above all on {0}, {1}\u00a0percentage points of GDP (gross domestic product: the value of everything the country produces)",
-  "Nel {0} l’Italia spende {1}, e {2}.": "In {0}, Italy spends {1}, and {2}.",
-  "Nel {0} l’Italia spende {1}.": "In {0}, Italy spends {1}.",
-  "Nel {0} l’Italia spende rispetto all’UE-27 {1}.": "In {0}, compared with the EU-27, Italy spends {1}.",
-  "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico.":
-    "Gaps in points of GDP: a portal calculation on Eurostat data. Further down, the ranking of the 27 countries, starting with public debt.",
-  "I punti vuoti sono dati provvisori.": "Hollow dots are provisional data.",
-  "I punti vuoti sono segnalati dalla fonte.": "Hollow dots are flagged by the source.",
-  "Le quote sono la spesa totale delle amministrazioni pubbliche (amministrazioni centrali, regionali e locali, enti di previdenza) per funzione COFOG, in percentuale del prodotto interno lordo, come le pubblica Eurostat. Stesso anno per tutti i paesi: il {0}, l’ultimo con tutte le voci per l’Italia e l’UE-27.":
-    "The shares are total general government spending (central, state/regional and local government, social security funds) by COFOG function, as a percentage of gross domestic product, as published by Eurostat. Same year for every country: {0}, the latest with every item for Italy and the EU-27.",
-  "Lo scarto è la quota dell’Italia meno quella dell’UE-27, in punti percentuali di PIL: calcolo del portale sulle cifre pubblicate, con un decimale. Anche l’ordine delle voci è del portale e segue lo scarto.":
-    "The gap is Italy’s share minus the EU-27’s, in percentage points of GDP: a portal calculation on the published figures, with one decimal. The order of the items is also the portal’s and follows the gap.",
-  "L’UE-27 è il totale europeo pubblicato da Eurostat, non la media dei paesi, e comprende l’Italia. Una quota più alta non vuol dire spendere meglio o peggio: dipende anche da quanto è grande il PIL.":
-    "The EU-27 is the European total published by Eurostat, not the average of the countries, and it includes Italy. A higher share does not mean spending better or worse: it also depends on how large GDP is.",
-  "Protezione sociale comprende le pensioni; servizi pubblici generali comprende anche gli interessi sul debito. Le categorie COFOG non coincidono con le missioni del bilancio dello Stato.":
-    "Social protection includes pensions; general public services also includes interest on the debt. The COFOG categories do not match the missions of the State budget.",
   "Ogni punto è il valore che Eurostat pubblica oggi per quell’anno, e la fonte può rivedere anche gli anni passati. Le linee tratteggiate sono aggregati (UE-27, area euro), non paesi. Le linee sottili chiare sono tutti gli altri Stati UE, per vedere dove sta l’Italia nel gruppo: se ne nominano solo il più alto e il più basso nell’ultimo anno, gli altri valori sono nella fonte Eurostat. I paesi che aggiungi prendono una linea propria: Germania, Francia, Spagna e Paesi Bassi con la loro tinta, la stessa su ogni pagina del sito, gli altri in grigio con il nome in fondo alla linea.":
     "Each point is the value Eurostat publishes today for that year, and the source may also revise past years. Dashed lines are aggregates (EU-27, euro area), not countries. The thin light lines are all the other EU countries, to show where Italy sits in the group: only the highest and the lowest in the latest year are named, the other values are in the Eurostat source. Countries you add get a line of their own: Germany, France, Spain and the Netherlands in their own colour, the same on every page of the site, the others in grey with the name at the end of the line.",
   "Valori Eurostat di oggi. UE-27 tratteggiata; in chiaro gli altri Stati, nominati il più alto e il più basso nel {0}.":
@@ -2340,5 +2296,44 @@ export const EN: Readonly<Record<string, string>> = {
   Anni: "Years",
   Inizio: "Start",
   "Imposte sui redditi o profitti delle società (D51B_C2), % del PIL, {0} (Eurostat). (p): dato provvisorio.":
-    "Taxes on the income or profits of corporations (D51B_C2), % of GDP, {0} (Eurostat). (p): provisional value."
+    "Taxes on the income or profits of corporations (D51B_C2), % of GDP, {0} (Eurostat). (p): provisional value.",
+  // /europa sul modello A2 (src/site/europe-page-model.ts).
+  "La spesa pubblica italiana è più alta che negli altri paesi UE?": "Is Italian public spending higher than in other EU countries?",
+  "La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.":
+    "Public spending as a share of GDP since 2000, Italy alongside the EU-27 and the other countries, and the functions that account for the difference. Eurostat data.",
+  "Nel {0} la spesa delle amministrazioni pubbliche era {1} del prodotto interno lordo (PIL) in Italia e {2} nell’UE-27. Stesso anno e stessa definizione per tutti i paesi.":
+    "In {0}, general government spending was {1} of gross domestic product (GDP) in Italy and {2} in the EU-27. Same year and same definition for every country.",
+  "Nessuno degli altri {0} paesi ha una quota più alta.": "None of the other {0} countries has a higher share.",
+  "Un solo paese su {0} ha una quota più alta.": "Only one country out of {0} has a higher share.",
+  "{0} degli altri {1} paesi hanno una quota più alta.": "{0} of the other {1} countries have a higher share.",
+  "Spesa pubblica in Italia in rapporto al PIL, {0}": "Public spending in Italy as a share of GDP, {0}",
+  "Spesa pubblica, % del PIL, {0}: {1} paesi su {2} e l’UE-27": "Public spending, % of GDP, {0}: {1} of {2} countries and the EU-27",
+  "Nel grafico: la quota più alta ({0}) e la più bassa ({1}), {2}, l’Italia": "In the chart: the highest share ({0}) and the lowest ({1}), {2}, Italy",
+  " e i paesi più vicini all’Italia in classifica ({0})": " and the countries closest to Italy in the ranking ({0})",
+  ", con l’UE-27 al suo posto. Tutti i {0} paesi sono nella tabella dei dettagli.":
+    ", with the EU-27 in its place. All {0} countries are in the details table.",
+  "Nessuno dei dati del grafico è segnato come provvisorio da Eurostat.": "None of the values in the chart is marked as provisional by Eurostat.",
+  "L’UE-27 ha il dato dal {0}: prima c’è solo la linea dell’Italia, e quegli anni non entrano nel conto.":
+    "The EU-27 has data from {0}: before that there is only Italy’s line, and those years are not counted.",
+  "Anni in cui la spesa pubblica italiana era sopra quella dell’UE-27, dal {0} al {1}":
+    "Years in which Italian public spending was above the EU-27’s, from {0} to {1}",
+  "Il valore italiano più alto della serie è del {0}: {1} del PIL.": "The highest Italian value in the series is from {0}: {1} of GDP.",
+  " ciascuna": " each",
+  "Poi {0}, {1}.": "Then {0}, {1}.",
+  "Nessuna voce sotto l’UE-27.": "No function below the EU-27.",
+  "Nessuna voce sopra l’UE-27.": "No function above the EU-27.",
+  "Sotto l’UE-27 soprattutto {0}, {1}{2}.": "Below the EU-27 above all {0}, {1}{2}.",
+  "Sopra l’UE-27 soprattutto {0}, {1}{2}.": "Above the EU-27 above all {0}, {1}{2}.",
+  "Differenze nella quota sul PIL, non nella qualità dei servizi.": "Differences in the share of GDP, not in the quality of services.",
+  "{0}, Italia meno UE-27, in punti di PIL, {1}": "{0}, Italy minus EU-27, in points of GDP, {1}",
+  "Italia meno UE-27, per voce, punti di PIL, {0}: le {1} differenze più grandi su {2}":
+    "Italy minus EU-27, by function, points of GDP, {0}: the {1} largest differences of {2}",
+  "Spesa delle amministrazioni pubbliche dei 27 paesi UE nel {0}, % del PIL (Eurostat), dalla quota più alta: la prima è la più alta, non la migliore. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. (p): dato provvisorio.":
+    "General government spending of the 27 EU countries in {0}, % of GDP (Eurostat), from the highest share: first means the highest, not the best. The EU-27, at the bottom, is an aggregate and is not ranked. (p): provisional value.",
+  "{0}\u00a0punti in più": "{0}\u00a0points more",
+  "{0}\u00a0punti in meno": "{0}\u00a0points less",
+  "Spesa pubblica, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non pubblicato.":
+    "Public spending, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not published.",
+  "Spesa pubblica per voce (funzioni COFOG) nel {0}, % del PIL (Eurostat), e la differenza Italia meno UE-27 in punti: calcolo del portale. Dalla differenza più alta.":
+    "Public spending by function (COFOG) in {0}, % of GDP (Eurostat), and the gap Italy minus EU-27 in points: portal calculation. From the largest gap."
 };

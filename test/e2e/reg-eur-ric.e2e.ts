@@ -14,6 +14,7 @@ import {
   firstScreen,
   horizontalOverflow,
   normalizeText,
+  openAllDetails,
   routeSnapshot,
   scrollToTop,
   settle,
@@ -186,6 +187,19 @@ async function openerHeading(page: Page): Promise<{
       previousOfBox: box?.previousElementSibling?.tagName ?? null
     };
   });
+}
+
+// Il colore che il browser risolve per un valore CSS («var(--primary)» → «rgb(…)»): per confrontarlo con
+// il riempimento delle forme di un grafico.
+async function resolvedColor(page: Page, css: string): Promise<string> {
+  return page.evaluate(value => {
+    const probe = document.createElement("span");
+    probe.style.color = value;
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, css);
 }
 
 // ─── REG: /regioni ───────────────────────────────────────────────────────────────────────────
@@ -958,839 +972,332 @@ check(run, "REG-22", "nessuna frase dice quanto pesa l'effetto delle sedi centra
 });
 
 // ─── EUR: /europa ────────────────────────────────────────────────────────────────────────────
+// /europa sul modello A2 (consegna in docs/design/developer-handoff, «Europa»): la spesa delle
+// amministrazioni pubbliche in % del PIL (Eurostat gov_10a_exp, TE e COFOG). Le attese si rifanno qui
+// da europe.json, senza src/site/europe-page-model.ts. Ritirati con il modello A2: EUR-02, EUR-05…14,
+// EUR-15 (le scelte nell'indirizzo), EUR-19, EUR-20, EUR-22…25.
 
-type EurMetric = keyof EuropeSnapshot["series"];
+const EUR_PATH = "/europa";
+const EU27 = "EU27_2020";
+const COUNTRY_CODES: readonly string[] = Object.keys(europe.geographies).filter(code => code !== EU27 && code !== "EA21");
+const COFOG = ["GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
+type Cofog = (typeof COFOG)[number];
 
-const AGGREGATE_CODES: readonly string[] = ["EU27_2020", "EA21"];
-const COUNTRY_CODES: readonly string[] = Object.keys(europe.geographies).filter(code => !AGGREGATE_CODES.includes(code));
-const ITALIAN_NAMES = new Intl.DisplayNames("it", { type: "region" });
-
-// Il nome del paese in italiano: «EL» è la Grecia, ISO la scrive GR.
-function countryName(code: string): string {
-  return must(ITALIAN_NAMES.of(code === "EL" ? "GR" : code), `nome di ${code}`);
-}
-
-function europeValue(metric: EurMetric, unit: "PC_GDP" | "PC_TOT", geo: string, year: number): number | null {
-  const value = europe.series[metric]?.[unit]?.[geo]?.[String(year)]?.value;
+function totalShare(geo: string, year: number): number | null {
+  const value = europe.series.TOTAL?.PC_GDP?.[geo]?.[String(year)]?.value;
   return value === undefined || value === null || !Number.isFinite(value) ? null : value;
 }
 
-// L'ultimo anno in cui tutti i 27 Stati hanno il dato: quello che la pagina sceglie.
-function latestFullYear(metric: EurMetric, unit: "PC_GDP" | "PC_TOT"): number {
-  for (let year = 2030; year >= 2000; year -= 1) {
-    if (COUNTRY_CODES.every(code => europeValue(metric, unit, code, year) !== null)) return year;
-  }
-  throw new E2EError(`Nessun anno comune per ${metric} ${unit}`);
+function cofogShare(code: Cofog, geo: string, year: number): number | null {
+  const value = europe.series[code]?.PC_GDP?.[geo]?.[String(year)]?.value;
+  return value === undefined || value === null || !Number.isFinite(value) ? null : value;
 }
 
-interface EurRank {
-  readonly value: number;
-  readonly rank: number;
-  readonly count: number;
-  readonly topGeo: string;
-  // I codici dei paesi dal valore più alto al più basso (ordine stabile per codice sui pari).
-  readonly order: readonly string[];
+// Il nome di un paese in italiano: «EL» è la Grecia, ISO la scrive GR.
+function countryName(code: string): string {
+  return must(new Intl.DisplayNames("it", { type: "region" }).of(code === "EL" ? "GR" : code), `nome di ${code}`);
 }
-
-// La posizione dell'Italia sulla cifra mostrata a un decimale (come dice la pagina).
-function italyRank(metric: EurMetric, unit: "PC_GDP" | "PC_TOT", year: number): EurRank {
-  const rows = COUNTRY_CODES.flatMap(code => {
-    const value = europeValue(metric, unit, code, year);
-    return value === null ? [] : [{ code, value, key: Math.round(value * 10) }];
-  }).sort((a, b) => b.key - a.key || a.code.localeCompare(b.code));
-  const italy = must(
-    rows.find(row => row.code === "IT"),
-    "l'Italia in classifica"
-  );
-  return {
-    value: italy.value,
-    rank: 1 + rows.filter(row => row.key > italy.key).length,
-    count: rows.length,
-    topGeo: must(rows[0], "il primo paese").code,
-    order: rows.map(row => row.code)
-  };
-}
-
-function percent(value: number): string {
-  return `${italian(value, 1)}%`;
-}
-
-const EUR_DEBT_YEAR = latestFullYear("debt", "PC_GDP");
-const EUR_DEBT = italyRank("debt", "PC_GDP", EUR_DEBT_YEAR);
-const EUR_DEBT_EU = must(europeValue("debt", "PC_GDP", "EU27_2020", EUR_DEBT_YEAR), "debito UE-27");
-
-// La frase d'apertura (66c326a7) è la risposta della prima scheda, «In quali voci l’Italia spende più e meno dell’UE-27?»:
-// dove l'Italia spende più e dove meno dell’UE-27, in punti di PIL, sull'ultimo anno in cui l'Italia e la
-// UE-27 hanno tutte e dieci le voci COFOG. Lo scarto è Italia meno UE-27 sulle cifre a un decimale.
-const SPENDING_FUNCTIONS = ["GF01", "GF02", "GF03", "GF04", "GF05", "GF06", "GF07", "GF08", "GF09", "GF10"] as const;
-type SpendingFunction = (typeof SPENDING_FUNCTIONS)[number];
-
-const SPENDING_NAMES: Readonly<Record<SpendingFunction, string>> = {
-  GF01: "servizi pubblici generali",
-  GF02: "difesa",
-  GF03: "ordine pubblico e sicurezza",
-  GF04: "affari economici",
-  GF05: "protezione dell’ambiente",
-  GF06: "abitazioni e servizi collettivi",
-  GF07: "sanità",
-  GF08: "cultura, ricreazione e religione",
-  GF09: "istruzione",
-  GF10: "protezione sociale"
-};
 
 const tenths = (value: number): number => Math.round(value * 10) / 10;
-
-interface LeadSentence {
-  readonly answer: string;
-  readonly context: string;
+const eurPercent = (value: number): string => `${italian(value, 1)}%`;
+// L'articolo davanti a una percentuale segue la pronuncia del numero: «il 50,4%», «l’8,0%», «lo 0,5%».
+function eurThe(value: number): string {
+  const whole = Math.floor(tenths(Math.abs(value)));
+  const elided = whole === 1 || whole === 8 || whole === 11 || (whole >= 80 && whole <= 89);
+  return `${whole === 0 ? "lo " : elided ? "l’" : "il "}${eurPercent(value)}`;
 }
 
-// «sanità e istruzione», «a, b e c»: i nomi delle voci a pari scarto.
-function joinNames(names: readonly string[]): string {
-  const last = names.at(-1);
-  if (last === undefined || names.length === 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} e ${last}`;
-}
-
-// La risposta dell'apertura, ricalcolata qui da europe.json senza il codice del sito.
-function expectedLead(): LeadSentence {
-  const complete = Object.keys(europe.series.GF01?.PC_GDP?.["IT"] ?? {})
-    .map(Number)
-    .filter(year => SPENDING_FUNCTIONS.every(fn => europeValue(fn, "PC_GDP", "IT", year) !== null && europeValue(fn, "PC_GDP", "EU27_2020", year) !== null))
-    .sort((a, b) => a - b);
-  const year = must(complete.at(-1), "un anno con tutte e dieci le voci");
-  const gaps = SPENDING_FUNCTIONS.map(fn => ({
-    fn,
-    gap: tenths(tenths(must(europeValue(fn, "PC_GDP", "IT", year), `${fn} Italia`)) - tenths(must(europeValue(fn, "PC_GDP", "EU27_2020", year), `${fn} UE-27`)))
-  })).sort((a, b) => b.gap - a.gap || SPENDING_FUNCTIONS.indexOf(a.fn) - SPENDING_FUNCTIONS.indexOf(b.fn));
-  const top = Math.max(...gaps.map(row => row.gap));
-  const bottom = Math.min(...gaps.map(row => row.gap));
-  assert.ok(top > 0 && bottom < 0, "serve uno scarto positivo e uno negativo per la frase intera");
-  // 3e1eebea: la cifra segue il nome dopo una virgola e PIL è sciolto la prima volta, dopo «punti
-  // percentuali di PIL» (AGENTS.md, punto 4); la seconda cifra dice solo «punti».
-  const part = (gap: number, wording: string, unit: string, gloss: string): string => {
-    const functions = gaps.filter(row => row.gap === gap).map(row => row.fn);
-    const each = functions.length > 1 ? " ciascuna" : "";
-    return `${wording} ${joinNames(functions.map(fn => SPENDING_NAMES[fn]))}, ${signed(gap, 1)} ${unit}${each}${gloss}`;
-  };
-  const pil = " (prodotto interno lordo: il valore di tutto ciò che il paese produce)";
-  return {
-    answer: `Nel ${year} l’Italia spende più dell’UE-27 ${part(top, "soprattutto in", "punti percentuali di PIL", pil)}, e ${part(bottom, "meno soprattutto in", "punti", "")}.`,
-    context: "Scarti in punti di PIL: calcolo del portale su dati Eurostat. Più sotto, la classifica dei 27 Stati a partire dal debito pubblico."
-  };
-}
-
-const EUR_LEAD = expectedLead();
-
-check(run, "EUR-01", "l'h1 è la domanda, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
-  for (const lang of ["it", "en"] as const) {
-    const page = await open("/europa", { lang });
-    const heading = await openerHeading(page);
-    assert.equal(normalizeText(heading.h1), lang === "it" ? "E rispetto ai francesi? Ai tedeschi?" : "And compared with the French? The Germans?");
-    assert.deepEqual(heading.children, ["p.eyebrow", "h1"], `${lang}: nel contenitore dell'h1 solo l'occhiello, subito prima`);
-    assert.equal(
-      normalizeText(heading.eyebrow),
-      lang === "it" ? "Eurostat · 27 Stati UE" : "Eurostat · 27 EU countries",
-      `${lang}: l'occhiello dice fonte · ambito`
-    );
-    assert.equal(heading.previousOfBox, null, `${lang}: niente prima del contenitore dell'h1`);
-  }
-});
-
-check(run, "EUR-02", "la prima frase è la risposta in grassetto (dove spendiamo più e meno dell’UE-27), scritta dai dati già nell'HTML", async ({ open }) => {
-  const page = await open("/europa");
-  const lead = plain(await page.locator("[data-europe-lead]").innerText());
-  assert.ok(lead.startsWith(EUR_LEAD.answer), `attesa «${EUR_LEAD.answer}», letta «${lead}»`);
-  assert.ok(lead.includes(EUR_LEAD.context), `manca «${EUR_LEAD.context}»: ${lead}`);
-  assert.equal(plain(await page.locator("[data-europe-lead] b").innerText()), EUR_LEAD.answer, "la risposta è in grassetto");
-  // La risposta è già nell'HTML (D33), scritta dallo snapshot (npm run build:leads): la stessa frase
-  // che la pagina mostra, non un testo di riserva rimasto indietro.
-  const staticHtml = await readFile(new URL("../../public/europa.html", import.meta.url), "utf8");
-  const prerendered = must(/<b data-lead="europe">([^<]*)<\/b>/.exec(staticHtml)?.[1], "la risposta nell'HTML statico");
-  assert.equal(plain(prerendered), EUR_LEAD.answer, "la frase dell'HTML statico è quella dei dati");
-});
-
-// Il PIL si scioglie la prima volta che compare (AGENTS.md p.4; DEB-03, CRE-02). Era parte di EUR-02: a sé,
-// perché il resto della frase non dipende da lei.
-check(run, "EUR-02", "la prima volta che compare, il PIL è sciolto («prodotto interno lordo»)", async ({ open }) => {
-  const page = await open("/europa");
-  const lead = plain(await page.locator("[data-europe-lead]").innerText());
-  assert.match(lead, /prodotto interno lordo/, `il PIL non è sciolto nella frase d'apertura: ${lead}`);
-});
-
-// La scheda della classifica su /europa e i suoi dettagli (D38): lì stanno anno, misura e tabella.
-const EUR_RANKING = "#europe-comparison-classifica";
-const EUR_HISTORY = "#europe-comparison-storia";
-
-async function openRankingDetails(page: Page): Promise<void> {
-  await openCardDetails(page, EUR_RANKING);
-}
-
-// Una cifra di /europa senza la segnalazione della fonte che può seguirla («4,0% [p]» → «4,0%»).
-function withoutFlag(text: string): string {
-  return plain(text).replace(/\s\[[^\]]*\]$/, "");
-}
-
-// Il valore dell'Italia come lo scrive la tabella della classifica, nei dettagli.
-async function italyCell(page: Page): Promise<string> {
-  return withoutFlag(
-    await page
-      .locator(`${EUR_RANKING} .europe-ranking-table tbody tr.is-italy td`)
-      .last()
-      .evaluate(cell => cell.textContent)
-  );
-}
-
-check(
-  run,
-  "EUR-03",
-  "a 390×844 nessun comando fra titolo e risposta; nella scheda una fila sola di comandi («Voce») sopra le barre, poi la didascalia, poi i dettagli con anno e misura",
-  async ({ open }) => {
-    const page = await open("/europa", FIRST_SCREEN);
-    const screen = await firstScreen(page);
-    assert.deepEqual(screen.controlsBeforeAnswer, []);
-    assert.equal(screen.answerInFirstScreen, true);
-    // D38: niente riquadro della risposta nella scheda (la frase in cima la dice già).
-    assert.equal(await page.locator(".europe-answer").count(), 0, "nessun riquadro della risposta separato");
-    const layout = await page.evaluate(card => {
-      const article = document.querySelector(card);
-      const top = (selector: string): number => article?.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN;
-      const rows = [...(article?.querySelectorAll(".playground-controls") ?? [])];
-      return {
-        rows: rows.length,
-        rowControls: rows[0]?.querySelectorAll("select, button, input").length ?? 0,
-        rowLabel: rows[0]?.querySelector(".field-box > span")?.textContent ?? "",
-        controls: top(".playground-controls"),
-        bars: top("[data-bars]"),
-        caption: top("[data-ranking-caption]"),
-        details: top(":scope > details.card-details"),
-        yearInDetails: article?.querySelector('details.card-details [data-control="year"]') !== null,
-        unitsInDetails: article?.querySelector("details.card-details [data-unit-switch]") !== null
-      };
-    }, EUR_RANKING);
-    assert.equal(layout.rows, 1, "una fila di comandi");
-    assert.equal(layout.rowControls, 1, "un comando solo nella fila");
-    assert.equal(layout.rowLabel, "Voce");
-    assert.ok(
-      layout.controls < layout.bars && layout.bars < layout.caption && layout.caption < layout.details,
-      `ordine voce, barre, didascalia, dettagli: ${JSON.stringify(layout)}`
-    );
-    assert.equal(layout.yearInDetails && layout.unitsInDetails, true, "anno e misura stanno nei dettagli");
-  }
+// L'ultimo anno che hanno tutti i 27 paesi e l'UE-27.
+const EUR_YEAR = ((): number => {
+  for (let year = 2030; year >= 2000; year -= 1) if ([...COUNTRY_CODES, EU27].every(geo => totalShare(geo, year) !== null)) return year;
+  throw new E2EError("Nessun anno comune della spesa totale");
+})();
+const EUR_ITALY = must(totalShare("IT", EUR_YEAR), "spesa italiana");
+const EUR_EU = must(totalShare(EU27, EUR_YEAR), "spesa UE-27");
+const EUR_RANKING = COUNTRY_CODES.map(geo => ({ geo, value: must(totalShare(geo, EUR_YEAR), geo) })).sort(
+  (a, b) => b.value - a.value || a.geo.localeCompare(b.geo)
 );
+
+// L'ultimo anno in cui l'Italia e l'UE-27 hanno tutte e dieci le voci, e le differenze sulle cifre pubblicate.
+const EUR_COFOG_YEAR = ((): number => {
+  for (let year = 2030; year >= 2000; year -= 1)
+    if (COFOG.every(code => cofogShare(code, "IT", year) !== null && cofogShare(code, EU27, year) !== null)) return year;
+  throw new E2EError("Nessun anno con tutte le voci COFOG");
+})();
+const EUR_GAPS = COFOG.map(code => ({
+  code,
+  gap: tenths(must(cofogShare(code, "IT", EUR_COFOG_YEAR), code) - must(cofogShare(code, EU27, EUR_COFOG_YEAR), code))
+}));
+
+// «+1,8 punti», «−0,7 punti», «±0,0 punti».
+const eurPoints = (value: number): string => `${value > 0 ? "+" : value < 0 ? MINUS : "±"}${italian(Math.abs(value), 1)} punti`;
+
+check(run, "EUR-01", "l'h1 è la domanda del menu, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
+  for (const lang of ["it", "en"] as const) {
+    const page = await open(EUR_PATH, { lang });
+    const heading = await openerHeading(page);
+    assert.equal(
+      normalizeText(heading.h1),
+      lang === "it" ? "La spesa pubblica italiana è più alta che negli altri paesi UE?" : "Is Italian public spending higher than in other EU countries?"
+    );
+    assert.equal((await firstScreen(page)).menuQuestion, normalizeText(heading.h1), `${lang}: la domanda del menu`);
+    assert.deepEqual(heading.children.slice(0, 2), ["p.eyebrow", "h1"], `${lang}: l'occhiello subito prima dell'h1`);
+    assert.match(normalizeText(heading.eyebrow), /^Eurostat · /, `${lang}: l'occhiello dice la fonte`);
+  }
+});
+
+check(run, "EUR-26", "la prima frase dà la spesa pubblica dell'Italia e dell'UE-27 nello stesso anno, con il PIL sciolto, già nell'HTML", async ({ open }) => {
+  const expected = `Nel ${String(EUR_YEAR)} la spesa delle amministrazioni pubbliche era ${eurThe(EUR_ITALY)} del prodotto interno lordo (PIL) in Italia e ${eurThe(EUR_EU)} nell’UE-27. Stesso anno e stessa definizione per tutti i paesi.`;
+  const page = await open(EUR_PATH);
+  assert.equal(plain(await page.locator("#europa-intro-answer").innerText()), expected);
+  const staticHtml = await readFile(new URL("../../public/europa.html", import.meta.url), "utf8");
+  const prerendered = must(/<b id="europa-intro-answer" data-lead="eu-lead">([^<]*)<\/b>/.exec(staticHtml)?.[1], "la frase nell'HTML statico");
+  assert.equal(plain(prerendered), plain(await page.locator("#europa-intro-answer").innerText()), "la frase dell'HTML è quella dei dati");
+});
+
+check(run, "EUR-03", "a 390×844 il primo schermo ha h1 e frase, e prima della frase nessun comando", async ({ open }) => {
+  const screen = await firstScreen(await open(EUR_PATH, FIRST_SCREEN));
+  assert.deepEqual(screen.controlsBeforeAnswer, []);
+  assert.equal(screen.answerInFirstScreen, true);
+});
 
 check(run, "EUR-04", "in inglese a 390 px la risposta sta nella prima schermata", async ({ open }) => {
-  const page = await open("/europa", { ...FIRST_SCREEN, lang: "en" });
-  const screen = await firstScreen(page);
-  assert.equal(screen.answerInFirstScreen, true, `la frase finisce a ${screen.answerBottom} px`);
+  const screen = await firstScreen(await open(EUR_PATH, { ...FIRST_SCREEN, lang: "en" }));
+  assert.equal(screen.answerInFirstScreen, true, `la frase finisce a ${String(screen.answerBottom)} px`);
 });
 
-// Le 13 voci del menu: valore dell'opzione e nome letto dalla pagina.
-async function metricOptions(page: Page): Promise<readonly { readonly value: string; readonly label: string }[]> {
-  return page
-    .locator('select[data-control="metric"] option')
-    .evaluateAll(options => options.map(option => ({ value: option instanceof HTMLOptionElement ? option.value : "", label: option.textContent.trim() })));
-}
-
-function isEurMetric(value: string): value is EurMetric {
-  return Object.keys(europe.series).includes(value);
-}
-
-async function pickMetric(page: Page, value: string): Promise<void> {
-  await page.locator('select[data-control="metric"]').selectOption(value);
-  await settle(page);
-}
-
-// La posizione scritta sulla riga dell'Italia nelle barre («2», «11=»), letta come numero.
-async function italyPositionInBars(page: Page): Promise<number> {
-  const measure = await measureBars(page);
-  const italyLabel = must(
-    rowLabels(measure).find(label => label.text === "Italia"),
-    "il nome dell'Italia nelle barre"
-  );
-  const position = must(
-    positionLabels(measure).find(label => Math.abs(label.top - italyLabel.top) < 4),
-    "la posizione sulla riga dell'Italia"
-  );
-  return Number.parseInt(position.text, 10);
-}
-
-check(
-  run,
-  "EUR-05",
-  "cambiare «Voce» porta classifica e serie storica alla voce scelta; la frase in cima, che non dipende dalla voce, resta",
-  async ({ open }) => {
-    const page = await open("/europa");
-    const options = await metricOptions(page);
-    assert.equal(plain(await page.locator(`${EUR_RANKING} .playground-controls .field-box > span`).innerText()), "Voce");
-    assert.equal(options.length, 13);
-    // Dal 66c326a7 la frase in cima è la risposta della prima scheda (spesa per funzione) e non segue la
-    // voce della classifica: la scrive npm run build:leads e la pagina non la riscrive.
-    const lead = plain(await page.locator("[data-europe-lead]").innerText());
-    assert.ok(lead.startsWith(EUR_LEAD.answer), `la frase d'apertura: ${lead}`);
-    for (const option of options) {
-      if (option.value === "debt") continue;
-      await pickMetric(page, option.value);
-      assert.ok(isEurMetric(option.value), option.value);
-      const year = Number(await page.locator('select[data-control="year"]').inputValue());
-      const expected = italyRank(option.value, "PC_GDP", year);
-      assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, `${option.label}: la frase in cima non cambia con la voce`);
-      // Senza la frase che diceva «il secondo valore più alto», la posizione dell'Italia la dicono le barre.
-      assert.equal(await italyPositionInBars(page), expected.rank, `${option.label}: la posizione dell'Italia sulla sua riga`);
-      // D38: la cifra dell'Italia sta sulla sua barra e nella tabella dei dettagli; la didascalia nomina la voce.
-      const barTexts = (await textsOf(page.locator(`${EUR_RANKING} [data-bars] svg text`))).map(withoutFlag);
-      assert.ok(barTexts.includes(percent(expected.value)), `${option.label}: la barra dell'Italia dice ${percent(expected.value)}: ${barTexts.join(" | ")}`);
-      assert.equal(await italyCell(page), percent(expected.value), `${option.label}: la riga dell'Italia nella tabella`);
-      assert.ok(plain(await page.locator("[data-ranking-caption]").innerText()).startsWith(option.label), `${option.label}: la classifica`);
-      // Il titolo della scheda storica è una domanda («Com'è cambiato dal 2000?», D38): la voce la nomina
-      // la didascalia sotto il grafico, che si legge anche con la serie chiusa.
-      assert.ok(
-        plain(await page.locator("[data-history-caption]").evaluate(element => element.textContent)).startsWith(option.label),
-        `${option.label}: la serie storica`
-      );
-    }
-  }
-);
-
-check(run, "EUR-06", "cambiare «Anno» (nei dettagli) porta la classifica a quell'anno", async ({ open }) => {
-  const page = await open("/europa");
-  await openRankingDetails(page);
-  await page.locator('select[data-control="year"]').selectOption("2020");
-  await settle(page);
-  const expected = italyRank("debt", "PC_GDP", 2020);
-  assert.equal(await italyCell(page), percent(expected.value));
-  assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /, 2020: /);
-  // La frase in cima non dipende dall'anno della classifica (66c326a7): resta l'anno della spesa per funzione.
-  assert.ok(plain(await page.locator("[data-europe-lead]").innerText()).startsWith(EUR_LEAD.answer), "la frase in cima resta quella dei dati");
-  // Una voce che non ha l'anno scelto: la pagina passa all'ultimo anno comune.
-  await page.locator('select[data-control="year"]').selectOption("2025");
-  await pickMetric(page, "pensions");
-  const common = latestFullYear("pensions", "PC_GDP");
-  assert.ok(common < 2025, "le pensioni non arrivano al 2025: serve per la prova");
-  assert.equal(await page.locator('select[data-control="year"]').inputValue(), String(common));
-  assert.equal(await italyCell(page), percent(italyRank("pensions", "PC_GDP", common).value));
-});
-
-toConfirm(run, "EUR-06", "il passaggio all'ultimo anno comune dice quale anno e perché", async ({ open, observe }) => {
-  const page = await open("/europa");
-  await pickMetric(page, "pensions");
-  const announcement = plain(await page.locator("[data-announcement]").innerText());
-  observe("avviso", announcement);
-  assert.match(announcement, /Anno aggiornato da 2025 a \d{4}: è l’ultimo anno comune disponibile per questa selezione\./);
-});
-
-check(run, "EUR-07", "le pillole della misura (nei dettagli) cambiano classifica e didascalia; la scelta ha aria-pressed", async ({ open }) => {
-  const page = await open("/europa");
-  await pickMetric(page, "GF07");
-  await openRankingDetails(page);
-  const year = Number(await page.locator('select[data-control="year"]').inputValue());
-  const pressed = async (unit: string): Promise<string | null> => page.locator(`[data-europe-unit="${unit}"]`).getAttribute("aria-pressed");
-  assert.equal(await pressed("gdp"), "true");
-  // La frase in cima (spesa per funzione, 66c326a7) non segue la misura della classifica: resta uguale.
-  const lead = plain(await page.locator("[data-europe-lead]").innerText());
-  assert.ok(lead.startsWith(EUR_LEAD.answer), `la frase d'apertura: ${lead}`);
-  await page.locator('[data-europe-unit="spending"]').click();
-  await settle(page);
-  assert.equal(await pressed("spending"), "true");
-  assert.equal(await pressed("gdp"), "false");
-  const expected = italyRank("GF07", "PC_TOT", year);
-  assert.equal(await italyCell(page), percent(expected.value));
-  assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /% della spesa pubblica totale/);
-  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "la frase in cima non cambia con la misura");
-  await page.locator('[data-europe-unit="perCapita"]').click();
-  await settle(page);
-  assert.equal(await pressed("perCapita"), "true");
-  assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /Euro per abitante/);
-  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "e nemmeno con gli euro per abitante");
-  assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /calcolo del portale/);
-});
-
-const NO_SHARE_METRICS = ["debt", "TOTAL", "pensions"] as const;
-
-// D38 ha tolto la nota «% della spesa» accanto alle pillole: resta la pillola nascosta.
-check(run, "EUR-08", "per debito, spesa totale e pensioni la pillola della quota sulla spesa non si mostra, in italiano e in inglese", async ({ open }) => {
-  for (const lang of ["it", "en"] as const) {
-    const page = await open("/europa", { lang });
-    await openRankingDetails(page);
-    for (const metric of NO_SHARE_METRICS) {
-      await pickMetric(page, metric);
-      assert.equal(await page.locator('[data-europe-unit="spending"]').isVisible(), false, `${lang} ${metric}: la pillola non si vede`);
-      assert.equal(await page.locator('[data-europe-unit="gdp"]').isVisible(), true, `${lang} ${metric}: le altre pillole sì`);
-    }
-    await pickMetric(page, "GF07");
-    assert.equal(await page.locator('[data-europe-unit="spending"]').isVisible(), true, `${lang}: per la sanità la pillola c'è`);
-  }
-});
-
-toConfirm(
-  run,
-  "EUR-08",
-  "se la quota sulla spesa era scelta, passando al debito la misura torna alla quota sul PIL e la pagina lo dice",
-  async ({ open, observe }) => {
-    const page = await open("/europa");
-    await pickMetric(page, "GF07");
-    await openRankingDetails(page);
-    await page.locator('[data-europe-unit="spending"]').click();
-    await pickMetric(page, "debt");
-    assert.equal(await page.locator('[data-europe-unit="gdp"]').getAttribute("aria-pressed"), "true");
-    const announcement = plain(await page.locator("[data-announcement]").innerText());
-    observe("avviso", announcement);
-    assert.match(announcement, /Misura aggiornata a % del PIL: la quota sulla spesa totale non si applica a questo indicatore\./);
-  }
-);
-
-// Il colore di un valore CSS (anche var(--x)) nella forma che il browser calcola, per confrontarlo con un fill SVG.
-async function resolvedColor(page: Page, css: string): Promise<string> {
-  return page.evaluate(value => {
-    const probe = document.createElement("span");
-    probe.style.color = value;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, css);
-}
-
-interface BarsMeasure {
-  readonly svgWidth: number;
-  readonly labels: readonly { readonly text: string; readonly weight: string; readonly size: string; readonly left: number; readonly top: number }[];
-  readonly shapes: readonly {
-    readonly fill: string;
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-    readonly dashed: boolean;
-  }[];
-}
-
-async function measureBars(page: Page): Promise<BarsMeasure> {
-  return page.locator("[data-bars] svg").evaluate(svg => {
-    const labels = [...svg.querySelectorAll("text")]
-      .filter(text => text.textContent.trim() !== "")
-      .map(text => {
-        const style = getComputedStyle(text);
-        const rect = text.getBoundingClientRect();
-        return { text: text.textContent.trim(), weight: style.fontWeight, size: style.fontSize, left: rect.left, top: rect.top + rect.height / 2 };
-      });
-    const base = svg.getBoundingClientRect();
-    const shapes = [...svg.querySelectorAll("path")].map(path => {
-      const box = path.getBoundingClientRect();
-      const probe = document.createElement("span");
-      probe.style.color = path.getAttribute("fill") ?? "none";
-      document.body.append(probe);
-      const fill = getComputedStyle(probe).color;
-      probe.remove();
-      return {
-        fill,
-        x: box.left - base.left,
-        y: box.top + box.height / 2,
-        width: box.width,
-        height: box.height,
-        dashed: path.hasAttribute("stroke-dasharray")
-      };
+check(run, "EUR-27", "in ordine le tre domande, numerate, senza scheda scura, poi «Continua» e le altre domande del gruppo", async ({ open }) => {
+  const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
+  const order = ["#europa-intro-answer", "#spesa-ue", "#storia", "#funzioni", ".related-questions"];
+  const positions = await page.evaluate(selectors => {
+    const nodes = selectors.map(selector => document.querySelector(selector));
+    return nodes.map((node, index) => {
+      const next = nodes[index + 1];
+      if (node === null) return "manca";
+      if (next === undefined) return "ultimo";
+      if (next === null) return "manca il successivo";
+      return node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? "prima" : "dopo";
     });
-    return { svgWidth: base.width, labels, shapes };
-  });
-}
-
-const POSITION = /^\d+=?$/;
-
-// La riga di buco della classifica breve (D38): «… altri 6 paesi …», «… un altro paese …».
-const GAP_ROW = /^… .* …$/;
-
-// Le etichette dei paesi nelle barre: tutto tranne le cifre, le posizioni, il riferimento UE-27 e le righe di buco.
-function rowLabels(measure: BarsMeasure): BarsMeasure["labels"] {
-  return measure.labels.filter(label => !/[%€]/.test(label.text) && label.text !== "UE-27" && !POSITION.test(label.text) && !GAP_ROW.test(label.text));
-}
-
-// Le posizioni scritte accanto ai nomi («1», «2=»).
-function positionLabels(measure: BarsMeasure): BarsMeasure["labels"] {
-  return measure.labels.filter(label => POSITION.test(label.text));
-}
-
-// Un peso e una misura sola per tutte le etichette di un tipo: l'Italia non pesa più degli altri.
-function styles(labels: BarsMeasure["labels"]): string[] {
-  return [...new Set(labels.map(label => `${label.weight}/${label.size}`))];
-}
-
-check(
-  run,
-  "EUR-09",
-  "nomi e posizioni hanno tutti lo stesso peso; l'Italia si riconosce dal pallino e dalla fascia larga quanto il grafico",
-  async ({ open }) => {
-    const page = await open("/europa");
-    const measure = await measureBars(page);
-    const labels = rowLabels(measure);
-    // Cinque righe della classifica breve più l'ultimo paese, dopo la riga di buco (integrazione aaf06e26).
-    const rows = closedRanking(EUR_DEBT.order).length;
-    assert.ok(rows > 5, "la classifica breve: cinque righe e l'ultimo paese");
-    assert.equal(labels.length, rows, "i nomi");
-    assert.equal(positionLabels(measure).length, rows, "le posizioni");
-    assert.deepEqual(styles(labels).length, 1, `tutti i nomi con lo stesso peso e la stessa misura: ${styles(labels).join(", ")}`);
-    assert.deepEqual(
-      styles(positionLabels(measure)).length,
-      1,
-      `tutte le posizioni con lo stesso peso e la stessa misura: ${styles(positionLabels(measure)).join(", ")}`
-    );
-    const italyLabel = must(
-      labels.find(label => label.text === "Italia"),
-      "il nome dell'Italia"
-    );
-    const primary = await resolvedColor(page, "var(--primary)");
-    const band = await resolvedColor(page, "var(--row-italy)");
-    const dot = measure.shapes.find(shape => shape.fill === primary && shape.width < 12 && Math.abs(shape.y - italyLabel.top) < 4);
-    assert.ok(dot !== undefined, "il pallino azzurro accanto al nome dell'Italia");
-    const stripe = measure.shapes.find(shape => shape.fill === band && Math.abs(shape.y - italyLabel.top) < 4);
-    assert.ok(stripe !== undefined, "la fascia della riga dell'Italia");
-    assert.ok(stripe.width >= measure.svgWidth - 12, `la fascia è larga quanto il grafico: ${Math.round(stripe.width)} su ${Math.round(measure.svgWidth)} px`);
-    assert.ok(stripe.x <= 8, "la fascia parte dal bordo sinistro, nomi compresi");
-  }
-);
-
-check(run, "EUR-18", "il nome dell'Italia ha lo stesso peso degli altri paesi, anche quando non è fra i primi cinque", async ({ open }) => {
-  const page = await open("/europa");
-  for (const metric of ["debt", "GF07"]) {
-    await pickMetric(page, metric);
-    const measure = await measureBars(page);
-    const labels = rowLabels(measure);
-    assert.ok(
-      labels.some(label => label.text === "Italia"),
-      `${metric}: l'Italia è in classifica`
-    );
-    assert.equal(styles(labels).length, 1, `${metric}: un peso solo per tutti i nomi: ${styles(labels).join(", ")}`);
-    assert.equal(styles(positionLabels(measure)).length, 1, `${metric}: un peso solo per tutte le posizioni: ${styles(positionLabels(measure)).join(", ")}`);
-  }
+  }, order);
+  assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"]);
+  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"]);
+  assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), [
+    "È sempre stato così?",
+    "In quali voci si concentra la differenza?"
+  ]);
+  assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
 });
 
-// D38 ha tolto la riga «Differenza Italia-UE27» e il riquadro della risposta: il valore UE-27 lo dice
-// la frase in cima, la linea tratteggiata porta il nome, la scheda non ripete la cifra.
 check(
   run,
-  "EUR-10",
-  "la linea tratteggiata è etichettata UE-27; il valore UE-27 sta solo nella didascalia della tabella (nei dettagli), la scheda non lo ripete sotto le barre",
+  "EUR-28",
+  "domanda 1: la quota italiana, otto righe dichiarate (sette paesi e l'UE-27) su una scala da zero, il limite di lettura visibile, i 27 in tabella",
   async ({ open }) => {
-    const page = await open("/europa");
-    const measure = await measureBars(page);
-    assert.equal(measure.shapes.filter(shape => shape.dashed).length, 1, "una linea tratteggiata");
-    assert.ok(
-      measure.labels.some(label => label.text === "UE-27"),
-      "la linea è etichettata UE-27"
+    const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#spesa-ue");
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), eurPercent(EUR_ITALY));
+    assert.ok(plain(await card.locator(".playground-answer span").innerText()).endsWith(String(EUR_YEAR)));
+    const higher = EUR_RANKING.filter(row => row.value > EUR_ITALY).length;
+    assert.match(
+      plain(await card.locator(".playground-answer small").innerText()),
+      new RegExp(`punti percentuali (sopra|sotto)\\. ${String(higher)} degli altri 26 paesi`)
     );
-    // Dal 66c326a7 la frase in cima parla della spesa per funzione e non cita il debito UE-27.
-    assert.ok(
-      !plain(await page.locator("[data-europe-lead]").innerText()).includes(percent(EUR_DEBT_EU)),
-      "la frase in cima non ripete il valore della classifica"
+    const names = (await card.locator(".bar-row-name").allInnerTexts()).map(plain);
+    assert.equal(names.length, 8, "otto righe");
+    for (const name of [
+      "Italia",
+      "UE-27",
+      "Francia",
+      "Germania",
+      "Spagna",
+      countryName(must(EUR_RANKING[0], "primo").geo),
+      countryName(must(EUR_RANKING.at(-1), "ultimo").geo)
+    ])
+      assert.ok(names.includes(name), `${name} fra le righe`);
+    assert.match(plain(await card.locator(".chart-panel h3").innerText()), /7 paesi su 27 e l’UE-27$/, "la selezione è nel titolo");
+    assert.match(plain(await card.locator(".bar-reference-note").innerText()), /Tutti i 27 paesi sono nella tabella/);
+    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "una barra sola in primario");
+    assert.equal(await card.locator(".bar-row-bar.is-aggregate").count(), 1, "l'UE-27 a righe");
+    // Le barre partono da zero, sulla stessa scala: la larghezza è il valore sul limite scritto sotto.
+    const limit = Number(
+      plain(await card.locator(".bar-scale > span").last().innerText())
+        .split("%")[0]
+        ?.replace(",", ".")
     );
-    const caption = plain(await page.locator("[data-ranking-caption]").innerText());
-    assert.ok(!caption.includes(italian(EUR_DEBT_EU, 1)), `la didascalia non ripete la cifra: ${caption}`);
-    assert.equal(await page.locator("[data-benchmark]").count(), 0, "niente riga dello scarto");
-    await openRankingDetails(page);
-    assert.match(plain(await page.locator(".europe-ranking-table caption").innerText()), new RegExp(`UE-27 nel complesso: ${percent(EUR_DEBT_EU)}`));
+    assert.ok(EUR_RANKING.every(row => row.value <= limit) && EUR_EU <= limit, `la scala (${String(limit)}) contiene tutti`);
+    const shares = await card
+      .locator(".bar-row-track")
+      .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
+    const figures = (await card.locator(".bar-row-figure").allInnerTexts()).map(text => Number(plain(text).split("%")[0]?.replace(",", ".")));
+    shares.forEach((share, index) => {
+      assert.ok(Math.abs(share - must(figures[index], "cifra") / limit) < 0.01, `riga ${String(index + 1)}: ${share.toFixed(3)}`);
+    });
+    const callout = card.locator(".card-callout");
+    assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
+    assert.match(plain(await callout.innerText()), /non quella del bilancio dello Stato/);
+    await openCardDetails(page, "#spesa-ue");
+    assert.equal(await card.locator('[data-europe-table="countries"] tbody tr').count(), 28, "i 27 paesi e, in fondo, l'UE-27");
   }
 );
 
-// I nomi dei paesi scritti nelle barre, dall'alto in basso.
-function barNames(measure: BarsMeasure): string[] {
-  return [...rowLabels(measure)].sort((a, b) => a.top - b.top).map(label => label.text);
-}
-
-// I paesi della domanda della pagina: stanno sempre nella classifica chiusa (D22).
-const EUR_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
-
-// La classifica chiusa: Italia, Francia e Germania, e fino a cinque righe i primi della
-// classifica, tutti nell'ordine vero; in fondo l'ultimo paese, dopo una riga di buco, così si vede
-// tutto il ventaglio dei valori (integrazione aaf06e26).
-function closedRanking(order: readonly string[]): string[] {
-  const picked = new Set(EUR_ANCHORS.filter(code => order.includes(code)));
-  for (const code of order) {
-    if (picked.size >= 5) break;
-    picked.add(code);
-  }
-  const last = order.at(-1);
-  if (last !== undefined) picked.add(last);
-  return order.filter(code => picked.has(code)).map(countryName);
-}
-
 check(
   run,
-  "EUR-11",
-  "cinque righe (Italia, Francia, Germania e i primi della classifica, nell'ordine vero) e l'ultimo paese, una riga «… altri N paesi …» dove la classifica salta dei posti; la tabella dei dettagli ne ha 27",
+  "EUR-30",
+  "domanda 2: gli anni sopra l'UE-27 contati dove ci sono tutti e due i dati; la linea dell'UE-27 comincia dove comincia il suo dato",
   async ({ open }) => {
-    // Le righe di buco attese fra i paesi della classifica breve, dall'alto in basso.
-    const gaps = (order: readonly string[]): string[] => {
-      const shown = closedRanking(order);
-      const names = order.map(countryName);
-      return shown.slice(1).flatMap((name, index) => {
-        const skipped = names.indexOf(name) - names.indexOf(must(shown[index], "riga precedente")) - 1;
-        return skipped === 0 ? [] : [skipped === 1 ? "… un altro paese …" : `… altri ${skipped} paesi …`];
+    const years = Object.keys(europe.series.TOTAL?.PC_GDP?.["IT"] ?? {})
+      .map(Number)
+      .sort((a, b) => a - b);
+    const both = years.filter(year => totalShare("IT", year) !== null && totalShare(EU27, year) !== null);
+    const above = both.filter(year => must(totalShare("IT", year), "IT") > must(totalShare(EU27, year), "UE")).length;
+    const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#storia");
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), `${String(above)} su ${String(both.length)}`);
+    await page.locator("#europe-history-chart svg").waitFor();
+    const lines = await page.evaluate(() => {
+      const library: unknown = Reflect.get(window, "echarts");
+      const node = document.getElementById("europe-history-chart");
+      if (
+        node === null ||
+        typeof library !== "object" ||
+        library === null ||
+        !("getInstanceByDom" in library) ||
+        typeof library.getInstanceByDom !== "function"
+      )
+        return [];
+      const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
+      if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return [];
+      const option: unknown = Reflect.apply(instance.getOption, instance, []);
+      const series: unknown = typeof option === "object" && option !== null && "series" in option ? option.series : null;
+      if (!Array.isArray(series)) return [];
+      return series.map((item: unknown) => {
+        const id = typeof item === "object" && item !== null && "id" in item ? String(item.id) : "";
+        const raw: unknown = typeof item === "object" && item !== null && "data" in item ? item.data : [];
+        return { id, data: Array.isArray(raw) ? raw.map((value: unknown) => (typeof value === "number" ? value : null)) : [] };
       });
-    };
-    const gapLabels = (measure: BarsMeasure): string[] =>
-      measure.labels
-        .filter(label => GAP_ROW.test(label.text))
-        .sort((a, b) => a.top - b.top)
-        .map(label => label.text);
-    const page = await open("/europa");
-    const debt = await measureBars(page);
-    assert.deepEqual(barNames(debt), closedRanking(EUR_DEBT.order), "debito: i paesi della domanda e i primi della classifica");
-    assert.deepEqual(gapLabels(debt), gaps(EUR_DEBT.order), "debito: le righe di buco");
-    assert.ok(gaps(EUR_DEBT.order).length > 0, "il debito salta dei posti: serve per la prova");
-    const gfYear = latestFullYear("GF07", "PC_GDP");
-    const health = italyRank("GF07", "PC_GDP", gfYear);
-    await pickMetric(page, "GF07");
-    const healthBars = await measureBars(page);
-    const closedHealth = barNames(healthBars);
-    assert.deepEqual(closedHealth, closedRanking(health.order), "sanità: i paesi della domanda e i primi della classifica");
-    assert.deepEqual(gapLabels(healthBars), gaps(health.order), "sanità: le righe di buco");
-    assert.equal(closedHealth.length, 6, "cinque righe e l'ultimo paese");
-    for (const name of ["Italia", "Francia", "Germania"]) assert.ok(closedHealth.includes(name), `${name} sta nella classifica breve`);
-    // D38: la classifica completa è la tabella dei dettagli, non un pulsante che allunga le barre.
-    assert.equal(await page.locator("[data-expand]").count(), 0, "niente «Apri la classifica completa»");
-    await openRankingDetails(page);
-    assert.equal(await page.locator(".europe-ranking-table tbody tr").count(), health.count, "la classifica completa in tabella");
-    assert.equal(health.count, 27);
+    });
+    const byId = new Map(lines.map(line => [line.id, line.data]));
+    assert.deepEqual(
+      byId.get("IT"),
+      years.map(year => totalShare("IT", year))
+    );
+    assert.deepEqual(
+      byId.get(EU27),
+      years.map(year => totalShare(EU27, year)),
+      "la linea dell'UE-27 ha i suoi buchi, non zeri"
+    );
+    await card.locator(".chart-panel > details.card-details > summary").click();
+    assert.equal(await card.locator('[data-europe-table="history"] tbody tr').count(), years.length, "un anno per riga, tutti");
   }
 );
-
-check(run, "EUR-12", "la tabella dei dettagli è la classifica completa, con i valori dello snapshot", async ({ open }) => {
-  const page = await open("/europa");
-  await openRankingDetails(page);
-  const rows = await page
-    .locator(".europe-ranking-table tbody tr")
-    .evaluateAll(trs => trs.map(tr => [...tr.querySelectorAll("th, td")].map(cell => cell.textContent.trim())));
-  assert.equal(rows.length, EUR_DEBT.count);
-  const written = rows.map(row => must(row.at(-1), "valore")).map(plain);
-  const expected = EUR_DEBT.order.map(code => percent(must(europeValue("debt", "PC_GDP", code, EUR_DEBT_YEAR), code)));
-  assert.deepEqual(written, expected, "i valori, dal più alto al più basso");
-  const italyRow = must(
-    rows.find(row => row.some(cell => cell === "Italia")),
-    "la riga dell'Italia"
-  );
-  assert.equal(plain(must(italyRow.at(-1), "valore")), percent(EUR_DEBT.value));
-  assert.match(plain(await page.locator(".europe-ranking-table caption").innerText()), /UE-27 nel complesso/);
-});
-
-// Apre «Come è cambiato nel tempo?» (chiuso con D38), poi i dettagli della sua scheda, dove stanno
-// «Aggiungi paesi», i paesi aggiunti, la tabella e il metodo.
-async function openEuropeHistory(page: Page): Promise<void> {
-  const disclosure = page.locator("details[data-history-disclosure]");
-  if (!(await disclosure.evaluate(element => element instanceof HTMLDetailsElement && element.open))) {
-    await page.locator("details[data-history-disclosure] > summary").click();
-  }
-  await page.locator("[data-history] svg").waitFor();
-  await settle(page);
-  await openCardDetails(page, EUR_HISTORY);
-}
-
-// Le linee disegnate nella serie storica.
-async function historyLines(page: Page): Promise<number> {
-  return page
-    .locator("[data-history] svg path")
-    .evaluateAll(
-      paths =>
-        paths.filter(path => path.getAttribute("fill") === "none" && path.getAttribute("stroke") !== "none" && (path.getAttribute("stroke-width") ?? "") !== "")
-          .length
-    );
-}
-
-// I paesi (non gli aggregati) che il menu «Aggiungi paesi» offre ancora.
-async function offeredCountries(page: Page): Promise<string[]> {
-  const values = await page
-    .locator("[data-history-add] option")
-    .evaluateAll(options => options.map(option => (option instanceof HTMLOptionElement ? option.value : "")));
-  return values.filter(value => value !== "" && !AGGREGATE_CODES.includes(value));
-}
-
-async function addHistoryCountry(page: Page, geo: string): Promise<void> {
-  await page.locator("[data-history-add]").selectOption(geo);
-  await settle(page);
-}
 
 check(
   run,
-  "EUR-13",
-  "«Come è cambiato nel tempo?» parte chiuso, con Italia e UE-27; «Aggiungi paesi» aggiunge una linea fino a un massimo, «×» la toglie, e la tabella dà i valori",
+  "EUR-29",
+  "domanda 3: Italia meno UE-27 per voce, otto differenze su una scala con lo zero al centro, la stessa per tutte le righe; le dieci in tabella",
   async ({ open }) => {
-    const page = await open("/europa", { width: 1280, height: HEIGHTS[1280] });
-    assert.equal(
-      await page.locator("details[data-history-disclosure]").evaluate(element => (element instanceof HTMLDetailsElement ? element.open : null)),
-      false,
-      "la serie parte chiusa"
-    );
-    await openEuropeHistory(page);
-    // D38: di partenza l'Italia e l’UE-27, gli altri paesi li aggiunge il lettore.
-    assert.deepEqual(
-      await page.locator("[data-history-remove]").evaluateAll(buttons => buttons.map(button => button.getAttribute("data-history-remove"))),
-      ["EU27_2020"],
-      "di partenza solo l’UE-27 oltre all'Italia"
-    );
-    const before = await historyLines(page);
-    await addHistoryCountry(page, "FR");
-    assert.ok((await historyLines(page)) > before, "la linea della Francia compare");
-    assert.equal(await page.locator('[data-history-remove="FR"]').count(), 1, "e la Francia fra i paesi aggiunti");
-    await page.locator('[data-history-remove="FR"]').click();
-    await settle(page);
-    assert.equal(await historyLines(page), before, "«×» la toglie");
-    // Il massimo: quattro oltre l'Italia, poi il menu non offre altri paesi e la nota dice perché.
-    for (const geo of ["FR", "DE", "ES", "NL"]) await addHistoryCountry(page, geo);
-    assert.deepEqual(await offeredCountries(page), [], "al massimo il menu non offre altri paesi");
-    const note = page.locator("[data-history-note]");
-    assert.equal(await note.isVisible(), true, "la nota si vede");
-    assert.match(plain(await note.innerText()), /fino a 4 paesi oltre all’Italia/);
-    await page.locator('[data-history-remove="FR"]').click();
-    await settle(page);
-    assert.ok((await offeredCountries(page)).includes("FR"), "togliendone uno il menu li offre di nuovo");
-    assert.equal(await note.isVisible(), false, "e la nota sparisce");
-    // I valori storici.
-    const row2025 = await page
-      .locator("[data-history-table] tbody tr")
-      .first()
-      .evaluate(tr => [...tr.querySelectorAll("th, td")].map(cell => cell.textContent.trim()));
-    assert.equal(row2025[0], "2025", "gli anni scendono dal più recente");
+    const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#funzioni");
+    const largest = Math.max(...EUR_GAPS.map(row => Math.abs(row.gap)));
+    assert.equal(Math.abs(parseItalian(await card.locator(".playground-answer b").innerText())), largest, "la risposta è la differenza più grande");
+    const figures = (await card.locator(".gap-row-figure").allInnerTexts()).map(plain);
+    assert.equal(figures.length, 8);
+    const sizes = [...EUR_GAPS].sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+    const smallest = Math.abs(must(sizes[7], "ottava").gap);
+    for (const figure of figures) assert.match(figure, /^[+−±]\d+,\d punti$/, figure);
     assert.ok(
-      row2025.map(withoutFlag).includes(percent(must(europeValue("debt", "PC_GDP", "IT", 2025), "IT 2025"))),
-      `valore dell'Italia nel 2025: ${row2025.join(" | ")}`
+      figures.every(figure => Math.abs(parseItalian(figure)) >= smallest),
+      "le otto più grandi in valore assoluto"
     );
+    const values = figures.map(parseItalian);
+    assert.deepEqual(
+      values,
+      [...values].sort((a, b) => b - a),
+      "dalla differenza più alta"
+    );
+    const limit = Number(
+      plain(await card.locator('[data-lead="eu-functions-scale-high"]').innerText())
+        .replace("+", "")
+        .replace(",", ".")
+    );
+    const measured = await card.locator(".gap-row").evaluateAll(rows =>
+      rows.map(row => {
+        const halves = [...row.querySelectorAll(".gap-row-half")];
+        const bars = halves.map(half => half.querySelector(".gap-row-bar")?.getBoundingClientRect().width ?? 0);
+        return { half: halves[0]?.getBoundingClientRect().width ?? 0, left: bars[0] ?? 0, right: bars[1] ?? 0 };
+      })
+    );
+    measured.forEach((row, index) => {
+      const value = must(values[index], "valore");
+      assert.equal(value < 0 ? row.right : row.left, 0, `${String(value)}: una mezza barra sola, dal lato del segno`);
+      assert.ok(Math.abs(Math.max(row.left, row.right) - (Math.abs(value) / limit) * row.half) <= 1.5, `${String(value)} sulla scala ±${String(limit)}`);
+    });
+    assert.match(plain(await card.locator(".bar-reference-note").innerText()), /A sinistra dello zero/);
+    await openCardDetails(page, "#funzioni");
+    const rows = card.locator('[data-europe-table="functions"] tbody tr');
+    assert.equal(await rows.count(), 10, "tutte e dieci le voci");
+    const cells = (await rows.first().locator("td").allInnerTexts()).map(plain);
+    assert.equal(cells.at(-1), eurPoints(Math.max(...EUR_GAPS.map(row => row.gap))));
   }
 );
 
-toConfirm(run, "EUR-13", "oltre il limite di paesi il menu non ne offre altri e una nota dice perché", async ({ open, observe }) => {
-  const page = await open("/europa");
-  await openEuropeHistory(page);
-  for (const geo of ["FR", "DE", "ES", "NL"]) await addHistoryCountry(page, geo);
-  const note = plain(await page.locator("[data-history-note]").innerText());
-  observe("nota", note);
-  observe("limite", 4);
-  assert.match(note, /Puoi confrontare fino a 4 paesi oltre all’Italia: per aggiungerne un altro togline uno\./);
-});
-
-check(run, "EUR-14", "il metodo della classifica, nei dettagli, dice che la fonte è solo Eurostat, con i collegamenti alle tabelle", async ({ open }) => {
-  const page = await open("/europa");
-  // Il metodo sta nel piede, dentro l'unico «Dettagli, metodo e fonte» della scheda (D38).
-  await openRankingDetails(page);
-  const method = page.locator(`${EUR_RANKING} details.card-details [data-method]`);
-  const text = plain(await method.innerText());
-  assert.match(text, /Stesso anno e stessa definizione per tutti/);
-  assert.match(text, /Fonte esclusiva: Eurostat/);
-  const tables = await method.locator("a[href^='http']").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-  assert.ok(
-    tables.some(href => href.includes("/eurostat/databrowser/view/")),
-    `il metodo porta alle tabelle Eurostat: ${tables.join(" | ")}`
-  );
-  const hrefs = await page.locator("main a[href^='http']").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-  assert.ok(hrefs.length > 0);
-  assert.deepEqual(
-    hrefs.filter(href => new URL(href).hostname !== "ec.europa.eu"),
-    [],
-    "ogni collegamento esterno è di Eurostat"
-  );
-});
-
-check(run, "EUR-15", "dopo un cambio di tema la pagina si ridisegna e tiene le scelte del lettore", async ({ open }) => {
-  const page = await open("/europa", { width: 1280, height: HEIGHTS[1280] });
-  await pickMetric(page, "GF07");
-  await openRankingDetails(page);
-  await page.locator('[data-europe-unit="perCapita"]').click();
-  await settle(page);
-  const year = await page.locator('select[data-control="year"]').inputValue();
-  const lead = plain(await page.locator("[data-europe-lead]").innerText());
-  await toggleTheme(page);
-  await page.locator('#europe-comparison [data-control="metric"]').waitFor();
-  await settle(page);
-  // Le scelte stanno nell'indirizzo (D30) e il montaggio nuovo le rilegge da lì (SITO-13).
-  assert.equal(await page.locator('select[data-control="metric"]').inputValue(), "GF07", "la voce scelta resta");
-  assert.equal(await page.locator('[data-europe-unit="perCapita"]').getAttribute("aria-pressed"), "true", "la misura scelta resta");
-  assert.equal(await page.locator('select[data-control="year"]').inputValue(), year, "l'anno resta");
-  assert.equal(plain(await page.locator("[data-europe-lead]").innerText()), lead, "la frase in cima resta quella della scelta");
-  assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /Euro per abitante/);
-  assert.deepEqual(await consoleErrors(page), []);
-});
+check(
+  run,
+  "EUR-31",
+  "i link della pagina di prima (#europa-spesa, ?voce=, #europe-comparison) portano alle domande nuove, senza parametri",
+  async ({ open }) => {
+    for (const [address, hash] of [
+      [`${EUR_PATH}#europa-spesa`, "#funzioni"],
+      [`${EUR_PATH}?voce=GF07&misura=perCapita`, "#funzioni"],
+      [`${EUR_PATH}?voce=debt&anno=2020`, "#spesa-ue"],
+      [`${EUR_PATH}#europe-comparison`, "#spesa-ue"]
+    ] as const) {
+      const page = await open(address, { width: 1280, height: HEIGHTS[1280] });
+      await settle(page);
+      const url = new URL(page.url());
+      assert.equal(url.search, "", `${address}: i parametri di prima si tolgono`);
+      assert.equal(url.hash, hash, address);
+    }
+  }
+);
 
 check(run, "EUR-16", "le cifre hanno il formato del sito, col meno vero", async ({ open }) => {
-  const page = await open("/europa");
-  // D38 ha tolto la riga «Differenza Italia-UE27», l'unica cifra negativa della pagina: resta il
-  // controllo che nessun trattino stia al posto del meno e che le migliaia abbiano il punto.
-  await openRankingDetails(page);
-  await page.locator('[data-europe-unit="perCapita"]').click();
-  await settle(page);
-  const texts = [
-    ...(await textsOf(page.locator("#europe-comparison p, #europe-comparison strong, #europe-comparison caption"))),
-    ...(await textsOf(page.locator("[data-bars] svg text")))
-  ].map(plain);
+  const page = await open(EUR_PATH);
+  const texts = (await textsOf(page.locator("main :is(.playground-answer, .bar-rows, .gap-rows, .bar-scale)"))).map(plain);
+  const wrong = texts.filter(text => /(?<![\w.])-\d/.test(text) || /\d\.\d%/.test(text));
+  assert.deepEqual(wrong, [], "nessun trattino al posto del meno, la virgola decimale");
   assert.ok(
-    texts.some(text => /\d\.\d{3}\s€/.test(text)),
-    "le migliaia hanno il punto"
+    texts.some(text => text.includes(MINUS)),
+    "le voci sotto l’UE-27 hanno il meno vero"
   );
-  const wrong = texts.filter(text => /(?<![\w.])-\d/.test(text) || /\d{4,}\s?€/.test(text));
-  assert.deepEqual(wrong, [], "nessun trattino al posto del meno, nessun importo senza punto");
 });
 
 check(run, "EUR-17", "fra l'h1 e la risposta non ci sono schede di argomento né comandi", async ({ open }) => {
-  const page = await open("/europa");
-  const between = await page.evaluate(() => {
-    const h1 = document.querySelector("main h1");
-    const lead = document.querySelector("[data-europe-lead]");
-    // D38: la risposta è la frase in cima, non c'è più un riquadro della risposta nella scheda.
-    if (h1 === null || lead === null) return { error: "mancano h1 o frase" };
-    const controls = [...document.querySelectorAll("main :is(button, select, input, summary, [role='tab'])")];
-    const before = controls.filter(control => Boolean(control.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING));
-    return { error: "", before: before.map(control => control.tagName), cards: document.querySelectorAll(".topic-card, .theme-pill, [role='tablist']").length };
+  const page = await open(EUR_PATH);
+  const before = await page.evaluate(() => {
+    const lead = document.querySelector("#europa-intro-answer");
+    if (lead === null) return null;
+    return [...document.querySelectorAll("main :is(button, select, input, summary, [role='tab'])")]
+      .filter(control => Boolean(control.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING))
+      .map(control => control.tagName);
   });
-  assert.equal(between.error, "");
-  assert.deepEqual(between.before, []);
-  assert.equal(between.cards, 0);
+  assert.deepEqual(before, []);
 });
 
-check(run, "EUR-19", "la pillola della quota sulla spesa non si vede per debito, spesa totale e pensioni", async ({ open }) => {
-  const page = await open("/europa");
-  await openRankingDetails(page);
-  for (const metric of NO_SHARE_METRICS) {
-    await pickMetric(page, metric);
-    assert.equal(await page.locator('[data-europe-unit="spending"]').isVisible(), false, metric);
-    assert.equal(await page.locator(".europe-unit-switch button:visible").count(), 2, `${metric}: restano due pillole`);
-  }
+check(run, "EUR-18", "il nome dell'Italia ha lo stesso peso degli altri paesi", async ({ open }) => {
+  const page = await open(EUR_PATH);
+  const weights = await page.locator("#spesa-ue .bar-row-name").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
+  assert.equal(new Set(weights).size, 1, `pesi: ${weights.join(", ")}`);
 });
 
-// Dal 66c326a7 la prima schermata a 390 px è la frase d'apertura e la scheda della spesa per funzione: la
-// classifica sta più sotto e il valore UE-27 del debito non è nella frase. Il controllo guarda quindi tutto
-// ciò che si vede della pagina (dettagli chiusi) e non chiede più che il valore compaia almeno una volta.
-check(run, "EUR-20", "il valore UE-27 della classifica non compare tre volte fra ciò che si vede della pagina", async ({ open }) => {
-  for (const lang of ["it", "en"] as const) {
-    const page = await open("/europa", { ...FIRST_SCREEN, lang });
-    await scrollToTop(page);
-    const count = await page.evaluate(
-      target => {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        let found = 0;
-        for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-          const parent = node.parentElement;
-          if (!parent?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          const rect = range.getBoundingClientRect();
-          if (rect.height === 0) continue;
-          const text = (node.textContent ?? "").replaceAll(" ", " ");
-          found += text.split(target).length - 1;
-        }
-        return found;
-      },
-      lang === "it" ? percent(EUR_DEBT_EU) : `${EUR_DEBT_EU.toFixed(1)}%`
-    );
-    assert.ok(count <= 2, `${lang}: il valore UE-27 compare ${count} volte fra ciò che si vede della pagina`);
-  }
-});
-
-check(run, "EUR-21", "«primo» non vale «migliore»: la classifica dice sempre dal valore più alto al più basso", async ({ open }) => {
-  const page = await open("/europa");
-  for (const metric of ["debt", "pensions", "GF07", "TOTAL"]) {
-    await pickMetric(page, metric);
-    assert.match(plain(await page.locator("[data-ranking-caption]").innerText()), /dal valore più alto al più basso, non dal migliore al peggiore/, metric);
-    const lead = plain(await page.locator("[data-europe-lead]").innerText());
-    assert.doesNotMatch(lead, /\b(?:migliore|peggiore|il primo paese|è il primo)\b/i, `${metric}: ${lead}`);
-  }
-  // D38: la nota sopra le barre (quali paesi restano, quanti ne salta) è diventata la riga di buco
-  // «… altri N paesi …», controllata da EUR-11; l'ordine lo dice la didascalia, letta qui sopra.
+check(run, "EUR-21", "«primo» non vale «migliore»: nessuna classifica di merito, nessuna causa; a 390 px nessuno scorrimento di lato", async ({ open }) => {
+  const page = await open(EUR_PATH, FIRST_SCREEN);
+  await openAllDetails(page);
+  const text = plain(await page.locator("main").innerText());
+  assert.doesNotMatch(text, /perché|per colpa|grazie a|covid|pandemi|crisi|miglior[ei] (?:paese|paesi)|peggior[ei] (?:paese|paesi)/i);
+  assert.match(text, /la prima è la più alta, non la migliore/);
+  const overflow = await horizontalOverflow(page, { openAllDetails: true });
+  assert.equal(overflow.overflows, false, `a 390 px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
 });
 
 // ─── RIC: /ricchezza ─────────────────────────────────────────────────────────────────────────
