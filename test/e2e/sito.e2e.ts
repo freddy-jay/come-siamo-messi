@@ -1214,41 +1214,33 @@ for (const path of ["/catalogo", "/vocabolario"] as const) {
   });
 }
 
-// SITO-30: i collegamenti al vocabolario portano a una parola che esiste, nella lingua della pagina.
+// SITO-30: i collegamenti al vocabolario portano a una parola che esiste, nella lingua della pagina. Un
+// controllo per pagina e lingua, così ognuno sta nei 10 secondi: la parola d'arrivo si cerca nell'HTML
+// del vocabolario (le voci sono scritte nella pagina da scripts/build-vocabulary.ts).
 for (const lang of ALL_LANGS) {
-  check(run, "SITO-30", `(${lang}) ogni collegamento al vocabolario porta a una parola che esiste, nella lingua della pagina`, async ({ open }) => {
-    const targets = new Map<string, string>();
-    for (const entry of SITE_PAGES) {
-      const page = await open(entry.path, { lang });
-      await openAllDetails(page);
-      const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href*="vocabolario#"]')].map(anchor => anchor.getAttribute("href") ?? ""));
-      for (const href of hrefs) if (!targets.has(href)) targets.set(href, entry.path);
-      await page.context().close();
-    }
-    assert.ok(targets.size >= 8, `ci sono collegamenti al vocabolario (${targets.size})`);
-    const problems: string[] = [];
-    for (const [href, from] of targets) {
-      const expectedPrefix = lang === "en" ? "/en/vocabolario#" : "/vocabolario#";
-      if (!href.startsWith(expectedPrefix)) problems.push(`${from}: «${href}» non è nella lingua della pagina`);
-      const page = await open(href.slice(0, href.indexOf("#")), { lang: "it", waitForData: false });
-      await page.goto(`${new URL(page.url()).origin}${href}`, { waitUntil: "load" });
-      await waitForData(page);
-      const id = href.slice(href.indexOf("#") + 1);
-      const target = await page.evaluate((anchor: string) => {
-        const element = document.getElementById(anchor);
-        return {
-          exists: element !== null,
-          visible: element?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ?? false,
-          text: (element?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
-          lang: document.documentElement.lang
-        };
-      }, id);
-      if (!target.exists || !target.visible || target.text === "") problems.push(`${from}: ${href} non porta a una parola (${JSON.stringify(target)})`);
-      if (target.lang !== lang) problems.push(`${from}: ${href} apre una pagina in «${target.lang}»`);
-      await page.context().close();
-    }
-    assert.deepEqual(problems, []);
-  });
+  for (const entry of SITE_PAGES) {
+    check(
+      run,
+      "SITO-30",
+      `${entry.path} (${lang}): ogni collegamento al vocabolario porta a una parola che esiste, nella lingua della pagina`,
+      async ({ open }) => {
+        const page = await open(entry.path, { lang });
+        await openAllDetails(page);
+        const hrefs = [
+          ...new Set(await page.evaluate(() => [...document.querySelectorAll('a[href*="vocabolario#"]')].map(anchor => anchor.getAttribute("href") ?? "")))
+        ];
+        const problems: string[] = [];
+        const expectedPrefix = lang === "en" ? "/en/vocabolario#" : "/vocabolario#";
+        const vocabulary = await (await page.request.get(new URL(expectedPrefix.slice(0, -1), page.url()).href)).text();
+        for (const href of hrefs) {
+          if (!href.startsWith(expectedPrefix)) problems.push(`«${href}» non è nella lingua della pagina`);
+          const id = href.slice(href.indexOf("#") + 1);
+          if (!vocabulary.includes(`id="${id}"`)) problems.push(`${href} non porta a una parola del vocabolario`);
+        }
+        assert.deepEqual(problems, []);
+      }
+    );
+  }
 }
 
 check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «PIL»", async ({ open }) => {

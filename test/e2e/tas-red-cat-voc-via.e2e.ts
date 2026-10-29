@@ -1981,18 +1981,18 @@ toConfirm(run, "VOC-17", "da /pensioni, /debito-pubblico e /ricchezza un collega
   assert.equal(missing, 0, `${missing} pagine su 3 senza il collegamento a #rivalutato-a-oggi`);
 });
 
-check(run, "VOC-18", "nessun esempio aperto all'arrivo, nemmeno da un'ancora (IT e EN)", async ({ open }) => {
-  for (const lang of LANGS_BOTH) {
-    for (const kind of EXAMPLE_KINDS) {
+for (const lang of LANGS_BOTH) {
+  for (const kind of EXAMPLE_KINDS) {
+    check(run, "VOC-18", `nessun esempio aperto all'arrivo, nemmeno dall'ancora #${EXAMPLE_ANCHORS[kind]} (${lang})`, async ({ open }) => {
       const page = await open(`${VOCABULARY}#${EXAMPLE_ANCHORS[kind]}`, { lang });
       await settleScroll(page);
       const state = await page.locator("[data-example]").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-expanded")));
       assert.deepEqual(state, ["false", "false", "false", "false"], `${lang} #${EXAMPLE_ANCHORS[kind]}`);
       const shown = await page.locator("[data-example-panel]").evaluateAll(panels => panels.filter(panel => panel.checkVisibility()).length);
       assert.equal(shown, 0);
-    }
+    });
   }
-});
+}
 
 check(run, "VOC-19", "analyses.json (7 MB) non si scarica prima che il lettore apra l'esempio del versato", async ({ open }) => {
   for (const anchor of ["", "#versato"]) {
