@@ -392,6 +392,21 @@ export interface YearCandidate {
   readonly at: number;
 }
 
+// I nomi in fondo alle linee («Pagato», «Autorizzato») e lo spazio che prendono a destra della tela:
+// circa 7px per carattere a 12px più lo stacco dalla linea. Su una tela più stretta di --chart-narrow
+// non ci stanno: a 390px «Autorizzato» prendeva 91px dei 260 della tela e il disegno restava largo
+// metà. Lì i nomi vanno nella legenda HTML sopra il grafico (inKey) e lo spazio a destra è zero.
+export interface EndNames {
+  readonly inKey: boolean;
+  readonly room: number;
+}
+
+export function endNames(theme: Theme, names: readonly string[], width: number): EndNames {
+  if (!names.length) return { inKey: false, room: 0 };
+  if (width < theme.chart.narrow) return { inKey: true, room: 0 };
+  return { inKey: false, room: Math.max(...names.map(name => name.length)) * 7 + 14 };
+}
+
 export function yearLabels(theme: Theme, candidates: readonly YearCandidate[], width: number): ReadonlySet<number> {
   const shown = new Set<number>();
   const count = candidates.length;

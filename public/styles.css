@@ -1570,6 +1570,16 @@ a.term-link { padding-block: 12px; }
 .chart-panel { min-width: 0; }
 .chart-panel > h3 { margin: 0 0 4px; }
 .chart-panel > .card-details { margin-top: 8px; }
+/* I nomi delle linee sopra una tela più stretta di --chart-narrow (lineKey in src/site/app/charts.ts):
+   in fondo alle linee mangiavano fino a metà del disegno. Il tratto pieno è la serie, quello
+   tratteggiato grigio il contesto, come sulla tela. */
+.line-key { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-secondary); font-size: 14px; }
+.line-key[hidden] { display: none; }
+.line-key > li { display: inline-flex; align-items: center; gap: 8px; }
+.line-key-mark { flex: none; display: block; width: 20px; height: var(--chart-line); border-radius: var(--radius-pill); background: var(--primary); }
+.line-key-mark.is-reference { height: 0; border-top: var(--chart-line-peer) dashed var(--aggregate-grey); border-radius: 0; background: transparent; }
+.line-key.is-dark { color: var(--on-dark-soft); }
+.line-key.is-dark .line-key-mark:not(.is-reference) { background: var(--on-dark-accent); }
 /* Un grafico subito sotto la risposta della scheda, senza una nota in mezzo: il suo titolo non si
    attacca all'ultima riga della risposta. */
 .playground-answer + .chart-panel { margin-top: 16px; }

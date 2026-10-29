@@ -97,3 +97,33 @@ export function bindScrollEdge(box: HTMLElement): void {
   }
   edge();
 }
+
+// I nomi delle linee quando non c'è posto in fondo alle linee: a 390px «Autorizzato» prendeva 91px a
+// destra e il disegno restava largo metà della tela. La legenda sta sopra il grafico, in HTML (le
+// legende del sito non si disegnano mai nella tela), con il tratto di ogni linea: pieno per la serie,
+// tratteggiato grigio per il contesto. Nasce alla prima tela stretta e si nasconde sulle tele larghe.
+export interface LineKeyItem {
+  readonly name: string;
+  readonly reference: boolean;
+}
+
+export function lineKey(container: HTMLElement, names: readonly LineKeyItem[], dark = false): void {
+  // Cercata nel palco e non come fratello precedente: la riga sul tratteggio può nascere dopo, fra la
+  // legenda e la tela.
+  const found = container.parentElement?.querySelector(":scope > .line-key");
+  const existing = found instanceof HTMLUListElement ? found : null;
+  if (!names.length) {
+    if (existing) existing.hidden = true;
+    return;
+  }
+  const key = existing ?? document.createElement("ul");
+  if (!existing) {
+    key.className = "line-key";
+    key.setAttribute("aria-hidden", "true");
+    container.before(key);
+  }
+  key.classList.toggle("is-dark", dark);
+  key.hidden = false;
+  const markup = names.map(item => `<li><span class="line-key-mark${item.reference ? " is-reference" : ""}"></span>${escapeHtml(item.name)}</li>`).join("");
+  if (key.innerHTML !== markup) key.innerHTML = markup;
+}

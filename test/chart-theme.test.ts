@@ -9,6 +9,7 @@ import {
   chartNumber,
   chartTooltip,
   denseSeries,
+  endNames,
   flaggedPoint,
   pointSize,
   referenceLine,
@@ -235,6 +236,18 @@ void test("il tassello scelto prende il colore di ogni scelta, gli altri il loro
   assert.deepEqual(tileFill(THEME, step, false), step);
   assert.deepEqual(tileFill(THEME, step, true), { color: "selected", text: "onSelected" });
   assert.deepEqual(tileSeam(THEME), { borderColor: "card", borderWidth: 1 });
+});
+
+// /previsto-e-speso a 390px: «Autorizzato» in fondo alla sua linea prendeva 91px dei 260 della tela, e il
+// disegno (meno anche le tacche) restava largo metà della scheda. Sotto --chart-narrow i nomi passano
+// nella legenda sopra il grafico e la tela non tiene spazio per loro; sopra restano in fondo alle linee.
+void test("i nomi in fondo alle linee non tolgono spazio al disegno su una tela stretta", () => {
+  const names = ["Pagato", "Autorizzato"];
+  assert.deepEqual(endNames(THEME, names, 260), { inKey: true, room: 0 }, "a 390px i nomi vanno nella legenda");
+  assert.deepEqual(endNames(THEME, names, 519), { inKey: true, room: 0 }, "fino a --chart-narrow esclusa");
+  assert.deepEqual(endNames(THEME, names, 520), { inKey: false, room: 11 * 7 + 14 }, "da --chart-narrow in fondo alle linee");
+  assert.deepEqual(endNames(THEME, names, 1118), { inKey: false, room: 91 }, "a 1280px come prima");
+  assert.deepEqual(endNames(THEME, [], 260), { inKey: false, room: 0 }, "senza nomi né legenda né spazio");
 });
 
 void test("spessori e punti seguono il ruolo, e i punti dei paesi calano solo sui grafici densi", () => {

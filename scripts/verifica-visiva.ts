@@ -522,6 +522,20 @@ async function captureView(browser: Browser, origin: string, page: string, width
     const pageLevel = await pageWarnings(tab);
     const measure = await tab.evaluate(measureView);
     const screenshot = join(out, `${fileSlug(page)}-${width}-${theme}.png`);
+    // Due fotogrammi prima dello scatto. Con «riduci movimento» la pagina ferma non chiede fotogrammi
+    // nuovi, e lo scatto a pagina intera del telefono (isMobile) dipingeva le tele SVG fuori dallo
+    // schermo com'erano prima dell'ultimo ridisegno: linee assenti o schiacciate a sinistra in tre
+    // catture su quattro, con il DOM giusto e la pagina dal vivo giusta.
+    await tab.evaluate(
+      () =>
+        new Promise<void>(resolve => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              resolve();
+            });
+          });
+        })
+    );
     await tab.screenshot({ path: screenshot, fullPage: true });
     return {
       page,

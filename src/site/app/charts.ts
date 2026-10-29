@@ -17,6 +17,7 @@ import {
   chartLine,
   chartName,
   chartTooltip,
+  endNames,
   firstValueLabel,
   labelAlign,
   noteAlign,
@@ -45,6 +46,7 @@ import {
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
+import { bindScrollEdge, lineKey } from "../chart-frame.ts";
 import { appendYearControls, createYearControls, detailsTools, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type { ChartNote } from "../chart-notes.ts";
@@ -117,7 +119,8 @@ export interface TimeLineOptions {
   // l'UE-27 accanto all'Italia su /disuguaglianza: tratteggiata in grigio e sottile, con il nome in
   // fondo alla linea, nel tooltip e in una colonna della tabella dei dettagli. Non si sceglie e non
   // entra nel confronto fra due anni. seriesName è il nome della serie principale in fondo alla sua
-  // linea: con due linee sulla tela ognuna dice chi è, senza una legenda.
+  // linea: con due linee sulla tela ognuna dice chi è, senza una legenda. Su una tela più stretta di
+  // --chart-narrow i nomi passano in una legenda HTML sopra il grafico (lineKey).
   readonly reference?: TimeLineReference | undefined;
   readonly seriesName?: string | undefined;
   // Un indice (il Gini, da 0 a 100): fra due anni la differenza si dice in punti, come per le
@@ -171,6 +174,10 @@ export interface TimeLineState {
   // La tabella dei valori nei dettagli della scheda leggera, l'ultima scritta: si riscrive solo
   // quando cambia (il grafico si ridisegna a ogni movimento del puntatore).
   table: string;
+  // Se i nomi delle linee stanno nella legenda sopra la tela (tela stretta) o in fondo alle linee, e
+  // il disegno da rifare quando un ridimensionamento passa la soglia (un telefono girato).
+  namesInKey: boolean;
+  redraw: () => void;
 }
 
 export interface StackState {
@@ -438,9 +445,16 @@ export function renderEchartsTimeLine(
     const value = reference?.points.find(point => point.year === year)?.value;
     return isFiniteValue(value) ? value : null;
   };
-  // Lo spazio a destra della tela per i nomi in fondo alle linee: c'è solo quando ci sono i nomi.
-  const endNames = [seriesName, reference?.name].filter((name): name is string => typeof name === "string" && name !== "");
-  const endRoom = endNames.length ? Math.max(...endNames.map(name => name.length)) * 7 + 14 : 0;
+  // Lo spazio a destra della tela per i nomi in fondo alle linee: c'è solo quando ci sono i nomi, e
+  // solo su una tela larga almeno --chart-narrow (endNames). Sotto, i nomi vanno nella legenda sopra il
+  // grafico (lineKey) e il disegno prende tutta la larghezza.
+  const keyNames = [...(seriesName ? [{ name: seriesName, reference: false }] : []), ...(reference?.name ? [{ name: reference.name, reference: true }] : [])];
+  const { inKey: namesInKey, room: endRoom } = endNames(
+    theme,
+    keyNames.map(item => item.name),
+    container.clientWidth
+  );
+  lineKey(container, namesInKey ? keyNames : [], dark);
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
   const stageNode = container.parentElement;
@@ -463,9 +477,15 @@ export function renderEchartsTimeLine(
     dragging: false,
     bound: false,
     renderCompare: () => undefined,
-    table: ""
+    table: "",
+    namesInKey,
+    redraw: () => undefined
   };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
+  chartState.namesInKey = namesInKey;
+  chartState.redraw = () => {
+    renderEchartsTimeLine(ctx, container, points, selectedYear, options);
+  };
   if (chartState.signature !== signature || chartState.key !== key) {
     chartState.signature = signature;
     chartState.key = key;
@@ -684,8 +704,15 @@ export function renderEchartsTimeLine(
         areaStyle: zeroBased ? { color: palette.area } : undefined,
         // Le interruzioni di serie e il filo della nota (che porta il suo stile sul primo estremo).
         z: 3,
-        endLabel: seriesName ? { show: true, distance: 6, formatter: seriesName, ...chartName(theme, true), ...textHalo(theme) } : undefined,
-        labelLayout: seriesName ? { moveOverlap: "shiftY" } : undefined,
+        // Spento esplicitamente quando il nome passa nella legenda: setOption fonde, e un endLabel
+        // lasciato undefined resterebbe quello del disegno largo di prima.
+        endLabel:
+          seriesName && !namesInKey
+            ? { show: true, distance: 6, formatter: seriesName, ...chartName(theme, true), ...textHalo(theme) }
+            : seriesName
+              ? { show: false }
+              : undefined,
+        labelLayout: seriesName && !namesInKey ? { moveOverlap: "shiftY" } : undefined,
         markLine: markLines.length
           ? {
               silent: true,
@@ -728,10 +755,13 @@ export function renderEchartsTimeLine(
         z: 2,
         data: reference ? years.map(year => referenceValue(year)) : [],
         lineStyle: chartLine(theme, theme.aggregateGrey, "peer", "dashed"),
-        endLabel: reference
-          ? { show: true, distance: 6, formatter: reference.name, ...chartName(theme, false, theme.aggregateGrey), ...textHalo(theme) }
-          : undefined,
-        labelLayout: reference ? { moveOverlap: "shiftY" } : undefined
+        endLabel:
+          reference && !namesInKey
+            ? { show: true, distance: 6, formatter: reference.name, ...chartName(theme, false, theme.aggregateGrey), ...textHalo(theme) }
+            : reference
+              ? { show: false }
+              : undefined,
+        labelLayout: reference && !namesInKey ? { moveOverlap: "shiftY" } : undefined
       }
     ]
   });
@@ -762,6 +792,9 @@ export function renderEchartsTimeLine(
       const host = tools.querySelector(":scope > .card-table") ?? tools.appendChild(document.createElement("div"));
       host.className = "card-table";
       host.innerHTML = table;
+      // Sul telefono un titolo di colonna lungo («Autorizzati dallo Stato») fa scorrere la tabella di
+      // lato: il bordo destro sfuma finché c'è altro da vedere, come nelle tabelle delle pagine.
+      if (host instanceof HTMLElement) bindScrollEdge(host);
     }
   }
   if (dark) panel.classList.add("dark");
@@ -929,6 +962,11 @@ export function renderEchartsTimeLine(
     }
     new ResizeObserver(() => {
       chart.resize();
+      // Passata la soglia di --chart-narrow (un telefono girato, una finestra allargata) i nomi
+      // delle linee cambiano posto: si rifà il disegno, con lo spazio a destra giusto.
+      const state = ctx.chartTimeLines.get(container);
+      const names = [options.seriesName ?? "", options.reference?.name ?? ""].filter(name => name !== "");
+      if (state && state.namesInKey !== endNames(siteTheme(), names, container.clientWidth).inKey) state.redraw();
     }).observe(container);
   }
   const currentPoint = points.find(item => item.year === selectedYear);

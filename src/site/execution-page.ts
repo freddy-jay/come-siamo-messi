@@ -107,9 +107,6 @@ function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { yea
     anatomy: true,
     zeroBased: true
   });
-  // La tabella dei valori ha tre colonne: sul telefono scorre di lato, e il bordo sfuma finché c'è altro.
-  const box = panel?.querySelector(":scope > .card-details .card-table");
-  if (box instanceof HTMLElement) bindScrollEdge(box);
 }
 
 export function createExecutionController(ctx: AppContext, data: ExecutionSnapshot): PlaygroundController {

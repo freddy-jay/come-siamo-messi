@@ -6,13 +6,14 @@
 // posizioni, variazioni e medie stimate sono calcoli del portale, e la pagina lo dice dove li mostra.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
-import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
+import { bindScrollEdge, fittedChart, lineKey } from "./chart-frame.ts";
 import {
   axisLine,
   chartGrid,
   chartLine,
   chartName,
   chartTooltip,
+  endNames,
   seriesScale,
   valueAxis,
   type ValueAxisFormat,
@@ -127,7 +128,7 @@ function segments(line: InequalityLine): readonly (readonly (number | null)[])[]
   });
 }
 
-function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
+function lineSeries(theme: Theme, spec: PanelLine, named: boolean): readonly EChartsSeries[] {
   const parts = segments(spec.line);
   const color = spec.focus ? theme.primary : theme.aggregateGrey;
   return parts.map((data, index): EChartsSeries => ({
@@ -141,7 +142,7 @@ function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
     data: [...data],
     lineStyle: spec.focus ? chartLine(theme, color, "focus") : chartLine(theme, color, "peer", "dashed"),
     itemStyle: { color },
-    ...(index === parts.length - 1
+    ...(named && index === parts.length - 1
       ? {
           endLabel: { show: true, distance: 6, formatter: spec.name, ...chartName(theme, spec.focus, spec.focus ? theme.ink : theme.muted) },
           labelLayout: { moveOverlap: "shiftY" }
@@ -150,8 +151,10 @@ function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
   }));
 }
 
-// Un grafico: le linee anno per anno, nessuna legenda (i nomi stanno in fondo alle linee). Un anno senza
-// dato è un buco: la linea dell'UE-27 comincia dove comincia il suo dato, non sale da zero.
+// Un grafico: le linee anno per anno, con i nomi in fondo alle linee. Su una tela più stretta di
+// --chart-narrow i nomi («Quinto più ricco») si prendevano metà del disegno: lì vanno nella legenda HTML
+// sopra il grafico (endNames, lineKey). Un anno senza dato è un buco: la linea dell'UE-27 comincia dove
+// comincia il suo dato, non sale da zero.
 function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void {
   const instance = fittedChart(node, redraw);
   if (instance === null) {
@@ -164,7 +167,10 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
   const theme = siteTheme();
   const years = spec.panel.years;
   const last = years.length - 1;
-  const right = endLabelRoom(spec.lines.map(item => item.name));
+  const names = spec.lines.map(item => item.name);
+  const inKey = endNames(theme, names, instance.getWidth()).inKey;
+  const right = endLabelRoom(inKey ? [] : names);
+  lineKey(node, inKey ? spec.lines.map(item => ({ name: item.name, reference: !item.focus })) : []);
   const plot = {
     width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
     height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
@@ -206,7 +212,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
         }
       },
       yAxis: valueAxis(theme, scale, { unit: spec.axis.unit, tick: spec.axis.tick }),
-      series: [...spec.lines].reverse().flatMap(item => lineSeries(theme, item))
+      series: [...spec.lines].reverse().flatMap(item => lineSeries(theme, item, !inKey))
     },
     { notMerge: true }
   );
