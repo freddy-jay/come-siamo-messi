@@ -1887,77 +1887,8 @@ export const EN: Readonly<Record<string, string>> = {
   // /disuguaglianza: indice di Gini, rischio di povertà e classifica dei 27 Stati (Eurostat, EU-SILC).
   "L’indice passa da {0} a {1}: la differenza è in punti dell’indice, calcolo del portale.":
     "The index goes from {0} to {1}: the difference is in index points, a portal calculation.",
-  "nota Eurostat «{0}»": "Eurostat note “{0}”",
-  "aggiornata da Eurostat il {0}": "updated by Eurostat on {0}",
-  "Fonte: Eurostat, indagine EU-SILC sul reddito e le condizioni di vita (per l’Italia la conduce ISTAT), {0}":
-    "Source: Eurostat, EU-SILC survey on income and living conditions (carried out in Italy by ISTAT), {0}",
-  "Vale lo stesso per gli altri Stati, tranne l’Irlanda fino al 2019, che raccoglieva i redditi dei 12 mesi prima dell’intervista (stessa scheda, punto 5).":
-    "The same applies to the other countries, except Ireland until 2019, which collected incomes for the 12 months before the interview (same metadata, section 5).",
-  "{0} su {1}, a pari merito": "{0} of {1}, tied",
-  "L’anno è quello dell’indagine. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 5), per l’Italia i redditi si riferiscono all’anno solare precedente: il {0} descrive i redditi del {1}.":
-    "The year is the survey year. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 5), for Italy incomes refer to the previous calendar year: {0} describes incomes in {1}.",
-  "Eurostat segnala un’interruzione di serie per {0} nel {1}.": "Eurostat flags a break in series for {0} in {1}.",
-  "Eurostat non pubblica il dato UE-27 prima del {0}": "Eurostat does not publish the EU-27 figure before {0}",
-  "Eurostat non pubblica il dato UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
-  "Eurostat non pubblica il dato dell’UE-27 per il {0}": "Eurostat does not publish the EU-27 figure for {0}",
-  "stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
-    "same year: population-weighted average of the national figures, as published by Eurostat",
-  "Differenza dall’UE-27": "Difference from the EU-27",
-  "manca uno dei due valori": "one of the two values is missing",
-  "Italia meno UE-27, calcolo del portale sulle cifre mostrate": "Italy minus EU-27, a portal calculation on the figures shown",
-  "Indice di Gini del reddito in Italia e nell’UE-27 dal {0} al {1}": "Income Gini index in Italy and the EU-27 from {0} to {1}",
-  "Indice di Gini del reddito disponibile: 0 se tutti hanno lo stesso reddito, 100 se uno solo ha tutto. In grigio tratteggiato l’UE-27.":
-    "Gini index of disposable income: 0 if everyone has the same income, 100 if one person has it all. Dashed grey: the EU-27.",
-  "L’indice dice quanto il reddito è diviso in modo diseguale, non quanto è alto: due paesi con lo stesso indice possono avere redditi molto diversi.":
-    "The index says how unequally income is shared, not how high it is: two countries with the same index can have very different incomes.",
-  "L’indice di Gini misura quanto il reddito si scosta da una divisione perfettamente uguale fra le persone: 0 vuol dire che tutti hanno lo stesso reddito, 100 che una sola persona ha tutto il reddito.":
-    "The Gini index measures how far income deviates from a perfectly equal split between people: 0 means everyone has the same income, 100 means one person has all the income.",
-  "Eurostat lo calcola sul reddito disponibile equivalente: tutti i redditi della famiglia (lavoro, investimenti, prestazioni sociali), meno imposte e contributi, divisi per il numero dei componenti pesati per età con la scala OCSE modificata. Così una famiglia di quattro persone si confronta con una persona sola.":
-    "Eurostat computes it on equivalised disposable income: all household income (work, investments, social benefits), minus taxes and contributions, divided by the number of members weighted by age with the modified OECD scale. That way a family of four can be compared with a person living alone.",
-  "In questi dati la serie dell’Italia parte dal {0}. La differenza dall’UE-27 è un calcolo del portale, fatto sulle cifre mostrate con un decimale. Secondo la scheda di metadati EU-SILC di Eurostat (ilc_sieusilc, punto 18.5), il dato dell’UE-27 è la media dei valori nazionali pesata per la popolazione, non un indice calcolato su tutti i residenti dell’Unione insieme.":
-    "In these data Italy’s series starts in {0}. The difference from the EU-27 is a portal calculation, made on the figures shown to one decimal. According to Eurostat’s EU-SILC metadata (ilc_sieusilc, section 18.5), the EU-27 figure is the population-weighted average of the national figures, not an index computed on all residents of the Union together.",
-  "l’UE-27": "the EU-27",
-  "l’Italia": "Italy",
-  "Questo è l’indice di Gini del reddito. La pagina «Ricchezza» mostra quello del patrimonio, calcolato dalla Banca d’Italia: misura un’altra cosa, e i due numeri non si confrontano.":
-    "This is the Gini index of income. The “Wealth” page shows the one for net wealth, computed by the Banca d’Italia: it measures something else, and the two numbers cannot be compared.",
-  "Persone a rischio di povertà in Italia e nell’UE-27 dal {0} al {1}, in percentuale della popolazione":
-    "People at risk of poverty in Italy and the EU-27 from {0} to {1}, as a percentage of the population",
-  "Quota di persone con un reddito sotto il 60% della mediana nazionale (il reddito di chi sta a metà). In grigio tratteggiato l’UE-27.":
-    "Share of people with an income below 60% of the national median (the income of the person in the middle). Dashed grey: the EU-27.",
-  "È una povertà relativa: misura un reddito basso rispetto agli altri residenti dello stesso paese, non un tenore di vita basso.":
-    "It is relative poverty: it measures low income compared with other residents of the same country, not a low standard of living.",
-  "A rischio di povertà è chi vive in una famiglia con un reddito disponibile equivalente sotto il 60% della mediana del proprio paese. La mediana è il reddito di chi sta esattamente a metà: metà delle persone ha di più, metà di meno.":
-    "At risk of poverty means living in a household whose equivalised disposable income is below 60% of the national median. The median is the income of the person exactly in the middle: half of people have more, half have less.",
-  "Secondo il glossario di Eurostat questo indicatore non misura la ricchezza o la povertà, ma un reddito basso rispetto agli altri residenti dello stesso paese, che non vuol dire per forza un tenore di vita basso. La soglia cambia da paese a paese e da anno ad anno.":
-    "According to Eurostat’s glossary this indicator does not measure wealth or poverty, but low income compared with other residents of the same country, which does not necessarily mean a low standard of living. The threshold changes from country to country and from year to year.",
-  "Il dato dell’UE-27 parte dal {0}.": "The EU-27 figure starts in {0}.",
-  "La serie dell’Italia parte dal {0}, primo anno dell’indagine EU-SILC in questi dati: Eurostat lo segnala come interruzione di serie rispetto all’indagine precedente (ECHP), e il portale non unisce i due pezzi.{1} La differenza dall’UE-27 è un calcolo del portale, in punti percentuali.":
-    "Italy’s series starts in {0}, the first year of the EU-SILC survey in these data: Eurostat flags it as a break in series from the earlier survey (ECHP), and the portal does not join the two pieces.{1} The difference from the EU-27 is a portal calculation, in percentage points.",
-  "Non è l’indicatore più ampio «a rischio di povertà o esclusione sociale», che conta anche chi vive in grave deprivazione materiale o in famiglie con pochissimo lavoro.":
-    "It is not the broader “at risk of poverty or social exclusion” indicator, which also counts people in severe material deprivation or in households with very little work.",
-  "1 Stato": "1 country",
-  "{0} Stati": "{0} countries",
-  "Indice di Gini {0}, dal più alto al più basso: i primi tre, l’Italia e l’ultimo. La classifica intera è nella tabella in «Dettagli, metodo e fonte».":
-    "Gini index {0}, from highest to lowest: the top three, Italy and the last one. The full ranking is in the table under “Details, method and source”.",
-  "Senza dato nel {0}: {1}.": "No figure in {0}: {1}.",
-  "Classifica completa, scorre se non entra": "Full ranking, scrolls if it does not fit",
-  "Indice di Gini {0}, dal più alto al più basso": "Gini index {0}, from highest to lowest",
   Stato: "Country",
-  Indice: "Index",
-  "indice di Gini dello stesso anno: media dei valori nazionali pesata per la popolazione, come la pubblica Eurostat":
-    "Gini index for the same year: population-weighted average of the national figures, as published by Eurostat",
-  "La posizione dice solo chi ha l’indice più alto, non di quanto: la tabella nei dettagli mostra quanto sono vicini gli Stati accanto all’Italia.":
-    "The position only says who has the higher index, not by how much: the table in the details shows how close the countries next to Italy are.",
-  "Le posizioni sono un calcolo del portale sugli indici di Gini pubblicati da Eurostat per i 27 Stati dell’Unione nello stesso anno, dal più alto al più basso. Due Stati con la stessa cifra a un decimale hanno la stessa posizione, segnata con «=».":
-    "The positions are a portal calculation on the Gini indices published by Eurostat for the 27 EU countries in the same year, from highest to lowest. Two countries with the same figure to one decimal share a position, marked with “=”.",
-  "La classifica breve mostra i primi tre, l’Italia e l’ultimo; la classifica intera è nella tabella.":
-    "The short ranking shows the top three, Italy and the last one; the full ranking is in the table.",
-  "Le note di Eurostat accanto alle cifre: {0}.": "Eurostat notes next to the figures: {0}.",
-  "{0} nel {1}: la classifica conta solo quelli con il dato.": "{0} in {1}: the ranking only counts those with one.",
-  "Stato senza dato": "country without a figure",
   "Dove andare adesso": "Where to go next",
-  "Dal {0} al {1}, indice di Gini del reddito in Italia": "{0} to {1}, income Gini index in Italy",
-  "calcolo del portale sulle cifre pubblicate da Eurostat": "portal calculation on the figures Eurostat publishes",
   "Dal {0} al {1}, spesa pensionistica": "{0} to {1}, pension spending",
   "calcolo del portale, {0}": "portal calculation, {0}",
   "Dal {0} al {1}, debito in % del PIL": "{0} to {1}, debt as % of GDP",
@@ -1966,23 +1897,10 @@ export const EN: Readonly<Record<string, string>> = {
     "This family’s publications are not available right now. Reload the page to try again.",
   "Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "The publications are not available right now. Reload the page to try again.",
-  "Stati senza dato": "countries without a figure",
   "Uno dei due anni vale zero: una variazione percentuale da zero o verso zero non direbbe nulla.":
     "One of the two years is zero: a percentage change from or to zero would say nothing.",
   "Per questo anno la fonte non pubblica le medie di questa fascia.": "The source does not publish this band’s averages for this year.",
   Disuguaglianza: "Inequality",
-  "Quanto è diseguale l’Italia?": "How unequal is Italy?",
-  "Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).":
-    "Income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries. Eurostat data (EU-SILC).",
-  "{0}, indice di Gini del reddito in Italia": "{0}, income Gini index in Italy",
-  "Eurostat non pubblica questo dato per il {0}.": "Eurostat does not publish this figure for {0}.",
-  "{0}, persone a rischio di povertà in Italia": "{0}, people at risk of poverty in Italy",
-  "{0}, posizione dell’Italia per indice di Gini": "{0}, Italy’s position by Gini index",
-  "Indice di Gini {0}: primo è lo Stato con i redditi più diseguali, non il peggiore. Posizioni: calcolo del portale.":
-    "Gini index {0}: first is the country with the most unequal incomes, not the worst. Positions: a portal calculation.",
-  "più alto del dato dell’UE-27 ({0})": "higher than the EU-27 figure ({0})",
-  "più basso del dato dell’UE-27 ({0})": "lower than the EU-27 figure ({0})",
-  "uguale al dato dell’UE-27": "the same as the EU-27 figure",
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // /in-un-grafico: i conti pubblici, un fatto alla volta (insights-model.ts, in-un-grafico.ts).
   "In un grafico": "In one chart",
@@ -2099,7 +2017,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate, spese e residuo in miliardi di euro, {0}, dal residuo più alto. Residuo: calcolo del portale.":
     "Revenue, spending and residual in billions of euros, {0}, highest residual first. Residual: portal calculation.",
   "Conti Pubblici Territoriali, Presidenza del Consiglio": "Conti Pubblici Territoriali, Presidency of the Council of Ministers",
-  "Nel {0} (redditi del {1}) l’indice di Gini dell’Italia è {2}: {3}.": "In {0} ({1} incomes) Italy’s Gini index is {2}: {3}.",
   // La home sul modello A2 (src/site/home-model.ts, src/site/budget-items.ts, src/site/home-page.ts).
   "IRPEF, l’imposta sul reddito delle persone": "IRPEF, the personal income tax",
   "IVA, l’imposta su quello che si compra": "VAT, the tax on what you buy",
@@ -2335,5 +2252,72 @@ export const EN: Readonly<Record<string, string>> = {
   "Spesa pubblica, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non pubblicato.":
     "Public spending, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not published.",
   "Spesa pubblica per voce (funzioni COFOG) nel {0}, % del PIL (Eurostat), e la differenza Italia meno UE-27 in punti: calcolo del portale. Dalla differenza più alta.":
-    "Public spending by function (COFOG) in {0}, % of GDP (Eurostat), and the gap Italy minus EU-27 in points: portal calculation. From the largest gap."
+    "Public spending by function (COFOG) in {0}, % of GDP (Eurostat), and the gap Italy minus EU-27 in points: portal calculation. From the largest gap.",
+  "Quanto distano i redditi alti da quelli bassi?": "How far apart are high and low incomes?",
+  "Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).":
+    "The S80/S20 ratio against the EU-27 and the 27 countries, how €100 of income is divided and how many people are at risk of poverty. Eurostat data (EU-SILC).",
+  "indagine {0} (redditi {1})": "{0} survey ({1} incomes)",
+  "Con i redditi del {0} (indagine {1}), il 20% più ricco delle persone in Italia ha ricevuto in tutto {2} volte il reddito del 20% più povero; nell’UE-27 il rapporto è {3}.":
+    "On {0} incomes ({1} survey), the richest 20% of people in Italy received in total {2} times the income of the poorest 20%; the EU-27 ratio is {3}.",
+  "L’Italia è {0} a pari merito su {1} paesi UE, dal rapporto più alto: posizione calcolata dal portale.":
+    "Italy ranks joint {0} of {1} EU countries, from the highest ratio: a ranking calculated by the portal.",
+  "L’Italia è {0} su {1} paesi UE, dal rapporto più alto: posizione calcolata dal portale.":
+    "Italy ranks {0} of {1} EU countries, from the highest ratio: a ranking calculated by the portal.",
+  "Rapporto S80/S20 in Italia, {0}": "S80/S20 ratio in Italy, {0}",
+  "Nell’UE-27 il rapporto è {0}.": "In the EU-27 the ratio is {0}.",
+  "Rapporto S80/S20, {0}": "S80/S20 ratio, {0}",
+  "Dall’indagine {0} a quella {1} il rapporto S80/S20 è sceso da {2} a {3}.": "From the {0} survey to the {1} one the S80/S20 ratio fell from {2} to {3}.",
+  "Dall’indagine {0} a quella {1} il rapporto S80/S20 è salito da {2} a {3}.": "From the {0} survey to the {1} one the S80/S20 ratio rose from {2} to {3}.",
+  "Dall’indagine {0} a quella {1} il rapporto S80/S20 è rimasto a {2}.": "From the {0} survey to the {1} one the S80/S20 ratio stayed at {2}.",
+  "non si può confrontare": "cannot be compared",
+  "è salita del {0}%": "rose by {0}%",
+  "è scesa del {0}%": "fell by {0}%",
+  "è rimasta uguale": "stayed the same",
+  "Media stimata del quinto più povero, euro correnti, redditi {0} e {1}": "Estimated mean of the poorest fifth, current euros, {0} and {1} incomes",
+  "{0} → {1}": "€{0} → {1}",
+  "Nello stesso periodo la media stimata del quinto più povero {0}; quella del più ricco {1}, da {2} a {3}.":
+    "Over the same period the estimated mean of the poorest fifth {0}; that of the richest {1}, from €{2} to {3}.",
+  "Nella prima indagine EU-SILC, nel {0}, il rapporto era {1}.": "In the first EU-SILC survey, in {0}, the ratio was {1}.",
+  "Le medie dei quinti sono stime del portale, non importi pubblicati da Eurostat: reddito medio nazionale × 5 × quota del quinto ÷ 100. La quota del quinto più povero è passata dal {0}% al {1}%, quella del più ricco dal {2}% al {3}%: quote arrotondate a un decimale rendono le stime approssimate. Sono euro correnti, non corretti per l’inflazione: un aumento in euro non misura da solo il potere d’acquisto.":
+    "The quintile means are portal estimates, not amounts published by Eurostat: national mean income × 5 × the quintile’s share ÷ 100. The poorest fifth’s share went from {0}% to {1}%, the richest fifth’s from {2}% to {3}%: shares rounded to one decimal make the estimates approximate. They are current euros, not adjusted for inflation: a rise in euros does not by itself measure purchasing power.",
+  "Al quinto più ricco, ogni 100\u00a0€ di reddito, {0}": "To the richest fifth, out of every €100 of income, {0}",
+  "Al quinto più povero {0}. Ogni quinto è un quinto delle persone, ordinate per reddito; le cinque quote pubblicate sommano {1}.":
+    "To the poorest fifth {0}. Each fifth is a fifth of the people, sorted by income; the five published shares add up to {1}.",
+  "Su 100\u00a0€ di reddito disponibile equivalente, {0}": "Out of €100 of equivalised disposable income, {0}",
+  "Per due adulti con due figli sotto i 14 anni era {0}: la soglia cambia con la famiglia.":
+    "For two adults with two children under 14 it was {0}: the threshold changes with the household.",
+  "Persone sotto la soglia di rischio di povertà in Italia, {0}": "People below the at-risk-of-poverty threshold in Italy, {0}",
+  "Nell’UE-27 {0}. In Italia la soglia per una persona sola era {1} l’anno.": "In the EU-27, {0}. In Italy the threshold for a single adult was {1} a year.",
+  "Rapporto S80/S20 dei 27 paesi UE, {0} (Eurostat), dal più alto: il primo è il più alto, non il peggiore. Le posizioni sono un calcolo del portale; «=» vuol dire a pari merito. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. Note di Eurostat: (p) provvisorio, (b) interruzione di serie, (e) stimato.":
+    "S80/S20 ratio of the 27 EU countries, {0} (Eurostat), from the highest: first is the highest, not the worst. The ranks are a portal calculation; «=» means joint rank. The EU-27, at the bottom, is an aggregate and is not ranked. Eurostat flags: (p) provisional, (b) break in series, (e) estimated.",
+  "S80/S20": "S80/S20",
+  "Rapporto S80/S20 per anno d’indagine (Eurostat); i redditi sono quelli dell’anno prima. Dall’indagine più recente; «n.d.»: dato non pubblicato; (b) interruzione di serie, (e) stimato.":
+    "S80/S20 ratio by survey year (Eurostat); incomes are those of the previous year. From the latest survey; «n/a»: value not published; (b) break in series, (e) estimated.",
+  "Reddito disponibile equivalente medio e quote dei due quinti estremi (Eurostat), con le medie stimate dal portale: media × 5 × quota ÷ 100, euro correnti. Per anno del reddito, dal più recente.":
+    "Mean equivalised disposable income and the shares of the two outer fifths (Eurostat), with the means estimated by the portal: mean × 5 × share ÷ 100, current euros. By income year, from the latest.",
+  "Media nazionale, €": "National mean, €",
+  "Quota del quinto più povero": "Poorest fifth’s share",
+  "Media stimata, €": "Estimated mean, €",
+  "Quota del quinto più ricco": "Richest fifth’s share",
+  "Quota del reddito disponibile equivalente di ogni quinto in Italia, {0} (Eurostat), in euro su 100. La somma delle quote pubblicate, arrotondate a un decimale, è nell’ultima riga.":
+    "Share of equivalised disposable income of each fifth in Italy, {0} (Eurostat), in euros out of 100. The sum of the published shares, rounded to one decimal, is in the last row.",
+  Quinto: "Fifth",
+  Somma: "Sum",
+  "Persone a rischio di povertà, % della popolazione (Eurostat), per anno d’indagine; i redditi sono quelli dell’anno prima. Dall’indagine più recente; «n.d.»: dato non pubblicato; (b) interruzione di serie.":
+    "People at risk of poverty, % of the population (Eurostat), by survey year; incomes are those of the previous year. From the latest survey; «n/a»: value not published; (b) break in series.",
+  "Soglia di rischio di povertà in Italia, euro l’anno (Eurostat): il 60% del reddito mediano, per una persona sola e per due adulti con due figli sotto i 14 anni. Dall’indagine più recente.":
+    "At-risk-of-poverty threshold in Italy, euros a year (Eurostat): 60% of median income, for a single adult and for two adults with two children under 14. From the latest survey.",
+  "Persona sola, €": "Single adult, €",
+  "Due adulti e due figli, €": "Two adults and two children, €",
+  "Quinto più povero": "Poorest fifth",
+  "2° quinto": "Second fifth",
+  "3° quinto": "Third fifth",
+  "4° quinto": "Fourth fifth",
+  "Quinto più ricco": "Richest fifth",
+  "indagine {0}": "{0} survey",
+  rapporto: "ratio",
+  "redditi {0}": "{0} incomes",
+  "Persona sola": "Single adult",
+  "Indagine (redditi)": "Survey (incomes)",
+  "{0} (redditi {1})": "{0} ({1} incomes)"
 };

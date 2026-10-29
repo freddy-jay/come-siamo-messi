@@ -223,7 +223,7 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
       return {
         file,
         acquiredAt: value.source.retrievedAt,
-        period: `Gini ${value.coverage.giniStartYear}-${value.coverage.giniLatestYear}, rischio di povertà ${value.coverage.povertyStartYear}-${value.coverage.povertyLatestYear}`
+        period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
       };
     }
     default:

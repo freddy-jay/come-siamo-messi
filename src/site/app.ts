@@ -134,7 +134,7 @@ function repaintPage(context: AppContext): void {
   // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
   // (initializeTaxes), che le altre pagine non caricano.
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
-  // /disuguaglianza: le tre schede esistono solo lì (initializeInequality); il tema ne cambia i colori.
+  // /disuguaglianza (src/site/inequality-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("inequality")?.render();
 }
 
@@ -741,24 +741,32 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
-// /disuguaglianza: come per la ricchezza, i dati partono, il modulo della pagina arriva con
-// import() (solo qui: page-start.ts lo precarica solo su questa pagina) e le tre schede nascono prima
-// dei dati. Niente euro in pagina, quindi niente indice dei prezzi e niente interruttore.
+// /disuguaglianza sul modello A2, come /europa: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
+// il modulo della pagina (import(), solo qui) disegna i quattro grafici e scrive le tabelle dei
+// dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
 async function initializeInequality(context: AppContext): Promise<void> {
-  const { state } = context;
   try {
     const data = fetchJson("/data/inequality.json", isInequalitySnapshot);
-    const { createInequalityPlayground, inequalityScenes, renderInequalityExplorer, restoreInequalityLocation } = await import("./app/inequality.ts");
-    context.playgrounds.set("inequality", createInequalityPlayground(context));
-    state.inequality = await data;
-    const requestedScene = new URLSearchParams(window.location.search).get("scene");
-    const scene = inequalityScenes.find(item => item.id === requestedScene);
-    if (scene) state.inequalitySceneId = scene.id;
+    const { createInequalityController, restoreInequalityLocation } = await import("./inequality-page.ts");
+    const snapshot = await data;
+    const page = createInequalityController(snapshot);
+    context.playgrounds.set("inequality", page);
     bindEvents(context);
-    renderInequalityExplorer(context);
+    page.render();
     restoreInequalityLocation();
-  } finally {
-    releaseWaitingCards();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
+    // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
+      const chart = panel.querySelector(".chart-panel-chart");
+      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+      panel.removeAttribute("aria-busy");
+    }
+    throw error;
   }
 }
 

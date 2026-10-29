@@ -55,6 +55,7 @@ import { escapeHtml } from "../src/site/text.ts";
 import {
   type ComeVaSnapshot,
   type EuropeWireSnapshot,
+  type InequalitySnapshot,
   type SnapshotGuard,
   type Translate,
   isCatalogIndexSnapshot,
@@ -74,7 +75,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
-import { giniCardFigure, inequalityLead, povertyCardFigure, rankCardFigure, rankingCardCaption } from "../src/site/inequality-model.ts";
+import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
@@ -201,6 +202,17 @@ function europeLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /disuguaglianza sul modello A2, come /europa: frasi, cifre e larghezze delle barre da inequality.json,
+// con le funzioni di src/site/inequality-model.ts, che usa anche il browser. Le chiavi si leggono in
+// italiano.
+function inequalityLeads(
+  read: (t: Translate, locale: string, data: InequalitySnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): InequalitySnapshot => snapshot("inequality.json", isInequalitySnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -294,11 +306,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
     return figure === null || dates === null ? null : perResidentMethod(t, moneyFormatters(locale), figure, dates.updated, dates.read);
   },
   // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
-  inequality: ({ t, locale }) => inequalityLead(t, locale, snapshot("inequality.json", isInequalitySnapshot)),
-  ...lightCardLeads("inequality-gini-card", ({ t, locale }) => giniCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
-  ...lightCardLeads("inequality-poverty-card", ({ t, locale }) => povertyCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
-  ...lightCardLeads("inequality-europe-card", ({ t, locale }) => rankCardFigure(t, locale, snapshot("inequality.json", isInequalitySnapshot))),
-  "inequality-europe-caption": ({ t }) => rankingCardCaption(t, snapshot("inequality.json", isInequalitySnapshot)),
+  // /disuguaglianza sul modello A2, come /europa: frasi, cifre e righe da src/site/inequality-model.ts.
+  ...inequalityLeads(inequalityTexts),
   // /in-un-grafico: la frase d'apertura e, per ognuna delle sette schede, il fatto e la didascalia.
   insights: ({ t, locale }) => insightsLead(t, locale, snapshot("state-account.json", isStateAccountSnapshot)),
   ...insightLeads("interest", ({ t, locale }) => interestInsight(t, locale, snapshot("state-account.json", isStateAccountSnapshot))),
@@ -319,7 +328,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
-  ...europeLeads((_t, _locale, data) => europePageWidths(data))
+  ...europeLeads((_t, _locale, data) => europePageWidths(data)),
+  ...inequalityLeads((_t, _locale, data) => inequalityWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

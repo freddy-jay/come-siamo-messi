@@ -109,8 +109,8 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/app/wealth.js"]
     }
   ],
-  // /disuguaglianza: lo snapshot EU-SILC e il modulo delle tre schede, solo qui.
-  ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/app/inequality.js"] }],
+  // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
+  ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
   [
     // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
     "execution",

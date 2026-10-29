@@ -125,7 +125,7 @@ export const SITE_PAGES = [
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
   { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" },
-  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#inequality-intro-answer", ready: "#inequality-gini:not([aria-busy='true'])" },
+  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' },
   { path: "/in-un-grafico", code: "GRA", inMenu: true, answer: '[data-lead="insights"]', ready: "#insight-interest:not([aria-busy='true'])" }
 ] as const satisfies readonly SitePage[];
 

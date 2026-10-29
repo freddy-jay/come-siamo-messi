@@ -11,23 +11,7 @@ import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { must } from "../../src/site/errors.ts";
 import { EN } from "../../src/site/i18n/en.ts";
-import {
-  gapPoints,
-  giniChangeFigure,
-  giniFigure,
-  giniRanking,
-  inequalityFormat,
-  inequalityLead,
-  latestCommonYear,
-  pointAt,
-  povertyFigure,
-  rankFigure,
-  rankingCaption,
-  rankingYears,
-  shortRanking,
-  signedPoints,
-  stateName
-} from "../../src/site/inequality-model.ts";
+import { inequalityTexts } from "../../src/site/inequality-model.ts";
 import {
   INSIGHT_IDS,
   debtRankInsight,
@@ -56,6 +40,7 @@ import type {
   ComeVaSnapshot,
   EuropeWireSnapshot,
   IncomeSnapshot,
+  InequalityPoint,
   InequalitySnapshot,
   PensionsSnapshot,
   StateAccountSnapshot,
@@ -184,105 +169,49 @@ function readChart(selector: string): ChartReport | null {
 }
 
 // ═══ /disuguaglianza ═════════════════════════════════════════════════════════════════════════
+// Sul modello A2 dal 29 ottobre 2026 (consegna in docs/design/developer-handoff, «Disuguaglianza»).
+// Le cifre attese si rifanno qui a mano dallo snapshot (la classifica S80/S20, le medie stimate dei
+// quinti, la somma delle quote); il modello serve solo per le frasi intere, tradotte.
 
-const DIS_SCENES = ["gini", "poverty", "europe"] as const;
-type DisScene = (typeof DIS_SCENES)[number];
-const DIS_CARD: Readonly<Record<DisScene, string>> = { gini: "#inequality-gini", poverty: "#inequality-poverty", europe: "#inequality-europe" };
-const DIS_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto è diseguale l’Italia?", en: "How unequal is Italy?" };
-const DIS_CARD_QUESTIONS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come cambia la disuguaglianza dei redditi?", "Quante persone su 100 sono a rischio di povertà?", "Dove sta l’Italia fra i 27 Stati UE?"],
-  en: ["How is income inequality changing?", "How many people in 100 are at risk of poverty?", "Where does Italy stand among the 27 EU countries?"]
+const DIS_PATH = "/disuguaglianza";
+const DIS_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto distano i redditi alti da quelli bassi?", en: "How far apart are high and low incomes?" };
+const DIS_STEPS: Readonly<Record<Lang, readonly string[]>> = {
+  it: ["Questa distanza si sta riducendo?", "Come si dividono 100 euro di reddito?", "Quanti sono a rischio di povertà?"],
+  en: ["Is this gap getting smaller?", "How is €100 of income divided?", "How many people are at risk of poverty?"]
 };
+const EU27 = "EU27_2020";
+const QUINTILE_CODES = ["QU1", "QU2", "QU3", "QU4", "QU5"] as const;
 
-interface CardAnswer {
-  readonly label: string;
-  readonly value: string;
+function disValue(points: readonly InequalityPoint[], year: number): number | null {
+  return points.find(point => point.year === year)?.value ?? null;
 }
 
-const ITALY_GEO = "IT";
-
-// La posizione dell'Italia nell'anno, rifatta a mano: 1 più gli Stati con un indice a un decimale
-// più alto; pari merito se un altro Stato ha la stessa cifra.
-function italyPosition(year: number): { readonly rank: number; readonly tied: boolean; readonly count: number } | null {
-  const keyed = inequality.gini.countries.flatMap(country => {
-    const point = country.points.find(item => item.year === year);
-    return point === undefined ? [] : [{ geo: country.geo, key: Math.round(point.value * 10) }];
-  });
-  const italy = keyed.find(item => item.geo === ITALY_GEO);
-  if (italy === undefined) return null;
-  return {
-    rank: 1 + keyed.filter(item => item.key > italy.key).length,
-    tied: keyed.some(item => item.geo !== ITALY_GEO && item.key === italy.key),
-    count: keyed.length
-  };
-}
-
-function englishOrdinal(rank: number): string {
-  const tail = rank % 100;
-  if (tail >= 11 && tail <= 13) return `${rank}th`;
-  const last = rank % 10;
-  return `${rank}${last === 1 ? "st" : last === 2 ? "nd" : last === 3 ? "rd" : "th"}`;
-}
-
-// La risposta della scheda di una serie nel tempo: etichetta dal modello, cifra rifatta dal file.
-function seriesAnswer(lang: Lang, scene: "gini" | "poverty", year: number): CardAnswer {
-  const series = scene === "gini" ? inequality.gini.italy : inequality.poverty.italy;
-  const point = must(
-    series.find(item => item.year === year),
-    `${scene} ${year}`
-  );
-  const format = inequalityFormat(LOCALE[lang]);
-  // La scheda del Gini dà quanto l'indice è cambiato dal primo anno della serie; scelto il primo anno,
-  // l'indice di quell'anno.
-  const first = must(series[0], `primo anno di ${scene}`);
-  if (scene === "gini" && year !== first.year) {
-    const change = giniChangeFigure(TRANSLATE[lang], format, first.year, year, gapPoints(point.value, first.value));
-    return { label: change.label, value: change.value };
+// L'ultima indagine che hanno tutti i 27 paesi e l'UE-27, e la posizione dell'Italia dal rapporto più alto.
+const DIS_RATIO = ((): { readonly year: number; readonly italy: number; readonly eu: number; readonly rank: number; readonly limit: number } => {
+  for (let year = 2030; year >= 2004; year -= 1) {
+    const values = inequality.ratio.countries.map(country => disValue(country.points, year));
+    const eu = disValue(inequality.ratio.eu27, year);
+    if (eu === null || values.some(value => value === null)) continue;
+    const italy = must(disValue(inequality.ratio.italy, year), "Italia");
+    const known = values.filter((value): value is number => value !== null);
+    const rank = 1 + known.filter(value => Math.round(value * 100) > Math.round(italy * 100)).length;
+    const largest = Math.max(eu, ...known);
+    return { year, italy, eu, rank, limit: largest };
   }
-  const label = (scene === "gini" ? giniFigure(TRANSLATE[lang], format, year, point.value) : povertyFigure(TRANSLATE[lang], format, year, point.value)).label;
-  return { label, value: `${oneDecimal(lang, point.value)}${scene === "poverty" ? "%" : ""}` };
+  throw new E2EError("Nessuna indagine comune ai 27 paesi");
+})();
+
+function disTexts(lang: Lang): Readonly<Record<string, string>> {
+  return must(inequalityTexts(TRANSLATE[lang], LOCALE[lang], inequality), "le frasi di /disuguaglianza");
 }
 
-// La risposta della classifica: la frase è del modello, la posizione e il totale sono rifatti a mano.
-function europeAnswer(lang: Lang, year: number): CardAnswer {
-  const position = must(italyPosition(year), `posizione dell'Italia nel ${year}`);
-  const figure = rankFigure(TRANSLATE[lang], LOCALE[lang], giniRanking(inequality, year));
-  const prefix = lang === "it" ? `${position.rank}ª su ${position.count}` : `${englishOrdinal(position.rank)} of ${position.count}`;
-  assert.ok(figure.value.startsWith(prefix), `la posizione dice «${figure.value}», dallo snapshot «${prefix}»`);
-  assert.equal(figure.value.length > prefix.length, position.tied, "«a pari merito» c'è se e solo se un altro Stato ha la stessa cifra");
-  return { label: figure.label, value: figure.value };
+function disText(lang: Lang, key: string): string {
+  return norm(must(disTexts(lang)[key], key));
 }
-
-function answerFor(lang: Lang, scene: DisScene, year: number): CardAnswer {
-  return scene === "europe" ? europeAnswer(lang, year) : seriesAnswer(lang, scene, year);
-}
-
-function latestYear(scene: DisScene): number {
-  return scene === "poverty" ? lastOf(inequality.poverty.italy, "serie della povertà").year : lastOf(inequality.gini.italy, "serie del Gini").year;
-}
-
-// La risposta come si legge nella scheda.
-async function readAnswer(card: Locator): Promise<CardAnswer> {
-  const box = card.locator("[data-playground-answer]").first();
-  return { label: norm(await box.locator("span").first().innerText()), value: norm(await box.locator("b").first().innerText()) };
-}
-
-// La risposta con gli spazi ridotti, come la legge readAnswer.
-function normalized(answer: CardAnswer): CardAnswer {
-  return { label: norm(answer.label), value: norm(answer.value) };
-}
-
-const SERVED_ANSWER: Readonly<Record<DisScene, { readonly label: string; readonly value: string }>> = {
-  gini: { label: '[data-lead="inequality-gini-card-label"]', value: '[data-lead="inequality-gini-card-value"]' },
-  poverty: { label: '[data-lead="inequality-poverty-card-label"]', value: '[data-lead="inequality-poverty-card-value"]' },
-  europe: { label: '[data-lead="inequality-europe-card-label"]', value: '[data-lead="inequality-europe-card-value"]' }
-};
-
-// ─── All'apertura ────────────────────────────────────────────────────────────────────────────
 
 for (const lang of LANG_LIST) {
   check(run, "DIS-01", `/disuguaglianza (${lang}): l'h1 è la domanda del menu e sta già nell'HTML servito`, async ({ open }) => {
-    const page = await open("/disuguaglianza", { lang });
+    const page = await open(DIS_PATH, { lang });
     const screen = await firstScreen(page);
     assert.equal(screen.h1, DIS_QUESTION[lang]);
     assert.equal(screen.menuQuestion, DIS_QUESTION[lang], "e il menu la dice uguale");
@@ -290,561 +219,196 @@ for (const lang of LANG_LIST) {
   });
 }
 
-// La frase d'apertura rifatta a mano: l'ultimo anno con le due serie, un decimale, il confronto in parole.
-function leadParts(lang: Lang): { readonly year: number; readonly italy: string; readonly union: string; readonly sign: number } {
-  const year = must(latestCommonYear(inequality.gini.italy, inequality.gini.eu27), "anno comune delle due serie");
-  const italy = must(pointAt(inequality.gini.italy, year), "Italia").value;
-  const union = must(pointAt(inequality.gini.eu27, year), "UE-27").value;
-  return { year, italy: oneDecimal(lang, italy), union: oneDecimal(lang, union), sign: Math.sign(Math.round(italy * 10) - Math.round(union * 10)) };
-}
-
 for (const lang of LANG_LIST) {
   check(
     run,
-    "DIS-02",
-    `/disuguaglianza (${lang}): la prima frase dà l'indice dell'Italia e dell'UE-27 dello stesso anno, già nell'HTML e uguale dopo il caricamento`,
+    "DIS-19",
+    `/disuguaglianza (${lang}): la prima frase dà il rapporto S80/S20 dell'Italia e dell'UE-27 nella stessa indagine, con l'anno dei redditi, già nell'HTML`,
     async ({ open }) => {
-      const page = await open("/disuguaglianza", { lang });
-      const parts = leadParts(lang);
-      const expected = must(inequalityLead(TRANSLATE[lang], LOCALE[lang], inequality), "frase d'apertura");
-      const head =
-        lang === "it"
-          ? `Nel ${parts.year} (redditi del ${parts.year - 1}) l’indice di Gini dell’Italia è ${parts.italy}:`
-          : `In ${parts.year} (${parts.year - 1} incomes) Italy’s Gini index is ${parts.italy}:`;
-      assert.ok(expected.startsWith(head), `la frase dice «${expected}», lo snapshot «${head}»`);
-      if (parts.sign !== 0) assert.ok(expected.includes(`(${parts.union})`), `e cita l'UE-27: ${parts.union}`);
-      const word =
-        lang === "it"
-          ? parts.sign > 0
-            ? "più alto"
-            : parts.sign < 0
-              ? "più basso"
-              : "uguale"
-          : parts.sign > 0
-            ? "higher"
-            : parts.sign < 0
-              ? "lower"
-              : "the same";
-      assert.ok(expected.includes(word), `il confronto è «${word}»`);
-      assert.equal(await servedText(page, "b[data-lead='inequality']"), norm(expected), "la frase è già nell'HTML servito");
-      const shown = norm(await page.locator("#inequality-intro-answer").innerText());
-      assert.equal(shown, norm(expected), "a dati arrivati la pagina mostra la stessa frase");
-      assert.equal(await page.locator("#inequality-intro-answer").evaluate(node => node.tagName), "B", "in grassetto");
+      const page = await open(DIS_PATH, { lang });
+      const expected = disText(lang, "ineq-lead");
+      for (const figure of [twoDecimals(lang, DIS_RATIO.italy), twoDecimals(lang, DIS_RATIO.eu), String(DIS_RATIO.year), String(DIS_RATIO.year - 1)])
+        assert.ok(expected.includes(figure), `${figure} nella frase «${expected}»`);
+      assert.equal(await servedText(page, "#disuguaglianza-intro-answer"), expected, "la frase è già nell'HTML servito");
+      assert.equal(norm(await page.locator("#disuguaglianza-intro-answer").innerText()), expected, "e a dati arrivati resta la stessa");
+      assert.equal(await page.locator("#disuguaglianza-intro-answer").evaluate(node => node.tagName), "B", "in grassetto");
     }
   );
 }
 
 for (const lang of LANG_LIST) {
-  check(run, "DIS-03", `/disuguaglianza (${lang}): tre schede con le domande e gli id giusti, nell'ordine`, async ({ open }) => {
-    const page = await open("/disuguaglianza", { lang });
-    const cards = await page
-      .locator("main article.analysis-playground")
-      .evaluateAll(list => list.map(node => ({ id: node.id, title: (node.querySelector("h2")?.textContent ?? "").trim() })));
-    assert.deepEqual(
-      cards.map(card => card.id),
-      ["inequality-gini", "inequality-poverty", "inequality-europe"]
-    );
-    assert.deepEqual(
-      cards.map(card => card.title),
-      DIS_CARD_QUESTIONS[lang]
-    );
-    const text = await page.locator("main").textContent();
-    if (lang === "en") {
-      // Nessuna parola italiana nel testo del lettore: i nomi degli Stati sono quelli inglesi.
-      const left =
-        /\b(indice|persone|rischio|povertà|fonte|calcolo|portale|dettagli|metodo|redditi|reddito|classifica|dati|anno|anni|aggiornata|letti)\b/i.exec(
-          text ?? ""
-        );
-      assert.equal(left, null, `parola italiana nella pagina inglese: «${left?.[0] ?? ""}»`);
-    }
-  });
-}
-
-for (const lang of LANG_LIST) {
-  for (const scene of DIS_SCENES) {
-    check(
-      run,
-      "DIS-04",
-      `/disuguaglianza (${lang}): la risposta della scheda «${scene}» è l'ultimo anno pubblicato, già nell'HTML e uguale dopo il caricamento`,
-      async ({ open }) => {
-        const page = await open("/disuguaglianza", { lang });
-        const expected = answerFor(lang, scene, latestYear(scene));
-        assert.equal(await servedText(page, SERVED_ANSWER[scene].label), norm(expected.label), "etichetta nell'HTML servito");
-        assert.equal(await servedText(page, SERVED_ANSWER[scene].value), norm(expected.value), "cifra nell'HTML servito");
-        const shown = await readAnswer(page.locator(DIS_CARD[scene]));
-        assert.deepEqual(shown, normalized(expected), "dopo il caricamento");
-      }
-    );
-  }
-}
-
-const SOURCE_CODE: Readonly<Record<DisScene, string>> = { gini: "ilc_di12", poverty: "ilc_li02", europe: "ilc_di12" };
-
-for (const lang of LANG_LIST) {
-  check(
-    run,
-    "DIS-05",
-    `/disuguaglianza (${lang}): didascalia, dettagli e fonte di ogni scheda dicono che cosa misurano e da dove vengono`,
-    async ({ open }) => {
-      const page = await open("/disuguaglianza", { lang });
-      await openAllDetails(page);
-      const t = TRANSLATE[lang];
-      const caption = async (scene: DisScene): Promise<string> => norm((await page.locator(`${DIS_CARD[scene]} .card-caption`).textContent()) ?? "");
-      assert.ok(
-        (await caption("gini")).includes(
-          norm(t`Indice di Gini del reddito disponibile: 0 se tutti hanno lo stesso reddito, 100 se uno solo ha tutto. In grigio tratteggiato l’UE-27.`)
-        ),
-        "la didascalia del Gini dice che cosa misura"
-      );
-      assert.ok(
-        (await caption("poverty")).includes(
-          norm(t`Quota di persone con un reddito sotto il 60% della mediana nazionale (il reddito di chi sta a metà). In grigio tratteggiato l’UE-27.`)
-        ),
-        "la didascalia della povertà spiega la mediana fra parentesi"
-      );
-      const europeYear = lastOf(rankingYears(inequality), "anni della classifica");
-      assert.ok(
-        (await caption("europe")).includes(norm(rankingCaption(t, europeYear))),
-        "la didascalia della classifica dice che primo non è peggiore e che le posizioni sono un calcolo del portale"
-      );
-      const retrievedYear = String(new Date(inequality.source.retrievedAt).getUTCFullYear());
-      for (const scene of DIS_SCENES) {
-        const source = page.locator(`${DIS_CARD[scene]}-source`);
-        const text = norm((await source.textContent()) ?? "");
-        assert.match(text, /Eurostat/, `${scene}: nomina Eurostat`);
-        assert.match(text, /EU-SILC/, `${scene}: nomina l'indagine`);
-        assert.match(text, /ISTAT/, `${scene}: nomina l'ISTAT`);
-        assert.ok(text.includes(SOURCE_CODE[scene]), `${scene}: dà il codice ${SOURCE_CODE[scene]}`);
-        assert.ok(text.includes(retrievedYear), `${scene}: dà l'anno di lettura ${retrievedYear}`);
-        const dataset = must(
-          inequality.source.datasets.find(item => item.code === SOURCE_CODE[scene]),
-          `dataset ${SOURCE_CODE[scene]}`
-        );
-        const hrefs = await source.locator("a[target='_blank']").evaluateAll(list => list.map(node => (node instanceof HTMLAnchorElement ? node.href : "")));
-        assert.deepEqual(hrefs, [dataset.apiUrl], `${scene}: il collegamento porta alla serie su Eurostat`);
-        assert.equal(new URL(dataset.apiUrl).hostname, "ec.europa.eu");
-      }
-      for (const scene of ["gini", "poverty"] as const) {
-        const readout = norm((await page.locator(`${DIS_CARD[scene]} .playground-readout`).textContent()) ?? "");
-        assert.ok(readout.includes(t`Differenza dall’UE-27`), `${scene}: la differenza c'è`);
-        assert.ok(readout.includes(norm(t`Italia meno UE-27, calcolo del portale sulle cifre mostrate`)), `${scene}: ed è dichiarata calcolo del portale`);
-      }
-    }
-  );
-}
-
-// Il Gini del reddito non si scambia per quello del patrimonio: il metodo dice che sono due misure.
-for (const lang of LANG_LIST) {
-  check(
-    run,
-    "DIS-17",
-    `/disuguaglianza (${lang}): il metodo del Gini dice che l'indice del patrimonio, in /ricchezza, è un'altra misura e i due numeri non si confrontano`,
-    async ({ open }) => {
-      const page = await open("/disuguaglianza", { lang });
-      const method = norm((await page.locator("#inequality-gini-method").textContent()) ?? "");
-      assert.ok(
-        method.includes(
-          norm(
-            TRANSLATE[
-              lang
-            ]`Questo è l’indice di Gini del reddito. La pagina «Ricchezza» mostra quello del patrimonio, calcolato dalla Banca d’Italia: misura un’altra cosa, e i due numeri non si confrontano.`
-          )
-        ),
-        "il metodo dice che il Gini del patrimonio è un'altra misura"
-      );
-      for (const scene of DIS_SCENES) {
-        const label = (await readAnswer(page.locator(DIS_CARD[scene]))).label;
-        assert.match(label, /\b\d{4}\b/, `${scene}: la cifra di risposta ha il suo anno («${label}»)`);
-      }
-    }
-  );
-}
-
-// ─── Controlli ───────────────────────────────────────────────────────────────────────────────
-
-// La classifica di un anno rifatta a mano: geo → posizione, dal più alto al più basso.
-function independentRanks(year: number): ReadonlyMap<string, { readonly rank: number; readonly tied: boolean }> {
-  const keyed = inequality.gini.countries.flatMap(country => {
-    const point = country.points.find(item => item.year === year);
-    return point === undefined ? [] : [{ geo: country.geo, key: Math.round(point.value * 10) }];
-  });
-  return new Map(
-    keyed.map(
-      item =>
-        [
-          item.geo,
-          { rank: 1 + keyed.filter(other => other.key > item.key).length, tied: keyed.some(other => other.geo !== item.geo && other.key === item.key) }
-        ] as const
-    )
-  );
-}
-
-interface ListedRow {
-  readonly gap: boolean;
-  readonly rank: string;
-  readonly name: string;
-  readonly figure: string;
-  readonly text: string;
-}
-
-async function readShortRanking(page: Page): Promise<readonly ListedRow[]> {
-  return page.locator("#inequality-europe .inequality-ranking > li").evaluateAll(items =>
-    items.map(item => {
-      const rank = item.querySelector(".inequality-rank")?.textContent ?? "";
-      const name = (item.querySelector(".bar-row-name")?.textContent ?? "").replace(rank, "").replace(/\s+/g, " ").trim();
-      return {
-        gap: item.classList.contains("inequality-gap"),
-        rank: rank.trim(),
-        name,
-        figure: (item.querySelector(".bar-row-figure")?.textContent ?? "").replace(/\s+/g, " ").trim(),
-        text: item.textContent.replace(/\s+/g, " ").trim()
-      };
-    })
-  );
-}
-
-// La lista corta e la tabella intera della classifica di un anno devono dire quello dello snapshot.
-async function assertRanking(page: Page, lang: Lang, year: number): Promise<void> {
-  const ranking = giniRanking(inequality, year);
-  const ranks = independentRanks(year);
-  assert.equal(ranking.rows.length, ranks.size, "la classifica ha gli Stati che hanno il dato");
-  for (const row of ranking.rows) {
-    const mine = must(ranks.get(row.geo), `posizione di ${row.geo}`);
-    assert.equal(`${row.rank}${row.tied ? "=" : ""}`, `${mine.rank}${mine.tied ? "=" : ""}`, `${row.geo}: posizione rifatta a mano`);
-  }
-  const format = inequalityFormat(LOCALE[lang]);
-  const lines = shortRanking(ranking.rows);
-  const listed = await readShortRanking(page);
-  assert.equal(listed.length, lines.length, "la lista corta ha le righe attese");
-  let counted = 0;
-  lines.forEach((line, index) => {
-    const shown = must(listed[index], `riga ${index}`);
-    if (line.kind === "gap") {
-      assert.equal(shown.gap, true, `riga ${index}: un salto`);
-      assert.equal(Number(/\d+/.exec(shown.text)?.[0]), line.count, `riga ${index}: dice quanti Stati salta`);
-      counted += line.count;
-      return;
-    }
-    assert.equal(shown.gap, false);
-    assert.equal(shown.rank, `${line.row.rank}${line.row.tied ? "=" : ""}`, `riga ${index}: posizione`);
-    assert.equal(shown.name, stateName(LOCALE[lang], line.row.geo), `riga ${index}: nome`);
-    assert.ok(shown.figure.startsWith(format.format(line.row.value)), `riga ${index}: indice «${shown.figure}»`);
-    counted += 1;
-  });
-  assert.equal(counted, ranking.rows.length, "righe e salti contano tutti gli Stati");
-  const first = must(listed[0], "prima riga");
-  assert.equal(first.rank, "1", "la prima riga è il primo posto");
-  const top = Math.max(...ranking.rows.map(row => Math.round(row.value * 10)));
-  assert.equal(Math.round(must(ranking.rows[0], "primo").value * 10), top, "il primo ha l'indice più alto");
-  const table = await page.locator("#inequality-europe .inequality-ranking-table tbody tr").evaluateAll(rows =>
-    rows.map(row => ({
-      rank: (row.querySelector("td")?.textContent ?? "").trim(),
-      name: (row.querySelector("th")?.textContent ?? "").trim(),
-      figure: (row.querySelectorAll("td")[1]?.textContent ?? "").replace(/\s+/g, " ").trim(),
-      italy: row.classList.contains("is-italy")
-    }))
-  );
-  assert.equal(table.length, ranking.rows.length, "la tabella ha tutti gli Stati con il dato");
-  ranking.rows.forEach((row, index) => {
-    const shown = must(table[index], `riga di tabella ${index}`);
-    assert.equal(shown.rank, `${row.rank}${row.tied ? "=" : ""}`, `tabella ${index}: posizione, con «=» a pari cifra`);
-    assert.equal(shown.name, stateName(LOCALE[lang], row.geo), `tabella ${index}: nome`);
-    assert.ok(shown.figure.startsWith(format.format(row.value)), `tabella ${index}: indice`);
-    assert.equal(shown.italy, row.geo === ITALY_GEO, `tabella ${index}: solo l'Italia è evidenziata`);
-  });
-  for (let index = 1; index < table.length; index += 1) {
-    const before = must(ranking.rows[index - 1], "riga precedente");
-    const here = must(ranking.rows[index], "riga");
-    assert.ok(Math.round(before.value * 10) >= Math.round(here.value * 10), `tabella ${index}: dal più alto al più basso`);
-  }
-}
-
-for (const lang of LANG_LIST) {
-  check(run, "DIS-06", `/disuguaglianza (${lang}): la classifica breve e la tabella intera dicono le posizioni dello snapshot`, async ({ open }) => {
-    const page = await open("/disuguaglianza", { lang });
-    await openAllDetails(page);
-    await assertRanking(page, lang, lastOf(rankingYears(inequality), "anni della classifica"));
-  });
-}
-
-// Un anno in cui l'Italia è a pari merito con un altro Stato, se c'è.
-function tiedYear(): number | null {
-  return rankingYears(inequality).find(year => italyPosition(year)?.tied === true) ?? null;
-}
-
-// Preme il comando «Tutti gli anni» dentro i «Dettagli» della scheda e sceglie l'anno nell'elenco.
-async function pickYear(card: Locator, year: number): Promise<void> {
-  const details = card.locator("details.card-details").first();
-  if (!(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open))) await details.locator(":scope > summary").click();
-  await card.locator("[data-all-years]").first().click();
-  await card.locator(`.year-picker .year-chip[data-year="${year}"]:visible`).first().click();
-  await settle(card.page());
-}
-
-for (const lang of LANG_LIST) {
-  check(
-    run,
-    "DIS-07",
-    `/disuguaglianza (${lang}): l'anno scelto sul grafico del Gini porta la risposta, la differenza dall'UE-27 e l'indirizzo`,
-    async ({ open }) => {
-      const page = await open("/disuguaglianza", { lang });
-      const card = page.locator("#inequality-gini");
-      const slider = card.locator("[role=slider]").first();
-      await slider.focus();
-      await slider.press("ArrowLeft");
-      await settle(page);
-      const points = inequality.gini.italy;
-      const chosen = must(points.at(-2), "penultimo anno");
-      assert.deepEqual(await readAnswer(card), normalized(seriesAnswer(lang, "gini", chosen.year)));
-      const union = must(pointAt(inequality.gini.eu27, chosen.year), "UE-27 dell'anno scelto");
-      const gap = (Math.round(chosen.value * 10) - Math.round(union.value * 10)) / 10;
-      const readout = norm((await card.locator(".playground-readout").textContent()) ?? "");
-      assert.ok(readout.includes(oneDecimal(lang, union.value)), `la lettura dà l'UE-27 dello stesso anno: ${oneDecimal(lang, union.value)}`);
-      assert.ok(readout.includes(norm(signedPoints(TRANSLATE[lang], inequalityFormat(LOCALE[lang]), gap))), `e la differenza sulle cifre mostrate: ${gap}`);
-      const search = new URL(page.url()).searchParams;
-      assert.equal(search.get("scene"), "gini", `l'indirizzo porta la scheda: ${page.url()}`);
-      assert.equal(search.get("anno"), String(chosen.year), "e l'anno scelto");
-    }
-  );
-}
-
-check(
-  run,
-  "DIS-08",
-  "/disuguaglianza: in un anno senza il dato dell'UE-27 la pagina scrive «n.d.» con il motivo, non zero, e non scrive la differenza",
-  async ({ open }) => {
-    const missing = inequality.poverty.italy.find(point => pointAt(inequality.poverty.eu27, point.year) === null);
-    if (missing === undefined) return;
-    for (const lang of LANG_LIST) {
-      const page = await open(`/disuguaglianza?scene=poverty&anno=${missing.year}`, { lang });
-      const card = page.locator("#inequality-poverty");
-      const t = TRANSLATE[lang];
-      assert.deepEqual(await readAnswer(card), normalized(seriesAnswer(lang, "poverty", missing.year)), `${lang}: la risposta è quella dell'Italia`);
-      const blocks = await card.locator(".playground-readout > div").evaluateAll(list =>
-        list.map(node => ({
-          label: (node.querySelector("span")?.textContent ?? "").trim(),
-          value: (node.querySelector("b")?.textContent ?? "").trim(),
-          note: (node.querySelector("small")?.textContent ?? "").trim()
-        }))
-      );
-      const union = must(
-        blocks.find(block => block.label === t`UE-27`),
-        "la cifra dell'UE-27"
-      );
-      assert.equal(union.value, t`n.d.`, `${lang}: l'UE-27 è «n.d.»`);
-      assert.equal(union.note, t`Eurostat non pubblica il dato dell’UE-27 per il ${missing.year}`, `${lang}: con il motivo`);
-      const difference = must(
-        blocks.find(block => block.label === t`Differenza dall’UE-27`),
-        "la differenza"
-      );
-      assert.equal(difference.value, t`n.d.`, `${lang}: nessuna differenza scritta`);
-      assert.doesNotMatch(
-        norm((await card.locator(".playground-readout").textContent()) ?? ""),
-        /(?<![\d.,])0(?:[.,]0)?\s?%/,
-        `${lang}: nessuno zero al posto del dato`
-      );
-    }
-  }
-);
-
-for (const lang of LANG_LIST) {
-  check(
-    run,
-    "DIS-09",
-    `/disuguaglianza (${lang}): scegliendo un anno nella classifica cambiano posizione, lista, tabella e indirizzo, e i pari merito lo dicono`,
-    async ({ open }) => {
-      const years = rankingYears(inequality);
-      const picks = [...new Set([must(years.at(-3), "terzultimo anno"), ...(tiedYear() === null ? [] : [must(tiedYear(), "anno a pari merito")])])];
-      const page = await open("/disuguaglianza", { lang, width: 1280, height: 800 });
-      const card = page.locator("#inequality-europe");
-      for (const year of picks) {
-        await pickYear(card, year);
-        const expected = europeAnswer(lang, year);
-        assert.deepEqual(await readAnswer(card), normalized(expected), `${year}: la posizione dell'Italia`);
-        await assertRanking(page, lang, year);
-        const search = new URL(page.url()).searchParams;
-        assert.equal(search.get("scene"), "europe", `${year}: scena nell'indirizzo`);
-        assert.equal(search.get("anno"), String(year), `${year}: anno nell'indirizzo`);
-      }
-    }
-  );
-}
-
-for (const lang of LANG_LIST) {
-  for (const scene of DIS_SCENES) {
-    check(
-      run,
-      "DIS-10",
-      `/disuguaglianza?scene=${scene}&anno=… (${lang}): porta alla scheda giusta, in vista, con la risposta di quell'anno`,
-      async ({ open }) => {
-        const years =
-          scene === "europe"
-            ? rankingYears(inequality)
-            : scene === "gini"
-              ? inequality.gini.italy.map(point => point.year)
-              : inequality.poverty.italy.map(point => point.year);
-        const year = must(years.at(-3), "terzultimo anno");
-        const page = await open(`/disuguaglianza?scene=${scene}&anno=${year}`, { lang });
-        const id = DIS_CARD[scene].slice(1);
-        const top = await cardTop(page, id);
-        // La prima scheda non fa scorrere la pagina (SITO-60): resta in cima, con la scheda nella prima
-        // schermata sotto l'apertura, che con i caratteri di Linux in CI è più alta (scheda a 439 px).
-        if (scene === DIS_SCENES[0]) {
-          assert.equal(await page.evaluate(() => window.scrollY), 0, "con la prima scheda la pagina resta in cima");
-          assert.ok(top >= 0 && top < 844, `la prima scheda è nella prima schermata (bordo superiore a ${Math.round(top)} px)`);
-        } else {
-          assert.ok(top >= 0 && top < 844 / 2, `la scheda è in vista (bordo superiore a ${Math.round(top)} px)`);
-        }
-        const expected = answerFor(lang, scene, year);
-        assert.deepEqual(await readAnswer(page.locator(DIS_CARD[scene])), normalized(expected), "con la risposta di quell'anno");
-        for (const other of DIS_SCENES.filter(item => item !== scene)) {
-          const latest = answerFor(lang, other, latestYear(other));
-          assert.deepEqual(await readAnswer(page.locator(DIS_CARD[other])), normalized(latest), `la scheda «${other}» resta sull'ultimo anno`);
-        }
-      }
-    );
-  }
-}
-
-check(
-  run,
-  "DIS-11",
-  "/disuguaglianza?scene=…&anno=1999: un anno che la serie non ha è ignorato, la scheda mostra l'ultimo anno, senza errori in console",
-  async ({ open }) => {
-    for (const scene of ["gini", "poverty"] as const) {
-      const page = await open(`/disuguaglianza?scene=${scene}&anno=1999`);
-      const expected = answerFor("it", scene, latestYear(scene));
-      assert.deepEqual(await readAnswer(page.locator(DIS_CARD[scene])), normalized(expected), `${scene}: ultimo anno`);
-      const logged = (await page.consoleMessages({ filter: "all" })).filter(
-        message => message.type() === "error" && !message.location().url.includes("/_vercel/")
-      );
-      assert.deepEqual(
-        logged.map(message => message.text()),
-        [],
-        `${scene}: console pulita`
-      );
-      assert.deepEqual(await page.pageErrors({ filter: "all" }), [], `${scene}: nessuna eccezione`);
-    }
-  }
-);
-
-check(
-  run,
-  "DIS-12",
-  "/disuguaglianza: un anno scelto nella scheda della povertà, poi EN: il link porta solo scene e anno, e la pagina inglese resta su quella scheda e quell'anno; IT riporta indietro",
-  async ({ open }) => {
-    const page = await open("/disuguaglianza", { width: 1280, height: 800 });
-    const card = page.locator("#inequality-poverty");
-    const slider = card.locator("[role=slider]").first();
-    await slider.focus();
-    await slider.press("ArrowLeft");
-    await slider.press("ArrowLeft");
-    await settle(page);
-    const chosen = must(inequality.poverty.italy.at(-3), "terzultimo anno della povertà");
-    await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
-    const href = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
-    const params = new URL(href, page.url()).searchParams;
-    assert.deepEqual([...params.keys()].sort(), ["anno", "scene"], `il link porta solo scheda e anno: ${href}`);
-    assert.equal(params.get("anno"), String(chosen.year));
-    await page.locator('.lang-toggle a[hreflang="en"]').click();
-    await page.waitForURL(url => url.pathname === "/en/disuguaglianza");
-    await page.waitForSelector("#inequality-poverty:not([aria-busy='true'])");
-    await settle(page);
-    const search = new URL(page.url()).searchParams;
-    assert.equal(search.get("scene"), "poverty", `la pagina inglese porta la scheda: ${page.url()}`);
-    assert.equal(search.get("anno"), String(chosen.year), "e l'anno");
-    const expected = seriesAnswer("en", "poverty", chosen.year);
-    assert.deepEqual(await readAnswer(page.locator("#inequality-poverty")), normalized(expected), "la risposta inglese è dello stesso anno");
-    const top = await cardTop(page, "inequality-poverty");
-    assert.ok(top >= -5 && top < 800 / 2, `e la pagina scorre fino alla scheda (bordo superiore a ${Math.round(top)} px)`);
-    await page.locator('.lang-toggle a[hreflang="it"]').click();
-    await page.waitForURL(url => url.pathname === "/disuguaglianza");
-    await page.waitForSelector("#inequality-poverty:not([aria-busy='true'])");
-    await settle(page);
-    const back = seriesAnswer("it", "poverty", chosen.year);
-    assert.deepEqual(await readAnswer(page.locator("#inequality-poverty")), normalized(back), "IT riporta allo stesso anno");
-  }
-);
-
-check(
-  run,
-  "DIS-13",
-  "/disuguaglianza: «Condividi» nei «Dettagli» copia un indirizzo con scene e anno, e aprirlo riporta alla stessa scheda e allo stesso anno",
-  async ({ open }) => {
-    const first = await open("/disuguaglianza", { width: 1280, height: 800, share: "clipboard" });
-    const card = first.locator("#inequality-gini");
-    const slider = card.locator("[role=slider]").first();
-    await slider.focus();
-    await slider.press("ArrowLeft");
-    await settle(first);
-    const chosen = must(inequality.gini.italy.at(-2), "penultimo anno");
-    await card.locator("details.card-details > summary").click();
-    await card.locator(".playground-share").click();
-    await first.waitForFunction(() => document.documentElement.dataset["e2eShared"] !== undefined);
-    const copied = new URL(must((await sharedUrls(first))[0], "indirizzo copiato"), first.url());
-    assert.equal(copied.searchParams.get("scene"), "gini", `l'indirizzo copiato: ${copied.search}`);
-    assert.equal(copied.searchParams.get("anno"), String(chosen.year));
-    const second = await open(`${copied.pathname}${copied.search}`, { width: 1280, height: 800 });
-    const expected = seriesAnswer("it", "gini", chosen.year);
-    assert.deepEqual(await readAnswer(second.locator("#inequality-gini")), normalized(expected));
-  }
-);
-
-check(
-  run,
-  "DIS-14",
-  "/disuguaglianza: i grafici nel tempo hanno l'Italia e l'UE-27 tratteggiata sullo stesso grafico, asse da zero, senza legenda",
-  async ({ open }) => {
-    const page = await open("/disuguaglianza", { width: 1280, height: 800 });
-    for (const scene of ["gini", "poverty"] as const) {
-      const report = must(await page.evaluate(readChart, DIS_CARD[scene]), `${scene}: il grafico è disegnato`);
-      assert.ok(
-        report.lengths.length >= 2 && report.lengths.every(length => length > 0),
-        `${scene}: più di una serie disegnata (${report.lengths.join(", ")})`
-      );
-      assert.ok(report.dashed >= 1, `${scene}: l'UE-27 è tratteggiata`);
-      assert.equal(report.yMin, 0, `${scene}: l'asse parte da zero`);
-      assert.equal(await page.locator(`${DIS_CARD[scene]} [class*='legend']`).count(), 0, `${scene}: nessuna legenda HTML`);
-      const text = norm(await page.locator(`${DIS_CARD[scene]} .playground-stage`).innerText());
-      assert.ok(text.includes("UE-27") && text.includes("Italia"), `${scene}: i nomi stanno sul grafico («${text.slice(-40)}»)`);
-    }
-  }
-);
-
-check(
-  run,
-  "DIS-15",
-  "/disuguaglianza a 390 px: con i «Dettagli» aperti le righe della classifica non tagliano nome, cifra e nota, e la tabella resta dentro la scheda",
-  async ({ open }) => {
-    for (const lang of LANG_LIST) {
-      const page = await open("/disuguaglianza", { lang, width: 390, height: 844 });
-      await openAllDetails(page);
-      const problems = await page.evaluate(() => {
-        const found: string[] = [];
-        const card = document.getElementById("inequality-europe");
-        if (card === null) return ["manca la scheda"];
-        const cardBox = card.getBoundingClientRect();
-        for (const row of card.querySelectorAll(".inequality-row")) {
-          for (const part of [row, ...row.querySelectorAll(".bar-row-name, .bar-row-figure")]) {
-            if (part.scrollWidth > part.clientWidth + 1)
-              found.push(`${part.className}: contenuto più largo del riquadro (${part.scrollWidth} su ${part.clientWidth})`);
-            if (part.getBoundingClientRect().right > cardBox.right + 0.5) found.push(`${part.className}: esce dalla scheda`);
-          }
-        }
-        for (const table of card.querySelectorAll(".card-table")) {
-          const box = table.getBoundingClientRect();
-          if (box.right > cardBox.right + 0.5 || box.left < cardBox.left - 0.5) found.push("la tabella esce dalla scheda");
-        }
-        return found;
+  check(run, "DIS-20", `/disuguaglianza (${lang}): quattro domande in ordine, numerate, senza scheda scura`, async ({ open }) => {
+    const page = await open(DIS_PATH, { lang, width: 1280, height: 900 });
+    const order = ["#disuguaglianza-intro-answer", "#distanza", "#storia", "#quinti", "#poverta", ".related-questions"];
+    const positions = await page.evaluate(selectors => {
+      const nodes = selectors.map(selector => document.querySelector(selector));
+      return nodes.map((node, index) => {
+        const next = nodes[index + 1];
+        if (node === null) return "manca";
+        if (next === undefined) return "ultimo";
+        if (next === null) return "manca il successivo";
+        return node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? "prima" : "dopo";
       });
-      assert.deepEqual(problems, [], lang);
+    }, order);
+    assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"]);
+    const numbers = (await page.locator("main .thread-question").allInnerTexts()).map(norm);
+    assert.deepEqual(
+      numbers,
+      [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
+    );
+    assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), DIS_STEPS[lang]);
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+  });
+}
+
+check(
+  run,
+  "DIS-21",
+  "/disuguaglianza: domanda 1, il rapporto S80/S20 dell'Italia, l'UE-27 e la posizione fra i 27 su una scala da zero, il limite di lettura visibile, i 27 in tabella",
+  async ({ open }) => {
+    const page = await open(DIS_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#distanza");
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${twoDecimals("it", DIS_RATIO.italy)} volte`);
+    const note = norm(await card.locator(".playground-answer small").innerText());
+    assert.ok(note.includes(twoDecimals("it", DIS_RATIO.eu)), note);
+    assert.ok(note.includes(`${String(DIS_RATIO.rank)}ª`) && note.includes("calcolata dal portale"), note);
+    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
+    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
+    assert.equal(await card.locator(".bar-row-bar.is-aggregate").count(), 1, "l'UE-27 a righe");
+    const limit = Number(norm(await card.locator(".bar-scale > span").last().innerText()).replace(",", "."));
+    assert.ok(limit >= DIS_RATIO.limit, `la scala (${String(limit)}) contiene tutti i 27 paesi`);
+    const shares = await card
+      .locator(".bar-row-track")
+      .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
+    [DIS_RATIO.italy, DIS_RATIO.eu].forEach((value, index) => {
+      assert.ok(Math.abs(must(shares[index], "riga") - value / limit) < 0.01, `riga ${String(index + 1)}`);
+    });
+    const callout = card.locator(".card-callout");
+    assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
+    assert.match(norm(await callout.innerText()), /Non è il reddito delle persone all’80° e al 20° percentile/);
+    await card.locator("details.card-details > summary").click();
+    assert.equal(await card.locator('[data-inequality-table="countries"] tbody tr').count(), 28, "i 27 paesi e, in fondo, l'UE-27");
+  }
+);
+
+check(
+  run,
+  "DIS-22",
+  "/disuguaglianza: domanda 2, le medie stimate dei quinti dette stime del portale in euro correnti, il rapporto e la sua prima indagine, due grafici senza zeri al posto dei buchi",
+  async ({ open }) => {
+    const page = await open(DIS_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#storia");
+    const last = Math.max(...QUINTILE_CODES.map(code => lastOf(inequality.shares[code], code).year), lastOf(inequality.meanIncome, "media").year);
+    const from = last - 11;
+    const estimate = (year: number, code: "QU1" | "QU5"): number =>
+      Math.round(((must(disValue(inequality.meanIncome, year), "media") * must(disValue(inequality.shares[code], year), code)) / 100) * 5);
+    const value = norm(await card.locator(".playground-answer b").innerText());
+    assert.equal(value, `${estimate(from, "QU1").toLocaleString("de-DE")} → ${estimate(last, "QU1").toLocaleString("de-DE")} €`);
+    assert.match(
+      norm(await card.locator(".playground-answer span").innerText()),
+      new RegExp(`euro correnti, redditi ${String(from - 1)} e ${String(last - 1)}$`)
+    );
+    const note = norm(await card.locator(".playground-answer small").innerText());
+    assert.ok(note.includes(twoDecimals("it", must(disValue(inequality.ratio.italy, from), "rapporto"))), note);
+    assert.ok(note.includes(`Nella prima indagine EU-SILC, nel ${String(must(inequality.ratio.italy[0], "prima indagine").year)}`), note);
+    const callout = card.locator(".card-callout");
+    assert.equal(await callout.isVisible(), true);
+    assert.match(norm(await callout.innerText()), /stime del portale.*euro correnti, non corretti per l’inflazione/);
+    await page.locator("#inequality-ratio-chart svg").waitFor();
+    const chart = await page.evaluate(readChart, "#storia .chart-panel:first-child");
+    assert.ok(chart !== null && chart.dashed >= 1, "l'UE-27 tratteggiata");
+    const euFirst = must(inequality.ratio.eu27[0], "UE-27").year;
+    const euRow = must(
+      (await card.locator('[data-inequality-table="ratio"] tbody tr').allInnerTexts()).map(norm).find(row => row.startsWith(String(euFirst - 1))),
+      "riga prima dell'UE-27"
+    );
+    assert.match(euRow, /n\.d\.$/, "un anno senza dato è «n.d.», non zero");
+  }
+);
+
+check(
+  run,
+  "DIS-23",
+  "/disuguaglianza: domanda 3, cinque quote su 100 da zero, il quinto più ricco è la risposta, «su 100 €» spiegato senza aprire nulla",
+  async ({ open }) => {
+    const page = await open(DIS_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#quinti");
+    const year = Math.min(...QUINTILE_CODES.map(code => lastOf(inequality.shares[code], code).year));
+    const values = QUINTILE_CODES.map(code => must(disValue(inequality.shares[code], year), code));
+    const sum = values.reduce((total, value) => total + value, 0);
+    assert.ok(Math.abs(sum - 100) <= 0.3, String(sum));
+    const figures = (await card.locator(".bar-row-figure").allInnerTexts()).map(norm);
+    assert.deepEqual(
+      figures,
+      values.map(value => `${oneDecimal("it", value)} €`)
+    );
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${oneDecimal("it", must(values[4], "QU5"))} €`);
+    assert.equal(await card.locator(".bar-row:last-child .bar-row-bar.is-answer").count(), 1, "il quinto più ricco in primario");
+    assert.match(norm(await card.locator(".card-callout").innerText()), /Non sono 100 euro a testa/);
+    await card.locator("details.card-details > summary").click();
+    assert.equal(await card.locator('[data-inequality-table="shares"] tbody tr').count(), 6, "i cinque quinti e la somma");
+  }
+);
+
+check(
+  run,
+  "DIS-24",
+  "/disuguaglianza: domanda 4, il rischio di povertà di Italia e UE-27 nella stessa indagine, la soglia della persona sola e della famiglia, i grafici da zero",
+  async ({ open }) => {
+    const page = await open(DIS_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#poverta");
+    const year = lastOf(inequality.threshold.A1, "soglia").year;
+    assert.equal(
+      norm(await card.locator(".playground-answer b").innerText()),
+      `${oneDecimal("it", must(disValue(inequality.poverty.italy, year), "Italia"))}%`
+    );
+    const note = norm(await card.locator(".playground-answer small").innerText());
+    assert.ok(note.includes(`${oneDecimal("it", must(disValue(inequality.poverty.eu27, year), "UE-27"))}%`), note);
+    assert.ok(note.includes(`${must(disValue(inequality.threshold.A1, year), "persona sola").toLocaleString("de-DE")} € l’anno`), note);
+    assert.ok(note.includes(`${must(disValue(inequality.threshold.A2_CH2_LT14, year), "famiglia").toLocaleString("de-DE")} €`), note);
+    assert.match(norm(await card.locator(".card-callout").innerText()), /Non è la povertà assoluta/);
+    await page.locator("#inequality-threshold-chart svg").waitFor();
+    for (const selector of ["#poverta .chart-panel:first-child", "#poverta .chart-panel:last-child"]) {
+      const chart = await page.evaluate(readChart, selector);
+      assert.equal(chart?.yMin, 0, `${selector}: l'asse parte da zero`);
     }
   }
 );
+
+for (const lang of LANG_LIST) {
+  check(run, "DIS-25", `/disuguaglianza (${lang}): ogni risposta dice l'anno dell'indagine e quello dei redditi`, async ({ open }) => {
+    const page = await open(DIS_PATH, { lang });
+    const labels = (await page.locator("main .playground-answer span").allInnerTexts()).map(norm);
+    assert.equal(labels.length, 4);
+    labels.forEach((label, index) => {
+      if (index === 1) assert.match(label, lang === "it" ? /redditi \d{4} e \d{4}$/ : /\d{4} and \d{4} incomes$/, label);
+      else assert.match(label, lang === "it" ? /indagine (\d{4}) \(redditi \d{4}\)$/ : /(\d{4}) survey \(\d{4} incomes\)$/, label);
+    });
+  });
+}
+
+check(run, "DIS-26", "/disuguaglianza: i link della pagina di prima portano alla domanda nuova, e l'indirizzo resta senza parametri", async ({ open }) => {
+  const cases: readonly (readonly [string, string])[] = [
+    ["/disuguaglianza?scene=gini&anno=2020", "distanza"],
+    ["/disuguaglianza?scene=europe", "distanza"],
+    ["/disuguaglianza?scene=poverty&anno=2015", "poverta"],
+    ["/disuguaglianza#inequality-poverty", "poverta"],
+    ["/disuguaglianza#inequality-gini", "distanza"]
+  ];
+  for (const [path, id] of cases) {
+    const page = await open(path);
+    await settle(page);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${path}: nessun parametro`);
+    assert.equal(url.hash, `#${id}`, path);
+    const top = await cardTop(page, id);
+    assert.ok(top >= 0 && top < 450, `${path}: #${id} in vista (${String(top)})`);
+  }
+});
 
 for (const lang of LANG_LIST) {
   check(run, "DIS-16", `/disuguaglianza (${lang}): il rimando in fondo porta a /ricchezza, nella lingua della pagina, e risponde`, async ({ open }) => {
-    const page = await open("/disuguaglianza", { lang });
+    const page = await open(DIS_PATH, { lang });
     const link = page.locator("p.next-chapter a");
     assert.equal(await link.count(), 1);
     const href = must(await link.getAttribute("href"), "href");
@@ -857,14 +421,29 @@ for (const lang of LANG_LIST) {
 
 check(run, "DIS-18", "/disuguaglianza: «primo» e «ultimo» non diventano migliore o peggiore", async ({ open }) => {
   for (const lang of LANG_LIST) {
-    const page = await open("/disuguaglianza", { lang });
+    const page = await open(DIS_PATH, { lang });
     await openAllDetails(page);
-    // L'unica frase con «peggiore» è la negazione della didascalia: «non il peggiore».
-    const text = norm((await page.locator("main").textContent()) ?? "").replace(
-      norm(rankingCaption(TRANSLATE[lang], lastOf(rankingYears(inequality), "anni"))),
-      ""
-    );
+    // Le uniche frasi con «peggiore» sono le negazioni: «non peggiore», «non il peggiore».
+    const text = norm((await page.locator("main").textContent()) ?? "")
+      .replace(/non (il )?peggiore/g, "")
+      .replace(/not (the )?worst/g, "");
     assert.doesNotMatch(text, /\b(migliore|migliori|peggiore|peggiori|best|worst|worse|better)\b/i, lang);
+  }
+});
+
+check(run, "DIS-27", "/disuguaglianza: le medie dei quinti non diventano importi pubblicati, minimi o massimi, né S80/S20 un percentile", async ({ open }) => {
+  for (const lang of LANG_LIST) {
+    const page = await open(DIS_PATH, { lang });
+    await openAllDetails(page);
+    const text = norm((await page.locator("main").textContent()) ?? "");
+    assert.doesNotMatch(
+      text,
+      lang === "it"
+        ? /S80\/S20 è il reddito|reddito minimo del quinto|reddito massimo del quinto/
+        : /S80\/S20 is the income|minimum income of the|maximum income of the/
+    );
+    assert.match(text, lang === "it" ? /stime del portale/ : /portal estimates/);
+    assert.ok(!text.includes(EU27), "nessun codice Eurostat al posto del nome");
   }
 });
 

@@ -174,11 +174,11 @@
 !/public/vocabolario.js
 
 # La disuguaglianza (/disuguaglianza): pagine, modulo, modello e snapshot EU-SILC.
-!/public/app/inequality.js
 !/public/data/inequality.json
 !/public/disuguaglianza.html
 !/public/en/disuguaglianza.html
 !/public/inequality-model.js
+!/public/inequality-page.js
 # «Che cosa dicono i conti, in un grafico?» (/in-un-grafico): la pagina, il suo modulo e il modello.
 !/public/en/in-un-grafico.html
 !/public/in-un-grafico.html

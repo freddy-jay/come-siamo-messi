@@ -57,9 +57,6 @@ export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
 
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
-// Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
-export type InequalitySceneId = "gini" | "poverty" | "europe";
-
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
@@ -1016,19 +1013,28 @@ export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapsho
 // ---------------------------------------------------------------------------
 
 // Un anno di una serie EU-SILC come la pubblica Eurostat. flag è la nota della fonte (b
-// interruzione di serie, p provvisorio), stringa vuota quando non c'è: un anno che Eurostat non
-// pubblica non ha una riga, non uno zero.
+// interruzione di serie, p provvisorio, e stimato), stringa vuota quando non c'è: un anno che
+// Eurostat non pubblica non ha una riga, non uno zero. year è l'anno dell'indagine: i redditi che
+// l'indagine misura sono quelli dell'anno prima.
 export interface InequalityPoint {
   readonly year: number;
   readonly value: number;
   readonly flag: string;
 }
 
-// La serie dell'indice di Gini di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
+// La serie del rapporto S80/S20 di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
 export interface InequalityCountrySeries {
   readonly geo: string;
   readonly points: readonly InequalityPoint[];
 }
+
+// I cinque quinti della popolazione ordinata per reddito disponibile equivalente, nei codici di
+// Eurostat (ilc_di01, quant_inc): QU1 il quinto più povero, QU5 il più ricco.
+export type InequalityQuintile = "QU1" | "QU2" | "QU3" | "QU4" | "QU5";
+
+// Le due famiglie di cui il portale legge la soglia di rischio di povertà (ilc_li01, hhcomp): una
+// persona sola e due adulti con due figli sotto i 14 anni.
+export type InequalityHousehold = "A1" | "A2_CH2_LT14";
 
 // Un dataset letto, con il giorno dell'ultimo aggiornamento dichiarato da Eurostat nel CSV.
 export interface InequalityDataset extends EurostatDatasetRef {
@@ -1043,41 +1049,53 @@ export interface InequalitySource {
   readonly datasets: readonly InequalityDataset[];
 }
 
+// Il primo e l'ultimo anno d'indagine delle serie italiane, tutte dalla prima indagine EU-SILC.
 export interface InequalityCoverage {
-  readonly giniStartYear: number;
-  readonly giniLatestYear: number;
-  readonly povertyStartYear: number;
-  readonly povertyLatestYear: number;
+  readonly startYear: number;
+  readonly latestYear: number;
 }
 
 export interface InequalitySnapshot {
   readonly source: InequalitySource;
   readonly coverage: InequalityCoverage;
-  // L'indice di Gini del reddito disponibile equivalente (ilc_di12): Italia, UE-27 e i 27 Stati.
-  readonly gini: {
+  // Il rapporto S80/S20 del reddito disponibile equivalente (ilc_di11): Italia, UE-27 e i 27 Stati.
+  readonly ratio: {
     readonly italy: readonly InequalityPoint[];
     readonly eu27: readonly InequalityPoint[];
     readonly countries: readonly InequalityCountrySeries[];
   };
+  // La quota del reddito disponibile equivalente di ogni quinto, in percentuale (ilc_di01), Italia.
+  readonly shares: Readonly<Record<InequalityQuintile, readonly InequalityPoint[]>>;
+  // Il reddito disponibile equivalente medio, in euro correnti (ilc_di03), Italia.
+  readonly meanIncome: readonly InequalityPoint[];
   // Il tasso di rischio di povertà, soglia al 60% della mediana nazionale (ilc_li02): Italia e UE-27.
   readonly poverty: {
     readonly italy: readonly InequalityPoint[];
     readonly eu27: readonly InequalityPoint[];
   };
+  // La soglia di rischio di povertà in euro l'anno, per tipo di famiglia (ilc_li01), Italia.
+  readonly threshold: Readonly<Record<InequalityHousehold, readonly InequalityPoint[]>>;
 }
 
 export function isInequalitySnapshot(value: unknown): value is InequalitySnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
   const coverage = recordAt(value, "coverage");
-  const gini = recordAt(value, "gini");
+  const ratio = recordAt(value, "ratio");
+  const shares = recordAt(value, "shares");
   const poverty = recordAt(value, "poverty");
+  const threshold = recordAt(value, "threshold");
   return (
     coverage !== undefined &&
-    hasNumbers(coverage, ["giniStartYear", "giniLatestYear", "povertyStartYear", "povertyLatestYear"]) &&
-    gini !== undefined &&
-    hasRecordArrays(gini, ["italy", "eu27", "countries"]) &&
+    hasNumbers(coverage, ["startYear", "latestYear"]) &&
+    ratio !== undefined &&
+    hasRecordArrays(ratio, ["italy", "eu27", "countries"]) &&
+    shares !== undefined &&
+    hasRecordArrays(shares, ["QU1", "QU2", "QU3", "QU4", "QU5"]) &&
+    hasRecordArrays(value, ["meanIncome"]) &&
     poverty !== undefined &&
-    hasRecordArrays(poverty, ["italy", "eu27"])
+    hasRecordArrays(poverty, ["italy", "eu27"]) &&
+    threshold !== undefined &&
+    hasRecordArrays(threshold, ["A1", "A2_CH2_LT14"])
   );
 }
 
@@ -1897,10 +1915,6 @@ export interface AppState {
   wealthSceneId: WealthSceneId;
   wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
   wealthAmountTouched: boolean;
-  // Solo su /disuguaglianza: lo snapshot EU-SILC, la scheda che l'URL racconta e le scelte delle tre schede.
-  inequality: InequalitySnapshot | null;
-  inequalitySceneId: InequalitySceneId;
-  inequalitySelections: Partial<Record<InequalitySceneId, SceneSelection>>;
   historyMeasure: AccountMeasure;
   accountDetail: AccountDetailId | null;
   accountChild: AccountChild | null;

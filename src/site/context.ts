@@ -90,9 +90,6 @@ export function createAppState(): AppState {
     wealthSceneId: "distribuzione",
     wealthSelections: {},
     wealthAmountTouched: false,
-    inequality: null,
-    inequalitySceneId: "gini",
-    inequalitySelections: {},
     // La scheda "Un dato, tanti anni" apre sulle spese finali: è la grandezza di cui parla
     // il resto della home, si legge senza sapere che cos'è un saldo e non cambia segno, quindi
     // la variazione in percentuale sotto al grafico ha una base sempre valida. Il saldo netto
