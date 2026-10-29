@@ -1,0 +1,61 @@
+{
+  "views": 6,
+  "results": [
+    {
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    },
+    {
+      "width": 820,
+      "theme": "light",
+      "scrollWidth": 820,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    },
+    {
+      "width": 820,
+      "theme": "dark",
+      "scrollWidth": 820,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    },
+    {
+      "width": 1280,
+      "theme": "light",
+      "scrollWidth": 1280,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    },
+    {
+      "width": 1280,
+      "theme": "dark",
+      "scrollWidth": 1280,
+      "sections": 4,
+      "tables": 24,
+      "sourceLinks": 17,
+      "themeToggle": true
+    }
+  ],
+  "downloads": 5,
+  "pageErrors": []
+}

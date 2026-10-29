@@ -1,6 +1,6 @@
 # Mockup rivisti sui 29 commenti
 
-[Galleria privata](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site) · [Riscontro punto per punto](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/commenti.html) · [Indice locale](site/index.html)
+[Galleria privata](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site) · [Riscontro punto per punto](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/commenti.html) · [Indice locale](site/index.html) · [Developer handoff](../../docs/design/developer-handoff/README.md) · [Handoff per telefono](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/handoff.html)
 
 Revisione del 29 ottobre 2026: tutti i 29 commenti del proprietario sono documentati in `comments-addressed.json` e nelle pagine IT/EN `commenti.html`. Il nuovo riferimento delle domande è `review-decisions.json`: i commenti autorizzano modifiche alla precedente sintesi editoriale, conservata in `synthesis.json`.
 

@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-29",
+  "referenceCommit": "30b80d54",
+  "branch": "codex/editorial-storylines",
+  "readme": "docs/design/developer-handoff/README.md",
+  "mobileUrl": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/handoff.html",
+  "gallerySourceCommit": "689c0301bc300b9b1154eaa9b9a98cfd33d389bc",
+  "projectId": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5",
+  "versionId": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_f83da292083081918eda853951ac4076",
+  "deploymentId": "appgdep_6ae320e81fc881918ca7b149ca2d7230",
+  "deploymentStatus": "succeeded",
+  "publishedAt": "2026-10-29T10:33:26.858473+00:00",
+  "visibility": "owner-private",
+  "verification": {
+    "repositoryCommand": "npm run check",
+    "repositoryExitCode": 0,
+    "testsPassed": 486,
+    "testsFailed": 0,
+    "documentViews": 6,
+    "documentLocalLinks": 147,
+    "documentDownloads": 5,
+    "independentStatisticalReview": "no concrete contradictions or material omissions",
+    "productionIntegration": "pending"
+  }
+}
