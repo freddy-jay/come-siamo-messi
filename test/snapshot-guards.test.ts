@@ -96,7 +96,7 @@ const GUARD_CASES = [
     file: "pensions.json",
     guard: isPensionsSnapshot,
     recordKeys: ["source", "coverage"],
-    missingPaths: [["source", "note"], ["coverage", "cohortStartYear"], ["workersAndPensioners"]]
+    missingPaths: [["source", "note"], ["coverage", "latestYear"], ["gdpShare"], ["countries"], ["workersAndPensioners"]]
   },
   {
     file: "households.json",

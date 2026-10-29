@@ -306,7 +306,7 @@ async function mainSeriesColors(page: Page, scope: string): Promise<readonly str
 }
 
 const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[] = [
-  { path: "/pensioni", scope: "#pensions-playground-stage" },
+  { path: "/pensioni", scope: "#pensions-history-chart" },
   { path: "/debito-pubblico", scope: "main .analysis-playground" },
   { path: "/lavoro", scope: "#labour-total-chart" },
   { path: "/regioni", scope: "main [_echarts_instance_]" },
@@ -464,19 +464,20 @@ async function answerYearOf(card: Locator): Promise<string> {
   return [...label.matchAll(/\d{4}/g)].at(-1)?.[0] ?? `etichetta senza anno: «${label}»`;
 }
 
-// SITO-13: le scelte del lettore dopo un cambio di tema.
-check(run, "SITO-13", "/pensioni: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
-  const page = await open("/pensioni", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "2022 è scelto");
+// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova su /ricchezza: /pensioni, sul modello
+// A2 (29 ottobre 2026), non ha più un anno da scegliere.
+check(run, "SITO-13", "/ricchezza: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/ricchezza", { ...sizeFor(1280) });
+  await pickYearFromAll(page, page.locator("#wealth-playground"), 2022);
+  assert.equal(await answerYearOf(page.locator("#wealth-playground")), "2022", "2022 è scelto");
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(
-    await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
+    await page.locator('#wealth-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
     "true",
     "2022 è ancora scelto dopo il cambio di tema"
   );
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "la cifra grande è ancora quella del 2022");
+  assert.equal(await answerYearOf(page.locator("#wealth-playground")), "2022", "la cifra grande è ancora quella del 2022");
 });
 
 check(run, "SITO-13", "/debito-pubblico: l'anno scelto su un grafico resta dopo un cambio di tema", async ({ open }) => {
@@ -681,21 +682,22 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-17, SITO-18, SITO-19 con una scelta fatta: /pensioni.
-check(run, "SITO-17", "/pensioni: l'anno scelto nella prima scheda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
-  const page = await open("/pensioni", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
+// SITO-17, SITO-18, SITO-19 con una scelta fatta: /ricchezza (fino al 29 ottobre 2026 /pensioni, che sul
+// modello A2 non ha più scelte da portare nell'altra lingua).
+check(run, "SITO-17", "/ricchezza: l'anno scelto nella prima scheda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
+  const page = await open("/ricchezza", { ...sizeFor(1280) });
+  await pickYearFromAll(page, page.locator("#wealth-playground"), 2022);
   await page.locator('.lang-toggle a[hreflang="en"]').click();
-  await page.waitForURL(url => url.pathname === "/en/pensioni");
+  await page.waitForURL(url => url.pathname === "/en/ricchezza");
   await waitForData(page);
   const search = new URL(page.url()).searchParams;
   assert.equal(search.get("anno"), "2022", `l'indirizzo porta l'anno: ${page.url()}`);
   assert.equal(
-    await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
+    await page.locator('#wealth-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
     "true",
     "la pagina inglese ha lo stesso anno"
   );
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
+  assert.equal(await answerYearOf(page.locator("#wealth-playground")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
   const scrollY = await page.evaluate(() => window.scrollY);
   assert.ok(scrollY < 200, `la pagina inglese resta sul titolo (scrollY ${scrollY})`);
 });
@@ -703,25 +705,25 @@ check(run, "SITO-17", "/pensioni: l'anno scelto nella prima scheda arriva sulla 
 check(
   run,
   "SITO-18",
-  "/pensioni: l'anno scelto nella scheda del finanziamento, poi EN: ?scene=funding&anno=…, senza la voce di partenza, e scorre fino alla scheda",
+  "/ricchezza: l'anno scelto nella scheda della distribuzione, poi EN: ?scene=distribuzione&anno=…, senza la voce di partenza, e scorre fino alla scheda",
   async ({ open }) => {
-    const page = await open("/pensioni", { ...sizeFor(1280) });
-    await page.locator("#pensions-funding").scrollIntoViewIfNeeded();
-    await pickYearFromAll(page, page.locator("#pensions-funding"), 2022);
+    const page = await open("/ricchezza", { ...sizeFor(1280) });
+    await page.locator("#wealth-distribuzione").scrollIntoViewIfNeeded();
+    await pickYearFromAll(page, page.locator("#wealth-distribuzione"), 2022);
     await page.locator('.lang-toggle a[hreflang="en"]').click();
-    await page.waitForURL(url => url.pathname === "/en/pensioni");
+    await page.waitForURL(url => url.pathname === "/en/ricchezza");
     await waitForData(page);
     await settle(page);
     const search = new URL(page.url()).searchParams;
-    assert.equal(search.get("scene"), "funding", `l'indirizzo porta la scheda: ${page.url()}`);
+    assert.equal(search.get("scene"), "distribuzione", `l'indirizzo porta la scheda: ${page.url()}`);
     assert.equal(search.get("anno"), "2022", "e l'anno");
     assert.equal(search.has("voce"), false, "senza la voce di partenza");
     assert.equal(
-      await page.locator('#pensions-funding .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
+      await page.locator('#wealth-distribuzione .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
       "true",
       "stesso anno nella pagina inglese"
     );
-    const top = await page.locator("#pensions-funding").evaluate(element => element.getBoundingClientRect().top);
+    const top = await page.locator("#wealth-distribuzione").evaluate(element => element.getBoundingClientRect().top);
     assert.ok(top >= -5 && top < 400, `la pagina scorre fino alla scheda (bordo superiore a ${Math.round(top)} px)`);
   }
 );
@@ -729,10 +731,10 @@ check(
 check(
   run,
   "SITO-19",
-  "/pensioni: dopo una scelta il link dell'altra lingua porta solo quella scelta, e i valori di partenza non finiscono nell'indirizzo",
+  "/ricchezza: dopo una scelta il link dell'altra lingua porta solo quella scelta, e i valori di partenza non finiscono nell'indirizzo",
   async ({ open }) => {
-    const page = await open("/pensioni", { ...sizeFor(1280) });
-    await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
+    const page = await open("/ricchezza", { ...sizeFor(1280) });
+    await pickYearFromAll(page, page.locator("#wealth-playground"), 2022);
     await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
     const href = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
     const params = new URL(href, page.url()).searchParams;

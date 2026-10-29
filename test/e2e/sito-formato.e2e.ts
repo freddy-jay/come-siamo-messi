@@ -274,8 +274,9 @@ for (const width of [390, 1280] as const) {
     "SITO-33",
     `a ${width} px Esc chiude l'elenco degli anni e il fuoco torna su «Tutti gli anni»; la × chiude senza cambiare`,
     async ({ open, observe }) => {
-      const page = await open("/pensioni", sizeFor(width));
-      const card = page.locator("#pensions-playground");
+      // /pensioni sul modello A2 non ha più «Tutti gli anni»: la scheda con la serie è quella di /ricchezza.
+      const page = await open("/ricchezza", sizeFor(width));
+      const card = page.locator("#wealth-playground");
       const opener = card.locator("[data-all-years]");
       // Con D38 «Tutti gli anni ▾» sta dentro «Dettagli, metodo e fonte» (chiuso): si apre come farebbe il lettore.
       await card
@@ -458,7 +459,8 @@ for (const lang of ALL_LANGS) {
       ? /previsione definitiva|previsioni definitive|spese autorizzate|spesa autorizzata|entrate previste|stanziat/i
       : /final forecast|authorised spending|authorised|expected revenue|allocated/i;
   const execution = lang === "it" ? /pagat|riscoss|accertat|versat/i : /paid|collected|assessed|remitted|settled/i;
-  for (const path of ["/", "/previsto-e-speso", "/le-mie-tasse", "/pensioni"] as const) {
+  // /pensioni sul modello A2 non mostra più cifre del bilancio dello Stato: solo Eurostat.
+  for (const path of ["/", "/previsto-e-speso", "/le-mie-tasse"] as const) {
     check(
       run,
       "SITO-39",
@@ -877,7 +879,7 @@ async function animationsAfterChoices(page: Page): Promise<readonly string[]> {
   return found;
 }
 
-for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
+for (const path of ["/debito-pubblico", "/ricchezza"] as const) {
   toConfirm(run, "SITO-69", `${path}: cambiando anno o voce nessuna animazione corre su grafici e barre`, async ({ open, observe }) => {
     const page = await open(path, sizeFor(1280));
     const found = await animationsAfterChoices(page);

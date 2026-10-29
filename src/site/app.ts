@@ -115,9 +115,8 @@ function repaintPage(context: AppContext): void {
     context.playgrounds.get("drivers")?.render();
     context.playgrounds.get("analysis")?.render();
   }
-  // Senza argomento il pannello delle pensioni ridisegna anche la frase d'apertura e la scheda del
-  // bilancio in «Altre domande».
-  if (elements.pensionsPlayground) context.playgrounds.get("pensions")?.render();
+  // /pensioni (src/site/pensions-page.ts): il tema cambia i colori del grafico della quota sul PIL.
+  context.playgrounds.get("pensions")?.render();
   // /debito-pubblico (src/site/debt-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("debt")?.render();
   // /crescita (src/site/growth-page.ts): il tema cambia i colori del grafico del ritorno al 2008.
@@ -295,7 +294,6 @@ function bindEvents(context: AppContext): void {
   context.playgrounds.get("accounts")?.bind();
   context.playgrounds.get("drivers")?.bind();
   context.playgrounds.get("analysis")?.bind();
-  context.playgrounds.get("pensions")?.bind();
   // Debito e ricchezza (schede e «Dove si colloca la tua famiglia?») esistono solo sulle loro
   // pagine, dove initializeDebt e initializeWealth li creano prima di chiamare bindEvents.
   context.playgrounds.get("debt")?.bind();
@@ -496,58 +494,35 @@ async function initializeAnalysis(context: AppContext): Promise<void> {
     });
 }
 
+// /pensioni sul modello A2, come /disuguaglianza: frasi, barre e classi sono già nell'HTML
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della quota
+// sul PIL e scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva
+// ECharts. Nessun euro da rivalutare: la pagina non ha il commutatore «Come pubblicato / Rivalutato a
+// oggi» e non chiede l'indice dei prezzi.
 async function initializePensions(context: AppContext): Promise<void> {
-  const { state } = context;
-  // La scheda degli occupati per pensionato ha un modulo suo, chiesto insieme ai dati: su ogni altra
-  // pagina il suo codice non si scarica (page-start.ts lo precarica solo qui).
-  const [inflation, pensions, { renderWorkersScene }, { createPensionsPlayground, pensionScenes, renderPensionsExplorer, restorePensionLocation }] =
-    await Promise.all([
-      fetchJson("/data/inflation.json", isInflationSnapshot),
-      fetchJson("/data/pensions.json", isPensionsSnapshot),
-      import("./app/pensions-workers.ts"),
-      import("./app/pensions.ts")
-    ]);
-  context.lazyScenes.set("pensionWorkers", renderWorkersScene);
-  context.playgrounds.set("pensions", createPensionsPlayground(context));
-  state.inflation = inflation;
-  state.pensions = pensions;
-  state.inflationIndex = inflation.index;
-  // Il conto dello Stato (state-account.json, il file più pesante del sito) qui serve solo dietro un
-  // dettaglio: la scheda del bilancio in «Altre domande», la missione 025 e il ritardo di Eurostat
-  // nei «Dettagli» delle schede. Non si chiede più all'avvio: arriva la prima volta che un dettaglio
-  // della pagina si apre (anche da un link). L'anno base della rivalutazione, che sulle altre pagine
-  // è l'ultimo anno del rendiconto, qui è l'ultimo anno dell'indice ISTAT, che oggi è lo stesso.
-  state.inflationBaseYear = Math.max(...Object.keys(inflation.index).map(Number).filter(Number.isFinite));
-  rebuildDisplaySeries(context);
-  let accountsRequested = false;
-  const loadAccounts = (): void => {
-    if (accountsRequested) return;
-    accountsRequested = true;
-    fetchJson("/data/state-account.json", isStateAccountSnapshot)
-      .then(accounts => {
-        state.accounts = accounts;
-        rebuildDisplaySeries(context);
-        context.playgrounds.get("pensions")?.render();
-      })
-      .catch((error: unknown) => {
-        console.error(error);
-        must(context.elements.error, "#error-toast").hidden = false;
-      });
-  };
-  const pageDetails = [...document.querySelectorAll("#pensioni details")];
-  pageDetails.forEach(details => {
-    details.addEventListener("toggle", loadAccounts);
-  });
-  const requestedScene = new URLSearchParams(window.location.search).get("scene");
-  const pensionScene = pensionScenes.find(item => item.id === requestedScene);
-  if (pensionScene) state.pensionSceneId = pensionScene.id;
-  renderInflationNote(context);
-  bindEvents(context);
-  renderPensionsExplorer(context);
-  // Un link a una scheda (?scene= o l'ancora) porta a quella scheda, e apre il dettaglio che la
-  // contiene se è chiuso.
-  restorePensionLocation();
-  if (pageDetails.some(details => details instanceof HTMLDetailsElement && details.open)) loadAccounts();
+  try {
+    const data = fetchJson("/data/pensions.json", isPensionsSnapshot);
+    const { createPensionsController, restorePensionsLocation } = await import("./pensions-page.ts");
+    const snapshot = await data;
+    const page = createPensionsController(snapshot);
+    context.playgrounds.set("pensions", page);
+    bindEvents(context);
+    page.render();
+    restorePensionsLocation();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
+    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
+      const chart = panel.querySelector(".chart-panel-chart");
+      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+      panel.removeAttribute("aria-busy");
+    }
+    throw error;
+  }
 }
 
 // Disegnate o fallite, le schede non sono più in attesa. Il primo disegno di ogni scheda toglie già

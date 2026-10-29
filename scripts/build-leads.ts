@@ -36,9 +36,6 @@ import {
   incomeLead,
   incomeLeadDetail,
   moneyFormatters,
-  pensionsCardFigure,
-  pensionsFundingCardFigure,
-  pensionsLead,
   perResidentLine,
   perResidentMethod,
   revenueCardFigure,
@@ -56,6 +53,7 @@ import {
   type ComeVaSnapshot,
   type EuropeWireSnapshot,
   type InequalitySnapshot,
+  type PensionsSnapshot,
   type SnapshotGuard,
   type Translate,
   isCatalogIndexSnapshot,
@@ -74,7 +72,7 @@ import {
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { pensionsWorkersCardFigure } from "../src/site/pensions-model.ts";
+import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
@@ -213,6 +211,17 @@ function inequalityLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /pensioni sul modello A2, come /disuguaglianza: frasi, cifre, larghezze e classi delle barre da
+// pensions.json, con le funzioni di src/site/pensions-model.ts, che usa anche il browser. Le chiavi si
+// leggono in italiano.
+function pensionsLeads(
+  read: (t: Translate, locale: string, data: PensionsSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): PensionsSnapshot => snapshot("pensions.json", isPensionsSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -221,7 +230,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /pressione-fiscale sul modello A2, come /crescita: frasi, cifre e schede dei governi da
   // src/site/tax-burden-model.ts.
   ...comeVaLeads(taxBurdenTexts),
-  pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
+  // /pensioni sul modello A2, come /disuguaglianza: frasi, cifre e righe da src/site/pensions-model.ts.
+  ...pensionsLeads(pensionsTexts),
   ...debtLeads(debtTexts),
   wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
   // /regioni: la risposta in grassetto e le due estremità della classifica, per l'ultimo anno (la
@@ -243,12 +253,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
   "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
   // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
-  ...lightCardLeads("pensions-card", ({ t, locale }) => pensionsCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))),
-  // /pensioni: le risposte delle altre due schede leggere, così nessuna scheda aspetta il JSON.
-  ...lightCardLeads("pensions-workers-card", ({ t, locale }) => pensionsWorkersCardFigure(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
-  ...lightCardLeads("pensions-funding-card", ({ t, locale }) =>
-    pensionsFundingCardFigure(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot))
-  ),
   // /ricchezza: le risposte delle due schede leggere (D38), la famiglia di mezzo e il 10% più ricco.
   ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
@@ -329,7 +333,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => labourWidths(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenWidths(data)),
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),
-  ...inequalityLeads((_t, _locale, data) => inequalityWidths(data))
+  ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
+  ...pensionsLeads((_t, _locale, data) => pensionsWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -338,7 +343,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
-  ...europeLeads((_t, _locale, data) => europePageClasses(data))
+  ...europeLeads((_t, _locale, data) => europePageClasses(data)),
+  ...pensionsLeads((_t, _locale, data) => pensionsClasses(data))
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso

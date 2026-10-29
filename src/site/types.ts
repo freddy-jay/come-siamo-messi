@@ -53,8 +53,6 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
-
 export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
 
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
@@ -864,9 +862,6 @@ export interface PensionsSource {
 export interface PensionsCoverage {
   readonly startYear: number;
   readonly latestYear: number;
-  readonly cohortStartYear: number;
-  readonly cohortLatestObservedYear: number;
-  readonly cohortLatestProjectedYear: number;
 }
 
 export interface PensionExpenditureRow {
@@ -885,27 +880,35 @@ export interface PensionReceiptsRow {
   readonly other: number;
 }
 
-export interface PensionBeneficiariesRow {
+// La spesa pensionistica in % del PIL (ESSPROS, spr_exp_pens, spdepb=TOTAL, spdepm=TOTAL, PC_GDP),
+// dell'Italia e dell'UE-27, con la stessa definizione: la serie di /pensioni, «Quanto pesano le
+// pensioni?». null vuol dire che quell'anno Eurostat non pubblica il valore (l'UE-27 parte dopo
+// l'Italia), mai uno zero. I flag ("p" provvisorio, "e" stimato, "b" interruzione) stanno per colonna,
+// solo dove ce n'è uno.
+export interface PensionGdpShareRow {
   readonly year: number;
-  readonly oldAge: number;
-  readonly survivors: number;
-  readonly disability: number;
-  // I flag di Eurostat delle tre colonne, solo quando ce n'è uno ("b" = interruzione di serie,
-  // "p" = provvisorio…): la pagina segna l'interruzione sul grafico. Un anno senza flag non ha
-  // la chiave, come nelle righe del debito.
+  readonly italy: number | null;
+  readonly eu27: number | null;
   readonly flags?: EurostatFlags;
 }
 
-// projected distingue gli anni osservati dalla proiezione EUROPOP.
-export interface PensionCohortRow {
+// I quattro paesi del confronto fra beneficiari di pensione e occupati.
+export type PensionCountry = "IT" | "FR" | "DE" | "ES";
+
+// Un paese in un anno: i beneficiari di almeno una pensione al 31 dicembre, contati una volta sola
+// (ESSPROS, spr_pns_ben, totale, persone, compresi i residenti all'estero) e gli occupati da 15 a 64
+// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone). Il rapporto non sta qui: è un
+// calcolo del portale, e la pagina lo dichiara. null quando una serie quell'anno non c'è; i flag di
+// Eurostat per colonna ("beneficiaries", "employed"), solo dove ce n'è uno.
+export interface PensionCountryRow {
+  readonly geo: PensionCountry;
   readonly year: number;
-  readonly projected: boolean;
-  readonly age65: number;
-  readonly age66: number;
-  readonly age67: number;
+  readonly beneficiaries: number | null;
+  readonly employed: number | null;
+  readonly flags?: EurostatFlags;
 }
 
-// Occupati e pensionati nello stesso anno: le due serie da cui la pagina calcola quanti occupati
+// Occupati e pensionati nello stesso anno: le due serie da cui /in-un-grafico calcola quanti occupati
 // ci sono per ogni pensionato. Il rapporto non sta qui, perché non è un dato pubblicato: lo calcola
 // la pagina dove lo stampa, e lì lo dichiara. Gli anni sono quelli di tutte e due le serie; null
 // vuol dire che quell'anno una delle due non è pubblicata, mai uno zero.
@@ -918,7 +921,7 @@ export interface PensionWorkersRow {
   // ricevono più d'una (ESSPROS, spr_pns_ben, totale).
   readonly pensioners: number | null;
   // I flag di Eurostat delle due colonne, solo quando ce n'è uno ("b" = interruzione di serie):
-  // un anno senza flag non ha la chiave, come nelle righe dei beneficiari.
+  // un anno senza flag non ha la chiave.
   readonly flags?: EurostatFlags;
 }
 
@@ -927,18 +930,16 @@ export interface PensionsSnapshot {
   readonly coverage: PensionsCoverage;
   readonly expenditure: readonly PensionExpenditureRow[];
   readonly receipts: readonly PensionReceiptsRow[];
-  readonly beneficiaries: readonly PensionBeneficiariesRow[];
-  readonly cohorts: readonly PensionCohortRow[];
+  readonly gdpShare: readonly PensionGdpShareRow[];
+  readonly countries: readonly PensionCountryRow[];
   readonly workersAndPensioners: readonly PensionWorkersRow[];
 }
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts", "workersAndPensioners"])) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "gdpShare", "countries", "workersAndPensioners"])) return false;
   const coverage = recordAt(value, "coverage");
-  return (
-    coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
-  );
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1890,7 +1891,6 @@ export interface AppState {
   // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
   execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
-  pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;
   inflation: InflationSnapshot | null;
   inflationIndex: Readonly<Record<string, number>> | null;
@@ -1904,9 +1904,6 @@ export interface AppState {
   driverMeasure: DriverMeasure;
   explorerId: ExplorerId;
   explorerSelections: Partial<Record<ExplorerSelectionId, SceneSelection>>;
-  pensionSceneId: PensionSceneId;
-  pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
-  pensionCardYear: number | null;
   taxFocus: string | null;
   // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
   // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
@@ -1974,14 +1971,6 @@ export interface PageElements {
   readonly driverExplanation: HTMLElement | null;
   readonly driverSummary: HTMLElement | null;
   readonly driverList: HTMLElement | null;
-  readonly pensionValue: HTMLElement | null;
-  readonly pensionReadout: HTMLElement | null;
-  readonly pensionUnits: HTMLElement | null;
-  readonly pensionEuro: HTMLElement | null;
-  readonly pensionChart: HTMLElement | null;
-  readonly pensionSummary: HTMLElement | null;
-  readonly pensionStory: HTMLElement | null;
-  readonly pensionSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;
@@ -2011,8 +2000,6 @@ export interface PageElements {
   readonly taxFacts: HTMLElement | null;
   readonly taxContrib: HTMLElement | null;
   readonly taxBoundary: HTMLElement | null;
-  readonly pensionsPlayground: HTMLElement | null;
-  readonly pensionsIntroAnswer: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
   readonly wealthForm: HTMLFormElement | null;
   readonly wealthAmount: HTMLInputElement | null;

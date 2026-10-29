@@ -14,8 +14,8 @@
 //
 // Foglia senza DOM e senza stato, come leads.ts: la caricano il browser e i test. t e i formattatori
 // arrivano come parametri.
-import { compactMoney, type MoneyFormatters } from "./leads.ts";
-import type { DebtSnapshot, PensionsSnapshot, Translate } from "./types.ts";
+import type { MoneyFormatters } from "./leads.ts";
+import type { DebtSnapshot, Translate } from "./types.ts";
 
 // Il passo fra due punti consecutivi della serie: index è il punto d'arrivo, change la differenza.
 export interface SeriesStep {
@@ -68,30 +68,6 @@ export function denseYears<Row extends { readonly year: number }>(
 // etichettata nella pagina, accanto al numero).
 export function chartNoteCaption(t: Translate): string {
   return t`Nota sul grafico: calcolo del portale.`;
-}
-
-// /pensioni, «Quanto spendiamo per le pensioni?». Serie: pensions.json, expenditure[].total (Eurostat,
-// spr_exp_pens, spesa pensionistica totale in euro, MIO_NAC: gli anni della lira convertiti al cambio
-// fisso, metadati spr_esms). La nota: la variazione più ampia fra due anni consecutivi, in euro come
-// pubblicati (la scheda la mostra solo con «Come pubblicato», perché con «Rivalutato a oggi» la linea
-// disegna altri valori).
-
-export function pensionsSpendNote(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): ChartNote | null {
-  const rows = data.expenditure.filter(row => Number.isFinite(row.total));
-  const { years, values } = denseYears(rows, row => row.total);
-  const step = largestStep(values);
-  const year = step === null ? undefined : years[step.index];
-  if (step === null || year === undefined) return null;
-  const amount = compactMoney(t, formatters, Math.abs(step.change));
-  return {
-    key: String(year),
-    year,
-    text: t`${year}: ${compactMoney(t, formatters, step.change, true)} in un anno`,
-    aria:
-      step.change > 0
-        ? t`Nota sul grafico: dal ${year - 1} al ${year} la spesa sale di ${amount}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).`
-        : t`Nota sul grafico: dal ${year - 1} al ${year} la spesa scende di ${amount}, la variazione più ampia fra due anni della serie (calcolo del portale, euro come pubblicati).`
-  };
 }
 
 // /debito-pubblico, «Quanto è grande il debito?». Serie: debt.json, stock[].gdpShare (Eurostat,

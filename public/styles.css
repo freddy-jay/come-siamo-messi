@@ -2757,24 +2757,18 @@ dialog h3 { margin-top: 32px; }
   #voce-per-voce .playground-readout small { margin-top: auto; }
 }
 
-/* Pagina /pensioni: regole della sola scheda "Politiche previdenziali" e del suo mazzo di
-   domande. Le componenti condivise (.question-deck, .analysis-echart) restano come sono:
-   qui si aggiunge solo quello che serve a questa pagina. */
-
-
-/* Sagome di attesa: finché pensions.json e state-account.json non arrivano, la pagina
-   mostrava il titolo, un interruttore e sotto il vuoto. */
-.value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+/* Sagome di attesa: finché lo snapshot non arriva, una scheda con il palco vuoto mostrava il titolo
+   e sotto il vuoto. */
+.question-deck[aria-busy="true"],
 .analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty {
   border-radius: var(--radius);
   background: linear-gradient(100deg, var(--track-fill) 30%, var(--grid) 50%, var(--track-fill) 70%);
   background-size: 300% 100%;
   animation: skeleton-sweep 1.5s linear infinite;
 }
-.value-skeleton { min-height: 62px; }
 .question-deck[aria-busy="true"] { min-height: 76px; }
 @media (prefers-reduced-motion: reduce) {
-  .value-skeleton, .analysis-echart.is-loading, .question-deck[aria-busy="true"],
+  .question-deck[aria-busy="true"],
   .analysis-playground[data-skeleton][aria-busy="true"] .playground-answer:empty { animation: none; }
 }
 

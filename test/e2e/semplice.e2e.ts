@@ -144,8 +144,8 @@ for (const entry of SITE_PAGES) {
   });
 }
 
-// Le pagine con schede in euro hanno il commutatore.
-for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
+// Le pagine con schede in euro hanno il commutatore (/pensioni sul modello A2 non rivaluta euro e non lo ha).
+for (const path of ["/debito-pubblico", "/ricchezza"] as const) {
   check(run, "SITO-79", `${path}: il commutatore dei valori c'è, una volta, nell'apertura`, async ({ open }) => {
     const page = await open(path, { width: 1280, height: 800 });
     assert.equal(await page.locator("main .section-heading #value-mode-switch").count(), 1);
@@ -155,7 +155,7 @@ for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
 
 // ─── SITO-80: la cifra della risposta segue l'anno scelto sul grafico ────────────────────────
 
-for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
+for (const path of ["/debito-pubblico", "/ricchezza"] as const) {
   check(run, "SITO-80", `${path} a 390 px: scegliendo un anno sul grafico, la risposta della scheda passa a quell'anno`, async ({ open }) => {
     const page = await open(path, { width: 390, height: 844 });
     const ids = await page.evaluate(
@@ -188,7 +188,6 @@ for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
 // ─── SITO-75: l'indirizzo profondo apre anche una scheda spostata in «Altre domande» ─────────
 
 const MOVED_CARDS = [
-  ["/pensioni", "retirement", "pensions-retirement"],
   ["/debito-pubblico", "instruments", "debt-instruments"],
   ["/debito-pubblico", "maturity", "debt-maturity"],
   ["/ricchezza", "composizione", "wealth-composizione"],
@@ -228,7 +227,7 @@ for (const [path, scene, id] of MOVED_CARDS) {
 
 // L'indirizzo condiviso con un confronto (?da.<chiave>=…&a.<chiave>=…) riapre la scheda con i suoi
 // «Dettagli» aperti e il pannello del confronto in vista: il pannello sta lì dentro (D38).
-for (const [path, id] of [["/pensioni", "pensions-playground"]] as const) {
+for (const [path, id] of [["/ricchezza", "wealth-playground"]] as const) {
   check(run, "SITO-75", `${path}: un indirizzo con un confronto apre i «Dettagli» di #${id} col pannello in vista`, async ({ open }) => {
     const first = await open(path, { width: 1280, height: 800, share: "clipboard" });
     const card = first.locator(`#${id}`);
@@ -258,7 +257,7 @@ for (const [path, id] of [["/pensioni", "pensions-playground"]] as const) {
 
 // ─── SITO-81: la riga di un elenco si tocca e apre il suo dettaglio ──────────────────────────
 
-for (const path of ["/pensioni", "/debito-pubblico", "/ricchezza"] as const) {
+for (const path of ["/debito-pubblico", "/ricchezza"] as const) {
   check(run, "SITO-81", `${path} a 390 px: toccare una riga di un elenco la sceglie e ne mostra il dettaglio dentro «Dettagli»`, async ({ open }) => {
     const page = await open(path, { width: 390, height: 844 });
     const ids = await page.evaluate(

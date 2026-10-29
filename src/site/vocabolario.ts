@@ -264,7 +264,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Inflazione`,
       official: "inflazione",
       definition: t`La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.`,
-      pages: ["/#conti", "/pensioni", "/ricchezza"],
+      pages: ["/#conti", "/ricchezza"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: "inflation"
     },
@@ -273,7 +273,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Rivalutato a oggi`,
       official: "rivalutazione monetaria",
       definition: t`Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».`,
-      pages: ["/#conti", "/pensioni", "/debito-pubblico", "/ricchezza"],
+      pages: ["/#conti", "/debito-pubblico", "/ricchezza"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: null
     },

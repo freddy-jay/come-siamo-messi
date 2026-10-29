@@ -89,8 +89,8 @@ export const NAV_LINKS = [
     href: "/pensioni",
     group: "stato",
     label: t`Pensioni`,
-    question: t`Quanto costano le pensioni e chi le paga?`,
-    blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.`
+    question: t`Quanto pesano le pensioni?`,
+    blurb: t`La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.`
   },
   {
     href: "/regioni",

@@ -20,7 +20,6 @@ import type {
   ExecutionSnapshot,
   IncomeBand,
   IncomeSnapshot,
-  PensionsSnapshot,
   StateAccountSnapshot,
   Translate,
   WealthCoverage,
@@ -62,21 +61,6 @@ export function compactMoney(t: Translate, formatters: MoneyFormatters, value: n
   if (Math.abs(value) >= 1_000_000_000) return t`${sign}${formatters.decimal.format(value / 1_000_000_000)}\u00a0mld\u00a0€`;
   if (Math.abs(value) >= 1_000_000) return t`${sign}${formatters.decimal.format(value / 1_000_000)}\u00a0mln\u00a0€`;
   return t`${sign}${formatters.integer.format(Math.round(value))}\u00a0€`;
-}
-
-// pensions.json omette la colonna dell'anno quando Eurostat non pubblica il valore: i tipi la
-// dichiarano sempre presente, quindi qui la si rilegge come opzionale (come in app/pensions.ts).
-function published(value: number | null | undefined): number | null {
-  return value ?? null;
-}
-
-// /pensioni: l'ultimo anno della spesa ESSPROS, come Eurostat la pubblica. Non segue «Rivalutato a
-// oggi», che vale per le schede: una frase che cambiasse cifra senza dirlo sarebbe un numero
-// rivalutato spacciato per pubblicato. null se lo snapshot non ha nessun anno con il totale.
-export function pensionsLead(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): string | null {
-  const latest = data.expenditure.filter(row => published(row.total) !== null).at(-1);
-  if (latest === undefined) return null;
-  return t`Nel ${latest.year} in Italia le pensioni sono costate ${compactMoney(t, formatters, latest.total)}.`;
 }
 
 // La lingua della pagina, passata invece di letta da <html lang>: questa foglia la carica anche Node.
@@ -370,85 +354,10 @@ export function publishedEuroNote(t: Translate): string {
   return t`euro come pubblicati dalla fonte, senza rivalutazione`;
 }
 
-// /pensioni: la spesa ESSPROS dell'anno scelto. Nella scheda leggera (D38) l'etichetta dice anno e
-// misura insieme, e la nota resta solo quando serve: con «Rivalutato a oggi», per dire in quali euro.
-export function pensionsSpendFigure(t: Translate, formatters: MoneyFormatters, year: number, value: number, valueNote: string): CardFigure {
-  return {
-    label: t`${year}, spesa pensionistica totale`,
-    value: compactMoney(t, formatters, value),
-    note: valueNote
-  };
-}
-
-// La prima scheda di /pensioni, /debito-pubblico, /ricchezza e /disuguaglianza non ripete la cifra della
-// frase d'apertura: dice di quanto è cambiata dal primo anno del grafico all'anno scelto, cioè il
-// passo dopo della storia che la linea racconta (WWDC26, «Principles of great design»: «every element
-// earns its place»; WWDC22, «Design app experiences with charts»: titoli che interpretano, «up 12%»).
-// Calcolo del portale, e la nota lo dice; l'anno scelto resta sul grafico e fra le cifre dei dettagli.
-export function pensionsChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number, valueNote: string): CardFigure {
-  return {
-    label: t`Dal ${firstYear} al ${year}, spesa pensionistica`,
-    value: compactMoney(t, formatters, delta, true),
-    note: valueNote ? t`calcolo del portale, ${valueNote}` : t`calcolo del portale`
-  };
-}
-
-export function pensionsCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
-  const rows = data.expenditure.filter(row => published(row.total) !== null);
-  const first = rows[0];
-  const latest = rows.at(-1);
-  if (first === undefined || latest === undefined) return null;
-  return first.year === latest.year
-    ? pensionsSpendFigure(t, formatters, latest.year, latest.total, "")
-    : pensionsChangeFigure(t, formatters, first.year, latest.year, latest.total - first.total, "");
-}
-
 // Il rapporto fra occupati e pensionati: due decimali, perché da un anno all'altro cambia di qualche
 // centesimo (1,43 e 1,39 con un decimale si leggerebbero uguali).
 export function workersRatioFormat(locale: string): NumberFormat {
   return numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
-// /pensioni, «Quante persone lavorano per ogni pensionato?»: il rapporto dell'anno scelto, calcolo del
-// portale. null quando una delle due serie quell'anno manca: la cifra è «n.d.» e la nota dice quale.
-export function pensionsWorkersFigure(t: Translate, ratio: NumberFormat, year: number, value: number | null, missingNote: string): CardFigure {
-  return {
-    label: t`${year}, occupati per pensionato`,
-    value: value === null ? t`n.d.` : ratio.format(value),
-    note: value === null ? missingNote : ""
-  };
-}
-
-// Contributi e fiscalità generale fra il 40 e il 60% delle entrate tutti e due: «metà e metà» dice
-// la cosa senza chiedere di leggere due decimali. Fuori da quella fascia la risposta dà le due quote.
-const HALF_LOW = 40;
-const HALF_HIGH = 60;
-
-// /pensioni, «Da dove arrivano i soldi della protezione sociale?»: la risposta in parole, con le quote dello snapshot. Le quote
-// sono un calcolo del portale e non cambiano con la rivalutazione (un rapporto fra euro dello stesso anno).
-export function pensionsFundingFigure(
-  t: Translate,
-  formatters: MoneyFormatters,
-  year: number,
-  contributions: number,
-  generalGovernment: number,
-  total: number
-): CardFigure {
-  const contributionsShare = (contributions / total) * 100;
-  const generalShare = (generalGovernment / total) * 100;
-  const halves = [contributionsShare, generalShare].every(share => share >= HALF_LOW && share <= HALF_HIGH);
-  return {
-    label: t`${year}, entrate della protezione sociale`,
-    value: halves
-      ? t`Metà dai contributi, metà dalle tasse di tutti`
-      : t`${formatters.decimal.format(contributionsShare)}% dai contributi, ${formatters.decimal.format(generalShare)}% dalle tasse di tutti`,
-    note: ""
-  };
-}
-
-export function pensionsFundingCardFigure(t: Translate, formatters: MoneyFormatters, data: PensionsSnapshot): CardFigure | null {
-  const latest = data.receipts.filter(row => published(row.total) !== null && row.total > 0).at(-1);
-  return latest === undefined ? null : pensionsFundingFigure(t, formatters, latest.year, latest.contributions, latest.generalGovernment, latest.total);
 }
 
 // /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).
@@ -462,8 +371,9 @@ export function debtShareFigure(t: Translate, formatters: MoneyFormatters, year:
   return { label: t`${year}, debito in % del PIL`, value: `${formatters.decimal.format(share)}%`, note: provisional.replace(/^ · /, "") };
 }
 
-// La quota sul PIL cambiata dal primo anno del grafico (vedi pensionsChangeFigure): punti percentuali,
-// perché una quota fra due anni si confronta in punti, non in percentuale di se stessa.
+// La quota sul PIL cambiata dal primo anno del grafico all'anno scelto (calcolo del portale, e la nota
+// lo dice): punti percentuali, perché una quota fra due anni si confronta in punti, non in percentuale
+// di se stessa.
 export function debtChangeFigure(t: Translate, formatters: MoneyFormatters, firstYear: number, year: number, delta: number): CardFigure {
   const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
   return {
@@ -513,8 +423,8 @@ export function wealthMedianFigure(
   };
 }
 
-// Il patrimonio della famiglia a metà classifica cambiato dal primo periodo del grafico (vedi
-// pensionsChangeFigure).
+// Il patrimonio della famiglia a metà classifica cambiato dal primo periodo del grafico all'anno scelto:
+// il passo dopo della storia che la linea racconta, calcolo del portale.
 export function wealthMedianChangeFigure(
   t: Translate,
   formatters: MoneyFormatters,

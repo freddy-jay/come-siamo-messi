@@ -4,11 +4,14 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseEurostatCsv } from "../scripts/sync-households.ts";
 import {
+  PENSION_COUNTRIES,
   SOURCE_DATASETS,
-  mergeYearRows,
-  buildCohorts,
+  buildCountries,
+  buildGdpShare,
   buildSnapshot,
   buildWorkersAndPensioners,
+  commonCountryYear,
+  mergeYearRows,
   type EurostatObservation,
   type PensionSeriesByMeasure
 } from "../scripts/sync-pensions.ts";
@@ -20,15 +23,28 @@ import {
   type PensionWorkersRow,
   type Translate
 } from "../src/site/types.ts";
-import { workersBreaks, workersMissing, workersMissingNote, workersRatio } from "../src/site/pensions-model.ts";
+import {
+  fundingFigures,
+  historyFigures,
+  mixFigures,
+  peopleFigures,
+  peopleFlagNote,
+  pensionsClasses,
+  pensionsTables,
+  pensionsTexts,
+  pensionsWidths,
+  weightFigures,
+  workersRatio
+} from "../src/site/pensions-model.ts";
+import { translator } from "../src/site/leads.ts";
+import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
 
 // Lo snapshot su disco ha colonne (entrate, spesa) che possono mancare per un anno:
 // mergeYearRows aggiunge una colonna solo quando la serie Eurostat ha quell'anno. Il tipo
-// condiviso in src/site/types.ts le dichiara sempre presenti (il sito, una volta caricato lo
-// snapshot, non deve mostrare un buco silenzioso); qui, per verificare la ricostruzione,
-// servono facoltative com'è la realtà dei dati — vedi missingSharedTypes nel report.
+// condiviso in src/site/types.ts le dichiara sempre presenti; qui, per verificare la
+// ricostruzione, servono facoltative com'è la realtà dei dati.
 type PartialReceiptsRow = Omit<PensionReceiptsRow, "total" | "contributions" | "generalGovernment" | "other"> & {
   readonly total?: number;
   readonly contributions?: number;
@@ -73,52 +89,31 @@ void test("mergeYearRows unisce colonne per anno senza inventare zeri per gli an
   ]);
 });
 
-void test("buildCohorts usa la popolazione osservata fino all'ultimo anno rilevato e la previsione da lì in poi", () => {
-  const seriesByMeasure: PensionSeriesByMeasure = {
-    population65: [
-      { year: 2024, value: 765585, flag: null },
-      { year: 2025, value: 800944, flag: null }
-    ],
-    projection65: [
-      { year: 2025, value: 801371, flag: null },
-      { year: 2026, value: 821171, flag: null }
-    ],
-    population66: [
-      { year: 2024, value: 754012, flag: null },
-      { year: 2025, value: 760740, flag: null }
-    ],
-    projection66: [
-      { year: 2025, value: 761200, flag: null },
-      { year: 2026, value: 796059, flag: null }
-    ],
-    population67: [
-      { year: 2024, value: 734510, flag: null },
-      { year: 2025, value: 748090, flag: null }
-    ],
-    projection67: [
-      { year: 2025, value: 748600, flag: null },
-      { year: 2026, value: 755557, flag: null }
-    ]
-  };
-  const cohorts = buildCohorts(seriesByMeasure);
-  assert.deepEqual(cohorts, [
-    { year: 2024, projected: false, age65: 765585, age66: 754012, age67: 734510 },
-    { year: 2025, projected: false, age65: 800944, age66: 760740, age67: 748090 },
-    { year: 2026, projected: true, age65: 821171, age66: 796059, age67: 755557 }
-  ]);
-});
+// Un valore plausibile per ogni serie: occupati in migliaia, beneficiari in persone, quote del PIL in
+// punti, importi in milioni. Con lo stesso numero dappertutto i beneficiari sarebbero lo 0,1% degli
+// occupati, e la sync (giustamente) si fermerebbe.
+function plausible(id: string): number {
+  if (id.startsWith("employed")) return 20_000;
+  if (id.startsWith("beneficiaries")) return 14_000_000;
+  if (id.startsWith("gdpShare")) return 15;
+  return 100;
+}
 
-void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP", () => {
-  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
+function seriesFor(
+  years: readonly number[],
+  value: (id: string) => number = plausible,
+  flag: (id: string, year: number) => string | null = () => null
+): PensionSeriesByMeasure {
+  return Object.fromEntries(
     SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
       item.id,
-      [
-        { year: 2022, value: 100, flag: null },
-        { year: 2023, value: 110, flag: null }
-      ]
+      years.map(year => ({ year, value: value(item.id), flag: flag(item.id, year) }))
     ])
   );
-  const snapshot = buildSnapshot(seriesByMeasure);
+}
+
+void test("buildSnapshot copre il periodo dichiarato, cita Eurostat e scarica i quattro paesi e l'UE-27", () => {
+  const snapshot = buildSnapshot(seriesFor([2022, 2023]));
   assert.equal(snapshot.coverage.startYear, 2022);
   assert.equal(snapshot.coverage.latestYear, 2023);
   assert.equal(snapshot.source.datasets.length, SOURCE_DATASETS.length);
@@ -126,33 +121,96 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
     assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
-});
-
-// La pagina segna sul grafico dei beneficiari un'interruzione di serie solo se Eurostat la
-// dichiara: per saperlo il flag deve arrivare nello snapshot. Gli altri flag delle altre tabelle
-// restano fuori, come prima.
-void test("buildSnapshot tiene i flag di Eurostat sui beneficiari, e solo dove Eurostat li mette", () => {
-  const flagFor = (id: string): string | null => (id === "beneficiariesOldAge" ? "b" : id === "expenditureTotal" ? "p" : null);
-  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
-    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
-      item.id,
-      [
-        { year: 2022, value: 100, flag: null },
-        { year: 2023, value: 110, flag: flagFor(item.id) }
-      ]
-    ])
+  const keys = SOURCE_DATASETS.map(item => `${item.code}/${item.key}`);
+  // Le chiavi verificate sull'API e sulle evidenze della consegna (mockups/arena-a2/evidence/social).
+  assert.ok(keys.includes("spr_exp_pens/A.TOTAL.TOTAL.PC_GDP.IT"));
+  assert.ok(keys.includes("spr_exp_pens/A.TOTAL.TOTAL.PC_GDP.EU27_2020"));
+  for (const geo of PENSION_COUNTRIES) {
+    assert.ok(keys.includes(`spr_pns_ben/A.TOTAL.TOTAL.TOTAL.T.PER.${geo}`), `beneficiari ${geo}`);
+    assert.ok(keys.includes(`lfsi_emp_a/A.EMP_LFS.T.Y15-64.THS_PER.${geo}`), `occupati ${geo}`);
+  }
+  assert.ok(!keys.some(key => key.includes("spr_pns_ben") && key.endsWith("EU27_2020")), "nessun totale UE dei beneficiari: non è un riferimento");
+  assert.deepEqual(
+    snapshot.countries.map(row => row.geo),
+    ["IT", "IT", "FR", "FR", "DE", "DE", "ES", "ES"]
   );
-  const snapshot = buildSnapshot(seriesByMeasure);
-  const [definitive, flagged] = snapshot.beneficiaries;
-  assert.equal(must(definitive, "beneficiari 2022").flags, undefined, "un anno senza flag non porta la chiave");
-  assert.deepEqual(must(flagged, "beneficiari 2023").flags, { oldAge: "b" });
-  const spending = must(snapshot.expenditure[1], "spesa 2023");
-  assert.equal("flags" in spending, false, "la spesa non porta flag");
 });
 
-// Il rapporto fra occupati e pensionati si calcola solo dove ci sono tutte e due le serie: gli anni
-// dell'una restano anche dove l'altra manca, con null e non con uno zero, e il flag di Eurostat
-// resta sulla colonna che lo porta. Gli occupati arrivano in migliaia e diventano persone.
+// La quota sul PIL tiene gli anni di tutte e due le serie: l'UE-27 comincia più tardi, e prima vale
+// null, non zero; i flag di Eurostat restano sulla colonna che li porta.
+void test("buildGdpShare affianca Italia e UE-27 senza inventare gli anni che mancano", () => {
+  const rows = buildGdpShare({
+    gdpShareItaly: [
+      { year: 2007, value: 13.88, flag: null },
+      { year: 2008, value: 14.23, flag: null }
+    ],
+    gdpShareEu27: [{ year: 2008, value: 11.81, flag: "e" }]
+  });
+  assert.deepEqual(rows, [
+    { year: 2007, italy: 13.88, eu27: null },
+    { year: 2008, italy: 14.23, eu27: 11.81, flags: { eu27: "e" } }
+  ]);
+});
+
+// Gli occupati arrivano in migliaia (THS_PER) e diventano persone, come i beneficiari; i flag stanno
+// per colonna; l'anno comune è l'ultimo che hanno tutti e quattro i paesi con tutte e due le serie.
+void test("buildCountries porta gli occupati in persone e commonCountryYear sceglie lo stesso anno per tutti", () => {
+  const series: PensionSeriesByMeasure = {
+    beneficiariesTotal: [
+      { year: 2024, value: 15_813_171, flag: null },
+      { year: 2025, value: 15_900_000, flag: null }
+    ],
+    employed: [
+      { year: 2024, value: 23_150, flag: null },
+      { year: 2025, value: 23_251, flag: null }
+    ],
+    beneficiariesFR: [{ year: 2024, value: 20_827_881, flag: null }],
+    employedFR: [
+      { year: 2024, value: 28_420, flag: "d" },
+      { year: 2025, value: 28_786, flag: "d" }
+    ],
+    beneficiariesDE: [{ year: 2024, value: 23_544_875, flag: "e" }],
+    employedDE: [{ year: 2024, value: 40_808, flag: null }],
+    beneficiariesES: [{ year: 2024, value: 10_380_547, flag: null }],
+    employedES: [{ year: 2024, value: 21_300, flag: "d" }]
+  };
+  const rows = buildCountries(series);
+  assert.deepEqual(
+    rows.find(row => row.geo === "FR" && row.year === 2024),
+    { geo: "FR", year: 2024, beneficiaries: 20_827_881, employed: 28_420_000, flags: { employed: "d" } }
+  );
+  assert.deepEqual(
+    rows.find(row => row.geo === "FR" && row.year === 2025),
+    { geo: "FR", year: 2025, beneficiaries: null, employed: 28_786_000, flags: { employed: "d" } },
+    "un anno senza beneficiari è null, non zero"
+  );
+  assert.equal(commonCountryYear(rows), 2024, "il 2025 manca dei beneficiari francesi, tedeschi e spagnoli");
+});
+
+// Un occupato rimasto in migliaia darebbe centinaia di beneficiari per occupato: la sync si ferma e la
+// scrittura atomica lascia in piedi lo snapshot buono.
+void test("buildSnapshot si ferma se beneficiari e occupati non sono sulla stessa scala", () => {
+  assert.throws(
+    () => buildSnapshot(seriesFor([2023, 2024], id => (id.startsWith("employed") ? 0.02 : plausible(id)))),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("fuori scala")
+  );
+});
+
+void test("buildSnapshot si ferma se i quattro paesi non hanno nemmeno un anno in comune", () => {
+  const series = seriesFor([2023, 2024]);
+  const broken: PensionSeriesByMeasure = {
+    ...series,
+    beneficiariesES: [{ year: 2010, value: 9_000_000, flag: null }],
+    employedES: [{ year: 2011, value: 19_000, flag: null }]
+  };
+  assert.throws(
+    () => buildSnapshot(broken),
+    (error: unknown) => error instanceof SnapshotShapeError && error.message.includes("tutti e quattro i paesi")
+  );
+});
+
+// Il rapporto fra occupati e pensionati di /in-un-grafico si calcola solo dove ci sono tutte e due le
+// serie: gli anni dell'una restano anche dove l'altra manca, con null e non con uno zero.
 void test("buildWorkersAndPensioners affianca occupati e pensionati senza inventare gli anni che mancano", () => {
   const rows = buildWorkersAndPensioners({
     employed: [
@@ -169,57 +227,24 @@ void test("buildWorkersAndPensioners affianca occupati e pensionati senza invent
     { year: 2009, employed: 22147000, pensioners: 16591344 },
     { year: 2010, employed: 21961000, pensioners: null, flags: { employed: "b" } }
   ]);
+  const [missing, complete] = rows;
+  assert.equal(workersRatio(must(complete, "riga 2009")), 22147000 / 16591344);
+  assert.equal(workersRatio(must(missing, "riga 2008")), null, "mai uno zero né una stima al posto del buco");
 });
 
-// Senza un anno in comune la scheda non avrebbe un rapporto da mostrare: la sincronizzazione si
-// ferma e lascia in piedi lo snapshot di prima, invece di scriverne uno con la scheda vuota.
 void test("buildSnapshot si ferma se occupati e pensionati non hanno nemmeno un anno in comune", () => {
-  const seriesByMeasure: PensionSeriesByMeasure = Object.fromEntries(
-    SOURCE_DATASETS.map((item): readonly [string, readonly EurostatObservation[]] => [
-      item.id,
-      item.id === "employed"
-        ? [{ year: 2030, value: 23000, flag: null }]
-        : [
-            { year: 2022, value: 100, flag: null },
-            { year: 2023, value: 110, flag: null }
-          ]
-    ])
-  );
-  // Il messaggio preciso, non un SnapshotShapeError qualunque: deve fermarsi il controllo sugli anni
-  // in comune, non un altro controllo dello snapshot che fallisce per caso con gli stessi dati.
+  const series = seriesFor([2022, 2023]);
   assert.throws(
-    () => buildSnapshot(seriesByMeasure),
+    () => buildSnapshot({ ...series, employed: [{ year: 2030, value: 23000, flag: null }] }),
     (error: unknown) =>
       error instanceof SnapshotShapeError &&
       error.message === "Nessuna riga completa per gli occupati e i pensionati dello stesso anno: la lettura da Eurostat è incompleta"
   );
 });
 
-// La t del sito in italiano, dove il testo sorgente è anche la traduzione: rimette i valori al
-// loro posto e basta.
-const italian: Translate = (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "");
-
-// «Confronta due anni» fra un anno col rapporto e uno senza (prima del 2009, il 2025) mostrava un
-// riquadro vuoto: ora dice quale serie manca. La stessa frase sta sotto la risposta «n.d.».
-void test("il rapporto fra occupati e pensionati dice quale serie manca negli anni senza rapporto", () => {
-  const rows: readonly PensionWorkersRow[] = [
-    { year: 2008, employed: null, pensioners: 16643396 },
-    { year: 2009, employed: 22147000, pensioners: 16591344 },
-    { year: 2018, employed: 22333000, pensioners: 15633707, flags: { employed: "b", pensioners: "p", other: "b" } },
-    { year: 2025, employed: 23251000, pensioners: null }
-  ];
-  const [missingEmployed, complete, flagged, missingPensioners] = rows;
-  assert.equal(workersMissingNote(italian, rows, 2025), "Per il 2025 il rapporto non si calcola: manca il dato dei pensionati.");
-  assert.equal(workersMissingNote(italian, rows, 2008), "Per il 2008 il rapporto non si calcola: manca il dato degli occupati.");
-  assert.equal(workersMissingNote(italian, rows, 2030), "Per il 2030 il rapporto non si calcola: manca il dato di tutte e due le serie.");
-  assert.equal(workersMissingNote(italian, rows, 2009), "", "un anno col rapporto non ha niente da spiegare");
-  assert.deepEqual(workersMissing(missingEmployed), ["employed"]);
-  assert.deepEqual(workersMissing(missingPensioners), ["pensioners"]);
-  assert.equal(workersRatio(must(complete, "riga 2009")), 22147000 / 16591344);
-  assert.equal(workersRatio(must(missingPensioners, "riga 2025")), null, "mai uno zero né una stima al posto del buco");
-  // Solo il flag "b" disegna l'interruzione, e solo sulle due colonne della scheda.
-  assert.deepEqual(workersBreaks(must(flagged, "riga 2018")), ["employed"]);
-});
+// --- Il modello della pagina -------------------------------------------------------------------------
+const IT: Translate = translator({});
+const ENGLISH: Translate = translator(EN);
 
 async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
   const path = fileURLToPath(new URL("../public/data/pensions.json", import.meta.url));
@@ -227,6 +252,128 @@ async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
   if (!isPensionsSnapshot(parsed)) throw new SnapshotShapeError(path, "Snapshot pensions.json non nella forma attesa");
   return parsed;
 }
+
+// I casi della consegna (acceptance.md, «Pensioni»): con i conteggi 2024 delle evidenze
+// (mockups/arena-a2/evidence/social/pension-comparison-2024.json: i file si chiamano «2023» ma
+// contengono il 2024) il rapporto è IT 68,3, FR 73,3, DE 57,7, ES 48,7 per 100 occupati. Uno snapshot
+// costruito con quei numeri deve dare quelle cifre, nello stesso anno per tutti.
+void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno, THS_PER convertito", () => {
+  const evidence = {
+    beneficiaries: { IT: 15_813_171, FR: 20_827_881, DE: 23_544_875, ES: 10_380_547 },
+    employmentThousands: { IT: 23_150, FR: 28_420, DE: 40_808, ES: 21_300 }
+  } as const;
+  const series: PensionSeriesByMeasure = {
+    ...seriesFor([2023, 2024]),
+    beneficiariesTotal: [{ year: 2024, value: evidence.beneficiaries.IT, flag: null }],
+    employed: [{ year: 2024, value: evidence.employmentThousands.IT, flag: null }],
+    beneficiariesFR: [{ year: 2024, value: evidence.beneficiaries.FR, flag: null }],
+    employedFR: [{ year: 2024, value: evidence.employmentThousands.FR, flag: "d" }],
+    beneficiariesDE: [{ year: 2024, value: evidence.beneficiaries.DE, flag: "e" }],
+    employedDE: [{ year: 2024, value: evidence.employmentThousands.DE, flag: null }],
+    beneficiariesES: [{ year: 2024, value: evidence.beneficiaries.ES, flag: null }],
+    employedES: [{ year: 2024, value: evidence.employmentThousands.ES, flag: "d" }]
+  };
+  const data = buildSnapshot(series);
+  const people = must(peopleFigures(data), "il confronto fra paesi");
+  assert.equal(people.year, 2024);
+  assert.deepEqual(
+    people.rows.map(row => [row.geo, row.perHundred.toFixed(1)]),
+    [
+      ["FR", "73.3"],
+      ["IT", "68.3"],
+      ["DE", "57.7"],
+      ["ES", "48.7"]
+    ]
+  );
+  const texts = must(pensionsTexts(IT, "it-IT", data), "le scritte");
+  assert.equal(texts["pens-people-value"], "68,3");
+  assert.equal(
+    texts["pens-people-note"],
+    "Il rapporto è 73,3 in Francia, 57,7 in Germania e 48,7 in Spagna. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni."
+  );
+  // Flag e non residenti detti nella pagina; il totale UE non è un riferimento; nessun finanziamento.
+  const callout = must(texts["pens-people-callout"], "il riquadro");
+  assert.match(callout, /31 dicembre/);
+  assert.match(callout, /all’estero/);
+  assert.match(callout, /Il totale UE non è usato come riferimento/);
+  assert.equal(
+    peopleFlagNote(IT, "it-IT", people),
+    "Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea (d); beneficiari: Germania, dato stimato (e)."
+  );
+  assert.deepEqual(Object.values(must(pensionsClasses(data), "le classi")), [
+    "bar-row-bar is-context",
+    "bar-row-bar is-answer",
+    "bar-row-bar is-context",
+    "bar-row-bar is-context"
+  ]);
+});
+
+// Ogni cifra si ricalcola qui dallo snapshot, per un'altra strada, e si confronta con quella che la
+// pagina scrive.
+void test("le risposte della pagina dicono quello che dice lo snapshot", async () => {
+  const data = await readPensionsSnapshot();
+  const texts = must(pensionsTexts(IT, "it-IT", data), "le scritte");
+  const both = data.gdpShare.filter(row => row.italy !== null && row.eu27 !== null);
+  const latest = must(both.at(-1), "l'ultimo anno con Italia e UE-27");
+  const weight = must(weightFigures(data), "il peso");
+  assert.equal(weight.year, latest.year, "Italia e UE-27 nello stesso anno");
+  const two = (value: number | null): string => must(value, "quota").toFixed(2).replace(".", ",");
+  assert.match(
+    must(texts["pens-lead"], "la frase"),
+    new RegExp(`^Nel ${latest.year} la spesa per pensioni vale il ${two(latest.italy)}% del PIL in Italia, contro il ${two(latest.eu27)}% nell’UE-27`)
+  );
+  // La spesa in euro della frase è quella dello stesso anno.
+  const spending = must(
+    data.expenditure.find(row => row.year === latest.year),
+    "spesa dello stesso anno"
+  );
+  assert.ok(must(texts["pens-lead"], "la frase").includes(`${(spending.total / 1e9).toFixed(1).replace(".", ",")}\u00a0mld\u00a0€`));
+
+  const history = must(historyFigures(data), "la storia");
+  const italy = data.gdpShare.filter(row => row.italy !== null);
+  assert.equal(history.first.year, must(italy[0], "primo anno").year);
+  assert.equal(history.peak.value, Math.max(...italy.map(row => must(row.italy, "quota"))));
+  assert.equal(history.above, both.filter(row => must(row.italy, "it") > must(row.eu27, "ue")).length);
+
+  const mix = must(mixFigures(data), "la composizione");
+  assert.ok(closeEnough(mix.covered + mix.rest, mix.total), "somma e resto tornano al totale");
+  assert.ok(mix.rest > 0, "le tre categorie non esauriscono il totale");
+  assert.doesNotMatch(must(texts["pens-mix-callout"], "il riquadro"), /anticipat|prepensionament|altre pensioni/i, "il resto non prende un nome");
+
+  const people = must(peopleFigures(data), "il confronto fra paesi");
+  for (const row of people.rows) {
+    const source = must(
+      data.countries.find(item => item.geo === row.geo && item.year === people.year),
+      `${row.geo} ${people.year}`
+    );
+    assert.equal(row.perHundred, (must(source.beneficiaries, "beneficiari") / must(source.employed, "occupati")) * 100);
+  }
+  assert.deepEqual(new Set(people.rows.map(row => row.geo)), new Set(["IT", "FR", "DE", "ES"]));
+
+  const funding = must(fundingFigures(data), "il finanziamento");
+  assert.ok(Math.abs(funding.shares.contributions + funding.shares.generalGovernment + funding.shares.other - 100) < 0.5);
+
+  // Nessuna causa: le frasi dicono che cosa fanno i dati.
+  for (const [key, text] of Object.entries(texts)) assert.doesNotMatch(text, /perché|a causa|per colpa|grazie a|covid|pandemi|crisi|riforma/i, key);
+  // Le larghezze stanno fra 0 e 100.
+  for (const [key, width] of Object.entries(must(pensionsWidths(data), "le larghezze"))) {
+    const value = Number.parseFloat(width);
+    assert.ok(value >= 0 && value <= 100, `${key}: ${width}`);
+  }
+  // Le tabelle hanno una riga per ogni anno della serie, e nessuno zero al posto di un dato che manca.
+  const tables = must(pensionsTables(IT, "it-IT", data), "le tabelle");
+  assert.equal(tables.history.rows.length, data.gdpShare.length);
+  for (const row of tables.history.rows) assert.ok(!row.includes("0,00"), `nessuno zero inventato: ${row.join(" | ")}`);
+});
+
+void test("in inglese le scritte sono tradotte, con le stesse cifre", async () => {
+  const data = await readPensionsSnapshot();
+  const italian = must(pensionsTexts(IT, "it-IT", data), "le scritte");
+  const english = must(pensionsTexts(ENGLISH, "en-GB", data), "the texts");
+  assert.deepEqual(Object.keys(english), Object.keys(italian));
+  assert.match(must(english["pens-lead"], "lead"), /^In \d{4} pension spending is \d+\.\d\d% of GDP in Italy, against \d+\.\d\d% in the EU-27/);
+  assert.match(must(english["pens-history-note"], "history"), /^In Italy the share goes from \d+\.\d\d% of GDP in \d{4} to \d+\.\d\d% in \d{4}\./);
+});
 
 void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
   const data = await readPensionsSnapshot();
@@ -236,8 +383,7 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
-
-  for (const series of [data.expenditure, data.receipts, data.beneficiaries]) {
+  for (const series of [data.expenditure, data.receipts, data.gdpShare, data.workersAndPensioners]) {
     const years = series.map(row => row.year);
     assert.deepEqual(
       years,
@@ -245,10 +391,7 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     );
     assert.equal(new Set(years).size, years.length);
   }
-  assert.equal(must(data.expenditure[0], "data.expenditure[0]").year >= data.coverage.startYear, true);
   assert.ok(data.expenditure.length >= 10);
-  assert.ok(data.cohorts.length >= 10);
-
   const receiptRows: readonly PartialReceiptsRow[] = data.receipts;
   for (const row of receiptRows) {
     if (row.total == null || row.contributions == null || row.generalGovernment == null || row.other == null) continue;
@@ -257,120 +400,60 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
       `Le entrate del ${row.year} non tornano: ${row.total} vs ${row.contributions + row.generalGovernment + row.other}`
     );
   }
-
   const expenditureRows: readonly PartialExpenditureRow[] = data.expenditure;
   for (const row of expenditureRows) {
     if (row.total == null) continue;
-    // In MIO_NAC (lire al cambio fisso) il 1990 vale circa 90 mld: la soglia bassa è 50 mld, non più 100.
+    // In MIO_NAC (lire al cambio fisso) il 1990 vale circa 90 mld: la soglia bassa è 50 mld.
     assert.ok(row.total > 50_000_000_000 && row.total < 1_000_000_000_000, `Spesa pensionistica fuori scala nel ${row.year}: ${row.total}`);
   }
-
-  const observedCohorts = data.cohorts.filter(row => !row.projected);
-  const projectedCohorts = data.cohorts.filter(row => row.projected);
-  assert.ok(observedCohorts.length > 0, "Manca almeno un anno di coorti osservate");
-  assert.ok(projectedCohorts.length > 0, "Manca almeno un anno di coorti previste");
-  assert.ok(
-    Math.max(...observedCohorts.map(row => row.year)) < Math.min(...projectedCohorts.map(row => row.year)),
-    "Le coorti previste devono seguire, non sovrapporsi, a quelle osservate"
-  );
-});
-
-// Le due serie del rapporto fra occupati e pensionati: persone, non migliaia (gli occupati arrivano
-// in THS_PER e devono essere moltiplicati), un anno per riga, null e mai zero dove una serie manca,
-// e almeno un anno con tutte e due, perché la scheda ha bisogno di un rapporto da mostrare.
-void test("occupati e pensionati nello snapshot sono persone, anno per anno, con almeno un anno in comune", async () => {
-  const data = await readPensionsSnapshot();
-  const rows = data.workersAndPensioners;
-  const years = rows.map(row => row.year);
-  assert.deepEqual(
-    years,
-    [...years].sort((left, right) => left - right)
-  );
-  assert.equal(new Set(years).size, years.length);
+  for (const row of data.gdpShare) {
+    for (const value of [row.italy, row.eu27])
+      assert.ok(value === null || (value > 5 && value < 25), `Quota sul PIL fuori scala nel ${row.year}: ${String(value)}`);
+  }
+  // I conteggi dei paesi sono persone, non migliaia.
+  for (const row of data.countries) {
+    assert.ok(row.employed === null || row.employed > 1_000_000, `Occupati ${row.geo} ${row.year} in persone`);
+    assert.ok(row.beneficiaries === null || row.beneficiaries > 1_000_000, `Beneficiari ${row.geo} ${row.year}`);
+  }
+  assert.notEqual(commonCountryYear(data.countries), null);
+  // Le due serie di /in-un-grafico: persone, un anno per riga, almeno un anno con tutte e due.
+  const rows: readonly PensionWorkersRow[] = data.workersAndPensioners;
   for (const row of rows) {
     assert.ok(row.employed === null || (row.employed > 18_000_000 && row.employed < 28_000_000), `Occupati fuori scala nel ${row.year}: ${row.employed}`);
     assert.ok(
       row.pensioners === null || (row.pensioners > 12_000_000 && row.pensioners < 20_000_000),
       `Pensionati fuori scala nel ${row.year}: ${row.pensioners}`
     );
-    assert.ok(row.employed !== null || row.pensioners !== null, `Una riga senza nessuna delle due serie nel ${row.year}`);
   }
-  assert.ok(
-    rows.some(row => row.employed !== null && row.pensioners !== null),
-    "Nessun anno con occupati e pensionati insieme"
-  );
-  for (const id of ["employed", "beneficiariesTotal"]) {
-    const dataset = data.source.datasets.find(item => item.id === id);
-    assert.ok(dataset, `Fonte ${id} mancante`);
-    assert.match(new URL(dataset.apiUrl).hostname, /(^|\.)ec\.europa\.eu$/);
-  }
+  assert.ok(rows.some(row => row.employed !== null && row.pensioners !== null));
 });
 
-// La pagina apre con la domanda del menu, la frase-risposta e l'unico «Come pubblicato / Rivalutato a
-// oggi» (D38), poi tre schede leggere sempre aperte: la spesa complessiva, quanti occupati ci sono per
-// ogni pensionato, da dove arrivano i soldi. La missione del bilancio e le previsioni di popolazione
-// restano raggiungibili in «Altre domande sulle pensioni». Niente mazzo né righe di ancore sotto la
-// prima scheda: sarebbero un secondo modo di navigare la pagina.
-void test("la pagina delle pensioni apre con la risposta e tiene schede e dettagli raggiungibili", async () => {
+// La pagina sul modello A2: la domanda del menu, la risposta, poi le quattro domande nell'ordine della
+// consegna e «Altre domande» chiuso, con il finanziamento. Nessun commutatore degli euro: la pagina
+// non ha cifre da rivalutare.
+void test("la pagina delle pensioni apre con la risposta e segue le quattro domande della consegna", async () => {
   for (const page of ["../public/pensioni.html", "../public/en/pensioni.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
-    assert.match(html, /id="pensioni"/);
-    // La frase-risposta viene dai dati ma è già nell'HTML: la scrive scripts/build-leads.ts dopo ogni
-    // sync (test/leads.test.ts controlla che sia quella dello snapshot), e il codice la riscrive uguale.
-    assert.match(html, /<b id="pensioni-intro-answer" data-lead="pensions">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
-    assert.match(html, /ESSPROS \([^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
-    // D38: il commutatore degli euro sta una volta sola, nella testa della pagina, e nessuna scheda ha
-    // il suo.
-    assert.equal(html.split('id="value-mode-switch"').length - 1, 1, `${page}: un solo «Come pubblicato / Rivalutato a oggi», in testa`);
-    assert.doesNotMatch(html, /id="[a-z-]+-euro"/, `${page}: nessuna scheda ha il suo commutatore degli euro`);
-    assert.doesNotMatch(html, /id="pensions-deck"|role="tablist"|class="section-links"/, `${page}: niente mazzo né ancore sotto la prima scheda`);
-    for (const id of ["pensions-playground", "pensions-funding", "pensions-workers", "pensions-retirement"]) {
-      for (const part of ["title", "stage", "readout", "controls", "boundary", "source", "details", "method"])
-        assert.match(html, new RegExp(`id="${id}-${part}"`), `${page}: #${id}-${part}`);
-    }
-    // Ogni scheda ha un solo dettaglio da aprire: «Dettagli, metodo e fonte» (D38).
-    for (const card of html.split('<article class="analysis-playground').slice(1)) {
-      const body = card.slice(0, card.indexOf("</article>"));
-      assert.equal(body.split("<details").length - 1, 1, `${page}: una scheda, un solo dettaglio`);
-      assert.match(body, /<details class="card-details"/, `${page}: il dettaglio della scheda è «Dettagli, metodo e fonte»`);
-    }
-    assert.doesNotMatch(html, /pensions-pensioners/, `${page}: la scheda dei beneficiari non c'è più (D38)`);
-    assert.match(html, /id="pension-chart"/, "la scheda fissa «Quanto stanzia il bilancio dello Stato per le pensioni?» deve vivere qui, non più su Analisi");
-    const order = [
-      "pensioni-intro-answer",
-      "value-mode-switch",
-      "pensions-playground",
-      "pensions-workers",
-      "pensions-funding",
-      "pension-more",
-      "pension-budget",
-      "pensions-retirement"
-    ].map(id => html.indexOf(`id="${id}"`));
+    assert.match(html, /<b id="pensioni-intro-answer" data-lead="pens-lead">[^<]*\d[^<]*<\/b>/, `${page}: la frase-risposta, con la cifra, sta già nell'HTML`);
+    assert.match(html, /ESSPROS, [^)]+\)/, `${page}: ESSPROS spiegato fra parentesi la prima volta`);
+    assert.doesNotMatch(html, /id="value-mode-switch"|data-value-mode/, `${page}: nessun «Come pubblicato / Rivalutato a oggi»`);
+    assert.equal(html.split("<h1").length - 1, 1, `${page}: un h1`);
+    const order = ["pensioni-intro-answer", "peso", "storia", "composizione", "persone", "pensioni-altre", "finanziamento"].map(id =>
+      html.indexOf(`id="${id}"`)
+    );
+    assert.ok(!order.includes(-1), `${page}: tutte le ancore`);
     assert.deepEqual(
       order,
       [...order].sort((left, right) => left - right),
-      `${page}: risposta, commutatore, spesa, occupati per pensionato, finanziamento, poi «Altre domande» con bilancio e previsioni`
+      `${page}: peso, storia, composizione, persone, poi «Altre domande» con il finanziamento`
     );
-    assert.ok(!order.includes(-1));
+    assert.equal(html.split('class="thread-question"').length - 1, 4, `${page}: quattro domande`);
+    assert.doesNotMatch(html, /analysis-card-dark/, `${page}: nessuna scheda scura`);
   }
 });
 
-// Nella scelta di una scena (e quindi nell'URL, e nel link dell'altra lingua) stanno solo le scelte
-// del lettore. Con i valori di partenza scritti nella scelta, il link IT/EN di una pagina mai
-// toccata portava ?scene=spend, e quello di chi aveva scelto un anno portava anche ?voce=contributions.
-void test("le scene delle pensioni non scrivono i valori di partenza nella scelta del lettore", async () => {
-  // La scheda degli occupati sta in un modulo suo (app/pensions-workers.ts): le scene si contano in tutti e due.
-  const files = ["../src/site/app/pensions.ts", "../src/site/app/pensions-workers.ts"];
-  const source = (await Promise.all(files.map(path => readFile(new URL(path, import.meta.url), "utf8")))).join("\n");
-  const calls = [...source.matchAll(/pensionSelection\(ctx, "[a-z]+"([^)]*)\)/g)];
-  // Quattro scene: spesa, finanziamento, occupati per pensionato, chi si avvicina.
-  assert.equal(calls.length, 4, "una chiamata per scena");
-  for (const call of calls) assert.equal(call[1], "", `${call[0]}: i valori di partenza si leggono con un ripiego, non si scrivono nella scelta`);
-  assert.doesNotMatch(source, /\.\.\.defaults/, "nessuna scelta nasce dai valori di partenza");
-});
-
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte
-// reale. Questa pagina è costruita quasi tutta su Eurostat, non su BDAP.
+// reale. Questa pagina è costruita su Eurostat, non su BDAP.
 void test("il client non carica asset da servizi esterni sulla pagina delle pensioni", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   const loaded = [...html.matchAll(/<(?:link|script|img|iframe)\b[^>]*?\b(?:src|href)="([^"]+)"/g)].map(match => must(match[1], "gruppo src/href"));
@@ -380,14 +463,14 @@ void test("il client non carica asset da servizi esterni sulla pagina delle pens
   }
 });
 
-void test("la pagina delle pensioni cita Eurostat, non solo BDAP", async () => {
+void test("la pagina delle pensioni cita Eurostat", async () => {
   const html = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, /(^|\.)(ec\.europa\.eu|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }
-  // Il collegamento alla fonte arriva dal componente header/footer condiviso,
-  // pilotato dal placeholder: la pagina deve dichiararsi "eurostat".
+  // Il collegamento alla fonte arriva dal componente header/footer condiviso, pilotato dal
+  // placeholder: la pagina deve dichiararsi "eurostat".
   assert.match(html, /class="site-header" data-source="eurostat"/);
   assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
 });

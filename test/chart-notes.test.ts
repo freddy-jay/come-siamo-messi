@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { chartNoteCaption, debtShareNote, denseYears, largestStep, pensionsSpendNote } from "../src/site/chart-notes.ts";
+import { chartNoteCaption, debtShareNote, denseYears, largestStep } from "../src/site/chart-notes.ts";
 import { moneyFormatters, perResidentLine, perResidentMethod, spendingPerResident, translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { type SnapshotGuard, isDebtSnapshot, isEuropeWireSnapshot, isPensionsSnapshot, isStateAccountSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, isDebtSnapshot, isEuropeWireSnapshot, isStateAccountSnapshot } from "../src/site/types.ts";
 
 // Le note sui salti (src/site/chart-notes.ts) e la spesa per abitante della home (leads.ts): ogni cifra
 // si ricalcola qui dallo snapshot, per un'altra strada (un ciclo sulle righe, non la funzione del
@@ -49,20 +49,6 @@ void test("largestStep sceglie la variazione più ampia e salta i passi che tocc
     ),
     { years: [2000, 2001, 2002], values: [1, null, 3] }
   );
-});
-
-void test("la nota della spesa pensionistica è la variazione più ampia fra due anni, in euro come pubblicati", () => {
-  const data = snapshot("pensions.json", isPensionsSnapshot);
-  const expected = widestYearStep(data.expenditure.filter(row => Number.isFinite(row.total)).map(row => ({ year: row.year, value: row.total })));
-  const note = pensionsSpendNote(IT, money, data);
-  assert.ok(note !== null);
-  assert.equal(note.year, expected.year);
-  const billions = (Math.abs(expected.change) / 1e9).toFixed(1).replace(".", ",");
-  assert.equal(note.text, `${expected.year}: ${expected.change > 0 ? "+" : "−"}${billions}\u00a0mld\u00a0€ in un anno`);
-  assert.match(note.aria, /calcolo del portale/);
-  assert.match(note.aria, new RegExp(`dal ${expected.year - 1} al ${expected.year}`));
-  // Nessuna causa: la nota dice solo che cosa fa il dato.
-  assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi|riforma/i);
 });
 
 void test("la nota del debito è la variazione più ampia della quota sul PIL, dalle due quote pubblicate", () => {

@@ -64,7 +64,7 @@ void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un dat
 
 void test("la frase non resta vuota nell'HTML", () => {
   for (const page of ["pensioni.html", "en/pensioni.html"]) {
-    const text = /data-lead="pensions">([^<]*)</.exec(readPage(page))?.[1] ?? "";
+    const text = /data-lead="pens-lead">([^<]*)</.exec(readPage(page))?.[1] ?? "";
     assert.match(text, /\d/, `${page}: la risposta in cima deve avere la cifra già nell'HTML`);
   }
 });

@@ -39,8 +39,6 @@
 !/public/app/inflation-note.js
 !/public/app/inflation.js
 !/public/app/nav.js
-!/public/app/pensions-workers.js
-!/public/app/pensions.js
 !/public/app/playground.js
 !/public/app/state.js
 !/public/app/tax-receipt.js
@@ -131,6 +129,7 @@
 !/public/og-image.png
 !/public/pensioni.html
 !/public/pensions-model.js
+!/public/pensions-page.js
 !/public/previsto-e-speso.html
 !/public/redditi.html
 !/public/redditi.js

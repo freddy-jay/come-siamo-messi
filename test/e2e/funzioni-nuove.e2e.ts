@@ -1,6 +1,6 @@
 // Le funzioni nuove sulle pagine che esistono già, arrivate con l'integrazione c488ad51 (docs/comportamento-atteso.md):
-// il percorso «Il bilancio in 4 domande» (SITO-82…87, #51), una nota per ogni salto delle serie su /pensioni,
-// /debito-pubblico (PEN-31…33, DEB-26…27, #53; LAV-14 e CRE-14…15 ritirati con /lavoro e /crescita sul modello A2) e la riga per
+// il percorso «Il bilancio in 4 domande» (SITO-82…87, #51), una nota per ogni salto delle serie su
+// /debito-pubblico (DEB-26…27, #53; PEN-31…33, LAV-14 e CRE-14…15 ritirati con /pensioni, /lavoro e /crescita sul modello A2) e la riga per
 // abitante della home (HOME-43…45, #53). Le cifre attese si calcolano qui dagli snapshot di public/data/,
 // scritti a mano e non con i modelli del sito, così un errore del sito non si copia nel test.
 import assert from "node:assert/strict";
@@ -12,11 +12,9 @@ import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import {
   isDebtSnapshot,
   isEuropeWireSnapshot,
-  isPensionsSnapshot,
   isStateAccountSnapshot,
   type DebtSnapshot,
   type EuropeSnapshot,
-  type PensionsSnapshot,
   type StateAccountSnapshot
 } from "../../src/site/types.ts";
 
@@ -33,7 +31,6 @@ async function loadSnapshot<Snapshot>(name: string, guard: (value: unknown) => v
 // Tutti in cima: un await a livello di file dopo che i test sono registrati lascia partire e finire i
 // test (e chiudere il browser) prima che arrivi, con --test-name-pattern.
 const europe: EuropeSnapshot = decodeEuropeSnapshot(await loadSnapshot("europe", isEuropeWireSnapshot));
-const pensions: PensionsSnapshot = await loadSnapshot("pensions", isPensionsSnapshot);
 const debt: DebtSnapshot = await loadSnapshot("debt", isDebtSnapshot);
 const stateAccount: StateAccountSnapshot = await loadSnapshot("state-account", isStateAccountSnapshot);
 
@@ -427,15 +424,6 @@ interface ExpectedNote {
   readonly text: string;
 }
 
-const pensionsNote = ((): ExpectedNote => {
-  const rows = pensions.expenditure.map(row => ({ year: row.year, value: Number.isFinite(row.total) ? row.total : null }));
-  const { years, values } = denseByYear(rows);
-  const step = largestJump(values);
-  const year = step === null ? undefined : years[step.index];
-  if (step === null || year === undefined) throw new E2EError("pensions.json non ha due anni consecutivi con il totale");
-  return { year, text: `${year}: ${sign(step.change)}${italian(Math.abs(step.change) / 1e9, 1)} mld € in un anno` };
-})();
-
 const debtNote = ((): ExpectedNote => {
   const { years, values } = denseByYear(debt.stock.map(row => ({ year: row.year, value: Number.isFinite(row.gdpShare) ? row.gdpShare : null })));
   const step = largestJump(values);
@@ -471,75 +459,6 @@ function assertOneNote(
   assert.match(plain(chart.caption), captionRule, `${where}: la didascalia dice chi ha calcolato la nota`);
   return chart;
 }
-
-for (const lang of ["it", "en"] as const) {
-  check(
-    run,
-    "PEN-31",
-    `/pensioni (${lang}): sul grafico della spesa c'è una sola nota, sul salto più ampio fra due anni, calcolata su pensions.json`,
-    async ({ open }) => {
-      const page = await open("/pensioni", { lang, width: 1280, height: 800 });
-      await openAllDetails(page);
-      assertOneNote(await pageNotes(page), pensionsNote, lang, "/pensioni");
-      const card = await page.evaluate(() => document.querySelector("#pensions-playground [_echarts_instance_]") !== null);
-      assert.equal(card, true, "la nota è sul grafico della prima scheda");
-    }
-  );
-}
-
-check(run, "PEN-32", "/pensioni: con «Rivalutato a oggi» la nota sul salto sparisce, con «Come pubblicato» torna la stessa", async ({ open }) => {
-  const page = await open("/pensioni", { width: 1280, height: 800 });
-  const before = await pageNotes(page);
-  assertOneNote(before, pensionsNote, "it", "/pensioni, come pubblicato");
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  assert.equal(await valueSwitch(page).locator('[data-value-mode="real"]').getAttribute("aria-pressed"), "true", "«Rivalutato a oggi» è scelto");
-  const real = await pageNotes(page);
-  assert.deepEqual(
-    real.flatMap(chart => chart.notes),
-    [],
-    "nessuna nota con «Rivalutato a oggi»"
-  );
-  const first = real.find(chart => chart.caption.includes("rivalutati"));
-  assert.ok(first !== undefined, "la scheda della spesa è quella rivalutata");
-  assert.ok(
-    !first.aria.includes("Nota sul grafico") && !first.caption.includes("Nota sul grafico"),
-    "né il nome del grafico né la didascalia parlano di una nota"
-  );
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  assertOneNote(await pageNotes(page), pensionsNote, "it", "/pensioni, di nuovo come pubblicato");
-});
-
-check(
-  run,
-  "PEN-33",
-  "/pensioni: la spesa è in moneta nazionale (MIO_NAC) e la cifra grande della scheda dice «Dal 1990 al 2024 … +260,2 mld €» calcolato sul primo e sull'ultimo totale dello snapshot",
-  async ({ open }) => {
-    const datasets = pensions.source.datasets.filter(item => item.id.startsWith("expenditure"));
-    assert.ok(datasets.length >= 4, "i quattro dataset della spesa");
-    for (const dataset of datasets) assert.ok(dataset.apiUrl.includes(".MIO_NAC."), `${dataset.id} è in moneta nazionale: ${dataset.apiUrl}`);
-    const rows = pensions.expenditure.filter(row => Number.isFinite(row.total));
-    const first = rows[0];
-    const last = rows.at(-1);
-    assert.ok(first !== undefined && last !== undefined);
-    const page = await open("/pensioni", { width: 1280, height: 800 });
-    await page.locator("#pensions-playground details.card-details").evaluate(element => {
-      if (element instanceof HTMLDetailsElement) element.open = true;
-    });
-    await settle(page);
-    // La variazione dal primo anno è la cifra grande della scheda (docs/storia-e-focus.md, punto 1).
-    const answer = plain(await page.locator("#pensions-playground [data-playground-answer]").first().innerText());
-    const delta = `${sign(last.total - first.total)}${italian(Math.abs(last.total - first.total) / 1e9, 1)} mld €`;
-    assert.ok(answer.includes(`Dal ${first.year} al ${last.year}`), `la cifra grande è «Dal ${first.year} al ${last.year}»: «${answer}»`);
-    assert.ok(answer.includes(plain(delta)), `la differenza è ${delta}: «${answer}»`);
-    const method = plain(await page.locator("#pensions-playground .card-method-text").innerText());
-    assert.ok(
-      method.includes("Gli anni della lira sono convertiti in euro al cambio fisso"),
-      "il metodo dice che gli anni della lira sono convertiti al cambio fisso"
-    );
-  }
-);
 
 for (const lang of ["it", "en"] as const) {
   check(

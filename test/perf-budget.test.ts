@@ -83,8 +83,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB
   // (prima app/inequality.js con inequality-model.js, tetto 7 KB).
   "/inequality-page.js": 11 * KB,
-  // /pensioni: 15,3 KB con pensions.js, pensions-model.js, budget.js e chart-notes.js.
-  "/app/pensions-workers.js": 16 * KB,
+  // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
+  // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
+  "/pensions-page.js": 9 * KB,
   "/app/tax-receipt.js": 10 * KB,
   "/app/wealth.js": 16 * KB,
   "/euro-journey.js": 14 * KB,

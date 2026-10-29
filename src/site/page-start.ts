@@ -66,20 +66,9 @@ export interface StartEntry {
 
 export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], charts: false, modules: ["/redditi.js"] }],
-  [
-    "pensions",
-    {
-      selector: "#pensions-playground",
-      data: ["/data/inflation.json", "/data/pensions.json"],
-      // Il conto dello Stato serve solo dietro un dettaglio (initializePensions lo chiede quando un
-      // dettaglio della pagina si apre): non si precarica.
-      later: ["/data/state-account.json"],
-      charts: true,
-      // La scheda degli occupati per pensionato e, perché la importa, app/pensions.js con tutte le
-      // schede della pagina: solo qui, non nel grafo di app.js.
-      modules: ["/app/pensions-workers.js"]
-    }
-  ],
+  // /pensioni sul modello A2, come /disuguaglianza: il modulo disegna il grafico della quota sul PIL e
+  // le tabelle; niente indice dei prezzi (la pagina non rivaluta euro) e niente conto dello Stato.
+  ["pensions", { selector: "#pensions-history-chart", data: ["/data/pensions.json"], later: [], charts: true, modules: ["/pensions-page.js"] }],
   [
     "debt",
     {

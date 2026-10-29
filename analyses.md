@@ -86,6 +86,8 @@ La scheda “Da dove arrivano i soldi” mostra la composizione delle entrate (c
 
 **Quante persone lavorano per ogni pensionato?** (issue #26) **Scelta: pubblicata come scheda della pagina, dopo il finanziamento, non come pagina nuova.** Numeratore: gli occupati da 15 a 64 anni, media dell’anno, `lfsi_emp_a` (indagine sulle forze di lavoro), la serie annuale gemella di quella trimestrale di `/lavoro`. Denominatore: il totale di `spr_pns_ben`, cioè le persone che al 31 dicembre ricevono almeno una pensione, contate una volta sola; la somma delle tre serie per tipo già usate dalla scheda sui beneficiari conterebbe due volte chi riceve due pensioni. Il rapporto è un calcolo del portale, dichiarato accanto alla cifra, con due decimali (con uno solo anni diversi si leggerebbero uguali), senza proiezioni e senza aggettivi di giudizio; gli anni in cui una delle due serie manca restano «n.d.». Le due serie contano popolazioni diverse (15–64 anni contro ogni età, media dell’anno contro 31 dicembre, indagine campionaria contro statistica della protezione sociale): lo dice l’occhiello della scheda prima del numero.
 
+**Ottobre 2026: la pagina passa al modello A2 (consegna «Pensioni»).** Quattro domande: il peso sul PIL di Italia e UE-27 (ESSPROS, stesso anno), la sua storia dal 1995, le tre categorie ufficiali con la somma e il resto dichiarati calcoli del portale, e i beneficiari per 100 occupati in quattro paesi (Eurostat `spr_pns_ben` e `lfsi_emp_a`, 2024). Il finanziamento resta in «Altre domande»; escono la missione “Politiche previdenziali” del bilancio dello Stato, le previsioni di popolazione e la scheda degli occupati per pensionato (che resta su `/in-un-grafico`).
+
 ## Pagina dedicata: debito pubblico
 
 **Quanto debito abbiamo e chi lo possiede?**

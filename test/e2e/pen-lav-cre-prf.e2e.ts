@@ -1,8 +1,8 @@
 // I controlli di docs/comportamento-atteso.md per /pensioni (PEN), /lavoro (LAV), /crescita (CRE) e
-// /pressione-fiscale (PRF) (le ultime tre sul modello A2 dal 29 ottobre 2026). I numeri attesi si ricavano da public/data/pensions.json e come-va.json
-// con le funzioni pure del sito (workersRatio, governmentSpan…), non si scrivono a mano: la
-// prossima sincronizzazione li cambia. Gli strumenti di misura comuni stanno in harness.ts; qui
-// ci sono solo i comandi di queste pagine (le schede leggere di D38, «Tutti gli anni», il governo).
+// /pressione-fiscale (PRF), tutte sul modello A2 dal 29 ottobre 2026. I numeri attesi si ricavano da
+// public/data/pensions.json e come-va.json (a mano, o con le funzioni pure del sito per le frasi intere),
+// non si scrivono a mano: la prossima sincronizzazione li cambia. Gli strumenti di misura comuni stanno in
+// harness.ts; qui ci sono solo i comandi di queste pagine.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,27 +10,13 @@ import type { Locator, Page } from "playwright";
 import { must } from "../../src/site/errors.ts";
 import { quarterPeriod } from "../../src/site/come-va-model.ts";
 import type { Period } from "../../src/site/come-va-model.ts";
-import { workersBreaks, workersRatio } from "../../src/site/pensions-model.ts";
+import { EN } from "../../src/site/i18n/en.ts";
+import { translator } from "../../src/site/leads.ts";
+import { pensionsTexts } from "../../src/site/pensions-model.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import { isComeVaSnapshot, isPensionsSnapshot } from "../../src/site/types.ts";
-import type { ComeVaSnapshot, Government, PensionsSnapshot } from "../../src/site/types.ts";
-import {
-  LANGS,
-  THEMES,
-  VALUE_SWITCH,
-  check,
-  euroSwitchChecked,
-  firstScreen,
-  horizontalOverflow,
-  openAllDetails,
-  scrollToTop,
-  settle,
-  sharedUrls,
-  startCompare,
-  startE2E,
-  toggleEuroSwitch,
-  valueSwitch
-} from "./harness.ts";
+import type { ComeVaSnapshot, Government, PensionsSnapshot, Translate } from "../../src/site/types.ts";
+import { LANGS, THEMES, check, firstScreen, horizontalOverflow, openAllDetails, settle, startE2E } from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -67,984 +53,363 @@ const FORMATS = {
   }
 } as const;
 
-function billions(value: number): string {
-  return `${FORMATS.it.one.format(value / 1e9)} mld €`;
-}
-
-// La scheda leggera di D38 (spec-semplificazione, regola 8): sta in circa 0,8 di schermo a 390 px.
-const LIGHT_CARD_MAX = 675;
-
-// ─── Comandi delle schede di /pensioni ───────────────────────────────────────────────────────
-
-// Le schede di /pensioni dopo D38: tre in vista (spesa, occupati per pensionato, finanziamento) e la
-// scheda delle previsioni dentro «Altre domande sulle pensioni». «Quanti beneficiari» è stata tolta.
-const SCENE_CARD = {
-  spend: "#pensions-playground",
-  workers: "#pensions-workers",
-  funding: "#pensions-funding",
-  retirement: "#pensions-retirement"
-} as const;
-type Scene = keyof typeof SCENE_CARD;
-const SCENES: readonly Scene[] = ["spend", "workers", "funding", "retirement"];
-
-function card(page: Page, scene: Scene): Locator {
-  return page.locator(SCENE_CARD[scene]);
-}
-
 // Il testo che si legge (nascosto escluso), con gli spazi ridotti.
 async function readText(locator: Locator): Promise<string> {
   return norm(await locator.innerText());
 }
 
-// Anche il testo dentro un <details> chiuso.
-async function allText(locator: Locator): Promise<string> {
-  return norm((await locator.textContent()) ?? "");
-}
-
-function sliderOf(scene: Locator): Locator {
-  return scene.locator('.stage-echart[role="slider"]');
-}
-
-// Apre «Dettagli, metodo e fonte» della scheda col suo sommario, come il lettore (D38: cifre di
-// contorno, confronto, tabella, metodo, fonte e «Condividi» stanno tutti lì dentro).
-async function openDetails(scene: Locator): Promise<Locator> {
-  const details = scene.locator("details.card-details").first();
-  if (!(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open))) {
-    await details.locator(":scope > summary").click();
-  }
-  await settle(scene.page());
-  return details;
-}
-
-// Apre «Altre domande sulle pensioni», dove stanno la scheda del bilancio dello Stato e le previsioni.
-async function openMoreQuestions(page: Page): Promise<void> {
-  const more = page.locator("#pension-more");
-  if (!(await more.evaluate(node => node instanceof HTMLDetailsElement && node.open))) await more.locator(":scope > summary").click();
-  await settle(page);
-}
-
-// L'anno scelto di una scheda: l'ultimo anno dell'etichetta della risposta («2024, spesa…», oppure
-// «Dal 1990 al 2024, spesa…» quando la cifra è la variazione dal primo anno).
-async function answerYear(scene: Locator): Promise<number> {
-  const label = await scene.locator("[data-playground-answer] span").first().innerText();
-  return Number(must([...label.matchAll(/\d{4}/g)].at(-1), `anno nell'etichetta «${label}»`)[0]);
-}
-
-// «Tutti gli anni ▾» dentro i dettagli (D38: è l'unico comando dell'anno), poi l'anno nell'elenco.
-async function pickYearFromMenu(scene: Locator, year: number): Promise<void> {
-  await openDetails(scene);
-  await scene.locator("[data-all-years]").first().click();
-  await scene.locator(`.year-picker .year-chip[data-year="${year}"]:visible`).first().click();
-  await settle(scene.page());
-  const left = scene.locator(".year-picker:visible");
-  if ((await left.count()) > 0) await scene.page().keyboard.press("Escape");
-  await settle(scene.page());
-}
-
-// Sceglie un anno: le frecce sul grafico, se la scheda ha la serie, altrimenti «Tutti gli anni».
-async function pickYear(scene: Locator, year: number): Promise<void> {
-  const slider = sliderOf(scene);
-  if ((await slider.count()) > 0) {
-    await slider.focus();
-    for (let step = 0; step < 90; step += 1) {
-      const now = Number(await slider.getAttribute("aria-valuenow"));
-      if (now === year) break;
-      await slider.press(now < year ? "ArrowRight" : "ArrowLeft");
-    }
-    await settle(scene.page());
-  } else {
-    await pickYearFromMenu(scene, year);
-  }
-  assert.equal(await answerYear(scene), year, `la scheda dovrebbe essere sul ${year}`);
-}
-
-// «Confronta due anni» fra due anni, dentro i dettagli: restituisce il testo del pannello.
-async function compareYears(scene: Locator, from: number, to: number): Promise<string> {
-  await openDetails(scene);
-  if (!(await scene.locator("[data-compare-from]").isVisible())) await startCompare(scene);
-  await scene.locator("[data-compare-from]").selectOption(String(from));
-  await scene.locator("[data-compare-to]").selectOption(String(to));
-  const panel = scene.locator(".timeline-compare");
-  await panel.waitFor({ state: "visible" });
-  return readText(panel);
-}
-
-// Passa il mouse sul grafico finché l'anno sotto il puntatore è quello cercato (il passaggio sceglie
-// l'anno, come il tocco). Restituisce il testo del suggerimento che compare.
-async function hoverYear(scene: Locator, year: number): Promise<string> {
-  const page = scene.page();
-  const slider = sliderOf(scene);
-  await slider.scrollIntoViewIfNeeded();
-  const box = must(await slider.boundingBox(), "riquadro del grafico");
-  const y = box.y + box.height / 2;
-  for (let x = box.x + 20; x < box.x + box.width - 4; x += 3) {
-    await page.mouse.move(x, y);
-    if (Number(await slider.getAttribute("aria-valuenow")) === year) {
-      return slider.evaluate(node => {
-        const tips = [...node.querySelectorAll("div")].filter(div => div.children.length === 0 || div.querySelector("br") !== null);
-        return tips.map(div => div.textContent.replace(/\s+/g, " ").trim()).join(" | ");
-      });
-    }
-  }
-  throw new E2EError(`il mouse non ha trovato il ${year} sul grafico`);
-}
-
-// I segni tratteggiati davvero disegnati (la serie degli anni scoperti c'è sempre, vuota).
-async function dashedLines(scene: Locator): Promise<number> {
-  return scene
-    .locator("svg path[stroke-dasharray]")
-    .evaluateAll(paths => paths.filter(path => path.getBoundingClientRect().width > 2 || path.getBoundingClientRect().height > 2).length);
-}
-
-// Comandi visibili (button, select, input, summary) di <main> che toccano la prima schermata.
-// allowed: un contenitore i cui comandi sono ammessi nella prima schermata; vuoto = nessuno.
-async function controlsInFirstScreen(page: Page, allowed = ""): Promise<readonly string[]> {
-  return page.evaluate(
-    within =>
-      [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary)')]
-        .filter(element => within === "" || element.closest(within) === null)
-        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-        .filter(element => {
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight - 1;
-        })
-        .map(element => `${element.tagName.toLowerCase()}${element.id === "" ? "" : `#${element.id}`} «${element.textContent.trim().slice(0, 30)}»`),
-    allowed
-  );
-}
-
-// Premere «Condividi» dentro i dettagli della scheda e leggere l'indirizzo copiato.
-async function shareCard(scene: Locator): Promise<URL> {
-  await openDetails(scene);
-  await scene.locator(".playground-share").click();
-  return new URL(must((await sharedUrls(scene.page())).at(-1), "indirizzo condiviso"));
-}
-
 // ─── /pensioni ───────────────────────────────────────────────────────────────────────────────
+// Sul modello A2 dal 29 ottobre 2026 (consegna in docs/design/developer-handoff, «Pensioni»): la
+// risposta in apertura, poi quattro domande. Le cifre attese si rifanno qui dallo snapshot (l'ultimo
+// anno con Italia e UE-27, i beneficiari per 100 occupati dei quattro paesi nello stesso anno); il
+// modello serve solo per le frasi intere, tradotte.
 
-const WORKERS = pensions.workersAndPensioners;
+const PEN_PATH = "/pensioni";
+const PEN_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto pesano le pensioni?", en: "How much do pensions weigh?" };
+const PEN_STEPS: Readonly<Record<Lang, readonly string[]>> = {
+  it: ["Come è cambiato questo peso?", "Quali pensioni formano il totale?", "Quanti pensionati e quanti occupati?"],
+  en: ["How has this share changed?", "Which pensions make up the total?", "How many pensioners and employed people?"]
+};
+const PEN_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
+const PEN_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
 
-function ratioIn(year: number): number {
-  const row = must(
-    WORKERS.find(item => item.year === year),
-    `riga del ${year}`
-  );
-  return must(workersRatio(row), `rapporto occupati/pensionati del ${year}`);
+function penText(lang: Lang, key: string): string {
+  return norm(must(must(pensionsTexts(PEN_TRANSLATE[lang], PEN_LOCALE[lang], pensions), "le frasi di /pensioni")[key], key));
 }
 
-const LATEST_SPEND = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
-const LATEST_RATIO_YEAR = must(WORKERS.filter(row => workersRatio(row) !== null).at(-1), "ultimo anno col rapporto").year;
-const FIRST_EMPLOYED_YEAR = must(
-  WORKERS.find(row => row.employed !== null),
-  "primo anno degli occupati"
-).year;
-const LATEST_PENSIONERS_YEAR = must(WORKERS.filter(row => row.pensioners !== null).at(-1), "ultimo anno dei pensionati").year;
-const FIRST_WORKERS_YEAR = must(WORKERS[0], "primo anno dell'asse").year;
-const LAST_WORKERS_YEAR = must(WORKERS.at(-1), "ultimo anno dell'asse").year;
+// L'ultimo anno con la quota sul PIL dell'Italia e dell'UE-27.
+const PEN_WEIGHT = must(pensions.gdpShare.filter(row => row.italy !== null && row.eu27 !== null).at(-1), "l'ultimo anno con Italia e UE-27");
 
-check(run, "PEN-01", "l'h1 è «Quanto costano le pensioni e chi le paga?», e la gemella inglese ha la sua domanda", async ({ open }) => {
-  const italian = await firstScreen(await open("/pensioni"));
-  assert.equal(italian.h1, "Quanto costano le pensioni e chi le paga?");
-  const english = await firstScreen(await open("/pensioni", { lang: "en" }));
-  assert.equal(english.h1, english.menuQuestion);
-  assert.notEqual(english.h1, italian.h1);
-});
-
-check(run, "PEN-02", "la prima frase dà l'ultimo anno pubblicato da Eurostat, in euro come pubblicati, uguale allo snapshot", async ({ open }) => {
-  for (const theme of THEMES) {
-    const page = await open("/pensioni", { theme });
-    const sentence = await readText(page.locator("#pensioni-intro-answer"));
-    assert.equal(sentence, `Nel ${LATEST_SPEND.year} in Italia le pensioni sono costate ${billions(LATEST_SPEND.total)}.`);
-  }
-  const english = await open("/pensioni", { lang: "en" });
-  const englishSentence = await readText(english.locator("#pensioni-intro-answer"));
-  assert.ok(englishSentence.includes(String(LATEST_SPEND.year)) && englishSentence.includes(FORMATS.en.one.format(LATEST_SPEND.total / 1e9)), englishSentence);
-});
-
-// D38: il commutatore «Come pubblicato / Rivalutato a oggi» è uno solo, nell'apertura della pagina.
-check(run, "PEN-02", "con «Rivalutato a oggi» scelto la frase non cambia cifra", async ({ open }) => {
-  const page = await open("/pensioni");
-  const before = await readText(page.locator("#pensioni-intro-answer"));
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-  assert.equal(await readText(page.locator("#pensioni-intro-answer")), before);
-});
-
-check(run, "PEN-03", "dopo la frase c'è ESSPROS spiegato fra parentesi e quella che nel bilancio dello Stato ne passa solo una parte", async ({ open }) => {
-  const page = await open("/pensioni");
-  const section = await readText(page.locator("#pensioni"));
-  const sentence = `Nel ${LATEST_SPEND.year} in Italia le pensioni sono costate ${billions(LATEST_SPEND.total)}.`;
-  const afterAnswer = section.slice(section.indexOf(sentence) + sentence.length).trimStart();
-  assert.ok(afterAnswer.startsWith("È la spesa contata da ESSPROS (le statistiche europee sulla protezione sociale)"), afterAnswer.slice(0, 160));
-  assert.ok(afterAnswer.includes("Nel bilancio dello Stato ne passa solo una parte."));
-});
-
-// La prima schermata secondo il design system (03-page-anatomy, «The first screen») e D38: intestazione,
-// occhiello, domanda, frase, il commutatore della pagina sotto la frase, poi la domanda e la cifra della
-// prima scheda; del grafico basta che si veda l'inizio. L'anno si sceglie sul grafico: nessuna fila sopra.
-check(
-  run,
-  "PEN-04",
-  "a 390×844 intestazione, occhiello, domanda, frase e cifra della prima scheda sopra la piega, l'inizio del grafico in vista, solo il commutatore della pagina",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 390, height: 844 });
-    await scrollToTop(page);
-    const fold = 844;
-    const box = async (selector: string, what: string): Promise<{ readonly y: number; readonly height: number }> =>
-      must(await page.locator(selector).first().boundingBox(), what);
-    const header = await box(".site-header", "intestazione");
-    const eyebrow = await box("main .section-heading .eyebrow", "occhiello");
-    const title = await box("main h1", "domanda");
-    const answer = await box("#pensioni-intro-answer", "frase-risposta");
-    const opener = await box(VALUE_SWITCH, "commutatore della pagina");
-    const spend = await box(SCENE_CARD.spend, "prima scheda");
-    const figure = await box("#pensions-playground [data-playground-answer] b", "cifra della prima scheda");
-    const chart = must(await sliderOf(card(page, "spend")).boundingBox(), "grafico della spesa");
-    assert.ok(header.y + header.height <= fold, "l'intestazione sta nella prima schermata");
-    assert.ok(eyebrow.y + eyebrow.height <= title.y + 1, "l'occhiello sta sopra la domanda");
-    assert.ok(title.y + title.height <= fold, "la domanda sta nella prima schermata");
-    assert.ok(answer.y + answer.height <= fold, `la frase finisce a ${Math.round(answer.y + answer.height)} px`);
-    assert.ok(opener.y >= answer.y + answer.height - 1 && opener.y + opener.height <= spend.y + 1, "il commutatore sta fra la frase e la prima scheda");
-    assert.ok(figure.y + figure.height <= fold, `la cifra della prima scheda finisce a ${Math.round(figure.y + figure.height)} px, oltre la prima schermata`);
-    assert.ok(chart.y >= figure.y + figure.height, `il grafico (${Math.round(chart.y)} px) viene dopo la cifra`);
-    assert.ok(chart.y < fold, `il grafico parte a ${Math.round(chart.y)} px, fuori dalla prima schermata`);
-    assert.deepEqual(await controlsInFirstScreen(page, VALUE_SWITCH), []);
-    assert.deepEqual((await firstScreen(page)).controlsBeforeAnswer, []);
-  }
-);
-
-check(
-  run,
-  "PEN-05",
-  "tre schede aperte nell'ordine giusto, poi «Altre domande sulle pensioni» chiuso, in fondo «Continua» e le altre domande",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const order = await page.evaluate(() => {
-      const ids = ["pensions-playground", "pensions-workers", "pensions-funding", "pension-more"];
-      const nodes = ids.map(id => document.getElementById(id));
-      const tops = nodes.map(node => (node === null ? null : Math.round(node.getBoundingClientRect().top + window.scrollY)));
-      const more = nodes[3] ?? null;
-      // «Continua» sta nel blocco «Dove andare adesso» dopo le schede (.related-questions).
-      const keep = document.querySelector(".related-questions .next-chapter a[href='/debito-pubblico']");
-      const related = document.querySelector(".related-questions");
-      return {
-        tops,
-        moreOpen: more instanceof HTMLDetailsElement ? more.open : null,
-        inside: more === null ? [] : [...more.querySelectorAll("article.analysis-playground")].map(article => article.id),
-        keepAfter: keep !== null && more !== null && (more.compareDocumentPosition(keep) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
-        keepText: keep?.textContent.trim().slice(0, 9) ?? "",
-        relatedAfter: related !== null && more !== null && (more.compareDocumentPosition(related) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-      };
+// I quattro paesi nell'ultimo anno che hanno tutti, con beneficiari e occupati: beneficiari / occupati × 100.
+const PEN_PEOPLE = ((): { readonly year: number; readonly rows: readonly { readonly geo: string; readonly value: number }[] } => {
+  const years = [...new Set(pensions.countries.map(row => row.year))].sort((left, right) => right - left);
+  for (const year of years) {
+    const rows = ["IT", "FR", "DE", "ES"].flatMap(geo => {
+      const row = pensions.countries.find(item => item.geo === geo && item.year === year);
+      return row?.beneficiaries != null && row.employed !== null ? [{ geo, value: (row.beneficiaries / row.employed) * 100 }] : [];
     });
-    const tops = order.tops.map(top => must(top, "scheda della pagina"));
-    assert.deepEqual(
-      tops,
-      [...tops].sort((a, b) => a - b),
-      "l'ordine delle schede"
-    );
-    assert.equal(order.moreOpen, false, "«Altre domande sulle pensioni» parte chiuso");
-    assert.deepEqual(order.inside, ["pension-budget", "pensions-retirement"], "le schede dentro «Altre domande»");
-    assert.equal(await page.locator("#pensions-pensioners").count(), 0, "la scheda dei beneficiari è stata tolta (D38)");
-    assert.equal(await readText(page.locator("#pensions-playground h2")), "Quanto spendiamo per le pensioni?");
-    assert.equal(await readText(page.locator("#pensions-workers h2")), "Quante persone lavorano per ogni pensionato?");
-    assert.equal(await readText(page.locator("#pensions-funding h2")), "Da dove arrivano i soldi della protezione sociale?");
-    assert.equal(await readText(page.locator("#pension-more > summary")), "Altre domande sulle pensioni");
-    assert.equal(await allText(page.locator("#pension-budget h2")), "Quanto stanzia il bilancio dello Stato per le pensioni?");
-    assert.equal(await allText(page.locator("#pensions-retirement h2")), "Quante persone si avvicinano alla pensione?");
-    assert.equal(order.keepAfter, true, "«Continua» sta in fondo");
-    assert.equal(order.keepText, "Continua:");
-    assert.equal(order.relatedAfter, true, "le altre domande del gruppo stanno in fondo");
+    if (rows.length === 4) return { year, rows: [...rows].sort((left, right) => right.value - left.value) };
   }
-);
+  throw new E2EError("pensions.json non ha un anno comune ai quattro paesi");
+})();
 
-check(
-  run,
-  "PEN-06",
-  "da 992 px ogni scheda è una colonna sola, con il grafico largo quanto la scheda e risposta, didascalia, dettagli, cifre e piede sul bordo sinistro del grafico",
-  async ({ open }) => {
-    for (const width of [992, 1280, 1440]) {
-      const page = await open("/pensioni", { width, height: 900 });
-      await page.evaluate(() => {
-        for (const details of document.querySelectorAll("main details.card-details")) if (details instanceof HTMLDetailsElement) details.open = true;
-      });
-      await settle(page);
-      const layout = await page.evaluate(() =>
-        [...document.querySelectorAll("article.analysis-playground")]
-          .filter(article => article.checkVisibility())
-          .map(article => {
-            // Il bordo del contenuto: didascalia e sommario sono larghi quanto la scheda e
-            // rientrano col padding, come la testa (il segno del sommario sta nel rientro).
-            const left = (selector: string): number | null => {
-              const node = article.querySelector(selector);
-              if (node === null) return null;
-              return Math.round(node.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(node).paddingLeft));
-            };
-            const head = article.querySelector(".playground-head")?.getBoundingClientRect();
-            const stage = article.querySelector(".playground-stage")?.getBoundingClientRect();
-            return {
-              id: article.id,
-              stacked: head !== undefined && stage !== undefined && stage.top >= head.bottom - 1,
-              width: Math.round(article.querySelector(".stage-echart, .bar-rows")?.getBoundingClientRect().width ?? 0),
-              card: Math.round(article.getBoundingClientRect().width),
-              chart: left(".stage-echart, .bar-rows"),
-              answer: left("[data-playground-answer]"),
-              caption: left(".card-caption"),
-              details: left(".card-details > summary"),
-              readout: left(".playground-readout > div"),
-              foot: left(".playground-foot > *")
-            };
-          })
-      );
-      assert.equal(layout.length, 3, `schede visibili a ${width} px: ${layout.map(item => item.id).join(", ")}`);
-      for (const item of layout) {
-        assert.ok(item.stacked, `${item.id} a ${width} px: il grafico sta accanto alla testa, non sotto`);
-        const chart = must(item.chart, `grafico di ${item.id}`);
-        // Il grafico riempie la scheda meno i 24px di rientro per lato: niente fascia vuota a destra.
-        assert.ok(item.width >= item.card - 48 - 2, `${item.id} a ${width} px: il grafico è largo ${item.width} px in una scheda da ${item.card}`);
-        for (const [name, edge] of [
-          ["risposta", item.answer],
-          ["didascalia", item.caption],
-          ["dettagli", item.details],
-          ["cifre di contorno", item.readout],
-          ["piede", item.foot]
-        ] as const) {
-          assert.ok(edge !== null && Math.abs(edge - chart) <= 2, `${item.id} a ${width} px: ${name} parte a ${String(edge)} px, il grafico a ${chart} px`);
-        }
-      }
-    }
+async function servedPenText(page: Page, selector: string): Promise<string> {
+  return page.evaluate(async (target: string) => {
+    const html = await (await fetch(location.pathname, { cache: "no-store" })).text();
+    return new DOMParser().parseFromString(html, "text/html").querySelector(target)?.textContent.replace(/\s+/g, " ").trim() ?? "";
+  }, selector);
+}
+
+interface PenChart {
+  readonly dashed: number;
+  readonly yMin: number | null;
+}
+
+function readPenChart(selector: string): PenChart | null {
+  const library: unknown = Reflect.get(window, "echarts");
+  const node = document.querySelector(`${selector} [_echarts_instance_]`) ?? document.querySelector(`${selector}[_echarts_instance_]`);
+  if (typeof library !== "object" || library === null || node === null) return null;
+  const getter: unknown = Reflect.get(library, "getInstanceByDom");
+  if (typeof getter !== "function") return null;
+  const instance: unknown = Reflect.apply(getter, library, [node]);
+  if (typeof instance !== "object" || instance === null) return null;
+  const reader: unknown = Reflect.get(instance, "getOption");
+  if (typeof reader !== "function") return null;
+  const option: unknown = Reflect.apply(reader, instance, []);
+  if (typeof option !== "object" || option === null) return null;
+  const rawSeries: unknown = Reflect.get(option, "series");
+  let dashed = 0;
+  for (const entry of Array.isArray(rawSeries) ? rawSeries : []) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const style: unknown = Reflect.get(entry, "lineStyle");
+    if (typeof style === "object" && style !== null && Reflect.get(style, "type") === "dashed") dashed += 1;
   }
-);
+  const rawAxis: unknown = Reflect.get(option, "yAxis");
+  const axis: unknown = Array.isArray(rawAxis) ? rawAxis[0] : rawAxis;
+  const min: unknown = typeof axis === "object" && axis !== null ? Reflect.get(axis, "min") : null;
+  return { dashed, yMin: typeof min === "number" ? min : null };
+}
 
-check(
-  run,
-  "PEN-07",
-  "scheda della spesa: scegliere un anno da «Tutti gli anni» o dal grafico porta cifra e grafico a quell'anno, con frecce e tasti Home e Fine",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "spend");
-    const row = must(
-      pensions.expenditure.find(item => item.year === 2022),
-      "spesa 2022"
-    );
-    await pickYearFromMenu(scene, 2022);
-    assert.equal(await answerYear(scene), 2022);
-    assert.equal(await scene.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2022");
-    // La cifra grande è la variazione dal primo anno; la spesa dell'anno scelto sta fra le cifre dei dettagli.
-    const firstYear = must(pensions.expenditure[0], "primo anno").year;
-    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(`Dal ${firstYear} al 2022`));
-    assert.ok((await readText(scene.locator(".playground-readout").first())).includes(billions(row.total)));
-    assert.ok((await sliderOf(scene).getAttribute("aria-valuetext"))?.startsWith("2022: "));
-    assert.ok(new URL(page.url()).searchParams.get("anno") === "2022", "la scelta del lettore va nell'indirizzo");
-    const slider = sliderOf(scene);
-    await slider.focus();
-    await slider.press("ArrowLeft");
-    assert.equal(await slider.getAttribute("aria-valuenow"), "2021");
-    await slider.press("Home");
-    assert.equal(await slider.getAttribute("aria-valuenow"), String(must(pensions.expenditure[0], "primo anno").year));
-    await slider.press("End");
-    assert.equal(await slider.getAttribute("aria-valuenow"), String(LATEST_SPEND.year));
-    assert.ok((await readText(scene.locator("[data-playground-answer]"))).includes(`Dal ${firstYear} al ${LATEST_SPEND.year}`));
-    assert.ok((await readText(scene.locator(".playground-readout").first())).includes(billions(LATEST_SPEND.total)));
-  }
-);
+async function penCardTop(page: Page, id: string): Promise<number> {
+  await page
+    .waitForFunction(
+      target => {
+        const top = document.getElementById(target)?.getBoundingClientRect().top ?? -1;
+        return top >= 0 && top < window.innerHeight / 2;
+      },
+      id,
+      { timeout: 4000 }
+    )
+    .catch(() => undefined);
+  return page.evaluate(target => document.getElementById(target)?.getBoundingClientRect().top ?? Number.NaN, id);
+}
 
-check(
-  run,
-  "PEN-08",
-  "scheda della spesa: «Rivalutato a oggi» rivaluta, mette il pubblicato nei dettagli, tratteggia gli anni scoperti e rifiuta il confronto 1995-2023",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "spend");
-    assert.equal(await dashedLines(scene), 0, "senza rivalutazione nessun tratteggio");
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-    assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi");
-    const answer = await readText(scene.locator("[data-playground-answer]"));
-    assert.ok(answer.includes("euro rivalutati a oggi"), answer);
-    // D27: la cifra pubblicata ha un posto solo, fra le cifre di contorno nei dettagli.
-    await openDetails(scene);
-    const readout = await readText(scene.locator(".playground-readout"));
-    assert.ok(readout.includes(`Come pubblicato: ${billions(LATEST_SPEND.total)}`), `nei dettagli, la cifra pubblicata: ${readout}`);
-    assert.ok((await dashedLines(scene)) > 0, "gli anni senza indice ISTAT sono tratteggiati");
-    assert.ok((await readText(scene.locator(".timeline-price-coverage"))).startsWith("Gli anni senza indice ISTAT dei prezzi restano in euro come pubblicati"));
-    const refused = await compareYears(scene, 1995, 2023);
-    assert.ok(refused.includes("1995 → 2023") && refused.includes("fra due basi diverse la differenza non si calcola"), refused);
-    // D36: il rifiuto rimanda alla voce «Come pubblicato» del commutatore.
-    assert.ok(refused.includes("oppure torna a «Come pubblicato»"), refused);
-    const second = await compareYears(scene, 2005, 2023);
-    assert.ok(second.includes("Valori già rivalutati a euro"), `fra due anni coperti il confronto si calcola: ${second}`);
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    assert.equal(new URL(page.url()).searchParams.get("euro"), null, "spegnendolo euro esce dall'indirizzo");
-    assert.equal(await dashedLines(scene), 0);
-  }
-);
-
-check(
-  run,
-  "PEN-09",
-  "scheda del finanziamento: una lista di voci con la quota sulla riga, la voce toccata apre i suoi euro nei dettagli, «Tutti gli anni» cambia l'anno",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "funding");
-    const latest = must(pensions.receipts.at(-1), "ultimo anno delle entrate");
-    const share = (value: number, total: number): string => `${FORMATS.it.one.format((value / total) * 100)}%`;
-    const rowFigure = (key: string): Locator => scene.locator(`button.bar-row[data-stage-value="${key}"] .bar-row-figure`);
-    assert.ok((await readText(scene.locator(".card-caption"))).includes("Quote: calcolo del portale"), "la didascalia dice che le quote le calcola il portale");
-    for (const [key, value] of [
-      ["contributions", latest.contributions],
-      ["generalGovernment", latest.generalGovernment],
-      ["other", latest.other]
-    ] as const) {
-      // Ogni riga porta «% · €» (876fcb23, categoryListStage).
-      assert.equal(await readText(rowFigure(key)), `${share(value, latest.total)} · ${billions(value)}`, `quota ed euro di ${key} sulla sua riga`);
-    }
-    // La risposta è detta in parole sulle quote; gli euro stanno nei dettagli (spec D38, /pensioni).
-    assert.equal(await readText(scene.locator("[data-playground-answer] b")), "Metà dai contributi, metà dalle tasse di tutti");
-    assert.ok(!(await readText(scene.locator(".playground-head"))).includes("mld €"), "nessun importo in euro nella testa della scheda");
-    const voce = scene.locator('button.bar-row[data-stage-value="generalGovernment"]');
-    await voce.click();
-    await settle(page);
-    assert.equal(await voce.getAttribute("aria-pressed"), "true");
-    assert.equal(await scene.locator('button.bar-row[data-stage-value="contributions"]').getAttribute("aria-pressed"), "false");
-    assert.equal(new URL(page.url()).searchParams.get("voce"), "generalGovernment");
-    assert.equal(
-      await scene.locator("details.card-details").evaluate(node => node instanceof HTMLDetailsElement && node.open),
-      true,
-      "la voce toccata apre i dettagli"
-    );
-    const first = await readText(scene.locator(".playground-readout > div").first());
-    assert.ok(
-      first.startsWith(`Tasse di tutti (fiscalità generale) ${billions(latest.generalGovernment)}`),
-      `la voce scelta è la prima dei dettagli: ${first}`
-    );
-    assert.ok((await readText(scene.locator(".playground-readout"))).includes(`Entrate totali ${billions(latest.total)}`));
-    await pickYear(scene, 2022);
-    const row = must(
-      pensions.receipts.find(item => item.year === 2022),
-      "entrate 2022"
-    );
-    assert.equal(
-      await readText(rowFigure("generalGovernment")),
-      `${share(row.generalGovernment, row.total)} · ${billions(row.generalGovernment)}`,
-      "quota ed euro del 2022 sulla riga"
-    );
-    assert.ok((await readText(scene.locator(".playground-readout"))).includes(`Entrate totali ${billions(row.total)}`));
-    // D30: la scelta del lettore resta anche quando cambia l'anno, nella pagina e nell'indirizzo.
-    assert.equal(await voce.getAttribute("aria-pressed"), "true", "cambiando anno la voce scelta resta");
-    const chosen = new URL(page.url()).searchParams;
-    assert.equal(chosen.get("voce"), "generalGovernment", "cambiando anno la voce resta nell'indirizzo");
-    assert.equal(chosen.get("anno"), "2022", "e l'anno scelto si aggiunge");
-  }
-);
-
-check(run, "PEN-10", "scheda del finanziamento: nessun «qui sopra» o «qui sotto» e la voce è nominata, a 390 e a 1280 px", async ({ open }) => {
-  for (const width of [390, 1280]) {
-    const page = await open("/pensioni", { width, height: width === 390 ? 844 : 800 });
-    const scene = card(page, "funding");
-    await scene.locator('button.bar-row[data-stage-value="generalGovernment"]').click();
-    await openDetails(scene);
-    const text = await allText(scene);
-    assert.ok(!/qui (sopra|sotto)/i.test(text), `a ${width} px: ${/.{40}qui (sopra|sotto).{40}/i.exec(text)?.[0] ?? ""}`);
-    assert.ok(text.includes("voce “Tasse di tutti”"), `a ${width} px la voce non è nominata`);
-  }
-});
-
-check(
-  run,
-  "PEN-11",
-  "scheda degli occupati per pensionato a 390 px: titolo, cifra, grafico e didascalia nella stessa schermata, le definizioni nei dettagli",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 390, height: 844 });
-    const scene = card(page, "workers");
-    await scene.evaluate(node => {
-      node.scrollIntoView({ block: "start", behavior: "instant" });
-    });
-    await settle(page);
-    const geometry = await scene.evaluate(node => {
-      const base = node.getBoundingClientRect().top;
-      const rel = (selector: string): { top: number; bottom: number } | null => {
-        const rect = node.querySelector(selector)?.getBoundingClientRect();
-        return rect === undefined ? null : { top: Math.round(rect.top - base), bottom: Math.round(rect.bottom - base) };
-      };
-      return {
-        title: rel("h2"),
-        answer: rel("[data-playground-answer]"),
-        chart: rel(".stage-echart"),
-        caption: rel(".card-caption"),
-        height: Math.round(node.getBoundingClientRect().height)
-      };
-    });
-    const title = must(geometry.title, "titolo");
-    const answer = must(geometry.answer, "risposta");
-    const chart = must(geometry.chart, "grafico");
-    const caption = must(geometry.caption, "didascalia");
-    assert.ok(title.top < 120 && title.bottom <= answer.top && answer.bottom <= chart.top && chart.bottom <= caption.top + 1, JSON.stringify(geometry));
-    assert.ok(caption.bottom <= 844, `la didascalia finisce a ${caption.bottom} px dal bordo della scheda: oltre la prima schermata`);
-    assert.ok(geometry.height <= LIGHT_CARD_MAX, `la scheda è alta ${geometry.height} px a 390, oltre i ${LIGHT_CARD_MAX} della scheda leggera`);
-    assert.ok((await readText(scene.locator(".card-caption"))).includes("Occupati da 15 a 64 anni diviso pensionati"));
-    const method = await allText(scene.locator("#pensions-workers-method"));
-    assert.ok(
-      method.includes("da 15 a 64 anni, in media nell’anno") && method.includes("al 31 dicembre") && method.includes("chi ne riceve due conta una volta"),
-      method
-    );
-  }
-);
-
-check(
-  run,
-  "PEN-12",
-  "scheda degli occupati per pensionato: la risposta è «<anno>, occupati per pensionato · <rapporto>», con due decimali, e la didascalia dice calcolo del portale",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "workers");
-    const answer = scene.locator("[data-playground-answer]");
-    assert.equal(await readText(answer.locator("span")), `${LATEST_RATIO_YEAR}, occupati per pensionato`);
-    assert.equal(await readText(answer.locator("b")), FORMATS.it.two.format(ratioIn(LATEST_RATIO_YEAR)));
-    assert.ok((await readText(scene.locator(".card-caption"))).startsWith("Occupati da 15 a 64 anni diviso pensionati: calcolo del portale."));
-    const english = await open("/pensioni", { lang: "en" });
-    assert.equal(await readText(card(english, "workers").locator("[data-playground-answer] b")), FORMATS.en.two.format(ratioIn(LATEST_RATIO_YEAR)));
-  }
-);
-
-check(run, "PEN-13", "scheda degli occupati per pensionato: un anno senza una serie è un buco e la risposta dice «n.d.» con il motivo", async ({ open }) => {
-  const page = await open("/pensioni");
-  const scene = card(page, "workers");
-  await openDetails(scene);
-  await pickYear(scene, LAST_WORKERS_YEAR);
-  let answer = await readText(scene.locator("[data-playground-answer]"));
-  assert.ok(answer.includes("n.d.") && answer.includes(`Per il ${LAST_WORKERS_YEAR} il rapporto non si calcola: manca il dato dei pensionati`), answer);
-  assert.ok((await readText(scene.locator(".playground-readout"))).includes(`Eurostat non ha ancora pubblicato i pensionati del ${LAST_WORKERS_YEAR}`));
-  assert.equal(await sliderOf(scene).getAttribute("aria-valuetext"), `${LAST_WORKERS_YEAR}: dato non disponibile`);
-  await pickYear(scene, FIRST_WORKERS_YEAR);
-  answer = await readText(scene.locator("[data-playground-answer]"));
-  assert.ok(answer.includes("n.d.") && answer.includes(`Per il ${FIRST_WORKERS_YEAR} il rapporto non si calcola: manca il dato degli occupati`), answer);
-  assert.ok(
-    (await readText(scene.locator(".playground-readout"))).includes(`la serie Eurostat degli occupati da 15 a 64 anni parte dal ${FIRST_EMPLOYED_YEAR}`)
-  );
-  assert.equal(await sliderOf(scene).getAttribute("aria-valuetext"), `${FIRST_WORKERS_YEAR}: dato non disponibile`);
-  const readout = await readText(scene.locator(".playground-readout"));
-  assert.ok(readout.includes("n.d."), readout);
-  assert.ok(LATEST_PENSIONERS_YEAR < LAST_WORKERS_YEAR && FIRST_EMPLOYED_YEAR > FIRST_WORKERS_YEAR, "lo snapshot ha ancora i due buchi");
-});
-
-check(
-  run,
-  "PEN-14",
-  "scheda degli occupati per pensionato: occupati e pensionati in milioni nei dettagli, il limite nella didascalia, i limiti dei due conteggi nel metodo",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "workers");
-    const row = must(
-      WORKERS.find(item => item.year === LATEST_RATIO_YEAR),
-      "ultimo anno"
-    );
-    assert.equal(
-      await scene.locator("details.card-details").evaluate(node => node instanceof HTMLDetailsElement && node.open),
-      false,
-      "«Dettagli, metodo e fonte» parte chiuso"
-    );
-    // La didascalia dice chi ha fatto il calcolo e spiega il tratteggio dove si vede (876fcb23); il
-    // limite («non dice quanto paga ciascun occupato») è nei dettagli, o nella didascalia se non c'è tratteggio.
-    const caption = await readText(scene.locator(".card-caption"));
-    assert.ok(caption.includes("calcolo del portale"), `chi ha fatto il calcolo: ${caption}`);
-    assert.ok(/Tratteggio: cambio di serie Eurostat nel \d{4}|Non dice quanto paga ciascun occupato/.test(caption), `tratteggio o limite: ${caption}`);
-    await openDetails(scene);
-    assert.ok((await allText(scene)).includes("non dice quanto paga ciascun occupato"), "il limite sta nei dettagli");
-    const readout = await readText(scene.locator(".playground-readout"));
-    assert.ok(readout.includes(`Occupati ${FORMATS.it.one.format(must(row.employed, "occupati") / 1e6)} milioni`), readout);
-    assert.ok(readout.includes(`Pensionati ${FORMATS.it.one.format(must(row.pensioners, "pensionati") / 1e6)} milioni`), readout);
-    const method = await allText(scene.locator("#pensions-workers-method"));
-    for (const phrase of [
-      "Le due serie vengono da due rilevazioni diverse",
-      "Chi lavora e riceve già una pensione è in tutti e due i conteggi",
-      "gli occupati con più di 64 anni non sono contati",
-      "Eurostat segnala un’interruzione di serie negli occupati nel 2018"
-    ]) {
-      assert.ok(method.includes(phrase), `il metodo non dice «${phrase}»`);
-    }
-    assert.ok(
-      workersBreaks(
-        must(
-          WORKERS.find(item => item.year === 2018),
-          "2018"
-        )
-      ).includes("employed"),
-      "lo snapshot segnala la rottura 2018 negli occupati"
-    );
-  }
-);
-
-check(
-  run,
-  "PEN-15",
-  "scheda degli occupati per pensionato: sul 2018 la linea è tratteggiata e il suggerimento dice l'interruzione di serie",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 1280, height: 800 });
-    const scene = card(page, "workers");
-    assert.ok((await dashedLines(scene)) > 0, "il segno tratteggiato dell'interruzione c'è");
-    const tip = await hoverYear(scene, 2018);
-    assert.ok(tip.includes("2018:") && tip.includes("interruzione di serie negli occupati, segnalata da Eurostat"), tip);
-  }
-);
-
-check(
-  run,
-  "PEN-16",
-  "scheda degli occupati per pensionato: confrontare il 2009 col 2024 dà la differenza in occupati per pensionato e la variazione percentuale",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const scene = card(page, "workers");
-    const start = ratioIn(2009);
-    const end = ratioIn(2024);
-    const panel = await compareYears(scene, 2009, 2024);
-    assert.ok(panel.startsWith("2009 → 2024"), panel);
-    assert.ok(panel.includes(`+${FORMATS.it.two.format(end - start)} occupati per ogni pensionato`), panel);
-    assert.ok(panel.includes(`+${FORMATS.it.one.format((end / start - 1) * 100)}%`), panel);
-    assert.ok(!panel.includes("inflazione"), "il rapporto non è in euro: niente rivalutazione");
-  }
-);
-
-check(run, "PEN-17", "?scene=workers&anno=2015 scorre alla scheda degli occupati per pensionato, sul 2015", async ({ open }) => {
-  const page = await open("/pensioni?scene=workers&anno=2015", { width: 1280, height: 800 });
-  await page.waitForFunction(() => {
-    const node = document.getElementById("pensions-workers");
-    return node !== null && Math.abs(node.getBoundingClientRect().top) < 200;
+for (const lang of LANGS) {
+  check(run, "PEN-01", `/pensioni (${lang}): l'h1 è la domanda del menu e sta già nell'HTML servito`, async ({ open }) => {
+    const page = await open(PEN_PATH, { lang });
+    const screen = await firstScreen(page);
+    assert.equal(screen.h1, PEN_QUESTION[lang]);
+    assert.equal(screen.menuQuestion, PEN_QUESTION[lang], "e il menu la dice uguale");
+    assert.equal(await servedPenText(page, "main h1"), PEN_QUESTION[lang], "nell'HTML servito, prima di ogni script");
   });
-  await settle(page);
-  const scene = card(page, "workers");
-  assert.equal(await sliderOf(scene).getAttribute("aria-valuenow"), "2015");
-  assert.equal(await answerYear(scene), 2015);
-  const top = await scene.evaluate(node => node.getBoundingClientRect().top);
-  assert.ok(top >= -2 && top < 200, `la scheda sta a ${Math.round(top)} px dal bordo della finestra`);
-});
+}
 
-// D38 ha tolto la scheda dei beneficiari: la sua nota sul 2017-2019 sta ora nei dettagli della spesa.
-check(
-  run,
-  "PEN-18",
-  "dettagli della spesa: la riga sul 2017-2019 dice calo e crescita con «calcolo del portale» e che Eurostat non spiega il motivo",
-  async ({ open }) => {
-    const page = await open("/pensioni");
-    const from = must(
-      pensions.beneficiaries.find(item => item.year === 2017),
-      "2017"
-    );
-    const to = must(
-      pensions.beneficiaries.find(item => item.year === 2019),
-      "2019"
-    );
-    const flagged = pensions.beneficiaries.some(
-      item => item.year > 2017 && item.year <= 2019 && Object.values(item.flags ?? {}).some(flag => flag.includes("b"))
-    );
-    const round = (value: number): string => `${FORMATS.it.whole.format(Math.round(value / 1000))} mila`;
-    const method = await allText(page.locator("#pensions-playground-method"));
-    const movement = `Fra il 2017 e il 2019 i beneficiari di pensioni di vecchiaia calano di ${round(from.oldAge - to.oldAge)} e quelli di invalidità crescono di ${round(to.disability - from.disability)} (calcolo del portale sui dati Eurostat).`;
-    const reason = flagged
-      ? "Eurostat segnala un’interruzione di serie in quegli anni."
-      : "Eurostat non segnala un’interruzione di serie in quegli anni e non ne spiega il motivo.";
-    assert.ok(method.includes(`${movement} ${reason}`), method);
-  }
-);
-
-check(
-  run,
-  "PEN-19",
-  "«Quanto stanzia il bilancio dello Stato per le pensioni?» si disegna all'apertura: missione stanziata, euro/quota, «Tutti gli anni», testo di confine",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 1280, height: 800 });
-    await openMoreQuestions(page);
-    await page.waitForFunction(() => (document.querySelector("#pension-chart svg path")?.getBoundingClientRect().width ?? 0) > 100);
-    await settle(page);
-    const budget = page.locator("#pension-budget");
-    assert.ok((await readText(budget.locator("#pension-value"))).includes("stanziato nel bilancio dello Stato"));
-    assert.ok((await budget.locator("#pension-chart svg path").count()) > 0, "il grafico si disegna all'apertura");
-    assert.ok(((await budget.locator("#pension-chart").boundingBox())?.width ?? 0) > 200, "il grafico non è largo zero");
-    assert.deepEqual(await budget.locator("#pension-units button").allInnerTexts(), ["In euro", "In % delle spese finali"]);
-    // D38: il commutatore degli euro è uno per pagina, nell'apertura; la scheda non ne ha uno suo.
-    assert.equal(await budget.locator(".euro-switch, [data-value-mode]").count(), 0, "nessun commutatore degli euro nella scheda");
-    const caption = await readText(budget.locator(".card-caption"));
-    assert.ok(caption.includes("spesa che il bilancio autorizza, non spesa pagata"), caption);
-    await openDetails(budget);
-    assert.equal(await budget.locator("[data-all-years]").count(), 1, "«Tutti gli anni» nei dettagli");
-    const story = await readText(budget.locator("#pension-story"));
-    assert.ok(
-      story.includes("Questo grafico misura solo la voce “Politiche previdenziali” del bilancio dello Stato, non il costo dell’intero sistema pensionistico"),
-      story
-    );
-    await budget.locator('#pension-units button[data-unit="share"]').click();
-    await settle(page);
-    assert.ok((await readText(budget.locator("#pension-value"))).includes("delle spese finali autorizzate"));
-  }
-);
-
-check(
-  run,
-  "PEN-20",
-  "«Quante persone si avvicinano alla pensione?»: cambiare l'età cambia la serie, gli anni dopo l'ultimo osservato sono previsione Eurostat e la linea lo segna",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 1280, height: 800 });
-    await openMoreQuestions(page);
-    await page.waitForFunction(() => document.querySelectorAll("#pensions-retirement .stage-echart svg path").length > 0);
-    await settle(page);
-    const scene = card(page, "retirement");
-    const age = scene.locator('select[data-control="age"]');
-    assert.equal(await age.inputValue(), "67");
-    assert.deepEqual(await age.locator("option").allInnerTexts(), ["65 anni", "66 anni", "67 anni"]);
-    const lastObserved = pensions.coverage.cohortLatestObservedYear;
-    const cohort = (year: number, which: "age65" | "age66" | "age67"): number =>
-      must(
-        must(
-          pensions.cohorts.find(item => item.year === year),
-          `coorte ${year}`
-        )[which],
-        `coorte ${year} ${which}`
-      );
-    const seen: string[] = [];
-    for (const years of ["65", "66", "67"] as const) {
-      await age.selectOption(years);
-      await settle(page);
-      await pickYear(scene, lastObserved + 5);
-      const text = await sliderOf(scene).getAttribute("aria-valuetext");
-      assert.equal(text, `${lastObserved + 5}: ${FORMATS.it.whole.format(cohort(lastObserved + 5, `age${years}`))}`);
-      seen.push(must(text, "aria-valuetext"));
+for (const lang of LANGS) {
+  check(
+    run,
+    "PEN-34",
+    `/pensioni (${lang}): la prima frase dà la spesa in % del PIL dell'Italia e dell'UE-27 nello stesso anno, e quella in euro, già nell'HTML`,
+    async ({ open }) => {
+      const page = await open(PEN_PATH, { lang });
+      const expected = penText(lang, "pens-lead");
+      for (const figure of [
+        FORMATS[lang].two.format(must(PEN_WEIGHT.italy, "Italia")),
+        FORMATS[lang].two.format(must(PEN_WEIGHT.eu27, "UE-27")),
+        String(PEN_WEIGHT.year)
+      ])
+        assert.ok(expected.includes(norm(figure)), `${figure} nella frase «${expected}»`);
+      assert.equal(await servedPenText(page, "#pensioni-intro-answer"), expected, "la frase è già nell'HTML servito");
+      assert.equal(norm(await page.locator("#pensioni-intro-answer").innerText()), expected, "e a dati arrivati resta la stessa");
+      assert.equal(await page.locator("#pensioni-intro-answer").evaluate(node => node.tagName), "B", "in grassetto");
     }
-    assert.equal(new Set(seen).size, 3, "ogni età ha la sua serie");
-    assert.ok(
-      (await readText(scene.locator("[data-playground-answer]"))).includes("previsione Eurostat, scenario base"),
-      "la risposta sull'anno di previsione dice previsione"
-    );
-    assert.ok((await readText(scene.locator(".card-caption"))).includes(`dopo il ${lastObserved} è una previsione`));
-    await openDetails(scene);
-    const readout = await readText(scene.locator(".playground-readout"));
-    assert.ok(readout.includes(`Ultimo anno osservato ${lastObserved} da qui in poi: previsione, non dato rilevato`), readout);
-    assert.ok((await dashedLines(scene)) > 0, "una linea tratteggiata segna dove comincia la previsione");
-    const tip = await hoverYear(scene, lastObserved + 1);
-    assert.ok(tip.includes("da qui in poi previsione Eurostat"), tip);
-  }
-);
-
-check(run, "PEN-21", "?scene=retirement&eta=65&anno=2030 apre «Altre domande sulle pensioni» sulle previsioni dei 65 anni e sul 2030", async ({ open }) => {
-  const page = await open("/pensioni?scene=retirement&eta=65&anno=2030", { width: 1280, height: 800 });
-  await page.waitForFunction(() => document.querySelector("#pension-more")?.hasAttribute("open") === true);
-  await page.waitForFunction(() => document.querySelectorAll("#pensions-retirement .stage-echart svg path").length > 0);
-  await settle(page);
-  const scene = card(page, "retirement");
-  assert.equal(await scene.locator('select[data-control="age"]').inputValue(), "65");
-  assert.equal(await sliderOf(scene).getAttribute("aria-valuenow"), "2030");
-  assert.equal(
-    await sliderOf(scene).getAttribute("aria-valuetext"),
-    `2030: ${FORMATS.it.whole.format(
-      must(
-        pensions.cohorts.find(item => item.year === 2030),
-        "2030"
-      ).age65
-    )}`
   );
-  await page.waitForFunction(() => Math.abs(document.getElementById("pensions-retirement")?.getBoundingClientRect().top ?? 9999) < 200);
-});
+}
 
-check(
-  run,
-  "PEN-22",
-  "?scene=funding&anno=2015&voce=generalGovernment apre la scheda del finanziamento sul 2015 con la fiscalità generale scelta",
-  async ({ open }) => {
-    const page = await open("/pensioni?scene=funding&anno=2015&voce=generalGovernment", { width: 1280, height: 800 });
-    const scene = card(page, "funding");
-    const row = must(
-      pensions.receipts.find(item => item.year === 2015),
-      "entrate 2015"
-    );
-    assert.equal(await answerYear(scene), 2015);
-    assert.equal(await scene.locator('button.bar-row[data-stage-value="generalGovernment"]').getAttribute("aria-pressed"), "true");
-    assert.equal(
-      await readText(scene.locator('button.bar-row[data-stage-value="generalGovernment"] .bar-row-figure')),
-      `${FORMATS.it.one.format((row.generalGovernment / row.total) * 100)}% · ${billions(row.generalGovernment)}`
-    );
-    assert.equal(await scene.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2015");
-    await page.waitForFunction(() => Math.abs(document.getElementById("pensions-funding")?.getBoundingClientRect().top ?? 9999) < 200);
-    await openDetails(scene);
-    assert.ok((await readText(scene.locator(".playground-readout"))).includes(`Entrate totali ${billions(row.total)}`));
-  }
-);
-
-check(run, "PEN-23", "?euro=oggi&scene=spend&anno=2010&da…&a… apre la spesa in euro di oggi sul 2010 con il confronto 2008-2023, in cima", async ({ open }) => {
-  const page = await open("/pensioni?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023", { width: 1280, height: 800 });
-  const scene = card(page, "spend");
-  assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-  assert.equal(await sliderOf(scene).getAttribute("aria-valuenow"), "2010");
-  assert.equal(await page.evaluate(() => window.scrollY), 0, "la prima scheda lascia la pagina in cima");
-  // Il pannello del confronto sta nei dettagli (D38): aprendoli c'è, già sul 2008 → 2023.
-  await openDetails(scene);
-  const panel = scene.locator(".timeline-compare");
-  assert.equal(await panel.isVisible(), true, "il pannello del confronto è aperto");
-  const text = await readText(panel);
-  assert.ok(text.startsWith("2008 → 2023") && text.includes("Valori già rivalutati a euro"), text);
-  assert.equal(await scene.locator("[data-compare-from]").inputValue(), "2008");
-  assert.equal(await scene.locator("[data-compare-to]").inputValue(), "2023");
-});
-
-check(run, "PEN-24", "«Condividi» di ogni scheda dà un indirizzo che riapre la stessa scheda sullo stesso anno", async ({ open }) => {
-  for (const scene of SCENES) {
-    const page = await open("/pensioni", { width: 1280, height: 800, share: "clipboard" });
-    if (scene === "retirement") {
-      await openMoreQuestions(page);
-      await page.waitForFunction(() => document.querySelectorAll("#pensions-retirement .stage-echart svg path").length > 0);
+for (const lang of LANGS) {
+  check(
+    run,
+    "PEN-35",
+    `/pensioni (${lang}): quattro domande in ordine, numerate, poi «Altre domande» chiuso, senza commutatore e senza scheda scura`,
+    async ({ open }) => {
+      const page = await open(PEN_PATH, { lang, width: 1280, height: 900 });
+      const order = ["#pensioni-intro-answer", "#peso", "#storia", "#composizione", "#persone", "#pensioni-altre", ".related-questions"];
+      const positions = await page.evaluate(selectors => {
+        const nodes = selectors.map(selector => document.querySelector(selector));
+        return nodes.map((node, index) => {
+          const next = nodes[index + 1];
+          if (node === null) return "manca";
+          if (next === undefined) return "ultimo";
+          if (next === null) return "manca il successivo";
+          return node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? "prima" : "dopo";
+        });
+      }, order);
+      assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"]);
+      assert.deepEqual(
+        (await page.locator("main .thread-question").allInnerTexts()).map(norm),
+        [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
+      );
+      assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), PEN_STEPS[lang]);
+      assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+      assert.equal(await page.locator("#value-mode-switch, [data-value-mode]").count(), 0, "nessun «Come pubblicato / Rivalutato a oggi»");
+      assert.equal(
+        await page.locator("#pensioni-altre").evaluate(node => node instanceof HTMLDetailsElement && node.open),
+        false,
+        "«Altre domande» parte chiuso"
+      );
+      const next = page.locator("p.next-chapter a");
+      assert.equal(await next.getAttribute("href"), lang === "it" ? "/debito-pubblico" : "/en/debito-pubblico");
     }
-    const target = card(page, scene);
-    await pickYear(target, scene === "retirement" ? pensions.coverage.cohortLatestObservedYear - 3 : 2022);
-    const chosen = await answerYear(target);
-    const shared = await shareCard(target);
-    assert.equal(shared.searchParams.get("scene"), scene, shared.href);
-    assert.equal(shared.searchParams.get("anno"), String(chosen), shared.href);
-    assert.equal(await readText(target.locator(".playground-share")), "Link copiato");
-    const reopened = await open(`${shared.pathname}${shared.search}`, { width: 1280, height: 800 });
-    await reopened.waitForFunction(
-      expected =>
-        [...(document.querySelector(`${expected.id} [data-playground-answer] span`)?.textContent ?? "").matchAll(/\d{4}/g)].at(-1)?.[0] ===
-        String(expected.chosen),
-      { id: SCENE_CARD[scene], chosen }
-    );
-    assert.equal(await answerYear(card(reopened, scene)), chosen, `la scheda ${scene} riaperta dal link`);
-  }
-});
+  );
+}
 
-check(run, "PEN-24", "«Condividi» sulla spesa porta anche euro di oggi e confronto, e la pagina nuova li riapre", async ({ open }) => {
-  const page = await open("/pensioni", { width: 1280, height: 800, share: "clipboard" });
-  const scene = card(page, "spend");
-  await toggleEuroSwitch(valueSwitch(page));
-  await settle(page);
-  await pickYear(scene, 2021);
-  await compareYears(scene, 2008, 2023);
-  const shared = await shareCard(scene);
-  assert.equal(shared.searchParams.get("euro"), "oggi");
-  assert.equal(shared.searchParams.get("anno"), "2021");
-  assert.equal(shared.searchParams.get("da.pensioni.spend"), "2008");
-  assert.equal(shared.searchParams.get("a.pensioni.spend"), "2023");
-  const reopened = await open(`${shared.pathname}${shared.search}`, { width: 1280, height: 800 });
-  const again = card(reopened, "spend");
-  assert.equal(await euroSwitchChecked(valueSwitch(reopened)), "true");
-  assert.equal(await sliderOf(again).getAttribute("aria-valuenow"), "2021");
-  assert.ok((await allText(again.locator(".timeline-compare"))).startsWith("2008 → 2023"));
-});
-
-// D38: il commutatore «Come pubblicato / Rivalutato a oggi» appare una volta per pagina, nell'apertura.
 check(
   run,
-  "PEN-25",
-  "nessuna scheda ha un commutatore «Come pubblicato / Rivalutato a oggi»: ce n'è uno solo, nell'apertura della pagina",
+  "PEN-36",
+  "/pensioni: domanda 1, Italia e UE-27 sulla stessa scala da zero, la definizione ESSPROS visibile senza aprire nulla",
   async ({ open }) => {
-    const page = await open("/pensioni");
-    await openMoreQuestions(page);
-    assert.equal(await page.locator("main article :is(.euro-switch, [data-value-mode], [data-euro-mode])").count(), 0, "un commutatore dentro una scheda");
-    assert.equal(await page.locator(`main ${VALUE_SWITCH}`).count(), 1, "il commutatore della pagina");
-    assert.equal(await page.locator(`main .section-heading ${VALUE_SWITCH}`).count(), 1, "il commutatore sta nell'apertura");
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#peso");
+    const italy = must(PEN_WEIGHT.italy, "Italia");
+    const eu = must(PEN_WEIGHT.eu27, "UE-27");
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.two.format(italy)}%`);
+    assert.match(norm(await card.locator(".playground-answer span").innerText()), new RegExp(String(PEN_WEIGHT.year)));
+    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
+    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
+    assert.equal(await card.locator(".bar-row-bar.is-aggregate").count(), 1, "l'UE-27 a righe");
+    const limit = Number.parseFloat(norm(await card.locator(".bar-scale > span").last().innerText()).replace(",", "."));
+    assert.ok(limit >= italy && limit >= eu, `la scala (${String(limit)}) contiene le due righe`);
+    const shares = await card
+      .locator(".bar-row-track")
+      .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
+    [italy, eu].forEach((value, index) => {
+      assert.ok(Math.abs(must(shares[index], "riga") - value / limit) < 0.01, `riga ${String(index + 1)}`);
+    });
+    const callout = card.locator(".card-callout");
+    assert.equal(await callout.isVisible(), true, "il limite si vede senza aprire nulla");
+    assert.match(norm(await callout.innerText()), /non solo quelle che passano dal bilancio dello Stato/);
   }
 );
+
+check(
+  run,
+  "PEN-37",
+  "/pensioni: domanda 2, la serie della quota sul PIL da zero, l'UE-27 tratteggiata da quando c'è, i buchi restano buchi",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#storia");
+    const first = must(
+      pensions.gdpShare.find(row => row.italy !== null),
+      "primo anno"
+    );
+    assert.equal(
+      norm(await card.locator(".playground-answer b").innerText()),
+      norm(`${FORMATS.it.two.format(must(first.italy, "primo"))} → ${FORMATS.it.two.format(must(PEN_WEIGHT.italy, "ultimo"))}%`)
+    );
+    assert.match(norm(await card.locator(".card-callout").innerText()), /anche quando il PIL scende/);
+    await page.locator("#pensions-history-chart svg, #pensions-history-chart canvas").first().waitFor();
+    const chart = await page.evaluate(readPenChart, "#pensions-history-chart");
+    assert.ok(chart !== null, "il grafico c'è");
+    assert.equal(chart.yMin, 0, "l'asse parte da zero");
+    assert.ok(chart.dashed >= 1, "l'UE-27 tratteggiata");
+    await card.locator(".chart-panel details.card-details > summary").click();
+    const rows = (await card.locator('[data-pensions-table="history"] tbody tr').allInnerTexts()).map(norm);
+    assert.equal(rows.length, pensions.gdpShare.length, "una riga per anno");
+    const euFirst = must(
+      pensions.gdpShare.find(row => row.eu27 !== null),
+      "primo anno UE-27"
+    ).year;
+    const before = must(
+      rows.find(row => row.startsWith(String(euFirst - 1))),
+      "l'anno prima dell'UE-27"
+    );
+    assert.match(before, /n\.d\.$/, "un anno senza dato è «n.d.», non zero");
+  }
+);
+
+check(
+  run,
+  "PEN-38",
+  "/pensioni: domanda 3, il totale e le tre categorie ufficiali sulla stessa scala, la somma e il resto detti calcoli del portale",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#composizione");
+    const row = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
+    const covered = row.oldAge + row.survivors + row.disability;
+    const billions = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} mld €`;
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), norm(billions(covered)));
+    const note = norm(await card.locator(".playground-answer small").innerText());
+    assert.ok(note.includes(norm(billions(row.total))) && note.includes(norm(billions(row.total - covered))), note);
+    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Totale pensioni", "Vecchiaia", "Superstiti", "Invalidità"]);
+    const callout = norm(await card.locator(".card-callout").innerText());
+    assert.match(callout, /calcoli del portale/);
+    assert.match(callout, /non lo attribuisce a nessuna categoria/);
+    assert.doesNotMatch(norm(await card.innerText()), /anticipat|prepensionament|altre pensioni/i, "il resto non prende un nome");
+  }
+);
+
+check(
+  run,
+  "PEN-39",
+  "/pensioni: domanda 4, beneficiari per 100 occupati di Italia, Francia, Germania e Spagna nello stesso anno, i limiti visibili, nessun totale UE",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#persone");
+    const italy = must(
+      PEN_PEOPLE.rows.find(row => row.geo === "IT"),
+      "Italia"
+    );
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), FORMATS.it.one.format(italy.value));
+    assert.match(norm(await card.locator(".playground-answer span").innerText()), new RegExp(`${String(PEN_PEOPLE.year)}$`));
+    const names = { IT: "Italia", FR: "Francia", DE: "Germania", ES: "Spagna" } as const;
+    assert.deepEqual(
+      (await card.locator(".bar-row-name").allInnerTexts()).map(norm),
+      PEN_PEOPLE.rows.map(row => (row.geo === "IT" || row.geo === "FR" || row.geo === "DE" || row.geo === "ES" ? names[row.geo] : row.geo))
+    );
+    assert.deepEqual(
+      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
+      PEN_PEOPLE.rows.map(row => FORMATS.it.one.format(row.value))
+    );
+    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "solo l'Italia in primario");
+    assert.doesNotMatch(norm(await card.locator(".bar-rows").innerText()), /UE/, "nessun totale UE fra le righe");
+    const callout = card.locator(".card-callout");
+    assert.equal(await callout.isVisible(), true);
+    const text = norm(await callout.innerText());
+    for (const rule of [
+      /31 dicembre/,
+      /all’estero/,
+      /media dei quattro trimestri/,
+      /Il totale UE non è usato come riferimento/,
+      /Note di Eurostat per il \d{4}/
+    ])
+      assert.match(text, rule, text);
+    assert.match(norm(await card.locator(".playground-answer small").innerText()), /non dice chi finanzia le pensioni/);
+    await card.locator(":scope > details.card-details > summary").click();
+    assert.equal(await card.locator('[data-pensions-table="people"] tbody tr').count(), 4, "i quattro paesi");
+  }
+);
+
+check(
+  run,
+  "PEN-40",
+  "/pensioni: «Altre domande» apre la scheda delle entrate della protezione sociale, detta di tutta la protezione sociale",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    await page.locator("#pensioni-altre > summary").click();
+    const card = page.locator("#finanziamento");
+    assert.equal(await card.isVisible(), true);
+    const row = must(pensions.receipts.at(-1), "ultimo anno delle entrate");
+    const share = (value: number): string => `${FORMATS.it.one.format((value / row.total) * 100)}%`;
+    const figures = (await card.locator(".bar-row-figure").allInnerTexts()).map(norm);
+    assert.equal(figures.length, 3);
+    [row.contributions, row.generalGovernment, row.other].forEach((value, index) => {
+      assert.ok(must(figures[index], "riga").startsWith(share(value)), `riga ${String(index + 1)}: ${must(figures[index], "riga")}`);
+    });
+    assert.match(norm(await card.locator(".card-callout").innerText()), /non solo delle pensioni/);
+  }
+);
+
+check(run, "PEN-41", "/pensioni: i link della pagina di prima portano alla domanda nuova, e l'indirizzo resta senza parametri", async ({ open }) => {
+  const cases: readonly (readonly [string, string])[] = [
+    ["/pensioni?scene=spend&anno=2010", "peso"],
+    ["/pensioni?scene=workers&anno=2015", "persone"],
+    ["/pensioni#pensions-workers", "persone"],
+    ["/pensioni?scene=funding&anno=2015&voce=generalGovernment", "finanziamento"],
+    ["/pensioni?euro=oggi&scene=spend&anno=2010&da.pensioni.spend=2008&a.pensioni.spend=2023", "peso"]
+  ];
+  for (const [path, id] of cases) {
+    const page = await open(path);
+    await settle(page);
+    const url = new URL(page.url());
+    assert.ok(
+      ![...url.searchParams.keys()].some(key => key === "scene" || key === "anno" || key === "voce" || key.startsWith("da.") || key.startsWith("a.")),
+      `${path}: nessun parametro di prima (${url.search})`
+    );
+    assert.equal(url.hash, `#${id}`, path);
+    if (id === "finanziamento")
+      assert.equal(await page.locator("#pensioni-altre").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "«Altre domande» si apre");
+    const top = await penCardTop(page, id);
+    assert.ok(top >= 0 && top < 450, `${path}: #${id} in vista (${String(top)})`);
+  }
+  const page = await open("/pensioni?scene=retirement&eta=65&anno=2030");
+  await settle(page);
+  assert.equal(new URL(page.url()).search, "", "le previsioni di popolazione non ci sono più: la pagina resta in cima, senza parametri");
+});
 
 check(run, "PEN-26", "niente mazzo di schede, fila di ancore sotto la prima scheda né occhiello «Analisi interattiva»", async ({ open }) => {
-  const page = await open("/pensioni");
-  const text = await allText(page.locator("main"));
-  assert.ok(!text.includes("Analisi interattiva"), "occhiello «Analisi interattiva»");
-  assert.equal(
-    await page.locator("main .playground-deck, main [data-pension-scene-id], main .scene-tabs, main [role='tablist']").count(),
-    0,
-    "mazzo di schede da scegliere"
-  );
-  const anchors = await page.evaluate(() => {
-    const first = document.getElementById("pensions-playground");
-    const next = first?.nextElementSibling;
-    return next === null || next === undefined ? [] : [...next.querySelectorAll("a[href^='#']")].map(link => link.getAttribute("href"));
+  const page = await open(PEN_PATH, { width: 1280, height: 900 });
+  await openAllDetails(page);
+  const report = await page.evaluate(() => ({
+    eyebrow: /Analisi interattiva/i.test(document.body.innerText),
+    anchors: document.querySelectorAll("main nav a[href^='#'], main [role='tablist'], #pensions-deck").length
+  }));
+  assert.deepEqual(report, { eyebrow: false, anchors: 0 });
+});
+
+for (const lang of LANGS) {
+  check(run, "PEN-42", `/pensioni (${lang}): nessuna causa, nessun rapporto di finanziamento, nessun totale UE dei beneficiari`, async ({ open }) => {
+    const page = await open(PEN_PATH, { lang, width: 1280, height: 900 });
+    await openAllDetails(page);
+    const text = norm(await page.locator("main").innerText());
+    const causes = lang === "it" ? /per colpa|grazie a|a causa|covid|pandemi|crisi|riforma/i : /because of|thanks to|due to|covid|pandemic|crisis|reform/i;
+    assert.doesNotMatch(text, causes, "nessuna causa");
+    const funding =
+      lang === "it"
+        ? /occupati per (ogni )?pensionato|lavorano per (ogni )?pensionato|pagano le pensioni/i
+        : /workers per pensioner|employed per pensioner|pay for (the )?pensions/i;
+    assert.doesNotMatch(text, funding, "il rapporto non è detto come finanziamento");
+    assert.equal(await page.locator('#persone [data-pensions-table="people"] tbody tr').count(), 4, "nella tabella solo i quattro paesi, nessun totale UE");
   });
-  assert.deepEqual(anchors, [], "fila di ancore sotto la prima scheda");
-});
-
-check(run, "PEN-27", "nessuna spiegazione del calo 2017-2019 oltre a quella che la fonte non dà", async ({ open }) => {
-  const page = await open("/pensioni");
-  const note = await allText(page.locator("#pensions-playground-method"));
-  assert.ok(
-    note.includes("non ne spiega il motivo") || note.includes("Eurostat segnala un’interruzione di serie in quegli anni"),
-    "la nota dice che il motivo non è dato"
-  );
-  // «la parte dovuta ai prezzi» (MIO_NAC, 876fcb23 e seguenti) spiega la parte dell'aumento che viene dai
-  // prezzi, non una causa del calo: resta fuori dalla ricerca.
-  const text = await allText(page.locator("main"));
-  assert.ok(
-    !/riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a(?!i prezzi)|per effetto d/i.test(text),
-    `una causa inventata: ${/.{30}(riforma|Fornero|Quota 100|pensionamenti anticipati|a causa d|dovut[oai] a(?!i prezzi)|per effetto d).{30}/i.exec(text)?.[0] ?? ""}`
-  );
-});
-
-check(run, "PEN-28", "il rapporto occupati/pensionati ha sempre due decimali, il 2025 è un buco e la linea non va nel futuro", async ({ open }) => {
-  const page = await open("/pensioni");
-  const scene = card(page, "workers");
-  // Ogni rapporto scritto: la cifra della risposta, il grafico per chi usa un lettore di schermo e la tabella.
-  const figures = [
-    await readText(scene.locator("[data-playground-answer] b")),
-    ...[...must(await sliderOf(scene).getAttribute("aria-valuetext"), "aria-valuetext").matchAll(/(\d+(?:,\d+)?) occupati per ogni pensionato/g)].map(match =>
-      must(match[1], "cifra del rapporto")
-    ),
-    ...(await scene.locator(".card-table tbody td").allTextContents()).map(norm).filter(cell => cell !== "n.d.")
-  ];
-  assert.ok(figures.length > 3, figures.join(" | "));
-  for (const figure of figures) assert.match(figure, /^\d+,\d{2}$/, `il rapporto «${figure}» non ha due decimali`);
-  assert.ok(
-    (await sliderOf(scene).getAttribute("aria-label"))?.includes(`dal ${FIRST_EMPLOYED_YEAR} al ${LATEST_RATIO_YEAR}`),
-    "il titolo del grafico dice gli anni calcolati"
-  );
-  await pickYear(scene, LAST_WORKERS_YEAR);
-  assert.equal(
-    await sliderOf(scene).getAttribute("aria-valuetext"),
-    `${LAST_WORKERS_YEAR}: dato non disponibile`,
-    "l'anno oltre l'ultimo calcolato non è stimato"
-  );
-  const tip = await hoverYear(scene, LAST_WORKERS_YEAR);
-  assert.ok(!/\d,\d{2} occupati/.test(tip), `sull’anno senza rapporto il suggerimento non dà una cifra: «${tip}»`);
-});
-
-check(run, "PEN-29", "negli anni in cui manca una serie nessuno «0»: cifre e riquadri dicono «n.d.»", async ({ open }) => {
-  const page = await open("/pensioni");
-  const scene = card(page, "workers");
-  await openDetails(scene);
-  for (const year of [LAST_WORKERS_YEAR, FIRST_WORKERS_YEAR]) {
-    await pickYear(scene, year);
-    const answer = scene.locator("[data-playground-answer]");
-    const big = await readText(answer.locator("b"));
-    assert.equal(big, "n.d.", `${year}: la cifra grande è «${big}»`);
-    const readout = await readText(scene.locator(".playground-readout"));
-    assert.ok(!/(^|\s)0(\s|$)/.test(readout), `${year}: uno zero nel riquadro: ${readout}`);
-    assert.ok(!/\b0,00\b/.test(await allText(scene)), `${year}: un rapporto 0,00`);
-    assert.ok((await sliderOf(scene).getAttribute("aria-valuetext"))?.endsWith("dato non disponibile"));
-  }
-});
-
-// Toccare una voce scrive anche ?scene=funding: è la scheda in cui il lettore ha scelto (D30), non un
-// valore di partenza. Anno ed euro, che il lettore non ha toccato, restano fuori.
-check(
-  run,
-  "PEN-30",
-  "nell'indirizzo non finiscono i valori di partenza: al caricamento, dopo aver aperto «Altre domande», nel link EN e dopo il cambio tema",
-  async ({ open }) => {
-    const page = await open("/pensioni", { width: 1280, height: 800 });
-    assert.equal(new URL(page.url()).search, "", "al caricamento");
-    await openMoreQuestions(page);
-    await openDetails(card(page, "spend"));
-    assert.equal(new URL(page.url()).search, "", "dopo aver aperto «Altre domande» e i dettagli");
-    const link = await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href");
-    assert.equal(new URL(must(link, "link EN"), page.url()).search, "", "il link dell'altra lingua non porta niente");
-    const scene = card(page, "funding");
-    await scene.locator('button.bar-row[data-stage-value="generalGovernment"]').click();
-    const chosen = new URL(page.url()).searchParams;
-    assert.equal(chosen.get("voce"), "generalGovernment");
-    assert.equal(chosen.get("anno"), null, "l'anno non scelto resta fuori");
-    assert.equal(chosen.get("euro"), null);
-    await page.locator("button[data-theme-toggle]:visible").first().click();
-    await settle(page);
-    assert.equal(new URL(page.url()).searchParams.get("voce"), "generalGovernment", "il cambio di tema non toglie la scelta");
-  }
-);
+}
 
 // ─── Governi e periodi (/crescita) ───────────────────────────────────────────────────────────
 
