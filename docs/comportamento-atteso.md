@@ -67,7 +67,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **SITO-10.** Stesso gesto su una pagina con grafici → i grafici si ridisegnano nei colori del tema nuovo: il colore della serie principale nell'SVG cambia [CLAUDE.md; README DS; #31; richiesta].
 - **SITO-11.** A ogni larghezza → è visibile un solo interruttore del tema. Da 992 px sta nella barra accanto a IT/EN [CLAUDE.md]; sotto i 992 px sta dentro il pannello del menu, con l'etichetta scritta («Pagina scura» o «Pagina chiara») (da confermare). (selettore: `.theme-switch-header`, `.theme-switch-panel`)
 - **SITO-12.** Primo caricamento senza scelta salvata, con il dispositivo in tema scuro (`emulateMedia({ colorScheme: "dark" })`) → la pagina è scura già al primo disegno, senza lampo bianco. Dopo il primo tocco sull'interruttore la scelta salvata vince sul dispositivo [CLAUDE.md; README DS].
-- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], e /lavoro, /crescita e /pressione-fiscale. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
+- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], /lavoro e /pressione-fiscale, e /crescita, dove l'elenco dei 27 paesi aperto resta aperto. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
 - **SITO-14.** Cambiare tema, poi ridimensionare 1280 → 390 → 1280 px su /regioni, /europa e /lavoro → nessun errore in console, in particolare nessun «Cannot read properties of null (reading 'getWidth')» [#31].
 
 ### Lingua
@@ -417,29 +417,28 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ## Crescita (`/crescita`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Crescita»): l'apertura con la risposta, poi quattro domande che si seguono. Frasi, cifre, larghezze e classi delle barre le scrive `scripts/build-leads.ts` da `src/site/growth-model.ts`; il grafico del ritorno al 2008 e le tabelle dei dettagli li disegna `src/site/growth-page.ts`. Una fonte sola, `come-va.json` (Eurostat `namq_10_gdp` e la cronologia dei governi); ogni variazione, l'indice riportato al T1 2008 e i periodi dei governi sono calcoli del portale. Ritirati con il modello A2 i controlli della scheda per governo di prima: CRE-02, CRE-03, CRE-04, CRE-06, CRE-08, CRE-09, CRE-10, CRE-11, CRE-12, CRE-13, CRE-14 e CRE-15 (CRE-05 e CRE-07 lo erano già con D38).
+
 ### All'apertura
 
 - **CRE-01.** Aprire la pagina → l'`h1` è «Cresciamo quanto gli altri?» [#37].
-- **CRE-02.** Leggere la prima frase → «Dal T<n> <anno> al T<n> <anno>, con il governo <nome>, il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) è cresciuto del <p>%. Nello stesso periodo il PIL dell’UE-27 è cresciuto del <q>%. Il trimestre di partenza è spiegato fra parentesi («T<n> <anno> (il <n-esimo> trimestre, da <mese> a <mese>)»); se la serie UE-27 finisce in un altro trimestre, la seconda frase è «La media UE-27, fino al T<n> <anno>, …» [D36].» [#37]. (selettore: `[data-come-va-lead]`) Il PIL è glossato fra parentesi alla prima volta, dentro la frase; la riga di glossa dopo la frase non c'è più [D38; AGENTS.md p.4; integrazione 743faaa0]
-- **CRE-03.** Prima schermata a 390×844 → la frase con la glossa del PIL fra parentesi, poi domanda e risposta della scheda, «Governo ▾» (unico comando), il grafico (parte a circa 607 px, scheda 650 px); l’UE-27 ha il suo valore in fondo alla sua linea [D26; D38] [#37; rev. #24]. Ritirato: il collegamento «PIL» al vocabolario, che stava nella riga di glossa tolta con la glossa fra parentesi (integrazione 743faaa0).
-- **CRE-04.** Leggere il titolo della scheda → «Di quanto è cresciuto il PIL con questo governo?», che non ripete la domanda della pagina [#37].
+- **CRE-16.** Leggere la prima frase → «Tra il <n-esimo> trimestre <anno> e il <n-esimo> trimestre <anno> il prodotto interno lordo (PIL) reale italiano è cresciuto del <p>%; nell’UE-27 del <q>%.»: i trimestri sono il primo e l'ultimo che l'Italia e l'UE-27 hanno tutti e due, scritti per esteso; la sigla PIL è sciolta alla prima volta [consegna, Crescita; AGENTS.md p.4]. (selettore: `#crescita-intro-answer`)
+- **CRE-17.** Prima schermata a 390×844 → `h1` e frase; prima della frase nessun comando [consegna, condizioni comuni].
+- **CRE-18.** Scorrere la pagina → «Domanda 1 di 4» … «Domanda 4 di 4»: la prima risponde alla domanda dell'`h1` accanto alla frase, poi «Quando siamo tornati al livello del 2008?», «E gli altri paesi?», «Il divario cambia nei periodi dei governi?»; nessuna scheda scura; in fondo «Continua» e le altre domande del gruppo [modello A2].
 
-### Controlli
+### Le quattro domande
 
-- **CRE-05.** Ritirato con D38: nessuna legenda, i nomi stanno in fondo alle linee; i paesi si tolgono col loro pulsante in «Aggiungi paesi» (CRE-08).
-- **CRE-06.** Cambiare «Governo ▾» → il grafico va dal punto zero del governo al suo ultimo trimestre, ogni linea parte da 100 (calcolo del portale) e la didascalia lo spiega con un esempio fisso («105 vuol dire +5%»: la cifra vera sta nella risposta e sulla linea, D27); la tabella evidenzia le sue righe; `?governo=` [D38]; risposta e frase in cima passano a quel governo (da confermare).
-- **CRE-07.** Ritirato con D38: su /crescita non ci sono fasce dei governi, il governo si sceglie con «Governo ▾».
-- **CRE-08.** Nei dettagli scegliere un paese in «Aggiungi paesi» → entra nel grafico, in tabella e nell'indirizzo (`?paesi=`), con un pulsante «× » che lo toglie; oltre il massimo il menu offre solo gli aggregati e una nota dice perché (da confermare).
-- **CRE-09.** Aprire «Dettagli, metodo e fonte» → la tabella scorre nel suo riquadro, didascalia sopra e intera a 390 px [#30].
-- **CRE-10.** Aprire «Dettagli, metodo e fonte» → l'indice ricalcolato a 100 sul punto zero del governo è detto calcolo del portale sull'indice Eurostat; nel piede «Fonte: Eurostat, conti nazionali trimestrali · namq_10_gdp ↗» [#37; CLAUDE.md; D38]
-- **CRE-14.** Scegliere «Governo ▾» il Conte II (`?governo=conte-ii`) → sulla linea dell'Italia c'è una sola nota sul calo più forte fra due trimestri consecutivi del PIL: «T<n> <anno>: <−n,n%>» su una riga sola (con lo snapshot di oggi «T2 2020: −12,5%»; «in un trimestre» lo dice il nome del grafico); il trimestre e la percentuale sono calcolati su `come-va.json` (indice del PIL in volume, variazione sul trimestre prima, un decimale), e nessun'altra nota nella pagina; la didascalia dice «Nota sul grafico: calcolo del portale.» e il nome del grafico la ripete per esteso; la nota non dice una causa [#53; AGENTS.md p.3].
-- **CRE-15.** Scegliere un governo il cui grafico non contiene i due trimestri del calo (per esempio il Conte I) → nessuna nota sul grafico e nessuna «Nota sul grafico» nella didascalia: la nota c'è solo dove il punto c'è [#53].
+- **CRE-19.** Domanda 1 → la cifra è la crescita del PIL reale italiano fra il primo e l'ultimo trimestre comune, detta calcolo del portale; sotto, Italia e UE-27 sulla stessa scala, con la barra più lunga a tutta riga [consegna, Crescita]. (selettore: `#italia-ue`)
+- **CRE-20.** Domanda 2 → la cifra è il primo trimestre dopo il T1 2008 in cui il PIL reale italiano torna sopra quel livello dopo esserci sceso sotto, letto sui trimestri pubblicati e non interpolato; il grafico disegna Italia e UE-27 riportate a 100 nel T1 2008, il trimestre del ritorno segnato sulla linea dell'Italia; «I valori, trimestre per trimestre» ha tutti i trimestri dello snapshot con gli stessi valori [consegna, Crescita]. (selettore: `#recupero-2008`)
+- **CRE-21.** Domanda 3 → la cifra è la posizione dell'Italia fra i 27 paesi UE, dalla crescita più alta («primo» vuol dire valore più alto, non migliore), con il primo paese e la sua crescita; la prima vista dichiara «La parte bassa della classifica: 8 paesi su 27» e mostra gli otto più bassi dal più basso, l'Italia compresa e la sola barra in primario; l'UE-27 non è in classifica [consegna, Crescita; AGENTS.md p.3]. (selettore: `#paesi`)
+- **CRE-22.** Premere «Mostra tutti i 27 paesi» con il clic, con Invio o con Spazio → l'elenco completo dei 27 sostituisce la prima vista, sulla sua scala, e il pulsante diventa «Mostra solo 8 paesi»; premerlo di nuovo torna alla prima vista; il fuoco resta sul pulsante; a 390 px nessuno scorrimento di lato [consegna, «Stati e interazioni»]. (selettore: `#paesi-tutti`)
+- **CRE-23.** Aprire «Dettagli, metodo e fonte» della domanda 3 → la tabella ha sempre tutti i 27 paesi, dal più alto, anche con l'elenco chiuso [consegna, Crescita].
+- **CRE-24.** Domanda 4 → una scheda per governo della cronologia, in ordine di tempo; ognuna dice le date di inizio e fine con la durata in mesi e, a parte, i trimestri confrontati (l'ultimo concluso prima di ciascuna data); il governo in carica dice «in carica» e «periodo parziale» e arriva all'ultimo trimestre comune; Italia e UE-27 hanno barre che partono dallo zero al centro sulla stessa scala in tutte le schede (le tacche uguali), con la cifra a parte; nessuna variazione è annualizzata; il limite di lettura («non l’effetto di un governo») si vede senza aprire nulla [consegna, «Governi»]. (selettore: `#governi`)
+- **CRE-25.** Aprire un link della pagina di prima (`?governo=renzi`, `?paesi=…`, `#come-va-card`) → la pagina porta alla domanda nuova (i periodi dei governi o i paesi) e l'indirizzo diventa `#governi` o `#paesi`, senza parametri [consegna: le ancore pubbliche si migrano in modo esplicito].
 
 ### Da non vedere mai
 
-- **CRE-11.** La glossa del PIL sotto il grafico o ripetuta (oggi sta nella frase d'apertura) [rev. #24].
-- **CRE-12.** Sopra il grafico altri comandi oltre a «Governo ▾» [D38].
-- **CRE-13.** Una cifra dell'indice nella risposta o nella frase; che cosa vuol dire 100 lo dice la didascalia del grafico [rev. #24] (da confermare).
+- **CRE-26.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi: la pagina descrive variazioni osservate [AGENTS.md p.3; consegna, «Governi»].
 
 ## Pressione fiscale (`/pressione-fiscale`)
 
@@ -452,7 +451,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### Controlli
 
-- **PRF-05.** «Governo ▾», «Aggiungi paesi» e «Dettagli, metodo e fonte» → si comportano come CRE-06, CRE-08, CRE-09, CRE-10 [#37; #30].
+- **PRF-05.** Cambiare «Governo ▾» → il grafico va dal punto zero del governo al suo ultimo anno comune, la risposta e la tabella passano a quel governo (`?governo=`); nei dettagli un paese scelto in «Aggiungi paesi» entra nel grafico, la tabella scorre nel suo riquadro, il metodo dice che la differenza in punti è del portale e il piede cita la fonte Eurostat con il codice della serie [#37; #30; D38].
 - **PRF-06.** Leggere una variazione della pressione fiscale → è in punti («+0,7 punti» nella risposta; «1,4 punti percentuali in più» la prima volta, nella frase in testa, D36), non in percentuale [#37; README DS].
 
 ### Da non vedere mai
@@ -731,7 +730,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 - SITO-11: sotto i 992 px l'interruttore del tema sta nel pannello del menu, con l'etichetta scritta.
 - SITO-16: la home inglese: il link EN della home porta a `/en/` (barra finale), il documento dice `/en` (in produzione `trailingSlash: false` la riporta a `/en`) [CLAUDE.md].
-- SITO-13: /lavoro, /crescita e /pressione-fiscale tengono le scelte dopo un cambio di tema.
+- SITO-13: /lavoro e /pressione-fiscale tengono le scelte dopo un cambio di tema.
 - SITO-20: le righe chiuse dei gruppi nel pannello dicono quante pagine contengono.
 - SITO-21: col pannello aperto la pagina sotto non scorre e non prende il fuoco.
 - SITO-22: allargando a 992 px il pannello aperto si chiude.
@@ -747,13 +746,12 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-53: il nome accessibile «Tutti gli anni, scelto il <anno>».
 - SITO-54: il confronto parte dall'anno prima; in «A» gli anni fino a «Da» sono disattivati.
 - SITO-57: `?euro=oggi` non passa alle altre pagine.
-- LAV-06, CRE-06: tessere e frase in cima seguono il governo scelto.
+- LAV-06: tessere e frase in cima seguono il governo scelto.
 - LAV-07: il tocco su una fascia evidenzia il governo.
 - REG-13: la frase che avverte che la spesa dello Stato non si confronta con le schede sopra.
 - EUR-06: il passaggio automatico all'ultimo anno comune, con l'avviso.
 - EUR-08: la misura che torna alla quota sul PIL, con l'avviso.
-- EUR-13, CRE-08: il limite di paesi nella scelta e la nota che lo dice.
-- CRE-13: la didascalia che dice che cosa vuol dire 100.
+- EUR-13: il limite di paesi nella scelta e la nota che lo dice.
 - TAS-11: la nota del modulo con la stima del portale quando l'IRPEF è scritta a mano.
 - TAS-12: frasi e comportamento con reddito 0.
 - TAS-13: reddito oltre 10.000.000 €.

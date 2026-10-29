@@ -59,6 +59,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   income: { file: "src/site/redditi.ts", fn: null },
   pensions: { file: "src/site/app.ts", fn: "initializePensions" },
   debt: { file: "src/site/app.ts", fn: "initializeDebt" },
+  growth: { file: "src/site/app.ts", fn: "initializeGrowth" },
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },

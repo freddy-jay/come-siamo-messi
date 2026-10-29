@@ -10,7 +10,7 @@
 
 // La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
 // selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
-// pagine che montano un modulo proprio (europa, regioni, lavoro, crescita, pressione fiscale,
+// pagine che montano un modulo proprio (europa, regioni, lavoro, pressione fiscale,
 // il viaggio di un euro):
 // la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
 // piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
@@ -18,6 +18,7 @@ export type MainPageId =
   | "income"
   | "pensions"
   | "debt"
+  | "growth"
   | "wealth"
   | "inequality"
   | "execution"
@@ -87,6 +88,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/debt-page.js"]
     }
   ],
+  // /crescita sul modello A2: frasi e barre sono nell'HTML; il modulo disegna il grafico del ritorno al
+  // livello del 2008 e scrive le tabelle dei dettagli.
+  ["growth", { selector: "#italia-ue", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/growth-page.js"] }],
   [
     "wealth",
     {

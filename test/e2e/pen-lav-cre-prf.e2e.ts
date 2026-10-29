@@ -1,5 +1,5 @@
-// I controlli di docs/comportamento-atteso.md per /pensioni (PEN), /lavoro (LAV), /crescita (CRE) e
-// /pressione-fiscale (PRF). I numeri attesi si ricavano da public/data/pensions.json e come-va.json
+// I controlli di docs/comportamento-atteso.md per /pensioni (PEN), /lavoro (LAV), /crescita (CRE, sul
+// modello A2 dal 29 ottobre 2026) e /pressione-fiscale (PRF). I numeri attesi si ricavano da public/data/pensions.json e come-va.json
 // con le funzioni pure del sito (workersRatio, governmentSpan…), non si scrivono a mano: la
 // prossima sincronizzazione li cambia. Gli strumenti di misura comuni stanno in harness.ts; qui
 // ci sono solo i comandi di queste pagine (le schede leggere di D38, «Tutti gli anni», il governo).
@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { must } from "../../src/site/errors.ts";
-import { governmentSpan, growthLead, labourLead, lastObservedIndex, quarterPeriod, taxLead, yearPeriod } from "../../src/site/come-va-model.ts";
+import { governmentSpan, labourLead, lastObservedIndex, quarterPeriod, taxLead, yearPeriod } from "../../src/site/come-va-model.ts";
 import type { GovernmentSpan, Lead, Period } from "../../src/site/come-va-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import { translator } from "../../src/site/leads.ts";
@@ -24,6 +24,7 @@ import {
   euroSwitchChecked,
   firstScreen,
   horizontalOverflow,
+  openAllDetails,
   scrollToTop,
   settle,
   sharedUrls,
@@ -1049,14 +1050,13 @@ check(
   }
 );
 
-// ─── /lavoro, /crescita, /pressione-fiscale: i governi e la scheda leggera ───────────────────
+// ─── /lavoro, /pressione-fiscale: i governi e la scheda leggera ──────────────────────────────
 
-type ComeVaPath = "/lavoro" | "/crescita" | "/pressione-fiscale";
+type ComeVaPath = "/lavoro" | "/pressione-fiscale";
 
 const GOVERNMENTS: readonly Government[] = comeVa.governments;
 const CURRENT: Government = must(GOVERNMENTS.at(-1), "governo in carica");
 const LABOUR_PERIODS: readonly Period[] = comeVa.labour.quarters.map(quarterPeriod);
-const GDP_PERIODS: readonly Period[] = comeVa.gdp.quarters.map(quarterPeriod);
 const TAX_PERIODS: readonly Period[] = comeVa.taxes.years.map(yearPeriod);
 
 function governmentNamed(name: string): Government {
@@ -1154,18 +1154,6 @@ function labourAnswer(government: Government, key: LabourKey): string {
   return norm(`${LABOUR_NAMES[key]}, governo ${government.name}, dal ${from} al ${to} ${signText(delta)}${peopleText(delta, "it")}${note}`);
 }
 
-function gdpChange(geo: string, span: GovernmentSpan): GdpChange | null {
-  const values = must(comeVa.gdp.series[geo], `serie del PIL ${geo}`);
-  const end = lastObservedIndex(values, span.end);
-  const base = values[span.base];
-  return end >= 0 && base !== null && base !== undefined ? { value: (must(values[end], `PIL ${geo}`) / base - 1) * 100, end } : null;
-}
-
-interface GdpChange {
-  readonly value: number;
-  readonly end: number;
-}
-
 // L'articolo segue la pronuncia del numero: «dello 0,9%», «dell'8%», «del 12%»; così «dal/dall'/dallo»
 // e «al/all'/allo».
 function articleKind(value: number): 0 | 1 | 2 {
@@ -1176,38 +1164,6 @@ function articleKind(value: number): 0 | 1 | 2 {
 
 function withArticle(value: number, forms: readonly [string, string, string]): string {
   return `${forms[articleKind(value)]}${FORMATS.it.one.format(value)}%`;
-}
-
-function grew(value: number, feminine: boolean): string {
-  const amount = withArticle(Math.abs(value), ["dello ", "dell’", "del "]);
-  if (value > 0) return `è cresciut${feminine ? "a" : "o"} ${amount}`;
-  if (value < 0) return `è calat${feminine ? "a" : "o"} ${amount}`;
-  return feminine ? "è rimasta ferma" : "è rimasto fermo";
-}
-
-function gdpLeadText(government: Government): string {
-  const span = spanOf(GDP_PERIODS, government);
-  const italy = must(gdpChange("IT", span), "PIL italiano");
-  const europe = gdpChange("EU27_2020", span);
-  const range = `dal ${glossedPeriod(must(GDP_PERIODS[span.base], "punto zero"))} al ${periodText(must(GDP_PERIODS[italy.end], "ultimo periodo"), "it")}`;
-  // 743faaa0: il PIL glossato fra parentesi alla prima volta, dentro la frase.
-  const sentence = `${range}, con il governo ${government.name}, il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) ${grew(italy.value, false)}.`;
-  // Se la serie europea finisce in un altro trimestre la frase lo dice, invece di «Nello stesso periodo».
-  const more =
-    europe === null
-      ? ""
-      : europe.end === italy.end
-        ? ` Nello stesso periodo il PIL dell’UE-27 ${grew(europe.value, false)}.`
-        : ` Il PIL dell’UE-27, fino al ${periodText(must(GDP_PERIODS[europe.end], "ultimo periodo UE"), "it")}, ${grew(europe.value, false)}.`;
-  return norm(`${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}${more}`);
-}
-
-// La risposta della scheda di /crescita: l'Italia, dal punto zero del governo al suo ultimo trimestre.
-function gdpAnswer(government: Government): string {
-  const span = spanOf(GDP_PERIODS, government);
-  const italy = must(gdpChange("IT", span), "PIL italiano");
-  const range = `dal ${periodText(must(GDP_PERIODS[span.base], "punto zero"), "it")} al ${periodText(must(GDP_PERIODS[italy.end], "ultimo periodo"), "it")}`;
-  return norm(`Italia, governo ${government.name}, ${range} ${signText(italy.value)}${FORMATS.it.one.format(Math.abs(italy.value))}%`);
 }
 
 interface TaxChange {
@@ -1286,20 +1242,6 @@ const LAVORO: Readonly<PageSpec> = {
   ]
 };
 
-const CRESCITA: Readonly<PageSpec> = {
-  path: "/crescita",
-  h1: "Cresciamo quanto gli altri?",
-  title: "Di quanto è cresciuto il PIL con questo governo?",
-  periods: GDP_PERIODS,
-  tableCaption: "PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat. Il governo di ogni periodo è un’attribuzione del portale.",
-  datasets: ["gdp"],
-  source: "Eurostat, conti nazionali trimestrali",
-  method: [
-    "lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto",
-    "In tabella i valori come li pubblica Eurostat."
-  ]
-};
-
 const FISCO: Readonly<PageSpec> = {
   path: "/pressione-fiscale",
   h1: "Quanto pesano tasse e contributi sul PIL?",
@@ -1342,7 +1284,7 @@ async function bandBoxes(page: Page, variable: "--band-selected" | "--band-alt")
   }, variable);
 }
 
-// /crescita e /pressione-fiscale: «Governo: … ▾», l'unico comando sopra il grafico (D38).
+// /pressione-fiscale: «Governo: … ▾», l'unico comando sopra il grafico (D38).
 async function chooseGovernment(page: Page, government: Government): Promise<void> {
   await page.locator("select[data-government]").selectOption(government.id);
   await settle(page);
@@ -1782,12 +1724,73 @@ check(run, "LAV-13", "a 390 px la didascalia della tabella non è tagliata, qual
 });
 
 // ─── CRE ─────────────────────────────────────────────────────────────────────────────────────
+// /crescita sul modello A2 (29 ottobre 2026, consegna in docs/design/developer-handoff, «Crescita»):
+// l'apertura con la risposta, poi quattro domande. Le cifre attese si rifanno qui a mano da
+// come-va.json, senza src/site/growth-model.ts, così un errore del modello non si copia nel test.
+
+const CRE_PATH = "/crescita";
+const GDP_IT = must(comeVa.gdp.series["IT"], "PIL dell'Italia");
+const GDP_EU = must(comeVa.gdp.series["EU27_2020"], "PIL dell'UE-27");
+const GDP_QUARTERS = comeVa.gdp.quarters;
+const COUNTRY_CODES = comeVa.geographies.filter(geo => /^[A-Z]{2}$/.test(geo));
+const QUARTER_WORDS: Readonly<Record<Lang, readonly string[]>> = {
+  it: ["primo trimestre", "secondo trimestre", "terzo trimestre", "quarto trimestre"],
+  en: ["first quarter of", "second quarter of", "third quarter of", "fourth quarter of"]
+};
+
+function signedPercent(value: number, lang: Lang = "it"): string {
+  return `${signText(value)}${FORMATS[lang].one.format(Math.abs(value))}%`;
+}
+
+function quarterLabel(key: string, lang: Lang = "it"): string {
+  return periodText(quarterPeriod(key), lang);
+}
+
+function quarterWords(key: string, lang: Lang): string {
+  const period = quarterPeriod(key);
+  return `${must(QUARTER_WORDS[lang][(period.quarter ?? 1) - 1], "trimestre")} ${String(period.year)}`;
+}
+
+function growthBetween(values: readonly (number | null)[], from: number, to: number): number {
+  return (must(values[to], "ultimo trimestre") / must(values[from], "primo trimestre") - 1) * 100;
+}
+
+// Il tratto comune all'Italia e all'UE-27: dal primo all'ultimo trimestre che hanno tutti e due.
+const PAIR_RANGE = ((): { readonly start: number; readonly end: number } => {
+  let start = 0;
+  while (start < GDP_QUARTERS.length && (GDP_IT[start] == null || GDP_EU[start] == null)) start += 1;
+  let end = GDP_QUARTERS.length - 1;
+  while (end > start && (GDP_IT[end] == null || GDP_EU[end] == null)) end -= 1;
+  return { start, end };
+})();
+
+// La classifica dei 27 paesi sul tratto comune a tutti, dalla crescita più alta.
+const RANKING = ((): readonly { readonly geo: string; readonly value: number }[] => {
+  const lines = COUNTRY_CODES.map(geo => must(comeVa.gdp.series[geo], `PIL ${geo}`));
+  let start = 0;
+  while (lines.some(line => line[start] == null)) start += 1;
+  let end = GDP_QUARTERS.length - 1;
+  while (lines.some(line => line[end] == null)) end -= 1;
+  return COUNTRY_CODES.map(geo => ({ geo, value: growthBetween(must(comeVa.gdp.series[geo], geo), start, end) })).sort((a, b) => b.value - a.value);
+})();
+
+// L'ultimo trimestre concluso entro una data: la sua fine (il primo giorno del trimestre dopo) non la supera.
+function quarterEndedBy(date: string): number {
+  const time = Date.parse(`${date}T00:00:00Z`);
+  let found = -1;
+  GDP_QUARTERS.forEach((key, index) => {
+    if (quarterPeriod(key).end <= time) found = index;
+  });
+  return found;
+}
+
+const governmentCards = async (page: Page): Promise<readonly string[]> => (await page.locator("#governi .government-period").allInnerTexts()).map(norm);
 
 check(run, "CRE-01", "l'h1 è «Cresciamo quanto gli altri?» e in inglese è la domanda del menu, nei due temi", async ({ open }) => {
   for (const theme of THEMES) {
-    const italian = await firstScreen(await open("/crescita", { theme }));
-    assert.equal(italian.h1, CRESCITA.h1);
-    const english = await firstScreen(await open("/crescita", { theme, lang: "en" }));
+    const italian = await firstScreen(await open(CRE_PATH, { theme }));
+    assert.equal(italian.h1, "Cresciamo quanto gli altri?");
+    const english = await firstScreen(await open(CRE_PATH, { theme, lang: "en" }));
     assert.equal(english.h1, english.menuQuestion);
     assert.notEqual(english.h1, italian.h1);
   }
@@ -1795,219 +1798,271 @@ check(run, "CRE-01", "l'h1 è «Cresciamo quanto gli altri?» e in inglese è la
 
 check(
   run,
-  "CRE-02",
-  "la prima frase dà la crescita del PIL italiano durante il governo in carica e quella dell’UE-27, calcolate sull'indice, col PIL glossato fra parentesi",
+  "CRE-16",
+  "la prima frase dà la crescita del PIL reale dell'Italia e dell'UE-27 negli stessi trimestri, col PIL glossato fra parentesi",
   async ({ open }) => {
-    for (const theme of THEMES) {
-      const page = await open("/crescita", { theme });
-      assert.equal(await leadText(page), gdpLeadText(CURRENT));
-      // 743faaa0: la glossa sta fra parentesi alla prima volta, dentro la frase; la riga dopo la frase non c'è più.
-      const lead = await readText(page.locator("[data-come-va-lead]"));
-      assert.ok(lead.includes("il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce)"), lead);
-      assert.ok(!lead.includes("Il PIL (prodotto interno lordo) è"), "nessuna seconda glossa in fondo alla frase");
+    const first = must(GDP_QUARTERS[PAIR_RANGE.start], "primo trimestre comune");
+    const last = must(GDP_QUARTERS[PAIR_RANGE.end], "ultimo trimestre comune");
+    const italy = growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end);
+    const eu = growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end);
+    for (const lang of LANGS) {
+      const sentence = await readText((await open(CRE_PATH, { lang })).locator("#crescita-intro-answer"));
+      const opening =
+        lang === "it"
+          ? `Tra il ${quarterWords(first, lang)} e il ${quarterWords(last, lang)} il prodotto interno lordo (PIL) reale italiano`
+          : `Between the ${quarterWords(first, lang)} and the ${quarterWords(last, lang)}, Italian real gross domestic product (GDP)`;
+      assert.ok(sentence.startsWith(opening), `${lang}: «${sentence}»`);
+      assert.ok(sentence.includes(`${FORMATS[lang].one.format(Math.abs(italy))}%`), `${lang}: la crescita dell'Italia in «${sentence}»`);
+      assert.ok(sentence.includes(`${FORMATS[lang].one.format(Math.abs(eu))}%`), `${lang}: la crescita dell'UE-27 in «${sentence}»`);
     }
-    const english = await leadText(await open("/crescita", { lang: "en" }));
-    const span = spanOf(GDP_PERIODS, CURRENT);
-    assert.ok(english.includes(`${FORMATS.en.one.format(must(gdpChange("IT", span), "Italia").value)}%`), english);
-    assert.ok(english.includes(`${FORMATS.en.one.format(must(gdpChange("EU27_2020", span), "UE").value)}%`), english);
-    assert.equal(english, englishLead(growthLead(TRANSLATE_EN, "en-GB", comeVa, CURRENT.id)));
+  }
+);
+
+check(run, "CRE-17", "a 390×844 il primo schermo ha h1 e frase, e prima della frase nessun comando", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 390, height: 844 });
+  const screen = await firstScreen(page);
+  assert.equal(screen.h1, "Cresciamo quanto gli altri?");
+  assert.ok(screen.answerInFirstScreen, "la frase sta nel primo schermo");
+  assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
+});
+
+check(run, "CRE-18", "in ordine le quattro domande, numerate, senza scheda scura, poi «Continua» e le altre domande del gruppo", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 1280, height: 800 });
+  // L'ordine del documento, che è l'ordine di lettura sul telefono: dal computer la prima domanda sta
+  // accanto alla frase, nella colonna di destra.
+  const order = ["#crescita-intro-answer", "#italia-ue", "#recupero-2008", "#paesi", "#governi", ".related-questions"];
+  const positions = await page.evaluate(selectors => {
+    const nodes = selectors.map(selector => document.querySelector(selector));
+    return nodes.map((node, index) => {
+      const next = nodes[index + 1];
+      if (node === null) return "manca";
+      if (next === undefined) return "ultimo";
+      if (next === null) return "manca il successivo";
+      return node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? "prima" : "dopo";
+    });
+  }, order);
+  assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"], `in ordine: ${order.join(", ")}`);
+  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
+    "Quando siamo tornati al livello del 2008?",
+    "E gli altri paesi?",
+    "Il divario cambia nei periodi dei governi?"
+  ]);
+  assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+  // «Continua» viaggia nel blocco finale con le altre domande del gruppo (renderRelatedQuestions).
+  assert.equal(await page.locator(".related-questions .next-chapter").count(), 1, "«Continua» in fondo, con le altre domande");
+});
+
+check(run, "CRE-19", "domanda 1: la cifra è la crescita dell'Italia; Italia e UE-27 sugli stessi trimestri, sulla stessa scala", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 1280, height: 800 });
+  const card = page.locator("#italia-ue");
+  const italy = signedPercent(growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end));
+  const eu = signedPercent(growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end));
+  assert.equal(await readText(card.locator(".playground-answer b")), italy);
+  assert.equal(
+    await readText(card.locator(".playground-answer span")),
+    `Italia, dal ${quarterLabel(must(GDP_QUARTERS[PAIR_RANGE.start], "primo"))} al ${quarterLabel(must(GDP_QUARTERS[PAIR_RANGE.end], "ultimo"))}`
+  );
+  assert.match(await readText(card.locator(".playground-answer small")), /calcolo del portale/);
+  assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
+  assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [italy, eu]);
+  const widths = await card.locator(".bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
+  const track = must(await card.locator(".bar-row-track").first().boundingBox(), "la riga").width;
+  const [italyWidth = 0, euWidth = 0] = widths;
+  const ratio = growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end) / growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end);
+  assert.ok(Math.abs(Math.max(...widths) - track) <= 1, "la barra più lunga riempie la riga");
+  assert.ok(Math.abs(italyWidth / euWidth - ratio) < 0.02, `le due barre stanno nel rapporto dei valori (${String(italyWidth)} / ${String(euWidth)})`);
+});
+
+check(
+  run,
+  "CRE-20",
+  "domanda 2: il trimestre del ritorno sopra il T1 2008 viene dai punti veri; il grafico parte da 100 al T1 2008 e la tabella ha tutti i trimestri",
+  async ({ open }) => {
+    const base = GDP_QUARTERS.indexOf("2008-Q1");
+    const level = must(GDP_IT[base], "PIL italiano nel T1 2008");
+    let fell = false;
+    let back = -1;
+    for (let index = base + 1; index < GDP_IT.length && back < 0; index += 1) {
+      const value = GDP_IT[index];
+      if (value == null) continue;
+      if (value < level) fell = true;
+      else if (fell && value > level) back = index;
+    }
+    assert.ok(back > base, "il PIL italiano è tornato sopra il livello del T1 2008");
+    const page = await open(CRE_PATH, { width: 1280, height: 800 });
+    const card = page.locator("#recupero-2008");
+    assert.equal(await readText(card.locator(".playground-answer b")), quarterLabel(must(GDP_QUARTERS[back], "trimestre del ritorno")));
+    assert.match(await readText(card.locator(".playground-answer span")), /livello del T1 2008/);
+    // Il grafico: l'Italia e l'UE-27, tutte e due a 100 nel T1 2008.
+    await page.locator("#growth-recovery-chart svg").waitFor();
+    const lines = await page.evaluate(() => {
+      const library: unknown = Reflect.get(window, "echarts");
+      const node = document.getElementById("growth-recovery-chart");
+      if (
+        node === null ||
+        typeof library !== "object" ||
+        library === null ||
+        !("getInstanceByDom" in library) ||
+        typeof library.getInstanceByDom !== "function"
+      )
+        return [];
+      const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
+      if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return [];
+      const option: unknown = Reflect.apply(instance.getOption, instance, []);
+      const series: unknown = typeof option === "object" && option !== null && "series" in option ? option.series : null;
+      if (!Array.isArray(series)) return [];
+      return series.map((item: unknown) => {
+        const id = typeof item === "object" && item !== null && "id" in item ? String(item.id) : "";
+        const raw: unknown = typeof item === "object" && item !== null && "data" in item ? item.data : [];
+        return { id, data: Array.isArray(raw) ? raw.map((value: unknown) => (typeof value === "number" ? value : null)) : [] };
+      });
+    });
+    assert.deepEqual(lines.map(line => line.id).sort(), ["EU27_2020", "IT"]);
+    for (const line of lines) assert.ok(Math.abs((line.data[base] ?? NaN) - 100) < 1e-9, `${line.id}: 100 nel T1 2008`);
+    const rows = await card.locator('[data-growth-table="recovery"] tbody tr').count();
+    assert.equal(rows, GDP_QUARTERS.length, "un trimestre per riga, tutti");
+    const baseRow = await card.locator('[data-growth-table="recovery"] tbody tr', { hasText: "T1 2008" }).first().locator("th, td").allTextContents();
+    assert.deepEqual(baseRow.map(norm), ["T1 2008", "100,0", "100,0"]);
   }
 );
 
 check(
   run,
-  "CRE-03",
-  "a 390×844 la frase con la glossa del PIL fra parentesi, la risposta, «Governo ▾» e il grafico; nessun altro comando",
+  "CRE-21",
+  "domanda 3: la posizione dell'Italia fra i 27; la prima vista ha 8 paesi dal più basso, Italia compresa e in primario",
   async ({ open }) => {
-    const page = await open("/crescita", { width: 390, height: 844 });
-    await scrollToTop(page);
-    assert.deepEqual(await controlsInFirstScreen(page, "#come-va .playground-controls"), []);
-    // 743faaa0: la glossa del PIL è entrata fra parentesi nella frase d'apertura, senza collegamento.
-    const layout = await layoutOf(page, null);
-    assert.match(await readText(page.locator("[data-come-va-lead]")), /PIL italiano \(prodotto interno lordo/);
-    assert.ok(
-      layout.lead.bottom <= layout.answer.top && layout.answer.bottom <= layout.controls.top && layout.controls.bottom <= layout.chart.top,
-      JSON.stringify(layout)
+    const page = await open(CRE_PATH, { width: 1280, height: 800 });
+    const card = page.locator("#paesi");
+    const rank = RANKING.findIndex(row => row.geo === "IT") + 1;
+    assert.equal(RANKING.length, 27);
+    assert.equal(await readText(card.locator(".playground-answer b")), `${String(rank)}ª su 27`);
+    assert.match(
+      await readText(card.locator(".playground-answer small")),
+      new RegExp(`${signedPercent(must(RANKING[0], "primo").value).replace("+", "\\+")}\\.$`)
     );
-    assert.ok(Math.abs(layout.chart.top - 607) <= 80, `il grafico parte a ${layout.chart.top} px, misurato a 607 dopo D38`);
-    assert.ok(layout.card.bottom - layout.card.top <= LIGHT_CARD_MAX, `la scheda è alta ${layout.card.bottom - layout.card.top} px a 390`);
-    assert.equal(await answerText(page), gdpAnswer(CURRENT));
-    // L’UE-27 non ha più una cifra sua: il suo valore sta in fondo alla sua linea (D38, etichette sul grafico).
-    const span = spanOf(GDP_PERIODS, CURRENT);
-    const europe = must(gdpChange("EU27_2020", span), "UE-27");
-    const labels = (await page.locator("[data-chart] svg text").allTextContents()).map(norm);
-    assert.ok(labels.includes(`UE-27 ${signText(europe.value)}${FORMATS.it.one.format(Math.abs(europe.value))}%`), labels.join(" | "));
+    const shown = card.locator(".ranking-shown");
+    assert.match(await readText(shown.locator("h3")), /8 paesi su 27$/);
+    const lowest = [...RANKING].reverse().slice(0, 8);
+    assert.ok(
+      lowest.some(row => row.geo === "IT"),
+      "con lo snapshot di oggi l'Italia è fra gli otto più bassi"
+    );
+    assert.deepEqual(
+      (await shown.locator(".bar-row-figure").allInnerTexts()).map(norm),
+      lowest.map(row => signedPercent(row.value))
+    );
+    const italyRow = shown.locator(".bar-row", { has: page.locator(".bar-row-name", { hasText: /^Italia$/ }) });
+    assert.match((await italyRow.locator(".bar-row-bar").getAttribute("class")) ?? "", /is-answer/, "la barra dell'Italia è la risposta");
+    assert.equal(await shown.locator(".bar-row-bar.is-answer").count(), 1, "una barra sola in primario");
   }
 );
 
-check(
-  run,
-  "CRE-04",
-  "il titolo della scheda dice «Di quanto è cresciuto il PIL con questo governo?» e non ripete la domanda della pagina",
-  async ({ open }) => {
-    const page = await open("/crescita");
-    assert.equal(await readText(page.locator("#come-va-title")), CRESCITA.title);
-    assert.notEqual(CRESCITA.title, CRESCITA.h1);
-  }
-);
+check(run, "CRE-22", "«Mostra tutti i 27 paesi» si apre e si chiude con il clic, Invio e Spazio; il fuoco resta sul pulsante", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 390, height: 844 });
+  const details = page.locator("#paesi-tutti");
+  const summary = details.locator("> summary");
+  const isOpen = async (): Promise<boolean> => details.evaluate(node => node instanceof HTMLDetailsElement && node.open);
+  assert.equal(await readText(summary), "Mostra tutti i 27 paesi");
+  await summary.click();
+  assert.equal(await isOpen(), true, "il clic apre");
+  assert.equal(await details.locator(".bar-row:visible").count(), 27, "aperto: tutti i 27 paesi");
+  assert.equal(await page.locator("#paesi .ranking-shown").isVisible(), false, "la prima vista lascia il posto all'elenco completo");
+  assert.equal(await readText(summary), "Mostra solo 8 paesi");
+  await summary.click();
+  assert.equal(await isOpen(), false, "il secondo clic chiude");
+  assert.equal(await page.locator("#paesi .ranking-shown").isVisible(), true, "chiuso: torna la prima vista");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await isOpen(), true, "Invio apre");
+  await page.keyboard.press("Space");
+  assert.equal(await isOpen(), false, "Spazio chiude");
+  assert.equal(await summary.evaluate(node => node === document.activeElement), true, "il fuoco resta sul pulsante");
+  const overflow = await horizontalOverflow(page, { openAllDetails: true });
+  assert.equal(overflow.overflows, false, `a 390 px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
+});
 
-// La regola di D38 per /crescita: ogni linea ricalcolata a 100 all'inizio del governo scelto.
+check(run, "CRE-23", "domanda 3: nei dettagli la tabella ha tutti i 27 paesi, anche con l'elenco chiuso", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 1280, height: 800 });
+  const table = page.locator('#paesi [data-growth-table="countries"] tbody tr');
+  assert.equal(await table.count(), 27);
+  const first = norm((await table.first().textContent()) ?? "");
+  assert.ok(first.endsWith(signedPercent(must(RANKING[0], "primo").value)), `la prima riga è la crescita più alta: ${first}`);
+  assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), false, "l'elenco resta chiuso");
+});
+
 check(
   run,
-  "CRE-06",
-  "«Governo ▾» porta il grafico sul governo scelto, ogni linea parte da 100 al suo punto zero, la didascalia lo spiega con un esempio fisso, la tabella evidenzia le sue righe",
+  "CRE-24",
+  "domanda 4: una scheda per governo in ordine di tempo, durata dalle date e trimestri conclusi distinti, ultimo periodo parziale, stessa scala",
   async ({ open }) => {
-    const page = await open("/crescita", { width: 1280, height: 800 });
-    for (const government of [CURRENT, governmentNamed("Renzi")]) {
-      if (government !== CURRENT) await chooseGovernment(page, government);
-      const span = spanOf(GDP_PERIODS, government);
-      const italy = must(gdpChange("IT", span), "PIL italiano");
-      const first = periodText(must(GDP_PERIODS[span.base], "punto zero"), "it");
-      const last = periodText(must(GDP_PERIODS[span.end], "ultimo periodo"), "it");
+    const page = await open(CRE_PATH, { width: 1280, height: 800 });
+    const cards = await governmentCards(page);
+    assert.equal(cards.length, GOVERNMENTS.length);
+    GOVERNMENTS.forEach((government, index) => {
+      const text = must(cards[index], `scheda ${government.name}`);
+      assert.ok(text.startsWith(government.name), `in ordine di tempo: ${text.slice(0, 40)}`);
+      const from = quarterEndedBy(government.start);
+      const to = government.end === null ? PAIR_RANGE.end : quarterEndedBy(government.end);
+      const until = government.end === null ? quarterPeriod(must(GDP_QUARTERS[to], "ultimo trimestre")).end : Date.parse(`${government.end}T00:00:00Z`);
+      const months = Math.round((until - Date.parse(`${government.start}T00:00:00Z`)) / 864e5 / (365.25 / 12));
+      assert.ok(text.includes(`${String(months)} mesi`), `${government.name}: ${String(months)} mesi in «${text}»`);
       assert.ok(
-        (await page.locator("[data-chart]").getAttribute("aria-label"))?.includes(`Il grafico va dal ${first} al ${last}`),
-        `${government.name}: il periodo`
+        text.includes(`Confronto fra il ${quarterLabel(must(GDP_QUARTERS[from], "da"))} e il ${quarterLabel(must(GDP_QUARTERS[to], "a"))}`),
+        `${government.name}: i trimestri confrontati`
       );
-      const series = await drawnSeries(page);
-      assert.deepEqual(
-        series.map(item => item.id),
-        ["IT", "EU27_2020"],
-        "Italia e UE-27 di partenza"
-      );
-      for (const item of series) assert.equal(item.data[0], 100, `${government.name}: la linea ${item.id} parte da 100`);
-      const italyLine = must(series[0], "linea dell'Italia").data;
-      assert.equal(italyLine.length, span.end - span.base + 1, `${government.name}: un punto per periodo del governo`);
+      // Nessuna annualizzazione: la variazione è fra i due trimestri, qualunque sia la durata.
+      const italy = growthBetween(GDP_IT, from, to);
+      const eu = growthBetween(GDP_EU, from, to);
+      assert.ok(text.includes(signedPercent(italy)) && text.includes(signedPercent(eu)), `${government.name}: Italia e UE-27`);
+      assert.equal(text.includes("in carica"), government.end === null, `${government.name}: in carica solo l'ultimo`);
+      assert.equal(text.includes("periodo parziale"), government.end === null, `${government.name}: parziale solo l'ultimo`);
+    });
+    // La stessa scala in ogni scheda: le tacche uguali, e ogni barra lunga quanto il suo valore sul limite comune.
+    const ticks = await page.locator("#governi .gap-scale-ticks").allInnerTexts();
+    assert.equal(new Set(ticks.map(norm)).size, 1, `le tacche: ${[...new Set(ticks)].join(" | ")}`);
+    const limit = Number(norm(must(ticks[0], "tacche")).split(" ").at(-1)?.replace("+", ""));
+    const measured = await page.locator("#governi .gap-row").evaluateAll(rows =>
+      rows.map(row => {
+        const half = row.querySelector(".gap-row-half")?.getBoundingClientRect().width ?? 0;
+        const bars = [...row.querySelectorAll(".gap-row-bar")].map(bar => bar.getBoundingClientRect().width);
+        return { half, bar: Math.max(...bars), figure: row.querySelector(".gap-row-figure")?.textContent ?? "" };
+      })
+    );
+    for (const row of measured) {
+      const value = Math.abs(Number(row.figure.replace(/[+−%]/g, "").replace(",", ".")));
       assert.ok(
-        Math.abs(must(italyLine[italy.end - span.base], "ultimo punto") - (100 + italy.value)) < 1e-6,
-        `${government.name}: l'ultimo punto è 100 + la crescita`
+        Math.abs(row.bar - (value / limit) * row.half) <= 1.5,
+        `${row.figure}: ${String(row.bar)} px su ${String(row.half)} px, limite ${String(limit)}`
       );
-      // La didascalia spiega come leggere l'indice con un esempio fisso, non con la cifra dell'Italia:
-      // la cifra vera sta già nella risposta e nell'etichetta della linea (D27, al massimo due volte).
-      const caption = await readText(page.locator("[data-caption]"));
-      assert.ok(caption.startsWith("Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%."), caption);
-      assert.deepEqual([...new Set(await highlightedRows(page))], [government.name]);
     }
-    assert.equal(new URL(page.url()).searchParams.get("governo"), "renzi");
+    const callout = page.locator("#governi .card-callout");
+    assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
+    assert.match(await readText(callout), /non l’effetto di un governo/);
   }
 );
 
-toConfirm(run, "CRE-06", "risposta della scheda e frase in cima passano al governo scelto", async ({ open, observe }) => {
-  const page = await open("/crescita");
-  const renzi = governmentNamed("Renzi");
-  await chooseGovernment(page, renzi);
-  observe("frase", await leadText(page));
-  observe("risposta", await answerText(page));
-  assert.equal(await leadText(page), gdpLeadText(renzi));
-  assert.equal(await answerText(page), gdpAnswer(renzi));
-});
-
-toConfirm(
-  run,
-  "CRE-08",
-  "«Aggiungi paesi»: un paese entra nel grafico e in tabella e si toglie col suo pulsante; oltre il massimo il menu offre solo gli aggregati e una nota dice perché",
-  async ({ open, observe }) => {
-    const page = await open("/crescita", { width: 1280, height: 800 });
-    await openComeVaDetails(page);
-    const add = page.locator("[data-add-geo]");
-    await add.selectOption("PL");
+check(run, "CRE-25", "i link della pagina di prima (?governo=, ?paesi=, #come-va-card) portano alle domande nuove", async ({ open }) => {
+  for (const [address, hash] of [
+    [`${CRE_PATH}?governo=renzi`, "#governi"],
+    [`${CRE_PATH}?paesi=EU27_2020,PL`, "#paesi"],
+    [`${CRE_PATH}#come-va-card`, "#governi"]
+  ] as const) {
+    const page = await open(address, { width: 1280, height: 800 });
     await settle(page);
-    assert.ok(
-      (await drawnSeries(page)).some(series => series.id === "PL"),
-      "la linea della Polonia è nel grafico"
-    );
-    assert.equal(await readText(page.locator('[data-added] [data-remove-geo="PL"]')), "Polonia ×");
-    assert.ok((await allText(page.locator("[data-table] thead"))).includes("Polonia"), "la colonna della Polonia è in tabella");
-    assert.equal(new URL(page.url()).searchParams.get("paesi"), "EU27_2020,PL", "i paesi scelti nell'indirizzo");
-    const note = page.locator("[data-picker-note]");
-    for (let round = 0; round < 10 && !(await note.isVisible()); round += 1) {
-      const next = await add
-        .locator("option")
-        .evaluateAll(options =>
-          options.map(option => option.getAttribute("value") ?? "").find(value => value !== "" && value !== "EU27_2020" && value !== "EA21")
-        );
-      if (next === undefined) break;
-      await add.selectOption(next);
-      await settle(page);
-    }
-    assert.equal(await note.isVisible(), true, "la nota compare al raggiungimento del massimo");
-    const noteText = await readText(note);
-    observe("nota", noteText);
-    assert.match(noteText, /^Puoi confrontare fino a \d+ paesi oltre all’Italia: per aggiungerne un altro togline uno\.$/);
-    const offered = await add.locator("option").evaluateAll(options => options.map(option => option.getAttribute("value") ?? "").filter(value => value !== ""));
-    observe("paesi ancora offerti", offered);
-    assert.ok(
-      offered.every(geo => geo === "EU27_2020" || geo === "EA21"),
-      `oltre il massimo il menu offre solo gli aggregati: ${offered.join(", ")}`
-    );
-    const maximum = Number(/fino a (\d+)/.exec(noteText)?.[1]);
-    const picked = (await drawnSeries(page)).filter(series => series.id !== "IT" && series.id !== "EU27_2020" && series.id !== "EA21").length;
-    assert.equal(picked, maximum, "i paesi nel grafico sono il massimo detto dalla nota");
-    await page.locator('[data-remove-geo="PL"]').click();
-    await settle(page);
-    assert.ok(!(await drawnSeries(page)).some(series => series.id === "PL"), "il pulsante toglie la Polonia");
-    assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute("data-add-geo") ?? false), true, "il fuoco va al menu dei paesi");
-  }
-);
-
-check(run, "CRE-09", "nei dettagli la tabella scorre nel suo riquadro, didascalia sopra e intera a 390 px", async ({ open }) => {
-  for (const width of [390, 1280]) {
-    const page = await open("/crescita", { width, height: width === 390 ? 844 : 800 });
-    await checkValuesTable(page, CRESCITA, CRESCITA.tableCaption);
-    const overflow = await horizontalOverflow(page);
-    assert.equal(overflow.overflows, false, `a ${width} px la pagina scorre di lato: ${overflow.offenders.join("; ")}`);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${address}: i parametri di prima si tolgono`);
+    assert.equal(url.hash, hash, address);
   }
 });
 
-check(
-  run,
-  "CRE-10",
-  "«Dettagli, metodo e fonte»: l'indice ricalcolato è detto calcolo del portale sull'indice Eurostat; la fonte col codice della serie",
-  async ({ open }) => {
-    const page = await open("/crescita");
-    const details = await openComeVaDetails(page);
-    const text = await allText(details.locator(".card-method-text"));
-    for (const phrase of CRESCITA.method) assert.ok(text.includes(phrase), `manca «${phrase}»`);
-    assert.ok((await readText(page.locator("[data-caption]"))).includes("Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti."));
-    await checkSourceLine(details, CRESCITA);
-  }
-);
-
-check(run, "CRE-11", "la glossa del PIL sta sopra il grafico, una volta sola, a tutte le larghezze", async ({ open }) => {
-  for (const width of [390, 820, 1280]) {
-    const page = await open("/crescita", { width, height: width === 820 ? 1180 : 844 });
-    // 743faaa0: la glossa sta fra parentesi nella frase d'apertura, sopra il grafico.
-    const layout = await layoutOf(page, null);
-    assert.ok(
-      layout.lead.bottom <= layout.chart.top,
-      `a ${width} px la frase con la glossa (fino a ${layout.lead.bottom}) sta sopra il grafico (${layout.chart.top})`
-    );
-    const glosses = await page.locator("main").evaluate(element => element.textContent.split("prodotto interno lordo").length - 1);
-    assert.equal(glosses, 1, "la glossa compare una volta sola");
-  }
+check(run, "CRE-26", "nessuna causa e nessuna classifica dei governi: la pagina descrive variazioni osservate", async ({ open }) => {
+  const page = await open(CRE_PATH, { width: 1280, height: 800 });
+  await openAllDetails(page);
+  const text = norm(await page.locator("main").innerText());
+  assert.doesNotMatch(text, /perché|per colpa|grazie a|covid|pandemi|\bcrisi\b|merito/i);
+  assert.doesNotMatch(text, /miglior governo|peggior governo|classifica dei governi/i);
 });
-
-// D38: sopra il grafico al massimo una fila di comandi. Su /crescita è «Governo: … ▾».
-check(run, "CRE-12", "sopra il grafico solo «Governo ▾», a tutte le larghezze", async ({ open }) => {
-  for (const width of [390, 820, 1280]) {
-    const page = await open("/crescita", { width, height: width === 820 ? 1180 : 844 });
-    assert.deepEqual(await controlsAboveChart(page), ["select[data-government]"], `a ${width} px`);
-  }
-});
-
-toConfirm(
-  run,
-  "CRE-13",
-  "che cosa vuol dire 100 è detto dalla didascalia del grafico, e nessuna cifra della scheda è un valore dell'indice",
-  async ({ open, observe }) => {
-    const page = await open("/crescita", { width: 390, height: 844 });
-    const caption = await readText(page.locator("[data-caption]"));
-    const answer = await answerText(page);
-    observe("didascalia sotto il grafico", caption);
-    observe("risposta", answer);
-    assert.ok(caption.startsWith("Ogni linea parte da 100 all’inizio del governo scelto"), caption);
-    assert.ok(!/\b1\d\d,\d\b/.test(`${answer} ${await leadText(page)}`), "risposta e frase non danno un valore dell'indice");
-  }
-);
 
 // ─── PRF ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -2068,29 +2123,34 @@ check(run, "PRF-04", "il titolo della scheda è «Di quanto è cambiata la press
   assert.notEqual(FISCO.title, FISCO.h1);
 });
 
-check(run, "PRF-05", "«Governo ▾», paesi aggiunti, tabella e metodo si comportano come su /crescita", async ({ open }) => {
-  const page = await open("/pressione-fiscale", { width: 1280, height: 800 });
-  const prodi = governmentNamed("Prodi II");
-  await chooseGovernment(page, prodi);
-  const span = spanOf(TAX_PERIODS, prodi);
-  assert.ok(
-    (await page.locator("[data-chart]").getAttribute("aria-label"))?.includes(`Il grafico va dal ${taxYear(span.base)} al ${taxYear(commonTaxEnd(span))}`),
-    "il grafico passa agli anni di Prodi II"
-  );
-  assert.deepEqual([...new Set(await highlightedRows(page))], ["Prodi II"]);
-  assert.equal(await answerText(page), taxAnswer(prodi));
-  await checkValuesTable(page, FISCO, FISCO.tableCaption);
-  await page.locator("[data-add-geo]").selectOption("PL");
-  await settle(page);
-  assert.ok(
-    (await drawnSeries(page)).some(series => series.id === "PL"),
-    "un paese aggiunto entra nel grafico"
-  );
-  const details = page.locator("#come-va details.card-details");
-  const text = await allText(details.locator(".card-method-text"));
-  for (const phrase of FISCO.method) assert.ok(text.includes(phrase), `manca «${phrase}»`);
-  await checkSourceLine(details, FISCO);
-});
+check(
+  run,
+  "PRF-05",
+  "«Governo ▾» porta grafico, risposta e tabella sul governo scelto; un paese aggiunto entra nel grafico; metodo e fonte nei dettagli",
+  async ({ open }) => {
+    const page = await open("/pressione-fiscale", { width: 1280, height: 800 });
+    const prodi = governmentNamed("Prodi II");
+    await chooseGovernment(page, prodi);
+    const span = spanOf(TAX_PERIODS, prodi);
+    assert.ok(
+      (await page.locator("[data-chart]").getAttribute("aria-label"))?.includes(`Il grafico va dal ${taxYear(span.base)} al ${taxYear(commonTaxEnd(span))}`),
+      "il grafico passa agli anni di Prodi II"
+    );
+    assert.deepEqual([...new Set(await highlightedRows(page))], ["Prodi II"]);
+    assert.equal(await answerText(page), taxAnswer(prodi));
+    await checkValuesTable(page, FISCO, FISCO.tableCaption);
+    await page.locator("[data-add-geo]").selectOption("PL");
+    await settle(page);
+    assert.ok(
+      (await drawnSeries(page)).some(series => series.id === "PL"),
+      "un paese aggiunto entra nel grafico"
+    );
+    const details = page.locator("#come-va details.card-details");
+    const text = await allText(details.locator(".card-method-text"));
+    for (const phrase of FISCO.method) assert.ok(text.includes(phrase), `manca «${phrase}»`);
+    await checkSourceLine(details, FISCO);
+  }
+);
 
 check(run, "PRF-06", "le variazioni della pressione fiscale sono in punti, non in percentuale", async ({ open }) => {
   const page = await open("/pressione-fiscale");

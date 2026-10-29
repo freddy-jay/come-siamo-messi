@@ -69,8 +69,8 @@ export function fillScrollTable(caption: HTMLElement, box: HTMLElement, text: st
 // data-more accende la sfumatura sul bordo destro finché la tabella ha altro da mostrare di lato,
 // come su /europa e /lavoro (D32): a 390px le tabelle di /viaggio-di-un-euro scorrevano di 92-136px
 // senza un segno che lo dicesse. Un riquadro si lega una volta sola (data-edge-bound): il suo
-// contenuto si riscrive, il nodo resta.
-function bindScrollEdge(box: HTMLElement): void {
+// contenuto si riscrive, il nodo resta. Lo usano anche le tabelle dei dettagli di /crescita (.card-table).
+export function bindScrollEdge(box: HTMLElement): void {
   const edge = (): void => {
     box.toggleAttribute("data-more", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
   };

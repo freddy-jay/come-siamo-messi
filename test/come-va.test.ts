@@ -17,11 +17,8 @@ import {
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
 import {
   comeVaWords,
-  gdpChange,
   governmentFor,
   governmentSpan,
-  growthCaption,
-  growthFigures,
   lastObservedIndex,
   quarterPeriod,
   sharedEnd,
@@ -261,29 +258,6 @@ void test("pressione fiscale: Italia e UE-27 confrontate sugli stessi anni, e la
   assert.ok(lead.more.includes(`il ${common} è l’ultimo anno con i dati di tutti e due`), `la frase lo dice: ${lead.more}`);
 });
 
-// /crescita (D38): ogni linea riparte da 100 all'inizio del governo scelto, quindi 102,6 vuol dire
-// +2,6%: la risposta della scheda e l'indice ricalcolato escono dallo stesso numero.
-void test("crescita: la risposta è l'indice ricalcolato a 100 sul punto zero del governo, meno 100", async () => {
-  const snapshot = await comeVaSnapshot();
-  const periods = snapshot.gdp.quarters.map(quarterPeriod);
-  const government = must(
-    GOVERNMENTS.find(item => item.id === "meloni"),
-    "governo Meloni"
-  );
-  const span = must(governmentSpan(GOVERNMENTS, periods, government), "tratto trimestrale del governo Meloni");
-  const italy = must(snapshot.gdp.series["IT"], "PIL dell'Italia");
-  const change = must(gdpChange(snapshot, "IT", span), "variazione del PIL italiano");
-  const rebased = (must(italy[change.end], "ultimo PIL") / must(italy[span.base], "PIL al punto zero")) * 100;
-  assert.ok(Math.abs(rebased - 100 - change.value) < 1e-9);
-  const answer = must(growthFigures(italian, "it-IT", snapshot, "meloni").answer, "risposta della scheda");
-  assert.equal(answer.value, `+${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rebased - 100)}%`);
-  // La didascalia spiega l'indice con un esempio fisso: la cifra vera sta già nella risposta e in
-  // fondo alla linea, e una terza volta nella stessa scheda era troppo (SITO-74).
-  const caption = must(growthCaption(italian, snapshot, "meloni"), "didascalia della scheda");
-  assert.ok(caption.includes("105 vuol dire +5%"), caption);
-  assert.ok(!caption.includes(answer.value), `la didascalia non ripete la risposta: ${caption}`);
-});
-
 // La domanda di una pagina in NAV_LINKS, letta dal sorgente del menu.
 function navQuestion(nav: string, href: string): string {
   const entry = nav.indexOf(`href: "${href}",`);
@@ -300,10 +274,11 @@ function pageHeading(html: string): string | undefined {
 // Il titolo di ogni pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
 // arriva dal menu ritrova la domanda che ha scelto. Il titolo della scheda dice invece che cosa
 // mostra il grafico, e non ripete la domanda della pagina.
-void test("il titolo di /lavoro, /crescita e /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
+void test("il titolo di /lavoro e /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   const module = await readFile(new URL("../src/site/come-va.ts", import.meta.url), "utf8");
-  for (const page of ["lavoro", "crescita", "pressione-fiscale"]) {
+  // /crescita è sul modello A2 dal 29 ottobre 2026: il suo titolo lo controlla test/growth.test.ts.
+  for (const page of ["lavoro", "pressione-fiscale"]) {
     const question = navQuestion(nav, `/${page}`);
     const italian = await readFile(new URL(`../public/${page}.html`, import.meta.url), "utf8");
     const english = await readFile(new URL(`../public/en/${page}.html`, import.meta.url), "utf8");

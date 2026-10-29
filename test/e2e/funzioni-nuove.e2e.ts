@@ -1,7 +1,7 @@
 // Le funzioni nuove sulle pagine che esistono già, arrivate con l'integrazione c488ad51 (docs/comportamento-atteso.md):
 // il percorso «Il bilancio in 4 domande» (SITO-82…87, #51), la scheda a punti di /europa e le linee di
 // contesto della sua serie storica (EUR-22…25, #52), una nota per ogni salto delle serie su /pensioni,
-// /debito-pubblico, /lavoro e /crescita (PEN-31…33, DEB-26…27, LAV-14, CRE-14…15, #53) e la riga per
+// /debito-pubblico e /lavoro (PEN-31…33, DEB-26…27, LAV-14, #53; CRE-14…15 ritirati con /crescita sul modello A2) e la riga per
 // abitante della home (HOME-43…45, #53). Le cifre attese si calcolano qui dagli snapshot di public/data/,
 // scritti a mano e non con i modelli del sito, così un errore del sito non si copia nel test.
 import assert from "node:assert/strict";
@@ -763,8 +763,7 @@ function chartNotesIn(): readonly ChartReading[] {
   const library: unknown = Reflect.get(window, "echarts");
   const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
   const list = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : []);
-  // La nota di /crescita è corta («T2 2020: −12,5%»): niente «in un trimestre», lo dice il nome del grafico.
-  const pattern = / in (un anno|un trimestre|one year|one quarter)$|^[TQ][1-4] \d{4}: \S+%$/;
+  const pattern = / in (un anno|un trimestre|one year|one quarter)$/;
   const readings: ChartReading[] = [];
   for (const node of document.querySelectorAll("[_echarts_instance_]")) {
     const instance: unknown =
@@ -862,22 +861,6 @@ const labourNote = ((): ExpectedNote => {
   return { year: Number(key.slice(0, 4)), text: `${quarterName(key)}: ${sign(step.change)}${people} in un trimestre` };
 })();
 
-// Il calo percentuale più forte fra due trimestri consecutivi dell'indice del PIL dell'Italia.
-const growthNote = ((): ExpectedNote => {
-  const series = comeVa.gdp.series["IT"] ?? [];
-  let best: { index: number; change: number } | null = null;
-  for (let index = 1; index < series.length; index += 1) {
-    const before = series[index - 1];
-    const after = series[index];
-    if (before === null || before === undefined || after === null || after === undefined || !(before > 0)) continue;
-    const change = ((after - before) / before) * 100;
-    if (change < 0 && (best === null || change < best.change)) best = { index, change };
-  }
-  const key = best === null ? undefined : comeVa.gdp.quarters[best.index];
-  if (best === null || key === undefined) throw new E2EError("come-va.json: il PIL dell'Italia non scende mai fra due trimestri");
-  return { year: Number(key.slice(0, 4)), text: `${quarterName(key)}: ${sign(best.change)}${italian(Math.abs(best.change), 1)}%` };
-})();
-
 // Una nota in italiano sta nel testo uguale all'atteso; in inglese si controlla la forma e l'anno (le parole sono tradotte).
 function assertOneNote(
   notes: readonly ChartReading[],
@@ -894,7 +877,7 @@ function assertOneNote(
   if (lang === "it") assert.equal(text, plain(expected.text), `${where}: il testo della nota`);
   else
     assert.ok(
-      text.includes(String(expected.year)) && (/ in one (year|quarter)$/.test(text) || /^Q[1-4] \d{4}: \S+%$/.test(text)),
+      text.includes(String(expected.year)) && / in one (year|quarter)$/.test(text),
       `${where}: la nota inglese dice l'anno ${expected.year}: «${text}»`
     );
   assert.equal(
@@ -1016,40 +999,6 @@ for (const lang of ["it", "en"] as const) {
     }
   );
 }
-
-for (const lang of ["it", "en"] as const) {
-  check(
-    run,
-    "CRE-14",
-    `/crescita?governo=conte-ii (${lang}): sulla linea dell'Italia c'è una sola nota, sul calo più forte del PIL fra due trimestri`,
-    async ({ open }) => {
-      const page = await open("/crescita?governo=conte-ii", { lang, width: 1280, height: 800 });
-      await openAllDetails(page);
-      assertOneNote(await pageNotes(page), growthNote, lang, "/crescita, Conte II");
-    }
-  );
-}
-
-check(
-  run,
-  "CRE-15",
-  "/crescita?governo=conte-i: il grafico non contiene i due trimestri del calo, quindi nessuna nota e nessuna «Nota sul grafico» nella didascalia",
-  async ({ open }) => {
-    const page = await open("/crescita?governo=conte-i", { width: 1280, height: 800 });
-    await settle(page);
-    const charts = await pageNotes(page);
-    assert.deepEqual(
-      charts.flatMap(chart => chart.notes),
-      [],
-      "nessuna nota"
-    );
-    for (const chart of charts)
-      assert.ok(
-        !chart.aria.includes("Nota sul grafico") && !chart.caption.includes("Nota sul grafico"),
-        "né il nome del grafico né la didascalia parlano di una nota"
-      );
-  }
-);
 
 // ─── Home: la riga per abitante (#53) ────────────────────────────────────────────────────────
 

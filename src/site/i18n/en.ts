@@ -1214,11 +1214,7 @@ export const EN: Readonly<Record<string, string>> = {
     "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
   "Nell’UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
     "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
-  "Ogni linea parte da 100 al primo trimestre disponibile: 105 vuol dire +5%.": "Every line starts at 100 in the first available quarter: 105 means +5%.",
-  "Ogni linea parte da 100 all’inizio del governo scelto: 105 vuol dire +5%.":
-    "Every line starts at 100 when the chosen government took office: 105 means +5%.",
   "… altre {0} …": "… {0} more …",
-  "Indice ricalcolato dal portale sul PIL Eurostat a prezzi costanti.": "Index recalculated by the portal from Eurostat GDP at constant prices.",
   "Il {0} italiano è nei dettagli.": "Italy’s {0} figure is in the details.",
   "Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al {0}, ultimo anno con i dati di tutte e due.":
     "Taxes and contributions as % of GDP (Eurostat); the difference in points is the portal’s. Italy and EU-27 up to {0}, the last year with data for both.",
@@ -1231,21 +1227,12 @@ export const EN: Readonly<Record<string, string>> = {
     "The portal’s chronology of governments starts in June 2001: earlier periods have no government in the table.",
   "{0} Il grafico va dal {1} al {2}; i valori sono nella tabella dei dettagli.":
     "{0} The chart runs from {1} to {2}; the values are in the table in the details.",
-  "Di quanto è cresciuto il PIL con questo governo?": "How much has GDP grown under this government?",
-  "Il grafico prende l’indice del PIL di Eurostat (a prezzi costanti, destagionalizzato, 2015 = 100) e lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto: così tutte le linee partono dallo stesso punto e la distanza da 100 è la crescita. In tabella i valori come li pubblica Eurostat.":
-    "The chart takes Eurostat’s GDP index (constant prices, seasonally adjusted, 2015 = 100) and the portal recalculates it so that every country equals 100 in the last full quarter before the chosen government took office: all lines start from the same point and the distance from 100 is the growth. The table shows the values as Eurostat publishes them.",
-  "PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.": "GDP at constant prices, index 2015 = 100, as published by Eurostat.",
   "Di quanto è cambiata la pressione fiscale con questo governo?": "How much has the tax burden changed under this government?",
   "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia dell’UE-27 la calcola il portale.":
     "This is the tax burden computed by Eurostat with the same rules for every country: the ISTAT figure may differ by a few tenths. The portal computes the difference in points between the last full year before the government took office and the last year with data for both Italy and the EU-27.",
   "è cresciuto {0}{1}": "grew by {0}{1}",
   "è calato {0}{1}": "fell by {0}{1}",
   "è rimasto fermo": "was flat",
-  "Nello stesso periodo il PIL dell’UE-27 {0}.": "Over the same period EU-27 GDP {0}.",
-  "Il PIL dell’UE-27, fino al {0}, {1}.": "EU-27 GDP, up to {0}, {1}.",
-  "{0}, con il {1},": "{0}, under the {1},",
-  "il PIL italiano (prodotto interno lordo: il valore di tutto ciò che il paese produce) {0}.":
-    "Italian GDP (gross domestic product: the value of everything the country produces) {0}.",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
   "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
   "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",
@@ -1867,8 +1854,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
     'The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
   "Eurostat, indagine sulle forze di lavoro": "Eurostat, labour force survey",
-  "Eurostat, conti nazionali trimestrali": "Eurostat, quarterly national accounts",
-  "UE-27, stesso calcolo": "EU-27, same calculation",
   "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
   "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
   "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country.",
@@ -2010,13 +1995,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Nota sul grafico: dal {0} al {1} la quota scende di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} the share falls by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
   "{0}: {1} in un trimestre": "{0}: {1} in one quarter",
-  "{0}: {1}": "{0}: {1}",
   "Nota sul grafico: dal {0} al {1} gli occupati salgono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} the number of employed people rises by {2}, the largest change between two quarters in the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} gli occupati scendono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} the number of employed people falls by {2}, the largest change between two quarters in the series (a portal calculation).",
-  "Nota sul grafico: dal {0} al {1} il PIL dell’Italia scende {2}{3}%, il calo più forte fra due trimestri della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} Italy’s GDP falls by {2}{3}%, the sharpest fall between two quarters in the series (a portal calculation).",
   "Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.":
     "Employed, 15-64 (Eurostat). Pick a government from the menu or on the chart; change and note: portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
@@ -2289,5 +2271,58 @@ export const EN: Readonly<Record<string, string>> = {
   "Interessi autorizzati dal bilancio dello Stato, anno per anno": "Interest authorised by the State budget, year by year",
   "Autorizzati dallo Stato": "Authorised by the State",
   "In euro il debito è passato da {0} a {1}. In percentuale del PIL da {2} a {3}, con il salto più grande nel {4}.":
-    "In euros the debt went from {0} to {1}. As a percentage of GDP from {2} to {3}, with the largest step in {4}."
+    "In euros the debt went from {0} to {1}. As a percentage of GDP from {2} to {3}, with the largest step in {4}.",
+  "primo trimestre {0}": "first quarter of {0}",
+  "secondo trimestre {0}": "second quarter of {0}",
+  "terzo trimestre {0}": "third quarter of {0}",
+  "quarto trimestre {0}": "fourth quarter of {0}",
+  "1\u00a0mese": "1\u00a0month",
+  "{0}\u00a0mesi": "{0}\u00a0months",
+  "Tra il {0} e il {1} il prodotto interno lordo (PIL) reale italiano è cresciuto {2}{3}; nell’UE-27 {4}{5}.":
+    "Between the {0} and the {1}, Italian real gross domestic product (GDP) grew by {2}{3}; in the EU-27 it grew by {4}{5}.",
+  "Tra il {0} e il {1} il prodotto interno lordo (PIL) reale italiano {2}; nell’UE-27 {3}.":
+    "Between the {0} and the {1}, Italian real gross domestic product (GDP) {2}; in the EU-27 it {3}.",
+  "Nel {0} il PIL reale italiano supera quel livello {1}{2}.": "In {0} Italian real GDP is {1}{2} above that level.",
+  "Nel {0} il PIL reale italiano è sotto quel livello {1}{2}.": "In {0} Italian real GDP is {1}{2} below that level.",
+  "L’UE-27 c’era tornata nel {0}.": "The EU-27 had got back there in {0}.",
+  "L’UE-27 non ci è ancora tornata.": "The EU-27 has not got back there yet.",
+  "L’UE-27 non è mai scesa sotto quel livello.": "The EU-27 never fell below that level.",
+  "Il PIL reale italiano torna sopra il livello del {0} nel": "Italian real GDP got back above its {0} level in",
+  "Il PIL reale italiano, rispetto al livello del {0}": "Italian real GDP compared with its {0} level",
+  "Non ancora tornato": "Not back yet",
+  "Mai sceso sotto": "Never fell below",
+  "Posizione dell’Italia fra i {0} paesi UE, dal {1} al {2}": "Italy’s place among the {0} EU countries, {1} to {2}",
+  "In ordine dalla crescita più alta, che non vuol dire migliore. In testa: {0}, {1}.":
+    "Ordered from the highest growth, which does not mean the best. At the top: {0}, {1}.",
+  "La parte bassa della classifica: {0} paesi su {1}": "The lower part of the ranking: {0} of {1} countries",
+  "I {0} paesi cresciuti meno e l’Italia, su {1}": "The {0} countries that grew least, and Italy, out of {1}",
+  "Mostra solo {0} paesi": "Show only {0} countries",
+  "Mostra tutti i {0} paesi": "Show all {0} countries",
+  "Tutti i {0} paesi UE, dalla crescita più bassa alla più alta": "All {0} EU countries, from the lowest growth to the highest",
+  "Periodi in cui la variazione del PIL italiano è stata più bassa di quella dell’UE-27": "Terms in which Italian GDP changed less than EU-27 GDP",
+  "In tutti i periodi la variazione italiana è stata più bassa.": "In every term the Italian change was lower.",
+  "L’eccezione è il periodo del governo {0}.": "The exception is the {0} government’s term.",
+  "Le eccezioni sono i periodi dei governi {0}.": "The exceptions are the terms of the {0} governments.",
+  "{0} → in carica · {1} fino al {2}": "{0} → in office · {1} until {2}",
+  "{0} → {1} · {2}": "{0} → {1} · {2}",
+  "Periodo troppo breve per un confronto fra trimestri.": "Term too short for a comparison between quarters.",
+  "Confronto fra il {0} e il {1} · periodo parziale": "Comparison between {0} and {1} · partial term",
+  "Confronto fra il {0} e il {1}": "Comparison between {0} and {1}",
+  "Divario non calcolabile.": "Gap cannot be calculated.",
+  "Italia meno UE-27: {0}": "Italy minus EU-27: {0}",
+  "Italia, dal {0} al {1}": "Italy, {0} to {1}",
+  "variazione cumulata del PIL reale: calcolo del portale": "cumulative change in real GDP: portal calculation",
+  "PIL reale, indice {0} = 100: calcolo del portale sull’indice Eurostat. Dal trimestre più recente.":
+    "Real GDP, index {0} = 100: portal calculation on the Eurostat index. From the most recent quarter.",
+  "Variazione del PIL reale, %: calcolo del portale.": "Change in real GDP, %: portal calculation.",
+  "Variazione del PIL reale dal {0} al {1}, %: calcolo del portale. Dalla più alta.":
+    "Change in real GDP from {0} to {1}, %: portal calculation. From the highest.",
+  Variazione: "Change",
+  "Variazione del PIL reale fra i trimestri confrontati, %, e divario in punti percentuali: calcolo del portale. In ordine di tempo.":
+    "Change in real GDP between the quarters compared, %, and gap in percentage points: portal calculation. In chronological order.",
+  Trimestri: "Quarters",
+  Durata: "Length",
+  Divario: "Gap",
+  "{0} (in carica)": "{0} (in office)",
+  "Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.": "The chart is not available right now. Reload the page to try again."
 };

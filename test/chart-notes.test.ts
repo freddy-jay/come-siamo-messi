@@ -1,16 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import {
-  chartNoteCaption,
-  debtShareNote,
-  denseYears,
-  growthFallNote,
-  labourEmployedNote,
-  largestStep,
-  pensionsSpendNote,
-  quarterlyFall
-} from "../src/site/chart-notes.ts";
+import { chartNoteCaption, debtShareNote, denseYears, labourEmployedNote, largestStep, pensionsSpendNote } from "../src/site/chart-notes.ts";
 import { moneyFormatters, perResidentLine, perResidentMethod, spendingPerResident, translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { comeVaWords, quarterPeriod } from "../src/site/come-va-model.ts";
@@ -59,11 +50,6 @@ void test("largestStep sceglie la variazione più ampia e salta i passi che tocc
     ),
     { years: [2000, 2001, 2002], values: [1, null, 3] }
   );
-});
-
-void test("quarterlyFall trova il calo percentuale più forte e niente se la serie non scende", () => {
-  assert.deepEqual(quarterlyFall([100, 90, 99, 98]), { index: 1, change: -10 });
-  assert.equal(quarterlyFall([100, 101, 102]), null);
 });
 
 void test("la nota della spesa pensionistica è la variazione più ampia fra due anni, in euro come pubblicati", () => {
@@ -122,24 +108,6 @@ void test("la nota degli occupati è la variazione più ampia fra due trimestri"
       ? `${(Math.abs(best.change) / 1000).toFixed(1).replace(".", ",")}\u00a0mln`
       : `${Math.round(Math.abs(best.change))}\u00a0mila`;
   assert.equal(note.text, `T${quarter} ${year}: ${best.change > 0 ? "+" : "−"}${amount} in un trimestre`);
-  assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
-});
-
-void test("la nota del PIL è il calo percentuale più forte fra due trimestri dell'Italia", () => {
-  const data = snapshot("come-va.json", isComeVaSnapshot);
-  const series = data.gdp.series["IT"] ?? [];
-  let best = { index: -1, change: 0 };
-  series.forEach((value, index) => {
-    const before = series[index - 1];
-    if (index === 0 || value == null || before == null) return;
-    const change = (value / before - 1) * 100;
-    if (change < best.change) best = { index, change };
-  });
-  const note = growthFallNote(IT, { words: comeVaWords(IT, "it-IT"), period: quarterPeriod }, data);
-  assert.ok(note !== null);
-  assert.equal(note.key, data.gdp.quarters[best.index]);
-  assert.ok(note.text.endsWith(`: −${Math.abs(best.change).toFixed(1).replace(".", ",")}%`), note.text);
-  assert.match(note.aria, /fra due trimestri/);
   assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
 });
 

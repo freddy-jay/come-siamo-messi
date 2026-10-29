@@ -1,5 +1,6 @@
-// Pagine "Come va l'Italia?": lavoro, crescita e pressione fiscale, con i governi in carica
-// come fasce sullo sfondo del grafico. Montato da app.js su [data-come-va="lavoro|crescita|fisco"].
+// Pagine "Come va l'Italia?": lavoro e pressione fiscale, con i governi in carica come fasce sullo
+// sfondo del grafico. Montato da app.js su [data-come-va="lavoro|fisco"]. /crescita è passata al
+// modello A2 il 29 ottobre 2026 e ha il suo modulo (growth-page.ts, growth-model.ts).
 // Dati: /data/come-va.json (Eurostat, fonte esterna a BDAP); la cronologia dei governi è la
 // stessa di analyses.json. Regola della pagina: i livelli sono della fonte; l'attribuzione di un
 // periodo a un governo e ogni variazione "durante il governo X" sono calcoli dichiarati del portale.
@@ -9,12 +10,9 @@ import {
   comeVaWords,
   date,
   DAY,
-  growthCaption,
   governmentAt,
   governmentFor,
   governmentSpan,
-  growthFigures,
-  growthLead,
   LABOUR_KEYS,
   labourCaption,
   labourFigures,
@@ -59,7 +57,7 @@ import {
   yearAxisLabel,
   yearLabels
 } from "./chart-theme.ts";
-import { chartNoteCaption, growthFallNote, labourEmployedNote, type ChartNote } from "./chart-notes.ts";
+import { chartNoteCaption, labourEmployedNote, type ChartNote } from "./chart-notes.ts";
 import { must, mustBe } from "./errors.ts";
 import { glossaryLink } from "./glossary.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
@@ -188,21 +186,19 @@ interface EndLabel {
   readonly strong: boolean;
 }
 
-// Le serie per paese di /crescita e /pressione-fiscale hanno la stessa forma: qui interessa
-// solo il campo che le contiene.
+// Le serie per paese di /pressione-fiscale: qui interessa solo il campo che le contiene.
 interface SeriesBlock {
   readonly series: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
-// La scheda condivisa da /crescita e /pressione-fiscale: cambiano i dati, i testi e il modo
-// di calcolare la risposta, non il disegno.
+// La scheda leggera di /pressione-fiscale (fino al 29 ottobre 2026 la usava anche /crescita, ora sul
+// modello A2 in growth-page.ts): i dati, i testi e il modo di calcolare la risposta arrivano da chi la
+// monta.
 interface EuropeCardOptions {
   readonly block: SeriesBlock;
   readonly periods: readonly Period[];
   readonly annual: boolean;
   readonly title: string;
-  // true: ogni linea ricalcolata a 100 sul punto zero del governo scelto (/crescita).
-  readonly rebase: boolean;
   readonly format: (value: number) => string;
   // L'asse dei valori: l'unità una volta in cima («indice», «% del PIL») e le tacche nude.
   readonly axis: ValueAxisFormat;
@@ -279,7 +275,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
   const writeGovernment = (id: string): void => {
     writeChoice("governo", id === current.id ? null : id);
   };
-  const { one, whole, tick, people, percent, percentDelta, periodLabel, governmentName } = comeVaWords(t, locale);
+  const { one, whole, tick, people, percent, periodLabel, governmentName } = comeVaWords(t, locale);
   // L'asse delle persone (la serie è in migliaia): «mln» una volta in cima e le tacche in milioni
   // quando la serie supera il milione, altrimenti «mila». Prima ogni tacca diceva «23,5 mln».
   const peopleAxis = (high: number): ValueAxisFormat =>
@@ -803,7 +799,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     periods,
     annual,
     title,
-    rebase,
     format,
     axis,
     endValue,
@@ -882,22 +877,14 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       const end = span ? comparisonEnd(span) : -1;
       const noteIndex = note === null ? -1 : periods.findIndex(period => period.key === note.key);
       const noteShown = note !== null && span !== null && noteIndex - 1 >= span.base && noteIndex <= end;
-      // Il valore disegnato: quello della fonte o, su /crescita, l'indice ricalcolato a 100 sul punto
-      // zero del governo (calcolo del portale, la didascalia lo dice). Senza il punto zero un paese
-      // non si può ricalcolare e la sua linea non c'è.
-      const valueAt = (geo: string, index: number, base: number): number | null => {
-        const value = seriesOf(geo)[index];
-        if (value == null) return null;
-        if (!rebase) return value;
-        const start = seriesOf(geo)[base];
-        return start == null || start === 0 ? null : (value / start) * 100;
-      };
+      // Il valore disegnato, quello della fonte. Un paese senza il dato del punto zero non ha la linea.
+      const valueAt = (geo: string, index: number): number | null => seriesOf(geo)[index] ?? null;
       if (chart && span) {
         chart.clear();
         const window = periods.slice(span.base, end + 1);
         const last = window.length - 1;
-        const drawn = geos.filter(geo => valueAt(geo, span.base, span.base) != null);
-        const lineOf = (geo: string): (number | null)[] => window.map((_, j) => valueAt(geo, span.base + j, span.base));
+        const drawn = geos.filter(geo => valueAt(geo, span.base) != null);
+        const lineOf = (geo: string): (number | null)[] => window.map((_, j) => valueAt(geo, span.base + j));
         const lastOf = (geo: string): number => lastObservedIndex(lineOf(geo), last);
         // Il nome alla fine di ogni linea con il suo valore (D38: etichette sul grafico, nessuna
         // legenda): «Italia +2,6%», «UE-27 +4,0%».
@@ -968,8 +955,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             { unit: axis.unit, tick: axis.tick }
           ),
           // La linea dell'Italia è più spessa e passa sopra (z più alto); l’UE-27 è tratteggiata e
-          // grigia, l'area euro punteggiata. Su /crescita il filo a 100 è il punto di partenza di
-          // tutte le linee.
+          // grigia, l'area euro punteggiata.
           series: drawn.map((geo): EChartsSeries => ({
             id: geo,
             name: geoLabel(geo),
@@ -998,10 +984,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
                       ...(italyEnd >= 0 ? (pickedPoint(italyEnd, lineOf("IT")[italyEnd])?.data ?? []) : [])
                     ]
                   }
-                : undefined,
-            markLine:
-              geo === "IT" && rebase
-                ? { silent: true, symbol: "none", label: { show: false }, lineStyle: structureLine(theme.baseline), data: [{ yAxis: 100 }] }
                 : undefined
           }))
         });
@@ -1055,8 +1037,7 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
             `<button type="button" data-remove-geo="${geo}" aria-label="${escapeHtml(t`Togli ${geoLabel(geo)} dal grafico`)}">${escapeHtml(geoLabel(geo))} <span aria-hidden="true">×</span></button>`
         )
         .join("");
-      // La tabella ha tutti i periodi, come li pubblica Eurostat (su /crescita l'indice 2015 = 100,
-      // non quello ricalcolato): le righe del governo scelto sono marcate.
+      // La tabella ha tutti i periodi, come li pubblica Eurostat: le righe del governo scelto sono marcate.
       const rows = [...periods]
         .map((period, index) => ({ period, index }))
         .reverse()
@@ -1123,38 +1104,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
     if (chart) keepFitted({ chart, render }, chartNode);
   };
 
-  if (page === "crescita") {
-    const G = snapshot.gdp,
-      periods = G.quarters.map(quarterPeriod);
-    europeCard({
-      block: G,
-      periods,
-      annual: false,
-      datasets: ["gdp"],
-      // Il titolo della scheda è la domanda a cui risponde il grafico (D38); la domanda della pagina
-      // sta già nel titolo della pagina.
-      title: t`Di quanto è cresciuto il PIL con questo governo?`,
-      rebase: true,
-      // Un decimale sempre: senza il minimo la stessa colonna alternava "102" e "102,2" e le
-      // unità finivano incolonnate sotto i decimi.
-      format: value => one.format(value),
-      axis: { unit: t`indice`, tick: value => tick.format(value), value: value => one.format(value) },
-      // L'indice ricalcolato meno 100 è la variazione: 102,6 → «+2,6%».
-      endValue: value => percentDelta(value - 100),
-      // La didascalia dice come leggere l'indice con il numero vero dell'Italia: 102,6 vuol dire +2,6%.
-      captionFor: governmentId => growthCaption(t, snapshot, governmentId),
-      note: growthFallNote(t, noteTools, snapshot),
-      methodNote: t`Il grafico prende l’indice del PIL di Eurostat (a prezzi costanti, destagionalizzato, 2015 = 100) e lo ricalcola dal portale perché ogni paese valga 100 nell’ultimo trimestre concluso prima dell’insediamento del governo scelto: così tutte le linee partono dallo stesso punto e la distanza da 100 è la crescita. In tabella i valori come li pubblica Eurostat.`,
-      sourceName: t`Eurostat, conti nazionali trimestrali`,
-      tableCaption: t`PIL a prezzi costanti, indice 2015 = 100, come pubblicato da Eurostat.`,
-      comparisonEnd: span => span.end,
-      // Le cifre escono dalla funzione che le scrive nell'HTML per la prima resa (growthFigures, con
-      // scripts/build-leads.ts).
-      figuresFor: government => growthFigures(t, locale, snapshot, government.id),
-      leadFor: governmentId => growthLead(t, locale, snapshot, governmentId)
-    });
-  }
-
   if (page === "fisco") {
     const T = snapshot.taxes,
       periods = T.years.map(yearPeriod);
@@ -1164,7 +1113,6 @@ export function mountComeVa(root: Element, snapshot: ComeVaSnapshot, { t, locale
       annual: true,
       datasets: ["taxes"],
       title: t`Di quanto è cambiata la pressione fiscale con questo governo?`,
-      rebase: false,
       format: percent,
       axis: { unit: t`% del PIL`, tick: value => tick.format(value), value: value => one.format(value) },
       endValue: percent,

@@ -5,8 +5,8 @@
 // Regola del contenuto (AGENTS.md, «mai dire più di quanto dicono i dati»): la nota dice che cosa fa
 // il dato, calcolato qui dallo snapshot, e non nomina una causa. Una causa si potrebbe nominare solo
 // se la scrive la fonte ufficiale nel dataset stesso o nelle sue note ufficiali, con il collegamento
-// nei dettagli; oggi nessuna delle quattro serie qui sotto la porta (spr_exp_pens, gov_10dd_edpt1,
-// lfsi_emp_q e namq_10_gdp non hanno note sul punto scelto), quindi nessuna nota nomina una causa.
+// nei dettagli; oggi nessuna delle tre serie qui sotto la porta (spr_exp_pens, gov_10dd_edpt1
+// e lfsi_emp_q non hanno note sul punto scelto), quindi nessuna nota nomina una causa.
 //
 // La differenza fra due anni (o due trimestri) pubblicati è un calcolo del portale: la didascalia
 // della scheda lo dice accanto al grafico (chartNoteCaption), e il nome del grafico lo ripete per
@@ -15,7 +15,7 @@
 // Foglia senza DOM e senza stato, come leads.ts: la caricano il browser e i test. t e i formattatori
 // arrivano come parametri.
 import { compactMoney, type MoneyFormatters } from "./leads.ts";
-// Le parole e i trimestri di /lavoro e /crescita arrivano da chi chiama (come-va.ts, i test): importarli
+// Le parole e i trimestri di /lavoro arrivano da chi chiama (come-va.ts, i test): importarli
 // qui da come-va-model.ts li porterebbe anche su /pensioni e /debito-pubblico, che non li usano.
 import type { ComeVaWords, Period } from "./come-va-model.ts";
 import type { ComeVaSnapshot, DebtSnapshot, PensionsSnapshot, Translate } from "./types.ts";
@@ -154,47 +154,4 @@ export function labourEmployedNote(t: Translate, { words, period: quarterPeriod 
         ? t`Nota sul grafico: dal ${periodLabel(quarterPeriod(before))} al ${label} gli occupati salgono di ${people(step.change)}, la variazione più ampia fra due trimestri della serie (calcolo del portale).`
         : t`Nota sul grafico: dal ${periodLabel(quarterPeriod(before))} al ${label} gli occupati scendono di ${people(step.change)}, la variazione più ampia fra due trimestri della serie (calcolo del portale).`
   };
-}
-
-// /crescita, la linea dell'Italia. Serie: come-va.json, gdp.series.IT (Eurostat, namq_10_gdp, PIL in
-// volume, indice 2015 = 100, destagionalizzato). La nota: il calo più forte fra due trimestri
-// consecutivi, in percentuale (l'indice è sempre positivo, e la percentuale non cambia quando la
-// scheda ricalcola la linea a 100 sul punto zero del governo). Il calo e non la variazione più ampia:
-// il passo più ampio della serie è il rimbalzo del trimestre dopo, che da solo, senza il calo, direbbe
-// metà della storia. La scheda mostra la nota solo se il grafico del governo scelto contiene i due
-// trimestri.
-export function growthFallNote(t: Translate, { words, period: quarterPeriod }: ComeVaNoteTools, data: ComeVaSnapshot): ChartNote | null {
-  const series = data.gdp.series["IT"];
-  if (series === undefined) return null;
-  const step = quarterlyFall(series);
-  const quarter = step === null ? undefined : data.gdp.quarters[step.index];
-  const previous = step === null ? undefined : data.gdp.quarters[step.index - 1];
-  if (step === null || quarter === undefined || previous === undefined) return null;
-  const { one, percentDelta, periodLabel, ofArticle } = words;
-  const fall = Math.abs(step.change);
-  const period = quarterPeriod(quarter);
-  const label = periodLabel(period);
-  return {
-    key: quarter,
-    year: period.year,
-    // Corta, su una riga sola: accanto al punto, in fondo all'asse, il testo lungo andava a capo e la
-    // seconda riga finiva sulla linea dell'asse. «In un trimestre» lo dice la frase dello screen reader.
-    text: t`${label}: ${percentDelta(step.change)}`,
-    aria: t`Nota sul grafico: dal ${periodLabel(quarterPeriod(previous))} al ${label} il PIL dell’Italia scende ${ofArticle(fall)}${one.format(fall)}%, il calo più forte fra due trimestri della serie (calcolo del portale).`
-  };
-}
-
-// Il calo percentuale più forte fra due trimestri consecutivi di un indice: change è la variazione in
-// percento sul trimestre prima, index il trimestre d'arrivo. Un passo che tocca un buco non conta.
-// null se la serie non scende mai.
-export function quarterlyFall(values: readonly (number | null)[]): SeriesStep | null {
-  let best: SeriesStep | null = null;
-  for (let index = 1; index < values.length; index += 1) {
-    const before = values[index - 1];
-    const after = values[index];
-    if (before == null || after == null || !(before > 0) || !Number.isFinite(after)) continue;
-    const change = ((after - before) / before) * 100;
-    if (change < 0 && (best === null || change < best.change)) best = { index, change };
-  }
-  return best;
 }

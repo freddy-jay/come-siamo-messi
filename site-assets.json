@@ -106,6 +106,8 @@
   "fonts/titillium-web-latin-ext-600.woff2",
   "fonts/titillium-web-latin-ext-700.woff2",
   "glossary.js",
+  "growth-model.js",
+  "growth-page.js",
   "home-model.js",
   "home-page.js",
   "i18n/en.js",

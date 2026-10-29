@@ -58,6 +58,8 @@
 !/public/budget-items.js
 !/public/debt-model.js
 !/public/debt-page.js
+!/public/growth-model.js
+!/public/growth-page.js
 !/public/home-model.js
 !/public/answer-bars.js
 !/public/series-break.js

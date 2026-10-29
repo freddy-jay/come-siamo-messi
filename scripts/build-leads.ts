@@ -16,21 +16,13 @@
 //
 // Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
-// LEAD_WIDTHS con quel nome (le quattro tappe della scala di /viaggio-di-un-euro).
+// LEAD_WIDTHS con quel nome (le quattro tappe della scala di /viaggio-di-un-euro). Allo stesso modo una
+// classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
+// seguito da class="…", scritta dalla voce di LEAD_CLASSES.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import {
-  growthCaption,
-  growthFigures,
-  growthLead,
-  labourCaption,
-  labourFigures,
-  labourLead,
-  taxCaption,
-  taxFigures,
-  taxLead
-} from "../src/site/come-va-model.ts";
+import { labourCaption, labourFigures, labourLead, taxCaption, taxFigures, taxLead } from "../src/site/come-va-model.ts";
 import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
@@ -62,6 +54,7 @@ import {
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
 import {
+  type ComeVaSnapshot,
   type SnapshotGuard,
   type Translate,
   isCatalogIndexSnapshot,
@@ -98,6 +91,7 @@ import {
 } from "../src/site/insights-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
+import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -185,8 +179,18 @@ function debtLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale, lang }: LeadContext) => read(t, moneyFormatters(locale), lang, debtData())?.[key] ?? null]));
 }
 
+// /crescita sul modello A2, come il debito: frasi, cifre, larghezze e classi delle barre da growthTexts,
+// growthWidths e growthClasses di src/site/growth-model.ts, che usa anche il browser. Le chiavi si
+// leggono in italiano.
+function growthLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): ComeVaSnapshot => snapshot("come-va.json", isComeVaSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
+  ...growthLeads(growthTexts),
   pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
   ...debtLeads(debtTexts),
   wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
@@ -206,13 +210,10 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
   "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot)),
-  // /lavoro, /crescita, /pressione-fiscale: il governo e il periodo in tondo, la risposta in
-  // grassetto e il confronto UE-27 dopo, per il governo in carica (l'ultimo della cronologia).
+  // /lavoro, /pressione-fiscale: il governo e il periodo in tondo, la risposta in grassetto e il
+  // confronto UE-27 dopo, per il governo in carica (l'ultimo della cronologia).
   "labour-intro": ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   labour: ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
-  "growth-intro": ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
-  growth: ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
-  "growth-more": ({ t, locale }) => growthLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
   "tax-intro": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
@@ -270,12 +271,10 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
   "litre-product": context => journeyFigures(context)?.litre.product ?? null,
   "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
-  // /lavoro, /crescita, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
+  // /lavoro, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
   ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "labour-caption": ({ t }) => labourCaption(t, "employed"),
-  // /crescita e /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
-  ...lightCardLeads("growth-card", ({ t, locale }) => growthFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  "growth-caption": ({ t }) => growthCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
+  // /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
   // /europa e /debito-pubblico: la didascalia della classifica, sotto le barre della sagoma.
@@ -321,7 +320,15 @@ export const LEADS: Readonly<Record<string, Lead>> = {
 export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])),
   ...homeLeads(homeWidths),
-  ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data))
+  ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
+  ...growthLeads((_t, _locale, data) => growthWidths(data))
+};
+
+// Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita, dove la riga
+// dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
+// class="…", e solo quel valore si riscrive.
+export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
+  ...growthLeads((_t, _locale, data) => growthClasses(data))
 };
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {
@@ -379,6 +386,7 @@ export function leadContext(lang: PageLanguage): LeadContext {
 // fino al primo tag di chiusura dello stesso nome. Poi le larghezze: ogni data-lead-width ha subito
 // dopo, nello stesso tag, style="width:…", e solo quel valore si riscrive. Un data-lead-width
 // scritto in un altro modo non resterebbe con la larghezza vecchia in silenzio: lo script si ferma.
+// Le classi allo stesso modo: data-lead-class seguito da class="…".
 export function withLeads(html: string, lang: PageLanguage): string {
   const context = leadContext(lang);
   const written = html.replace(
@@ -402,7 +410,18 @@ export function withLeads(html: string, lang: PageLanguage): string {
   });
   const declared = written.split("data-lead-width=").length - 1;
   if (declared !== widths) throw new ScriptError(`${declared - widths} data-lead-width senza style="width:…" subito dopo: la larghezza non si può scrivere`);
-  return sized;
+  let classes = 0;
+  const classed = sized.replace(/(\sdata-lead-class="([\w-]+)" class=")[^"]*(")/g, (_match, open: string, name: string, close: string) => {
+    const lead = LEAD_CLASSES[name];
+    if (lead === undefined) throw new ScriptError(`data-lead-class="${name}" senza voce in LEAD_CLASSES (scripts/build-leads.ts)`);
+    const value = lead(context);
+    if (value === null) throw new ScriptError(`la classe "${name}" non si può scrivere: lo snapshot non basta`);
+    classes += 1;
+    return `${open}${escapeHtml(value)}${close}`;
+  });
+  const classDeclared = sized.split("data-lead-class=").length - 1;
+  if (classDeclared !== classes) throw new ScriptError(`${classDeclared - classes} data-lead-class senza class="…" subito dopo: la classe non si può scrivere`);
+  return classed;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

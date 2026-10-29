@@ -120,6 +120,8 @@ function repaintPage(context: AppContext): void {
   if (elements.pensionsPlayground) context.playgrounds.get("pensions")?.render();
   // /debito-pubblico (src/site/debt-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("debt")?.render();
+  // /crescita (src/site/growth-page.ts): il tema cambia i colori del grafico del ritorno al 2008.
+  context.playgrounds.get("growth")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
@@ -569,6 +571,33 @@ async function initializeDebt(context: AppContext): Promise<void> {
   restoreDebtLocation();
 }
 
+// /crescita sul modello A2: frasi, barre e schede dei governi sono già nell'HTML (scripts/build-leads.ts);
+// il modulo della pagina (import(), solo qui) disegna il grafico della seconda domanda e scrive le
+// tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+async function initializeGrowth(context: AppContext): Promise<void> {
+  try {
+    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
+    const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
+    const snapshot = await data;
+    const page = createGrowthController(snapshot);
+    context.playgrounds.set("growth", page);
+    bindEvents(context);
+    page.render();
+    restoreGrowthLocation();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
+    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    const chart = document.getElementById("growth-recovery-chart");
+    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
+    throw error;
+  }
+}
+
 async function initializeTaxes(context: AppContext): Promise<void> {
   // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
   const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
@@ -695,6 +724,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "debt":
         await initializeDebt(context);
+        break;
+      case "growth":
+        await initializeGrowth(context);
         break;
       case "wealth":
         await initializeWealth(context);

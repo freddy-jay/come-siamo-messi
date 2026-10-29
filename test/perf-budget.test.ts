@@ -59,6 +59,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
   // answer-bars.js, 5,6 KB (le cinque schede di prima, app/debt.js, erano 11,4 KB).
   "/debt-page.js": 6 * KB,
+  // /crescita sul modello A2 (29 ottobre 2026): growth-page.js con growth-model.js, come-va-model.js,
+  // chart-frame.js e answer-bars.js, 10,9 KB (prima la pagina caricava come-va.js, tetto 18 KB).
+  "/growth-page.js": 11 * KB,
   "/app/execution.js": 3 * KB,
   // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,

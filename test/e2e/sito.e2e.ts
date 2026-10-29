@@ -551,7 +551,17 @@ toConfirm(run, "SITO-13", "/lavoro: le scelte del lettore restano dopo un cambio
   assert.equal(pressed, chosen, "la scelta resta");
 });
 
-for (const entry of [{ path: "/crescita" }, { path: "/pressione-fiscale" }] as const) {
+// /crescita (modello A2): la scelta del lettore è l'elenco dei 27 paesi aperto, un <details> che il
+// cambio di tema non tocca (si ridisegna solo il grafico).
+check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/crescita", { ...sizeFor(1280) });
+  await page.locator("#paesi-tutti > summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
+});
+
+for (const entry of [{ path: "/pressione-fiscale" }] as const) {
   toConfirm(run, "SITO-13", `${entry.path}: le scelte del lettore restano dopo un cambio di tema`, async ({ open, observe }) => {
     const page = await open(entry.path, { ...sizeFor(1280) });
     const select = page.locator("#come-va select").first();
@@ -1253,14 +1263,14 @@ check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra p
   assert.match(text, /PIL \(prodotto interno lordo/, `la glossa fra parentesi: «${text.slice(0, 160)}»`);
 });
 
-// Su /crescita la riga di glossa col collegamento è entrata nella frase d'apertura (743faaa0): il PIL
-// è glossato fra parentesi la prima volta che compare, dentro la frase.
-check(run, "SITO-30", "/crescita: la frase d'apertura glossa il PIL fra parentesi la prima volta che compare", async ({ open }) => {
+// Su /crescita la frase d'apertura (modello A2, 29 ottobre 2026) scioglie la sigla la prima volta che
+// compare: «il prodotto interno lordo (PIL) reale italiano».
+check(run, "SITO-30", "/crescita: la frase d'apertura scioglie la sigla PIL la prima volta che compare", async ({ open }) => {
   const page = await open("/crescita");
-  const text = (await page.locator("[data-come-va-lead]").innerText()).replace(/\s+/g, " ");
+  const text = (await page.locator("#crescita-intro-answer").innerText()).replace(/\s+/g, " ");
   const first = text.indexOf("PIL");
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
-  assert.match(text.slice(first), /^PIL italiano \(prodotto interno lordo/, `la glossa fra parentesi alla prima volta: «${text.slice(0, 200)}»`);
+  assert.ok(text.slice(0, first).endsWith("prodotto interno lordo ("), `la sigla sciolta alla prima volta: «${text.slice(0, 200)}»`);
 });
 
 check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {
