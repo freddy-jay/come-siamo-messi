@@ -41,7 +41,6 @@
 !/public/app/nav.js
 !/public/app/playground.js
 !/public/app/state.js
-!/public/app/tax-receipt.js
 !/public/app/theme-switch.js
 !/public/app/wealth.js
 !/public/app.js
@@ -62,6 +61,8 @@
 !/public/labour-page.js
 !/public/tax-burden-model.js
 !/public/tax-burden-page.js
+!/public/taxes-model.js
+!/public/taxes-page.js
 !/public/home-model.js
 !/public/answer-bars.js
 !/public/series-break.js
@@ -81,6 +82,7 @@
 !/public/data/execution.json
 !/public/data/households.json
 !/public/data/income.json
+!/public/data/irpef.json
 !/public/data/inflation.json
 !/public/data/pensions.json
 !/public/data/state-account.json
@@ -121,6 +123,7 @@
 !/public/fonts/titillium-web-latin-ext-600.woff2
 !/public/fonts/titillium-web-latin-ext-700.woff2
 !/public/i18n/en.js
+!/public/income-classes.js
 !/public/income-counts.js
 !/public/income-model.js
 !/public/income-page.js

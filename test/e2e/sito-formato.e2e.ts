@@ -459,8 +459,9 @@ for (const lang of ALL_LANGS) {
       ? /previsione definitiva|previsioni definitive|spese autorizzate|spesa autorizzata|entrate previste|stanziat/i
       : /final forecast|authorised spending|authorised|expected revenue|allocated/i;
   const execution = lang === "it" ? /pagat|riscoss|accertat|versat/i : /paid|collected|assessed|remitted|settled/i;
-  // /pensioni sul modello A2 non mostra più cifre del bilancio dello Stato: solo Eurostat.
-  for (const path of ["/", "/previsto-e-speso", "/le-mie-tasse"] as const) {
+  // /pensioni sul modello A2 non mostra più cifre del bilancio dello Stato: solo Eurostat. Nemmeno
+  // /le-mie-tasse (modello A2, 29 ottobre 2026): mostra l'IRPEF dichiarata (MEF Finanze), non il rendiconto.
+  for (const path of ["/", "/previsto-e-speso"] as const) {
     check(
       run,
       "SITO-39",

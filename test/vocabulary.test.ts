@@ -148,10 +148,9 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     ["app/home.ts", "saldo-netto-da-finanziare"],
     ["app/execution.ts", "previsione-definitiva"],
     ["app/execution.ts", "accertato"],
-    ["app/wealth.ts", "mediana"],
+    ["app/wealth.ts", "mediana"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
-    ["app/tax-receipt.ts", "scaglione"]
   ];
   for (const [file, id] of modules) {
     assert.ok(readSiteModule(file).includes(`glossaryLink("${id}"`), `src/site/${file}: manca il collegamento a #${id}`);
@@ -169,7 +168,10 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     // (/pressione-fiscale sul modello A2 dal 29 ottobre 2026). Su
     // /crescita il PIL è glossato fra parentesi nella frase d'apertura, alla prima volta.
     ["pressione-fiscale.html", "pressione-fiscale"],
-    ["pressione-fiscale.html", "pil"]
+    ["pressione-fiscale.html", "pil"],
+    // /le-mie-tasse sul modello A2: le classi MEF non sono gli scaglioni di legge, e la parola porta
+    // alla sua voce.
+    ["le-mie-tasse.html", "scaglione"]
   ];
   for (const [page, id] of pages) {
     assert.ok((await readText(`public/${page}`)).includes(`href="/vocabolario#${id}"`), `public/${page}: manca il collegamento a #${id}`);
@@ -206,13 +208,13 @@ void test("l'esempio sull'inflazione fa lo stesso calcolo di «Rivalutato a oggi
   );
 });
 
-void test("l'esempio sull'IRPEF usa gli scaglioni di /le-mie-tasse e distingue aliquota marginale e media", () => {
+void test("l'esempio sull'IRPEF usa gli scaglioni di irpef.ts e distingue aliquota marginale e media", () => {
   const view = irpefExample(it, "it-IT");
   assert.ok(view.range.max < 200_000, "sopra i 200.000 € gli scaglioni da soli non bastano più");
   const html = view.output(30_000).html;
   // La cifra come la scrive il sito (numberFormat: il punto delle migliaia anche a quattro cifre).
   const tax = numberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(estimateIrpef(30_000));
-  assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stessa stima di /le-mie-tasse`);
+  assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stima a scaglioni di irpef.ts`);
   assert.ok(html.includes("Aliquota marginale 33%"), "a 30.000 € l'ultimo euro cade nello scaglione del 33%");
   assert.ok(html.includes("Aliquota media 23,7%"), "7.100 € su 30.000 € fanno il 23,7%");
   assert.match(view.note, /Stima del portale/);
@@ -267,14 +269,14 @@ void test("l'esempio su accertato, riscosso e versato usa le stesse somme di /pr
 });
 
 void test("gli scaglioni IRPEF sono scritti una volta sola, in irpef.ts: le frasi li leggono da lì", () => {
-  for (const file of ["app/tax-receipt.ts", "vocabolario.ts"]) {
+  for (const file of ["vocabolario.ts"]) {
     assert.doesNotMatch(
       readSiteModule(file),
       /\b(?:28|50)[._]000\b/,
       `src/site/${file}: una soglia IRPEF scritta a mano resterebbe indietro alla prossima legge di bilancio`
     );
   }
-  assert.ok(readSiteModule("app/tax-receipt.ts").includes("irpefBracketList("), "la nota di /le-mie-tasse deve scrivere gli scaglioni da irpef.ts");
+  assert.ok(readSiteModule("vocabolario.ts").includes("irpefBracketList("), "la voce «Scaglione» deve scrivere gli scaglioni da irpef.ts");
 });
 
 void test("sotto il titolo compare il nome delle fonti quando è diverso, in italiano come in inglese", () => {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Dove finiscono le tue tasse: stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato italiano, con i dati del rendiconto MEF.">
+    <meta name="description" content="Quanto pesa l’IRPEF sui redditi dichiarati in Italia: l’IRPEF netta ogni 100 euro di reddito, nelle cinque fasce di reddito complessivo, le quote di contribuenti e imposta e la media nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.">
     <link rel="canonical" href="https://www.comesiamomessi.it/le-mie-tasse">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/le-mie-tasse">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/le-mie-tasse">
@@ -13,117 +13,152 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Dove vanno le mie tasse? Il bilancio dello Stato nel tuo scontrino · Come siamo messi?">
-    <meta property="og:description" content="Dove finiscono le tue tasse: stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato italiano, con i dati del rendiconto MEF.">
+    <meta property="og:title" content="Quanto pesa l’IRPEF sui redditi dichiarati? IRPEF per fascia e per classe · Come siamo messi?">
+    <meta property="og:description" content="Quanto pesa l’IRPEF sui redditi dichiarati in Italia: l’IRPEF netta ogni 100 euro di reddito, nelle cinque fasce di reddito complessivo, le quote di contribuenti e imposta e la media nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.">
     <meta property="og:url" content="https://www.comesiamomessi.it/le-mie-tasse">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
-    <meta property="og:image:width" content="2400">
-    <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Dove vanno le mie tasse? Il bilancio dello Stato nel tuo scontrino · Come siamo messi?</title>
+    <title>Quanto pesa l’IRPEF sui redditi dichiarati? IRPEF per fascia e per classe · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=288">
-    <link rel="stylesheet" href="/styles.css?v=288">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=289">
+    <link rel="stylesheet" href="/styles.css?v=289">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
-    <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
     <!-- precarichi:fine -->
-    <script>
-      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
-    <header class="site-header" data-source="mef">
+    <header class="site-header" data-source="finanze">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
         <a href="/in-un-grafico">In un grafico</a>
-        <a href="/#conti">I conti</a>
-        <a href="/previsto-e-speso">Previsto e speso</a>
-        <a href="/le-mie-tasse">Le mie tasse</a>
-        <a href="/viaggio-di-un-euro">Il viaggio di un euro</a>
-        <a href="/pensioni">Pensioni</a>
-        <a href="/debito-pubblico">Debito pubblico</a>
-        <a href="/ricchezza">Ricchezza</a>
-        <a href="/regioni">Regioni</a>
-        <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
-        <a href="/redditi">Redditi</a>
-        <a href="/disuguaglianza">Disuguaglianza</a>
-        <a href="/en/le-mie-tasse" hreflang="en" lang="en">English</a>
+        <a href="/#conti">I conti</a><a href="/previsto-e-speso">Previsto e speso</a><a href="/le-mie-tasse">Le mie tasse</a><a href="/viaggio-di-un-euro">Il viaggio di un euro</a><a href="/pensioni">Pensioni</a><a href="/debito-pubblico">Debito pubblico</a><a href="/ricchezza">Ricchezza</a><a href="/regioni">Regioni</a><a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
+        <a href="/redditi">Redditi</a><a href="/disuguaglianza">Disuguaglianza</a><a href="/en/le-mie-tasse" hreflang="en" lang="en">English</a>
       </nav>
     </header>
-
     <main id="contenuto">
-      <section class="taxes-section" id="mie-tasse">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> MEF · Spesa dello Stato per missione</p>
-            <h1>Dove vanno le mie tasse?</h1>
-          </div>
-          <!-- La frase-risposta per il reddito di partenza (30.000 €) sta già qui: la prima la scrive
-               scripts/build-leads.ts, la seconda è la copia di riserva che test/tax-answer.test.ts
-               confronta con lo scontrino. tax-receipt.js le riscrive se il lettore cambia il reddito. -->
-          <p><span id="tax-answer"><b data-lead="taxes">Con un reddito di 30.000 € paghi circa 7.100 € di IRPEF (stima del portale).</b> <span>Divisa come la spesa dello Stato, la voce più grande è “Soldi a Regioni e Comuni (dentro c’è la sanità)”: il 16,4%, cioè 1.162 €.</span></span> <a href="#tax-change">Cambia il reddito ↓</a> · <a href="#tax-boundary">Fonte e metodo ↓</a></p>
+      <!-- /le-mie-tasse sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
+           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Le mie tasse»).
+           Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/taxes-model.ts:
+           la pagina si legge senza JavaScript; le tabelle dei dettagli e la ricerca della classe le accende
+           src/site/taxes-page.ts. Dati osservati MEF, non il simulatore a scaglioni. -->
+      <section class="home-hero" id="mie-tasse">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> MEF · Dipartimento delle Finanze, dichiarazioni dei redditi</p>
+          <h1 id="tasse-title">Quanto pesa l’IRPEF sui redditi dichiarati?</h1>
+          <p class="home-lead"><b id="tasse-intro-answer" data-lead="tax-lead">Nelle dichiarazioni relative al 2024 risultano 197,4 miliardi di euro di IRPEF netta su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa 18,7 euro di IRPEF ogni 100 euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente.</b></p>
+          <p class="home-source">Statistiche sulle dichiarazioni dei redditi del MEF, Dipartimento delle Finanze: il calcolo dell’IRPEF per classi di reddito complessivo. Contano i contribuenti, non tutti i residenti, e l’imposta è quella dichiarata, non quella incassata. Fonte distinta dal catalogo BDAP.</p>
         </div>
-        <div class="tax-receipt-layout">
-          <!-- La scheda dello scontrino (D38): la domanda, la tua IRPEF (scritta nell'HTML da build-leads),
-               «Cambia il reddito» come unica fila di comandi, le righe, una didascalia e un solo «Dettagli».
-               L'aria-live non sta qui: annuncia solo il totale, in #tax-live. -->
-          <div class="tax-receipt-column">
-            <article class="tax-receipt-card" aria-labelledby="tax-card-title">
-              <header class="tax-receipt-head"><h2 id="tax-card-title">Come si divide la tua IRPEF fra le spese dello Stato?</h2><div class="playground-answer"><div><span data-lead="tax-receipt-label">La tua IRPEF stimata, sul rendiconto 2025</span><b id="tax-total" data-lead="tax-receipt-value">7.100 €</b></div></div></header>
-              <details class="card-choose tax-change" id="tax-change">
-                <summary>Cambia il reddito</summary>
-                <form class="tax-inputs" id="tax-form">
-                  <label for="tax-income" class="field-box">
-                    <span>Reddito imponibile annuo</span>
-                    <div class="field-number"><input type="text" id="tax-income" value="30.000" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="tax-income-note"><b>€</b></div>
-                  </label>
-                  <p class="tax-field-note" id="tax-income-note">Esempio: 30.000&nbsp;€. Scrivi il tuo reddito imponibile.</p>
-                  <button type="button" class="tax-average" id="tax-average">Usa il reddito medio dichiarato (25.820&nbsp;€)</button>
-                  <label for="tax-amount" class="field-box">
-                    <span>IRPEF stimata: puoi correggerla</span>
-                    <div class="field-number"><input type="text" id="tax-amount" inputmode="numeric" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-describedby="tax-note"><b>€</b></div>
-                  </label>
-                  <p class="tax-inputs-note" id="tax-note"></p>
-                </form>
-              </details>
-              <div class="tax-receipt" id="tax-receipt"><ul class="tax-receipt-skeleton" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul><p class="tax-receipt-skeleton-more" aria-hidden="true"></p><p class="visually-hidden">Stiamo caricando le righe dello scontrino…</p></div>
-              <p class="card-caption" id="tax-caption" data-lead="tax-receipt-note">Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.</p>
-              <details class="card-details" id="tax-details">
-                <summary>Dettagli, metodo e fonte</summary>
-                <div class="card-details-body"><p class="tax-borrowed" id="tax-borrowed" hidden></p><div class="card-table" id="tax-table" tabindex="0" role="region" aria-label="Tabella dello scontrino: euro e quota di ogni voce"></div><div class="tax-boundary" id="tax-boundary"></div></div>
-              </details>
-            </article>
+        <article class="analysis-card thread-card" id="classe" aria-labelledby="tasse-title">
+          <p class="thread-question">Domanda 1 di 4</p>
+          <div class="playground-answer"><div><span data-lead="tax-ratio-label">IRPEF netta ogni 100 € di reddito complessivo al netto della cedolare secca, anno d’imposta 2024</span><b data-lead="tax-ratio-value">18,7 €</b><small data-lead="tax-ratio-note">Rapporto fra due totali ufficiali MEF delle dichiarazioni presentate nel 2025: non è l’aliquota di ogni contribuente.</small></div></div>
+          <p class="card-callout">Qui seguiamo una sola imposta, l’IRPEF: quanta ne risulta nelle dichiarazioni e come si distribuisce fra le classi di reddito. La pagina non calcola le tasse di nessuno e non dice quanto è stato incassato.</p>
+          <div class="chart-panel">
+            <h3 data-lead="tax-totals-title">Due totali dalle stesse dichiarazioni, anno d’imposta 2024, miliardi di euro</h3>
+            <ul class="bar-rows answer-bars" aria-label="Reddito complessivo al netto della cedolare secca e IRPEF netta dichiarata, in miliardi di euro, su una scala che parte da zero">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Reddito complessivo al netto della cedolare secca</span><span class="bar-row-figure" data-lead="tax-total-income-value">1.052,9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-total-income" style="width:70.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta dichiarata</span><span class="bar-row-figure" data-lead="tax-total-tax-value">197,4</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-total-tax" style="width:13.2%"></span></span></li>
+            </ul>
+            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-totals-scale-high">1.500 mld €</span></p>
           </div>
-          <div class="tax-contrib" id="tax-contrib"></div>
-        </div>
-        <p class="visually-hidden" id="tax-live" role="status" aria-live="polite"></p>
-        <div class="tax-facts" id="tax-facts"></div>
-        <p class="next-chapter"><a href="/redditi">Continua: quanto dichiarano gli italiani, e tu dove ti collochi?&nbsp;→</a></p>
+          <p class="card-caption">Due totali delle stesse dichiarazioni, sulla stessa scala da zero. L’IRPEF netta è quella che resta dopo detrazioni e crediti, come risulta dalle dichiarazioni: non è il gettito incassato dallo Stato.</p>
+          <details class="card-details" id="classe-dettagli">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body"><p>Calcolo del portale: «Imposta netta» divisa per «Reddito complessivo al netto della cedolare secca», per 100, sulla riga ufficiale TOTALE del MEF; gli ammontari del CSV sono in migliaia di euro. È un rapporto fra totali, non la media delle aliquote dei contribuenti. Il denominatore toglie gli affitti con cedolare secca, che pagano un’imposta a parte; i redditi del quadro LM (regimi forfetario e di vantaggio) non ci sono. Dichiarazioni 2025, anno d’imposta 2024.</p><p data-lead="tax-totals-rounding">La somma delle imposte nette delle 34 classi dà 197.394.108 migliaia di euro, 3 migliaia in meno del totale ufficiale: il MEF arrotonda ogni importo alle migliaia. Il portale usa il totale ufficiale e non corregge nessuna classe.</p><div data-irpef-table="totals"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Calcolo dell’IRPEF per classi di reddito: CSV originale&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">La stessa tabella sul sito del MEF&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">Definizioni e analisi MEF (PDF)&nbsp;↗</a></p></div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="rapporto">
+          <p class="thread-question">Domanda 2 di 4</p>
+          <h2 id="rapporto-title">Quanto risulta di IRPEF ogni 100 euro di reddito?</h2>
+          <article class="analysis-card step-card" aria-labelledby="rapporto-title">
+            <div class="playground-answer"><div><span data-lead="tax-bands-label">IRPEF netta ogni 100 € di reddito nella fascia oltre 100.000 euro, anno d’imposta 2024</span><b data-lead="tax-bands-value">34,2 €</b><small data-lead="tax-bands-note">Il rapporto fra i totali dichiarati varia da 6,7 euro di imposta netta ogni 100 euro di reddito complessivo al netto della cedolare secca nella fascia fino a 20.000 euro a 34,2 euro nella fascia oltre 100.000 euro. Nelle tre fasce intermedie è 14,6, 21,2 e 26,9 euro.</small></div></div>
+            <p class="card-callout">Queste fasce servono a raggruppare le dichiarazioni: non sono gli <a href="/vocabolario#scaglione">scaglioni</a> di legge. Ogni barra divide tutta l’IRPEF netta della fascia per tutto il suo reddito, quindi dentro ci sono gli effetti di deduzioni e detrazioni.</p>
+            <div class="chart-panel">
+              <h3 data-lead="tax-bands-title">IRPEF netta ogni 100 € di reddito della fascia, 2024, euro</h3>
+              <ol class="bar-rows answer-bars" aria-label="IRPEF netta ogni 100 euro di reddito complessivo al netto della cedolare secca, per fascia, su una scala in euro che parte da zero">
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="tax-band-1-name">Fino a 20.000 €</span><span class="bar-row-figure" data-lead="tax-band-1-value">6,7 €</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-band-1" class="bar-row-bar is-context" data-lead-width="tax-band-1" style="width:16.7%"></span></span></summary><p class="bar-row-official" data-lead="tax-band-1-official">Classi MEF comprese: da «minore di -1.000» a «da 15.000 a 20.000» (17 classi). IRPEF netta 12,2 miliardi di euro su 181,8 miliardi di reddito complessivo al netto della cedolare secca.</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="tax-band-2-name">Oltre 20.000, fino a 35.000 €</span><span class="bar-row-figure" data-lead="tax-band-2-value">14,6 €</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-band-2" class="bar-row-bar is-context" data-lead-width="tax-band-2" style="width:36.5%"></span></span></summary><p class="bar-row-official" data-lead="tax-band-2-official">Classi MEF comprese: da «da 20.000 a 26.000» a «da 29.000 a 35.000» (3 classi). IRPEF netta 56,7 miliardi di euro su 388,7 miliardi di reddito complessivo al netto della cedolare secca.</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="tax-band-3-name">Oltre 35.000, fino a 50.000 €</span><span class="bar-row-figure" data-lead="tax-band-3-value">21,2 €</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-band-3" class="bar-row-bar is-context" data-lead-width="tax-band-3" style="width:53%"></span></span></summary><p class="bar-row-official" data-lead="tax-band-3-official">Classi MEF comprese: da «da 35.000 a 40.000» a «da 40.000 a 50.000» (2 classi). IRPEF netta 40,1 miliardi di euro su 189,1 miliardi di reddito complessivo al netto della cedolare secca.</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="tax-band-4-name">Oltre 50.000, fino a 100.000 €</span><span class="bar-row-figure" data-lead="tax-band-4-value">26,9 €</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-band-4" class="bar-row-bar is-context" data-lead-width="tax-band-4" style="width:67.4%"></span></span></summary><p class="bar-row-official" data-lead="tax-band-4-official">Classi MEF comprese: da «da 50.000 a 55.000» a «da 90.000 a 100.000» (7 classi). IRPEF netta 43,9 miliardi di euro su 162,8 miliardi di reddito complessivo al netto della cedolare secca.</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="tax-band-5-name">Oltre 100.000 €</span><span class="bar-row-figure" data-lead="tax-band-5-value">34,2 €</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-band-5" class="bar-row-bar is-answer" data-lead-width="tax-band-5" style="width:85.4%"></span></span></summary><p class="bar-row-official" data-lead="tax-band-5-official">Classi MEF comprese: da «da 100.000 a 120.000» a «oltre 300.000» (5 classi). IRPEF netta 44,6 miliardi di euro su 130,5 miliardi di reddito complessivo al netto della cedolare secca.</p></details></li>
+              </ol>
+              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-bands-scale-high">40 €</span></p>
+            </div>
+            <p class="card-caption">Le barre partono da zero, con la stessa scala; in primario la fascia con il rapporto più alto. Apri una fascia per vedere le classi MEF che contiene.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Calcolo del portale per ogni fascia: la somma dell’«Imposta netta» delle sue classi divisa per la somma del loro «Reddito complessivo al netto della cedolare secca», per 100. Le cinque fasce riuniscono classi ufficiali MEF che non si sovrappongono: fino a 20.000 euro; oltre 20.000 fino a 35.000; oltre 35.000 fino a 50.000; oltre 50.000 fino a 100.000; oltre 100.000. Non è l’aliquota media di chi sta nella fascia né una stima dell’imposta di qualcuno.</p><div data-irpef-table="bands"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Calcolo dell’IRPEF per classi di reddito: CSV originale&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">La stessa tabella sul sito del MEF&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">Definizioni e analisi MEF (PDF)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="quote">
+          <p class="thread-question">Domanda 3 di 4</p>
+          <h2 id="quote-title">Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?</h2>
+          <article class="analysis-card step-card" aria-labelledby="quote-title">
+            <div class="playground-answer"><div><span data-lead="tax-shares-label">Quota dell’IRPEF netta dichiarata nella fascia oltre 20.000 e fino a 35.000 euro, anno d’imposta 2024</span><b data-lead="tax-shares-value">28,7%</b><small data-lead="tax-shares-note">Nella stessa fascia sta il 34,1% dei contribuenti. Nella fascia oltre 100.000 euro, l’1,8% dei contribuenti rappresenta il 22,6% dell’IRPEF netta dichiarata.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="tax-shares-title">Contribuenti e IRPEF netta dichiarata per fascia, 2024, in % dei rispettivi totali</h3>
+              <ol class="bar-rows answer-bars" aria-label="Per ogni fascia, la quota dei contribuenti e la quota dell’IRPEF netta dichiarata, in percentuale dei rispettivi totali, sulla stessa scala che parte da zero">
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-share-1-people-name">Fino a 20.000 €: contribuenti</span><span class="bar-row-figure" data-lead="tax-share-1-people-value">47,1%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-share-1-people" style="width:94.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta<span class="visually-hidden" data-lead="tax-share-1-tax-band">, fascia Fino a 20.000 €</span></span><span class="bar-row-figure" data-lead="tax-share-1-tax-value">6,2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-share-1-tax" style="width:12.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-share-2-people-name">Oltre 20.000, fino a 35.000 €: contribuenti</span><span class="bar-row-figure" data-lead="tax-share-2-people-value">34,1%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-share-2-people" style="width:68.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta<span class="visually-hidden" data-lead="tax-share-2-tax-band">, fascia Oltre 20.000, fino a 35.000 €</span></span><span class="bar-row-figure" data-lead="tax-share-2-tax-value">28,7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-share-2-tax" style="width:57.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-share-3-people-name">Oltre 35.000, fino a 50.000 €: contribuenti</span><span class="bar-row-figure" data-lead="tax-share-3-people-value">11,1%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-share-3-people" style="width:22.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta<span class="visually-hidden" data-lead="tax-share-3-tax-band">, fascia Oltre 35.000, fino a 50.000 €</span></span><span class="bar-row-figure" data-lead="tax-share-3-tax-value">20,3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-share-3-tax" style="width:40.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-share-4-people-name">Oltre 50.000, fino a 100.000 €: contribuenti</span><span class="bar-row-figure" data-lead="tax-share-4-people-value">5,9%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-share-4-people" style="width:11.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta<span class="visually-hidden" data-lead="tax-share-4-tax-band">, fascia Oltre 50.000, fino a 100.000 €</span></span><span class="bar-row-figure" data-lead="tax-share-4-tax-value">22,2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-share-4-tax" style="width:44.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-share-5-people-name">Oltre 100.000 €: contribuenti</span><span class="bar-row-figure" data-lead="tax-share-5-people-value">1,8%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-share-5-people" style="width:3.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">IRPEF netta<span class="visually-hidden" data-lead="tax-share-5-tax-band">, fascia Oltre 100.000 €</span></span><span class="bar-row-figure" data-lead="tax-share-5-tax-value">22,6%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-share-5-tax" style="width:45.2%"></span></span></li>
+              </ol>
+              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-shares-scale-high">50%</span></p>
+            </div>
+            <p class="card-caption">Per ogni fascia due righe sulla stessa scala: in grigio la quota dei contribuenti, in primario la quota dell’IRPEF netta dichiarata. Ogni quota è sul suo totale: le cinque righe grigie fanno 100, e così le cinque in primario.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Quota dei contribuenti: i contribuenti della fascia divisi per il totale MEF. Quota dell’IRPEF: l’imposta netta della fascia divisa per il totale MEF. Calcoli del portale sui totali ufficiali; gli importi sono in migliaia di euro, quindi le quote possono non sommare esattamente a 100. L’«Imposta netta» è l’importo dichiarato, non il versamento incassato.</p><div data-irpef-table="shares"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Calcolo dell’IRPEF per classi di reddito: CSV originale&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">La stessa tabella sul sito del MEF&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">Definizioni e analisi MEF (PDF)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="fascia">
+          <p class="thread-question">Domanda 4 di 4</p>
+          <h2 id="fascia-title">Qual è la media nella classe che comprende il tuo reddito?</h2>
+          <article class="analysis-card step-card" aria-labelledby="fascia-title">
+            <div class="playground-answer"><div><span data-lead="tax-class-label">IRPEF netta media per contribuente nella classe MEF che comprende 30.000 €, anno d’imposta 2024</span><b data-lead="tax-class-value">5.341 €</b><small data-lead="tax-class-note">Un reddito complessivo dichiarato di 30.000 € rientra nella classe MEF «da 29.000 a 35.000». Nelle dichiarazioni 2025, l’IRPEF netta media della classe è 5.341 € per contribuente, su 4.899.564 contribuenti.</small></div></div>
+            <p class="card-callout">È una media amministrativa della classe, non la tua imposta: l’importo che hai versato non si ricava da questo dato. Il reddito che scrivi resta in questa pagina: non entra nell’indirizzo, non si salva e non viene inviato.</p>
+            <form id="tax-search" class="income-search" aria-busy="true">
+              <label for="tax-search-amount" class="field-box"><span>Reddito complessivo annuo</span><div class="field-number"><input id="tax-search-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="tax-search-result" disabled><b>€</b></div></label>
+            </form>
+            <div id="tax-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene e la sua IRPEF netta media.</p></div>
+            <p class="card-caption">Le classi MEF sono classi statistiche, non gli scaglioni dell’IRPEF. Nelle classi positive il limite inferiore è escluso e quello superiore incluso: 20.000&nbsp;€ sta in «da 15.000 a 20.000», 20.001&nbsp;€ in «da 20.000 a 26.000». «zero» è solo lo zero; «da -1.000 a 0» va da −1.000 incluso a zero escluso. Il reddito complessivo è prima dell’IRPEF: non è la RAL né il netto in busta paga.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Ricerca facoltativa sui limiti delle 34 classi ufficiali MEF del reddito complessivo. La media della classe è la sua «Imposta netta» divisa per tutti i suoi contribuenti, anche quelli senza imposta: un calcolo del portale su dati amministrativi aggregati. Non contiene la dichiarazione né il calcolo personale di nessuno, e nessuna posizione è stimata dentro la classe. Anno d’imposta 2024, dichiarazioni 2025.</p><div data-irpef-table="classes"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">Calcolo dell’IRPEF per classi di reddito: CSV originale&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">La stessa tabella sul sito del MEF&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">Definizioni e analisi MEF (PDF)&nbsp;↗</a> · <a href="/data/irpef.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/redditi">Continua: come si distribuiscono i redditi dichiarati?&nbsp;→</a></p>
       </section>
     </main>
 
-    <footer data-footer>
-      <p>Le proporzioni di spesa vengono dal Rendiconto generale dello Stato pubblicato da BDAP; la stima IRPEF e quella dei contributi sono calcoli del portale, dichiarati come tali.</p>
-      <nav class="footer-links" data-static-links>
-        <a href="/vocabolario">Vocabolario</a>
-        <a href="/catalogo">Catalogo dei dati</a>
-        <a href="/catalogo#atlante">Atlante dei sistemi</a>
-        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
-      </nav>
-    </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati del rendiconto. Ricarica la pagina per riprovare.</div>
+    <footer data-footer><p>Calcolo dell’IRPEF per classi di reddito complessivo: fonte MEF, Dipartimento delle Finanze. Rapporti, fasce, quote e medie di classe sono calcoli del portale.</p><nav class="footer-links" data-static-links><a href="/vocabolario">Vocabolario</a><a href="/catalogo">Catalogo dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Quali domande reggono i dati</a></nav></footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sull’IRPEF. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
-        "/app/budget.js",
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -134,25 +169,24 @@
         "/app/nav.js",
         "/app/playground.js",
         "/app/state.js",
-        "/app/tax-receipt.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-items.js",
         "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
-        "/glossary.js",
-        "/irpef.js",
+        "/income-classes.js",
         "/leads.js",
         "/page-start.js",
+        "/taxes-model.js",
+        "/taxes-page.js",
         "/text.js",
         "/theme.js",
-        "/types.js",
-        "/wealth-model.js"
+        "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=288" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=289" }));
     </script>
     <!-- caricatore:fine -->
   </body>

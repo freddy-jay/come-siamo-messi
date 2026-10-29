@@ -190,52 +190,9 @@ export const EN: Readonly<Record<string, string>> = {
     "The interest paid to those who have lent money to the State by buying BTP, BOT and other government bonds.",
   "Le voci più piccole del bilancio messe insieme. Dentro ci sono anche polizia e carabinieri, tribunali e università, che da sole non entrano nelle prime dodici righe. Le maggiori sono elencate sotto con il loro importo.":
     "The smallest budget items put together. They include police and carabinieri, courts and universities, which on their own do not make the top twelve lines. The largest ones are listed below with their amount.",
-  "Le maggiori di queste voci:": "The largest of these items:",
-  "Tutte le altre voci ({0})": "All other items ({0})",
-  "Scrivi un reddito, oppure direttamente l’IRPEF che paghi.": "Enter an income, or your actual IRPEF amount directly.",
-  "Stai usando {0} l’anno, l’importo scritto da te. La nostra stima a scaglioni sarebbe {1}.":
-    "You are using {0} a year, the amount you entered yourself. Our bracket estimate would be {1}.",
-  "Stima a scaglioni: {0} l’anno, circa {1} al mese. Se conosci la tua IRPEF, correggila nel campo qui sopra.":
-    "Bracket estimate: {0} a year, about {1} a month. If you know your actual IRPEF, correct it in the field above.",
-  "Scrivi il tuo reddito e lo scontrino si compila da solo.": "Enter your income and the receipt fills in by itself.",
-  "Scrivi nel campo l’IRPEF che paghi e lo scontrino si compila da solo.": "Enter the IRPEF you pay in the field and the receipt fills in by itself.",
-  "Con un reddito di {0} la stima del portale sarebbe {1} di IRPEF: scrivi nel campo l’IRPEF che paghi e lo scontrino si compila.":
-    "With an income of {0} the portal estimate would be {1} of IRPEF: enter the IRPEF you pay in the field and the receipt fills in.",
-  "Con un reddito di {0} la stima del portale è {1} di IRPEF: non c’è niente da dividere fra le voci di spesa.":
-    "With an income of {0} the portal estimate is {1} of IRPEF: there is nothing to split across the spending items.",
-  "La tua IRPEF divisa fra le voci di spesa: {0} l’anno.": "Your IRPEF split across the spending items: {0} a year.",
-  "Il bilancio {0} autorizzava {1} di spese a fronte di {2} di entrate previste: la differenza si copre con prestiti. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa {3} (calcolo del portale).":
-    "The {0} budget authorised {1} of spending against {2} of expected revenue: the gap is covered by borrowing. In the same proportion, the spending authorised in your name exceeds your IRPEF by about {3} (portal calculation).",
-  "Il dettaglio della spesa del {0} non è disponibile: lo scontrino non si può compilare.":
-    "The breakdown of {0} spending is not available, so the receipt cannot be filled in.",
-  "Con un reddito di {0} paghi circa {1} di IRPEF (stima del portale).":
-    "With an income of {0} you pay about {1} of IRPEF, the personal income tax (a portal estimate).",
-  "Con un reddito di {0} paghi {1} di IRPEF, l’importo scritto da te.": "With an income of {0} you pay {1} of IRPEF, the amount you entered yourself.",
-  "Paghi {0} di IRPEF, l’importo scritto da te.": "You pay {0} of IRPEF, the amount you entered yourself.",
-  "Divisa come la spesa dello Stato, la voce più grande è “{0}”: {1}{2}%, cioè {3}.":
-    "Split the same way as State spending, the largest item is “{0}”: {1}{2}%, that is {3}.",
-  "Un’altra riga dello scontrino": "One more receipt line",
-  "Altre {0} righe dello scontrino": "{0} more receipt lines",
-  "Com’è composta nel rendiconto:": "How it breaks down in the final accounts:",
   "Nel rendiconto: “{0}”": "In the final accounts: “{0}”",
-  "Una delle voci più specifiche del bilancio: la trovi per esteso nel rendiconto, dal catalogo dei dati.":
-    "One of the more specific items in the budget: you can find it in full in the final accounts, from the data catalogue.",
-  "Lo sapevi?": "Did you know?",
-  "Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.":
-    "Split like State spending: portal calculation. Pick an item to see what it contains.",
-  "L’IRPEF scritta da te, sul rendiconto {0}": "The IRPEF you entered, on the {0} final accounts",
-  "La tua IRPEF stimata, sul rendiconto {0}": "Your estimated IRPEF, on the {0} final accounts",
-  "Lo scontrino di questa pagina riguarda solo l’IRPEF. I {0} sono un’altra cosa: vanno all’INPS, e pagano le pensioni di chi è in pensione oggi, costruendo intanto il tuo diritto alla pensione di domani.":
-    "The receipt on this page is about IRPEF only. The {0} are something else: they go to INPS and pay the pensions of today’s pensioners, while building your right to a pension tomorrow.",
   "Dettagli, metodo e fonte": "Details, method and source",
-  "Il tuo datore li versa per la tua pensione, in aggiunta al tuo lordo: non vanno allo Stato e non sono nello scontrino. Stima del portale per il lavoro dipendente.":
-    "Your employer pays them towards your pension, on top of your gross pay: they do not go to the State and are not on the receipt. Portal estimate for employees.",
-  "Contributi del datore all’INPS, l’anno": "Employer contributions to INPS, per year",
-  "Di più: altri due modi di leggere la tua IRPEF": "More: two other ways to read your IRPEF",
   Quota: "Share",
-  Euro: "Euros",
-  "La tua IRPEF divisa come la spesa del rendiconto {0}: euro e quota della spesa":
-    "Your IRPEF split like the spending in the {0} final accounts: euros and share of spending",
   "I conti dello Stato prima di tutto: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
     "The State’s accounts first: {0}{1}% of the publications are about its spending and its budget.",
   "Soprattutto i conti dello Stato: {0}{1}% delle pubblicazioni riguarda le sue spese e il suo bilancio.":
@@ -252,43 +209,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Le pubblicazioni della famiglia stanno arrivando dal catalogo BDAP…": "The family’s publications are on their way from the BDAP catalogue…",
   "Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.": "The publications didn’t arrive. Reload the page to try again.",
   "Interessi sul debito": "Interest on the debt",
-  "{0} non comprano niente": "{0} buys nothing",
-  "Il bilancio dello Stato autorizza {0} l’anno di interessi sul debito: circa {1}\u00a0€ al secondo. Questa parte della tua quota non paga strade, scuole o stipendi: paga il costo dei prestiti già fatti.":
-    "The State budget authorises {0} a year in interest on the debt: about €{1} a second. This part of your share doesn’t pay for roads, schools or salaries: it pays the cost of loans already taken out.",
-  "Quanto debito abbiamo in tutto, e chi lo possiede": "How much debt we have in total, and who holds it",
-  "Velocità della spesa": "Speed of spending",
-  "Il tuo versamento dura {0}": "Your payment lasts {0}",
-  "{0} secondi": "{0} seconds",
-  "meno di un decimo di secondo": "less than a tenth of a second",
-  "Il bilancio autorizza circa {0}\u00a0€ di spese al secondo: la tua IRPEF ({1}) ne copre {2}.":
-    "The budget authorises about €{0} of spending a second: your IRPEF ({1}) covers {2} of it.",
-  "Giorno per giorno": "Day by day",
-  "{0} al giorno": "{0} a day",
-  "Spalmata sull’anno, la tua IRPEF vale {0} al giorno, circa {1} al mese.": "Spread across the year, your IRPEF comes to {0} a day, about {1} a month.",
-  "Dov’è la sanità?": "Where’s healthcare?",
-  "La sanità non ha una riga sua": "Health doesn’t have its own line",
-  "Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La riga “Sanità gestita direttamente dallo Stato” vale lo {0}% per questo, non perché la sanità costi poco.":
-    "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. The “Health services run directly by the State” line is worth {0}% for that reason, not because health costs little.",
-  "Ospedali, medici di famiglia e farmaci non compaiono come voce a sé: lo Stato finanzia la sanità girando i soldi alle Regioni, quindi stanno quasi tutti nella voce “Soldi a Regioni e Comuni”. La sanità gestita direttamente dallo Stato vale lo {0}% e nell’elenco è dentro “Tutte le altre voci”: è piccola per questo, non perché la sanità costi poco.":
-    "Hospitals, GPs and medicines don’t appear as their own item: the State funds health by passing the money to the Regions, so almost all of it sits in the “Money for Regions and Municipalities” item. Health run directly by the State is worth {0}% and in the list it sits inside “All other items”: it is small for that reason, not because health costs little.",
-  "<b>Come leggerlo.</b> La stima dell’IRPEF usa gli {0} in vigore dal {1} ({2}), senza detrazioni, addizionali o bonus: la tua imposta reale può essere diversa.":
-    "<b>How to read it.</b> The IRPEF estimate uses the {0} in force from {1} ({2}), with no deductions, local surtaxes or bonuses: your actual tax may be different.",
-  "Il “reddito medio” del pulsante è il reddito complessivo medio dichiarato ai fini IRPEF: 25.820\u00a0€, statistiche del MEF sulle dichiarazioni 2025 (redditi 2024).":
-    "The “average income” on the button is the average total income declared for IRPEF: €25,820, MEF statistics on the 2025 tax returns (2024 incomes).",
-  "Lo scontrino divide la tua IRPEF nelle proporzioni della spesa del rendiconto {0}: le proporzioni sono del MEF, la divisione è un calcolo del portale, con le righe arrotondate all’euro in modo che sommino al totale. È un esercizio illustrativo, perché l’IRPEF finanzia il bilancio insieme a tutte le altre entrate e ai prestiti. I nomi delle voci sono riscritti in italiano corrente: quello ufficiale del rendiconto compare quando apri la riga.":
-    "The receipt splits your IRPEF in the proportions of spending in the {0} final accounts: the proportions are the MEF’s, the split is a portal calculation, with the lines rounded to the euro so that they add up to the total. It is an illustrative exercise, because IRPEF funds the budget together with all the other revenue and with borrowing. Item names are rewritten in plain Italian: the official name used in the final accounts appears when you open the line.",
-  "MEF · Rendiconto generale dello Stato {0}": "MEF · Rendiconto generale dello Stato {0}",
-  "BDAP · Ragioneria Generale dello Stato · dati acquisiti il {0}.": "BDAP · Ragioneria Generale dello Stato · data retrieved on {0}.",
-  "Spese per missione: CSV originale": "Spending by mission: original CSV",
   "Scarica i dati della pagina (JSON)": "Download this page’s data (JSON)",
-  "E la pensione?": "What about your pension?",
-  "Contributi · tua quota (9,19%)": "Contributions · your share (9.19%)",
-  "trattenuti in busta paga e versati all’INPS a tuo nome.": "withheld from your payslip and paid to INPS in your name.",
-  "Messi uno accanto all’altro: il tuo datore di lavoro versa per la tua pensione {0} l’anno, più dei {1} che tu paghi di IRPEF. È un costo del tuo lavoro che in busta paga non vedi.":
-    "Side by side: your employer pays {0} a year towards your pension, more than the {1} you pay in IRPEF. It’s a cost of your job that you don’t see on your payslip.",
-  "Stima per il lavoro dipendente su {0} di reddito; artigiani, commercianti e autonomi hanno aliquote diverse.":
-    "Estimate for employees on an income of {0}; craftspeople, shopkeepers and the self-employed have different rates.",
-  "Come funziona il sistema pensionistico": "How the pension system works",
   "Analisi interattiva": "Interactive analysis",
   "Nell’intervallo scelto ci sono anni di previsione, non solo dati osservati.": "The selected range includes forecast years, not just observed data.",
   "{0}{1}\u00a0punti": "{0}{1}\u00a0points",
@@ -952,9 +873,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto debito abbiamo e chi lo possiede?": "How much debt do we have, and who holds it?",
   "Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.":
     "How much, in what form, who holds it and what it costs in interest, with Eurostat data.",
-  "Dove vanno le mie tasse?": "Where do my taxes go?",
-  "Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.":
-    "Estimate your IRPEF and see how it splits across the spending items of the State budget.",
   Redditi: "Income",
   "Quanto sono ricche le famiglie italiane?": "How wealthy are Italian households?",
   "Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.":
@@ -1394,8 +1312,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: il diritto a incassare maturato nell’anno, e {1}\u00a0euro ogni 100 non sono ancora entrati in cassa":
     "{0}: the right to collect accrued in the year, and {1}\u00a0euros in every 100 have not yet reached the coffers",
   Vocabolario: "Glossary",
-  scaglioni: "brackets",
-  "contributi previdenziali": "social contributions",
   PIL: "GDP",
   "Il bilancio dello Stato": "The State budget",
   "Le tasse": "Taxes",
@@ -1473,8 +1389,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Da dove vengono le definizioni": "Where the definitions come from",
   "Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, e il collegamento porta alla sua pagina.":
     "The definitions are written by this portal, in plain words: they are not quotations. Each follows the way an official source uses the word, and the link takes you to that source’s page.",
-  "Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF della pagina «Le mie tasse». Ogni calcolo del portale è indicato come tale accanto al numero.":
-    "The examples use the same data as the other pages: the ISTAT price index, the Banca d’Italia distributional accounts, the State’s final accounts on BDAP and the IRPEF brackets of the “My taxes” page. Every portal calculation is labelled as such next to the figure.",
+  "Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF pubblicati dall’Agenzia delle Entrate. Ogni calcolo del portale è indicato come tale accanto al numero.":
+    "The examples use the same data as the other pages: the ISTAT price index, the Banca d’Italia distributional accounts, the State’s final accounts on BDAP and the IRPEF brackets published by the Agenzia delle Entrate. Every portal calculation is labelled as such next to the figure.",
   "Esempio non disponibile: i dati che servono non ci sono in questo snapshot.": "Example not available: the data it needs are not in this snapshot.",
   "Esempio non disponibile: i dati non si sono caricati. Riprova ricaricando la pagina.":
     "Example not available: the data did not load. Try reloading the page.",
@@ -1493,8 +1409,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Senza reddito imponibile non c’è IRPEF da pagare.": "With no taxable income there is no IRPEF to pay.",
   "Passare allo scaglione successivo non fa pagare di più su tutto il reddito: l’aliquota più alta vale solo per la parte sopra la soglia.":
     "Moving into the next bracket does not make you pay more on your whole income: the higher rate applies only to the part above the threshold.",
-  "Stima del portale con gli scaglioni in vigore dal {0}, senza detrazioni, addizionali o bonus, come in «Le mie tasse»: non è l’imposta che paghi davvero.":
-    "Portal estimate with the brackets in force since {0}, with no deductions, local surtaxes or bonuses, as in “My taxes”: it is not the tax you actually pay.",
+  "Stima del portale con gli scaglioni in vigore dal {0}, senza detrazioni, addizionali o bonus: non è l’imposta che paghi davvero.":
+    "Portal estimate with the brackets in force since {0}, with no deductions, local surtaxes or bonuses: it is not the tax you actually pay.",
   "Fonte degli scaglioni: Agenzia delle Entrate": "Source of the brackets: Agenzia delle Entrate",
   "Anno:": "Year:",
   "n.d.: la Banca d’Italia non pubblica media e mediana per il {0}.": "n/a: the Banca d’Italia does not publish the average and the median for {0}.",
@@ -2254,5 +2170,81 @@ export const EN: Readonly<Record<string, string>> = {
     "Type an annual total income, even zero or negative, to see the MEF class that contains it.",
   "Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.": "This is not an amount: type digits only, for example 25,000 or −1,500.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
-    "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details."
+    "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
+  // /le-mie-tasse sul modello A2 (src/site/taxes-model.ts, src/site/taxes-page.ts)
+  "L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.":
+    "Net IRPEF reported per €100 of income, in five bands and in the class of a given income. MEF Department of Finance data.",
+  "Quanto pesa l’IRPEF sui redditi dichiarati?": "How much IRPEF is reported relative to declared income?",
+  "fino a {0}\u00a0euro": "up to {0}\u00a0euros",
+  "oltre {0}\u00a0euro": "above {0}\u00a0euros",
+  "oltre {0} e fino a {1}\u00a0euro": "over {0} and up to {1}\u00a0euros",
+  "Nelle dichiarazioni relative al {0} risultano {1}\u00a0miliardi di euro di IRPEF netta su {2}\u00a0miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa {3}\u00a0euro di IRPEF ogni 100\u00a0euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente.":
+    "Returns for tax year {0} report €{1}\u00a0billion in net IRPEF on €{2}\u00a0billion of total income excluding the flat tax on rents. That is about €{3} of IRPEF per €100 of income. It is a ratio of totals, not every taxpayer’s tax rate.",
+  "IRPEF netta ogni 100\u00a0€ di reddito complessivo al netto della cedolare secca, anno d’imposta {0}":
+    "Net IRPEF per €100 of total income excluding the flat tax on rents, {0} tax year",
+  "Rapporto fra due totali ufficiali MEF delle dichiarazioni presentate nel {0}: non è l’aliquota di ogni contribuente.":
+    "Ratio of two official MEF totals from the returns filed in {0}: it is not every taxpayer’s tax rate.",
+  "Due totali dalle stesse dichiarazioni, anno d’imposta {0}, miliardi di euro": "Two totals from the same tax returns, {0} tax year, billion euros",
+  "La somma delle {0} classi dà lo stesso totale dell’imposta netta.": "The {0} classes add up to the same net tax total.",
+  "in meno": "less",
+  "in più": "more",
+  "La somma delle imposte nette delle {0} classi dà {1}\u00a0migliaia di euro, {2}\u00a0migliaia {3} del totale ufficiale: il MEF arrotonda ogni importo alle migliaia. Il portale usa il totale ufficiale e non corregge nessuna classe.":
+    "The net tax of the {0} classes adds up to {1}\u00a0thousand euros, {2}\u00a0thousand {3} than the official total: the MEF rounds every amount to the thousand. The portal uses the official total and does not adjust any class.",
+  "Nelle tre fasce intermedie è {0}, {1} e {2}\u00a0euro.": "In the three middle bands it is {0}, {1} and {2}\u00a0euros.",
+  "Il rapporto fra i totali dichiarati varia da {0}\u00a0euro di imposta netta ogni 100\u00a0euro di reddito complessivo al netto della cedolare secca nella fascia {1} a {2}\u00a0euro nella fascia {3}.":
+    "The ratio of reported totals ranges from {0}\u00a0euros of net tax per €100 of total income excluding the flat tax on rents in the band {1} to {2}\u00a0euros in the band {3}.",
+  "Il rapporto fra i totali dichiarati è {0} di imposta netta ogni 100\u00a0euro di reddito complessivo al netto della cedolare secca nella fascia {1} e {2} nella fascia {3}.":
+    "The ratio of reported totals is {0} of net tax per €100 of total income excluding the flat tax on rents in the band {1} and {2} in the band {3}.",
+  "IRPEF netta ogni 100\u00a0€ di reddito nella fascia {0}, anno d’imposta {1}": "Net IRPEF per €100 of income in the band {0}, {1} tax year",
+  "IRPEF netta ogni 100\u00a0€ di reddito della fascia, {0}, euro": "Net IRPEF per €100 of income in each band, {0}, euros",
+  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). IRPEF netta {3}\u00a0miliardi di euro su {4}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
+    "MEF classes included: from «{0}» to «{1}» ({2} classes). Net IRPEF €{3}\u00a0billion on €{4}\u00a0billion of total income excluding the flat tax on rents.",
+  "Nella stessa fascia sta {0} dei contribuenti.": "The same band contains {0} of taxpayers.",
+  "Nella fascia {0}, {1} dei contribuenti rappresenta {2} dell’IRPEF netta dichiarata.":
+    "In the band {0}, {1} of taxpayers account for {2} of reported net IRPEF.",
+  "Quota dell’IRPEF netta dichiarata nella fascia {0}, anno d’imposta {1}": "Share of reported net IRPEF in the band {0}, {1} tax year",
+  "Contribuenti e IRPEF netta dichiarata per fascia, {0}, in % dei rispettivi totali": "Taxpayers and reported net IRPEF by band, {0}, as % of each total",
+  "{0}: contribuenti": "{0}: taxpayers",
+  ", fascia {0}": ", band {0}",
+  "IRPEF netta media per contribuente nella classe MEF che comprende {0}, anno d’imposta {1}":
+    "Average net IRPEF per taxpayer in the MEF class containing {0}, {1} tax year",
+  "Un reddito complessivo dichiarato di {0} rientra nella classe MEF «{1}». Nelle dichiarazioni {2}, l’IRPEF netta media della classe è {3} per contribuente, su {4} contribuenti.":
+    "A declared total income of {0} falls in the MEF class «{1}». In the {2} returns, the class’s average net IRPEF was {3} per taxpayer, across {4} taxpayers.",
+  "Riga TOTALE del calcolo dell’IRPEF, anno d’imposta {0}, come la pubblica il MEF: frequenze in numero di contribuenti, ammontari in migliaia di euro.":
+    "TOTALE row of the IRPEF calculation, {0} tax year, as published by the MEF: frequencies in number of taxpayers, amounts in thousands of euros.",
+  "Voce MEF": "MEF item",
+  "Ammontare (migliaia di €)": "Amount (thousand €)",
+  "Numero contribuenti": "Number of taxpayers",
+  "non è un ammontare": "not an amount",
+  "Reddito complessivo": "Total income",
+  "Reddito complessivo al netto della cedolare secca": "Total income excluding the flat tax on rents",
+  "Imposta netta": "Net tax",
+  "IRPEF netta e reddito complessivo al netto della cedolare secca per fascia, anno d’imposta {0}: somme delle classi MEF in migliaia di euro; rapporto ogni 100\u00a0€ calcolato dal portale.":
+    "Net IRPEF and total income excluding the flat tax on rents by band, {0} tax year: sums of the MEF classes in thousands of euros; ratio per €100 calculated by the portal.",
+  "Reddito al netto della cedolare secca (migliaia di €)": "Income excluding the flat tax on rents (thousand €)",
+  "IRPEF netta (migliaia di €)": "Net IRPEF (thousand €)",
+  "IRPEF ogni 100\u00a0€ di reddito": "IRPEF per €100 of income",
+  "Totale MEF": "MEF total",
+  "Contribuenti e IRPEF netta dichiarata per fascia, anno d’imposta {0}: quote sui totali ufficiali MEF, calcolo del portale. Per l’arrotondamento le quote possono non sommare esattamente a 100.":
+    "Taxpayers and reported net IRPEF by band, {0} tax year: shares of the official MEF totals, calculated by the portal. Because of rounding the shares may not add up exactly to 100.",
+  "Quota dei contribuenti": "Share of taxpayers",
+  "Quota dell’IRPEF netta": "Share of net IRPEF",
+  "Le {0} classi ufficiali MEF del reddito complessivo, anno d’imposta {1}: contribuenti, quanti hanno un’imposta netta, imposta netta in migliaia di euro e media per contribuente (imposta netta divisa per tutti i contribuenti della classe, calcolo del portale).":
+    "The {0} official MEF total-income classes, {1} tax year: taxpayers, how many have a net tax, net tax in thousands of euros and the average per taxpayer (net tax divided by all the taxpayers in the class, calculated by the portal).",
+  "Con imposta netta": "With net tax",
+  "Imposta netta (migliaia di €)": "Net tax (thousand €)",
+  "Media per contribuente": "Average per taxpayer",
+  "L’IRPEF netta media della classe non si può calcolare.": "The class’s average net IRPEF cannot be calculated.",
+  "IRPEF netta media della classe: {0} per contribuente, anno d’imposta {1} (imposta netta MEF divisa per tutti i {2} contribuenti della classe, calcolo del portale).":
+    "Average net IRPEF in the class: {0} per taxpayer, {1} tax year (MEF net tax divided by all {2} taxpayers in the class, calculated by the portal).",
+  "Nella classe 1 contribuente su {0} ha un’imposta netta; la media comprende anche gli altri.":
+    "In the class, 1 taxpayer out of {0} has a net tax; the average includes the others too.",
+  "Nella classe {0} contribuenti su {1} hanno un’imposta netta; la media comprende anche gli altri.":
+    "In the class, {0} taxpayers out of {1} have a net tax; the average includes the others too.",
+  "Sta nella fascia «{0}».": "It falls in the band «{0}».",
+  "Sta nella fascia «{0}», con {1} di IRPEF netta ogni 100\u00a0€ di reddito.": "It falls in the band «{0}», with {1} of net IRPEF per €100 of income.",
+  "È la media della classe, non il calcolo della tua imposta: chi è nella stessa classe può dichiarare un’imposta molto diversa.":
+    "This is the class average, not a calculation of your tax: people in the same class can report very different amounts.",
+  "Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene e la sua IRPEF netta media.":
+    "Type an annual total income, even zero or negative, to see the MEF class that contains it and its average net IRPEF."
 };

@@ -131,8 +131,8 @@ export const NAV_LINKS = [
     href: "/le-mie-tasse",
     group: "tu",
     label: t`Le mie tasse`,
-    question: t`Dove vanno le mie tasse?`,
-    blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.`
+    question: t`Quanto pesa l’IRPEF sui redditi dichiarati?`,
+    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/viaggio-di-un-euro",

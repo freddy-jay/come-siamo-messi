@@ -965,7 +965,7 @@ const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
   "/europa": "eurostat",
   "/crescita": "eurostat",
   "/pressione-fiscale": "eurostat",
-  "/le-mie-tasse": "mef",
+  "/le-mie-tasse": "finanze",
   "/redditi": "finanze",
   "/ricchezza": "bancaditalia",
   "/viaggio-di-un-euro": "eurostat",

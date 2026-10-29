@@ -10,7 +10,8 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { incomeClasses, incomeTables, incomeTexts, incomeWidths, parseIncomeInput, placementText, type IncomeTable } from "./income-model.ts";
+import { parseIncomeInput } from "./income-classes.ts";
+import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText, type IncomeTable } from "./income-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
 

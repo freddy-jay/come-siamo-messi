@@ -119,7 +119,7 @@ export const SITE_PAGES = [
   { path: "/europa", code: "EUR", inMenu: true, answer: "#europa-intro-answer", ready: '[data-europe-table="history"] table' },
   { path: "/crescita", code: "CRE", inMenu: true, answer: "#crescita-intro-answer", ready: '[data-growth-table="recovery"] table' },
   { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "#pressione-fiscale-intro-answer", ready: '[data-tax-table="history"] table' },
-  { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tax-answer", ready: "#tax-answer:not(:empty)" },
+  { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tasse-intro-answer", ready: '[data-irpef-table="classes"] table' },
   { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },
   { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
@@ -593,7 +593,7 @@ export type TapMeasure = "element" | "field-box" | "label" | "hit-area";
 // cioè la lista della regola `:where(.field-box, …):focus-within` di public/styles.css, dove
 // l'anello del fuoco sta sulla scatola e non sul menu (SITO-32). Se quella lista cambia, cambia qui.
 export const FIELD_BOX_SELECTOR =
-  ".field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year";
+  ".field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .search-field, .sankey-year";
 
 export interface TapTarget {
   readonly control: string;

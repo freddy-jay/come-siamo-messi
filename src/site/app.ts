@@ -6,7 +6,7 @@
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
 // non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
 // pagina sola (app/home.ts, app/analyses.ts, app/debt.ts, app/wealth.ts, app/catalog.ts,
-// app/execution.ts, app/tax-receipt.ts, e quelli di redditi, europa, regioni, crescita, lavoro,
+// app/execution.ts, e quelli di le mie tasse, redditi, europa, regioni, crescita, lavoro,
 // pressione fiscale, vocabolario e del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
 // src/site/page-start.ts li fa precaricare solo lì, così le altre pagine non ne scaricano il codice.
 // Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
@@ -33,6 +33,7 @@ import {
   isHouseholdsSnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
+  isIrpefSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -131,8 +132,7 @@ function repaintPage(context: AppContext): void {
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
-  // sono dei colori, non dei numeri. Lo scontrino delle tasse si ridisegna dal suo modulo
-  // (initializeTaxes), che le altre pagine non caricano.
+  // sono dei colori, non dei numeri.
   if (elements.wealthPlacement) context.playgrounds.get("wealthLocator")?.render();
   // /disuguaglianza (src/site/inequality-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("inequality")?.render();
@@ -664,20 +664,26 @@ async function initializeEurope(context: AppContext): Promise<void> {
   }
 }
 
+// /le-mie-tasse sul modello A2, come /redditi: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
+// il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli e accende la ricerca della
+// classe quando arriva irpef.json. Nessun grafico ECharts e nessun conto dello Stato.
 async function initializeTaxes(context: AppContext): Promise<void> {
-  // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
-  const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    import("./app/tax-receipt.ts")
-  ]);
-  context.state.accounts = accounts;
   bindEvents(context);
-  bindTaxReceipt(context);
-  renderTaxReceipt(context);
-  // Lo scontrino disegna anche delle barre: al cambio di tema si ridisegna con i colori nuovi.
-  onThemeChange(() => {
-    renderTaxReceipt(context);
-  });
+  const pageModule = import("./taxes-page.ts");
+  try {
+    const data = fetchJson("/data/irpef.json", isIrpefSnapshot);
+    const { createTaxesController, restoreTaxesLocation } = await pageModule;
+    const page = createTaxesController(await data);
+    page.render();
+    page.bind();
+    restoreTaxesLocation();
+  } catch (error) {
+    // La ricerca dice che non può rispondere invece di restare spenta; il riquadro d'errore lo accende
+    // initialize().
+    const { showTaxesUnavailable } = await pageModule;
+    showTaxesUnavailable();
+    throw error;
+  }
 }
 
 async function initializeWealth(context: AppContext): Promise<void> {

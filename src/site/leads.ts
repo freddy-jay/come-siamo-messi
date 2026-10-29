@@ -9,7 +9,6 @@
 // la lingua non la legge da <html lang> come app/i18n.ts, ma la riceve: t e locale sono
 // parametri, come nei moduli di europa, regioni e come-va.
 import { asShownCompact, executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
-import { estimateIrpef } from "./irpef.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type {
   CatalogIndexSnapshot,
@@ -126,41 +125,6 @@ export function executionLead(t: Translate, formatters: MoneyFormatters, data: E
   return figures.unspent > 0
     ? t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}: ${compactMoney(t, formatters, figures.unspent)} sono rimasti sulla carta.`
     : t`Nel ${row.year} lo Stato aveva autorizzato ${authorised} di spese e nell’anno ne ha pagati ${paid}.`;
-}
-
-// /le-mie-tasse: la stima a scaglioni del portale, senza detrazioni, addizionali né bonus. Gli
-// scaglioni stanno in irpef.ts, gli stessi dello scontrino e del vocabolario.
-
-// Il reddito di partenza del modulo di /le-mie-tasse: quello che la pagina mostra prima che il
-// lettore scriva il suo, e con cui la frase in cima sta già nell'HTML.
-export const DEFAULT_TAX_INCOME = 30_000;
-
-export function euroFormat(locale: string): NumberFormat {
-  return numberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-}
-
-// La frase con l'IRPEF stimata per un reddito: la scrive nell'HTML scripts/build-leads.ts per il
-// reddito di partenza, e lo scontrino la riscrive uguale (o con il reddito scritto dal lettore).
-export function taxesLead(t: Translate, locale: string, income: number = DEFAULT_TAX_INCOME): string {
-  const euro = euroFormat(locale);
-  return t`Con un reddito di ${euro.format(income)} paghi circa ${euro.format(Math.round(estimateIrpef(income)))} di IRPEF (stima del portale).`;
-}
-
-// /le-mie-tasse: la testa dello scontrino (che cosa è, la cifra, come leggerla). build-leads la
-// scrive nell'HTML per il reddito di partenza, e lo scontrino la riscrive uguale: alla prima resa la
-// cifra c'è già, invece di «Stiamo caricando…». manualAmount è l'IRPEF scritta dal lettore.
-export function taxReceiptFigure(
-  t: Translate,
-  locale: string,
-  year: number,
-  income: number = DEFAULT_TAX_INCOME,
-  manualAmount: number | null = null
-): CardFigure {
-  return {
-    label: manualAmount === null ? t`La tua IRPEF stimata, sul rendiconto ${year}` : t`L’IRPEF scritta da te, sul rendiconto ${year}`,
-    value: euroFormat(locale).format(Math.round(manualAmount ?? estimateIrpef(income))),
-    note: t`Divisa come la spesa dello Stato: calcolo del portale. Scegli una voce per vedere che cosa contiene.`
-  };
 }
 
 // /catalogo: quanta parte delle pubblicazioni parla dei conti dello Stato, cioè dei due temi che

@@ -405,7 +405,7 @@
   --type-lead: 18px;                      /* la frase-risposta accanto al titolo della pagina */
   --callout-rule: var(--it-border-thick); /* il filo a sinistra di ciò che risponde all'ultimo gesto del
                           lettore: la risposta di /europa, il confronto trascinato, il dettaglio
-                          della barra e della riga dello scontrino, la frase in evidenza */
+                          della barra, la frase in evidenza */
   --section-pad: 110px; /* il ritmo delle sezioni: lo spazio sopra e sotto ogni sezione della pagina
                           (64px sul telefono, nel blocco :root della media query) */
   --measure: 65ch; /* il sistema chiede al massimo 75 caratteri per riga; in Titillium l'avanzo
@@ -705,7 +705,6 @@
   }
 }
 
-
 /* I dodici file stanno in public/fonts/, elencati in site-assets.json e in .vercelignore.
    font-display: swap mostra subito il testo con il carattere di ripiego e lo scambia quando il
    woff2 è arrivato: niente lampo di pagina vuota. Gli unicode-range sono quelli pubblicati da
@@ -766,10 +765,10 @@ button, input, select { font: inherit; }
 /* Nei campi l'anello sta sulla scatola, che è il campo, e non sul controllo nudo dentro. :where()
    azzera la specificità dell'elenco, così la regola dei pannelli scuri qui sotto vince sempre: con
    :is() una voce più pesante lasciava un anello scuro su fondo scuro. */
-:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .tax-inputs label, .search-field):focus-within {
+:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .search-field):focus-within {
   outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset);
 }
-:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .tax-inputs label, .search-field) :is(select, input):focus-visible { outline: 0; }
+:where(.field-box, .playground-controls label, .analysis-controls label, .catalog-tools label, .search-field) :is(select, input):focus-visible { outline: 0; }
 :is(.analysis-card-dark, .connections-section, .method-section, [data-footer]) :is(:focus-visible, :focus-within) { outline-color: var(--focus-inverse); }
 html { -webkit-tap-highlight-color: transparent; }
 /* Nel corpo del testo un link è azzurro e sottolineato: il design system riserva la
@@ -899,7 +898,6 @@ html.nav-locked { overflow: hidden; }
 .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-
 /* La colonna dell’intestazione era larga 1050px perché conteneva un titolo e una frase:
    più larga di così una riga di testo si legge male. Ora contiene il carosello, che non
    è testo, e restare a 1050px dentro una sezione da 1320px lasciava una scheda tagliata
@@ -912,7 +910,7 @@ html.nav-locked { overflow: hidden; }
    Un campo si presenta sempre allo stesso modo: una scatola con l'etichetta dentro, sopra il
    valore ("Anno · 2025"). /europa e /redditi avevano l'etichetta sopra e un select a sé, due
    pagine vicine che sembravano due siti. I numeri scritti dal lettore stanno in .field-number,
-   grandi come nella ricevuta di /le-mie-tasse, con l'unità accanto. Due scatole affiancate in una
+   grandi, con l'unità accanto. Due scatole affiancate in una
    griglia prendono la stessa altezza: space-between tiene le etichette in fila in alto e i valori
    in fila in basso, anche quando uno dei due valori è più grande. */
 .field-box { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
@@ -944,10 +942,10 @@ html.nav-locked { overflow: hidden; }
 .analysis-card :is(h2, h3), .driver-head h3, .playground-head :is(h2, h3), .europe-history-panel > summary, .detail-copy h3, dialog h2 {
   font: 700 var(--type-title-2)/1.1 var(--font-display); letter-spacing: var(--tracking-narrow); text-wrap: balance;
 }
-.inflation-panel :is(h2, h3), .tax-facts-grid h3, .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
+.inflation-panel :is(h2, h3), .atlas-card h3, .connection-card h3, .vocabulary-entry h3, .insight-card .playground-head h2 {
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
-.next-grid h3, .tax-contrib h2, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
+.next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
 .page-detail > summary, .chart-panel > h3, .government-period > h3,
 .account-ledger-group h3, .next-chapter a {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
@@ -957,8 +955,6 @@ html.nav-locked { overflow: hidden; }
    (text-wrap: pretty; dove il browser non lo conosce va a capo come prima). */
 .section-heading > p, .home-lead { font-size: var(--type-lead); line-height: 1.65; text-wrap: pretty; }
 
-
-
 /* Il carosello delle domande: una scheda per pagina, con la risposta in cifre. Sotto i 992px
    scorre in orizzontale con lo scatto (scroll-snap) e le schede sono larghe 326px, così la
    seconda si intravede e si capisce che ce n'è un'altra; da 992px diventa una griglia a tre
@@ -967,7 +963,6 @@ html.nav-locked { overflow: hidden; }
 /* Finché app.js non disegna il carosello il riquadro è vuoto: senza un'altezza riservata tutto
    quello che sta sotto saltava giù di oltre 200px appena arrivava (CLS 0,08 a 1280px). L'altezza
    è quella del carosello disegnato, misurata a 390 e 1280px. */
-
 
 /* La riga sopra al carosello, sotto il titolo del sito: quali schede si vedono e che si scorre. */
 
@@ -982,8 +977,6 @@ html.nav-locked { overflow: hidden; }
    scorre la pagina invece della fila. Spente agli estremi, non nascoste: sparire e ricomparire
    sposterebbe la riga del contatore a ogni scorrimento. */
 
-
-
 /* La fila si scorre anche da tastiera, quindi prende il fuoco: senza un contorno visibile
    chi naviga con il tasto tab non saprebbe dov’è arrivato. */
 
@@ -992,14 +985,10 @@ html.nav-locked { overflow: hidden; }
    destro, che si legge come un difetto e non come "ce n’è un’altra". Le schede oltre
    la terza si raggiungono con le frecce. */
 
-
 /* Le sei righe di ogni scheda (fonte, domanda, cifra, frase, grafico, comando) sono le sei righe
    della fila (subgrid): ogni riga è alta quanto la più alta fra le schede, così cifre e grafici
    stanno alla stessa altezza anche quando la cifra dei redditi («da 20.000 a 26.000 €») va su due
    righe. Prima ogni scheda divideva lo scarto per conto suo e i grafici scendevano a scalini. */
-
-
-
 
 /* La riga della cifra è alta quanto la cifra più alta (i redditi vanno su due righe): una cifra
    su una riga sola sta in fondo alla sua riga, attaccata alla frase che la spiega. */
@@ -1007,9 +996,7 @@ html.nav-locked { overflow: hidden; }
 /* Mentre la cifra arriva la scheda tiene due righe: la classe dei redditi («da 20.000 a 26.000 €»)
    ne occupa due, e la fila, alta quanto la scheda più alta, cresceva di 45px all'arrivo dei dati. */
 
-
 /* Il grafico della scheda porta gli anni sotto le barre: serve l'altezza per l'asse. */
-
 
 /* Il comando resta nell'ultima riga anche quando il grafico manca (snapshot non arrivato). */
 
@@ -1017,19 +1004,11 @@ html.nav-locked { overflow: hidden; }
    link solo e una sola tappa del fuoco per scheda. La scheda porta un grafico, quindi al passaggio
    si solleva ma non si inclina (D8). */
 
-
-
 /* La regola generale a:hover scuriva la parola sul fondo blu fino a farla sparire. */
-
 
 /* Gli indicatori portano dove dicono: sono pulsanti, con l'area toccabile a 44px attorno al
    segno da 6px, così il bersaglio è quello del dito e il disegno resta quello di prima. I 44px
    valgono in larghezza e in altezza: larghi 20px, i bersagli dei punti vicini si toccavano. */
-
-
-
-
-
 
 .hero-proof { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--muted); font-size: 14px; }
 .hero-proof span { display: flex; align-items: baseline; gap: 8px; }
@@ -1041,24 +1020,13 @@ html.nav-locked { overflow: hidden; }
 
 .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section { padding: var(--section-pad) max(32px, calc((100% - 1320px) / 2)); }
 
-
-
-
-
 /* La domanda del conto (quella del menu) e la risposta con le due cifre, prima dell'anno e della
    rivalutazione: il lettore sa che cosa guarda prima di toccare un comando. */
-
-
 
 /* La risposta del conto (D38) ha la forma di quella delle schede: etichetta, cifra, una nota. */
 
 /* Quando anno, lettura e suggerimento non stanno sulla riga di «Rendiconto 2025» (a 820px) la
    riga va a capo intera, invece di spezzare le parole dentro le pillole («Come / pubblicato»). */
-
-
-
-
-
 
 .sankey-back { min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 12px; font-weight: 700; cursor: pointer; }
 
@@ -1066,13 +1034,8 @@ html.nav-locked { overflow: hidden; }
    fonte» della scheda (D38), con l'elenco completo e la nota sulle due cifre degli interessi. Il
    ritorno dal dettaglio di un flusso resta fuori, sopra il diagramma, perché serve mentre lo si guarda. */
 
-
-
-
 .sankey-back { margin: 12px 24px 0; }
 .sankey-back[hidden] { display: none; }
-
-
 
 /* Il sankey si adatta sempre alla larghezza disponibile: niente scroll orizzontale,
    nemmeno su tablet. Sotto i 768px passa in più alla geometria compatta (vedi app/home.ts). */
@@ -1113,15 +1076,9 @@ html.nav-locked { overflow: hidden; }
 /* Chi arriva con un link a una voce (/?detail=…) vede il bordo della scheda, non il testo a filo. */
 #sankey-detail { scroll-margin-top: 24px; }
 
-
 /* Il pannello resta scuro nei due temi: il negativo scritto a parole prende qui il gradino chiaro,
    come i link prendono --primary-light. La regola che lo usa resta «un valore sotto zero è
    --negative-ink», su ogni fondo. */
-
-
-
-
-
 
 /* Da 768px: il testo e la frase che legge il grafico a sinistra, il grafico a destra, e la lettura dell'anno scelto
    sotto, larga quanto la scheda. Prima la lettura stava sotto il grafico, nella colonna di destra,
@@ -1135,8 +1092,6 @@ html.nav-locked { overflow: hidden; }
    riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
 .history-comparison b.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
-
-
 
 /* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */
 
@@ -1206,7 +1161,6 @@ a.term-link { padding-block: 12px; }
 .stage-echart { width: 100%; max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
 .stack-echart { max-width: none; height: 96px; }
 
-
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
 .analysis-echart svg { width: 100% !important; height: 100% !important; max-width: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
@@ -1256,11 +1210,9 @@ a.term-link { padding-block: 12px; }
 .analysis-card-dark .analysis-number { color: var(--on-dark-accent); }
 .analysis-card-dark .analysis-play-hint { color: var(--on-dark-soft); }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
-/* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra.
-   Riusa i campi dello scontrino fiscale, scuriti per stare nella card scura. */
+/* Ricchezza: la card "Dove ti collochi?": input a sinistra, risposta a destra, con i campi scuriti
+   per stare nella card scura. */
 .wealth-locator { margin-top: 24px; margin-bottom: 24px; display: grid; grid-template-columns: .38fr .62fr; gap: 20px 32px; align-items: center; }
-/* I campi arrivano dallo scontrino fiscale, che li posiziona con grid-area "input":
-   qui quell'area non esiste e va azzerata, o il form finisce in una colonna implicita. */
 /* Il campo del patrimonio è una FieldBox (.field-box con .field-number, come su /redditi); il
    modulo intorno mette in colonna campo, nota e pulsante della mediana. */
 .wealth-inputs { display: flex; flex-direction: column; gap: 16px; }
@@ -1698,7 +1650,6 @@ a.term-link { padding-block: 12px; }
 .insight-open { width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
 /* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
 
-
 /* Un piccolo vocabolario di forme riusato dalle storie. */
 .flow-steps { width: 100%; display: grid; grid-template-columns: repeat(var(--steps, 4), 1fr); gap: 32px; align-items: center; }
 .flow-step { position: relative; min-width: 0; padding: 24px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-align: center; }
@@ -1765,145 +1716,16 @@ i.mix-financial { background: var(--stack-3); }
 .meter-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; }
 .big-story-number b { display: block; font-family: var(--font-display); font-size: var(--type-hero-figure); letter-spacing: var(--tracking-tight); line-height: .86; }
 .big-story-number span { color: var(--muted); }
-/* Scontrino fiscale: ricevuta a sinistra, input a destra; su ogni riga una barra
-   proporzionale alla quota, disegnata dentro il pulsante (.tax-line-bar) con il fondo
-   scala sulla voce più grande, come mountCategoryBars. */
-.taxes-section { padding: 88px max(32px, calc((100% - 1320px) / 2)) 100px; background: var(--card); }
-/* L'apertura di /le-mie-tasse e /catalogo parte a 20px dall'intestazione (0 sul telefono), come
-   .analysis-section di /pensioni; l'allineamento in alto è quello di .section-heading per tutti. */
-.taxes-section, .catalog-section { padding-top: 20px; }
-/* La risposta prima dei comandi: lo scontrino, già compilato con il reddito di esempio, viene
-   prima del modulo che lo cambia. Su desktop sta a sinistra su tutta l'altezza, con input e
-   contributi a destra; sotto i 1200px diventa una colonna sola nello stesso ordine del codice:
-   scontrino → input → contributi. */
-.tax-receipt-layout {
-  display: grid; gap: 20px 48px; align-items: start;
-  grid-template-columns: .64fr .36fr;
-  grid-template-areas: "scontrino contributi";
-  align-content: start;
-}
-.tax-receipt-column { grid-area: scontrino; min-width: 0; }
-.tax-contrib { grid-area: contributi; }
-.tax-inputs { display: flex; flex-direction: column; gap: 16px; }
-/* Bersaglio da 44px: era il pulsante più piccolo della pagina pur essendo la scorciatoia
-   più utile. Stessa ragione per le righe dello scontrino, più sotto. */
+/* L'apertura di /catalogo parte a 20px dall'intestazione (0 sul telefono), come .analysis-section
+   di /pensioni; l'allineamento in alto è quello di .section-heading per tutti. */
+.catalog-section { padding-top: 20px; }
+/* Il pulsante che scrive un importo nel campo (la mediana di /ricchezza): bersaglio da 44px. */
 .tax-average { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; padding: 12px 20px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--primary); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .tax-average:hover { border-color: var(--primary); }
 }
-/* /le-mie-tasse usa la scatola del design system (.field-box + .field-number); la vecchia scatola
-   resta per i moduli che non ci sono ancora passati. */
-.tax-inputs label:not(.field-box) { display: flex; flex-direction: column; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-/* Il campo dentro l'etichetta non ha contorno di fuoco: l'anello lo disegna l'etichetta, come per
-   ogni campo del sito (vedi "il fuoco", in cima). */
-.tax-inputs label:not(.field-box) span { color: var(--muted); font-size: 12px; font-weight: 700; }
+/* La nota sotto il campo di /ricchezza. */
 .tax-field-note { margin: -8px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.tax-inputs-note { margin: 2px 2px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
-/* La parte presa in prestito, fuori dal totale dello scontrino: nei suoi dettagli (D38). */
-.tax-borrowed { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.tax-borrowed[hidden] { display: none; }
-/* La scheda dello scontrino: lo scontrino e, sotto, l'unico «Dettagli, metodo e fonte». */
-.tax-receipt-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--elevation-medium); overflow: hidden; }
-.tax-receipt { margin: 0 24px; padding: 0 0 8px; border-top: 2px solid var(--ink); }
-/* La testa della scheda (D38): la domanda in title-2, la tua IRPEF; poi «Cambia il reddito», l'unica
-   fila di comandi, con i tre campi dentro. */
-.tax-receipt-head { padding: 24px 24px 4px; }
-.tax-receipt-head h2 { margin: 0 0 8px; }
-.tax-receipt-head .playground-answer { margin: 0; }
-.tax-change { margin: 0 24px 8px; }
-.tax-change .tax-inputs { padding: 4px 0 16px; }
-.tax-receipt-card > .card-caption { padding-inline: 24px; }
-.tax-receipt-card > .card-details > :is(summary, .card-details-body) { padding-inline: 24px; }
-.tax-receipt-card .tax-boundary { margin: 0; }
-.tax-receipt-card .card-table th[scope="row"] { font-weight: 400; }
-/* La sagoma delle righe, finché state-account.json non arriva: la testa dello scontrino è già
-   scritta nell'HTML (build-leads), le righe sono alte quanto quelle vere. Cinque righe e il
-   sommario delle altre; da 1200px, dove le righe partono tutte aperte, tredici. */
-.tax-receipt-skeleton { padding-top: 8px; }
-.tax-receipt-skeleton li { height: 63px; border-bottom: 1px solid var(--line); }
-.tax-receipt-skeleton li::before { content: ""; display: block; height: 20px; margin-top: 12px; border-radius: var(--radius); background: var(--track-fill); }
-.tax-receipt-skeleton li:nth-child(n+6) { display: none; }
-@media (max-width: 767px) {
-  .tax-receipt-skeleton li:nth-child(5) { display: none; }
-}
-.tax-receipt-skeleton-more { height: 45px; margin: 0; }
-@media (min-width: 1200px) {
-  .tax-receipt-skeleton li:nth-child(n+6) { display: block; }
-}
-/* Sul telefono i nomi lunghi vanno su due righe. */
-@media (max-width: 767px) {
-  .tax-receipt-skeleton li { height: 72px; }
-}
-.tax-receipt ul { margin: 0; padding: 8px 0 0; list-style: none; }
-/* Separatore pieno a un pixel: il tratteggio si confondeva con la barra e insieme
-   formavano un'unica striscia da 4px. */
-.tax-receipt li { display: block; border-bottom: 1px solid var(--line); }
-.tax-receipt li:last-child { border-bottom: 0; }
-/* Le voci oltre la quinta, a un tocco. Il sommario è quello delle spiegazioni di supporto
-   (.supporting-details, più sotto); qui il filo sopra prende il posto del bordo dell'ultima
-   riga aperta e il testo si allinea a quello delle righe. */
-.tax-receipt-more { border-top: 1px solid var(--line); }
-.tax-receipt .tax-receipt-more > summary { padding: 10px 8px; font-size: 14px; }
-.tax-receipt li > button { width: 100%; min-height: 44px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 8px 12px; padding: 12px 8px; border: 0; border-radius: var(--radius); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.tax-receipt li.open > button { background: var(--surface-soft); }
-@media (hover: hover) and (pointer: fine) {
-  .tax-receipt li > button:hover { background: var(--surface-soft); }
-}
-/* Il sottolineato tratteggiato dice "questa riga si apre": vale solo per la voce
-   cliccabile, non per le sottovoci elencate dentro al dettaglio. */
-/* Le voci della ricevuta sono bottoni, non link: il design system riserva la sottolineatura
-   ai link, e tredici righe sottolineate una sotto l'altra facevano sembrare lo scontrino un muro
-   di collegamenti. La riga si apre lo stesso: la scheda lo dice sopra, e la sottolineatura
-   tratteggiata compare al passaggio e col fuoco da tastiera. */
-.tax-receipt li > button span { min-width: 0; font-size: 14px; line-height: 1.3; text-underline-offset: 3px; }
-.tax-receipt li > button:focus-visible span, .tax-receipt li.open > button span { text-decoration: underline dashed var(--line-strong); }
-@media (hover: hover) and (pointer: fine) {
-  .tax-receipt li > button:hover span { text-decoration: underline dashed var(--line-strong); }
-}
-.tax-receipt li b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
-/* Barra dentro il pulsante, non in fondo al <li>: con il dettaglio aperto restava
-   agganciata alla riga invece di scivolare sotto il pannello di spiegazione. Pista,
-   riempimento primario e --selected sulla riga aperta sono gli stessi di mountCategoryBars,
-   così le barre orizzontali del sito si leggono tutte allo stesso modo. */
-.tax-receipt li > button .tax-line-bar { grid-column: 1 / -1; align-self: center; min-width: 0; height: 6px; margin-top: 2px; border-radius: var(--radius-pill); background: var(--track-fill); text-decoration: none; }
-.tax-receipt li > button .tax-line-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--primary); }
-.tax-receipt li.open > button .tax-line-bar i { background: var(--selected); }
-/* Testo di riserva e scontrino vuoto: l'altezza minima tiene il posto della ricevuta,
-   così la card non è una scatoletta bianca da 50px che al caricamento allunga la pagina
-   di colpo, e svuotare il campo del reddito non fa sgonfiare la pagina sotto le dita. */
-.tax-receipt-empty { min-height: 520px; display: grid; align-content: start; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.tax-line-detail { margin: 2px 8px 12px; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-soft); }
-.tax-line-detail p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.55; }
-.tax-line-official { margin: 8px 0 0 !important; color: var(--muted) !important; font-size: 12px !important; font-style: italic; }
-.tax-line-sub-title { margin-top: 12px !important; color: var(--muted) !important; font-size: 12px !important; font-weight: 700; }
-.tax-line-sub { margin: 8px 0 0; padding: 0; list-style: none; }
-.tax-line-sub li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; }
-.tax-line-sub span { color: var(--muted); font-size: 14px; }
-.tax-line-sub b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.tax-contrib { margin: 0; padding: 20px 20px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); overflow: hidden; }
-.tax-contrib:empty { display: none; }
-.tax-contrib h2 { margin: 0 0 8px; }
-.tax-contrib > .playground-answer { margin: 0 0 8px; }
-.tax-contrib-intro { margin: 0 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-/* I dettagli della pensione arrivano ai bordi della scheda, come quelli delle schede leggere. */
-.tax-contrib > .card-details { margin-inline: -20px; }
-.tax-contrib > .card-details > summary { padding-inline: 20px; }
-.tax-contrib > .card-details > .card-details-body { padding-inline: 20px; }
-.tax-facts-more { margin-top: 8px; }
-.tax-facts { margin: 40px 0 0; }
-.tax-facts:empty { display: none; }
-.tax-facts .eyebrow { margin-bottom: 16px; }
-/* Le quattro tessere hanno testi lunghi da una a cinque righe: in una griglia a due colonne la
-   più corta restava vuota per un terzo accanto alla più lunga. In due colonne di testo ognuna è
-   alta quanto il suo contenuto e le colonne si pareggiano da sole. */
-.tax-facts-grid { columns: 2; column-gap: 16px; }
-.tax-facts-grid article { break-inside: avoid; margin-bottom: 16px; padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.tax-facts-grid span { display: block; color: var(--primary); font-size: 12px; font-weight: 700; }
-.tax-facts-grid h3 { margin: 8px 0 8px; }
-.tax-facts-grid p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.tax-boundary { max-width: 960px; margin: 24px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.tax-boundary b { color: var(--ink); }
-.tax-boundary p { margin: 0 0 12px; }
 /* Fonte in fondo alla pagina: prima
    qui non c'era né l'intestazione "Fonte" né un collegamento per risalire ai dati. */
 .tax-sources { margin-top: 20px; font-size: 14px; }
@@ -1958,10 +1780,6 @@ i.mix-financial { background: var(--stack-3); }
 }
 .inflation-panel .eyebrow { margin-bottom: 16px; }
 .inflation-panel :is(h2, h3) { margin: 0 0 12px; }
-
-
-
-
 
 .catalog-section { background: var(--card); }
 /* Una colonna a ogni larghezza: la frase-risposta sta sotto il titolo, sul lato da cui si comincia a
@@ -2170,9 +1988,6 @@ dialog h3 { margin-top: 32px; }
      si spezzava una parola per riga: sotto i 1050px titolo e occhiello vanno incolonnati. */
   .section-heading { grid-template-columns: 1fr; gap: 20px; margin-bottom: 40px; }
   .explorer-intro { grid-template-columns: 1fr; gap: 16px; }
-  /* Stessa ragione per lo scontrino: a due colonne su tablet non ci sta né la ricevuta
-     né il riquadro dei contributi. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "contributi"; gap: 24px; }
   footer { flex-wrap: wrap; }
   .theme-strip { grid-template-columns: repeat(3, 1fr); }
   .theme-pill:nth-child(3) { border-right: 0; }
@@ -2277,34 +2092,17 @@ dialog h3 { margin-top: 32px; }
    testo va a capo più volte ed è più alto del grafico: a 820px la colonna di destra restava vuota
    per 165px (il 24% della scheda), a 1000px in inglese per 144px. */
 
-
 @media (max-width: 767px) {
 
-
-
-  .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section, .taxes-section { padding: var(--section-pad) 16px; }
+  .analysis-section, .catalog-section, .atlas-section, .coverage-section, .method-section, .connections-section { padding: var(--section-pad) 16px; }
   /* Spazi stretti sul telefono perché la cifra che risponde alla domanda (la spesa fatta
      a tuo nome) entri nel primo schermo da 844px invece di restare tagliata sulla piega. */
-  .tax-receipt-layout { grid-template-columns: 1fr; grid-template-areas: "scontrino" "contributi"; gap: 20px; }
-  .tax-inputs { position: static; gap: 12px; }
-  .tax-receipt { margin-inline: 16px; }
-  .tax-receipt-head { padding: 16px 16px 4px; }
-  .tax-change { margin-inline: 16px; }
-  .tax-receipt-card > .card-caption, .tax-receipt-card > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
-  .tax-receipt-empty { min-height: 440px; }
-  .tax-facts-grid { columns: 1; }
+
   .next-grid { grid-template-columns: 1fr; }
 
-  .analysis-section, .taxes-section, .catalog-section { padding-top: 0; }
-
-
-
-
+  .analysis-section, .catalog-section { padding-top: 0; }
 
   /* I due comandi della scheda del conto arrivano al bersaglio da 44px. */
-
-
-
 
   .inflation-panel { padding: 24px 20px; grid-template-columns: 1fr; gap: 24px; }
   .inflation-panel.open { margin: 16px 16px; padding: 24px 40px 24px 20px; max-height: 1000px; }
@@ -2448,9 +2246,7 @@ dialog h3 { margin-top: 32px; }
   .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
 }
 
-
 @media (max-width: 767px) {
-
 
   /* Sul telefono il conto è il solo elenco (D38): il diagramma di flusso e la frase sotto di lui
      non si mostrano, la stessa frase chiude l'elenco. */
@@ -2479,8 +2275,6 @@ dialog h3 { margin-top: 32px; }
   .account-ledger-balance p { margin: 0; color: var(--muted); font-size: 14px; }
   #sankey-detail { scroll-margin-top: 64px; }
 }
-
-
 
 /* /redditi sul modello A2: gli intervalli per età (le classi MEF che possono contenere P10, quartili,
    mediana e P90) e la ricerca della classe. Ogni intervallo è una riga del sito (.bar-row: nome, cifra)
@@ -2562,13 +2356,13 @@ dialog h3 { margin-top: 32px; }
 /* Le altre domande, il dettaglio della pagina e il link al capitolo dopo finiscono dove finiscono
    le schede: la colonna è una sola per tutta la pagina (--content-column). */
 .related-questions > *, .page-detail, .next-chapter { max-width: var(--content-column); }
-/* Tutto quello che sta nelle sezioni delle pagine con l'apertura e le schede (le domande, le mie
-   tasse) sta nella stessa colonna: blocchi più larghi delle schede davano due bordi destri sulla
+/* Tutto quello che sta nelle sezioni delle pagine con l'apertura e le schede (le domande) sta nella
+   stessa colonna: blocchi più larghi delle schede davano due bordi destri sulla
    stessa pagina. Il catalogo e la home restano larghi: sono gallerie. */
-:is(.analysis-section, .taxes-section) > * { max-width: var(--content-column); }
+.analysis-section > * { max-width: var(--content-column); }
 /* Le schede (.analysis-card, margin-inline: auto) si centravano nella colonna più larga: partono dal
    bordo sinistro come le altre. */
-:is(.analysis-section, .taxes-section) > .analysis-card { margin-inline: 0 auto; }
+.analysis-section > .analysis-card { margin-inline: 0 auto; }
 .related-questions .next-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .related-questions .next-grid h3 { margin-bottom: 0; }
 /* «Dove andare adesso»: la prossima tappa del percorso in testa, senza un secondo filo sopra (il
@@ -2850,7 +2644,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scenario-legend i { width: 22px; height: 12px; border-radius: var(--radius); box-shadow: var(--inset-legend); }
 i.mix-financial { background: var(--accent); }
 
-
 /* I selettori di questa pagina portano nomi lunghi ("In affitto a prezzo di mercato",
    "Tutte le famiglie (totale)"): con la larghezza minima condivisa di 150px il valore
    restava tagliato a metà parola sotto la freccetta, e sul tablet lo era in quattro scene
@@ -2891,7 +2684,7 @@ i.mix-financial { background: var(--accent); }
 
 /* Supporting explanations share a quiet disclosure; essential caveats stay outside. */
 .supporting-details { margin: 8px 0 16px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
-.supporting-details > summary, .tax-receipt-more > summary, .catalog-filters > summary, .card-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
+.supporting-details > summary, .catalog-filters > summary, .card-details > summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--primary); font-weight: 600; }
 /* Il titolo dentro al riepilogo resta un <h3> per l'indice dei titoli di chi usa un lettore
    di schermo, ma si veste come il riepilogo invece di portarsi dietro la scala di h3. */
 .supporting-details > summary h3 { display: inline; margin: 0; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; }
@@ -3157,10 +2950,6 @@ i.mix-financial { background: var(--accent); }
    la frase e il carosello tengono la loro altezza: i loro margini non si toccano, quindi nella
    griglia non si sommano. */
 
-
-
-
-
 /* ---------------------------------------------------------------- tocco e pressione
    Un bottone fatto a mano ha bisogno di uno stato premuto: senza, «sembra che non risponda»
    (developer.apple.com/design/human-interface-guidelines/buttons, «Always include a press state for
@@ -3175,7 +2964,7 @@ i.mix-financial { background: var(--accent); }
 :where(button, .button, summary) { -webkit-user-select: none; user-select: none; }
 :where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
 :where(.button, .view-switch button, .year-chip, .timeline-action, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
-:where(.tax-receipt li > button, button.bar-row, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
+:where(button.bar-row, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su

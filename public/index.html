@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=288">
-    <link rel="stylesheet" href="/styles.css?v=288">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=289">
+    <link rel="stylesheet" href="/styles.css?v=289">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -104,7 +104,6 @@
             <div class="step-card-answer">
               <div class="playground-answer"><div><span data-lead="home-missions-label">Il capitolo più grande, 2025</span><b data-lead="home-missions-value">154,1 mld €</b><small data-lead="home-missions-note">Soldi a Regioni e Comuni (dentro c’è la sanità)</small></div></div>
               <p class="step-card-rest" data-lead="home-missions-rest">Le altre 26 missioni insieme: 185,7 mld €.</p>
-              <p class="step-card-link"><a href="/le-mie-tasse">Quanto ci metti tu? Dove vanno le mie tasse&nbsp;→</a></p>
             </div>
             <ul class="bar-rows answer-bars" aria-label="Le otto missioni di spesa più grandi, sulla stessa scala; tocca una riga per il nome nel rendiconto">
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-1-name">Soldi a Regioni e Comuni (dentro c’è la sanità)</span><span class="bar-row-figure" data-lead="home-mission-1-value">154,1 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-mission-1" style="width:100%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.</span></p></details></li>
@@ -129,6 +128,7 @@
             <div class="step-card-answer">
               <div class="playground-answer"><div><span data-lead="home-taxes-label">L’entrata più grande, 2025</span><b data-lead="home-taxes-value">244,8 mld €</b><small data-lead="home-taxes-note">IRPEF, l’imposta sul reddito delle persone</small></div></div>
               <p class="step-card-rest" data-lead="home-taxes-rest">Le altre imposte insieme: 60,1 mld €. Le altre entrate (multe, dividendi, rimborsi): 102,7 mld €.</p>
+              <p class="step-card-link"><a href="/le-mie-tasse">Quanto pesa l’IRPEF sui redditi dichiarati?&nbsp;→</a></p>
             </div>
             <ul class="bar-rows answer-bars" aria-label="Le cinque imposte più grandi, sulla stessa scala; tocca una riga per il nome nel rendiconto">
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-1-name">IRPEF, l’imposta sul reddito delle persone</span><span class="bar-row-figure" data-lead="home-tax-1-value">244,8 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-tax-1" style="width:100%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</p></details></li>
@@ -176,7 +176,7 @@
           <a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3></a>
           <a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3></a>
           <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3></a>
+          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Quanto pesa l’IRPEF sui redditi dichiarati?</h3></a>
           <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h3></a>
           <a href="/redditi"><span>Redditi</span><h3>Come si distribuiscono i redditi dichiarati?</h3></a>
           <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3></a>
@@ -220,7 +220,6 @@
         "/errors.js",
         "/home-model.js",
         "/home-page.js",
-        "/irpef.js",
         "/leads.js",
         "/page-start.js",
         "/series-break.js",
@@ -228,7 +227,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=288" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=289" }));
     </script>
     <!-- caricatore:fine -->
   </body>

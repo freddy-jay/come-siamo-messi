@@ -117,7 +117,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/app/analyses.js", "/app/home.js"]
     }
   ],
-  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], charts: false, modules: ["/app/tax-receipt.js"] }],
+  // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
+  // classe; nessun grafico ECharts (le barre sono HTML).
+  ["taxes", { selector: "#tax-search", data: ["/data/irpef.json"], later: [], charts: false, modules: ["/taxes-page.js"] }],
   // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
   // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
   // d'avvio, quindi non sta né in data né in later.

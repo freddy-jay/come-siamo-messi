@@ -38,8 +38,6 @@ import {
   revenueCardFigure,
   type SpendingPerResident,
   spendingPerResident,
-  taxesLead,
-  taxReceiptFigure,
   translator,
   wealthMedianCardFigure,
   wealthTopCardFigure,
@@ -50,6 +48,7 @@ import {
   type ComeVaSnapshot,
   type EuropeWireSnapshot,
   type IncomeSnapshot,
+  type IrpefSnapshot,
   type InequalitySnapshot,
   type PensionsSnapshot,
   type SnapshotGuard,
@@ -62,6 +61,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
+  isIrpefSnapshot,
   isInequalitySnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -72,6 +72,7 @@ import {
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
+import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
@@ -122,16 +123,6 @@ interface LeadContext {
 }
 
 type Lead = (context: LeadContext) => string | null;
-
-// La risposta della prima scheda è tre elementi di solo testo, come la scrive la scheda
-// (<span> etichetta, <b> cifra, <small> nota): <nome>-label, <nome>-value, <nome>-note.
-function cardLeads(name: string, figure: (context: LeadContext) => CardFigure | null): Readonly<Record<string, Lead>> {
-  return {
-    [`${name}-label`]: context => figure(context)?.label ?? null,
-    [`${name}-value`]: context => figure(context)?.value ?? null,
-    [`${name}-note`]: context => figure(context)?.note ?? null
-  };
-}
 
 // La risposta di una scheda leggera (D38): etichetta e cifra. La nota alla prima resa è vuota (c'è
 // solo con «Rivalutato a oggi», che arriva da un gesto del lettore), quindi nell'HTML non c'è: un
@@ -230,6 +221,14 @@ function incomeLeads(read: (t: Translate, locale: string, data: IncomeSnapshot) 
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /le-mie-tasse sul modello A2, come /redditi: frasi, cifre, larghezze e classi delle barre da irpef.json,
+// con le funzioni di src/site/taxes-model.ts, che usa anche il browser. Le chiavi si leggono in italiano.
+function taxesLeads(read: (t: Translate, locale: string, data: IrpefSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+  const data = (): IrpefSnapshot => snapshot("irpef.json", isIrpefSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -249,8 +248,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   execution: ({ t, locale }) => executionLead(t, moneyFormatters(locale), snapshot("execution.json", isExecutionSnapshot)),
-  // Non legge uno snapshot: la stima dipende solo dagli scaglioni e dal reddito di partenza.
-  taxes: ({ t, locale }) => taxesLead(t, locale),
+  // /le-mie-tasse sul modello A2, come /redditi: frasi, cifre e righe da src/site/taxes-model.ts.
+  ...taxesLeads(taxesTexts),
   catalog: ({ t, locale }) => catalogLead(t, locale.slice(0, 2), snapshot("catalog-families.json", isCatalogIndexSnapshot)),
   "catalog-datasets": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).datasets,
   "catalog-families": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).families,
@@ -280,11 +279,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
   ...lightCardLeads("regions-card", regionsAnswerFor),
   "regions-caption": regionsCaptionFor,
-  // /le-mie-tasse: la testa dello scontrino per il reddito di partenza, sull'ultimo rendiconto.
-  ...cardLeads("tax-receipt", ({ t, locale }) => {
-    const year = snapshot("state-account.json", isStateAccountSnapshot).series.at(-1)?.year;
-    return year === undefined ? null : taxReceiptFigure(t, locale, year);
-  }),
   // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
   // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
   // delle barre sta in LEAD_WIDTHS.
@@ -341,7 +335,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...europeLeads((_t, _locale, data) => europePageWidths(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityWidths(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsWidths(data)),
-  ...incomeLeads((_t, _locale, data) => incomeWidths(data))
+  ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
+  ...taxesLeads((_t, _locale, data) => taxesWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -352,7 +347,8 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),
-  ...incomeLeads((_t, _locale, data) => incomeClasses(data))
+  ...incomeLeads((_t, _locale, data) => incomeClasses(data)),
+  ...taxesLeads((_t, _locale, data) => taxesClasses(data))
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso

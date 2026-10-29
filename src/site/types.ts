@@ -1280,6 +1280,76 @@ export function isIncomeSnapshot(value: unknown): value is IncomeSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// public/data/irpef.json — il calcolo dell'IRPEF per classe di reddito complessivo, MEF
+// Dipartimento delle Finanze (dichiarazioni 2025, anno d'imposta 2024)
+// ---------------------------------------------------------------------------
+
+// classes è il CSV, table la stessa tabella da leggere nel sito del MEF, methodology le definizioni.
+export interface IrpefSources {
+  readonly classes: string;
+  readonly table: string;
+  readonly methodology: string;
+}
+
+// Le colonne del CSV che legge /le-mie-tasse, per una classe o per la riga ufficiale TOTALE. Gli
+// ammontari sono in MIGLIAIA di euro, come li pubblica il MEF (a differenza del CSV dei redditi per
+// età, in euro): «Reddito complessivo - Ammontare», «Reddito complessivo al netto della cedolare secca -
+// Ammontare» e «Imposta netta - Ammontare». Le frequenze sono numeri di contribuenti: quanti hanno un
+// reddito complessivo diverso da zero e quanti un'imposta netta.
+export interface IrpefFigures {
+  readonly taxpayers: number;
+  readonly incomeCount: number;
+  readonly income: number;
+  readonly incomeNetOfFlatTaxCount: number;
+  readonly incomeNetOfFlatTax: number;
+  readonly netTaxCount: number;
+  readonly netTax: number;
+}
+
+// Una classe ufficiale del reddito complessivo: l'etichetta della fonte e i suoi limiti (nulli agli
+// estremi, come in IncomeBand). Le classi sono le stesse 34 di income.json.
+export interface IrpefClass extends IrpefFigures {
+  readonly label: string;
+  readonly lower: number | null;
+  readonly upper: number | null;
+}
+
+export interface IrpefSnapshot {
+  readonly taxYear: number;
+  readonly declarationYear: number;
+  readonly sourceUpdatedAt: string;
+  readonly fetchedAt: string;
+  readonly source: string;
+  readonly sources: IrpefSources;
+  // L'unità degli ammontari, scritta nel CSV sotto la tabella e controllata dalla sync.
+  readonly amountUnit: "migliaia di euro";
+  readonly measure: string;
+  readonly classes: readonly IrpefClass[];
+  // La riga ufficiale TOTALE: non la somma delle classi, che per l'arrotondamento alle migliaia può
+  // differire di qualche migliaio di euro.
+  readonly total: IrpefFigures;
+}
+
+const IRPEF_FIGURES = ["taxpayers", "incomeCount", "income", "incomeNetOfFlatTaxCount", "incomeNetOfFlatTax", "netTaxCount", "netTax"] as const;
+
+// Le cifre e i limiti delle classi li controlla uno per uno validateIrpefSnapshot in
+// scripts/sync-irpef.ts; qui basta che la pagina trovi i campi che legge.
+export function isIrpefSnapshot(value: unknown): value is IrpefSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "declarationYear"]) || !hasRecordArrays(value, ["classes"])) return false;
+  const total = recordAt(value, "total");
+  const classes = value["classes"];
+  return (
+    value["amountUnit"] === "migliaia di euro" &&
+    hasStrings(value, ["sourceUpdatedAt", "fetchedAt", "source", "measure"]) &&
+    hasRecords(value, ["sources"]) &&
+    total !== undefined &&
+    hasNumbers(total, IRPEF_FIGURES) &&
+    Array.isArray(classes) &&
+    classes.every(item => isRecord(item) && typeof item["label"] === "string" && hasNumbers(item, IRPEF_FIGURES))
+  );
+}
+
+// ---------------------------------------------------------------------------
 // public/data/come-va.json — lavoro, crescita e pressione fiscale (Eurostat)
 // ---------------------------------------------------------------------------
 
@@ -1909,10 +1979,6 @@ export interface AppState {
   driverMeasure: DriverMeasure;
   explorerId: ExplorerId;
   explorerSelections: Partial<Record<ExplorerSelectionId, SceneSelection>>;
-  taxFocus: string | null;
-  // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
-  // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
-  taxReceiptExpanded: boolean | null;
   wealth: WealthSnapshot | null;
   wealthSceneId: WealthSceneId;
   wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
@@ -1993,18 +2059,6 @@ export interface PageElements {
   readonly playgroundReadout: HTMLElement | null;
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
-  readonly taxAnswer: HTMLElement | null;
-  readonly taxForm: HTMLFormElement | null;
-  readonly taxIncome: HTMLInputElement | null;
-  readonly taxAmount: HTMLInputElement | null;
-  readonly taxNote: HTMLElement | null;
-  readonly taxReceipt: HTMLElement | null;
-  readonly taxBorrowed: HTMLElement | null;
-  readonly taxLive: HTMLElement | null;
-  readonly taxAverage: HTMLButtonElement | null;
-  readonly taxFacts: HTMLElement | null;
-  readonly taxContrib: HTMLElement | null;
-  readonly taxBoundary: HTMLElement | null;
   readonly wealthPlayground: HTMLElement | null;
   readonly wealthForm: HTMLFormElement | null;
   readonly wealthAmount: HTMLInputElement | null;

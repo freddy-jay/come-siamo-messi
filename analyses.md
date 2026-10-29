@@ -22,6 +22,8 @@ Il set risultante: 4 analisi fisse in apertura di sezione (Sankey, chi ha mosso 
 
 ## 2026 — lo scontrino fiscale (“Le mie tasse”) e il catalogo in pagina dedicata
 
+**Superato il 29 ottobre 2026.** `/le-mie-tasse` è sul modello A2 (consegna in `docs/design/developer-handoff/`, «Le mie tasse»): mostra l’IRPEF osservata nelle dichiarazioni (MEF, Dipartimento delle Finanze, `irpef.json`): il rapporto nazionale fra imposta netta e reddito al netto della cedolare secca, lo stesso rapporto nelle cinque fasce, le quote di contribuenti e IRPEF per fascia e la media nella classe di un reddito. Lo scontrino descritto qui sotto, con i contributi e «Lo sapevi?», è uscito.
+
 Su richiesta del proprietario, nello stile di wherethefuckdidmytaxesgo.com: `/le-mie-tasse.html` stima l’IRPEF dal reddito inserito (tre scaglioni 2025, senza detrazioni — dichiarato, e correggibile a mano) e la ripartisce nelle proporzioni delle missioni di spesa del rendiconto BDAP, in uno scontrino voce per voce. Un riquadro separato mostra i contributi previdenziali stimati (9,19% lavoratore, 23,81% datore) spiegando che finanziano il sistema pensionistico, non il bilancio dello Stato: mescolarli allo scontrino sarebbe stato scorretto. La ripartizione è un esercizio illustrativo — l’IRPEF finanzia il bilancio insieme alle altre entrate — e il testo di confine spiega anche perché la sanità appare piccola (passa dai trasferimenti alle Regioni).
 
 Nello stesso giro, catalogo e atlante sono usciti da navbar e homepage verso `/catalogo.html` (link nel footer): la home resta focalizzata sul racconto — conto dello Stato, movimenti insoliti, andamento storico — e la navigazione a quattro voci.

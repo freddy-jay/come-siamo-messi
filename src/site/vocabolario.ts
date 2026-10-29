@@ -129,7 +129,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Missione`,
       official: "missione",
       definition: t`Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.`,
-      pages: ["/le-mie-tasse", "/#conti"],
+      pages: ["/#conti", "/previsto-e-speso"],
       source: { publisher: "normattiva", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2009-12-31;196~art21" },
       example: null
     },
@@ -207,7 +207,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Contributi sociali`,
       official: "contributi sociali",
       definition: t`I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.`,
-      pages: ["/le-mie-tasse", "/pensioni", "/pressione-fiscale"],
+      pages: ["/pensioni", "/pressione-fiscale"],
       source: eurostatSource("Social_contributions"),
       example: null
     },
@@ -246,7 +246,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Interessi`,
       official: "interessi",
       definition: t`Il costo dei prestiti: quello che lo Stato paga ogni anno a chi possiede i suoi titoli, come BTP e BOT, oltre a restituire la somma alla scadenza. È una spesa che non paga né servizi né investimenti.`,
-      pages: ["/debito-pubblico", "/le-mie-tasse"],
+      pages: ["/debito-pubblico"],
       source: eurostatSource("Interest"),
       example: null
     },
@@ -485,7 +485,7 @@ export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
             .join(", ")}</li>`
       )
       .join("")}</ul>
-    <p>${escapeHtml(t`Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF della pagina «Le mie tasse». Ogni calcolo del portale è indicato come tale accanto al numero.`)}</p>
+    <p>${escapeHtml(t`Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF pubblicati dall’Agenzia delle Entrate. Ogni calcolo del portale è indicato come tale accanto al numero.`)}</p>
   </section>`;
 
   return index + sections + method;
@@ -789,7 +789,7 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
         valueText: euro0.format(income)
       };
     },
-    note: `${escapeHtml(t`Stima del portale con gli scaglioni in vigore dal ${IRPEF_BRACKETS_SINCE}, senza detrazioni, addizionali o bonus, come in «Le mie tasse»: non è l’imposta che paghi davvero.`)} ${sourceLink("https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef", t`Fonte degli scaglioni: Agenzia delle Entrate`)}`
+    note: `${escapeHtml(t`Stima del portale con gli scaglioni in vigore dal ${IRPEF_BRACKETS_SINCE}, senza detrazioni, addizionali o bonus: non è l’imposta che paghi davvero.`)} ${sourceLink("https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef", t`Fonte degli scaglioni: Agenzia delle Entrate`)}`
   };
 }
 

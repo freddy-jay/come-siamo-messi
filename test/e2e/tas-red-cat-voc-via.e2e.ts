@@ -1,7 +1,7 @@
 // I controlli di docs/comportamento-atteso.md per cinque pagine: /le-mie-tasse (TAS), /redditi (RED),
 // /catalogo (CAT), /vocabolario (VOC) e /viaggio-di-un-euro (VIA). Ogni test porta il codice del
 // controllo. I numeri attesi si ricalcolano dagli snapshot di public/data/ (letti qui, con le guardie
-// di src/site/types.ts) e dai calcoli puri del sito (irpef.ts, income-model.ts, budget-totals.ts), mai
+// di src/site/types.ts) e dai calcoli puri del sito (taxes-model.ts, income-model.ts, budget-totals.ts), mai
 // copiati a mano: la sincronizzazione della #34 e quelle future li cambiano.
 //
 // Quello che un browser non può verificare sta in fondo al file, in un commento, e nel rapporto.
@@ -11,32 +11,31 @@ import { join } from "node:path";
 import type { Locator, Page, Request } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
-import { ageRows, distributionFigures, incomeTexts, locateIncome, parseIncomeInput, placementText } from "../../src/site/income-model.ts";
+import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
+import { ageRows, distributionFigures, incomeTexts, placementText } from "../../src/site/income-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import { allocateCoins, basketComparison, coinMilestones, companyPerGross, journey, latestLitre } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
+import { placeTaxIncome, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
 import { STATE_THEMES, translator } from "../../src/site/leads.ts";
 import {
   isAnalysesSnapshot,
   isCatalogSnapshot,
   isEuroJourneySnapshot,
   isIncomeSnapshot,
+  isIrpefSnapshot,
   isInflationSnapshot,
-  isStateAccountSnapshot,
   isWealthSnapshot,
-  type StateAccountRow,
   type Translate
 } from "../../src/site/types.ts";
 import {
   SITE_PAGES,
   blockSnapshot,
   check,
-  consoleErrors,
   firstScreen,
   horizontalOverflow,
   normalizeText,
   openAllDetails,
-  routeSnapshot,
   scrollToTop,
   settle,
   startE2E,
@@ -60,9 +59,9 @@ async function readSnapshot<T>(name: string, guard: (value: unknown) => value is
   return parsed;
 }
 
-const stateAccount = await readSnapshot("state-account", isStateAccountSnapshot);
 const catalog = await readSnapshot("catalog", isCatalogSnapshot);
 const income = await readSnapshot("income", isIncomeSnapshot);
+const irpef = await readSnapshot("irpef", isIrpefSnapshot);
 const inflation = await readSnapshot("inflation", isInflationSnapshot);
 const wealth = await readSnapshot("wealth", isWealthSnapshot);
 const analyses = await readSnapshot("analyses", isAnalysesSnapshot);
@@ -159,537 +158,189 @@ async function toggleSummary(details: Locator): Promise<boolean> {
 }
 
 // ═══ /le-mie-tasse (TAS) ═════════════════════════════════════════════════════════════════════
+// Sul modello A2 dal 29 ottobre 2026 (consegna, «Le mie tasse»): l'IRPEF osservata nelle dichiarazioni,
+// non il simulatore a scaglioni. Frasi e cifre attese escono da src/site/taxes-model.ts su irpef.json,
+// come le scrive build-leads; la ricerca usa le stesse classi di /redditi (src/site/income-classes.ts).
 
 const TAX = "/le-mie-tasse";
-const EXAMPLE_INCOME = 30_000;
+const TAX_QUESTION: Readonly<Record<Lang, string>> = {
+  it: "Quanto pesa l’IRPEF sui redditi dichiarati?",
+  en: "How much IRPEF is reported relative to declared income?"
+};
+const TAX_STEPS: Readonly<Record<Lang, readonly string[]>> = {
+  it: [
+    "Quanto risulta di IRPEF ogni 100 euro di reddito?",
+    "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+    "Qual è la media nella classe che comprende il tuo reddito?"
+  ],
+  en: [
+    "How much IRPEF is recorded for every €100 of income?",
+    "Which bands account for the most taxpayers and reported IRPEF?",
+    "What is the average in the class containing your income?"
+  ]
+};
+const TAX_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
+const TAX_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
 
-interface ReceiptRow {
-  readonly code: string;
-  readonly label: string;
-  readonly euros: number;
-  readonly share: number;
-  readonly expanded: boolean;
-  // Il testo intero del pulsante della riga: dopo D38 dice solo gli euro, mai la quota.
-  readonly text: string;
+function taxText(lang: Lang, key: string): string {
+  const texts = must(taxesTexts(TAX_TRANSLATE[lang], TAX_LOCALE[lang], irpef), "testi di /le-mie-tasse");
+  return plain(must(texts[key], `testo ${key}`));
 }
 
-// Le righe dello scontrino con i testi presi da textContent: quelle dentro il dettaglio chiuso
-// «Altre N righe» hanno innerText vuoto. Le righe dicono solo gli euro (D38): la quota di ogni
-// voce sta nella tabella di «Dettagli, metodo e fonte» (#tax-table), una riga per riga dello
-// scontrino, nello stesso ordine.
-async function receiptRows(page: Page): Promise<readonly ReceiptRow[]> {
-  const rows = await page.evaluate(() => {
-    const shares = [...document.querySelectorAll("#tax-table tbody tr")].map(row => row.querySelector("td:last-child")?.textContent ?? "");
-    return [...document.querySelectorAll("#tax-receipt [data-mission]")].map((button, index) => ({
-      code: button.getAttribute("data-mission") ?? "",
-      label: button.querySelector("span")?.textContent.trim() ?? "",
-      euros: button.querySelector("b")?.textContent ?? "",
-      share: shares[index] ?? "",
-      expanded: button.getAttribute("aria-expanded") === "true",
-      text: button.textContent
-    }));
-  });
-  return rows.map(row => ({ ...row, euros: italianNumber(row.euros), share: italianNumber(row.share) }));
-}
-
-// Apre «Dettagli, metodo e fonte» dello scontrino: la riga del prestito, la tabella e il metodo
-// stanno lì dentro dopo D38.
-async function openTaxDetails(page: Page): Promise<void> {
-  const details = page.locator("#tax-details");
-  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
-}
-
-async function receiptTotal(page: Page): Promise<number> {
-  return italianNumber(await textOf(page, "#tax-total"));
-}
-
-// «Cambia il reddito» (integrazione aaf06e26): i campi del reddito e dell'IRPEF stanno in un dettaglio
-// chiuso dentro la scheda dello scontrino, sopra le righe. Si apre una volta; poi resta com'è.
-async function openTaxChange(page: Page): Promise<void> {
-  const details = page.locator("#tax-change");
-  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) await toggleSummary(details);
-}
-
-async function setIncome(page: Page, value: number | string): Promise<void> {
-  await openTaxChange(page);
-  await page.locator("#tax-income").fill(String(value));
-  await page.waitForTimeout(150);
+async function searchTax(page: Page, text: string): Promise<string> {
+  const field = page.locator("#tax-search-amount");
+  await field.fill(text);
+  await field.press("Enter");
   await settle(page);
+  return plain(await page.locator("#tax-search-result").innerText());
 }
 
-// Le missioni del rendiconto come le compone il sito (app/budget.ts, stateMissions): somma per
-// codice e nome sui due gruppi di spesa, le sole positive, dalla più grande.
-function missionTotals(row: StateAccountRow): { readonly code: string; readonly value: number }[] {
-  const totals = new Map<string, { code: string; value: number }>();
-  for (const group of [row.deepDetails.currentSpending, row.deepDetails.capitalSpending]) {
-    for (const items of Object.values(group)) {
-      for (const item of items) {
-        const key = `${item.code}|${item.label}`;
-        totals.set(key, { code: item.code, value: (totals.get(key)?.value ?? 0) + item.value });
-      }
-    }
-  }
-  return [...totals.values()].filter(item => item.value > 0).sort((a, b) => b.value - a.value);
+// La larghezza di ogni barra di una scheda in quota del suo binario.
+async function barShares(card: Locator): Promise<readonly number[]> {
+  return card
+    .locator(".bar-row-track")
+    .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
 }
 
-const latestAccount = must(stateAccount.series.at(-1), "ultimo anno di state-account.json");
-const accountMissions = missionTotals(latestAccount);
-const accountMissionTotal = accountMissions.reduce((sum, item) => sum + item.value, 0);
-const firstMission = must(accountMissions[0], "missione più grande del rendiconto");
-
-check(run, "TAS-01", "l'h1 è «Dove vanno le mie tasse?»", async ({ open }) => {
-  const page = await open(TAX);
-  assert.equal((await firstScreen(page)).h1, "Dove vanno le mie tasse?");
-});
-
-check(run, "TAS-02", "la prima frase dà IRPEF di 30.000 €, voce più grande, quota ed euro dal rendiconto (IT e EN)", async ({ open }) => {
-  const page = await open(TAX);
-  const sentence = await textOf(page, "#tax-answer");
-  const found =
-    /^Con un reddito di 30\.000 € paghi circa (\d[\d.]*) € di IRPEF \(stima del portale\)\. Divisa come la spesa dello Stato, la voce più grande è “(.+)”: il ([\d,]+)%, cioè (\d[\d.]*) €\.$/.exec(
-      sentence
-    );
-  assert.ok(found, `la frase non ha la forma attesa: ${sentence}`);
-  const irpef = italianNumber(must(found[1], "IRPEF"));
-  assert.equal(irpef, Math.round(estimateIrpef(EXAMPLE_INCOME)), "l'IRPEF viene dagli scaglioni dichiarati nel metodo");
-  assert.equal(irpef, 7100, "con gli scaglioni in vigore, 30.000 € danno 7.100 € di IRPEF");
-  const share = italianNumber(must(found[3], "quota"));
-  assert.equal(share, Math.round((firstMission.value / accountMissionTotal) * 1000) / 10, "la quota è quella della missione più grande nel rendiconto");
-  const euros = italianNumber(must(found[4], "euro"));
-  assert.ok(Math.abs(euros - (irpef * firstMission.value) / accountMissionTotal) <= 1, `gli euro (${euros}) seguono la quota sulla IRPEF`);
-
-  const english = await open(TAX, { lang: "en" });
-  const englishSentence = await textOf(english, "#tax-answer");
-  assert.match(englishSentence, /^With an income of .*30,000 you pay about .*7,100 of IRPEF/, englishSentence);
-  assert.ok(!/\b(null|undefined|NaN)\b/.test(englishSentence));
-});
-
-for (const theme of THEMES_BOTH) {
-  check(run, "TAS-03", `a 390×844 (${theme}): frase, totale in grande uguale all'IRPEF e nel colore delle risposte, prime tre righe`, async ({ open }) => {
-    const page = await open(TAX, { width: 390, height: 844, theme });
+for (const lang of LANGS_BOTH) {
+  check(run, "TAS-01", `l'h1 è la domanda dell'IRPEF, uguale al menu (${lang})`, async ({ open }) => {
+    const page = await open(TAX, { lang });
     const screen = await firstScreen(page);
-    assert.ok(screen.answerInFirstScreen, `la frase finisce a ${screen.answerBottom} px`);
-    const sentenceIrpef = italianNumber(must(/paghi circa (\d[\d.]*) €/.exec(plain(screen.answer)), "IRPEF nella frase")[1] ?? "");
-    const total = page.locator("#tax-total");
-    const totalBox = await boxOf(total);
-    assert.ok(totalBox.top >= screen.answerBottom, "il totale sta sotto la frase");
-    assert.ok(totalBox.bottom <= 844, `il totale finisce a ${Math.round(totalBox.bottom)} px`);
-    assert.equal(italianNumber(await total.innerText()), sentenceIrpef, "il totale è l'IRPEF della frase");
-    assert.equal(await colorOf(total), await themeColor(page, "--primary"), "il totale è nel colore delle risposte (--primary)");
-    const rows = page.locator("#tax-receipt [data-mission]");
-    for (let index = 0; index < 3; index += 1) {
-      const box = await boxOf(rows.nth(index));
-      assert.ok(box.top >= totalBox.bottom, `la riga ${index + 1} sta sotto il totale`);
-      assert.ok(box.bottom <= 844, `la riga ${index + 1} finisce a ${Math.round(box.bottom)} px`);
-    }
+    assert.equal(screen.h1, TAX_QUESTION[lang]);
+    assert.equal(screen.menuQuestion, TAX_QUESTION[lang]);
+    assert.equal(await servedText(page, "main h1"), TAX_QUESTION[lang], "nell'HTML servito");
   });
-}
 
-// Dopo aaf06e26 il modulo non è più una sezione a sé: «Cambia il reddito» è un dettaglio chiuso dentro
-// la scheda dello scontrino, sopra le righe. Sotto i 1200 px i contributi stanno sotto la scheda.
-for (const width of [390, 820, 1199]) {
-  check(run, "TAS-04", `a ${width} px il modulo sta chiuso dentro la scheda dello scontrino e i contributi stanno sotto la scheda`, async ({ open }) => {
-    const page = await open(TAX, { width });
-    const card = page.locator(".tax-receipt-card");
-    assert.equal(await card.locator("#tax-change #tax-form").count(), 1, "il modulo sta in «Cambia il reddito», dentro la scheda");
-    assert.equal(await page.locator("#tax-change").evaluate(element => element instanceof HTMLDetailsElement && element.open), false, "chiuso all'arrivo");
-    assert.ok(!(await isShown(page.locator("#tax-income"))), "i campi non si vedono finché il dettaglio è chiuso");
-    const cardBox = await boxOf(card);
-    const contributions = await boxOf(page.locator("#tax-contrib"));
-    assert.ok(
-      contributions.top >= cardBox.bottom - 1,
-      `i contributi partono a ${Math.round(contributions.top)} px, la scheda finisce a ${Math.round(cardBox.bottom)} px`
+  check(run, "TAS-26", `la prima frase dà IRPEF netta, reddito al netto della cedolare secca e rapporto, già nell'HTML (${lang})`, async ({ open }) => {
+    const page = await open(TAX, { lang });
+    const expected = taxText(lang, "tax-lead");
+    assert.ok(expected.includes(String(irpef.taxYear)), expected);
+    assert.equal(await servedText(page, "#tasse-intro-answer"), expected, "la frase è già nell'HTML servito");
+    assert.equal(plain(await page.locator("#tasse-intro-answer").innerText()), expected, "e a dati arrivati resta la stessa");
+  });
+
+  check(run, "TAS-27", `quattro domande in ordine, nessuna scheda scura, «Continua» verso /redditi (${lang})`, async ({ open }) => {
+    const page = await open(TAX, { lang, width: 1280, height: 900 });
+    assert.deepEqual(
+      (await page.locator("main .thread-question").allInnerTexts()).map(plain),
+      [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
     );
+    assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), TAX_STEPS[lang]);
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+    assert.equal(await page.locator("p.next-chapter a").getAttribute("href"), lang === "it" ? "/redditi" : "/en/redditi");
   });
 }
 
-for (const width of [1200, 1280, 1440]) {
-  check(run, "TAS-04", `a ${width} px la scheda dello scontrino sta a sinistra e i contributi a destra`, async ({ open }) => {
-    const page = await open(TAX, { width, height: 900 });
-    const card = await boxOf(page.locator(".tax-receipt-card"));
-    const contributions = await boxOf(page.locator("#tax-contrib"));
-    assert.ok(card.right <= contributions.left + 1, `scheda fino a ${Math.round(card.right)} px, i contributi partono a ${Math.round(contributions.left)} px`);
-    assert.ok(Math.abs(card.top - contributions.top) <= 2, `stessa riga: ${Math.round(card.top)} contro ${Math.round(contributions.top)} px`);
-  });
-}
-
-// Righe in vista: quattro sotto i 768 px (poi «Altre 9 righe»), cinque da 768 px («Altre 8 righe»);
-// da 1200 px il dettaglio è aperto e le righe sono tutte e tredici.
-check(
-  run,
-  "TAS-05",
-  "quattro righe sul telefono e cinque da 768 px, le altre in «Altre N righe» chiuso sotto i 1200 px, aperto da 1200 px",
-  async ({ open }) => {
-    for (const [width, openRows] of [
-      [390, 4],
-      [767, 4],
-      [768, 5],
-      [820, 5],
-      [1199, 5]
-    ] as const) {
-      const page = await open(TAX, { width });
-      const rows = await receiptRows(page);
-      assert.equal(rows.length, 13, "tredici righe in tutto");
-      // D38: ogni riga dice solo gli euro; la quota sta nella tabella dei dettagli.
-      assert.deepEqual(
-        rows.filter(row => row.text.includes("%")).map(row => plain(row.text)),
-        [],
-        "righe dello scontrino con la quota accanto agli euro"
-      );
-      const more = page.locator("details.tax-receipt-more");
-      assert.equal(await more.locator("summary").innerText(), `Altre ${13 - openRows} righe dello scontrino`, `a ${width} px`);
-      assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, `chiuso a ${width} px`);
-      const shown = await page
-        .locator("#tax-receipt [data-mission]")
-        .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
-      assert.equal(shown, openRows, `a ${width} px si vedono ${openRows} righe`);
-    }
-    for (const width of [1200, 1280]) {
-      const page = await open(TAX, { width, height: 900 });
-      const more = page.locator("details.tax-receipt-more");
-      assert.equal(await more.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, `aperto a ${width} px`);
-      const shown = await page
-        .locator("#tax-receipt [data-mission]")
-        .evaluateAll(buttons => buttons.filter(button => button.checkVisibility({ opacityProperty: true, visibilityProperty: true })).length);
-      assert.equal(shown, 13, `a ${width} px si vedono tutte le righe`);
-    }
-  }
-);
-
-check(run, "TAS-06", "la voce più grande della frase è la prima riga, con la stessa quota e gli stessi euro", async ({ open }) => {
-  const page = await open(TAX);
-  const sentence = await textOf(page, "#tax-answer");
-  const found = must(/la voce più grande è “(.+)”: il ([\d,]+)%, cioè (\d[\d.]*) €/.exec(sentence), `frase: ${sentence}`);
-  const first = must((await receiptRows(page))[0], "prima riga");
-  assert.equal(plain(first.label), plain(must(found[1], "voce")));
-  assert.equal(first.share, italianNumber(must(found[2], "quota")));
-  assert.equal(first.euros, italianNumber(must(found[3], "euro")));
-});
-
-check(
-  run,
-  "TAS-07",
-  "sotto lo scontrino, in «Dettagli», la riga del prestito: fuori dal totale, con i miliardi del bilancio e il calcolo del portale",
-  async ({ open }) => {
-    const page = await open(TAX);
-    const note = page.locator("#tax-borrowed");
-    // D38: il paragrafo del prestito sta nell'unico «Dettagli, metodo e fonte» dello scontrino.
-    assert.equal(await page.locator("#tax-details #tax-borrowed").count(), 1, "la riga del prestito sta in «Dettagli, metodo e fonte»");
-    await openTaxDetails(page);
-    assert.ok(await isShown(note), "aperti i dettagli, la riga del prestito si vede");
-    const receipt = await boxOf(page.locator("#tax-receipt"));
-    assert.ok((await boxOf(note)).top >= receipt.bottom - 1, "sta sotto lo scontrino");
-    const text = await textOf(page, "#tax-borrowed");
-    const spending = latestAccount.actual.finalSpending;
-    const revenue = latestAccount.actual.finalRevenue;
-    const expectedBorrowed = Math.round(7100 * (spending / revenue - 1));
-    const found = must(
-      /^Il bilancio (\d{4}) autorizzava ([\d,]+) mld € di spese a fronte di ([\d,]+) mld € di entrate previste: la differenza si copre con prestiti\. Nella stessa proporzione, le spese autorizzate a tuo nome superano la tua IRPEF di circa (\d[\d.]*) € \(calcolo del portale\)\.$/.exec(
-        text
-      ),
-      `frase del prestito: ${text}`
-    );
-    assert.equal(Number(found[1]), latestAccount.year);
-    assert.equal(found[2], oneDecimal.format(spending / 1e9));
-    assert.equal(found[3], oneDecimal.format(revenue / 1e9));
-    assert.ok(Math.abs(italianNumber(must(found[4], "prestito")) - expectedBorrowed) <= 1, `prestito ${found[4]} contro ${expectedBorrowed}`);
-    const rowsTotal = (await receiptRows(page)).reduce((sum, row) => sum + row.euros, 0);
-    assert.equal(rowsTotal, await receiptTotal(page), "il prestito non entra nel totale dello scontrino");
-  }
-);
-
-check(run, "TAS-08", "scrivere un altro reddito aggiorna frase, totale, righe, prestito e «Lo sapevi?»", async ({ open }) => {
-  const page = await open(TAX);
-  // Prestito, contributi e due «Lo sapevi?» stanno nei dettagli dopo D38: aperti, si leggono.
+check(run, "TAS-28", "domanda 1: il rapporto sulla riga TOTALE, due totali sulla stessa scala, il limite visibile senza aprire nulla", async ({ open }) => {
+  const page = await open(TAX, { width: 1280, height: 900 });
+  const card = page.locator("#classe");
+  assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-ratio-value"));
+  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "l'IRPEF è la risposta, il reddito il contesto");
+  const shares = await barShares(card);
+  const ratio = must(shares[1], "barra dell'IRPEF") / must(shares[0], "barra del reddito");
+  assert.ok(Math.abs(ratio - irpef.total.netTax / irpef.total.incomeNetOfFlatTax) < 0.01, "le due barre stanno sulla stessa scala");
+  const callout = card.locator(".card-callout");
+  assert.ok(await isShown(callout), "il limite si vede senza aprire nulla");
+  assert.match(plain(await callout.innerText()), /una sola imposta, l’IRPEF/);
   await openAllDetails(page);
-  const before = {
-    sentence: await textOf(page, "#tax-answer"),
-    total: await receiptTotal(page),
-    rows: (await receiptRows(page)).map(row => row.euros).join(),
-    borrowed: await textOf(page, "#tax-borrowed"),
-    facts: await textOf(page, "#tax-facts"),
-    contributions: await textOf(page, "#tax-contrib")
-  };
-  await setIncome(page, 50_000);
-  assert.match(await textOf(page, "#tax-answer"), /^Con un reddito di 50\.000 € paghi circa 13\.700 € di IRPEF/);
-  assert.equal(await receiptTotal(page), 13_700);
-  assert.notEqual((await receiptRows(page)).map(row => row.euros).join(), before.rows, "le righe cambiano");
-  assert.notEqual(await textOf(page, "#tax-borrowed"), before.borrowed, "la riga del prestito cambia");
-  assert.notEqual(await textOf(page, "#tax-facts"), before.facts, "«Lo sapevi?» cambia");
-  assert.notEqual(await textOf(page, "#tax-contrib"), before.contributions, "i contributi cambiano");
-  assert.notEqual(await textOf(page, "#tax-answer"), before.sentence);
-  assert.notEqual(await receiptTotal(page), before.total);
+  assert.equal(await card.locator('[data-irpef-table="totals"] tbody tr').count(), 4);
+  assert.match(plain(await card.locator('[data-lead="tax-totals-rounding"]').innerText()), /migliaia in meno del totale ufficiale/);
 });
 
-for (const value of [30_000, 50_000, 12_345, 250_000]) {
-  check(run, "TAS-09", `con ${integerFormat.format(value)} € le righe sommano al totale, che è l'IRPEF stimata`, async ({ open }) => {
-    const page = await open(TAX);
-    await setIncome(page, value);
-    const expected = Math.round(estimateIrpef(value));
-    const total = await receiptTotal(page);
-    const rows = await receiptRows(page);
-    assert.equal(total, expected, "il totale è l'IRPEF a scaglioni");
-    assert.equal(
-      rows.reduce((sum, row) => sum + row.euros, 0),
-      total,
-      "le righe, in euro interi, sommano al totale"
-    );
-    assert.ok(rows.every(row => Number.isInteger(row.euros)));
-    if (value === 50_000) assert.equal(total, 13_700, "per 50.000 € l'IRPEF stimata è 13.700 €");
-    assert.equal(italianNumber(must(/paghi circa (\d[\d.]*) €/.exec(await textOf(page, "#tax-answer")), "IRPEF nella frase")[1] ?? ""), total);
-  });
-}
-
-check(run, "TAS-10", "«Usa il reddito medio dichiarato» scrive quell'importo nel reddito e aggiorna tutto", async ({ open }) => {
-  const page = await open(TAX);
-  await openTaxChange(page);
-  const button = page.locator("#tax-average");
-  const label = await button.innerText();
-  const average = italianNumber(must(/\(([\d.]+) €\)/.exec(plain(label)), `etichetta del pulsante: ${label}`)[1] ?? "");
-  await button.click();
-  await settle(page);
-  // Il campo è testo con i separatori delle migliaia («25.820»): si legge come lo legge una persona.
-  assert.equal(italianNumber(await page.locator("#tax-income").inputValue()), average);
-  assert.match(await textOf(page, "#tax-answer"), new RegExp(`^Con un reddito di ${integerFormat.format(average).replace(".", "\\.")} € paghi circa`));
-  assert.equal(await receiptTotal(page), Math.round(estimateIrpef(average)));
-});
-
-toConfirm(run, "TAS-11", "correggere a mano l'IRPEF: frase, scontrino e nota del modulo", async ({ open, observe }) => {
-  const page = await open(TAX);
-  await openTaxChange(page);
-  await page.locator("#tax-amount").fill("5000");
-  await settle(page);
-  const sentence = await textOf(page, "#tax-answer");
-  assert.match(sentence, /^Con un reddito di 30\.000 € paghi 5\.000 € di IRPEF, l’importo scritto da te\./);
-  assert.equal(await receiptTotal(page), 5000);
-  assert.equal(
-    (await receiptRows(page)).reduce((sum, row) => sum + row.euros, 0),
-    5000,
-    "le righe sommano all'importo scritto"
+check(run, "TAS-29", "domanda 2: cinque fasce sulla stessa scala, la più alta in primario, le classi MEF in ogni riga", async ({ open }) => {
+  const page = await open(TAX, { width: 1280, height: 900 });
+  const card = page.locator("#rapporto");
+  const figures = must(taxFigures(irpef), "cifre");
+  assert.deepEqual(
+    (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
+    figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
   );
-  const note = await textOf(page, "#tax-note");
-  observe("nota del modulo", note);
-  assert.match(note, /stima a scaglioni sarebbe 7\.100 €/, "la nota dice qual era la stima del portale");
-});
-
-toConfirm(
-  run,
-  "TAS-12",
-  "reddito a 0: niente scontrino di righe a 0 €, la pagina chiede un reddito o l'IRPEF, il prestito sparisce",
-  async ({ open, observe }) => {
-    const page = await open(TAX);
-    await setIncome(page, 0);
-    const sentence = await textOf(page, "#tax-answer");
-    const receipt = await textOf(page, "#tax-receipt");
-    observe("frase", sentence);
-    observe("scontrino", receipt);
-    observe("nota", await textOf(page, "#tax-note"));
-    assert.equal((await receiptRows(page)).length, 0, "nessuna riga a 0 €");
-    assert.ok(!(await isShown(page.locator("#tax-borrowed"))), "la riga del prestito sparisce");
-    assert.match(sentence, /Scrivi un reddito, oppure direttamente l’IRPEF che paghi/);
-  }
-);
-
-toConfirm(run, "TAS-13", "reddito oltre il massimo del campo (10.000.000 €)", async ({ open, observe }) => {
-  const page = await open(TAX);
-  for (const value of [10_000_000, 15_000_000]) {
-    await setIncome(page, value);
-    observe(`frase con ${value}`, await textOf(page, "#tax-answer"));
-    observe(`campo valido con ${value}`, await page.locator("#tax-income").evaluate(element => element instanceof HTMLInputElement && element.validity.valid));
-    observe(`totale con ${value}`, (await page.locator("#tax-total").count()) === 0 ? null : await receiptTotal(page));
-  }
-  // Il campo è testo con la tastiera numerica (Apple HIG, Text fields): un campo number leggeva
-  // «30.000» come 30. Un campo di testo non ha un massimo da dichiarare.
-  assert.equal(await page.locator("#tax-income").getAttribute("type"), "text");
-  assert.equal(await page.locator("#tax-income").getAttribute("inputmode"), "numeric");
-  assert.ok((await consoleErrors(page)).length === 0, "nessun errore in console");
-});
-
-check(run, "TAS-14", "senza il dettaglio per missione frase e scontrino dicono che non si può compilare", async ({ open }) => {
-  const page = await open(TAX, {
-    prepare: target =>
-      routeSnapshot(target, "state-account", snapshot => ({
-        ...snapshot,
-        series: snapshot.series.map((row, index) =>
-          index === snapshot.series.length - 1 ? { ...row, deepDetails: { ...row.deepDetails, currentSpending: {}, capitalSpending: {} } } : row
-        )
-      }))
+  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
+  const limit = Number.parseFloat(plain(await card.locator(".bar-scale > span").last().innerText()));
+  const shares = await barShares(card);
+  figures.bands.forEach((band, index) => {
+    assert.ok(Math.abs(must(shares[index], "riga") - (band.ratio ?? 0) / limit) < 0.01, `riga ${String(index + 1)}`);
   });
-  const sentence = await textOf(page, "#tax-answer");
-  const receipt = await textOf(page, "#tax-receipt");
-  assert.match(sentence, /non si può compilare/);
-  assert.match(receipt, /non si può compilare/);
-  assert.ok(!/in caricamento|Stiamo caricando/.test(`${sentence} ${receipt}`), "non resta «in caricamento»");
-});
-
-check(run, "TAS-15", "toccare una riga la apre col nome ufficiale «Nel rendiconto», aria-expanded segue, il fuoco resta sulla riga", async ({ open }) => {
-  const page = await open(TAX);
-  const row = page.locator('#tax-receipt [data-mission="003"]');
-  await row.click();
+  assert.match(plain(await card.locator(".card-callout").innerText()), /non sono gli scaglioni di legge/);
+  assert.equal(await card.locator('.card-callout a[href="/vocabolario#scaglione"]').count(), 1, "«scaglioni» porta al vocabolario");
+  const first = card.locator("details.bar-row-more").first();
+  await first.locator("summary").click();
   await settle(page);
-  assert.equal(await row.getAttribute("aria-expanded"), "true");
-  const detail = page.locator("#tax-receipt .tax-line-detail");
-  assert.ok(await isShown(detail), "la riga si apre e dice che cosa contiene");
-  assert.match(await textOf(page, "#tax-receipt .tax-line-official"), /^Nel rendiconto: “.+”$/);
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-mission")), "003", "il fuoco resta sulla riga");
-  await row.click();
-  await settle(page);
-  assert.equal(await row.getAttribute("aria-expanded"), "false");
-  assert.equal(await page.locator("#tax-receipt .tax-line-detail").count(), 0, "la riga si richiude");
-  assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("data-mission")), "003");
+  assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
 });
 
-check(run, "TAS-16", "le righe piegate si raggiungono a dettaglio aperto; il dettaglio non si apre né si chiude da solo", async ({ open }) => {
-  const page = await open(TAX, { width: 390 });
-  const more = page.locator("details.tax-receipt-more");
-  const folded = page.locator("details.tax-receipt-more [data-mission]").first();
-  const isOpen = (): Promise<boolean> => more.evaluate(element => element instanceof HTMLDetailsElement && element.open);
-  assert.ok(!(await isShown(folded)), "a dettaglio chiuso una riga piegata non si vede");
-  assert.equal(await toggleSummary(more), true, "il lettore apre il dettaglio");
-  await folded.click();
-  await settle(page);
-  assert.equal(await folded.getAttribute("aria-expanded"), "true", "toccata, la riga piegata si apre");
-  assert.equal(await isOpen(), true, "il dettaglio resta aperto");
-  // Chiuso dal lettore con la voce scelta, resta chiuso anche scrivendo un altro reddito.
-  assert.equal(await toggleSummary(more), false);
-  await setIncome(page, 40_000);
-  assert.equal(await isOpen(), false, "il dettaglio non si riapre da solo");
-});
-
-check(run, "TAS-17", "aprire o chiudere «Altre 8 righe» e scrivere un altro reddito lascia il dettaglio come il lettore l'ha lasciato", async ({ open }) => {
-  const small = await open(TAX, { width: 390 });
-  const smallMore = small.locator("details.tax-receipt-more");
-  assert.equal(await toggleSummary(smallMore), true);
-  await setIncome(small, 45_000);
-  assert.equal(await smallMore.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, "aperto dal lettore, resta aperto");
-  assert.equal(await toggleSummary(smallMore), false);
-  await setIncome(small, 20_000);
-  assert.equal(await smallMore.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, "richiuso dal lettore, resta chiuso");
-
-  const large = await open(TAX, { width: 1280, height: 900 });
-  const largeMore = large.locator("details.tax-receipt-more");
-  assert.equal(await toggleSummary(largeMore), false);
-  await setIncome(large, 45_000);
-  assert.equal(await largeMore.evaluate(element => element instanceof HTMLDetailsElement && element.open), false, "chiuso dal lettore a 1280 px, resta chiuso");
-});
-
-check(run, "TAS-18", "i contributi stanno in un riquadro separato dallo scontrino e vanno all'INPS, non allo Stato", async ({ open }) => {
-  const page = await open(TAX);
-  // D38: il riquadro dice una cifra sola (quello che il datore versa per la tua pensione); la tua
-  // quota e il resto stanno nel suo «Dettagli, metodo e fonte».
-  const figures = await page
-    .locator("#tax-contrib b")
-    .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent));
-  assert.equal(figures.length, 1, `cifre in vista nel riquadro dei contributi: ${figures.join(", ")}`);
-  assert.match(plain(await textOf(page, "#tax-contrib")), /non vanno allo Stato/, "in vista: i contributi non vanno allo Stato");
-  await toggleSummary(page.locator("#tax-contrib details.card-details"));
-  const text = await textOf(page, "#tax-contrib");
-  assert.match(text, /riguarda solo l’IRPEF/);
-  assert.match(text, /vanno all’INPS/);
-  assert.equal(await page.locator("#tax-receipt #tax-contrib, #tax-contrib #tax-receipt").count(), 0, "non è dentro lo scontrino");
-  const receipt = await boxOf(page.locator("#tax-receipt"));
-  const contributions = await boxOf(page.locator("#tax-contrib"));
-  assert.ok(contributions.top >= receipt.bottom - 1 || contributions.left >= receipt.right - 1, "sta fuori dal riquadro dello scontrino");
-  assert.equal(await receiptTotal(page), 7100, "il totale dello scontrino è la sola IRPEF");
-});
-
-check(run, "TAS-19", "«Lo sapevi?» parte dalla tua IRPEF: interessi uguali alla riga del debito, velocità «il bilancio autorizza»", async ({ open }) => {
-  const page = await open(TAX);
-  const interestRow = must(
-    (await receiptRows(page)).find(row => row.code === "034"),
-    "riga del debito pubblico (034)"
+check(run, "TAS-30", "domanda 3: per ogni fascia contribuenti in grigio e IRPEF in primario, quote sui totali ufficiali", async ({ open }) => {
+  const page = await open(TAX, { width: 1280, height: 900 });
+  const card = page.locator("#quote");
+  const figures = must(taxFigures(irpef), "cifre");
+  assert.deepEqual(
+    (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
+    figures.bands.flatMap((_, index) => [
+      taxText("it", `tax-share-${String(index + 1)}-people-value`),
+      taxText("it", `tax-share-${String(index + 1)}-tax-value`)
+    ])
   );
-  // D38: due «Lo sapevi?» in vista (gli interessi, la sanità), gli altri due dietro «Di più».
-  const inView = await textOf(page, "#tax-facts");
-  assert.match(inView, /non comprano niente/, "in vista: gli interessi");
-  assert.match(inView, /La sanità non ha una riga sua/, "in vista: la sanità");
-  assert.ok(!(await isShown(page.locator("#tax-facts details.tax-facts-more article").first())), "la velocità della spesa sta dietro «Di più», chiuso");
-  await toggleSummary(page.locator("#tax-facts details.tax-facts-more"));
-  const facts = await textOf(page, "#tax-facts");
-  const found = must(/(\d[\d.]*) € non comprano niente/.exec(facts), `interessi in «Lo sapevi?»: ${facts}`);
-  assert.equal(italianNumber(must(found[1], "interessi")), interestRow.euros, "gli interessi sono gli euro della riga del debito dello scontrino");
-  assert.match(facts, /Il bilancio autorizza circa [\d.]+ € di spese al secondo/);
-  assert.match(facts, /la tua IRPEF \(7\.100 €\) ne copre/);
-  assert.ok(!/lo Stato spende/i.test(facts));
+  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), figures.bands.length);
+  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length);
+  await openAllDetails(page);
+  const total = card.locator('[data-irpef-table="shares"] tbody tr').last();
+  assert.match(plain(await total.innerText()), /Totale MEF/);
 });
 
-check(run, "TAS-20", "«Cambia il reddito ↓» apre il modulo, «Fonte e metodo ↓» porta al metodo", async ({ open }) => {
-  const page = await open(TAX, { width: 390 });
-  const section = page.locator(".section-heading");
-  await section.getByRole("link", { name: "Cambia il reddito ↓" }).click();
-  await page.waitForURL(url => url.hash === "#tax-change");
-  await settleScroll(page);
-  assert.equal(await page.locator("#tax-change").evaluate(element => element instanceof HTMLDetailsElement && element.open), true, "il dettaglio si apre");
-  assert.ok(await isShown(page.locator("#tax-income")), "il campo del reddito si vede");
-  const form = await boxOf(page.locator("#tax-form"));
-  assert.ok(form.top >= -1 && form.top < 600, `il modulo è in vista (bordo superiore a ${Math.round(form.top)} px)`);
-  await scrollToTop(page);
-  await section.getByRole("link", { name: "Fonte e metodo ↓" }).click();
-  await page.waitForURL(url => url.hash === "#tax-boundary");
-  await settleScroll(page);
-  const method = await boxOf(page.locator("#tax-boundary"));
-  assert.ok(method.top >= -1 && method.top < 400, `il metodo è in vista (bordo superiore a ${Math.round(method.top)} px)`);
+// I confini della consegna («Ricerca classe»): vuoto, testo non valido, −2.000 … 1.000.000 euro.
+check(run, "TAS-31", "domanda 4: la ricerca dà la classe MEF, la sua media e i contribuenti, mai l'imposta del lettore", async ({ open }) => {
+  const page = await open(TAX, { width: 1280, height: 900 });
+  const field = page.locator("#tax-search-amount");
+  assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
+  assert.match(await searchTax(page, ""), /^Scrivi un reddito complessivo annuo/);
+  assert.match(await searchTax(page, "abc"), /^Questo non è un importo/);
+  assert.equal(await field.getAttribute("aria-invalid"), "true");
+  for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
+    const parsed = parseIncomeInput(text, "it-IT");
+    if (parsed.kind !== "value") assert.fail(`${text}: non è un importo`);
+    const expected = taxPlacementText(translator({}), "it-IT", irpef, parsed.value);
+    const shown = await searchTax(page, text);
+    assert.ok(shown.startsWith(plain(expected.title)), `${text}: «${shown}»`);
+    assert.ok(shown.includes(`«${placeTaxIncome(irpef, parsed.value).item.label}»`), `${text}: il nome MEF della classe`);
+    assert.match(shown, /non il calcolo della tua imposta/);
+    assert.doesNotMatch(shown, /paghi|dovrai pagare|la tua IRPEF è/, `${text}: nessuna imposta personale`);
+  }
 });
 
-check(run, "TAS-21", "«scaglioni» e «contributi» portano al vocabolario, nella lingua della pagina", async ({ open }) => {
+check(run, "TAS-32", "i link della pagina di prima portano alle domande nuove", async ({ open }) => {
+  const page = await open(`${TAX}#tax-details`, { width: 1280 });
+  await settle(page);
+  assert.equal(new URL(page.url()).hash, "#classe-dettagli");
+  assert.equal(await page.locator("#classe-dettagli").evaluate(node => node instanceof HTMLDetailsElement && node.open), true);
+  const change = await open(`${TAX}#tax-change`, { width: 1280 });
+  await settle(change);
+  assert.equal(new URL(change.url()).hash, "#fascia");
+});
+
+check(run, "TAS-21", "la parola «scaglioni» porta al vocabolario, nella lingua della pagina", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
-    const page = await open(TAX, { lang });
-    const prefix = lang === "it" ? "/vocabolario#" : "/en/vocabolario#";
-    const hrefs = await page.locator('a[href*="vocabolario#"]').evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-    assert.ok(hrefs.includes(`${prefix}scaglione`), `${lang}: manca il collegamento a #scaglione (${hrefs.join(", ")})`);
-    assert.ok(hrefs.includes(`${prefix}contributi-sociali`), `${lang}: manca il collegamento a #contributi-sociali`);
-    assert.ok(hrefs.every(href => href.startsWith(prefix)));
-  }
-  const page = await open(TAX);
-  // Il metodo sta in «Dettagli, metodo e fonte» dello scontrino (D38): si apre prima.
-  await openTaxDetails(page);
-  await page.locator('#tax-boundary a[href="/vocabolario#scaglione"]').click();
-  await page.waitForURL(url => url.pathname === "/vocabolario" && url.hash === "#scaglione");
-  await page.waitForSelector("#scaglione");
-  assert.ok(await isShown(page.locator("#scaglione")), "la parola esiste nel vocabolario");
-});
-
-check(run, "TAS-22", "le righe sommano al totale, e il totale è l'IRPEF della frase, non l'IRPEF più il prestito", async ({ open }) => {
-  const page = await open(TAX);
-  await openTaxDetails(page);
-  for (const value of [EXAMPLE_INCOME, 18_000, 85_000]) {
-    await setIncome(page, value);
-    const total = await receiptTotal(page);
-    const sentenceIrpef = italianNumber(must(/paghi circa (\d[\d.]*) €/.exec(await textOf(page, "#tax-answer")), "IRPEF nella frase")[1] ?? "");
-    assert.equal(total, sentenceIrpef, `${value} €: il totale è l'IRPEF della frase`);
-    assert.equal(
-      (await receiptRows(page)).reduce((sum, row) => sum + row.euros, 0),
-      total,
-      `${value} €: le righe sommano al totale`
-    );
-    const borrowed = italianNumber(must(/superano la tua IRPEF di circa (\d[\d.]*) €/.exec(await textOf(page, "#tax-borrowed")), "prestito")[1] ?? "");
-    assert.notEqual(total, sentenceIrpef + borrowed, "il totale non è l'IRPEF più il prestito");
+    const page = await open(TAX, { lang, width: 1280 });
+    const link = page.locator(`#rapporto .card-callout a[href="${lang === "it" ? "/vocabolario" : "/en/vocabolario"}#scaglione"]`);
+    assert.equal(await link.count(), 1, `${lang}: il collegamento alla voce «Scaglione»`);
   }
 });
 
-for (const theme of THEMES_BOTH) {
-  check(run, "TAS-23", `il totale dello scontrino è nel colore delle risposte, non nell'inchiostro (${theme})`, async ({ open }) => {
-    const page = await open(TAX, { theme });
-    const color = await colorOf(page.locator("#tax-total"));
-    assert.equal(color, await themeColor(page, "--primary"));
-    assert.notEqual(color, await themeColor(page, "--ink"));
-  });
-}
-
-check(run, "TAS-24", "«il bilancio autorizza» e mai «lo Stato spende» (IT e EN)", async ({ open }) => {
+check(run, "TAS-33", "mai lo scontrino, una stima dell'imposta personale o l'imposta detta incassata", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
-    const page = await open(TAX, { lang });
-    await setIncome(page, 42_000);
-    // Prestito e velocità della spesa stanno nei dettagli dopo D38: si leggono aperti.
-    await openAllDetails(page);
-    const text = normalizeText(await page.locator("main").innerText());
-    assert.ok(!/lo Stato spende|the State spends/i.test(text), `${lang}: «lo Stato spende» compare nel testo`);
-    assert.match(text, lang === "it" ? /Il bilancio autorizza/ : /budget authori[sz]es/i);
+    const page = await open(TAX, { lang, width: 390, height: 844 });
+    assert.equal(await page.locator("#tax-receipt, #tax-form, #tax-contrib, .tax-receipt").count(), 0, `${lang}: lo scontrino non c'è più`);
+    const text = plain(await page.locator("main").innerText());
+    if (lang === "it") {
+      assert.doesNotMatch(text, /\bpaghi\b|stima della tua IRPEF|la tua IRPEF stimata|lo Stato ha incassato/);
+    } else {
+      assert.doesNotMatch(text, /\byou pay\b|your estimated IRPEF|the State collected/i);
+    }
   }
 });
 
-// TAS-25 ritirato (integrazione aaf06e26): il modulo non è più una sezione a sé, sta chiuso dentro la
-// scheda dello scontrino dietro «Cambia il reddito»; la sua posizione la controlla TAS-04.
+// Ritirati con il modello A2 (29 ottobre 2026): lo scontrino che divideva una stima a scaglioni fra le
+// missioni dello Stato, il modulo del reddito, i contributi e «Lo sapevi?» (TAS-02…20, TAS-22…24;
+// TAS-25 era già ritirato).
 
 // ═══ /redditi (RED) ══════════════════════════════════════════════════════════════════════════
 // Sul modello A2 dal 29 ottobre 2026: tre domande (cinque fasce, classi per età, ricerca della classe).
@@ -1490,29 +1141,22 @@ check(run, "VOC-10", "inflazione: il cursore dell'anno dà quanti euro servono o
   assert.match(note, /Rivalutato a oggi/);
 });
 
-check(
-  run,
-  "VOC-11",
-  "IRPEF: il cursore del reddito divide fra gli scaglioni, stima del portale; a 30.000 € l'IRPEF è 7.100 €, come su /le-mie-tasse",
-  async ({ open }) => {
-    const page = await open(VOCABULARY);
-    await openExample(page, "irpef");
-    assert.equal((await rangeBounds(page, "irpef")).value, 30_000, "il cursore parte da 30.000 €");
-    for (const value of [0, 12_000, 28_000, 30_000, 50_000, 74_000, 100_000]) {
-      await setExampleRange(page, "irpef", value);
-      const text = await exampleText(page, "irpef");
-      assert.equal(await exampleFigure(page, "irpef"), Math.round(estimateIrpef(value)), `${value} €: ${text}`);
-      if (value > 0) assert.match(text, /Aliquota marginale \d+%.*Aliquota media [\d,]+%/);
-    }
-    const note = await exampleText(page, "irpef");
-    assert.match(note, /Stima del portale/);
-    assert.match(note, /senza detrazioni, addizionali o bonus/);
-    await setExampleRange(page, "irpef", 30_000);
-    assert.equal(await exampleFigure(page, "irpef"), 7100);
-    const tax = await open("/le-mie-tasse");
-    assert.equal(await receiptTotal(tax), 7100, "su /le-mie-tasse, con 30.000 €, la stessa IRPEF");
+check(run, "VOC-11", "IRPEF: il cursore del reddito divide fra gli scaglioni, stima del portale; a 30.000 € l'IRPEF è 7.100 €", async ({ open }) => {
+  const page = await open(VOCABULARY);
+  await openExample(page, "irpef");
+  assert.equal((await rangeBounds(page, "irpef")).value, 30_000, "il cursore parte da 30.000 €");
+  for (const value of [0, 12_000, 28_000, 30_000, 50_000, 74_000, 100_000]) {
+    await setExampleRange(page, "irpef", value);
+    const text = await exampleText(page, "irpef");
+    assert.equal(await exampleFigure(page, "irpef"), Math.round(estimateIrpef(value)), `${value} €: ${text}`);
+    if (value > 0) assert.match(text, /Aliquota marginale \d+%.*Aliquota media [\d,]+%/);
   }
-);
+  const note = await exampleText(page, "irpef");
+  assert.match(note, /Stima del portale/);
+  assert.match(note, /senza detrazioni, addizionali o bonus/);
+  await setExampleRange(page, "irpef", 30_000);
+  assert.equal(await exampleFigure(page, "irpef"), 7100);
+});
 
 check(
   run,

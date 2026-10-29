@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { INCOME_RANGES, locateIncome, parseIncomeInput, rangeClasses, rangeOf } from "../src/site/income-classes.ts";
 import {
-  INCOME_RANGES,
   ageRows,
   classMean,
   distributionFigures,
@@ -11,13 +11,9 @@ import {
   incomeTables,
   incomeTexts,
   incomeWidths,
-  locateIncome,
-  parseIncomeInput,
   placeIncome,
   placementText,
-  quantileSpan,
-  rangeClasses,
-  rangeOf
+  quantileSpan
 } from "../src/site/income-model.ts";
 import { countBounds, nationalBounds } from "../src/site/income-counts.ts";
 import { EN } from "../src/site/i18n/en.ts";
