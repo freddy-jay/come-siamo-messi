@@ -836,6 +836,14 @@ export interface DebtMaturityRow {
   readonly flags?: EurostatFlags;
 }
 
+// Gli interessi passivi di tutta la PA in un anno (Eurostat gov_10a_main, D41PAY, S.13), in euro:
+// competenza economica, consolidati. Non sono la voce interessi del bilancio dello Stato (BDAP).
+export interface DebtInterestRow {
+  readonly year: number;
+  readonly euro: number;
+  readonly flags?: EurostatFlags;
+}
+
 export interface DebtSnapshot {
   readonly source: DebtSource;
   readonly coverage: DebtCoverage;
@@ -843,11 +851,12 @@ export interface DebtSnapshot {
   readonly instruments: readonly DebtInstrumentsRow[];
   readonly holders: readonly DebtHoldersRow[];
   readonly maturity: readonly DebtMaturityRow[];
+  readonly interest: readonly DebtInterestRow[];
 }
 
 export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity"])) return false;
+  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity", "interest"])) return false;
   const coverage = recordAt(value, "coverage");
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
 }
