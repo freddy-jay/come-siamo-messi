@@ -10,7 +10,7 @@
 // cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni indice riportato a 100
 // e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
-import { barWidths, widthStyle } from "./answer-bars.ts";
+import { barWidths, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import { MINUS } from "./text.ts";
@@ -215,27 +215,6 @@ export function governmentChanges(snapshot: ComeVaSnapshot): readonly Government
       eu: measurable ? change(eu, from, to) : null
     };
   });
-}
-
-// Il limite della scala comune, simmetrica sullo zero, uguale per tutte le schede e per Italia e UE-27:
-// il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo
-// multiplo del passo che contiene il valore più lontano dallo zero (la regola del prototipo,
-// mockups/arena-a2/review_charts.py). Nessun valore tagliato.
-export function symmetricLimit(values: readonly number[]): number {
-  const largest = Math.max(0, ...values.map(value => Math.abs(value)));
-  const target = (2 * largest) / 6;
-  if (!(target > 0)) return 1;
-  const magnitude = 10 ** Math.floor(Math.log10(target));
-  const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(candidate => candidate >= target) ?? 10 * magnitude;
-  return Math.max(step, Math.ceil(largest / step) * step);
-}
-
-// Le due mezze barre di un valore sulla scala ±limit: la parte a sinistra dello zero per un valore
-// negativo, a destra per uno positivo, in percentuale della propria metà. Un dato che manca non ha barra.
-export function halfWidths(value: number | null, limit: number): { readonly negative: number; readonly positive: number } {
-  if (value === null || !Number.isFinite(value) || !(limit > 0)) return { negative: 0, positive: 0 };
-  const width = Math.round(Math.min(100, (Math.abs(value) / limit) * 100) * 10) / 10;
-  return value < 0 ? { negative: width, positive: 0 } : { negative: 0, positive: value > 0 ? width : 0 };
 }
 
 // --- Le parole ------------------------------------------------------------------------------------

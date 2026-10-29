@@ -1,7 +1,7 @@
 // Le parole del vocabolario (/vocabolario): l'elenco delle ancore e il collegamento che le
 // altre pagine mettono sulle loro glosse. Importa solo text.ts, un'altra foglia senza DOM,
 // perché la usano sia i moduli di app/ (con LOCALE_TAG) sia le pagine con un modulo proprio,
-// come regioni.ts e come-va.ts, che la lingua la ricevono come parametro e girano anche in Node.
+// come regioni.ts, che la lingua la ricevono come parametro e girano anche in Node.
 //
 // Le definizioni non stanno qui: vivono in vocabolario.ts, caricato solo su quella pagina.
 // Qui c'è quanto basta per scrivere un link giusto da qualunque punto del sito, con un tipo

@@ -10,8 +10,7 @@
 
 // La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
 // selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
-// pagine che montano un modulo proprio (europa, regioni, pressione fiscale,
-// il viaggio di un euro):
+// pagine che montano un modulo proprio (europa, regioni, il viaggio di un euro):
 // la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
 // piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
@@ -20,6 +19,7 @@ export type MainPageId =
   | "debt"
   | "growth"
   | "labour"
+  | "taxBurden"
   | "wealth"
   | "inequality"
   | "execution"
@@ -34,7 +34,7 @@ export type MainPageId =
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico.
-export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "comeVa" | "euroJourney";
+export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "euroJourney";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -94,6 +94,8 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["growth", { selector: "#italia-ue", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/growth-page.js"] }],
   // /lavoro sul modello A2, come /crescita: il modulo disegna i quattro grafici a linee e le tabelle.
   ["labour", { selector: "#tasso-occupazione", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/labour-page.js"] }],
+  // /pressione-fiscale sul modello A2, come /crescita: il modulo disegna il grafico della storia e le tabelle.
+  ["taxBurden", { selector: "#livello", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/tax-burden-page.js"] }],
   [
     "wealth",
     {
@@ -150,7 +152,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/in-un-grafico.js"]
     }
   ],
-  ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
+  ["ownModule", { selector: "[data-europe], [data-regions], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
   ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]
@@ -173,7 +175,6 @@ export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = 
       modules: ["/regioni.js"]
     }
   ],
-  ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/come-va.js"] }],
   ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }]
 ];
 

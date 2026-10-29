@@ -95,8 +95,8 @@ export default tseslint.config(
     // un file solo.
     //
     // src/site/theme.ts tiene la tavolozza letta dal blocco :root in un `let`. Non puo' viaggiare
-    // dentro AppContext: theme.ts e' una foglia che non importa nulla (come-va.ts la carica con un
-    // import dinamico perche' in Node non esiste il DOM), e i colori si leggono in un centinaio di
+    // dentro AppContext: theme.ts e' una foglia che non importa nulla (un modulo che gira anche in Node
+    // la caricherebbe con un import dinamico, perche' li' non esiste il DOM), e i colori si leggono in un centinaio di
     // punti dentro i grafici, che non hanno il contesto sotto mano. Non puo' nemmeno sparire:
     // rileggere le settantacinque variabili a ogni chiamata vorrebbe dire un ricalcolo di stile per
     // ogni movimento del mouse sopra un grafico, e le schede si ridisegnano a ogni movimento.

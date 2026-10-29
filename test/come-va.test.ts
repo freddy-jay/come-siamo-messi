@@ -14,25 +14,14 @@ import {
   GEOS,
   LABOUR_GEOS,
   LABOUR_SEXES,
+  corporateTaxBlock,
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
-import {
-  comeVaWords,
-  governmentFor,
-  governmentSpan,
-  lastObservedIndex,
-  quarterPeriod,
-  sharedEnd,
-  taxComparisonEnd,
-  taxFigures,
-  taxLead,
-  yearPeriod
-} from "../src/site/come-va-model.ts";
+import { comeVaWords } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
-import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
-import { isComeVaSnapshot, isAnalysesSnapshot, type ComeVaSnapshot, type AnalysesSnapshot, type Translate } from "../src/site/types.ts";
+import { CORPORATE_TAX_GEOS, isComeVaSnapshot, isAnalysesSnapshot, type ComeVaSnapshot, type AnalysesSnapshot, type Translate } from "../src/site/types.ts";
 
 const COME_VA_PATH = fileURLToPath(new URL("../public/data/come-va.json", import.meta.url));
 const ANALYSES_PATH = fileURLToPath(new URL("../public/data/analyses.json", import.meta.url));
@@ -169,169 +158,56 @@ void test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia de
   );
 });
 
-// Le regole del portale per attribuire i periodi ai governi: un periodo va al governo in carica
-// per più giorni, il punto zero è il periodo precedente al primo attribuito. Meloni si insedia il
-// 22 ottobre 2022: il 2022 resta a Draghi (base annuale = 2022), il T4 2022 è suo (base = T3 2022).
-void test("governmentSpan: punto zero = ultimo periodo concluso prima dell'insediamento, per anni e trimestri", async () => {
+// /pressione-fiscale, «Quanto pesano le imposte sui redditi delle società?»: la voce D51B_C2, settore
+// S13, in % del PIL, per i cinque paesi della domanda, con i flag della fonte. La chiave è stata
+// verificata sull'API SDMX-CSV di Eurostat e sul file di riscontro della consegna
+// (mockups/arena-a2/evidence/social/gov_10a_taxag-d51bc2-2024.csv).
+void test("le imposte societarie: D51B_C2, S13, PC_GDP per Italia, Germania, Francia, Spagna e UE-27, con i flag", async () => {
+  const spec = must(
+    SOURCE_DATASETS.find(item => item.id === "corporateTaxes"),
+    "serie delle imposte societarie"
+  );
+  assert.equal(spec.code, "gov_10a_taxag");
+  assert.equal(spec.key, "A.PC_GDP.S13.D51B_C2.IT+DE+FR+ES+EU27_2020");
+  const csv = [
+    "DATAFLOW,LAST UPDATE,freq,unit,sector,na_item,geo,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,DE,2024,2.9,p,",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,ES,2024,3.0,,",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,EU27_2020,2024,3.1,,",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,FR,2024,2.9,,",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,IT,2023,2.7,,",
+    "ESTAT:GOV_10A_TAXAG(1.0),28/10/26 11:00:00,A,PC_GDP,S13,D51B_C2,IT,2024,2.7,,"
+  ].join("\n");
+  const block = corporateTaxBlock(parseSdmxCsv(csv));
+  assert.deepEqual(block.years, ["2023", "2024"]);
+  assert.deepEqual(block.series.IT, [2.7, 2.7]);
+  assert.deepEqual(block.series.DE, [null, 2.9], "un anno che manca è null, non zero");
+  assert.deepEqual(block.flags.DE, { "2024": "p" });
+  assert.deepEqual(block.flags.IT, {});
+  // Lo snapshot pubblicato: la stessa forma, gli anni dal 1995, almeno un anno comune ai cinque.
   const snapshot = await comeVaSnapshot();
-  const meloni = GOVERNMENTS.find(item => item.id === "meloni"),
-    draghi = GOVERNMENTS.find(item => item.id === "draghi");
-  const years = snapshot.taxes.years.map(yearPeriod),
-    quarters = snapshot.labour.quarters.map(quarterPeriod);
-  assert.equal(governmentFor(GOVERNMENTS, yearPeriod(2022)), draghi);
-  assert.equal(governmentFor(GOVERNMENTS, quarterPeriod("2022-Q4")), meloni);
-  const annual = must(governmentSpan(GOVERNMENTS, years, meloni), "tratto annuale del governo Meloni");
-  assert.equal(must(years[annual.base], "periodo base annuale").key, "2022");
-  assert.equal(must(years[annual.end], "periodo finale annuale").key, snapshot.taxes.years.at(-1));
-  const quarterly = must(governmentSpan(GOVERNMENTS, quarters, meloni), "tratto trimestrale del governo Meloni");
-  assert.equal(must(quarters[quarterly.base], "periodo base trimestrale").key, "2022-Q3");
-  assert.equal(quarterly.truncated, false);
-  // Governi interamente prima della serie non hanno un tratto; il primo coperto parte dal primo dato.
-  assert.equal(
-    governmentSpan(
-      GOVERNMENTS,
-      quarters,
-      GOVERNMENTS.find(item => item.id === "berlusconi-ii")
-    ),
-    null
+  const published = snapshot.corporateTaxes;
+  assert.equal(published.years[0], "1995");
+  for (const geo of CORPORATE_TAX_GEOS) assert.equal(published.series[geo].length, published.years.length, geo);
+  assert.ok(published.years.some((_year, index) => CORPORATE_TAX_GEOS.every(geo => published.series[geo][index] != null)));
+  const dataset = must(
+    snapshot.source.datasets.find(item => item.id === "corporateTaxes"),
+    "fonte delle imposte societarie"
   );
-  const first = must(
-    governmentSpan(
-      GOVERNMENTS,
-      quarters,
-      GOVERNMENTS.find(item => item.id === "berlusconi-iv")
-    ),
-    "tratto del governo Berlusconi IV"
-  );
-  assert.deepEqual([first.base, first.truncated], [0, true]);
-});
-
-// Ogni linea del grafico arriva al suo ultimo dato pubblicato, non all'ultimo anno che hanno tutti:
-// l'Italia ha già il 2025 anche se l’UE-27 si ferma al 2024. Il confronto fra le due cifre invece
-// si fa sugli stessi anni (test qui sotto).
-void test("lastObservedIndex: ogni serie arriva al suo ultimo dato, e l'Italia all'ultimo anno pubblicato", async () => {
-  assert.equal(lastObservedIndex([100, 101, null, null], 3), 1);
-  assert.equal(lastObservedIndex([100, null, 102, null], 3), 2, "un buco in mezzo non ferma la serie prima del suo ultimo dato");
-  assert.equal(lastObservedIndex([null, null], 1), -1, "una serie senza dati non ha un ultimo periodo");
-  const snapshot = await comeVaSnapshot();
-  const years = snapshot.taxes.years.map(yearPeriod);
-  const span = must(
-    governmentSpan(
-      GOVERNMENTS,
-      years,
-      GOVERNMENTS.find(item => item.id === "meloni")
-    ),
-    "tratto annuale del governo Meloni"
-  );
-  const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
-  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale dell’UE-27");
-  assert.equal(must(years[lastObservedIndex(italy, span.end)], "ultimo anno dell'Italia").key, snapshot.taxes.years.at(-1));
-  const europeEnd = lastObservedIndex(europe, span.end);
-  assert.ok(europeEnd >= span.base, "l’UE-27 ha almeno un dato nel tratto del governo");
-  assert.ok(
-    europe.slice(europeEnd + 1, span.end + 1).every(value => value === null),
-    "l’UE-27 si ferma dove si ferma il suo dato, senza riempire gli anni che mancano"
-  );
+  assert.equal(officialEurostatUrl(dataset.apiUrl).href, queryUrl(spec));
+  // Una voce fuori scala (un'altra unità, un'altra voce) non passa.
+  const wrong: unknown = {
+    ...snapshot,
+    corporateTaxes: { ...published, series: { ...published.series, IT: published.series.IT.map(value => (value === null ? null : value * 100)) } }
+  };
+  if (!isComeVaSnapshot(wrong)) throw new SnapshotShapeError(COME_VA_PATH, "Fixture rotta non nella forma attesa");
+  assert.throws(() => {
+    validateSnapshot(wrong);
+  }, /Imposte societarie non valide per IT/);
 });
 
 // L'italiano è la sorgente: t restituisce il testo così com'è.
 const italian: Translate = (strings, ...values) => strings.reduce((text, part, index) => text + (index ? String(values[index - 1]) : "") + part, "");
-
-// /pressione-fiscale (D38): Italia e UE-27 si confrontano sugli stessi anni, l'ultimo che hanno tutti
-// e due. Prima l'Italia arrivava al 2025 e l’UE-27 al 2024, e l'anno in più cambiava il divario.
-void test("pressione fiscale: Italia e UE-27 confrontate sugli stessi anni, e la frase lo dice", async () => {
-  assert.equal(
-    sharedEnd(
-      [
-        [1, 2, 3],
-        [1, 2, null]
-      ],
-      2
-    ),
-    1
-  );
-  assert.equal(
-    sharedEnd(
-      [
-        [1, null],
-        [null, null]
-      ],
-      1
-    ),
-    -1,
-    "una serie senza dati non ha un anno in comune"
-  );
-  const snapshot = await comeVaSnapshot();
-  const years = snapshot.taxes.years.map(yearPeriod);
-  for (const government of GOVERNMENTS) {
-    const span = governmentSpan(GOVERNMENTS, years, government);
-    if (!span) continue;
-    const figures = taxFigures(italian, "it-IT", snapshot, government.id);
-    const eu = figures.readout[0];
-    if (!figures.answer || !eu) continue;
-    const end = must(years[taxComparisonEnd(snapshot, span)], "ultimo anno del confronto").year;
-    assert.ok(figures.answer.label.endsWith(`al ${end}`), `${government.id}: la risposta arriva al ${end} (${figures.answer.label})`);
-    assert.ok(eu.label.endsWith(`al ${end}`), `${government.id}: l’UE-27 arriva allo stesso anno (${eu.label})`);
-  }
-  const lead = must(taxLead(italian, "it-IT", snapshot, "meloni"), "frase del governo Meloni");
-  const italy = must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia");
-  const europe = must(snapshot.taxes.series["EU27_2020"], "pressione fiscale dell’UE-27");
-  const common = must(years[sharedEnd([italy, europe], years.length - 1)], "ultimo anno comune").year;
-  assert.ok(lead.answer.includes(`del ${common}`), `la frase sull'Italia si ferma al ${common}: ${lead.answer}`);
-  assert.ok(lead.more.includes(`il ${common} è l’ultimo anno con i dati di tutti e due`), `la frase lo dice: ${lead.more}`);
-});
-
-// La domanda di una pagina in NAV_LINKS, letta dal sorgente del menu.
-function navQuestion(nav: string, href: string): string {
-  const entry = nav.indexOf(`href: "${href}",`);
-  assert.ok(entry >= 0, `${href} in NAV_LINKS`);
-  return must(/question: t`([^`]+)`/.exec(nav.slice(entry, entry + 240))?.[1], `domanda di ${href} in NAV_LINKS`);
-}
-
-// Il testo del titolo della pagina. Dove va a capo lo decide la copia, a volte con un <br>: le
-// parole restano quelle della domanda.
-function pageHeading(html: string): string | undefined {
-  return /<h1[^>]*>((?:[^<]|<br>)*)<\/h1>/.exec(html)?.[1]?.replaceAll("<br>", " ");
-}
-
-// Il titolo di ogni pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
-// arriva dal menu ritrova la domanda che ha scelto. Il titolo della scheda dice invece che cosa
-// mostra il grafico, e non ripete la domanda della pagina.
-void test("il titolo di /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
-  const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
-  const module = await readFile(new URL("../src/site/come-va.ts", import.meta.url), "utf8");
-  // /crescita e /lavoro sono sul modello A2 dal 29 ottobre 2026: i loro titoli li controllano
-  // test/growth.test.ts e test/labour.test.ts.
-  for (const page of ["pressione-fiscale"]) {
-    const question = navQuestion(nav, `/${page}`);
-    const italian = await readFile(new URL(`../public/${page}.html`, import.meta.url), "utf8");
-    const english = await readFile(new URL(`../public/en/${page}.html`, import.meta.url), "utf8");
-    assert.equal(pageHeading(italian), question, `public/${page}.html: il titolo è la domanda del menu`);
-    assert.equal(pageHeading(english), EN[question], `public/en/${page}.html: il titolo è la traduzione della domanda del menu`);
-    // L'apertura del sito (D9, PageOpener): l'occhiello nella forma unica, il trattino e «fonte ·
-    // ambito», subito sopra la domanda; poi la risposta, con la parte che risponde in grassetto.
-    // Nessun occhiello dentro la scheda.
-    for (const [file, html] of [
-      [`public/${page}.html`, italian],
-      [`public/en/${page}.html`, english]
-    ] as const) {
-      assert.match(
-        html,
-        /<p class="eyebrow"><span><\/span> Eurostat · [^<]+<\/p>\s*<h1>/,
-        `${file}: l'occhiello è il trattino con «fonte · ambito», sopra la domanda`
-      );
-      assert.equal((html.match(/class="eyebrow"/g) ?? []).length, 1, `${file}: un occhiello solo, nell'apertura`);
-      // D9: in grassetto solo la risposta; il governo e il periodo stanno prima, in tondo.
-      assert.match(
-        html,
-        /<p data-come-va-lead><span data-lead="[a-z]+-intro">[^<]+<\/span> <b data-lead="[a-z]+">[^<]+<\/b>/,
-        `${file}: in testa il governo e il periodo in tondo, poi la risposta in grassetto, scritte nell'HTML da build-leads`
-      );
-    }
-    assert.ok(!module.includes(`class="analysis-number"`), "src/site/come-va.ts: nessun occhiello dentro la scheda");
-    assert.ok(!module.includes(`title: t\`${question}\``), `src/site/come-va.ts: la scheda di /${page} non ripete la domanda della pagina`);
-  }
-});
 
 // L'articolo segue il numero come è scritto, a un decimale: 0,96 si scrive «1,0» e si legge «uno».
 void test("l'articolo davanti a una percentuale guarda la cifra arrotondata, non quella grezza", () => {

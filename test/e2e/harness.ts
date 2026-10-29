@@ -118,7 +118,7 @@ export const SITE_PAGES = [
   { path: "/regioni", code: "REG", inMenu: true, answer: "[data-regions-lead]", ready: "[data-regions-lead]:not(:empty)" },
   { path: "/europa", code: "EUR", inMenu: true, answer: "[data-europe-lead]", ready: "#europe-comparison [data-control]" },
   { path: "/crescita", code: "CRE", inMenu: true, answer: "#crescita-intro-answer", ready: '[data-growth-table="recovery"] table' },
-  { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
+  { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "#pressione-fiscale-intro-answer", ready: '[data-tax-table="history"] table' },
   { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tax-answer", ready: "#tax-answer:not(:empty)" },
   { path: "/redditi", code: "RED", inMenu: true, answer: "[data-income-lead]", ready: "#income-distribution[aria-busy='false']" },
   { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },

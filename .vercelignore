@@ -62,6 +62,8 @@
 !/public/growth-page.js
 !/public/labour-model.js
 !/public/labour-page.js
+!/public/tax-burden-model.js
+!/public/tax-burden-page.js
 !/public/home-model.js
 !/public/answer-bars.js
 !/public/series-break.js
@@ -149,7 +151,6 @@
 
 !/public/chart-frame.js
 !/public/come-va-model.js
-!/public/come-va.js
 !/public/crescita.html
 !/public/data/come-va.json
 !/public/en/crescita.html

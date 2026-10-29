@@ -12,8 +12,8 @@
 // una dimensione di carattere, un peso, uno spessore, una misura di punto o un raggio.
 //
 // Il modulo è puro: riceve la tavolozza come argomento e a tempo di esecuzione importa solo
-// errors.ts. Serve perché come-va.ts lo importa staticamente e arriva anche in Node (i test
-// prendono da lì le funzioni sui governi), dove theme.ts, che legge il DOM, non si carica.
+// errors.ts. Serve perché un modulo che arriva anche in Node lo può importare staticamente, mentre
+// theme.ts, che legge il DOM, lì non si carica.
 
 import { assertNever, must } from "./errors.ts";
 import type { Theme } from "./theme.ts";

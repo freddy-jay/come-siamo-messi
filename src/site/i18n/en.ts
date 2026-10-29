@@ -679,7 +679,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Valuta e depositi": "Currency and deposits",
   "Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.":
     "Banknotes, coins and deposits that fall within the statistical definition of public debt.",
-  "dal {0}": "from {0}",
   "Banca d’Italia": "Banca d’Italia",
   "Banca d’Italia, come parte dell’Eurosistema: titoli acquistati nell’ambito dei programmi di politica monetaria della BCE.":
     "Banca d’Italia, as part of the Eurosystem: bonds bought under the ECB’s monetary policy programmes.",
@@ -1170,49 +1169,23 @@ export const EN: Readonly<Record<string, string>> = {
   "Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.":
     "Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.",
   "Pressione fiscale": "Tax burden",
-  "Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.":
-    "Taxes and social contributions as a share of GDP since 1995, Italy and Europe, with the governments in office in the background. Eurostat data.",
-  "I dati sulla pressione fiscale non sono disponibili in questo momento. Riprova ricaricando la pagina.":
-    "The tax burden data are not available right now. Try reloading the page.",
+  "Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.":
+    "Taxes and social contributions as a share of GDP since 1995, Italy next to the EU-27 and the other countries, during governments’ terms, and taxes on companies. Eurostat data.",
   "{0}\u00a0mln": "{0}\u00a0million",
   "{0}\u00a0mila": "{0}\u00a0thousand",
   "T{0} {1}": "Q{0} {1}",
-  "governo {0}": "{0} government",
-  "Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.":
-    "Each period is assigned to the government that was in office for most of its days; a government's starting point is the last period completed before it took office. The first figure may be inherited; external shocks, such as the 2020 pandemic, and the makeup of Parliament are not automatically attributed to the government.",
-  "Governi:": "Governments:",
-  "cronologia ufficiale": "official list",
   Occupati: "Employed",
-  "dal {0} al {1}": "from {0} to {1}",
   Trimestre: "Quarter",
   Governo: "Government",
-  "Nell’UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
-    "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
   "… altre {0} …": "… {0} more …",
-  "Il {0} italiano è nei dettagli.": "Italy’s {0} figure is in the details.",
-  "Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al {0}, ultimo anno con i dati di tutte e due.":
-    "Taxes and contributions as % of GDP (Eurostat); the difference in points is the portal’s. Italy and EU-27 up to {0}, the last year with data for both.",
-  "Italia, {0}, {1}": "Italy, {0}, {1}",
-  "UE-27, {0}": "EU-27, {0}",
   "Aggiungi paesi": "Add countries",
   "Scegli un paese": "Choose a country",
   "Togli {0} dal grafico": "Remove {0} from the chart",
-  "La cronologia dei governi del portale parte da giugno 2001: i periodi precedenti restano, in tabella, senza governo.":
-    "The portal’s chronology of governments starts in June 2001: earlier periods have no government in the table.",
-  "{0} Il grafico va dal {1} al {2}; i valori sono nella tabella dei dettagli.":
-    "{0} The chart runs from {1} to {2}; the values are in the table in the details.",
-  "Di quanto è cambiata la pressione fiscale con questo governo?": "How much has the tax burden changed under this government?",
-  "È la pressione fiscale calcolata da Eurostat con regole uguali per tutti i paesi: il dato ISTAT può differire di qualche decimale. La differenza in punti fra l’ultimo anno concluso prima dell’insediamento e l’ultimo anno con i dati sia dell’Italia sia dell’UE-27 la calcola il portale.":
-    "This is the tax burden computed by Eurostat with the same rules for every country: the ISTAT figure may differ by a few tenths. The portal computes the difference in points between the last full year before the government took office and the last year with data for both Italy and the EU-27.",
   "è cresciuto {0}{1}": "grew by {0}{1}",
   "è calato {0}{1}": "fell by {0}{1}",
   "è rimasto fermo": "was flat",
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
-  "{0}\u00a0punti percentuali in più": "{0}\u00a0percentage points more",
-  "{0}\u00a0punti percentuali in meno": "{0}\u00a0percentage points less",
   invariata: "unchanged",
-  "Con il {0} la pressione fiscale è passata {1} del {2}": "Under the {0} the tax burden went from {1} in {2}",
-  "{0} del {1}: {2}.": "to {0} in {1}: {2}.",
   "Altre domande": "Other questions",
   "già rivalutati a oggi, corretti per l’inflazione": "already in today’s euros, adjusted for inflation",
   "al netto dell’inflazione {0}": "{0} after inflation",
@@ -1380,8 +1353,6 @@ export const EN: Readonly<Record<string, string>> = {
   "divario fra i gruppi: calcolo del portale": "gap between the groups: portal calculation",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
-  "Il governo di ogni periodo è un’attribuzione del portale.": "The government of each period is the portal’s own attribution.",
-  "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
 
   // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
@@ -1522,7 +1493,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Bollettino petrolifero della Commissione europea": "European Commission Weekly Oil Bulletin",
   "Per la benzina il portale usa i prezzi settimanali con e senza tasse del Bollettino petrolifero della Commissione europea, in media sull’anno. La benzina paga l’IVA ordinaria ({0}), calcolata sul prezzo che comprende già l’accisa ({1}): per questo l’accisa è la differenza fra prezzo senza IVA e prezzo senza tasse, e una parte dell’IVA cade sull’accisa.":
     "For petrol the portal uses the weekly prices with and without taxes from the European Commission Weekly Oil Bulletin, averaged over the year. Petrol pays the standard VAT rate ({0}), charged on a price that already includes excise ({1}): that is why excise is the difference between the price without VAT and the price without taxes, and part of the VAT falls on the excise.",
-  "Fonte: {0}": "Source: {0}",
   "{0} su 100": "{0} out of 100",
   "Per 100 euro di lordo in busta paga": "For 100 euros of gross pay on the payslip",
   "è quanto spende l’azienda: il tuo lordo più i contributi che versa lei":
@@ -1821,9 +1791,6 @@ export const EN: Readonly<Record<string, string>> = {
     "This is a portal simulation, not published data, run on the latest available year. Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is household wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
   "La curva conta quanto si spende per abitare (affitto, interessi del mutuo, utenze), non il prezzo per comprare casa.":
     "The curve counts what is spent on living in a home (rent, mortgage interest, utilities), not the price of buying one.",
-  "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
-  "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
-  "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country.",
   "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
     "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
   "{0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale":
@@ -2324,5 +2291,54 @@ export const EN: Readonly<Record<string, string>> = {
   "In cerca di lavoro": "Looking for work",
   Inattive: "Inactive",
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
-  "rottura di serie": "break in series"
+  "rottura di serie": "break in series",
+  "Lo stesso rapporto all’inizio e alla fine: {0} del PIL.": "The same ratio at the start and at the end: {0} of GDP.",
+  "{0}{1} {2} del PIL.": "From {0}{1} to {2} of GDP.",
+  "Nel {0} imposte e contributi sociali erano {1} del prodotto interno lordo (PIL) in Italia e {2} nell’UE-27. È un rapporto aggregato, non l’aliquota pagata da una singola persona.":
+    "In {0}, taxes and social contributions were {1} of gross domestic product (GDP) in Italy and {2} in the EU-27. This is an aggregate ratio, not the tax rate paid by one person.",
+  "Tasse e contributi in rapporto al PIL in Italia, {0}": "Taxes and contributions as a share of GDP in Italy, {0}",
+  "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sopra.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points higher.",
+  "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sotto.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points lower.",
+  "Nell’UE-27 lo stesso rapporto, {0}.": "In the EU-27, the same ratio, {0}.",
+  "Nel {0} l’Italia era {1}\u00a0punti percentuali sopra.": "In {0} Italy was {1}\u00a0percentage points higher.",
+  "Nel {0} l’Italia era {1}\u00a0punti percentuali sotto.": "In {0} Italy was {1}\u00a0percentage points lower.",
+  "Nel {0} erano alla pari.": "In {0} they were level.",
+  "{0}: Italia {1}": "{0}: Italy {1}",
+  "L’UE-27 non ha ancora un dato dopo il {0} ({1}): sul grafico la sua linea si ferma, non scende a zero.":
+    "The EU-27 has no value yet after {0} ({1}): on the chart its line stops, it does not drop to zero.",
+  "Anni in cui la pressione fiscale italiana era sotto quella dell’UE-27, dal {0} al {1}":
+    "Years in which the Italian tax burden was below the EU-27’s, from {0} to {1}",
+  "Più alto: {0}, {1}. Più basso: {2}, {3}.": "Highest: {0}, {1}. Lowest: {2}, {3}.",
+  "Alla pari con l’Italia: {0}.": "Level with Italy: {0}.",
+  "Paesi UE con una pressione fiscale più alta di quella italiana, {0}": "EU countries with a higher tax burden than Italy, {0}",
+  "Più alto non vuol dire migliore né peggiore: è un rapporto, non un giudizio sui servizi o sulle politiche.":
+    "Higher does not mean better or worse: it is a ratio, not a judgement on services or policies.",
+  "{0} paesi su {1}, quelli con il rapporto più alto, {2}": "{0} countries out of {1}, those with the highest ratio, {2}",
+  "{0} paesi su {1}, quelli con il rapporto più alto, e l’Italia, {2}": "{0} countries out of {1}, those with the highest ratio, and Italy, {2}",
+  "La linea tratteggiata in ogni riga è l’UE-27: {0}. Italia meno UE-27: {1} di PIL.":
+    "The dashed line in every row is the EU-27: {0}. Italy minus EU-27: {1} of GDP.",
+  "{0}, in carica": "{0}, in office",
+  "{0}, in carica: dal {1} al {2}": "{0}, in office: from {1} to {2}",
+  "Il periodo è troppo breve per un confronto fra due anni.": "The period is too short for a comparison between two years.",
+  "Il periodo è parziale: l’ultimo dato annuale è del {0}.": "The period is partial: the latest annual value is for {0}.",
+  "Periodo troppo breve per un confronto fra due anni.": "Period too short for a comparison between two years.",
+  "Imposte sui redditi delle società in Italia, {0}": "Taxes on company income in Italy, {0}",
+  "{0} del PIL": "{0} of GDP",
+  "Nell’UE-27 {0}: in Italia questa voce vale {1}\u00a0punti di PIL in meno.": "In the EU-27, {0}: in Italy this item is {1}\u00a0GDP points lower.",
+  "Nell’UE-27 {0}: in Italia questa voce vale {1}\u00a0punti di PIL in più.": "In the EU-27, {0}: in Italy this item is {1}\u00a0GDP points higher.",
+  "Imposte sui redditi delle società, % del PIL, {0}": "Taxes on company income, % of GDP, {0}",
+  "Dato provvisorio (p) secondo Eurostat: {0}.": "Provisional value (p) according to Eurostat: {0}.",
+  "Nessuno dei {0} dati è segnato come provvisorio da Eurostat.": "None of the {0} values is marked as provisional by Eurostat.",
+  "{0}% del PIL": "{0}% of GDP",
+  "Pressione fiscale, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non ancora pubblicato.":
+    "Tax burden, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not yet published.",
+  Differenza: "Gap",
+  "Pressione fiscale dei 27 paesi UE nel {0}, % del PIL (Eurostat), dal rapporto più alto: il primo è il valore più alto, non il migliore. L’UE-27 ({1}) è un aggregato e non entra nell’elenco.":
+    "Tax burden of the 27 EU countries in {0}, % of GDP (Eurostat), from the highest ratio: first means the highest value, not the best. The EU-27 ({1}) is an aggregate and is not listed.",
+  "Pressione fiscale italiana all’inizio e alla fine del periodo di ogni governo, % del PIL (Eurostat), e variazione in punti: calcolo del portale. In ordine di tempo.":
+    "Italian tax burden at the start and at the end of each government’s period, % of GDP (Eurostat), and change in points: portal calculation. In order of time.",
+  Anni: "Years",
+  Inizio: "Start",
+  "Imposte sui redditi o profitti delle società (D51B_C2), % del PIL, {0} (Eurostat). (p): dato provvisorio.":
+    "Taxes on the income or profits of corporations (D51B_C2), % of GDP, {0} (Eurostat). (p): provisional value."
 };

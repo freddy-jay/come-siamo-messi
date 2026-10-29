@@ -29,3 +29,38 @@ export function gapWidth(total: number, part: number): number {
 export function widthStyle(width: number): string {
   return `${String(width)}%`;
 }
+
+// Il limite della scala comune, simmetrica sullo zero, uguale per tutte le schede dei governi (/crescita,
+// /pressione-fiscale) e per tutte le righe di ogni scheda:
+// il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo
+// multiplo del passo che contiene il valore più lontano dallo zero (la regola del prototipo,
+// mockups/arena-a2/review_charts.py). Nessun valore tagliato.
+export function symmetricLimit(values: readonly number[]): number {
+  const largest = Math.max(0, ...values.map(value => Math.abs(value)));
+  const target = (2 * largest) / 6;
+  if (!(target > 0)) return 1;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(candidate => candidate >= target) ?? 10 * magnitude;
+  return Math.max(step, Math.ceil(largest / step) * step);
+}
+
+// Le due mezze barre di un valore sulla scala ±limit: la parte a sinistra dello zero per un valore
+// negativo, a destra per uno positivo, in percentuale della propria metà. Un dato che manca non ha barra.
+export function halfWidths(value: number | null, limit: number): { readonly negative: number; readonly positive: number } {
+  if (value === null || !Number.isFinite(value) || !(limit > 0)) return { negative: 0, positive: 0 };
+  const width = Math.round(Math.min(100, (Math.abs(value) / limit) * 100) * 10) / 10;
+  return value < 0 ? { negative: width, positive: 0 } : { negative: 0, positive: value > 0 ? width : 0 };
+}
+
+// Il limite destro di una scala che parte da zero (i confronti di quantità: «0–50% del PIL»): il passo
+// è 1, 2 o 5 per una potenza di dieci, circa un quinto del valore più alto, e il limite è il primo
+// multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py,
+// nice_step). Nessun valore tagliato; senza valori positivi la scala va da 0 a 1.
+export function roundedLimit(values: readonly number[]): number {
+  const largest = Math.max(0, ...values.filter(value => Number.isFinite(value)));
+  if (!(largest > 0)) return 1;
+  const target = largest / 5;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 5, 10].map(factor => factor * magnitude).find(candidate => candidate >= target) ?? 10 * magnitude;
+  return Math.round(Math.ceil(largest / step - 1e-9) * step * 1e6) / 1e6;
+}

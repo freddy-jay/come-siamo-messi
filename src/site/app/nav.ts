@@ -125,7 +125,7 @@ export const NAV_LINKS = [
     group: "confronti",
     label: t`Pressione fiscale`,
     question: t`Quanto pesano tasse e contributi sul PIL?`,
-    blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.`
+    blurb: t`Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.`
   },
   {
     href: "/le-mie-tasse",

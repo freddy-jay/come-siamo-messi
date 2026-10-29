@@ -1,13 +1,24 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ComeVaLabour, ComeVaRateSeries, ComeVaRatesByGeo, ComeVaSnapshot, LabourGeo, LabourSex } from "../src/site/types.ts";
+import { CORPORATE_TAX_GEOS } from "../src/site/types.ts";
+import type {
+  ComeVaCorporateTaxes,
+  ComeVaLabour,
+  ComeVaRateSeries,
+  ComeVaRatesByGeo,
+  ComeVaSnapshot,
+  CorporateTaxGeo,
+  LabourGeo,
+  LabourSex
+} from "../src/site/types.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "./sync-analyses.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 import { officialEurostatUrl as officialEurostatApiUrl } from "./sync-europe.ts";
 import { COUNTRIES } from "../src/site/europe-model.ts";
 
-// "Come va l'Italia?": lavoro, crescita e pressione fiscale con i governi sullo sfondo.
+// "Come va l'Italia?": lavoro, crescita e pressione fiscale (con le imposte sui redditi delle società)
+// e la cronologia dei governi.
 // Fonte esterna a BDAP: Eurostat (API SDMX 2.1, CSV). Le fasce dei governi vengono dalla
 // stessa lista di sync-analyses.ts, così la cronologia è una sola in tutto il portale.
 const API = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/";
@@ -26,11 +37,16 @@ export const SOURCE_DATASETS = [
   // PIL a prezzi costanti, destagionalizzato, indice 2015 = 100: tutti i paesi.
   { id: "gdp", code: "namq_10_gdp", key: "Q.CLV_I15.SCA.B1GQ.", since: "2000" },
   // Pressione fiscale: imposte e contributi sociali in % del PIL, tutti i paesi, annuale.
-  { id: "taxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D2_D5_D91_D61_M_D995.", since: "1995" }
+  { id: "taxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D2_D5_D91_D61_M_D995.", since: "1995" },
+  // Imposte sui redditi o profitti delle società (D51B_C2, plusvalenze comprese), amministrazioni
+  // pubbliche (S13), in % del PIL, annuale: i paesi che /pressione-fiscale confronta (Italia, Germania,
+  // Francia, Spagna) e l'UE-27. Chiave verificata sull'API SDMX-CSV il 29 ottobre 2026: freq, unit,
+  // sector, na_item, geo.
+  { id: "corporateTaxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D51B_C2.IT+DE+FR+ES+EU27_2020", since: "1995" }
 ] as const;
 
 // La scheda di una serie Eurostat e il suo identificativo: l'elenco è chiuso, quindi le
-// chiavi delle tabelle intermedie sono quelle quattro e non altre.
+// chiavi delle tabelle intermedie sono quelle di SOURCE_DATASETS e non altre.
 export type SourceDataset = (typeof SOURCE_DATASETS)[number];
 export type DatasetId = SourceDataset["id"];
 
@@ -230,6 +246,33 @@ function rateTable(rows: Observations, quarters: readonly string[]): ComeVaRates
   return { IT: bySex("IT"), EU27_2020: bySex("EU27_2020") };
 }
 
+// Le imposte societarie: gli anni in cui almeno uno dei paesi ha il dato, in ordine, una serie per
+// paese (null dove l'anno manca) e i flag della fonte solo dove ci sono (p = provvisorio).
+export function corporateTaxBlock(rows: readonly SdmxObservation[]): ComeVaCorporateTaxes {
+  const years = [...new Set(rows.filter(row => CORPORATE_TAX_GEOS.some(geo => geo === row.geo)).map(row => row.period))].filter(isYear).sort();
+  const of = (geo: CorporateTaxGeo): Map<string, SdmxObservation> =>
+    new Map(rows.filter(row => row.geo === geo).map((row): [string, SdmxObservation] => [row.period, row]));
+  const pick = <T>(read: (mine: Map<string, SdmxObservation>) => T): Record<CorporateTaxGeo, T> => ({
+    IT: read(of("IT")),
+    DE: read(of("DE")),
+    FR: read(of("FR")),
+    ES: read(of("ES")),
+    EU27_2020: read(of("EU27_2020"))
+  });
+  return {
+    years,
+    series: pick(mine => years.map(year => mine.get(year)?.value ?? null)),
+    flags: pick(mine =>
+      Object.fromEntries(
+        years.flatMap((year): [string, string][] => {
+          const flag = mine.get(year)?.flag.trim() ?? "";
+          return flag ? [[year, flag]] : [];
+        })
+      )
+    )
+  };
+}
+
 // I trimestri del blocco del lavoro: tutti quelli che compaiono in una delle due serie, in ordine.
 function labourBlock(employment: Observations, activity: Observations): ComeVaLabour {
   const quarters = [...new Set([...employment, ...activity].map(row => row.period))].filter(isQuarter).sort();
@@ -241,7 +284,8 @@ export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = 
     employmentRate: datasetRows(SOURCE_DATASETS[0], csvByDataset),
     activityRate: datasetRows(SOURCE_DATASETS[1], csvByDataset),
     gdp: datasetRows(SOURCE_DATASETS[2], csvByDataset),
-    taxes: datasetRows(SOURCE_DATASETS[3], csvByDataset)
+    taxes: datasetRows(SOURCE_DATASETS[3], csvByDataset),
+    corporateTaxes: datasetRows(SOURCE_DATASETS[4], csvByDataset)
   };
   const gdpQuarters = [...new Set(parsed.gdp.filter(row => row.geo === "IT").map(row => row.period))].filter(isQuarter).sort();
   const taxYears = [...new Set(parsed.taxes.filter(row => row.geo === "IT").map(row => row.period))].filter(isYear).sort();
@@ -256,7 +300,8 @@ export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = 
     geographies: GEOS,
     labour: labourBlock(parsed.employmentRate, parsed.activityRate),
     gdp: { quarters: gdpQuarters, series: table(parsed.gdp, GEOS, gdpQuarters) },
-    taxes: { years: taxYears, series: table(parsed.taxes, GEOS, taxYears) }
+    taxes: { years: taxYears, series: table(parsed.taxes, GEOS, taxYears) },
+    corporateTaxes: corporateTaxBlock(parsed.corporateTaxes)
   };
   validateSnapshot(snapshot);
   return snapshot;
@@ -290,6 +335,24 @@ function validateLabour(labour: ComeVaLabour): void {
         const active = labour.activity[geo][sex].values[index];
         if (employed != null && active != null && employed > active) throw new SnapshotShapeError(OUTPUT, `Occupati sopra le forze di lavoro: ${geo} ${sex}`);
       });
+}
+
+// Le imposte societarie: anni in ordine dal 1995, una serie per paese lunga quanto gli anni, valori
+// positivi e sotto il 20% del PIL (la voce vale qualche punto: un valore fuori vuol dire un'altra
+// unità o un'altra voce), flag di sole lettere, e almeno un anno con il dato di tutti i paesi.
+export function validateCorporateTaxes(block: ComeVaCorporateTaxes): void {
+  const { years, series, flags } = block;
+  if (!years.length || years[0] !== "1995" || !years.every(isYear) || !years.every((year, index) => index === 0 || (years[index - 1] ?? "") < year))
+    throw new SnapshotShapeError(OUTPUT, "Anni delle imposte societarie non validi");
+  for (const geo of CORPORATE_TAX_GEOS) {
+    const values = series[geo];
+    if (values.length !== years.length || !values.every(value => value === null || (Number.isFinite(value) && value > 0 && value < 20)))
+      throw new SnapshotShapeError(OUTPUT, `Imposte societarie non valide per ${geo}`);
+    for (const [year, flag] of Object.entries(flags[geo]))
+      if (!years.includes(year) || !/^[a-z]+$/.test(flag)) throw new SnapshotShapeError(OUTPUT, `Flag non valido nelle imposte societarie di ${geo}`);
+  }
+  if (!years.some((_year, index) => CORPORATE_TAX_GEOS.every(geo => series[geo][index] != null)))
+    throw new SnapshotShapeError(OUTPUT, "Imposte societarie senza un anno comune a tutti i paesi");
 }
 
 export function validateSnapshot(snapshot: ComeVaSnapshot): void {
@@ -326,6 +389,7 @@ export function validateSnapshot(snapshot: ComeVaSnapshot): void {
     throw new SnapshotShapeError(OUTPUT, "Trimestri del PIL non validi");
   if (!taxes.years.every(isYear) || !ordered(taxes.years) || taxes.years.length < 25 || taxes.years[0] !== "1995")
     throw new SnapshotShapeError(OUTPUT, "Anni della pressione fiscale non validi");
+  validateCorporateTaxes(snapshot.corporateTaxes);
   if (JSON.stringify(snapshot.geographies) !== JSON.stringify(GEOS)) throw new SnapshotShapeError(OUTPUT, "Elenco dei paesi cambiato");
   const blocks: readonly (readonly [string, Readonly<Record<string, readonly (number | null)[]>>, readonly string[]])[] = [
     ["gdp", gdp.series, gdp.quarters],
@@ -371,7 +435,7 @@ export async function syncComeVa({ output = OUTPUT, fetchImpl = fetch }: SyncCom
     return period;
   };
   console.log(
-    `Come va l'Italia: lavoro ${lastPeriod(snapshot.labour.quarters)}, PIL ${lastPeriod(snapshot.gdp.quarters)}, pressione fiscale ${lastPeriod(snapshot.taxes.years)} → ${output}`
+    `Come va l'Italia: lavoro ${lastPeriod(snapshot.labour.quarters)}, PIL ${lastPeriod(snapshot.gdp.quarters)}, pressione fiscale ${lastPeriod(snapshot.taxes.years)}, imposte societarie ${lastPeriod(snapshot.corporateTaxes.years)} → ${output}`
   );
 }
 

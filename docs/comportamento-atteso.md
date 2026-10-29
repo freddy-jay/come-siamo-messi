@@ -67,7 +67,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **SITO-10.** Stesso gesto su una pagina con grafici → i grafici si ridisegnano nei colori del tema nuovo: il colore della serie principale nell'SVG cambia [CLAUDE.md; README DS; #31; richiesta].
 - **SITO-11.** A ogni larghezza → è visibile un solo interruttore del tema. Da 992 px sta nella barra accanto a IT/EN [CLAUDE.md]; sotto i 992 px sta dentro il pannello del menu, con l'etichetta scritta («Pagina scura» o «Pagina chiara») (da confermare). (selettore: `.theme-switch-header`, `.theme-switch-panel`)
 - **SITO-12.** Primo caricamento senza scelta salvata, con il dispositivo in tema scuro (`emulateMedia({ colorScheme: "dark" })`) → la pagina è scura già al primo disegno, senza lampo bianco. Dopo il primo tocco sull'interruttore la scelta salvata vince sul dispositivo [CLAUDE.md; README DS].
-- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], /pressione-fiscale, e /crescita e /lavoro, dove l'elenco dei 27 paesi o la tabella dei valori aperti restano aperti. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
+- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], e /crescita, /lavoro e /pressione-fiscale, dove l'elenco dei 27 paesi o la tabella dei valori aperti restano aperti. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
 - **SITO-14.** Cambiare tema, poi ridimensionare 1280 → 390 → 1280 px su /regioni, /europa e /lavoro → nessun errore in console, in particolare nessun «Cannot read properties of null (reading 'getWidth')» [#31].
 
 ### Lingua
@@ -440,22 +440,30 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ## Pressione fiscale (`/pressione-fiscale`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Pressione fiscale»): l'apertura con la risposta, poi cinque domande che si seguono. Frasi, cifre, larghezze e classi delle barre le scrive `scripts/build-leads.ts` da `src/site/tax-burden-model.ts`; il grafico della storia e le quattro tabelle dei dettagli li disegna `src/site/tax-burden-page.ts`. Una fonte sola, `come-va.json`: Eurostat `gov_10a_taxag`, settore S13, in % del PIL, la pressione fiscale (`D2_D5_D91_D61_M_D995`, 27 paesi e UE-27) e le imposte sui redditi delle società (`D51B_C2`, Italia, Germania, Francia, Spagna e UE-27), più la cronologia dei governi; differenze in punti, conteggi degli anni e periodi dei governi sono calcoli del portale. Ritirati con il modello A2 i controlli della scheda per governo di prima: PRF-02, PRF-03, PRF-04 e PRF-05.
+
 ### All'apertura
 
 - **PRF-01.** Aprire la pagina → l'`h1` è «Quanto pesano tasse e contributi sul PIL?» [#37].
-- **PRF-02.** Leggere la prima frase → «Con il governo <nome> la pressione fiscale è passata dal <a>% del <anno> al <b>% del <anno>: <d> punti percentuali in più (o in meno), con l'articolo che segue la pronuncia (dall’, all’) [D36].», con Italia e UE-27 sugli stessi anni, fino all'ultimo con i dati di tutti e due (snapshot attuale: dal 41,7% del 2022 al 42,4% del 2024), poi «Nell’UE-27, negli stessi anni, dal …% al …%: il <anno> è l'ultimo anno con i dati di tutti e due.», poi la glossa della pressione fiscale [D38] [#37; rev. #24; pagina]. (selettore: `[data-come-va-lead]`)
-- **PRF-03.** Prima schermata a 390×844 → la frase con la glossa della pressione fiscale, poi domanda e risposta della scheda, «Governo ▾» (unico comando), il grafico (parte a circa 659 px, scheda 671 px); l’UE-27 ha il suo valore in fondo alla sua linea [D26; D38] [#37]. «pressione fiscale» porta al vocabolario [#33; integrazione 903cd4a].
-- **PRF-04.** Leggere il titolo della scheda → «Di quanto è cambiata la pressione fiscale con questo governo?» [#37].
+- **PRF-09.** Leggere la prima frase → «Nel <anno> imposte e contributi sociali erano il <p>% del prodotto interno lordo (PIL) in Italia e il <q>% nell’UE-27. È un rapporto aggregato, non l’aliquota pagata da una singola persona.», sull'ultimo anno che l'Italia e l'UE-27 hanno tutte e due (con lo snapshot di oggi il 2024: 42,2% e 40,0%), con l'articolo che segue la pronuncia [consegna, Pressione fiscale]. (selettore: `#pressione-fiscale-intro-answer`)
+- **PRF-10.** Prima schermata a 390×844 → `h1` e frase; prima della frase nessun comando [consegna, condizioni comuni].
+- **PRF-11.** Scorrere la pagina → «Domanda 1 di 5» … «Domanda 5 di 5»: la prima risponde alla domanda dell'`h1` accanto alla frase, poi «È sempre stata sopra l’UE-27?», «E negli altri paesi?», «Come cambia nei periodi dei governi?», «Quanto pesano le imposte sui redditi delle società?»; nessuna scheda scura; in fondo «Continua» e le altre domande del gruppo [modello A2].
+- **PRF-08.** La glossa della pressione fiscale (con il PIL sciolto fra parentesi) sta nell'apertura, sopra il grafico, a tutte le larghezze [rev. #24].
 
-### Controlli
+### Le cinque domande
 
-- **PRF-05.** Cambiare «Governo ▾» → il grafico va dal punto zero del governo al suo ultimo anno comune, la risposta e la tabella passano a quel governo (`?governo=`); nei dettagli un paese scelto in «Aggiungi paesi» entra nel grafico, la tabella scorre nel suo riquadro, il metodo dice che la differenza in punti è del portale e il piede cita la fonte Eurostat con il codice della serie [#37; #30; D38].
-- **PRF-06.** Leggere una variazione della pressione fiscale → è in punti («+0,7 punti» nella risposta; «1,4 punti percentuali in più» la prima volta, nella frase in testa, D36), non in percentuale [#37; README DS].
+- **PRF-12.** Domanda 1 → la cifra è la pressione fiscale italiana nell'ultimo anno comune; la nota dà l'UE-27 e la distanza in «punti percentuali»; sotto, Italia e UE-27 su una scala che parte da zero (il limite arrotondato, oggi 50% del PIL, scritto sotto le barre), la stessa della domanda 3 [consegna, «Regole dei grafici di confronto»]. (selettore: `#livello`)
+- **PRF-13.** Domanda 2 → la cifra è quanti anni, fra quelli con il dato di tutti e due, l'Italia era sotto l'UE-27 («9 su 30»: alla pari non conta come sotto); il grafico disegna le due serie anno per anno dal 1995 e la linea dell'UE-27 si ferma dove manca il dato (oggi il 2025), che la nota nomina e la tabella scrive «n.d.», mai zero; «I valori, anno per anno» ha tutti gli anni [consegna, Pressione fiscale]. (selettore: `#storia`)
+- **PRF-14.** Domanda 3 → la cifra è quanti degli altri 26 paesi hanno un rapporto più alto di quello italiano, con il più alto, il più basso e i paesi alla pari; il titolo del grafico dichiara la selezione («8 paesi su 27, quelli con il rapporto più alto»), l'Italia è la sola barra in primario, una linea tratteggiata in ogni riga segna l'UE-27 dello stesso anno sulla stessa scala, e una frase la nomina con il suo valore; nei dettagli la tabella ha tutti i 27 paesi [consegna; AGENTS.md p.3]. (selettore: `#paesi`)
+- **PRF-15.** Domanda 4 → una scheda per governo della cronologia, in ordine di tempo; ognuna dice le date con la durata in mesi e, a parte, gli anni confrontati (l'ultimo dato non successivo all'anno dell'insediamento e quello non successivo all'anno della fine); il governo in carica dice «in carica» e «periodo parziale» e arriva all'ultimo anno con il dato italiano; le barre partono dallo zero al centro sulla stessa scala in tutte le schede, con la cifra a parte; nessuna variazione è riportata a un anno; il limite di lettura («non l’effetto di un governo») si vede senza aprire nulla [consegna, «Governi»]. (selettore: `#governi`)
+- **PRF-06.** Leggere una variazione della pressione fiscale → è in punti («+1,3 punti», «invariata»), non in percentuale; «punti percentuali» per esteso nella nota della domanda 1 [#37; README DS].
+- **PRF-16.** Domanda 5 → la cifra è il peso delle imposte sui redditi delle società in Italia, in % del PIL, nell'ultimo anno che hanno Italia, Germania, Francia, Spagna e UE-27; cinque barre su una scala da zero, l'Italia in primario; un dato provvisorio porta «(p)» e la didascalia lo dice; il riquadro che dice che è una voce sola (D51B_C2) e non l'aliquota di una società si legge senza aprire nulla [consegna, Imprese; data-plan]. (selettore: `#imprese`)
+- **PRF-17.** Aprire un link della pagina di prima (`?governo=renzi`, `?paesi=…`, `#come-va-card`, `#come-va`) → la pagina porta alla domanda nuova (`#governi`, `#paesi`, `#livello`) e l'indirizzo resta senza parametri [consegna: le ancore pubbliche si migrano in modo esplicito].
 
 ### Da non vedere mai
 
-- **PRF-07.** Italia e UE-27 confrontate su anni diversi (l'Italia al 2025, l’UE-27 al 2024): l'anno italiano in più sta nei dettagli e la didascalia lo dice [D38]. (Rovesciato con D38.)
-- **PRF-08.** La glossa della pressione fiscale sotto il grafico [rev. #24].
+- **PRF-07.** Italia e UE-27 confrontate su anni diversi: la domanda 1 si ferma all'ultimo anno che hanno tutte e due; l'anno con il solo dato italiano resta nella storia, detto [D38].
+- **PRF-18.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid») o una classifica dei governi; a 390 px uno scorrimento di lato [AGENTS.md p.3; consegna, «Governi»].
 
 ## Le mie tasse (`/le-mie-tasse`)
 
@@ -728,7 +736,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 - SITO-11: sotto i 992 px l'interruttore del tema sta nel pannello del menu, con l'etichetta scritta.
 - SITO-16: la home inglese: il link EN della home porta a `/en/` (barra finale), il documento dice `/en` (in produzione `trailingSlash: false` la riporta a `/en`) [CLAUDE.md].
-- SITO-13: /pressione-fiscale tiene le scelte dopo un cambio di tema.
 - SITO-20: le righe chiuse dei gruppi nel pannello dicono quante pagine contengono.
 - SITO-21: col pannello aperto la pagina sotto non scorre e non prende il fuoco.
 - SITO-22: allargando a 992 px il pannello aperto si chiude.

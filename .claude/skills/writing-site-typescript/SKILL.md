@@ -65,8 +65,7 @@ declared once in `src/site/echarts.ts`.
   Read colours with `siteTheme()`, a function and not a constant because the site has two
   themes (`refreshTheme()` re-reads the palette once per theme change); a missing variable
   makes `theme.ts` throw with the variable's name instead of drawing an invisible colour.
-  `src/site/europe-model.ts` and `src/site/come-va.ts` are imported by Node tests, so they
-  take colours as arguments or load the theme dynamically.
+  `src/site/europe-model.ts` is imported by Node tests, so it takes colours as arguments.
 - **Source and inference stay separate in the UI**, not only in the README. Every number
   traces to BDAP (host-checked against `rgs.mef.gov.it`) or a declared external source
   (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT). Every portal

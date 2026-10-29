@@ -555,24 +555,14 @@ check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo
   assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
 });
 
-for (const entry of [{ path: "/pressione-fiscale" }] as const) {
-  toConfirm(run, "SITO-13", `${entry.path}: le scelte del lettore restano dopo un cambio di tema`, async ({ open, observe }) => {
-    const page = await open(entry.path, { ...sizeFor(1280) });
-    const select = page.locator("#come-va select").first();
-    const initial = await select.inputValue();
-    const options = await select.locator("option").evaluateAll(nodes => nodes.map(node => (node instanceof HTMLOptionElement ? node.value : "")));
-    const other = options.find(value => value !== "" && value !== initial);
-    assert.notEqual(other, undefined, "il menu ha un'altra scelta");
-    await select.selectOption(other ?? initial);
-    const chosen = await select.inputValue();
-    await pressThemeToggle(page);
-    await waitForData(page);
-    const after = await page.locator("#come-va select").first().inputValue();
-    observe("scelta prima", chosen);
-    observe("scelta dopo", after);
-    assert.equal(after, chosen, "la scelta resta");
-  });
-}
+check(run, "SITO-13", "/pressione-fiscale: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/pressione-fiscale", { ...sizeFor(1280) });
+  const details = page.locator("#storia .chart-panel > details.card-details");
+  await details.locator("> summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
+});
 
 // SITO-14: cambiare tema e ridimensionare non scrive errori in console.
 for (const entry of [{ path: "/regioni" }, { path: "/europa" }, { path: "/lavoro" }] as const) {

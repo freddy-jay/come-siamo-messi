@@ -1,7 +1,7 @@
 // Il modello puro della scheda «Quante persone lavorano per ogni pensionato?» di /pensioni: il
 // rapporto fra occupati e pensionati, le serie che in un anno mancano e le interruzioni di serie
 // segnalate da Eurostat. Niente DOM: lo usa la pagina (app/pensions.ts) e lo leggono i test in Node,
-// come europe-model.ts e income-model.ts. Le frasi prendono t da chi chiama, come in come-va.ts.
+// come europe-model.ts e income-model.ts. Le frasi prendono t da chi chiama, come in growth-model.ts.
 import { assertNever } from "./errors.ts";
 import { type CardFigure, pensionsWorkersFigure, workersRatioFormat } from "./leads.ts";
 import type { PensionsSnapshot, PensionWorkersRow, Translate } from "./types.ts";

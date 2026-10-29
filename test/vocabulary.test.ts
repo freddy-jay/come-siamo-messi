@@ -165,8 +165,8 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     // l'interruttore «In euro di oggi»). Sulle tre pagine non resta un testo che nomini la
     // rivalutazione: la glossa va ridata nell'anatomia delle schede, o la promessa va tolta.
     ["regioni.html", "residuo-fiscale"],
-    // Con la scheda leggera (D38) la glossa della pressione fiscale non la scrive più come-va.ts
-    // sotto il titolo della scheda: sta, in una riga, nell'apertura della pagina, con il PIL. Su
+    // La glossa della pressione fiscale sta, in una riga, nell'apertura della pagina, con il PIL
+    // (/pressione-fiscale sul modello A2 dal 29 ottobre 2026). Su
     // /crescita il PIL è glossato fra parentesi nella frase d'apertura, alla prima volta.
     ["pressione-fiscale.html", "pressione-fiscale"],
     ["pressione-fiscale.html", "pil"]

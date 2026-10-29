@@ -65,6 +65,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /lavoro sul modello A2 (29 ottobre 2026): labour-page.js con labour-model.js, come-va-model.js,
   // chart-frame.js e answer-bars.js, 8,7 KB (prima la pagina caricava come-va.js, tetto 18 KB).
   "/labour-page.js": 9 * KB,
+  // /pressione-fiscale sul modello A2 (29 ottobre 2026): tax-burden-page.js con tax-burden-model.js,
+  // come-va-model.js, chart-frame.js e answer-bars.js, 8,8 KB (prima la pagina caricava come-va.js,
+  // tetto 18 KB).
+  "/tax-burden-page.js": 9 * KB,
   "/app/execution.js": 3 * KB,
   // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,
@@ -81,7 +85,6 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/pensions-workers.js": 16 * KB,
   "/app/tax-receipt.js": 10 * KB,
   "/app/wealth.js": 16 * KB,
-  "/come-va.js": 18 * KB,
   "/euro-journey.js": 14 * KB,
   "/europe.js": 14 * KB,
   // La scheda della spesa per funzione di /europa con il suo modello: 8,9 KB.

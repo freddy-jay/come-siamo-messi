@@ -6,8 +6,8 @@
 // il grafo in parallelo e li rivalida a ogni caricamento (Cache-Control su .js), quindi
 // non serve propagare il ?v= della pagina fin dentro ogni file. Fanno eccezione i moduli di una
 // pagina sola (app/home.ts, app/analyses.ts, app/debt.ts, app/wealth.ts, app/catalog.ts,
-// app/execution.ts, app/tax-receipt.ts, e quelli di redditi, europa, regioni, come-va, vocabolario e
-// del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
+// app/execution.ts, app/tax-receipt.ts, e quelli di redditi, europa, regioni, crescita, lavoro,
+// pressione fiscale, vocabolario e del viaggio di un euro): entrano con import() dalla funzione che carica la pagina, e
 // src/site/page-start.ts li fa precaricare solo lì, così le altre pagine non ne scaricano il codice.
 // Quello che il ridisegno e i comandi condivisi chiedono a quei moduli passa da ctx.playgrounds,
 // dove la pagina li registra appena arrivano (repaintPage, bindEvents).
@@ -124,6 +124,8 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("growth")?.render();
   // /lavoro (src/site/labour-page.ts): il tema cambia i colori dei suoi quattro grafici.
   context.playgrounds.get("labour")?.render();
+  // /pressione-fiscale (src/site/tax-burden-page.ts): il tema cambia i colori del grafico della storia.
+  context.playgrounds.get("taxBurden")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
@@ -629,6 +631,33 @@ async function initializeLabour(context: AppContext): Promise<void> {
   }
 }
 
+// /pressione-fiscale sul modello A2, come /crescita: frasi, barre e schede dei governi sono già nell'HTML
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della storia e
+// scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+async function initializeTaxBurden(context: AppContext): Promise<void> {
+  try {
+    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
+    const { createTaxBurdenController, restoreTaxBurdenLocation } = await import("./tax-burden-page.ts");
+    const snapshot = await data;
+    const page = createTaxBurdenController(snapshot);
+    context.playgrounds.set("taxBurden", page);
+    bindEvents(context);
+    page.render();
+    restoreTaxBurdenLocation();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
+    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    const chart = document.getElementById("tax-history-chart");
+    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
+    throw error;
+  }
+}
+
 async function initializeTaxes(context: AppContext): Promise<void> {
   // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
   const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
@@ -762,6 +791,9 @@ async function initialize(context: AppContext): Promise<void> {
       case "labour":
         await initializeLabour(context);
         break;
+      case "taxBurden":
+        await initializeTaxBurden(context);
+        break;
       case "wealth":
         await initializeWealth(context);
         break;
@@ -786,7 +818,7 @@ async function initialize(context: AppContext): Promise<void> {
       case "insights":
         await initializeInsights(context);
         break;
-      // Europa, regioni e come-va montano il loro modulo a parte (initializeEuropeComparison e
+      // Europa, regioni e il viaggio di un euro montano il loro modulo a parte (initializeEuropeComparison e
       // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
       // questa riga il menu resta muto.
       // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
@@ -943,40 +975,8 @@ async function initializeRegions(): Promise<void> {
 
 void initializeRegions();
 
-// /pressione-fiscale, l'ultima pagina "Come va l'Italia?" (lavoro e crescita sono passate al modello A2,
-// con un modulo ciascuna): montata sull'elemento [data-come-va] con lo snapshot Eurostat, come Europa e
-// Regioni.
-async function initializeComeVa(): Promise<void> {
-  const root = document.querySelector("[data-come-va]");
-  if (!root) return;
-  try {
-    // La frase d'apertura è già nell'HTML; risposta, cifre e tabella si scrivono appena arrivano i
-    // dati, senza aspettare la libreria dei grafici. La scheda si rimonta una volta quando ECharts è
-    // pronto, come al cambio di tema: le scelte del lettore stanno nell'indirizzo e restano.
-    const [snapshot, { mountComeVa }] = await Promise.all([fetchJson("/data/come-va.json", isComeVaSnapshot), import("./come-va.ts")]);
-    const drawComeVa = (): void => {
-      mountComeVa(root, snapshot, { t, locale: LOCALE_TAG });
-    };
-    drawComeVa();
-    onThemeChange(drawComeVa);
-    void echartsReady().then(library => {
-      if (library && root.isConnected) drawComeVa();
-    });
-  } catch (error) {
-    console.error(error);
-    root.textContent = t`I dati sulla pressione fiscale non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
-    root.setAttribute("role", "alert");
-  } finally {
-    // L'attesa finisce comunque: disegnata la scheda, o scritto l'avviso, la sagoma non tiene più
-    // il posto (mountComeVa la toglie già a fine disegno; qui anche quando qualcosa fallisce).
-    root.removeAttribute("aria-busy");
-  }
-}
-
-void initializeComeVa();
-
 // Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
-// petrolifero della Commissione europea). Si monta come Europa, Regioni e «Come va»: un modulo
+// petrolifero della Commissione europea). Si monta come Europa e Regioni: un modulo
 // suo, caricato solo qui.
 async function initializeEuroJourney(): Promise<void> {
   const root = document.querySelector("[data-euro-journey]");

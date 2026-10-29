@@ -13,15 +13,14 @@ import {
   governmentChanges,
   growthTables,
   growthTexts,
-  halfWidths,
   ordinal,
   pairGrowth,
   quarterBefore,
   recovery,
   recoveryFigures,
-  shownCountries,
-  symmetricLimit
+  shownCountries
 } from "../src/site/growth-model.ts";
+import { halfWidths, symmetricLimit } from "../src/site/answer-bars.ts";
 import { quarterPeriod } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -194,7 +193,8 @@ void test("la classe della barra dell'Italia segue lo snapshot, in italiano e in
     ["../public/en/crescita.html", "en"]
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
-    for (const name of Object.keys(LEAD_CLASSES)) assert.ok(html.includes(`data-lead-class="${name}" class="`), `${page}: ${name}`);
+    for (const name of Object.keys(LEAD_CLASSES).filter(key => key.startsWith("growth-")))
+      assert.ok(html.includes(`data-lead-class="${name}" class="`), `${page}: ${name}`);
     assert.match(html, /data-lead-class="growth-low-1" class="bar-row-bar is-answer"/, `${page}: l'Italia, la più bassa, in primario`);
     const stale = html.replace('data-lead-class="growth-low-1" class="bar-row-bar is-answer"', 'data-lead-class="growth-low-1" class="bar-row-bar is-context"');
     assert.notEqual(stale, html);

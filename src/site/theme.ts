@@ -19,9 +19,9 @@ import type { AccountDetailId } from "./types.ts";
 // Se una variabile manca in :root, read() interrompe subito dicendo quale: meglio una pagina che
 // non parte con il nome del difetto in console che un grafico con i colori vuoti.
 //
-// A tempo di esecuzione questo file non importa nulla, di proposito: come-va.ts lo carica con un
-// import dinamico solo quando c'è il DOM, perché in Node lo stesso modulo serve solo per le
-// funzioni pure sui governi. L'unico import è un import type, che sparisce dal file emesso. Per
+// A tempo di esecuzione questo file non importa nulla, di proposito: un modulo che gira anche in
+// Node lo può caricare con un import dinamico solo quando c'è il DOM. L'unico import è un import
+// type, che sparisce dal file emesso. Per
 // la stessa ragione l'errore qui sotto resta un Error normale invece di una sottoclasse di
 // PortalError: portarsi dietro src/site/errors.ts renderebbe theme.ts non più isolato.
 

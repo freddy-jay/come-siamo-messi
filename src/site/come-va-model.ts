@@ -1,12 +1,11 @@
-// Il modello puro di /pressione-fiscale (e dei trimestri e delle parole che usano anche /crescita e
-// /lavoro, src/site/growth-model.ts e src/site/labour-model.ts): periodi, governi, le parole dei
-// numeri e le frasi d'apertura. Niente DOM e niente stato: lo usano come-va.ts nel browser,
-// scripts/build-leads.ts per scrivere la frase nell'HTML (D33) e i test. La frase scritta
-// nell'HTML e quella riscritta nel browser escono così dalla stessa funzione.
+// Le parole e i periodi che /crescita, /lavoro e /pressione-fiscale condividono (src/site/growth-model.ts,
+// src/site/labour-model.ts, src/site/tax-burden-model.ts): i trimestri della serie e il modo di scrivere
+// i numeri, con l'articolo che segue la pronuncia. Il nome viene da come-va.json, lo snapshot Eurostat
+// che le tre pagine leggono. Niente DOM e niente stato: lo usano il browser, scripts/build-leads.ts e i
+// test.
 import { must } from "./errors.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import type { CardFigure } from "./leads.ts";
-import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
+import type { Translate } from "./types.ts";
 
 // Un trimestre o un anno della serie, con gli estremi in millisecondi: start e end delimitano
 // il periodo, mid è il punto in cui la serie lo disegna.
@@ -19,34 +18,10 @@ export interface Period {
   readonly mid: number;
 }
 
-// Il tratto di un governo dentro la serie: base è l'indice del punto zero, end l'ultimo
-// periodo attribuito, truncated dice che la serie comincia dopo l'insediamento.
-export interface GovernmentSpan {
-  readonly base: number;
-  readonly end: number;
-  readonly truncated: boolean;
-}
-
-// La frase d'apertura in tre parti: il governo e il periodo in tondo, poi la risposta sull'Italia
-// in grassetto (D9: in grassetto solo la risposta, non tutta la frase), poi il confronto con la
-// UE-27, in tondo.
-export interface Lead {
-  readonly intro: string;
-  readonly answer: string;
-  readonly more: string;
-}
-
-// I due livelli di pressione fiscale fra cui il portale calcola la differenza in punti.
-export interface TaxChange {
-  readonly from: number;
-  readonly to: number;
-  readonly end: number;
-}
-
 export const DAY = 864e5;
 export const date = (text: string): number => Date.parse(`${text}T00:00:00Z`);
 
-// --- periodi e governi (puri, testati) -------------------------------------------------------
+// --- i periodi (puri, testati) ------------------------------------------------------------------
 export function quarterPeriod(quarter: string): Period {
   const [year, n] = quarter.split("-Q").map(Number);
   const start = must(year, `anno del trimestre ${quarter}`);
@@ -61,55 +36,6 @@ export function quarterPeriod(quarter: string): Period {
     mid: Date.UTC(start, month + 1, 15)
   };
 }
-export function yearPeriod(value: string | number): Period {
-  const year = Number(value);
-  return { key: String(year), year, quarter: null, start: Date.UTC(year, 0, 1), end: Date.UTC(year + 1, 0, 1), mid: Date.UTC(year, 6, 1) };
-}
-// Ogni periodo va al governo rimasto in carica per più giorni al suo interno: la stessa
-// regola con cui analyses.json assegna gli anni di bilancio.
-export function governmentFor(governments: readonly Government[], period: Period): Government | null {
-  let best: Government | null = null,
-    days = 0;
-  for (const government of governments) {
-    const start = Math.max(period.start, date(government.start));
-    const end = Math.min(period.end, government.end ? date(government.end) : Infinity);
-    if (end - start > days) {
-      days = end - start;
-      best = government;
-    }
-  }
-  return best;
-}
-// Il tratto di un governo nella serie: il primo periodo attribuito, il punto zero (il periodo
-// precedente, l'ultimo concluso prima dell'insediamento) e l'ultimo periodo attribuito.
-export function governmentSpan(governments: readonly Government[], periods: readonly Period[], government: Government | undefined): GovernmentSpan | null {
-  let first = -1,
-    end = -1;
-  periods.forEach((period, index) => {
-    if (governmentFor(governments, period) === government) {
-      if (first < 0) first = index;
-      end = index;
-    }
-  });
-  if (first < 0) return null;
-  return { base: Math.max(first - 1, 0), end, truncated: first === 0 };
-}
-export const governmentAt = (governments: readonly Government[], time: number): Government | null =>
-  governments.find(government => time >= date(government.start) && (government.end ? time < date(government.end) : true)) ?? null;
-// L'ultimo periodo pubblicato di una serie, fino a end (−1 se non ce n'è). Le serie dei paesi non
-// finiscono insieme: la pressione fiscale italiana ha già il 2025, l’UE-27 si ferma al 2024. Ogni
-// linea del grafico arriva al suo ultimo dato; il confronto fra due paesi usa invece sharedEnd.
-export function lastObservedIndex(values: readonly (number | null)[], end: number): number {
-  let index = end;
-  while (index >= 0 && values[index] == null) index -= 1;
-  return index;
-}
-// L'ultimo periodo in cui tutte le serie confrontate hanno un dato, fino a end (−1 se una non ne
-// ha). Il confronto Italia-UE-27 di /pressione-fiscale si fa sugli stessi anni (D38): prima l'Italia
-// arrivava al 2025 e l’UE-27 al 2024, e l'anno in più cambiava il divario.
-export function sharedEnd(lines: readonly (readonly (number | null)[])[], end: number): number {
-  return lines.length ? Math.min(...lines.map(line => lastObservedIndex(line, end))) : -1;
-}
 
 // --- le parole dei numeri ----------------------------------------------------------------------
 // I formattatori e le frasi brevi delle tre pagine, con la lingua passata da chi chiama.
@@ -120,7 +46,6 @@ export interface ComeVaWords {
   readonly percent: (value: number) => string;
   readonly percentDelta: (value: number) => string;
   readonly periodLabel: (period: Period) => string;
-  readonly governmentName: (government: Government) => string;
   readonly ofArticle: (value: number) => string;
   readonly fromPercent: (value: number) => string;
   readonly toPercent: (value: number) => string;
@@ -157,7 +82,6 @@ export function comeVaWords(t: Translate, locale: string): ComeVaWords {
     percent,
     percentDelta: value => `${sign(value)}${one.format(Math.abs(value))}%`,
     periodLabel,
-    governmentName: government => t`governo ${government.name}`,
     ofArticle: value => {
       if (!locale.startsWith("it")) return "";
       const kind = elided(value);
@@ -184,112 +108,4 @@ export function quarterName(t: Translate, period: Period): string {
     default:
       return String(period.year);
   }
-}
-
-// --- i calcoli delle risposte --------------------------------------------------------------------
-// until: l'ultimo periodo da guardare, di solito la fine del governo; per il confronto con l’UE-27
-// l'ultimo anno che hanno tutti e due (taxComparisonEnd).
-export function taxChange(snapshot: ComeVaSnapshot, geo: string, span: GovernmentSpan, until: number = span.end): TaxChange | null {
-  const values = must(snapshot.taxes.series[geo], `serie della pressione fiscale del paese ${geo}`);
-  const end = lastObservedIndex(values, until),
-    base = values[span.base];
-  return end > span.base && base != null ? { from: base, to: must(values[end], `pressione fiscale del paese ${geo}`), end } : null;
-}
-
-// L'ultimo anno del confronto Italia-UE-27 dentro un governo: quello che hanno tutti e due. Se la
-// UE-27 non ha dati nel tratto, l'Italia arriva al suo ultimo anno e il confronto non c'è.
-export function taxComparisonEnd(snapshot: ComeVaSnapshot, span: GovernmentSpan): number {
-  const lines = ["IT", "EU27_2020"].map(geo => must(snapshot.taxes.series[geo], `serie della pressione fiscale del paese ${geo}`));
-  const end = sharedEnd(lines, span.end);
-  return end > span.base ? end : span.end;
-}
-
-// Il governo di cui parla la frase: quello scelto, o l'ultimo della cronologia (in carica).
-function chosen(snapshot: ComeVaSnapshot, governmentId: string | null): Government {
-  return snapshot.governments.find(item => item.id === governmentId) ?? must(snapshot.governments.at(-1), "ultimo governo della cronologia");
-}
-
-// --- le frasi d'apertura ------------------------------------------------------------------------
-// /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
-// «punti percentuali» la prima volta (D36), e l’UE-27.
-export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): Lead | null {
-  const words = comeVaWords(t, locale);
-  const periods = snapshot.taxes.years.map(yearPeriod);
-  const government = chosen(snapshot, governmentId);
-  const span = governmentSpan(snapshot.governments, periods, government);
-  if (!span) return null;
-  const until = taxComparisonEnd(snapshot, span);
-  const it = taxChange(snapshot, "IT", span, until),
-    eu = taxChange(snapshot, "EU27_2020", span, until);
-  if (!it) return null;
-  const diff = it.to - it.from;
-  const move =
-    diff > 0
-      ? t`${words.one.format(Math.abs(diff))}\u00a0punti percentuali in più`
-      : diff < 0
-        ? t`${words.one.format(Math.abs(diff))}\u00a0punti percentuali in meno`
-        : t`invariata`;
-  const startYear = must(periods[span.base], "punto zero").year;
-  return {
-    intro: t`Con il ${words.governmentName(government)} la pressione fiscale è passata ${words.fromPercent(it.from)} del ${startYear}`,
-    answer: t`${words.toPercent(it.to)} del ${must(periods[it.end], "ultimo anno").year}: ${move}.`,
-    more:
-      eu?.end === it.end
-        ? t`Nell’UE-27, negli stessi anni, ${words.fromPercent(eu.from)} ${words.toPercent(eu.to)}: il ${must(periods[it.end], "ultimo anno").year} è l’ultimo anno con i dati di tutti e due.`
-        : ""
-  };
-}
-
-// --- la didascalia della scheda ------------------------------------------------------------------
-// Una riga sotto il grafico (D38): che cosa è disegnato, chi l'ha calcolato, il limite principale.
-// Esce da qui perché scripts/build-leads.ts la scriva nell'HTML per la prima resa, uguale a quella
-// che come-va.ts riscrive a ogni governo scelto.
-
-// /pressione-fiscale: Italia e UE-27 fino all'ultimo anno che hanno tutti e due, e l'anno italiano
-// in più quando c'è.
-export function taxCaption(t: Translate, snapshot: ComeVaSnapshot, governmentId: string | null = null): string | null {
-  const periods = snapshot.taxes.years.map(yearPeriod);
-  const span = governmentSpan(snapshot.governments, periods, chosen(snapshot, governmentId));
-  if (!span) return null;
-  const end = taxComparisonEnd(snapshot, span);
-  const italyLast = lastObservedIndex(must(snapshot.taxes.series["IT"], "pressione fiscale dell'Italia"), span.end);
-  const endYear = must(periods[end], "ultimo anno del confronto").year;
-  const extra = italyLast > end ? ` ${t`Il ${must(periods[italyLast], "ultimo anno dell'Italia").year} italiano è nei dettagli.`}` : "";
-  return `${t`Tasse e contributi in % del PIL (Eurostat); la differenza in punti è del portale. Italia e UE-27 fino al ${endYear}, ultimo anno con i dati di tutte e due.`}${extra}`;
-}
-
-// --- la risposta della scheda --------------------------------------------------------------------
-// La cifra grande della scheda (answer) e quelle di contorno (readout), per un governo. Le usa
-// come-va.ts a ogni scelta e scripts/build-leads.ts, che le scrive nell'HTML per la prima resa (il
-// governo in carica, tutte le linee accese): la scheda arrivava intera solo con il JSON.
-export interface ComeVaFigures {
-  readonly answer: CardFigure | null;
-  readonly readout: readonly CardFigure[];
-}
-
-// /pressione-fiscale: Italia e UE-27 sugli stessi anni (D38), l'ultimo è quello che hanno tutti e
-// due (taxComparisonEnd): prima l'Italia arrivava al 2025 e l’UE-27 si fermava al 2024, e l'anno
-// in più cambiava il divario. Il numero grande è la differenza in punti; «punti percentuali» sta
-// nella frase in testa alla pagina, la prima volta, qui basta «punti».
-export function taxFigures(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): ComeVaFigures {
-  const words = comeVaWords(t, locale);
-  const periods = snapshot.taxes.years.map(yearPeriod);
-  const government = chosen(snapshot, governmentId);
-  const span = governmentSpan(snapshot.governments, periods, government);
-  if (!span) return { answer: null, readout: [] };
-  const until = taxComparisonEnd(snapshot, span);
-  const figure = (geo: "IT" | "EU27_2020"): CardFigure | null => {
-    const item = taxChange(snapshot, geo, span, until);
-    if (!item) return null;
-    const diff = item.to - item.from;
-    const years = t`dal ${must(periods[span.base], "punto zero").year} al ${must(periods[item.end], "ultimo anno").year}`;
-    return {
-      label: geo === "IT" ? t`Italia, ${words.governmentName(government)}, ${years}` : t`UE-27, ${years}`,
-      value: diff === 0 ? t`invariata` : t`${words.sign(diff)}${words.one.format(Math.abs(diff))}\u00a0punti`,
-      // Da quanto a quanto lo dice la frase d'apertura (D27: una cifra, un posto).
-      note: ""
-    };
-  };
-  const eu = figure("EU27_2020");
-  return { answer: figure("IT"), readout: eu ? [eu] : [] };
 }

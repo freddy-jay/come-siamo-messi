@@ -66,7 +66,8 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
-export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "wealth" | "wealthLocator" | "inequality";
+export type PlaygroundId =
+  "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -1306,6 +1307,19 @@ export interface ComeVaTaxes {
   readonly series: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
+// /pressione-fiscale, «Quanto pesano le imposte sui redditi delle società?»: Eurostat gov_10a_taxag,
+// voce D51B_C2 (imposte sui redditi o profitti delle società, plusvalenze comprese), settore S13
+// (amministrazioni pubbliche), in % del PIL (PC_GDP), annuale, per i paesi che la pagina confronta.
+// Una sola voce del prelievo, non tutte le imposte pagate dalle imprese. I flag della fonte (p =
+// provvisorio) stanno solo dove ci sono, per paese e per anno.
+export type CorporateTaxGeo = "IT" | "DE" | "FR" | "ES" | "EU27_2020";
+
+export interface ComeVaCorporateTaxes {
+  readonly years: readonly string[];
+  readonly series: Readonly<Record<CorporateTaxGeo, readonly (number | null)[]>>;
+  readonly flags: Readonly<Record<CorporateTaxGeo, Readonly<Record<string, string>>>>;
+}
+
 export interface ComeVaSnapshot {
   readonly source: ComeVaSource;
   readonly governments: readonly Government[];
@@ -1313,6 +1327,29 @@ export interface ComeVaSnapshot {
   readonly labour: ComeVaLabour;
   readonly gdp: ComeVaGdp;
   readonly taxes: ComeVaTaxes;
+  readonly corporateTaxes: ComeVaCorporateTaxes;
+}
+
+export const CORPORATE_TAX_GEOS: readonly CorporateTaxGeo[] = ["IT", "DE", "FR", "ES", "EU27_2020"];
+
+// Le imposte societarie: per ogni paese una serie di numeri o null lunga quanto gli anni, e i flag come testi.
+function isCorporateTaxes(value: unknown): boolean {
+  if (!isRecord(value) || !hasStringArrays(value, ["years"])) return false;
+  const years = value["years"];
+  const series = value["series"];
+  const flags = value["flags"];
+  if (!Array.isArray(years) || !isRecord(series) || !isRecord(flags)) return false;
+  return CORPORATE_TAX_GEOS.every(geo => {
+    const values = series[geo];
+    const marks = flags[geo];
+    return (
+      Array.isArray(values) &&
+      values.length === years.length &&
+      values.every(item => item === null || typeof item === "number") &&
+      isRecord(marks) &&
+      Object.values(marks).every(flag => typeof flag === "string")
+    );
+  });
 }
 
 // Un tasso del lavoro per paese e per sesso: valori numerici o null, e i flag (se ci sono) come testi.
@@ -1341,7 +1378,7 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
   const gdp = recordAt(value, "gdp");
   if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
   const taxes = recordAt(value, "taxes");
-  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]);
+  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]) && isCorporateTaxes(value["corporateTaxes"]);
 }
 
 // ---------------------------------------------------------------------------

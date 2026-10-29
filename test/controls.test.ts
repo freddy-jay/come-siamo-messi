@@ -108,7 +108,6 @@ const ROUND_BUTTONS = [
 const PILLS = [
   ".button",
   ".source-link",
-  ".come-va-added button",
   ".stack-legend button",
   ".sankey-back",
   ".tax-average",
