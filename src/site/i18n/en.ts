@@ -987,8 +987,6 @@ export const EN: Readonly<Record<string, string>> = {
   "L’imposta sul reddito delle persone fisiche, la principale imposta sui redditi individuali. Si paga a scaglioni su stipendi, pensioni e altri redditi: l’aliquota più alta vale solo per la parte di reddito sopra ogni soglia.":
     "The personal income tax, the main tax on individual incomes. It is paid in brackets on wages, pensions and other income: the higher rate applies only to the part of income above each threshold.",
   Scaglione: "Tax bracket",
-  "Una fascia di reddito con la sua aliquota IRPEF, che vale solo per la parte di reddito dentro quella fascia. Dal {0}: {1}.":
-    "A band of income with its IRPEF rate, which applies only to the part of income inside that band. Since {0}: {1}.",
   "Contributi sociali": "Social contributions",
   "I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.":
     "The money employees, employers and the self-employed pay for pensions and other protection, such as sickness and unemployment. It goes to social security bodies such as INPS, not to the State budget, but it counts in the tax burden.",
@@ -1025,26 +1023,35 @@ export const EN: Readonly<Record<string, string>> = {
   "ISTAT, indici dei prezzi al consumo": "ISTAT, consumer price indices",
   "Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie": "Banca d’Italia, Distributional Wealth Accounts of households",
   "Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri": "Territorial Public Accounts, Presidency of the Council of Ministers",
-  "la {0} parola": "the {0} word",
-  "le {0} parole": "the {0} words",
   "Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
     "For one of them there is also an example you can try, with figures from the official sources.",
-  "Per {0} di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
-    "For {0} of them there is also an example you can try, with figures from the official sources.",
   "Indice delle parole": "Index of words",
+  "Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal {0}: {1}.":
+    "A band of income set by law, whose IRPEF rate applies only to the part of income inside the band: it is not a class of the MEF statistics on tax returns. Since {0}: {1}.",
+  "In questa pagina c’è una parola spiegata in tre domande e, dopo, la {0} parola dei conti pubblici che incontri sul sito, con le pagine dove la usiamo e la sua fonte ufficiale.":
+    "This page explains one word in three questions and then the {0} public-accounts word you meet on this site, with the pages where we use it and its official source.",
+  "In questa pagina c’è una parola spiegata in tre domande e, dopo, tutte le {0} parole dei conti pubblici che incontri sul sito, ognuna con le pagine dove la usiamo e la sua fonte ufficiale.":
+    "This page explains one word in three questions and then all {0} public-accounts words you meet on this site, each with the pages where we use it and its official source.",
+  "Per {0} c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
+    "For {0} of them there is also an example you can try, with figures from the official sources.",
+  "Indice delle {0} parole": "Index of the {0} words",
+  "Tutte le {0} parole, in quattro gruppi": "All {0} words, in four groups",
+  "Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, quella scritta sotto la voce, e il collegamento porta alla sua pagina.":
+    "The definitions are written by this portal, in plain words: they are not quotations. Each follows the way an official source uses the word, the one given under the entry, and the link takes you to that source’s page.",
+  "Stima del portale con gli scaglioni in vigore dal {0}, senza detrazioni, addizionali o bonus: è l’IRPEF lorda, non l’imposta che paghi davvero. «Le mie tasse» mostra un’altra cosa, l’IRPEF netta che risulta dalle dichiarazioni, per classi di reddito che non sono gli scaglioni.":
+    "Portal estimate with the brackets in force since {0}, with no deductions, local surtaxes or bonuses: it is gross IRPEF, not the tax you actually pay. “My taxes” shows something else, the net IRPEF reported in tax returns, by income classes that are not the brackets.",
+  "Periodo:": "Period:",
+  "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali), l’ultimo trimestre pubblicato di ogni anno. Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
+    "The average and median net wealth per household come from the Banca d’Italia (Distributional Wealth Accounts, experimental statistics), the last published quarter of each year. The ratio between the two and the comparison with the decile thresholds are portal calculations.",
   "Guarda con un esempio": "See it with an example",
   "Sul sito:": "On this site:",
   "Da dove vengono le definizioni": "Where the definitions come from",
-  "Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, e il collegamento porta alla sua pagina.":
-    "The definitions are written by this portal, in plain words: they are not quotations. Each follows the way an official source uses the word, and the link takes you to that source’s page.",
   "Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF pubblicati dall’Agenzia delle Entrate. Ogni calcolo del portale è indicato come tale accanto al numero.":
     "The examples use the same data as the other pages: the ISTAT price index, the Banca d’Italia distributional accounts, the State’s final accounts on BDAP and the IRPEF brackets published by the Agenzia delle Entrate. Every portal calculation is labelled as such next to the figure.",
   "Esempio non disponibile: i dati che servono non ci sono in questo snapshot.": "Example not available: the data it needs are not in this snapshot.",
   "Esempio non disponibile: i dati non si sono caricati. Riprova ricaricando la pagina.":
     "Example not available: the data did not load. Try reloading the page.",
   "Chiudi l’esempio": "Close the example",
-  "Sto caricando il rendiconto dello Stato dai dati BDAP: è un file grande, può volerci qualche secondo.":
-    "Loading the State’s final accounts from the BDAP data: it is a large file, so it may take a few seconds.",
   "Sto caricando i dati…": "Loading the data…",
   "Anno di partenza:": "Starting year:",
   "n.d.: l’indice ISTAT non copre il {0}.": "n/a: the ISTAT index does not cover {0}.",
@@ -1057,8 +1064,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Senza reddito imponibile non c’è IRPEF da pagare.": "With no taxable income there is no IRPEF to pay.",
   "Passare allo scaglione successivo non fa pagare di più su tutto il reddito: l’aliquota più alta vale solo per la parte sopra la soglia.":
     "Moving into the next bracket does not make you pay more on your whole income: the higher rate applies only to the part above the threshold.",
-  "Stima del portale con gli scaglioni in vigore dal {0}, senza detrazioni, addizionali o bonus: non è l’imposta che paghi davvero.":
-    "Portal estimate with the brackets in force since {0}, with no deductions, local surtaxes or bonuses: it is not the tax you actually pay.",
   "Fonte degli scaglioni: Agenzia delle Entrate": "Source of the brackets: Agenzia delle Entrate",
   "Anno:": "Year:",
   "n.d.: la Banca d’Italia non pubblica media e mediana per il {0}.": "n/a: the Banca d’Italia does not publish the average and the median for {0}.",
@@ -1066,8 +1071,6 @@ export const EN: Readonly<Record<string, string>> = {
   "è la mediana del {0}: il patrimonio netto della famiglia a metà classifica.":
     "is the median for {0}: the net wealth of the household in the middle of the ranking.",
   "La media è {0}, {1} volte la mediana: i patrimoni più grandi la tirano su.": "The average is {0}, {1} times the median: the largest fortunes pull it up.",
-  "Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.":
-    "The average and median net wealth per household come from the Banca d’Italia (Distributional Wealth Accounts, experimental statistics). The ratio between the two and the comparison with the decile thresholds are portal calculations.",
   "Fonte: Banca d’Italia": "Source: Banca d’Italia",
   "{0}\u00a0mld\u00a0€": "€{0}bn",
   "n.d.: il rendiconto non riporta entrate accertate per il {0}.": "n/a: the final accounts report no assessed revenue for {0}.",
@@ -1104,10 +1107,6 @@ export const EN: Readonly<Record<string, string>> = {
     "One of the two years is in euros as published and the other is revalued: we don’t calculate a difference between two different bases. Pick two years covered by the ISTAT price index, or go back to “As published”.",
   "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
     "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
-  "{0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale":
-    "{0} about the public accounts that you meet on this site, each explained in two lines following the usage of an official source",
-  "Qui trovi {0}: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo.":
-    "Here are {0}: the glossary of the State General Accounting Department, Eurostat, ISTAT, the Banca d’Italia and the others listed at the bottom. For each word, the pages of this site where we use it.",
   "aliquota {0}": "{0} rate",
   "come pubblicato": "as published",
   previsione: "projection",

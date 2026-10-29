@@ -1,7 +1,10 @@
 // Pagina "Che cosa vuol dire?" (/vocabolario): le parole dei conti pubblici che il sito usa,
 // spiegate in due righe, con i collegamenti alle pagine dove si incontrano. Per quattro parole
 // c'è un esempio da toccare, costruito solo su quello che il portale ha già: gli snapshot
-// inflation.json, wealth.json e analyses.json, e gli scaglioni IRPEF di irpef.ts.
+// inflation.json, wealth.json ed execution.json (lo stesso di /previsto-e-speso), e gli scaglioni
+// IRPEF di irpef.ts. In cima, sul modello A2 (consegna «Vocabolario»), una parola spiegata in tre
+// domande: quella parte è HTML statico, tranne la definizione e i conteggi, scritti da
+// scripts/build-vocabulary.ts con le funzioni di qui.
 //
 // Montata da app.ts su [data-vocabulary], come le altre pagine con un modulo proprio: riceve
 // t, la località, il registro delle pagine e fetchJson come parametri. L'articolo davanti a una
@@ -14,15 +17,16 @@
 // altre pagine restano dove sono e portano qui con un link (glossary.ts): il vocabolario è un
 // secondo livello, non un rimando al posto della spiegazione. Gli esempi scrivono solo numeri
 // degli snapshot o calcoli dichiarati del portale, e si aprono a richiesta: il primo schermo
-// è solo testo, e il file più pesante (analyses.json, 7 MB) si scarica solo se lo chiedi.
+// è solo testo, e nessuno snapshot si scarica finché non apri un esempio.
 
 import { revenueCollectionTotals } from "./budget-totals.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
 import { IRPEF_BRACKETS_SINCE, irpefBracketList, irpefSlices } from "./irpef.ts";
 import { escapeHtml, numberFormat, type NumberFormat } from "./text.ts";
-import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
-import type { AnalysesSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import { wealthPeriodLabel } from "./leads.ts";
+import { isExecutionSnapshot, isInflationSnapshot, isWealthSnapshot } from "./types.ts";
+import type { ExecutionSnapshot, InflationSnapshot, SnapshotGuard, Translate, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 // Solo il tipo: il registro delle pagine lo passa app.ts. La riga sparisce dal codice emesso.
 import type { NAV_LINKS } from "./app/nav.ts";
 import { numberArticle } from "./app/format.ts";
@@ -129,7 +133,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Missione`,
       official: "missione",
       definition: t`Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.`,
-      pages: ["/#conti", "/previsto-e-speso"],
+      pages: ["/#conti", "/debito-pubblico"],
       source: { publisher: "normattiva", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2009-12-31;196~art21" },
       example: null
     },
@@ -194,7 +198,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Scaglione`,
       official: "scaglione",
-      definition: t`Una fascia di reddito con la sua aliquota IRPEF, che vale solo per la parte di reddito dentro quella fascia. Dal ${IRPEF_BRACKETS_SINCE}: ${irpefBracketList(t, locale)}.`,
+      definition: t`Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal ${IRPEF_BRACKETS_SINCE}: ${irpefBracketList(t, locale)}.`,
       pages: ["/le-mie-tasse"],
       source: {
         publisher: "agenzia-entrate",
@@ -207,7 +211,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Contributi sociali`,
       official: "contributi sociali",
       definition: t`I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.`,
-      pages: ["/pensioni", "/pressione-fiscale"],
+      pages: ["/pensioni", "/pressione-fiscale", "/viaggio-di-un-euro"],
       source: eurostatSource("Social_contributions"),
       example: null
     },
@@ -246,7 +250,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Interessi`,
       official: "interessi",
       definition: t`Il costo dei prestiti: quello che lo Stato paga ogni anno a chi possiede i suoi titoli, come BTP e BOT, oltre a restituire la somma alla scadenza. È una spesa che non paga né servizi né investimenti.`,
-      pages: ["/debito-pubblico"],
+      pages: ["/debito-pubblico", "/#conti"],
       source: eurostatSource("Interest"),
       example: null
     },
@@ -255,7 +259,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`PIL`,
       official: "prodotto interno lordo (PIL)",
       definition: t`Il prodotto interno lordo: il valore di tutti i beni e servizi prodotti in un paese in un anno. Serve da metro per confrontare debito e tasse fra paesi e fra anni diversi.`,
-      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale"],
+      pages: ["/crescita", "/debito-pubblico", "/pressione-fiscale", "/europa"],
       source: eurostatSource("Gross_domestic_product_(GDP)"),
       example: null
     },
@@ -264,7 +268,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Inflazione`,
       official: "inflazione",
       definition: t`La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.`,
-      pages: ["/#conti", "/ricchezza"],
+      pages: ["/#conti", "/disuguaglianza"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: "inflation"
     },
@@ -273,7 +277,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Rivalutato a oggi`,
       official: "rivalutazione monetaria",
       definition: t`Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».`,
-      pages: ["/#conti", "/debito-pubblico", "/ricchezza"],
+      pages: ["/#conti"],
       source: { publisher: "istat", url: ISTAT_PRICES },
       example: null
     },
@@ -291,7 +295,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Media`,
       official: "media",
       definition: t`Il totale diviso per il numero di famiglie, o di persone. Bastano pochi patrimoni molto grandi per tirarla su: per questo, con la ricchezza, la media sta molto sopra la mediana.`,
-      pages: ["/ricchezza"],
+      pages: ["/ricchezza", "/viaggio-di-un-euro"],
       source: eurostatSource("Average"),
       example: null
     },
@@ -300,7 +304,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Mediana`,
       official: "mediana",
       definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.`,
-      pages: ["/ricchezza"],
+      pages: ["/ricchezza", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
       source: eurostatSource("Median"),
       example: "median"
     },
@@ -325,7 +329,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
   };
 }
 
-// Chi dà l'uso ufficiale, come compare nella nota sul metodo.
+// Chi dà l'uso ufficiale, come compare sotto ogni voce, accanto a «Fonte:».
 function publisherLabel(t: Translate, publisher: GlossaryPublisher): string {
   switch (publisher) {
     case "rgs":
@@ -382,21 +386,53 @@ export interface VocabularyOptions {
   readonly fetchJson: <T>(path: string, guard: SnapshotGuard<T>) => Promise<T>;
 }
 
-// La prima frase della pagina: che cosa trovi, con il numero vero delle parole, e da dove vengono
-// le definizioni. La risposta sta in grassetto, come in ogni apertura del sito: è markup, scritto
-// nell'HTML da scripts/build-vocabulary.ts, e i testi sono tutti del portale.
-export function vocabularyLead(t: Translate, entries: readonly GlossaryEntry[]): string {
+// La frase sotto la risposta d'apertura (modello A2, consegna «Vocabolario»): la risposta è una parola,
+// «accertato», spiegata in tre domande; questa frase dice che cos'altro c'è nella pagina, con il
+// numero vero delle parole e degli esempi. scripts/build-vocabulary.ts la scrive nell'HTML dentro
+// [data-vocabulary-count]; i testi sono tutti del portale.
+export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[]): string {
   const count = entries.length;
   const examples = entries.filter(entry => entry.example !== null).length;
-  const words = count === 1 ? t`la ${count} parola` : t`le ${count} parole`;
+  const words =
+    count === 1
+      ? t`In questa pagina c’è una parola spiegata in tre domande e, dopo, la ${count} parola dei conti pubblici che incontri sul sito, con le pagine dove la usiamo e la sua fonte ufficiale.`
+      : t`In questa pagina c’è una parola spiegata in tre domande e, dopo, tutte le ${count} parole dei conti pubblici che incontri sul sito, ognuna con le pagine dove la usiamo e la sua fonte ufficiale.`;
   const withExamples =
     examples === 0
       ? ""
       : examples === 1
         ? ` ${t`Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`
-        : ` ${t`Per ${examples} di queste c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`;
-  const answer = `<b>${t`${words} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale`}</b>`;
-  return `${t`Qui trovi ${answer}: il glossario della Ragioneria Generale dello Stato, Eurostat, ISTAT, la Banca d’Italia e le altre elencate in fondo. Per ogni parola, le pagine del sito dove la usiamo.`}${withExamples}`;
+        : ` ${t`Per ${examples} c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`;
+  return escapeHtml(`${words}${withExamples}`);
+}
+
+// L'indice delle parole, per gruppo, come pillole da 44 px dentro un <details> chiuso nell'apertura:
+// chi arriva per una parola sola la trova in due tocchi, e il primo schermo resta la risposta.
+export function vocabularyIndex(t: Translate, locale: string): string {
+  const entries = glossaryEntries(t, locale);
+  const count = entries.length;
+  return `<details class="page-detail"><summary>${escapeHtml(t`Indice delle ${count} parole`)}</summary><nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${glossaryGroups(
+    t
+  )
+    .map(
+      group =>
+        `<div class="vocabulary-index-group"><p>${escapeHtml(group.title)}</p><ul>${entries
+          .filter(entry => entry.group === group.id)
+          .map(entry => `<li><a href="#${entry.id}">${escapeHtml(entry.term)}</a></li>`)
+          .join("")}</ul></div>`
+    )
+    .join("")}</nav></details>`;
+}
+
+// La definizione di una parola, come testo: la prima domanda della pagina la ripete dentro
+// [data-vocabulary-definition="<parola>"], scritta da scripts/build-vocabulary.ts dalla stessa voce.
+export function glossaryDefinition(t: Translate, locale: string, id: GlossaryId): string {
+  return escapeHtml(
+    must(
+      glossaryEntries(t, locale).find(entry => entry.id === id),
+      `voce ${id}`
+    ).definition
+  );
 }
 
 // Che cosa serve per scrivere le voci: la lingua (t e località), i nomi delle pagine del
@@ -408,11 +444,11 @@ export interface VocabularyMarkupOptions {
   readonly href: (path: string) => string;
 }
 
-// L'indice, i quattro gruppi con le voci e la nota sul metodo, come markup. È testo del portale
-// che non dipende da nessuno snapshot: scripts/build-vocabulary.ts lo scrive dentro
-// public/vocabolario.html e public/en/vocabolario.html, così la pagina arriva già completa e non
-// salta quando il JavaScript parte (prima il piè di pagina stava a metà schermo e poi scendeva
-// di quarantasei voci). test/vocabulary.test.ts controlla che le due copie siano quelle di qui.
+// Le quattro sezioni con le voci e la nota sul metodo, come markup. È testo del portale che non
+// dipende da nessuno snapshot: scripts/build-vocabulary.ts lo scrive dentro public/vocabolario.html
+// e public/en/vocabolario.html, così la pagina arriva già completa e non salta quando il JavaScript
+// parte. test/vocabulary.test.ts controlla che le due copie siano quelle di qui. Ogni voce dice dove
+// la incontri sul sito e la sua fonte (consegna, «Riferimenti»: fonte e pagina per ogni voce).
 export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
   const { t, locale } = options;
   const entries = glossaryEntries(t, locale);
@@ -426,16 +462,7 @@ export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
     return `<a href="${options.href(path)}">${escapeHtml(page.label)}</a>`;
   };
 
-  // L'indice in cima: le parole per gruppo, come pillole da 44px che vanno a capo.
-  const index = `<nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${groups
-    .map(
-      group =>
-        `<div class="vocabulary-index-group"><p>${escapeHtml(group.title)}</p><ul>${entries
-          .filter(entry => entry.group === group.id)
-          .map(entry => `<li><a href="#${entry.id}">${escapeHtml(entry.term)}</a></li>`)
-          .join("")}</ul></div>`
-    )
-    .join("")}</nav>`;
+  const heading = `<p class="eyebrow"><span></span> ${escapeHtml(t`Tutte le ${entries.length} parole, in quattro gruppi`)}</p>`;
 
   const entryMarkup = (entry: GlossaryEntry): string => {
     // Sotto il titolo, il nome che il lettore ritrova nei documenti ufficiali, quando è diverso:
@@ -453,6 +480,7 @@ export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
       <div class="vocabulary-term"><h3 id="${entry.id}-titolo">${escapeHtml(entry.term)}</h3>${official}</div>
       <p class="vocabulary-definition">${escapeHtml(entry.definition)}</p>
       <p class="vocabulary-where"><span>${escapeHtml(t`Sul sito:`)}</span> ${entry.pages.map(pageLink).join(" · ")}</p>
+      <p class="vocabulary-source"><span>${escapeHtml(t`Fonte:`)}</span> <a href="${escapeHtml(entry.source.url)}" target="_blank" rel="noreferrer">${escapeHtml(publisherLabel(t, entry.source.publisher))}\u00a0<span aria-hidden="true">↗</span></a></p>
       ${example}
     </article>`;
   };
@@ -467,28 +495,15 @@ export function vocabularyMarkup(options: VocabularyMarkupOptions): string {
     )
     .join("");
 
-  // La nota sul metodo: per ogni fonte, le parole di cui dà l'uso ufficiale, ciascuna con il
-  // collegamento alla sua pagina. Le fonti compaiono nell'ordine in cui le usa la pagina.
-  const publishers = [...new Set(entries.map(entry => entry.source.publisher))];
+  // La nota sul metodo: le fonti stanno già sotto ogni voce; qui resta come sono scritte le
+  // definizioni e da dove vengono i numeri degli esempi.
   const method = `<section class="vocabulary-method" aria-labelledby="vocabolario-metodo">
     <h2 id="vocabolario-metodo">${escapeHtml(t`Da dove vengono le definizioni`)}</h2>
-    <p>${escapeHtml(t`Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, e il collegamento porta alla sua pagina.`)}</p>
-    <ul>${publishers
-      .map(
-        publisher =>
-          `<li><b>${escapeHtml(publisherLabel(t, publisher))}</b>: ${entries
-            .filter(entry => entry.source.publisher === publisher)
-            .map(
-              entry =>
-                `<a href="${escapeHtml(entry.source.url)}" target="_blank" rel="noreferrer">${escapeHtml(entry.term)}\u00a0<span aria-hidden="true">↗</span></a>`
-            )
-            .join(", ")}</li>`
-      )
-      .join("")}</ul>
+    <p>${escapeHtml(t`Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, quella scritta sotto la voce, e il collegamento porta alla sua pagina.`)}</p>
     <p>${escapeHtml(t`Gli esempi usano gli stessi dati delle altre pagine: l’indice ISTAT dei prezzi, i conti distributivi della Banca d’Italia, il rendiconto dello Stato su BDAP e gli scaglioni IRPEF pubblicati dall’Agenzia delle Entrate. Ogni calcolo del portale è indicato come tale accanto al numero.`)}</p>
   </section>`;
 
-  return index + sections + method;
+  return heading + sections + method;
 }
 
 export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): void {
@@ -497,8 +512,8 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
   // scrive qui con le stesse funzioni, invece di lasciare il lettore davanti al vuoto.
   if (!root.querySelector(".vocabulary-entry")) {
     root.innerHTML = vocabularyMarkup({ t, locale, pages: options.pages, href: localHref });
-    const lead = document.querySelector("[data-vocabulary-lead]");
-    if (lead) lead.innerHTML = vocabularyLead(t, glossaryEntries(t, locale));
+    const count = document.querySelector("[data-vocabulary-count]");
+    if (count) count.innerHTML = vocabularyCount(t, glossaryEntries(t, locale));
   }
 
   // Con le voci già nella pagina il browser salta da solo all'ancora e :target funziona. La voce
@@ -605,7 +620,6 @@ function exampleKind(value: string | undefined): GlossaryExampleId {
 function loadingMessage(t: Translate, kind: GlossaryExampleId): string {
   switch (kind) {
     case "collection":
-      return t`Sto caricando il rendiconto dello Stato dai dati BDAP: è un file grande, può volerci qualche secondo.`;
     case "inflation":
     case "median":
     case "irpef":
@@ -651,7 +665,7 @@ async function loadExample(kind: GlossaryExampleId, options: VocabularyOptions):
     case "median":
       return medianExample(t, locale, await options.fetchJson("/data/wealth.json", isWealthSnapshot));
     case "collection":
-      return collectionExample(t, locale, await options.fetchJson("/data/analyses.json", isAnalysesSnapshot));
+      return collectionExample(t, locale, await options.fetchJson("/data/execution.json", isExecutionSnapshot));
     default:
       return assertNever(kind, "esempio del vocabolario");
   }
@@ -789,7 +803,7 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
         valueText: euro0.format(income)
       };
     },
-    note: `${escapeHtml(t`Stima del portale con gli scaglioni in vigore dal ${IRPEF_BRACKETS_SINCE}, senza detrazioni, addizionali o bonus: non è l’imposta che paghi davvero.`)} ${sourceLink("https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef", t`Fonte degli scaglioni: Agenzia delle Entrate`)}`
+    note: `${escapeHtml(t`Stima del portale con gli scaglioni in vigore dal ${IRPEF_BRACKETS_SINCE}, senza detrazioni, addizionali o bonus: è l’IRPEF lorda, non l’imposta che paghi davvero. «Le mie tasse» mostra un’altra cosa, l’IRPEF netta che risulta dalle dichiarazioni, per classi di reddito che non sono gli scaglioni.`)} ${sourceLink("https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef", t`Fonte degli scaglioni: Agenzia delle Entrate`)}`
   };
 }
 
@@ -822,10 +836,13 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
   const decimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const scale = Math.max(...rows.map(row => Math.max(row.mean, row.median)));
   return {
-    range: { label: t`Anno:`, min: first.year, max: last.year, step: 1, value: last.year },
+    range: { label: t`Periodo:`, min: first.year, max: last.year, step: 1, value: last.year },
     output: year => {
       const row = rows.find(item => item.year === year);
-      if (!row) return { html: `<p>${escapeHtml(t`n.d.: la Banca d’Italia non pubblica media e mediana per il ${year}.`)}</p>`, valueText: String(year) };
+      // L'ultimo anno può fermarsi a un trimestre (il primo 2026): lo stesso periodo che /ricchezza
+      // scrive nella sua risposta, con le stesse parole.
+      const period = wealthPeriodLabel(t, snapshot.coverage, year);
+      if (!row) return { html: `<p>${escapeHtml(t`n.d.: la Banca d’Italia non pubblica media e mediana per il ${period}.`)}</p>`, valueText: period };
       const thresholds = snapshot.thresholds.find(item => item.year === year);
       const bracket = thresholds ? meanBracket(thresholds, row.mean) : null;
       const share =
@@ -840,32 +857,36 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
                 : "";
       return {
         html:
-          answerMarkup(euro0.format(row.median), t`è la mediana del ${year}: il patrimonio netto della famiglia a metà classifica.`) +
+          answerMarkup(euro0.format(row.median), t`è la mediana del ${period}: il patrimonio netto della famiglia a metà classifica.`) +
           barsMarkup([
             { label: t`Mediana`, share: (row.median / scale) * 100, value: euro0.format(row.median), strong: true },
             { label: t`Media`, share: (row.mean / scale) * 100, value: euro0.format(row.mean), strong: false }
           ]) +
           `<p class="vocabulary-example-text">${escapeHtml(t`La media è ${euro0.format(row.mean)}, ${decimal.format(row.mean / row.median)} volte la mediana: i patrimoni più grandi la tirano su.`)}${share ? ` ${escapeHtml(share)}` : ""}</p>`,
-        valueText: String(year)
+        valueText: period
       };
     },
-    note: `${escapeHtml(t`Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali). Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.`)} ${sourceLink(snapshot.source.url, t`Fonte: Banca d’Italia`)}`
+    note: `${escapeHtml(t`Media e mediana del patrimonio netto per famiglia sono della Banca d’Italia (Conti distributivi sulla ricchezza, statistiche sperimentali), l’ultimo trimestre pubblicato di ogni anno. Il rapporto fra le due e il confronto con le soglie dei decili sono calcoli del portale.`)} ${sourceLink(snapshot.source.url, t`Fonte: Banca d’Italia`)}`
   };
 }
 
 // Accertato, riscosso, versato: dove si fermano 100 € di entrate accertate. Le somme sono
-// quelle di /previsto-e-speso (entrate finali, senza i nuovi prestiti), dalla stessa funzione.
-export function collectionExample(t: Translate, locale: string, snapshot: AnalysesSnapshot): ExampleView | null {
+// quelle di /previsto-e-speso (entrate finali, senza i nuovi prestiti): lo stesso snapshot
+// (execution.json) e la stessa funzione, revenueCollectionTotals. Il cursore parte dall'anno che
+// /previsto-e-speso mostra, l'ultimo delle spese, se le entrate lo hanno.
+export function collectionExample(t: Translate, locale: string, snapshot: ExecutionSnapshot): ExampleView | null {
   const rows = [...snapshot.revenueCollection].sort((a, b) => a.year - b.year);
   const first = rows[0];
   const last = rows.at(-1);
   if (!first || !last) return null;
+  const shown = snapshot.budgetExecution.at(-1)?.year;
+  const start = rows.find(row => row.year === shown)?.year ?? last.year;
   const decimal = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const billions = (value: number): string => t`${decimal.format(value / 1_000_000_000)}\u00a0mld\u00a0€`;
   const per100 = (value: number): string => euroFormatter(locale, 1).format(value);
   const hundred = euroFormatter(locale, 0).format(100);
   return {
-    range: { label: t`Anno:`, min: first.year, max: last.year, step: 1, value: last.year },
+    range: { label: t`Anno:`, min: first.year, max: last.year, step: 1, value: start },
     output: year => {
       const row = rows.find(item => item.year === year);
       const totals = row ? revenueCollectionTotals(row) : null;

@@ -2537,10 +2537,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* La scheda del caso usato (/viaggio-di-un-euro, seconda domanda): una tabella di quattro righe, scelta e
    caso, che va a capo invece di scorrere, perché le celle sono parole. */
-.journey-case { width: 100%; max-width: var(--measure); margin: 16px 0; border-collapse: collapse; color: var(--ink); font-size: 14px; line-height: 1.45; }
-.journey-case th, .journey-case td { padding: 8px 12px 8px 0; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
-.journey-case thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
-.journey-case tbody th { width: 40%; font-weight: 700; }
+.journey-case, .vocabulary-case { width: 100%; max-width: var(--measure); margin: 16px 0; border-collapse: collapse; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.journey-case th, .journey-case td, .vocabulary-case th, .vocabulary-case td { padding: 8px 12px 8px 0; border-top: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.journey-case thead th, .vocabulary-case thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+.journey-case tbody th, .vocabulary-case tbody th { width: 40%; font-weight: 700; }
 .journey-case td { font-variant-numeric: tabular-nums; }
 
 /* Una tabella corta che si legge intera, senza scorrere in altezza (il viaggio passaggio per passaggio di
@@ -2551,13 +2551,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .journey-laws { margin: 0 0 16px; padding-left: 18px; }
 .journey-laws a { white-space: normal; overflow-wrap: anywhere; }
 
-/* Vocabolario (/vocabolario). In cima l'indice delle parole, per gruppo, come pillole da 44px
+/* Vocabolario (/vocabolario). Sopra, il modello A2: una parola in tre domande, con le schede di
+   tutte le pagine; le due tabelle piccole sono la variante .vocabulary-case di .journey-case.
+   Nell'apertura, dentro un <details> chiuso, l'indice delle parole, per gruppo, come pillole da 44px
    che vanno a capo (niente striscia che scorre di lato); poi i gruppi, con le voci una sotto
    l'altra come in un dizionario: sul telefono in colonna, da 992px la parola a sinistra e la
    spiegazione a destra, così la riga resta sotto i 65 caratteri senza scatoline. Gli esempi
    stanno chiusi dietro un pulsante: il primo schermo è solo testo. Colori solo dai ruoli. */
-.vocabulary-page .section-heading { margin-bottom: 32px; }
-.vocabulary-index { margin-bottom: 40px; display: grid; gap: 20px; }
+/* Dopo il filo delle tre domande, le voci ripartono con il respiro di una sezione. */
+.vocabulary-page { padding-top: var(--section-pad); }
+.vocabulary-index { padding-bottom: 16px; display: grid; gap: 20px; }
 .vocabulary-index-group p { margin: 0 0 8px; color: var(--muted); font-size: 14px; font-weight: 700; }
 .vocabulary-index-group ul { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
 .vocabulary-index-group a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -2581,8 +2584,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .vocabulary-official { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .vocabulary-official span { font-style: italic; }
 .vocabulary-definition { max-width: var(--measure); margin: 0 0 8px; }
-.vocabulary-where { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; }
-.vocabulary-where span { color: var(--muted); font-weight: 700; }
+.vocabulary-where, .vocabulary-source { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; }
+.vocabulary-source { margin-top: 4px; }
+.vocabulary-where > span, .vocabulary-source > span { color: var(--muted); font-weight: 700; }
 .vocabulary-example-toggle { min-height: 44px; margin-top: 16px; display: inline-flex; align-items: center; justify-self: start; padding: 10px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--card); color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .vocabulary-example-toggle:hover { border-color: var(--primary); }
@@ -2590,7 +2594,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .vocabulary-example-toggle:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
 @media (min-width: 992px) {
   .vocabulary-entry { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
-  .vocabulary-entry > .vocabulary-term { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .vocabulary-entry > .vocabulary-term { grid-column: 1; grid-row: 1 / span 5; margin: 0; }
   .vocabulary-entry > :not(.vocabulary-term) { grid-column: 2; }
 }
 /* L'esempio: un cursore, la risposta grande, un disegno fatto di barre HTML e la nota con la
@@ -2635,7 +2639,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Il filo sopra la nota arriva fino in fondo come quelli dei gruppi; il testo resta stretto. */
 .vocabulary-method > * { max-width: 960px; }
 .vocabulary-method > p { max-width: var(--measure); color: var(--ink-secondary); }
-.vocabulary-method ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--ink-secondary); }
 
 /* ---------------------------------------------------------------- il bilancio in 4 domande
    La striscia del percorso (src/site/budget-path.ts, scritta nell'HTML da

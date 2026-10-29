@@ -544,14 +544,18 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ## Vocabolario (`/vocabolario`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Vocabolario»): l'`h1` resta «Che cosa vuol dire?», la risposta d'apertura spiega una parola, «accertato», e tre domande la seguono («Che cosa significa questa parola?», «Un esempio concreto», «Dove lo incontro e qual è la fonte?»); sotto, tutte le 23 voci con le loro ancore, ognuna con le pagine del sito e la sua fonte. La consegna chiede di non obbligare il lettore a un percorso di grafici o a un gioco: le tre domande sono testo, gli esempi da toccare restano dentro le voci, chiusi. Frase con i conteggi, indice, definizione della prima domanda e voci le scrive `scripts/build-vocabulary.ts` da `src/site/vocabolario.ts`. Ritirato con il modello A2: nessun ID (VOC-02, VOC-04, VOC-06, VOC-13, VOC-16 e VOC-19 riscritti sullo stesso comportamento).
+
 ### All'apertura
 
 - **VOC-01.** Aprire la pagina → l'`h1` è «Che cosa vuol dire?»; la pagina non è nel menu e ci si arriva dal link «Vocabolario» nel piè di pagina di ogni pagina (anche nella copia statica) e dalle parole collegate nelle pagine [#33]. ECCEZIONE a SITO-01: non c'è una domanda del menu da confrontare.
-- **VOC-02.** Leggere la prima frase → scritta dal registro, dice quante parole ci sono (23) e quante hanno un esempio (4) [#33]. (selettore: `[data-vocabulary-lead]`)
+- **VOC-02.** Leggere l'apertura → la risposta spiega «accertato» (il diritto a incassare, non i soldi già arrivati); la frase subito sotto, scritta dal registro, dice quante parole ci sono (23) e quante hanno un esempio (4) [#33; consegna A2]. (selettori: `[data-vocabulary-lead]`, `[data-vocabulary-count]`)
 - **VOC-03.** Registrare le richieste di rete all'apertura → nessuno snapshot scaricato: i dati arrivano solo quando si apre un esempio [#33].
-- **VOC-04.** In cima → un indice di pillole da 44 px, per gruppo, che sul telefono va a capo [#33]. (selettore: `.vocabulary-index a`)
+- **VOC-04.** Nell'apertura → «Indice delle 23 parole», chiuso all'arrivo; aperto, pillole da 44 px per gruppo, che sul telefono vanno a capo [#33; consegna A2]. (selettore: `.home-hero details.page-detail`, `.vocabulary-index a`)
 - **VOC-05.** Scorrere la pagina → le parole nell'ordine in cui le incontra un lettore: bilancio dello Stato, tasse, debito prezzi e lavoro, famiglie [#33].
-- **VOC-06.** Leggere una voce → al massimo due frasi, le pagine del sito dove compare («Sul sito:»), e in inglese, accanto alla parola tradotta, il nome italiano usato dalle fonti [#33]. (selettore: `.vocabulary-entry`)
+- **VOC-06.** Leggere una voce → al massimo due frasi, le pagine del sito dove compare («Sul sito:», fra cui ogni pagina che porta lì con un link), la sua fonte («Fonte:») e in inglese, accanto alla parola tradotta, il nome italiano usato dalle fonti [#33; consegna, «Riferimenti»]. (selettore: `.vocabulary-entry`)
+- **VOC-23.** Sotto l'apertura → tre domande su «accertato», «Domanda n di 3»: che cosa significa (la definizione è quella della voce, parola per parola), un esempio concreto (accertato, riscosso, versato in una tabella di tre righe, «accertato ≠ riscosso» in evidenza) e dove la incontri (la pagina «Previsto e speso» e la fonte della Ragioneria Generale dello Stato); i link portano alle voci `#riscosso`, `#versato`, `#impegno`, `#pagato` [consegna A2].
+- **VOC-24.** Leggere le tre domande → nessun importo: l'esempio della dichiarazione è illustrativo, dichiarato «senza importi inventati»; i numeri veri stanno nell'esempio della voce «Versato» [consegna A2].
 
 ### Controlli
 
@@ -561,16 +565,16 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **VOC-10.** Esempio dell'inflazione: muovere il cursore dell'anno di partenza → quanti euro servono oggi per quello che in quell'anno costava 100 €, con lo stesso calcolo di «Rivalutato a oggi», detto calcolo del portale [#33]. (selettore: `[data-example-range]`)
 - **VOC-11.** Esempio dell'IRPEF: muovere il cursore del reddito → il reddito diviso fra gli scaglioni, con aliquota marginale e media, detto stima del portale, senza detrazioni; a 30.000 € l'IRPEF è 7.100 € (dal 29 ottobre 2026 /le-mie-tasse mostra l'IRPEF dichiarata, non questa stima) [#33; integrazione 3d7844e].
 - **VOC-12.** Esempio della mediana: muovere il cursore dell'anno → media e mediana della Banca d'Italia; la quota di famiglie sotto la media è un intervallo fra due soglie, non un numero interpolato [#33].
-- **VOC-13.** Esempio del versato: muovere il cursore dell'anno → la cifra grande è il versato in Tesoreria ogni 100 € accertati; le barre danno accertato, riscosso e versato ogni 100 €, una cifra ciascuna; i miliardi stanno nella riga sotto, con le stesse somme di /previsto-e-speso (lì il versato sta in «Metodo e limiti» della scheda delle entrate) [#33; 8a2dacd].
+- **VOC-13.** Esempio del versato: muovere il cursore dell'anno → la cifra grande è il versato in Tesoreria ogni 100 € accertati; le barre danno accertato, riscosso e versato ogni 100 €, una cifra ciascuna; i miliardi stanno nella riga sotto, con le stesse somme di /previsto-e-speso, dallo stesso snapshot (`execution.json`); il cursore parte dall'anno che /previsto-e-speso mostra (lì accertato e versato stanno nei dettagli della domanda sulle entrate) [#33; 8a2dacd; modello A2].
 - **VOC-14.** Chiudere un esempio e riaprirlo → resta com'era, col cursore dove il lettore l'aveva lasciato (da confermare).
 - **VOC-15.** Bloccare lo snapshot di un esempio e aprirlo → l'esempio dice che i dati non sono arrivati, senza fermare la pagina (da confermare la frase).
-- **VOC-16.** Seguire i collegamenti «Sul sito:» e quelli della nota sul metodo → nessun 404; le pagine del sito nella lingua della pagina; le fonti su domini ufficiali (Ragioneria Generale dello Stato, Normattiva, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, CPT) [#33].
+- **VOC-16.** Seguire i collegamenti «Sul sito:» e «Fonte:» delle voci → nessun 404; le pagine del sito nella lingua della pagina; una fonte per voce, su domini ufficiali (Ragioneria Generale dello Stato, Normattiva, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, CPT) [#33; consegna, «Riferimenti»].
 - **VOC-17.** Da /pensioni, /debito-pubblico e /ricchezza → un collegamento al vocabolario per la rivalutazione c'era nella nota di «Rivalutato a oggi», che la #35 e la #39 hanno tolto: se e dove rimetterlo è da decidere (da confermare all'unione) [integrazione 3d7844e].
 
 ### Da non vedere mai
 
 - **VOC-18.** Un esempio aperto all'arrivo, anche arrivando da un'ancora [#33].
-- **VOC-19.** `analyses.json` (7 MB) scaricato prima che il lettore apra l'esempio del versato [#33].
+- **VOC-19.** Il rendiconto (`execution.json`) scaricato prima che il lettore apra l'esempio del versato; `analyses.json` (7 MB) scaricato dalla pagina [#33; modello A2].
 - **VOC-20.** Una definizione di più di due frasi [#33].
 - **VOC-21.** Un grafico ECharts negli esempi: sono barre HTML e un cursore [#33].
 - **VOC-22.** Cifre come «7100 €» senza separatore negli esempi [integrazione 3d7844e; #35 c.1].
