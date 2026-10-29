@@ -154,15 +154,11 @@ export interface Theme {
   readonly pointer: string;
   readonly zeroLine: string;
   readonly baseline: string;
-  readonly bandBoundary: string;
   readonly primaryArea: string;
   readonly primaryFill: string;
   readonly negativeFill: string;
   readonly compareBand: string;
   readonly compareBandDark: string;
-  readonly bandAlt: string;
-  readonly bandSelected: string;
-  readonly bandHalo: string;
   readonly forecastBand: string;
   readonly onDarkAccentArea: string;
   readonly onDarkAxis: string;
@@ -178,9 +174,6 @@ export interface Theme {
   readonly contextMark: string;
   readonly countryPalette: CountryPalette;
   readonly countryColors: Readonly<Record<CountryCode, string>>;
-  readonly employed: string;
-  readonly unemployed: string;
-  readonly inactive: string;
   readonly pointerInverse: string;
   readonly elevationMedium: string;
   readonly fontSans: string;
@@ -268,7 +261,6 @@ function readTheme(): Theme {
     pointer: read("--pointer"),
     zeroLine: read("--zero-line"),
     baseline: read("--baseline"),
-    bandBoundary: read("--band-boundary"),
 
     // Aloni e riempimenti trasparenti.
     primaryArea: read("--primary-area"),
@@ -276,9 +268,6 @@ function readTheme(): Theme {
     negativeFill: read("--negative-fill"),
     compareBand: read("--compare-band"),
     compareBandDark: read("--compare-band-dark"),
-    bandAlt: read("--band-alt"),
-    bandSelected: read("--band-selected"),
-    bandHalo: read("--band-halo"),
     forecastBand: read("--forecast-band"),
     onDarkAccentArea: read("--on-dark-accent-area"),
 
@@ -302,9 +291,6 @@ function readTheme(): Theme {
     countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
 
     // Serie di /lavoro.
-    employed: read("--employed"),
-    unemployed: read("--unemployed"),
-    inactive: read("--inactive"),
 
     // Sankey del conto dello Stato: il colore del nodo, i quattro gradini del drill-down e il
     // grigio del numero stampato sotto il nome.

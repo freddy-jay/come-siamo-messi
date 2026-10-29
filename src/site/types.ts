@@ -66,7 +66,7 @@ export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "hous
 export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
-export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "wealth" | "wealthLocator" | "inequality";
+export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "growth" | "labour" | "wealth" | "wealthLocator" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -128,10 +128,6 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 
 function hasRecords(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
   return keys.every(key => isRecord(value[key]));
-}
-
-function hasArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
-  return keys.every(key => Array.isArray(value[key]));
 }
 
 // Il valore sotto una chiave, se è un oggetto: così una guardia scende di un livello
@@ -1276,11 +1272,27 @@ export interface ComeVaSource {
   readonly governments: readonly string[];
 }
 
+// /lavoro: i tassi trimestrali di Eurostat lfsi_emp_q, destagionalizzati (SA), 15-64 anni, in
+// percentuale della popolazione della stessa età (PC_POP), per l'Italia e l'UE-27 e per sesso. Due
+// indicatori sulla stessa base: occupati (EMP_LFS) e forze di lavoro, cioè occupati più chi cerca
+// lavoro (ACT). Sono tassi pubblicati, non ricavati da conteggi.
+export type LabourGeo = "IT" | "EU27_2020";
+export type LabourSex = "T" | "F" | "M";
+
+// Una serie allineata ai trimestri del blocco: null dove Eurostat non pubblica il trimestre. I flag
+// della fonte (b = rottura di serie) stanno solo dove ci sono, per trimestre.
+export interface ComeVaRateSeries {
+  readonly values: readonly (number | null)[];
+  readonly flags?: Readonly<Record<string, string>>;
+}
+
+export type ComeVaRatesBySex = Readonly<Record<LabourSex, ComeVaRateSeries>>;
+export type ComeVaRatesByGeo = Readonly<Record<LabourGeo, ComeVaRatesBySex>>;
+
 export interface ComeVaLabour {
   readonly quarters: readonly string[];
-  readonly employed: readonly number[];
-  readonly unemployed: readonly number[];
-  readonly inactive: readonly number[];
+  readonly employment: ComeVaRatesByGeo;
+  readonly activity: ComeVaRatesByGeo;
 }
 
 // Le serie per paese hanno un buco (null) dove Eurostat non pubblica il trimestre.
@@ -1303,13 +1315,29 @@ export interface ComeVaSnapshot {
   readonly taxes: ComeVaTaxes;
 }
 
+// Un tasso del lavoro per paese e per sesso: valori numerici o null, e i flag (se ci sono) come testi.
+function isRateSeries(value: unknown): boolean {
+  if (!isRecord(value) || !Array.isArray(value["values"])) return false;
+  if (!value["values"].every(item => item === null || typeof item === "number")) return false;
+  const flags = value["flags"];
+  return flags === undefined || (isRecord(flags) && Object.values(flags).every(flag => typeof flag === "string"));
+}
+
+function isRatesByGeo(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (["IT", "EU27_2020"] as const).every(geo => {
+    const bySex = value[geo];
+    return isRecord(bySex) && (["T", "F", "M"] as const).every(sex => isRateSeries(bySex[sex]));
+  });
+}
+
 export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
   if (!isRecord(value) || !hasRecordArrays(value, ["governments"]) || !hasStringArrays(value, ["geographies"])) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
   if (!hasStringArrays(source, ["governments"])) return false;
   const labour = recordAt(value, "labour");
-  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !hasArrays(labour, ["employed", "unemployed", "inactive"])) return false;
+  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !isRatesByGeo(labour["employment"]) || !isRatesByGeo(labour["activity"])) return false;
   const gdp = recordAt(value, "gdp");
   if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
   const taxes = recordAt(value, "taxes");

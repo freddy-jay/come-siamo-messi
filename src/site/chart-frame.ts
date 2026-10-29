@@ -48,6 +48,23 @@ export function keepChartFitted<Datum>(chart: EChartsInstance<Datum>, node: HTML
   }, 0);
 }
 
+// Il grafico che una pagina ridisegna nello stesso nodo (a ogni arrivo di ECharts, a ogni cambio di
+// tema) senza riscriverne il markup: se nel nodo c'è già un grafico si riusa, e setOption con notMerge
+// lo ridisegna; altrimenti se ne crea uno che si rimisura da solo (keepChartFitted, una volta sola).
+// initChart qui sopra chiuderebbe il grafico vecchio, ma l'osservatore del riquadro, legato al nodo che
+// resta nella pagina, continuerebbe a rimisurare il grafico chiuso: «Cannot read properties of null
+// (reading 'getWidth')» a ogni ridimensionamento dopo un cambio di tema. null se la libreria non è
+// arrivata.
+export function fittedChart<Datum = never>(node: HTMLElement, redraw: () => void = () => undefined): EChartsInstance<Datum> | null {
+  const library = echartsLibrary();
+  if (library === null) return null;
+  const existing = library.getInstanceByDom<Datum>(node);
+  if (existing) return existing;
+  const chart = library.init<Datum>(node, null, { renderer: "svg" });
+  keepChartFitted(chart, node, redraw);
+  return chart;
+}
+
 // Una tabella più larga del telefono scorre nel suo riquadro. Il markup della scheda scrive una
 // volta sola i due nodi, fratelli:
 //   <p class="scroll-table-caption" aria-hidden="true" data-…-caption></p>

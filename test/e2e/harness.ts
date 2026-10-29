@@ -114,7 +114,7 @@ export const SITE_PAGES = [
   { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: "#execution-answer:not(:empty)" },
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
-  { path: "/lavoro", code: "LAV", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
+  { path: "/lavoro", code: "LAV", inMenu: true, answer: "#lavoro-intro-answer", ready: '[data-labour-table="history"] table' },
   { path: "/regioni", code: "REG", inMenu: true, answer: "[data-regions-lead]", ready: "[data-regions-lead]:not(:empty)" },
   { path: "/europa", code: "EUR", inMenu: true, answer: "[data-europe-lead]", ready: "#europe-comparison [data-control]" },
   { path: "/crescita", code: "CRE", inMenu: true, answer: "#crescita-intro-answer", ready: '[data-growth-table="recovery"] table' },

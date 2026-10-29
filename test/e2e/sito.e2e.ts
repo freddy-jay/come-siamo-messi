@@ -182,7 +182,7 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-08: etichette dei grafici e testo nelle scatole. DIFETTI: /lavoro in inglese a 390 px (le tacche
+// SITO-08: etichette dei grafici e testo nelle scatole. DIFETTI di prima del modello A2: /lavoro in inglese a 390 px (le tacche
 // «24 million» perdono la prima cifra, la scatola della scheda ritaglia i comandi e la tabella a destra),
 // elencati qui sotto con la loro pagina; sulla home il diagramma a 390 px è HOME-42, già noto.
 interface LabelFinding {
@@ -308,7 +308,7 @@ async function mainSeriesColors(page: Page, scope: string): Promise<readonly str
 const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[] = [
   { path: "/pensioni", scope: "#pensions-playground-stage" },
   { path: "/debito-pubblico", scope: "main .analysis-playground" },
-  { path: "/lavoro", scope: ".come-va-chart" },
+  { path: "/lavoro", scope: "#labour-total-chart" },
   { path: "/regioni", scope: "main [_echarts_instance_]" },
   { path: "/europa", scope: "#europe-comparison" }
 ];
@@ -534,21 +534,15 @@ check(
   }
 );
 
-// /lavoro: con D38 la scelta del lettore non è più un menu ma il gruppo di persone («Occupati»,
-// «Disoccupati», «Inattivi»), tre pulsanti in un gruppo; la scelta sta in ?serie=.
-toConfirm(run, "SITO-13", "/lavoro: le scelte del lettore restano dopo un cambio di tema", async ({ open, observe }) => {
+// /lavoro (modello A2): la scelta del lettore è una tabella dei valori aperta, un <details> che il cambio
+// di tema non tocca (si ridisegnano solo i grafici).
+check(run, "SITO-13", "/lavoro: la tabella dei valori aperta resta aperta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/lavoro", { ...sizeFor(1280) });
-  const other = page.locator('#come-va [data-series][aria-pressed="false"]').first();
-  const chosen = await other.getAttribute("data-series");
-  assert.notEqual(chosen, null, "il gruppo ha un'altra scelta");
-  await other.click();
-  await settle(page);
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-labour-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
-  const pressed = await page.locator('#come-va [data-series][aria-pressed="true"]').first().getAttribute("data-series");
-  observe("scelta prima", chosen);
-  observe("scelta dopo", pressed);
-  assert.equal(pressed, chosen, "la scelta resta");
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
 // /crescita (modello A2): la scelta del lettore è l'elenco dei 27 paesi aperto, un <details> che il

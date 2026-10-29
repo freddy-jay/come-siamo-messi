@@ -11,7 +11,7 @@
 // e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
 import { barWidths, widthStyle } from "./answer-bars.ts";
-import { comeVaWords, date, DAY, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
+import { comeVaWords, date, DAY, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import { MINUS } from "./text.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
@@ -241,23 +241,6 @@ export function halfWidths(value: number | null, limit: number): { readonly nega
 // --- Le parole ------------------------------------------------------------------------------------
 function language(locale: string): "it" | "en" {
   return locale.startsWith("it") ? "it" : "en";
-}
-
-// Il trimestre per esteso, nella frase d'apertura: «primo trimestre 2000».
-export function quarterName(t: Translate, period: Period): string {
-  switch (period.quarter) {
-    case 1:
-      return t`primo trimestre ${period.year}`;
-    case 2:
-      return t`secondo trimestre ${period.year}`;
-    case 3:
-      return t`terzo trimestre ${period.year}`;
-    case 4:
-      return t`quarto trimestre ${period.year}`;
-    case null:
-    default:
-      return String(period.year);
-  }
 }
 
 // La posizione in classifica: «27ª» (l'Italia), «27th».

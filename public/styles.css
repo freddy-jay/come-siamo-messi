@@ -64,7 +64,7 @@
                                SISTEMA: .italia non pubblica un token di scrim (cercato in
                                docs/design-system-italia.md: backdrop, scrim, overlay, modale,
                                dialog, zero risultati). Costruito sulla stessa terna slate-20
-                               rgb(23,50,77) di --grid, --track-fill, --band-alt, --band-boundary
+                               rgb(23,50,77) di --grid, --track-fill
                                e --meter-groove, così il velo non aggiunge una
                                sesta terna al file. Alfa 0,75 contro lo 0,7 di oggi perché la
                                modale sta su --paper, più chiaro del fondo caldo di oggi */
@@ -102,8 +102,8 @@
   /* ---------------------------------------------------------------- accento (teal)
      Il sistema consiglia il teal sui fondi saturi: qui vive su fondo chiaro come segno grafico
      (linea, pastiglia, gradino del sankey), mai come testo. Deroga dichiarata, verificata con il
-     validatore della skill dataviz: la terna di /lavoro dà ALL CHECKS PASS. */
-  --accent: var(--it-color-teal-32);         /* teal-32. Su --card 3,50:1: inattivi di /lavoro, spese di /regioni,
+     validatore della skill dataviz. */
+  --accent: var(--it-color-teal-32);         /* teal-32. Su --card 3,50:1: spese di /regioni,
                                 terzo gradino del conto capitale. --ink sopra sta a 4,97:1 */
 
   /* ---------------------------------------------------------------- tema secondario (seagreen)
@@ -162,17 +162,12 @@
   --grid: rgba(23, 50, 77, 0.10);       /* righe orizzontali dentro i grafici chiari */
   --track-fill: rgba(23, 50, 77, 0.06); /* binario delle barre orizzontali */
   --zero-line: rgba(26, 26, 26, 0.52);  /* linea dello zero: 3,54:1 su --card */
-  --band-boundary: rgba(23, 50, 77, 0.28); /* stacco fra due fasce di governo: rinforzo, il
-                                              confine è già dato dalla fascia alterna e dal nome */
 
   /* ---------------------------------------------------------------- aloni e riempimenti */
   --primary-area: rgba(0, 102, 204, 0.11);    /* area sotto la linea primaria */
   --primary-fill: rgba(0, 102, 204, 0.18);    /* riempimento del residuo positivo */
   --negative-fill: rgba(204, 51, 77, 0.18);   /* riempimento del residuo negativo */
   --compare-band: rgba(0, 102, 204, 0.10);    /* intervallo trascinato sul grafico chiaro */
-  --band-alt: rgba(23, 50, 77, 0.06);         /* fasce di governo, una sì e una no */
-  --band-selected: rgba(191, 223, 255, 0.55); /* blue-87 al 55%: fascia del governo scelto */
-  --band-halo: rgba(255, 255, 255, 0.90);     /* alone dietro il nome di un governo */
   --compare-band-dark: rgba(148, 196, 245, 0.18);
 
   /* ---------------------------------------------------------------- sopra i pannelli scuri
@@ -252,15 +247,6 @@
   --country-2: #8d2e12;   /* mattone, Francia */
   --country-3: #c17501;   /* ocra, Spagna */
   --country-4: #0da26b;   /* verde smeraldo, Paesi Bassi */
-
-  /* ---------------------------------------------------------------- serie di /lavoro
-     Tre misure dello stesso paese, quindi i colori del sito. Gli inattivi non sono più un
-     secondo blu (#3f6fb5): la terna passa tutti i controlli del validatore, ALL CHECKS PASS,
-     peggior coppia teal/rosso deltaE 10,3 in deuteranopia. */
-  --employed: var(--primary);
-  --unemployed: var(--negative);
-  --inactive: var(--accent); /* teal-32: pallino di legenda e linea, entrambi grafica (3:1).
-                                Il nome accanto al pallino resta in --muted, 7,03:1 */
 
   /* ---------------------------------------------------------------- il viaggio di un euro
      Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro, in due famiglie
@@ -613,10 +599,9 @@
      accanto. Sul fondo scuro un teal acceso e l'azzurro chiaro collassano per chi ha
      deuteranopia: teal-50 contro blue-67 distano 4,3 (misura di scripts/contrast.ts,
      --separazione), mentre la coppia del tema chiaro (teal-32 contro blue-40) ne distava 40,2.
-     Vuol dire che su /lavoro le linee "occupati" e "inattivi" diventerebbero una linea sola, e su
-     /regioni le entrate e le spese pure. Il seagreen e' l'altra famiglia verde del sistema, non
-     usata altrove nel sito, e sul fondo scuro sta a 20,6 dall'azzurro e a 31,3 dal rosso.
-     --inactive resta var(--accent), quindi la terna di /lavoro si sistema da sola. */
+     Vuol dire che su /regioni le linee delle entrate e delle spese diventerebbero una linea sola.
+     Il seagreen e' l'altra famiglia verde del sistema, non usata altrove nel sito, e sul fondo
+     scuro sta a 20,6 dall'azzurro e a 31,3 dal rosso. */
   --accent: var(--it-color-seagreen-69);        /* su --card 8,25:1 */
 
   /* ---------------------------------------------------------------- tema secondario e viaggio di un euro
@@ -671,15 +656,10 @@
   --grid: rgba(255, 255, 255, 0.1);         /* righe orizzontali dentro i grafici */
   --track-fill: rgba(255, 255, 255, 0.06);  /* binario delle barre orizzontali */
   --zero-line: rgba(245, 245, 245, 0.52);   /* linea dello zero */
-  --band-boundary: rgba(255, 255, 255, 0.28); /* stacco fra due fasce di governo */
   --primary-area: rgba(106, 170, 235, 0.16); /* area sotto la linea primaria */
   --primary-fill: rgba(106, 170, 235, 0.22); /* riempimento del residuo positivo */
   --negative-fill: rgba(214, 92, 112, 0.24); /* riempimento del residuo negativo */
   --compare-band: rgba(148, 196, 245, 0.16); /* intervallo trascinato sul grafico */
-  --band-alt: rgba(255, 255, 255, 0.05);     /* fasce di governo, una si' e una no */
-  --band-selected: rgba(32, 122, 213, 0.3);  /* blue-48 al 30%: fascia del governo scelto */
-  --band-halo: rgba(26, 26, 26, 0.9);        /* l'alone dietro il nome di un governo, capovolto:
-                               era bianco al 90%, e su un grafico scuro sarebbe una macchia */
   --forecast-band: rgba(106, 170, 235, 0.12);
   --meter-groove: inset 0 2px 4px rgba(0, 0, 0, 0.35);
   /* Le ombre non sono le stesse con l'alfa alzata per caso: su fondo scuro un nero al 5% non si
@@ -1559,8 +1539,10 @@ a.term-link { padding-block: 12px; }
 .card-table table { width: 100%; border-collapse: collapse; color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .card-table caption { padding: 8px 12px; color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; }
 .card-table th, .card-table td { padding: 6px 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 400; }
-.card-table thead th { position: sticky; top: 0; background: var(--card); font-weight: 700; }
-.card-table :is(td, thead th:last-child) { text-align: right; }
+.card-table thead th { position: sticky; top: 0; background: var(--card); font-weight: 700; white-space: nowrap; }
+/* Le cifre stanno a destra, e con loro il nome della loro colonna: un nome a sinistra sopra un numero a
+   destra non si legge come la sua colonna. Un nome lungo non va a capo («UE-/27»): la tabella scorre. */
+.card-table :is(td, thead th:not(:first-child)) { text-align: right; }
 .card-table td small { color: var(--muted); }
 /* La testa della pagina porta l'unico «Come pubblicato / Rivalutato a oggi» (D38): sotto la frase
    d'apertura, nella sua colonna. */
@@ -1718,7 +1700,6 @@ a.term-link { padding-block: 12px; }
 }
 .insight-open { width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
 /* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
-.insight-card .card-table thead th:not(:first-child) { text-align: right; }
 
 
 /* Un piccolo vocabolario di forme riusato dalle storie. */
@@ -2719,7 +2700,7 @@ dialog h3 { margin-top: 32px; }
   .regions-chart.tall { height: 690px; }
 }
 
-/* "Come va l'Italia?" (lavoro, crescita, pressione fiscale): la scheda condivisa del sito
+/* "Come va l'Italia?" (/pressione-fiscale; lavoro e crescita sono passate al modello A2): la scheda condivisa del sito
    (.analysis-playground.playground-split, D26), con i governi sullo sfondo del grafico. Qui solo
    le parti del grafico a fasce che la scheda di /pensioni non ha: altezza dei pannelli, comandi
    sotto il grafico, pastiglie dei paesi, tabella che scorre. */
@@ -2740,14 +2721,13 @@ dialog h3 { margin-top: 32px; }
    La maschera usa solo l'opacità del colore. */
 .come-va-card .europe-table th[scope="row"], .come-va-card .europe-table thead th:first-child { position: sticky; left: 0; background: var(--card); }
 .come-va-card .europe-table thead th:first-child { z-index: 2; }
-/* Vale per ogni tabella che lo dichiara: le schede di /lavoro e /pressione-fiscale, la tabella storica
-   di /europa e /debito-pubblico (europe.ts) e le tabelle dei dettagli di /crescita (growth-page.ts). */
+/* Vale per ogni tabella che lo dichiara: la scheda di /pressione-fiscale, la tabella storica di /europa
+   e /debito-pubblico (europe.ts) e le tabelle dei dettagli di /crescita e /lavoro (growth-page.ts,
+   labour-page.ts). */
 .europe-table-scroll[data-more], .card-table[data-more] { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); }
 .come-va-page .next-chapter { margin-top: 24px; }
-/* /lavoro: i tre gruppi di persone sono un comando a segmenti, uno per volta. /crescita e
-   /pressione-fiscale: nei dettagli un menu per aggiungere un paese e i paesi aggiunti come pulsanti
+/* /pressione-fiscale: nei dettagli un menu per aggiungere un paese e i paesi aggiunti come pulsanti
    da togliere (non pillole piene: il blu pieno vuol dire «premuto», D17). */
-.come-va-series { justify-self: start; }
 .come-va-picker { display: grid; gap: 8px; justify-items: start; }
 .come-va-picker .field-box { width: min(100%, 320px); }
 .come-va-added { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2755,10 +2735,6 @@ dialog h3 { margin-top: 32px; }
 .come-va-added button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; }
 .come-va-picker .come-va-note { margin: 0; }
 .come-va-table { min-width: 0; }
-@media (max-width: 767px) {
-  .come-va-series { width: 100%; }
-  .come-va-series button { flex: 1; padding-inline: 8px; }
-}
 
 /* "Altre domande" in fondo a ogni pagina: le pagine dello stesso gruppo del menu, sopra
    il footer. Una colonna sul telefono, tante colonne quante le domande sul desktop. */

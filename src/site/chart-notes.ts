@@ -5,8 +5,8 @@
 // Regola del contenuto (AGENTS.md, «mai dire più di quanto dicono i dati»): la nota dice che cosa fa
 // il dato, calcolato qui dallo snapshot, e non nomina una causa. Una causa si potrebbe nominare solo
 // se la scrive la fonte ufficiale nel dataset stesso o nelle sue note ufficiali, con il collegamento
-// nei dettagli; oggi nessuna delle tre serie qui sotto la porta (spr_exp_pens, gov_10dd_edpt1
-// e lfsi_emp_q non hanno note sul punto scelto), quindi nessuna nota nomina una causa.
+// nei dettagli; oggi nessuna delle serie qui sotto la porta (spr_exp_pens e gov_10dd_edpt1 non hanno
+// note sul punto scelto), quindi nessuna nota nomina una causa.
 //
 // La differenza fra due anni (o due trimestri) pubblicati è un calcolo del portale: la didascalia
 // della scheda lo dice accanto al grafico (chartNoteCaption), e il nome del grafico lo ripete per
@@ -15,22 +15,12 @@
 // Foglia senza DOM e senza stato, come leads.ts: la caricano il browser e i test. t e i formattatori
 // arrivano come parametri.
 import { compactMoney, type MoneyFormatters } from "./leads.ts";
-// Le parole e i trimestri di /lavoro arrivano da chi chiama (come-va.ts, i test): importarli
-// qui da come-va-model.ts li porterebbe anche su /pensioni e /debito-pubblico, che non li usano.
-import type { ComeVaWords, Period } from "./come-va-model.ts";
-import type { ComeVaSnapshot, DebtSnapshot, PensionsSnapshot, Translate } from "./types.ts";
+import type { DebtSnapshot, PensionsSnapshot, Translate } from "./types.ts";
 
 // Il passo fra due punti consecutivi della serie: index è il punto d'arrivo, change la differenza.
 export interface SeriesStep {
   readonly index: number;
   readonly change: number;
-}
-
-// Le parole delle pagine «Come va» (comeVaWords) e il trimestre da una chiave come «2020-Q2»
-// (quarterPeriod), passati da chi chiama.
-export interface ComeVaNoteTools {
-  readonly words: ComeVaWords;
-  readonly period: (quarter: string) => Period;
 }
 
 // La nota pronta per il grafico: l'anno (o il trimestre) del punto, il testo scritto accanto, la
@@ -129,29 +119,5 @@ export function debtShareNote(t: Translate, formatters: MoneyFormatters, data: D
       rounded > 0
         ? t`Nota sul grafico: dal ${year - 1} al ${year} la quota sale di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
         : t`Nota sul grafico: dal ${year - 1} al ${year} la quota scende di ${points}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).`
-  };
-}
-
-// /lavoro, gli occupati. Serie: come-va.json, labour.employed (Eurostat, lfsi_emp_q, migliaia di
-// persone 15-64 anni, destagionalizzati). La nota: la variazione più ampia fra due trimestri
-// consecutivi. Solo gli occupati: i disoccupati hanno il passo più ampio (T3 2020) subito dopo un
-// calo, e una nota sola sul rimbalzo direbbe metà della storia; gli inattivi non sono
-// destagionalizzati, quindi fra due trimestri c'è anche l'effetto delle stagioni.
-export function labourEmployedNote(t: Translate, { words, period: quarterPeriod }: ComeVaNoteTools, data: ComeVaSnapshot): ChartNote | null {
-  const step = largestStep(data.labour.employed);
-  const quarter = step === null ? undefined : data.labour.quarters[step.index];
-  const before = step === null ? undefined : data.labour.quarters[step.index - 1];
-  if (step === null || quarter === undefined || before === undefined) return null;
-  const { people, peopleDelta, periodLabel } = words;
-  const period = quarterPeriod(quarter);
-  const label = periodLabel(period);
-  return {
-    key: quarter,
-    year: period.year,
-    text: t`${label}: ${peopleDelta(step.change)} in un trimestre`,
-    aria:
-      step.change > 0
-        ? t`Nota sul grafico: dal ${periodLabel(quarterPeriod(before))} al ${label} gli occupati salgono di ${people(step.change)}, la variazione più ampia fra due trimestri della serie (calcolo del portale).`
-        : t`Nota sul grafico: dal ${periodLabel(quarterPeriod(before))} al ${label} gli occupati scendono di ${people(step.change)}, la variazione più ampia fra due trimestri della serie (calcolo del portale).`
   };
 }

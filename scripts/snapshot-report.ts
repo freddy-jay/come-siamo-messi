@@ -261,9 +261,21 @@ export function changedSnapshots(before: ReadonlyMap<SnapshotFile, unknown>, aft
     const newer = after.get(file);
     const older = before.get(file);
     if (before.has(file) && sameValues(older, newer)) continue;
-    changes.push({ file, before: before.has(file) ? summarizeSnapshot(file, older) : null, after: summarizeSnapshot(file, newer) });
+    changes.push({ file, before: before.has(file) ? olderSummary(file, older) : null, after: summarizeSnapshot(file, newer) });
   }
   return changes;
+}
+
+// Il riassunto della versione di prima. Uno snapshot che fra i due commit ha cambiato forma (come-va.json
+// il 29 ottobre 2026: i tassi del lavoro al posto dei conteggi in migliaia) non si riassume con il tipo
+// di oggi: conta come cambiato e la riga dice solo il periodo nuovo, invece di fermare il comando.
+function olderSummary(file: SnapshotFile, value: unknown): SnapshotSummary | null {
+  try {
+    return summarizeSnapshot(file, value);
+  } catch (error) {
+    if (error instanceof SnapshotShapeError) return null;
+    throw error;
+  }
 }
 
 const day = (timestamp: string | null): string => (timestamp === null ? "a mano" : timestamp.slice(0, 10));

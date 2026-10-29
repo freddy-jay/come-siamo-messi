@@ -60,6 +60,8 @@
 !/public/debt-page.js
 !/public/growth-model.js
 !/public/growth-page.js
+!/public/labour-model.js
+!/public/labour-page.js
 !/public/home-model.js
 !/public/answer-bars.js
 !/public/series-break.js

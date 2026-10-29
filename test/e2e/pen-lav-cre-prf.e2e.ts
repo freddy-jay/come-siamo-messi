@@ -1,5 +1,5 @@
-// I controlli di docs/comportamento-atteso.md per /pensioni (PEN), /lavoro (LAV), /crescita (CRE, sul
-// modello A2 dal 29 ottobre 2026) e /pressione-fiscale (PRF). I numeri attesi si ricavano da public/data/pensions.json e come-va.json
+// I controlli di docs/comportamento-atteso.md per /pensioni (PEN), /lavoro (LAV) e /crescita (CRE) (le
+// ultime due sul modello A2 dal 29 ottobre 2026) e /pressione-fiscale (PRF). I numeri attesi si ricavano da public/data/pensions.json e come-va.json
 // con le funzioni pure del sito (workersRatio, governmentSpan…), non si scrivono a mano: la
 // prossima sincronizzazione li cambia. Gli strumenti di misura comuni stanno in harness.ts; qui
 // ci sono solo i comandi di queste pagine (le schede leggere di D38, «Tutti gli anni», il governo).
@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { must } from "../../src/site/errors.ts";
-import { governmentSpan, labourLead, lastObservedIndex, quarterPeriod, taxLead, yearPeriod } from "../../src/site/come-va-model.ts";
+import { governmentSpan, lastObservedIndex, quarterPeriod, taxLead, yearPeriod } from "../../src/site/come-va-model.ts";
 import type { GovernmentSpan, Lead, Period } from "../../src/site/come-va-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import { translator } from "../../src/site/leads.ts";
@@ -30,7 +30,6 @@ import {
   sharedUrls,
   startCompare,
   startE2E,
-  toConfirm,
   toggleEuroSwitch,
   valueSwitch
 } from "./harness.ts";
@@ -1050,13 +1049,12 @@ check(
   }
 );
 
-// ─── /lavoro, /pressione-fiscale: i governi e la scheda leggera ──────────────────────────────
+// ─── /pressione-fiscale: i governi e la scheda leggera ──────────────────────────────────────
 
-type ComeVaPath = "/lavoro" | "/pressione-fiscale";
+type ComeVaPath = "/pressione-fiscale";
 
 const GOVERNMENTS: readonly Government[] = comeVa.governments;
 const CURRENT: Government = must(GOVERNMENTS.at(-1), "governo in carica");
-const LABOUR_PERIODS: readonly Period[] = comeVa.labour.quarters.map(quarterPeriod);
 const TAX_PERIODS: readonly Period[] = comeVa.taxes.years.map(yearPeriod);
 
 function governmentNamed(name: string): Government {
@@ -1074,42 +1072,11 @@ function periodText(period: Period, lang: Lang): string {
   return period.quarter === null ? String(period.year) : `${lang === "it" ? "T" : "Q"}${period.quarter} ${period.year}`;
 }
 
-// «T3 2022» spiegato la prima volta, nella frase d'apertura: «T3 2022 (il terzo trimestre, da
-// luglio a settembre)». Gli anni restano come sono.
-const QUARTER_GLOSS: Readonly<Record<number, string>> = {
-  1: "il primo trimestre, da gennaio a marzo",
-  2: "il secondo trimestre, da aprile a giugno",
-  3: "il terzo trimestre, da luglio a settembre",
-  4: "il quarto trimestre, da ottobre a dicembre"
-};
-
-function glossedPeriod(period: Period): string {
-  return period.quarter === null ? periodText(period, "it") : `${periodText(period, "it")} (${must(QUARTER_GLOSS[period.quarter], "trimestre")})`;
-}
-
 function signText(value: number): string {
   return value > 0 ? "+" : value < 0 ? MINUS : "±";
 }
 
-type LabourKey = "employed" | "unemployed" | "inactive";
-const LABOUR_NAMES: Readonly<Record<LabourKey, string>> = { employed: "Occupati", unemployed: "Disoccupati", inactive: "Inattivi" };
-const LABOUR_KEYS: readonly LabourKey[] = ["employed", "unemployed", "inactive"];
-
-function labourDelta(key: LabourKey, span: GovernmentSpan): { readonly base: number; readonly delta: number } {
-  const series = comeVa.labour[key];
-  const base = must(series[span.base], `${key} al punto zero`);
-  return { base, delta: must(series[span.end], `${key} all'ultimo trimestre`) - base };
-}
-
-// Le migliaia di persone dette come le dice la pagina: «1,1 mln», «560 mila», in inglese «1.1 million».
-function peopleText(value: number, lang: Lang): string {
-  const format = FORMATS[lang];
-  const abs = Math.abs(value);
-  if (abs >= 1000) return `${format.one.format(abs / 1000)}${NBSP}${lang === "it" ? "mln" : "million"}`;
-  return `${format.whole.format(abs)}${NBSP}${lang === "it" ? "mila" : "thousand"}`;
-}
-
-// La frase d'apertura in inglese come la scrive il modello del sito (src/site/come-va-model.ts,
+// La frase d'apertura di /pressione-fiscale in inglese come la scrive il modello del sito (src/site/come-va-model.ts,
 // la stessa funzione che scrive l'HTML e lo riscrive nel browser) con la tabella di en.ts.
 const TRANSLATE_EN = translator(EN);
 
@@ -1117,41 +1084,6 @@ function englishLead(lead: Lead | null): string {
   const found = must(lead, "frase d'apertura inglese");
   // Dalla #45 il modello separa l'attacco (governo e periodo) dalla risposta: la frase è intro, risposta, resto.
   return norm(`${found.intro} ${found.answer} ${found.more}`);
-}
-
-// La frase italiana di /lavoro ricostruita qui, sul modello scritto in docs/comportamento-atteso.md.
-function labourLeadText(government: Government): string {
-  const span = spanOf(LABOUR_PERIODS, government);
-  const say = (key: LabourKey, fixed: string): string => {
-    const { delta } = labourDelta(key, span);
-    return delta > 0 ? `${peopleText(delta, "it")} in più` : delta < 0 ? `${peopleText(delta, "it")} in meno` : fixed;
-  };
-  const from = glossedPeriod(must(LABOUR_PERIODS[span.base], "punto zero"));
-  const to = periodText(must(LABOUR_PERIODS[span.end], "ultimo trimestre"), "it");
-  return norm(
-    `Con il governo ${government.name}, dal ${from} al ${to}, gli occupati sono ${say("employed", "rimasti fermi")}, i disoccupati ${say("unemployed", "fermi")} e gli inattivi ${say("inactive", "fermi")}.`
-  );
-}
-
-// Le cifre che la frase inglese di /lavoro deve contenere, calcolate qui sullo snapshot.
-function labourLeadEnglishTokens(government: Government): readonly string[] {
-  const span = spanOf(LABOUR_PERIODS, government);
-  return [
-    periodText(must(LABOUR_PERIODS[span.base], "punto zero"), "en"),
-    periodText(must(LABOUR_PERIODS[span.end], "ultimo trimestre"), "en"),
-    ...LABOUR_KEYS.map(key => norm(peopleText(labourDelta(key, span).delta, "en")))
-  ];
-}
-
-// La risposta della scheda di /lavoro (D38): la serie scelta nel segmento, con la variazione in
-// percentuale sul punto zero. Le altre due serie non hanno più una cifra nella scheda.
-function labourAnswer(government: Government, key: LabourKey): string {
-  const span = spanOf(LABOUR_PERIODS, government);
-  const from = periodText(must(LABOUR_PERIODS[span.base], "punto zero"), "it");
-  const to = periodText(must(LABOUR_PERIODS[span.end], "ultimo trimestre"), "it");
-  const { base, delta } = labourDelta(key, span);
-  const note = base > 0 ? ` ${signText(delta)}${FORMATS.it.one.format(Math.abs((delta / base) * 100))}% rispetto al ${from}` : "";
-  return norm(`${LABOUR_NAMES[key]}, governo ${government.name}, dal ${from} al ${to} ${signText(delta)}${peopleText(delta, "it")}${note}`);
 }
 
 // L'articolo segue la pronuncia del numero: «dello 0,9%», «dell'8%», «del 12%»; così «dal/dall'/dallo»
@@ -1229,19 +1161,6 @@ interface PageSpec {
   readonly method: readonly string[];
 }
 
-const LAVORO: Readonly<PageSpec> = {
-  path: "/lavoro",
-  h1: "Come cambia il lavoro in Italia?",
-  title: "Quante persone lavorano, cercano lavoro o non lo cercano?",
-  periods: LABOUR_PERIODS,
-  tableCaption: "Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.",
-  datasets: ["employed", "unemployed", "inactive"],
-  source: "Eurostat, indagine sulle forze di lavoro",
-  method: [
-    "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento."
-  ]
-};
-
 const FISCO: Readonly<PageSpec> = {
   path: "/pressione-fiscale",
   h1: "Quanto pesano tasse e contributi sul PIL?",
@@ -1257,52 +1176,10 @@ const FISCO: Readonly<PageSpec> = {
 
 // ─── Comandi e misure delle tre pagine ───────────────────────────────────────────────────────
 
-interface BandBox {
-  readonly left: number;
-  readonly right: number;
-  readonly top: number;
-  readonly bottom: number;
-}
-
-// Le fasce del grafico di /lavoro dipinte con il colore di una variabile del foglio di stile
-// (--band-selected, --band-alt): l'SVG di ECharts le scrive come fill="rgb(r,g,b)" e fill-opacity.
-async function bandBoxes(page: Page, variable: "--band-selected" | "--band-alt"): Promise<readonly BandBox[]> {
-  return page.evaluate(name => {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue(name);
-    const match = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/.exec(raw);
-    if (match === null) return [];
-    const fill = `rgb(${match.slice(1, 4).join(",")})`;
-    const opacity = Number(match[4] ?? "1");
-    return [...document.querySelectorAll("[data-chart] svg path")]
-      .filter(
-        path => (path.getAttribute("fill") ?? "").replace(/\s/g, "") === fill && Math.abs(Number(path.getAttribute("fill-opacity") ?? "1") - opacity) < 0.001
-      )
-      .map(path => {
-        const rect = path.getBoundingClientRect();
-        return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
-      });
-  }, variable);
-}
-
 // /pressione-fiscale: «Governo: … ▾», l'unico comando sopra il grafico (D38).
 async function chooseGovernment(page: Page, government: Government): Promise<void> {
   await page.locator("select[data-government]").selectOption(government.id);
   await settle(page);
-}
-
-// /lavoro: il governo si sceglie sul grafico (D38); da tastiera il grafico è un cursore sui governi.
-async function chooseGovernmentOnChart(page: Page, government: Government): Promise<void> {
-  const chart = page.locator("[data-chart]");
-  const target = GOVERNMENTS.indexOf(government);
-  await chart.focus();
-  for (let step = 0; step < GOVERNMENTS.length + 2; step += 1) {
-    const text = must(await chart.getAttribute("aria-valuetext"), "governo scelto sul grafico");
-    if (text === `governo ${government.name}`) break;
-    const now = GOVERNMENTS.findIndex(item => `governo ${item.name}` === text);
-    await chart.press(now < target ? "ArrowRight" : "ArrowLeft");
-  }
-  await settle(page);
-  assert.equal(await chart.getAttribute("aria-valuetext"), `governo ${government.name}`, "il grafico è sul governo cercato");
 }
 
 async function highlightedRows(page: Page): Promise<readonly string[]> {
@@ -1383,24 +1260,6 @@ async function layoutOf(
   }, term);
 }
 
-// I comandi di <main> che stanno sopra il grafico (e non ne fanno parte).
-async function controlsAboveChart(page: Page): Promise<readonly string[]> {
-  return page.evaluate(() => {
-    const chart = document.querySelector("[data-chart]");
-    const chartTop = chart?.getBoundingClientRect().top ?? 0;
-    return [...document.querySelectorAll('main :is(button, select, input:not([type="hidden"]), summary, [role="slider"])')]
-      .filter(element => !(chart?.contains(element) ?? false) && element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-      .filter(element => {
-        const rect = element.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && rect.top < chartTop - 1;
-      })
-      .map(
-        element =>
-          `${element.tagName.toLowerCase()}${element.hasAttribute("data-series") ? "[data-series]" : ""}${element.hasAttribute("data-government") ? "[data-government]" : ""}`
-      );
-  });
-}
-
 // «Dettagli, metodo e fonte» della scheda: parte chiuso e si apre col suo sommario (D38).
 async function openComeVaDetails(page: Page): Promise<Locator> {
   const details = page.locator("#come-va details.card-details");
@@ -1439,29 +1298,6 @@ async function checkValuesTable(page: Page, spec: PageSpec, caption: string): Pr
   assert.ok(found.labelInside && found.boxInside, "didascalia e tabella stanno nella larghezza della finestra");
 }
 
-// Cifre staccate dalla loro unità («324» a fine riga e «mila» a capo) o scritte con lo spazio normale.
-async function brokenFigures(page: Page): Promise<{ readonly found: number; readonly broken: readonly string[] }> {
-  return page.evaluate(() => {
-    const broken: string[] = [];
-    let found = 0;
-    for (const root of document.querySelectorAll("[data-come-va-lead], [data-answer]")) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-        for (const match of (node.textContent ?? "").matchAll(/\d[ \xa0](mila|mln)/g)) {
-          found += 1;
-          const start = match.index;
-          const range = document.createRange();
-          range.setStart(node, start);
-          range.setEnd(node, start + match[0].length);
-          const lines = new Set([...range.getClientRects()].map(rect => Math.round(rect.top)));
-          if (lines.size > 1 || match[0].includes(" ")) broken.push(`«${match[0]}» (${lines.size} righe)`);
-        }
-      }
-    }
-    return { found, broken };
-  });
-}
-
 // Il piede dei dettagli: «Fonte: …» con i codici delle serie Eurostat (↗) e la cronologia dei governi.
 async function checkSourceLine(details: Locator, spec: PageSpec): Promise<void> {
   const source = details.locator(".playground-foot > p");
@@ -1481,12 +1317,54 @@ async function checkSourceLine(details: Locator, spec: PageSpec): Promise<void> 
 }
 
 // ─── LAV ─────────────────────────────────────────────────────────────────────────────────────
+// /lavoro sul modello A2 (29 ottobre 2026, consegna in docs/design/developer-handoff, «Lavoro»): l'apertura
+// con la risposta, poi quattro domande. Le cifre attese si rifanno qui a mano dai tassi Eurostat di
+// come-va.json (blocco labour), senza src/site/labour-model.ts, così un errore del modello non si copia
+// nel test.
 
-check(run, "LAV-01", "l'h1 è «Come cambia il lavoro in Italia?» e in inglese è la domanda del menu, nei due temi", async ({ open }) => {
+const LAV_PATH = "/lavoro";
+const LABOUR = comeVa.labour;
+
+function labourRate(indicator: "employment" | "activity", geo: "IT" | "EU27_2020", sex: "T" | "F" | "M"): readonly (number | null)[] {
+  return LABOUR[indicator][geo][sex].values;
+}
+
+// L'ultimo trimestre in cui ci sono tutti i tassi che la pagina confronta: occupati per sesso in Italia e
+// nell'UE-27, forze di lavoro totali di tutti e due.
+const LAV_LAST = ((): number => {
+  const lines = [
+    ...(["IT", "EU27_2020"] as const).flatMap(geo => (["T", "F", "M"] as const).map(sex => labourRate("employment", geo, sex))),
+    labourRate("activity", "IT", "T"),
+    labourRate("activity", "EU27_2020", "T")
+  ];
+  let index = LABOUR.quarters.length - 1;
+  while (index >= 0 && lines.some(line => line[index] == null)) index -= 1;
+  return index;
+})();
+const LAV_QUARTER = must(LABOUR.quarters[LAV_LAST], "ultimo trimestre comune del lavoro");
+
+function lavAt(indicator: "employment" | "activity", geo: "IT" | "EU27_2020", sex: "T" | "F" | "M", index: number = LAV_LAST): number {
+  return must(labourRate(indicator, geo, sex)[index], `${indicator} ${geo} ${sex} al trimestre ${String(index)}`);
+}
+
+const round1 = (value: number): number => Math.round(value * 10) / 10;
+const lavPercent = (value: number, lang: Lang = "it"): string => `${FORMATS[lang].one.format(value)}%`;
+
+// L'articolo davanti alla percentuale, come lo dice la frase: «il 63,2%», «l’8,0%», «lo 0,5%».
+function lavThe(value: number): string {
+  return `${["lo ", "l’", "il "][articleKind(value)] ?? "il "}${lavPercent(value)}`;
+}
+
+// La rottura di serie italiana: i trimestri con il flag «b» di Eurostat.
+const LAV_BREAKS = Object.entries(LABOUR.employment.IT.T.flags ?? {})
+  .filter(([, flag]) => flag.includes("b"))
+  .map(([quarter]) => quarter);
+
+check(run, "LAV-01", "l'h1 è «Quante persone lavorano in Italia?» e in inglese è la domanda del menu, nei due temi", async ({ open }) => {
   for (const theme of THEMES) {
-    const italian = await firstScreen(await open("/lavoro", { theme }));
-    assert.equal(italian.h1, LAVORO.h1);
-    const english = await firstScreen(await open("/lavoro", { theme, lang: "en" }));
+    const italian = await firstScreen(await open(LAV_PATH, { theme }));
+    assert.equal(italian.h1, "Quante persone lavorano in Italia?");
+    const english = await firstScreen(await open(LAV_PATH, { theme, lang: "en" }));
     assert.equal(english.h1, english.menuQuestion);
     assert.notEqual(english.h1, italian.h1);
   }
@@ -1494,233 +1372,265 @@ check(run, "LAV-01", "l'h1 è «Come cambia il lavoro in Italia?» e in inglese 
 
 check(
   run,
-  "LAV-02",
-  "la prima frase dice, per il governo in carica e fino all'ultimo trimestre, di quanto sono cambiati occupati, disoccupati e inattivi",
+  "LAV-15",
+  "la prima frase dà il tasso di occupazione dell'Italia e dell'UE-27 nell'ultimo trimestre comune, scritto per esteso",
   async ({ open }) => {
-    for (const theme of THEMES) {
-      const page = await open("/lavoro", { theme });
-      assert.equal(await leadText(page), labourLeadText(CURRENT));
+    const italy = lavAt("employment", "IT", "T");
+    const eu = lavAt("employment", "EU27_2020", "T");
+    for (const lang of LANGS) {
+      const sentence = await readText((await open(LAV_PATH, { lang })).locator("#lavoro-intro-answer"));
+      if (lang === "it")
+        assert.equal(
+          sentence,
+          `Nel ${quarterWords(LAV_QUARTER, "it")} in Italia lavorava ${lavThe(italy)} delle persone fra 15 e 64 anni; nell’UE-27 ${lavThe(eu)}.`
+        );
+      else {
+        assert.ok(sentence.startsWith(`In the ${quarterWords(LAV_QUARTER, "en")},`), sentence);
+        assert.ok(sentence.includes(lavPercent(italy, "en")) && sentence.includes(lavPercent(eu, "en")), sentence);
+      }
     }
-    const lastQuarter = periodText(must(LABOUR_PERIODS.at(-1), "ultimo trimestre"), "it");
-    assert.ok(labourLeadText(CURRENT).includes(`al ${lastQuarter},`), "la frase arriva all'ultimo trimestre pubblicato");
-    const english = await leadText(await open("/lavoro", { lang: "en" }));
-    for (const token of labourLeadEnglishTokens(CURRENT)) assert.ok(english.includes(token), `«${token}» in «${english}»`);
-    assert.ok(english.includes(`${CURRENT.name} government`), english);
-    assert.equal(english, englishLead(labourLead(TRANSLATE_EN, "en-GB", comeVa, CURRENT.id)));
   }
 );
 
-check(
-  run,
-  "LAV-03",
-  "a 390×844 la frase, la risposta sugli occupati, il segmento delle tre serie e il grafico con la fascia del governo; nessun altro comando",
-  async ({ open }) => {
-    const page = await open("/lavoro", { width: 390, height: 844 });
-    await scrollToTop(page);
-    assert.deepEqual(await controlsInFirstScreen(page, "#come-va .come-va-series"), []);
-    // La scheda leggera (D38): domanda e risposta, il segmento «Occupati · Disoccupati · Inattivi», il grafico.
-    const layout = await layoutOf(page, null);
-    assert.ok(
-      layout.lead.bottom <= layout.answer.top && layout.answer.bottom <= layout.controls.top && layout.controls.bottom <= layout.chart.top,
-      JSON.stringify(layout)
-    );
-    assert.ok(layout.chart.top < 844 - 100, `il grafico parte a ${layout.chart.top} px`);
-    assert.ok(Math.abs(layout.chart.top - 596) <= 70, `il grafico parte a ${layout.chart.top} px, misurato a 596 dopo D38`);
-    assert.ok(layout.card.bottom - layout.card.top <= LIGHT_CARD_MAX, `la scheda è alta ${layout.card.bottom - layout.card.top} px a 390`);
-    assert.equal(await answerText(page), labourAnswer(CURRENT, "employed"));
-    assert.deepEqual(await page.locator("#come-va .come-va-series button").allInnerTexts(), ["Occupati", "Disoccupati", "Inattivi"]);
-    // Nessuna legenda a colori: una serie sola e la fascia del governo scelto. Sotto i 480 px le fasce
-    // restano senza nome (scelta del proprietario): il governo lo dicono la risposta e il cursore.
-    assert.equal(await page.locator("[data-legend]").count(), 0, "una legenda a colori");
-    assert.deepEqual(
-      (await drawnSeries(page)).map(series => series.id),
-      ["level-employed"]
-    );
-    assert.equal((await bandBoxes(page, "--band-selected")).length, 1, "la fascia del governo in carica");
-    assert.equal(await page.locator("[data-chart]").getAttribute("aria-valuetext"), `governo ${CURRENT.name}`);
-  }
-);
-
-// I nomi dei governi scritti sulle fasce, dove ci stanno (da 480 px).
-check(run, "LAV-03", "a 1280 px il grafico porta scritti i nomi dei governi sulle fasce", async ({ open }) => {
-  const page = await open("/lavoro", { width: 1280, height: 800 });
-  const names = await page.locator("[data-chart] svg text").allTextContents();
-  for (const name of [CURRENT.name, "Draghi", "Monti"]) assert.ok(names.includes(name), `«${name}» nel grafico: ${names.join(" | ")}`);
+check(run, "LAV-16", "a 390×844 il primo schermo ha h1 e frase, e prima della frase nessun comando", async ({ open }) => {
+  const page = await open(LAV_PATH, { width: 390, height: 844 });
+  const screen = await firstScreen(page);
+  assert.equal(screen.h1, "Quante persone lavorano in Italia?");
+  assert.ok(screen.answerInFirstScreen, "la frase sta nel primo schermo");
+  assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
 });
 
-check(run, "LAV-04", "il titolo della scheda dice che cosa mostra il grafico, e «occupati» porta al vocabolario", async ({ open }) => {
-  const page = await open("/lavoro");
-  assert.equal(await readText(page.locator("#come-va-title")), LAVORO.title);
-  assert.notEqual(LAVORO.title, LAVORO.h1);
-  // Il collegamento sta nel metodo, dentro «Dettagli, metodo e fonte» (D38).
-  const details = await openComeVaDetails(page);
-  const link = details.locator('a.term-link[href="/vocabolario#occupati"]');
-  assert.equal(await link.count(), 1, "il collegamento al vocabolario");
-  await link.click();
-  await page.waitForURL(url => url.pathname === "/vocabolario" && url.hash === "#occupati");
-  assert.ok((await page.locator("#occupati").count()) > 0, "la parola «occupati» esiste nel vocabolario");
+check(run, "LAV-17", "in ordine le quattro domande, numerate, senza scheda scura, poi «Continua» e le altre domande del gruppo", async ({ open }) => {
+  const page = await open(LAV_PATH, { width: 1280, height: 800 });
+  const order = ["#lavoro-intro-answer", "#tasso-occupazione", "#storia", "#donne-uomini", "#chi-non-lavora", ".related-questions"];
+  const positions = await page.evaluate(selectors => {
+    const nodes = selectors.map(selector => document.querySelector(selector));
+    return nodes.map((node, index) => {
+      const next = nodes[index + 1];
+      if (node === null) return "manca";
+      if (next === undefined) return "ultimo";
+      if (next === null) return "manca il successivo";
+      return node.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING ? "prima" : "dopo";
+    });
+  }, order);
+  assert.deepEqual(positions, [...order.slice(0, -1).map(() => "prima"), "ultimo"], `in ordine: ${order.join(", ")}`);
+  assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
+    "È sempre stato così?",
+    "Dove si concentra la distanza?",
+    "E chi non lavora?"
+  ]);
+  assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+  assert.equal(await page.locator(".related-questions .next-chapter").count(), 1, "«Continua» in fondo, con le altre domande");
 });
 
-check(run, "LAV-04", "«occupati» porta al vocabolario da «Dettagli, metodo e fonte», nel metodo della scheda", async ({ open }) => {
-  const page = await open("/lavoro");
-  const host = await page
-    .locator('a.term-link[href="/vocabolario#occupati"]')
-    .first()
-    .evaluate(node => node.closest("details")?.querySelector("summary")?.textContent.trim() ?? "");
-  assert.equal(host, "Dettagli, metodo e fonte", "il dettaglio che porta il collegamento");
-});
-
-// D38 ha tolto la vista «Dall'inizio di ogni governo»: al suo posto il segmento delle tre serie, un
-// pannello alla volta, e la risposta lo segue.
-check(
-  run,
-  "LAV-05",
-  "il segmento «Occupati · Disoccupati · Inattivi» mostra una serie alla volta, la risposta e la didascalia la seguono, la scelta va nell'indirizzo",
-  async ({ open }) => {
-    const page = await open("/lavoro", { width: 1280, height: 800 });
-    const button = (key: LabourKey): Locator => page.locator(`#come-va [data-series="${key}"]`);
-    assert.equal(await button("employed").getAttribute("aria-pressed"), "true");
-    assert.equal((await bandBoxes(page, "--band-selected")).length, 1, "un pannello solo, con la fascia del governo scelto");
-    const captions: Readonly<Record<LabourKey, string>> = {
-      // Sugli occupati la didascalia è la riga corta su due righe (66c326a7), che include anche la nota sul salto.
-      employed: "Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.",
-      unemployed: "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.",
-      inactive: "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati."
-    };
-    for (const key of ["unemployed", "inactive", "employed"] as const) {
-      await button(key).click();
-      await settle(page);
-      for (const other of LABOUR_KEYS) assert.equal(await button(other).getAttribute("aria-pressed"), String(other === key), `${other} dopo ${key}`);
-      assert.deepEqual(
-        (await drawnSeries(page)).map(series => series.id),
-        [`level-${key}`],
-        "una serie sola nel grafico"
-      );
-      assert.equal((await bandBoxes(page, "--band-selected")).length, 1, "un pannello solo");
-      assert.equal(await answerText(page), labourAnswer(CURRENT, key), `la risposta segue ${key}`);
-      assert.ok((await readText(page.locator("[data-caption]"))).startsWith(captions[key]), `la didascalia di ${key}`);
-      assert.ok((await page.locator("[data-chart]").getAttribute("aria-label"))?.startsWith(`${LABOUR_NAMES[key]} in Italia`));
-      assert.equal(
-        new URL(page.url()).searchParams.get("serie"),
-        key === "employed" ? null : key === "unemployed" ? "disoccupati" : "inattivi",
-        "la serie scelta nell'indirizzo"
-      );
-    }
-    // La frase in testa resta sulle tre serie: non dipende dal segmento.
-    assert.equal(await leadText(page), labourLeadText(CURRENT));
-  }
-);
-
-check(
-  run,
-  "LAV-06",
-  "le frecce sul grafico spostano la fascia evidenziata sul governo scelto, le righe evidenziate della tabella e l'indirizzo",
-  async ({ open }) => {
-    const page = await open("/lavoro", { width: 1280, height: 800 });
-    const monti = governmentNamed("Monti");
-    assert.equal(await page.locator("select[data-government]").count(), 0, "nessun menu dei governi (D38)");
-    assert.equal(await page.locator("[data-chart]").getAttribute("aria-valuetext"), `governo ${CURRENT.name}`);
-    assert.deepEqual([...new Set(await highlightedRows(page))], [CURRENT.name]);
-    const before = must((await bandBoxes(page, "--band-selected"))[0], "fascia del governo in carica");
-    await chooseGovernmentOnChart(page, monti);
-    const after = await bandBoxes(page, "--band-selected");
-    assert.equal(after.length, 1, "una fascia sola è evidenziata");
-    assert.ok(must(after[0], "fascia di Monti").left < before.left - 50, "la fascia si è spostata a sinistra, su Monti");
-    assert.deepEqual([...new Set(await highlightedRows(page))], ["Monti"]);
-    assert.equal(new URL(page.url()).searchParams.get("governo"), monti.id);
-  }
-);
-
-toConfirm(run, "LAV-06", "risposta della scheda e frase in cima passano alle variazioni del governo scelto", async ({ open, observe }) => {
-  const page = await open("/lavoro");
-  const monti = governmentNamed("Monti");
-  await chooseGovernmentOnChart(page, monti);
-  observe("frase", await leadText(page));
-  observe("risposta", await answerText(page));
-  assert.equal(await leadText(page), labourLeadText(monti));
-  assert.equal(await answerText(page), labourAnswer(monti, "employed"));
-});
-
-toConfirm(run, "LAV-07", "toccare una fascia del grafico evidenzia quel governo", async ({ open, observe }) => {
-  const page = await open("/lavoro", { width: 1280, height: 800 });
-  await page.locator("[data-chart]").scrollIntoViewIfNeeded();
-  const alt = [...(await bandBoxes(page, "--band-alt"))].sort((a, b) => b.right - b.left - (a.right - a.left));
-  const band = must(alt[0], "una fascia non evidenziata");
-  const x = (band.left + band.right) / 2;
-  await page.mouse.click(x, (band.top + band.bottom) / 2);
-  await settle(page);
-  const chosen = await page.locator("[data-chart]").getAttribute("aria-valuetext");
-  observe("governo scelto dopo il tocco", chosen);
-  assert.notEqual(chosen, `governo ${CURRENT.name}`);
-  const selected = await bandBoxes(page, "--band-selected");
-  assert.ok(
-    selected.some(box => box.left <= x && x <= box.right),
-    "la fascia evidenziata è quella toccata"
+// Le barre di una lista: larghezza della barra sulla larghezza della riga, in %.
+async function barShares(list: Locator): Promise<readonly number[]> {
+  return list.locator(".bar-row").evaluateAll(rows =>
+    rows.map(row => {
+      const bar = row.querySelector(".bar-row-bar");
+      const track = row.querySelector(".bar-row-track");
+      return bar && track ? (bar.getBoundingClientRect().width / track.getBoundingClientRect().width) * 100 : -1;
+    })
   );
+}
+
+check(run, "LAV-18", "domanda 1: la cifra è il tasso italiano; Italia e UE-27 su una riga da 0 a 100, distanza in punti percentuali", async ({ open }) => {
+  const page = await open(LAV_PATH, { width: 1280, height: 800 });
+  const card = page.locator("#tasso-occupazione");
+  const italy = lavAt("employment", "IT", "T");
+  const eu = lavAt("employment", "EU27_2020", "T");
+  assert.equal(await readText(card.locator(".playground-answer b")), lavPercent(italy));
+  assert.equal(await readText(card.locator(".playground-answer span")), `Persone fra 15 e 64 anni che lavorano in Italia, ${quarterLabel(LAV_QUARTER)}`);
+  const gap = round1(eu - italy);
+  assert.equal(
+    await readText(card.locator(".playground-answer small")),
+    `Nell’UE-27 ${lavThe(eu)}: ${FORMATS.it.one.format(Math.abs(gap))} punti percentuali ${gap > 0 ? "in più" : "in meno"}.`
+  );
+  assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
+  assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [lavPercent(italy), lavPercent(eu)]);
+  const shares = await barShares(card.locator(".answer-bars"));
+  assert.ok(Math.abs((shares[0] ?? 0) - italy) < 0.5 && Math.abs((shares[1] ?? 0) - eu) < 0.5, `le barre stanno sulla riga da 0 a 100: ${shares.join(", ")}`);
 });
 
-check(run, "LAV-08", "nei dettagli la tabella scorre nel suo riquadro, la didascalia sta sopra e intera, anche a 390 px", async ({ open }) => {
-  for (const width of [390, 1280]) {
-    const page = await open("/lavoro", { width, height: width === 390 ? 844 : 800 });
-    await checkValuesTable(page, LAVORO, LAVORO.tableCaption);
-    const overflow = await horizontalOverflow(page);
-    assert.equal(overflow.overflows, false, `a ${width} px la pagina scorre di lato: ${overflow.offenders.join("; ")}`);
-  }
-});
+// Le serie disegnate in un grafico della pagina, lette dall'istanza di ECharts.
+async function chartSeries(page: Page, id: string): Promise<readonly DrawnSeries[]> {
+  await page.locator(`#${id} svg`).waitFor();
+  return page.evaluate(nodeId => {
+    const node = document.getElementById(nodeId);
+    const library: unknown = Reflect.get(window, "echarts");
+    if (node === null || typeof library !== "object" || library === null || !("getInstanceByDom" in library) || typeof library.getInstanceByDom !== "function")
+      return [];
+    const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
+    if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return [];
+    const option: unknown = Reflect.apply(instance.getOption, instance, []);
+    const series: unknown = typeof option === "object" && option !== null && "series" in option ? option.series : null;
+    if (!Array.isArray(series)) return [];
+    return series.map((item: unknown) => {
+      const seriesId = typeof item === "object" && item !== null && "id" in item ? String(item.id) : "";
+      const raw: unknown = typeof item === "object" && item !== null && "data" in item ? item.data : [];
+      return { id: seriesId, data: Array.isArray(raw) ? raw.map((value: unknown) => (typeof value === "number" ? value : null)) : [] };
+    });
+  }, id);
+}
+
+// Il minimo e il massimo dell'asse dei valori di un grafico.
+async function valueAxisRange(page: Page, id: string): Promise<readonly [number, number]> {
+  return page.evaluate(nodeId => {
+    const node = document.getElementById(nodeId);
+    const library: unknown = Reflect.get(window, "echarts");
+    if (node === null || typeof library !== "object" || library === null || !("getInstanceByDom" in library) || typeof library.getInstanceByDom !== "function")
+      return [NaN, NaN] as const;
+    const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
+    if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return [NaN, NaN] as const;
+    const option: unknown = Reflect.apply(instance.getOption, instance, []);
+    const axes: unknown = typeof option === "object" && option !== null && "yAxis" in option ? option.yAxis : null;
+    const axis: unknown = Array.isArray(axes) ? axes[0] : null;
+    const read = (key: string): number => (typeof axis === "object" && axis !== null && key in axis ? Number(Reflect.get(axis, key)) : NaN);
+    return [read("min"), read("max")] as const;
+  }, id);
+}
 
 check(
   run,
-  "LAV-09",
-  "«Dettagli, metodo e fonte»: il metodo detto calcolo del portale e la regola dei governi; la fonte con i codici delle serie e la cronologia ufficiale",
+  "LAV-19",
+  "domanda 2: la variazione è in punti; la linea italiana si interrompe alla rottura di serie e il punto resta; la tabella ha tutti i trimestri",
   async ({ open }) => {
-    const page = await open("/lavoro");
-    const details = await openComeVaDetails(page);
-    const text = await allText(details.locator(".card-method-text"));
-    for (const phrase of LAVORO.method) assert.ok(text.includes(phrase), `manca «${phrase}»`);
-    assert.ok(text.includes("Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno"), text);
-    await checkSourceLine(details, LAVORO);
+    const page = await open(LAV_PATH, { width: 1280, height: 800 });
+    const card = page.locator("#storia");
+    const italy = labourRate("employment", "IT", "T");
+    let first = 0;
+    while (first < LABOUR.quarters.length && (italy[first] == null || labourRate("employment", "EU27_2020", "T")[first] == null)) first += 1;
+    const change = round1(lavAt("employment", "IT", "T") - lavAt("employment", "IT", "T", first));
+    assert.equal(await readText(card.locator(".playground-answer b")), `${signText(change)}${FORMATS.it.one.format(Math.abs(change))} punti`);
+    assert.doesNotMatch(await readText(card.locator(".playground-answer")), /\d%\s*in più/, "la variazione di un tasso non è detta in percentuale");
+    // Il grafico: l'Italia in tratti separati dalla rottura, l'UE-27 intera.
+    const lines = await chartSeries(page, "labour-total-chart");
+    const italyParts = lines.filter(line => line.id.startsWith("IT-T-"));
+    assert.equal(italyParts.length, LAV_BREAKS.length + 1, "un tratto in più per ogni rottura di serie");
+    for (const quarter of LAV_BREAKS) {
+      const at = LABOUR.quarters.indexOf(quarter);
+      const holding = italyParts.filter(line => line.data[at] != null);
+      assert.equal(holding.length, 1, `${quarter}: il valore segnalato resta, in un tratto solo`);
+      assert.equal(must(holding[0], "tratto").data[at - 1], null, `${quarter}: il tratto non lo unisce al trimestre prima`);
+    }
+    assert.equal(lines.filter(line => line.id.startsWith("EU27_2020-T-")).length, 1, "l'UE-27 non ha rotture");
+    for (const quarter of LAV_BREAKS)
+      assert.match(await readText(card.locator(".card-caption")), new RegExp(quarterLabel(quarter)), "la didascalia dice dove si interrompe");
+    // La distanza: UE-27 meno Italia, trimestre per trimestre.
+    const gap = (await chartSeries(page, "labour-gap-chart")).flatMap(line => line.data);
+    LABOUR.quarters.forEach((_, index) => {
+      const expected = round1(lavAt("employment", "EU27_2020", "T", index) - lavAt("employment", "IT", "T", index));
+      assert.ok(
+        gap.some(value => value !== null && Math.abs(value - expected) < 1e-9),
+        `distanza nel trimestre ${String(index)}`
+      );
+    });
+    const rows = card.locator('[data-labour-table="history"] tbody tr');
+    assert.equal(await rows.count(), LABOUR.quarters.length, "un trimestre per riga, tutti");
+    for (const quarter of LAV_BREAKS) {
+      const cells = (
+        await rows
+          .filter({ hasText: quarterLabel(quarter) })
+          .first()
+          .locator("th, td")
+          .allTextContents()
+      ).map(norm);
+      assert.equal(
+        cells[1],
+        `${FORMATS.it.one.format(lavAt("employment", "IT", "T", LABOUR.quarters.indexOf(quarter)))} (b)`,
+        "il valore segnalato porta il suo flag"
+      );
+    }
   }
 );
 
-check(run, "LAV-10", "a 820 e 1280 px «324 mila» e simili non vanno mai a capo fra cifra e unità, nella frase e nella risposta", async ({ open }) => {
-  for (const width of [820, 1280]) {
-    const page = await open("/lavoro", { width, height: width === 820 ? 1180 : 800 });
-    const { found, broken } = await brokenFigures(page);
-    assert.ok(found >= 3, `a ${width} px non ci sono cifre con «mila» o «mln» da misurare`);
-    assert.deepEqual(broken, [], `a ${width} px`);
-    for (const government of [governmentNamed("Monti"), governmentNamed("Conte II")]) {
-      await chooseGovernmentOnChart(page, government);
-      assert.deepEqual((await brokenFigures(page)).broken, [], `a ${width} px, governo ${government.name}`);
-    }
+check(
+  run,
+  "LAV-20",
+  "domanda 3: donne e uomini, ognuno con il proprio dato UE-27 nello stesso trimestre; i due grafici sulla stessa scala",
+  async ({ open }) => {
+    const page = await open(LAV_PATH, { width: 1280, height: 800 });
+    const card = page.locator("#donne-uomini");
+    const women = round1(lavAt("employment", "IT", "F") - lavAt("employment", "EU27_2020", "F"));
+    const men = round1(lavAt("employment", "IT", "M") - lavAt("employment", "EU27_2020", "M"));
+    assert.equal(await readText(card.locator(".playground-answer b")), `${FORMATS.it.one.format(Math.abs(women))} punti`);
+    assert.equal(
+      await readText(card.locator(".playground-answer span")),
+      `Donne, ${quarterLabel(LAV_QUARTER)}: Italia ${women < 0 ? "sotto" : "sopra"} l’UE-27 di`
+    );
+    assert.match(
+      await readText(card.locator(".playground-answer small")),
+      new RegExp(`^Uomini: Italia ${men < 0 ? "sotto" : "sopra"} l’UE-27 di ${FORMATS.it.one.format(Math.abs(men))} punti\\.`)
+    );
+    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Donne, Italia", "Donne, UE-27", "Uomini, Italia", "Uomini, UE-27"]);
+    assert.deepEqual(
+      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
+      [lavAt("employment", "IT", "F"), lavAt("employment", "EU27_2020", "F"), lavAt("employment", "IT", "M"), lavAt("employment", "EU27_2020", "M")].map(
+        value => lavPercent(value)
+      )
+    );
+    await chartSeries(page, "labour-women-chart");
+    await chartSeries(page, "labour-men-chart");
+    assert.deepEqual(
+      await valueAxisRange(page, "labour-women-chart"),
+      await valueAxisRange(page, "labour-men-chart"),
+      "la stessa altezza vuol dire lo stesso tasso"
+    );
+  }
+);
+
+check(
+  run,
+  "LAV-21",
+  "domanda 4: occupate, in cerca e inattive su 100 persone sommano a 100; il limite sul tasso di disoccupazione si legge senza aprire nulla",
+  async ({ open }) => {
+    const page = await open(LAV_PATH, { width: 390, height: 844 });
+    const card = page.locator("#chi-non-lavora");
+    const employed = lavAt("employment", "IT", "T");
+    const active = lavAt("activity", "IT", "T");
+    const looking = round1(active - employed);
+    const inactive = round1(100 - active);
+    assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
+    assert.equal(await readText(card.locator(".playground-answer b")), FORMATS.it.one.format(round1(looking + inactive)));
+    assert.deepEqual(
+      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
+      [employed, looking, inactive].map(value => FORMATS.it.one.format(value))
+    );
+    const shares = await barShares(card.locator(".answer-bars"));
+    assert.ok(Math.abs(shares.reduce((sum, share) => sum + share, 0) - 100) < 1.5, `le tre barre riempiono una riga: ${shares.join(", ")}`);
+    const callout = card.locator(".card-callout");
+    assert.ok(await callout.isVisible(), "il limite si vede senza aprire i dettagli");
+    assert.match(await readText(callout), /non è il tasso di disoccupazione/);
+    const table = card.locator('[data-labour-table="groups"] tbody tr');
+    assert.equal(await table.count(), 4, "occupate, in cerca, inattive, totale");
+    const overflow = await horizontalOverflow(page, { openAllDetails: true });
+    assert.equal(overflow.overflows, false, `a 390 px nessuno scorrimento di lato: ${overflow.offenders.join("; ")}`);
+  }
+);
+
+check(run, "LAV-22", "un link della pagina di prima (?governo=, ?serie=, #come-va-card) porta alla domanda nuova, senza parametri", async ({ open }) => {
+  for (const [path, anchor] of [
+    ["/lavoro?governo=renzi", "tasso-occupazione"],
+    ["/lavoro?serie=inattivi", "chi-non-lavora"],
+    ["/lavoro#come-va-card", "tasso-occupazione"]
+  ] as const) {
+    const page = await open(path, { width: 1280, height: 800 });
+    await settle(page);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${path}: nessun parametro`);
+    assert.equal(url.hash, `#${anchor}`, `${path}: l'ancora nuova`);
   }
 });
 
-// D38: sopra il grafico al massimo una fila di comandi. Su /lavoro è il segmento delle tre serie.
-check(run, "LAV-11", "sopra il grafico solo il segmento delle tre serie, a tutte le larghezze", async ({ open }) => {
-  for (const width of [390, 820, 1280]) {
-    const page = await open("/lavoro", { width, height: width === 820 ? 1180 : 844 });
-    assert.deepEqual(await controlsAboveChart(page), ["button[data-series]", "button[data-series]", "button[data-series]"], `a ${width} px`);
-  }
-});
-
-check(run, "LAV-12", "nessun titolo di scheda «Serie storica»", async ({ open }) => {
+check(run, "LAV-23", "nessuna causa, nessun conteggio in migliaia e nessun tasso di disoccupazione come quota su 100 persone", async ({ open }) => {
   for (const lang of LANGS) {
-    const page = await open("/lavoro", { lang });
-    const titles = await page.locator("main :is(h1, h2, h3, summary, .analysis-number)").allInnerTexts();
-    assert.ok(!titles.some(title => /serie storica|time series|historical series/i.test(title)), titles.join(" | "));
+    const page = await open(LAV_PATH, { lang });
+    const text = norm((await page.locator("#lavoro, main .question-thread").allTextContents()).join(" "));
+    assert.doesNotMatch(text, /perché|per colpa|grazie a|covid|pandemi|crisi|because|thanks to|crisis/i);
+    assert.doesNotMatch(text, /\d\s?(mila|mln|thousand|million)\b/, "nessun conteggio di persone: la pagina parla di tassi");
+    assert.doesNotMatch(text, /governo|government/i, "la risposta non dipende dai governi");
   }
-});
-
-check(run, "LAV-13", "a 390 px la didascalia della tabella non è tagliata, qualunque serie sia scelta", async ({ open }) => {
-  const page = await open("/lavoro", { width: 390, height: 844 });
-  await checkValuesTable(page, LAVORO, LAVORO.tableCaption);
-  await page.locator('#come-va [data-series="inactive"]').click();
-  await settle(page);
-  assert.equal(await readText(page.locator("[data-table-caption]")), LAVORO.tableCaption);
-  const clipped = await page
-    .locator("[data-table-caption]")
-    .evaluate(node => node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
-  assert.equal(clipped, false);
 });
 
 // ─── CRE ─────────────────────────────────────────────────────────────────────────────────────

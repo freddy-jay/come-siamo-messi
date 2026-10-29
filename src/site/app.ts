@@ -122,6 +122,8 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("debt")?.render();
   // /crescita (src/site/growth-page.ts): il tema cambia i colori del grafico del ritorno al 2008.
   context.playgrounds.get("growth")?.render();
+  // /lavoro (src/site/labour-page.ts): il tema cambia i colori dei suoi quattro grafici.
+  context.playgrounds.get("labour")?.render();
   if (elements.wealthPlayground) context.playgrounds.get("wealth")?.render();
   // La riga «Dove ti collochi?» disegna anche lei dei grafici, e l'interruttore euro/quota non la
   // toccava perché i suoi numeri non dipendono dalla rivalutazione. Il tema sì: qui c'è perché ci
@@ -598,6 +600,35 @@ async function initializeGrowth(context: AppContext): Promise<void> {
   }
 }
 
+// /lavoro sul modello A2, come /crescita: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
+// modulo della pagina (import(), solo qui) disegna i quattro grafici a linee e scrive le tabelle dei
+// dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
+async function initializeLabour(context: AppContext): Promise<void> {
+  try {
+    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
+    const { createLabourController, restoreLabourLocation } = await import("./labour-page.ts");
+    const snapshot = await data;
+    const page = createLabourController(snapshot);
+    context.playgrounds.set("labour", page);
+    bindEvents(context);
+    page.render();
+    restoreLabourLocation();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    // Le frasi e le barre restano quelle scritte nell'HTML; i riquadri dei grafici non aspettano più e
+    // dicono che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // accende initialize().
+    for (const panel of document.querySelectorAll("#contenuto .chart-panel[aria-busy]")) {
+      const chart = panel.querySelector(".chart-panel-chart");
+      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+      panel.removeAttribute("aria-busy");
+    }
+    throw error;
+  }
+}
+
 async function initializeTaxes(context: AppContext): Promise<void> {
   // Lo scontrino è un modulo della sola /le-mie-tasse (page-start.ts lo precarica).
   const [accounts, { bindTaxReceipt, renderTaxReceipt }] = await Promise.all([
@@ -727,6 +758,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "growth":
         await initializeGrowth(context);
+        break;
+      case "labour":
+        await initializeLabour(context);
         break;
       case "wealth":
         await initializeWealth(context);
@@ -909,8 +943,9 @@ async function initializeRegions(): Promise<void> {
 
 void initializeRegions();
 
-// Pagine "Come va l'Italia?" (lavoro, crescita, pressione fiscale): un solo modulo, montato
-// sull'elemento [data-come-va] con lo snapshot Eurostat, come per Europa e Regioni.
+// /pressione-fiscale, l'ultima pagina "Come va l'Italia?" (lavoro e crescita sono passate al modello A2,
+// con un modulo ciascuna): montata sull'elemento [data-come-va] con lo snapshot Eurostat, come Europa e
+// Regioni.
 async function initializeComeVa(): Promise<void> {
   const root = document.querySelector("[data-come-va]");
   if (!root) return;
@@ -929,7 +964,7 @@ async function initializeComeVa(): Promise<void> {
     });
   } catch (error) {
     console.error(error);
-    root.textContent = t`I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
+    root.textContent = t`I dati sulla pressione fiscale non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
     root.setAttribute("role", "alert");
   } finally {
     // L'attesa finisce comunque: disegnata la scheda, o scritto l'avviso, la sagoma non tiene più

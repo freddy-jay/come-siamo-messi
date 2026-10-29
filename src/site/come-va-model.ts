@@ -1,9 +1,9 @@
-// Il modello puro di /lavoro e /pressione-fiscale (e dei trimestri e delle parole che usa anche
-// /crescita, src/site/growth-model.ts): periodi, governi, le parole dei
+// Il modello puro di /pressione-fiscale (e dei trimestri e delle parole che usano anche /crescita e
+// /lavoro, src/site/growth-model.ts e src/site/labour-model.ts): periodi, governi, le parole dei
 // numeri e le frasi d'apertura. Niente DOM e niente stato: lo usano come-va.ts nel browser,
 // scripts/build-leads.ts per scrivere la frase nell'HTML (D33) e i test. La frase scritta
 // nell'HTML e quella riscritta nel browser escono così dalla stessa funzione.
-import { assertNever, must } from "./errors.ts";
+import { must } from "./errors.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import type { CardFigure } from "./leads.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
@@ -115,31 +115,25 @@ export function sharedEnd(lines: readonly (readonly (number | null)[])[], end: n
 // I formattatori e le frasi brevi delle tre pagine, con la lingua passata da chi chiama.
 export interface ComeVaWords {
   readonly one: NumberFormat;
-  readonly whole: NumberFormat;
   readonly tick: NumberFormat;
   readonly sign: (value: number) => string;
-  readonly people: (value: number) => string;
-  readonly peopleDelta: (value: number) => string;
-  readonly axisPeople: (value: number) => string;
   readonly percent: (value: number) => string;
   readonly percentDelta: (value: number) => string;
   readonly periodLabel: (period: Period) => string;
-  readonly glossedPeriod: (period: Period) => string;
   readonly governmentName: (government: Government) => string;
   readonly ofArticle: (value: number) => string;
   readonly fromPercent: (value: number) => string;
   readonly toPercent: (value: number) => string;
+  // «il 63,2%», «l’8,0%», «lo 0,5%»: l'articolo davanti a una percentuale, vuoto in inglese.
+  readonly thePercent: (value: number) => string;
 }
 
 export function comeVaWords(t: Translate, locale: string): ComeVaWords {
   const number = (digits: number): NumberFormat => numberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
   const one = number(1),
-    whole = number(0),
     // Le tacche: interi quando lo sono, un decimale quando serve ("97,5", mai "97.5").
     tick = numberFormat(locale, { maximumFractionDigits: 1 });
   const sign = (value: number): string => (value > 0 ? "+" : value < 0 ? "−" : "±");
-  const people = (value: number): string =>
-    Math.abs(value) >= 1000 ? t`${one.format(Math.abs(value) / 1000)}\u00a0mln` : t`${whole.format(Math.abs(value))}\u00a0mila`;
   const percent = (value: number): string => `${one.format(value)}%`;
   const periodLabel = (period: Period): string => (period.quarter ? t`T${period.quarter} ${period.year}` : String(period.year));
   // L'articolo segue la pronuncia del numero: «dallo 0,9%», «dall’8%», «dal 41,7%», e così «al» e
@@ -158,31 +152,11 @@ export function comeVaWords(t: Translate, locale: string): ComeVaWords {
   };
   return {
     one,
-    whole,
     tick,
     sign,
-    people,
-    peopleDelta: value => `${sign(value)}${people(value)}`,
-    axisPeople: value => (Math.abs(value) >= 1000 ? t`${tick.format(value / 1000)}\u00a0mln` : t`${whole.format(value)}\u00a0mila`),
     percent,
     percentDelta: value => `${sign(value)}${one.format(Math.abs(value))}%`,
     periodLabel,
-    // «T3 2022» spiegato la prima volta che si incontra, nella frase d'apertura.
-    glossedPeriod: period => {
-      switch (period.quarter) {
-        case 1:
-          return t`${periodLabel(period)} (il primo trimestre, da gennaio a marzo)`;
-        case 2:
-          return t`${periodLabel(period)} (il secondo trimestre, da aprile a giugno)`;
-        case 3:
-          return t`${periodLabel(period)} (il terzo trimestre, da luglio a settembre)`;
-        case 4:
-          return t`${periodLabel(period)} (il quarto trimestre, da ottobre a dicembre)`;
-        case null:
-        default:
-          return periodLabel(period);
-      }
-    },
     governmentName: government => t`governo ${government.name}`,
     ofArticle: value => {
       if (!locale.startsWith("it")) return "";
@@ -190,8 +164,26 @@ export function comeVaWords(t: Translate, locale: string): ComeVaWords {
       return kind === "o" ? "dello " : kind === "elided" ? "dell’" : "del ";
     },
     fromPercent: value => articled(value, ["dallo ", "dall’", "dal "]),
-    toPercent: value => articled(value, ["allo ", "all’", "al "])
+    toPercent: value => articled(value, ["allo ", "all’", "al "]),
+    thePercent: value => articled(value, ["lo ", "l’", "il "])
   };
+}
+
+// Il trimestre per esteso, nella frase d'apertura: «primo trimestre 2000» (/crescita, /lavoro).
+export function quarterName(t: Translate, period: Period): string {
+  switch (period.quarter) {
+    case 1:
+      return t`primo trimestre ${period.year}`;
+    case 2:
+      return t`secondo trimestre ${period.year}`;
+    case 3:
+      return t`terzo trimestre ${period.year}`;
+    case 4:
+      return t`quarto trimestre ${period.year}`;
+    case null:
+    default:
+      return String(period.year);
+  }
 }
 
 // --- i calcoli delle risposte --------------------------------------------------------------------
@@ -218,25 +210,6 @@ function chosen(snapshot: ComeVaSnapshot, governmentId: string | null): Governme
 }
 
 // --- le frasi d'apertura ------------------------------------------------------------------------
-// /lavoro: di quanto sono cambiati occupati, disoccupati e inattivi durante il governo.
-export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): Lead | null {
-  const words = comeVaWords(t, locale);
-  const L = snapshot.labour,
-    periods = L.quarters.map(quarterPeriod);
-  const government = chosen(snapshot, governmentId);
-  const span = governmentSpan(snapshot.governments, periods, government);
-  if (!span) return null;
-  const delta = (key: "employed" | "unemployed" | "inactive"): number =>
-    must(L[key][span.end], `${key} all'ultimo periodo`) - must(L[key][span.base], `${key} al punto zero`);
-  const say = (value: number, still: string): string => (value > 0 ? t`${words.people(value)} in più` : value < 0 ? t`${words.people(value)} in meno` : still);
-  const range = t`dal ${words.glossedPeriod(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
-  return {
-    intro: t`Con il ${words.governmentName(government)}, ${range},`,
-    answer: t`gli occupati sono ${say(delta("employed"), t`rimasti fermi`)}, i disoccupati ${say(delta("unemployed"), t`fermi`)} e gli inattivi ${say(delta("inactive"), t`fermi`)}.`,
-    more: ""
-  };
-}
-
 // /pressione-fiscale: da quanto a quanto è passata la pressione fiscale durante il governo, in
 // «punti percentuali» la prima volta (D36), e l’UE-27.
 export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot, governmentId: string | null = null): Lead | null {
@@ -292,70 +265,6 @@ export function taxCaption(t: Translate, snapshot: ComeVaSnapshot, governmentId:
 export interface ComeVaFigures {
   readonly answer: CardFigure | null;
   readonly readout: readonly CardFigure[];
-}
-
-// Le tre serie di /lavoro: la chiave è anche il nome del campo dello snapshot.
-export type LabourKey = "employed" | "unemployed" | "inactive";
-export const LABOUR_KEYS: readonly LabourKey[] = ["employed", "unemployed", "inactive"];
-
-// Il nome di una serie di /lavoro, come lo dice la scheda.
-export function labourName(t: Translate, key: LabourKey): string {
-  switch (key) {
-    case "employed":
-      return t`Occupati`;
-    case "unemployed":
-      return t`Disoccupati`;
-    case "inactive":
-      return t`Inattivi`;
-    default:
-      return assertNever(key, "serie di /lavoro");
-  }
-}
-
-// /lavoro: la risposta è la serie scelta nella scheda (gli occupati alla prima resa), le altre due
-// di contorno. Nella nota la variazione in percentuale: +987 mila e −804 mila valgono +4,4% e
-// −39,1% di basi molto diverse (sempre positive, quindi la percentuale è lecita).
-export function labourFigures(
-  t: Translate,
-  locale: string,
-  snapshot: ComeVaSnapshot,
-  governmentId: string | null = null,
-  key: LabourKey = "employed"
-): ComeVaFigures {
-  const words = comeVaWords(t, locale);
-  const L = snapshot.labour,
-    periods = L.quarters.map(quarterPeriod);
-  const government = chosen(snapshot, governmentId);
-  const span = governmentSpan(snapshot.governments, periods, government);
-  if (!span) return { answer: null, readout: [] };
-  const when = t`dal ${words.periodLabel(must(periods[span.base], "punto zero"))} al ${words.periodLabel(must(periods[span.end], "ultimo periodo"))}`;
-  const figure = (item: LabourKey): CardFigure => {
-    const base = must(L[item][span.base], `${item} al punto zero`),
-      delta = must(L[item][span.end], `${item} all'ultimo periodo`) - base;
-    return {
-      label: t`${labourName(t, item)}, ${words.governmentName(government)}, ${when}`,
-      value: words.peopleDelta(delta),
-      note: base > 0 ? t`${words.percentDelta((delta / base) * 100)} rispetto al ${words.periodLabel(must(periods[span.base], "punto zero"))}` : ""
-    };
-  };
-  return { answer: figure(key), readout: LABOUR_KEYS.filter(item => item !== key).map(figure) };
-}
-
-// La didascalia della scheda di /lavoro (D38): chi è contato, la fonte, il calcolo del portale e
-// come si sceglie il governo (la prima scheda toccabile della pagina lo dice, guida 04).
-export function labourCaption(t: Translate, key: LabourKey): string {
-  const who =
-    key === "employed"
-      ? t`Occupati da 15 a 64 anni, dati Eurostat destagionalizzati.`
-      : key === "unemployed"
-        ? t`Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.`
-        : t`Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.`;
-  // Sugli occupati il grafico porta anche la nota sul salto più ampio (chart-notes.ts): la riga dice
-  // che anche quella è un calcolo del portale, in due righe a 390px (la scheda resta sotto i 660px);
-  // «destagionalizzati» sta nel metodo dei dettagli.
-  return key === "employed"
-    ? t`Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.`
-    : `${who} ${t`Scegli la fascia di un governo; la variazione è un calcolo del portale.`}`;
 }
 
 // /pressione-fiscale: Italia e UE-27 sugli stessi anni (D38), l'ultimo è quello che hanno tutti e

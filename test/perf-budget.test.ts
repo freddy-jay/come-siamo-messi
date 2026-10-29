@@ -62,6 +62,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /crescita sul modello A2 (29 ottobre 2026): growth-page.js con growth-model.js, come-va-model.js,
   // chart-frame.js e answer-bars.js, 10,9 KB (prima la pagina caricava come-va.js, tetto 18 KB).
   "/growth-page.js": 11 * KB,
+  // /lavoro sul modello A2 (29 ottobre 2026): labour-page.js con labour-model.js, come-va-model.js,
+  // chart-frame.js e answer-bars.js, 8,7 KB (prima la pagina caricava come-va.js, tetto 18 KB).
+  "/labour-page.js": 9 * KB,
   "/app/execution.js": 3 * KB,
   // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,

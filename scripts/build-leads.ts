@@ -22,7 +22,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { labourCaption, labourFigures, labourLead, taxCaption, taxFigures, taxLead } from "../src/site/come-va-model.ts";
+import { taxCaption, taxFigures, taxLead } from "../src/site/come-va-model.ts";
 import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
 import {
   type CardFigure,
@@ -92,6 +92,7 @@ import {
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
+import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -179,10 +180,10 @@ function debtLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale, lang }: LeadContext) => read(t, moneyFormatters(locale), lang, debtData())?.[key] ?? null]));
 }
 
-// /crescita sul modello A2, come il debito: frasi, cifre, larghezze e classi delle barre da growthTexts,
-// growthWidths e growthClasses di src/site/growth-model.ts, che usa anche il browser. Le chiavi si
-// leggono in italiano.
-function growthLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
+// /crescita e /lavoro sul modello A2, come il debito: frasi, cifre, larghezze e classi delle barre da
+// come-va.json, con le funzioni di src/site/growth-model.ts e src/site/labour-model.ts, che usa anche
+// il browser. Le chiavi si leggono in italiano.
+function comeVaLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): ComeVaSnapshot => snapshot("come-va.json", isComeVaSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
@@ -190,7 +191,9 @@ function growthLeads(read: (t: Translate, locale: string, data: ComeVaSnapshot) 
 
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
-  ...growthLeads(growthTexts),
+  ...comeVaLeads(growthTexts),
+  // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
+  ...comeVaLeads(labourTexts),
   pensions: ({ t, locale }) => pensionsLead(t, moneyFormatters(locale), snapshot("pensions.json", isPensionsSnapshot)),
   ...debtLeads(debtTexts),
   wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
@@ -210,10 +213,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   income: ({ t, locale }) => incomeLead(t, locale, snapshot("income.json", isIncomeSnapshot)),
   "income-detail": ({ t }) => incomeLeadDetail(t, snapshot("income.json", isIncomeSnapshot)),
-  // /lavoro, /pressione-fiscale: il governo e il periodo in tondo, la risposta in grassetto e il
-  // confronto UE-27 dopo, per il governo in carica (l'ultimo della cronologia).
-  "labour-intro": ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
-  labour: ({ t, locale }) => labourLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
+  // /pressione-fiscale: il governo e il periodo in tondo, la risposta in grassetto e il confronto UE-27
+  // dopo, per il governo in carica (l'ultimo della cronologia).
   "tax-intro": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.intro ?? null,
   tax: ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.answer ?? null,
   "tax-more": ({ t, locale }) => taxLead(t, locale, snapshot("come-va.json", isComeVaSnapshot))?.more ?? null,
@@ -271,9 +272,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
   "litre-product": context => journeyFigures(context)?.litre.product ?? null,
   "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
-  // /lavoro, /pressione-fiscale: la scheda del governo in carica, dentro la sua sagoma.
-  ...cardLeads("labour-card", ({ t, locale }) => labourFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
-  "labour-caption": ({ t }) => labourCaption(t, "employed"),
   // /pressione-fiscale: la scheda leggera (D38), risposta e didascalia sotto il grafico.
   ...lightCardLeads("tax-card", ({ t, locale }) => taxFigures(t, locale, snapshot("come-va.json", isComeVaSnapshot)).answer),
   "tax-caption": ({ t }) => taxCaption(t, snapshot("come-va.json", isComeVaSnapshot)),
@@ -321,14 +319,15 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])),
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
-  ...growthLeads((_t, _locale, data) => growthWidths(data))
+  ...comeVaLeads((_t, _locale, data) => growthWidths(data)),
+  ...comeVaLeads((_t, _locale, data) => labourWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita, dove la riga
 // dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
-  ...growthLeads((_t, _locale, data) => growthClasses(data))
+  ...comeVaLeads((_t, _locale, data) => growthClasses(data))
 };
 
 function europeSpendingFor(): ReturnType<typeof spendingComparison> {

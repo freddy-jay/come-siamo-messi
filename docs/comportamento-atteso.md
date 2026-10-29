@@ -67,7 +67,7 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 - **SITO-10.** Stesso gesto su una pagina con grafici → i grafici si ridisegnano nei colori del tema nuovo: il colore della serie principale nell'SVG cambia [CLAUDE.md; README DS; #31; richiesta].
 - **SITO-11.** A ogni larghezza → è visibile un solo interruttore del tema. Da 992 px sta nella barra accanto a IT/EN [CLAUDE.md]; sotto i 992 px sta dentro il pannello del menu, con l'etichetta scritta («Pagina scura» o «Pagina chiara») (da confermare). (selettore: `.theme-switch-header`, `.theme-switch-panel`)
 - **SITO-12.** Primo caricamento senza scelta salvata, con il dispositivo in tema scuro (`emulateMedia({ colorScheme: "dark" })`) → la pagina è scura già al primo disegno, senza lampo bianco. Dopo il primo tocco sull'interruttore la scelta salvata vince sul dispositivo [CLAUDE.md; README DS].
-- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], /lavoro e /pressione-fiscale, e /crescita, dove l'elenco dei 27 paesi aperto resta aperto. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
+- **SITO-13.** Fare una scelta in una pagina, poi cambiare tema → la pagina si ridisegna e tiene le scelte del lettore [CLAUDE.md]: anche /regioni ed /europa, che si rimontano ma rileggono la scelta dall'indirizzo [D30; #40], /pressione-fiscale, e /crescita e /lavoro, dove l'elenco dei 27 paesi o la tabella dei valori aperti restano aperti. Il riquadro europeo di /debito-pubblico, che non scrive l'indirizzo, torna alle scelte iniziali: comportamento dichiarato [#40].
 - **SITO-14.** Cambiare tema, poi ridimensionare 1280 → 390 → 1280 px su /regioni, /europa e /lavoro → nessun errore in console, in particolare nessun «Cannot read properties of null (reading 'getWidth')» [#31].
 
 ### Lingua
@@ -323,28 +323,26 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ## Lavoro (`/lavoro`)
 
+Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`, «Lavoro»): l'apertura con la risposta, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive `scripts/build-leads.ts` da `src/site/labour-model.ts`; i quattro grafici a linee e le tabelle dei dettagli li disegna `src/site/labour-page.ts`. Una fonte sola, i tassi Eurostat `lfsi_emp_q` di `come-va.json` (destagionalizzati, 15-64 anni, in % della popolazione della stessa età: occupazione `EMP_LFS` e attività `ACT`, Italia e UE-27, totale, donne e uomini); differenze in punti, distanza e composizione su 100 persone sono calcoli del portale. Ritirati con il modello A2 i controlli della scheda per governo e dei conteggi in migliaia: LAV-02, LAV-03, LAV-04, LAV-05, LAV-06, LAV-07, LAV-08, LAV-09, LAV-10, LAV-11, LAV-12, LAV-13 e LAV-14.
+
 ### All'apertura
 
-- **LAV-01.** Aprire la pagina → l'`h1` è «Come cambia il lavoro in Italia?» [#37].
-- **LAV-02.** Leggere la prima frase → «Con il governo <nome>, dal T<n> <anno> (il <n-esimo> trimestre, da <mese> a <mese>) al T<n> <anno>, gli occupati sono <quanti> in più (o in meno), i disoccupati <quanti> in più (o in meno) e gli inattivi <quanti> in più (o in meno).», sul governo in carica e fino all'ultimo trimestre pubblicato (con i dati della #34: fino al T2 2026) [#37; #34]. (selettore: `[data-come-va-lead]`)
-- **LAV-03.** Prima schermata a 390×844 → sotto la frase la scheda: domanda, risposta sulla serie scelta, il segmento «Occupati · Disoccupati · Inattivi» (unico comando), il grafico con una serie sola e la fascia del governo, nessuna legenda (grafico da circa 596 px, scheda 666 px); da 480 px i nomi dei governi sono scritti sulle fasce [D38] [#37; D26].
-- **LAV-04.** Leggere il titolo della scheda → «Quante persone lavorano, cercano lavoro o non lo cercano?», che dice che cosa mostra il grafico [#37; rev. #24]. «occupati» porta al vocabolario dal metodo, dentro «Dettagli, metodo e fonte» [#33; D38].
+- **LAV-01.** Aprire la pagina → l'`h1` è «Quante persone lavorano in Italia?» [#37; consegna, Lavoro].
+- **LAV-15.** Leggere la prima frase → «Nel <n-esimo> trimestre <anno> in Italia lavorava il <p>% delle persone fra 15 e 64 anni; nell’UE-27 il <q>%.», con l'articolo che segue la pronuncia (il, l’, lo), sull'ultimo trimestre in cui ci sono tutte le serie della pagina (con lo snapshot di oggi il secondo trimestre 2026: 63,2% e 71,2%) [consegna, Lavoro]. (selettore: `#lavoro-intro-answer`)
+- **LAV-16.** Prima schermata a 390×844 → `h1` e frase; prima della frase nessun comando [consegna, condizioni comuni].
+- **LAV-17.** Scorrere la pagina → «Domanda 1 di 4» … «Domanda 4 di 4»: la prima risponde alla domanda dell'`h1` accanto alla frase, poi «È sempre stato così?», «Dove si concentra la distanza?», «E chi non lavora?»; nessuna scheda scura; in fondo «Continua» e le altre domande del gruppo [modello A2].
 
-### Controlli
+### Le quattro domande
 
-- **LAV-05.** Premere una voce del segmento «Occupati · Disoccupati · Inattivi» → il grafico mostra solo quella serie, la risposta e la didascalia la seguono, la voce ha `aria-pressed="true"` ed entra nell'indirizzo (`?serie=`); la frase in testa resta sulle tre [D38]. (selettore: `[data-series]`) (Riscritto con D38: la vista «Dall'inizio di ogni governo» è stata tolta.)
-- **LAV-06.** Scegliere un governo sul grafico (frecce o tocco) → la fascia di quel governo si evidenzia, le righe della tabella lo seguono, `?governo=` [D38]; risposta della scheda e frase in cima passano alle variazioni di quel governo (da confermare). (selettore: `[data-chart]` con `aria-valuetext`)
-- **LAV-07.** Toccare una fascia del grafico → quel governo si evidenzia, come con le frecce sul grafico (da confermare).
-- **LAV-08.** Aprire «Dettagli, metodo e fonte» → la tabella scorre dentro il suo riquadro e la didascalia sta sopra, intera, anche a 390 px [#30].
-- **LAV-09.** Aprire «Dettagli, metodo e fonte» → il metodo delle variazioni detto calcolo del portale e la regola dei governi; nel piede «Fonte: Eurostat, indagine sulle forze di lavoro · lfsi_emp_q ↗ · une_rt_q ↗ · lfsq_igan ↗ · Governi: cronologia ufficiale ↗» [#37; CLAUDE.md; D38].
-- **LAV-10.** Leggere le cifre della risposta e della frase a 820 e 1280 px → «324 mila», «804 mila» e simili non vanno mai a capo fra cifra e unità [#35 c.1; #31].
-- **LAV-14.** Serie «Occupati» → sul grafico c'è una sola nota sul salto più ampio fra due trimestri consecutivi: «T<n> <anno>: <±n,n mln> in un trimestre» (con lo snapshot di oggi «T2 2020: −1,0 mln in un trimestre»); il trimestre e la cifra sono quelli di `come-va.json` (differenza degli occupati di due trimestri di fila, persone in migliaia, scritte in milioni con un decimale), e nessun'altra nota nella pagina; la didascalia (su due righe) dice «variazione e nota: calcolo del portale» e il nome del grafico ripete la nota per esteso; la nota non dice una causa; scegliendo i disoccupati o gli inattivi la nota non c'è [#53; AGENTS.md p.3].
+- **LAV-18.** Domanda 1 → la cifra è il tasso di occupazione italiano; la nota dà l'UE-27 e la distanza in «punti percentuali»; sotto, Italia e UE-27 su una riga che va da 0 a 100 persone su 100, la stessa scala per tutte e due [consegna, Lavoro]. (selettore: `#tasso-occupazione`)
+- **LAV-19.** Domanda 2 → la cifra è la variazione del tasso italiano dal primo trimestre comune all'ultimo, in punti («+5,8 punti»), mai in percentuale; il grafico disegna Italia e UE-27, il secondo la distanza UE-27 meno Italia trimestre per trimestre; dove Eurostat segnala una rottura di serie (oggi il T1 2018 italiano, flag «b») la linea si interrompe prima di quel trimestre e il punto resta, vuoto, e la didascalia lo dice; «I valori, trimestre per trimestre» ha tutti i trimestri, con «(b)» accanto al valore segnalato [consegna, Lavoro; data-plan]. (selettore: `#storia`)
+- **LAV-20.** Domanda 3 → donne e uomini, ognuno confrontato con il dato UE-27 dello stesso sesso nello stesso trimestre: la cifra è la distanza fra le donne («Italia sotto l’UE-27 di … punti»), la nota quella fra gli uomini; quattro barre su 0-100; i due grafici (donne, uomini) hanno la stessa scala [consegna, Lavoro]. (selettore: `#donne-uomini`)
+- **LAV-21.** Domanda 4 → su 100 persone fra 15 e 64 anni in Italia: occupate (il tasso di occupazione), in cerca di lavoro (attività meno occupazione) e inattive (100 meno attività), che sommano a 100 entro l'arrotondamento; la cifra è quante non lavorano; il riquadro che dice che la quota in cerca di lavoro non è il tasso di disoccupazione si legge senza aprire nulla; nei dettagli la tabella mette accanto l'UE-27; a 390 px nessuno scorrimento di lato [consegna, Lavoro; data-plan]. (selettore: `#chi-non-lavora`)
+- **LAV-22.** Aprire un link della pagina di prima (`?governo=renzi`, `?serie=inattivi`, `#come-va-card`) → la pagina porta alla domanda nuova (`#tasso-occupazione`, o `#chi-non-lavora` per disoccupati e inattivi) e l'indirizzo resta senza parametri [consegna: le ancore pubbliche si migrano in modo esplicito].
 
 ### Da non vedere mai
 
-- **LAV-11.** Sopra il grafico altri comandi oltre al segmento delle tre serie [D38].
-- **LAV-12.** Il titolo di scheda «Serie storica» [rev. #24].
-- **LAV-13.** La didascalia di una tabella tagliata a 390 px, qualunque serie sia scelta (come «Il governo di o» su /crescita prima della #30) [#30].
+- **LAV-23.** Una causa («perché», «per colpa», «grazie a», «crisi», «covid»), un conteggio di persone in migliaia o milioni, un governo, o il tasso di disoccupazione sommato alle quote su 100 persone [AGENTS.md p.3; consegna, Lavoro].
 
 ## Regioni (`/regioni`)
 
@@ -730,7 +728,7 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 
 - SITO-11: sotto i 992 px l'interruttore del tema sta nel pannello del menu, con l'etichetta scritta.
 - SITO-16: la home inglese: il link EN della home porta a `/en/` (barra finale), il documento dice `/en` (in produzione `trailingSlash: false` la riporta a `/en`) [CLAUDE.md].
-- SITO-13: /lavoro e /pressione-fiscale tengono le scelte dopo un cambio di tema.
+- SITO-13: /pressione-fiscale tiene le scelte dopo un cambio di tema.
 - SITO-20: le righe chiuse dei gruppi nel pannello dicono quante pagine contengono.
 - SITO-21: col pannello aperto la pagina sotto non scorre e non prende il fuoco.
 - SITO-22: allargando a 992 px il pannello aperto si chiude.
@@ -746,8 +744,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-53: il nome accessibile «Tutti gli anni, scelto il <anno>».
 - SITO-54: il confronto parte dall'anno prima; in «A» gli anni fino a «Da» sono disattivati.
 - SITO-57: `?euro=oggi` non passa alle altre pagine.
-- LAV-06: tessere e frase in cima seguono il governo scelto.
-- LAV-07: il tocco su una fascia evidenzia il governo.
 - REG-13: la frase che avverte che la spesa dello Stato non si confronta con le schede sopra.
 - EUR-06: il passaggio automatico all'ultimo anno comune, con l'avviso.
 - EUR-08: la misura che torna alla quota sul PIL, con l'avviso.

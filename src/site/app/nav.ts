@@ -110,8 +110,8 @@ export const NAV_LINKS = [
     href: "/lavoro",
     group: "stato",
     label: t`Lavoro`,
-    question: t`Come cambia il lavoro in Italia?`,
-    blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
+    question: t`Quante persone lavorano in Italia?`,
+    blurb: t`Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.`
   },
   {
     href: "/crescita",

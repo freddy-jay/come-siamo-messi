@@ -60,6 +60,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   pensions: { file: "src/site/app.ts", fn: "initializePensions" },
   debt: { file: "src/site/app.ts", fn: "initializeDebt" },
   growth: { file: "src/site/app.ts", fn: "initializeGrowth" },
+  labour: { file: "src/site/app.ts", fn: "initializeLabour" },
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },

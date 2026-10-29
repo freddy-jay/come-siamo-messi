@@ -118,6 +118,8 @@
   "inequality-model.js",
   "insights-model.js",
   "irpef.js",
+  "labour-model.js",
+  "labour-page.js",
   "lavoro.html",
   "le-mie-tasse.html",
   "leads.js",

@@ -12,6 +12,8 @@ import {
   queryUrl,
   SOURCE_DATASETS,
   GEOS,
+  LABOUR_GEOS,
+  LABOUR_SEXES,
   type CsvByDataset
 } from "../scripts/sync-come-va.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "../scripts/sync-analyses.ts";
@@ -99,17 +101,38 @@ void test("buildSnapshot rifiuta serie tronche e valida quella pubblicata", asyn
     validateSnapshot(snapshot);
   });
   // Lo snapshot rotto viene ricostruito con gli spread, non con una mutazione sul posto: gli
-  // array dello snapshot valido sono readonly, e la sola forma "rotta" che serve qui è un
-  // buco nella serie employed. isComeVaSnapshot resta un controllo superficiale (chiavi e
-  // array presenti), quindi lo restringe di nuovo senza nasconderne la forma con un cast.
+  // array dello snapshot valido sono readonly. Un buco nel tasso di occupazione italiano non passa
+  // (l'Italia non ha trimestri mancanti), e nemmeno occupati sopra le forze di lavoro.
+  // isComeVaSnapshot resta un controllo superficiale, quindi lo restringe di nuovo senza cast.
+  const italyEmployment = snapshot.labour.employment.IT;
   const broken: unknown = {
     ...snapshot,
-    labour: { ...snapshot.labour, employed: snapshot.labour.employed.map((value, index) => (index === 3 ? null : value)) }
+    labour: {
+      ...snapshot.labour,
+      employment: {
+        ...snapshot.labour.employment,
+        IT: { ...italyEmployment, T: { ...italyEmployment.T, values: italyEmployment.T.values.map((value, index) => (index === 3 ? null : value)) } }
+      }
+    }
   };
   if (!isComeVaSnapshot(broken)) throw new SnapshotShapeError(COME_VA_PATH, "Fixture rotta non nella forma attesa");
   assert.throws(() => {
     validateSnapshot(broken);
-  }, /employed/);
+  }, /employment IT T/);
+  const above: unknown = {
+    ...snapshot,
+    labour: {
+      ...snapshot.labour,
+      employment: {
+        ...snapshot.labour.employment,
+        IT: { ...italyEmployment, T: { ...italyEmployment.T, values: italyEmployment.T.values.map(value => (value === null ? null : 99)) } }
+      }
+    }
+  };
+  if (!isComeVaSnapshot(above)) throw new SnapshotShapeError(COME_VA_PATH, "Fixture rotta non nella forma attesa");
+  assert.throws(() => {
+    validateSnapshot(above);
+  }, /Occupati sopra le forze di lavoro/);
   const shifted: unknown = {
     ...snapshot,
     governments: snapshot.governments.map((government, index) => (index === 2 ? { ...government, end: "2008-05-09" } : government))
@@ -121,7 +144,7 @@ void test("buildSnapshot rifiuta serie tronche e valida quella pubblicata", asyn
   const csv: CsvByDataset = Object.fromEntries(
     SOURCE_DATASETS.map((spec): [string, string] => [spec.id, "DATAFLOW,LAST UPDATE,geo,TIME_PERIOD,OBS_VALUE\nx,07/09/26 11:00:00,IT,2009-Q1,1"])
   );
-  assert.throws(() => buildSnapshot(csv), /Copertura|Trimestri|Serie/);
+  assert.throws(() => buildSnapshot(csv), /Copertura|Trimestri|Serie|mancanti/);
 });
 
 void test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia dei governi di analyses.json", async () => {
@@ -135,10 +158,10 @@ void test("lo snapshot dichiara Eurostat come fonte, con la stessa cronologia de
   assert.equal(must(snapshot.governments.at(-1), "ultimo governo").end, null, "l'ultimo governo è quello in carica");
   for (const dataset of snapshot.source.datasets) assert.equal(officialEurostatUrl(dataset.apiUrl).hostname, "ec.europa.eu");
   assert.deepEqual(snapshot.geographies, GEOS);
-  // Le tre serie del lavoro condividono gli stessi trimestri: il grafico li allinea per indice.
-  assert.equal(snapshot.labour.employed.length, snapshot.labour.quarters.length);
-  assert.equal(snapshot.labour.unemployed.length, snapshot.labour.quarters.length);
-  assert.equal(snapshot.labour.inactive.length, snapshot.labour.quarters.length);
+  // I tassi del lavoro condividono gli stessi trimestri: i grafici li allineano per indice.
+  for (const indicator of ["employment", "activity"] as const)
+    for (const geo of LABOUR_GEOS)
+      for (const sex of LABOUR_SEXES) assert.equal(snapshot.labour[indicator][geo][sex].values.length, snapshot.labour.quarters.length);
   assert.ok(
     must(snapshot.gdp.series["IT"], "serie del PIL per l'Italia").every(Number.isFinite) &&
       must(snapshot.taxes.series["IT"], "serie fiscale per l'Italia").every(Number.isFinite),
@@ -274,11 +297,12 @@ function pageHeading(html: string): string | undefined {
 // Il titolo di ogni pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
 // arriva dal menu ritrova la domanda che ha scelto. Il titolo della scheda dice invece che cosa
 // mostra il grafico, e non ripete la domanda della pagina.
-void test("il titolo di /lavoro e /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
+void test("il titolo di /pressione-fiscale è la domanda del menu, in italiano e in inglese", async () => {
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   const module = await readFile(new URL("../src/site/come-va.ts", import.meta.url), "utf8");
-  // /crescita è sul modello A2 dal 29 ottobre 2026: il suo titolo lo controlla test/growth.test.ts.
-  for (const page of ["lavoro", "pressione-fiscale"]) {
+  // /crescita e /lavoro sono sul modello A2 dal 29 ottobre 2026: i loro titoli li controllano
+  // test/growth.test.ts e test/labour.test.ts.
+  for (const page of ["pressione-fiscale"]) {
     const question = navQuestion(nav, `/${page}`);
     const italian = await readFile(new URL(`../public/${page}.html`, import.meta.url), "utf8");
     const english = await readFile(new URL(`../public/en/${page}.html`, import.meta.url), "utf8");

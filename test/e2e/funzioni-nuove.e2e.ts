@@ -1,7 +1,7 @@
 // Le funzioni nuove sulle pagine che esistono già, arrivate con l'integrazione c488ad51 (docs/comportamento-atteso.md):
 // il percorso «Il bilancio in 4 domande» (SITO-82…87, #51), la scheda a punti di /europa e le linee di
 // contesto della sua serie storica (EUR-22…25, #52), una nota per ogni salto delle serie su /pensioni,
-// /debito-pubblico e /lavoro (PEN-31…33, DEB-26…27, LAV-14, #53; CRE-14…15 ritirati con /crescita sul modello A2) e la riga per
+// /debito-pubblico (PEN-31…33, DEB-26…27, #53; LAV-14 e CRE-14…15 ritirati con /lavoro e /crescita sul modello A2) e la riga per
 // abitante della home (HOME-43…45, #53). Le cifre attese si calcolano qui dagli snapshot di public/data/,
 // scritti a mano e non con i modelli del sito, così un errore del sito non si copia nel test.
 import assert from "node:assert/strict";
@@ -12,12 +12,10 @@ import { E2EError } from "./services.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { COUNTRIES } from "../../src/site/europe-model.ts";
 import {
-  isComeVaSnapshot,
   isDebtSnapshot,
   isEuropeWireSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
-  type ComeVaSnapshot,
   type DebtSnapshot,
   type EuropeSnapshot,
   type PensionsSnapshot,
@@ -39,7 +37,6 @@ async function loadSnapshot<Snapshot>(name: string, guard: (value: unknown) => v
 const europe: EuropeSnapshot = decodeEuropeSnapshot(await loadSnapshot("europe", isEuropeWireSnapshot));
 const pensions: PensionsSnapshot = await loadSnapshot("pensions", isPensionsSnapshot);
 const debt: DebtSnapshot = await loadSnapshot("debt", isDebtSnapshot);
-const comeVa: ComeVaSnapshot = await loadSnapshot("come-va", isComeVaSnapshot);
 const stateAccount: StateAccountSnapshot = await loadSnapshot("state-account", isStateAccountSnapshot);
 
 const NBSP = " ";
@@ -822,13 +819,6 @@ function denseByYear(rows: readonly { readonly year: number; readonly value: num
 
 const sign = (value: number): string => (value > 0 ? "+" : value < 0 ? MINUS : "±");
 
-// «T2 2020» da una chiave «2020-Q2».
-function quarterName(key: string): string {
-  const found = /^(\d{4})-Q([1-4])$/.exec(key);
-  if (found === null) throw new E2EError(`trimestre non riconosciuto: «${key}»`);
-  return `T${found[2]} ${found[1]}`;
-}
-
 interface ExpectedNote {
   readonly year: number;
   readonly text: string;
@@ -849,16 +839,6 @@ const debtNote = ((): ExpectedNote => {
   const year = step === null ? undefined : years[step.index];
   if (step === null || year === undefined) throw new E2EError("debt.json non ha due anni consecutivi con la quota sul PIL");
   return { year, text: `${year}: ${sign(step.change)}${italian(Math.abs(Math.round(step.change * 10) / 10), 1)} punti in un anno` };
-})();
-
-// Gli occupati sono in migliaia: da mille in su si scrivono in milioni, sotto in migliaia.
-const labourNote = ((): ExpectedNote => {
-  const step = largestJump(comeVa.labour.employed);
-  const key = step === null ? undefined : comeVa.labour.quarters[step.index];
-  if (step === null || key === undefined) throw new E2EError("come-va.json non ha due trimestri consecutivi di occupati");
-  const size = Math.abs(step.change);
-  const people = size >= 1000 ? `${italian(size / 1000, 1)} mln` : `${italian(size, 0)} mila`;
-  return { year: Number(key.slice(0, 4)), text: `${quarterName(key)}: ${sign(step.change)}${people} in un trimestre` };
 })();
 
 // Una nota in italiano sta nel testo uguale all'atteso; in inglese si controlla la forma e l'anno (le parole sono tradotte).
@@ -967,35 +947,6 @@ for (const lang of ["it", "en"] as const) {
       const page = await open("/debito-pubblico", { lang, width: 1280, height: 800 });
       await openAllDetails(page);
       assertOneNote(await pageNotes(page), debtNote, lang, "/debito-pubblico");
-    }
-  );
-}
-
-for (const lang of ["it", "en"] as const) {
-  check(
-    run,
-    "LAV-14",
-    `/lavoro (${lang}): sul grafico degli occupati c'è una sola nota, sul salto più ampio fra due trimestri; disoccupati e inattivi non ce l'hanno`,
-    async ({ open }) => {
-      const page = await open("/lavoro", { lang, width: 1280, height: 800 });
-      await openAllDetails(page);
-      // La didascalia di /lavoro, su due righe, dice «variazione e nota: calcolo del portale» (66c326a7).
-      assertOneNote(
-        await pageNotes(page),
-        labourNote,
-        lang,
-        "/lavoro",
-        lang === "it" ? /variazione e nota: calcolo del portale/ : /change and note: portal calculations/
-      );
-      for (const series of ["unemployed", "inactive"] as const) {
-        await page.locator(`button[data-series="${series}"]`).click();
-        await settle(page);
-        assert.deepEqual(
-          (await pageNotes(page)).flatMap(chart => chart.notes),
-          [],
-          `${series}: nessuna nota`
-        );
-      }
     }
   );
 }

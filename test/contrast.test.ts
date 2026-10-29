@@ -290,23 +290,3 @@ for (const theme of THEMES) {
     assert.deepEqual(sotto, [], `nel tema ${theme} queste regole scrivono un testo che non si legge sul proprio fondo:\n  ${sotto.join("\n  ")}`);
   });
 }
-
-// Le tre serie di /lavoro: occupati, disoccupati, inattivi, tre misure dello stesso paese sullo
-// stesso grafico. La coppia debole cambia da un tema all'altro, quindi va misurata in tutti e due.
-const LABOUR = ["--employed", "--unemployed", "--inactive"] as const;
-
-for (const theme of THEMES) {
-  void test(`tema ${theme}: le tre serie di /lavoro restano tre colori distinti`, async () => {
-    const declarations = await readThemeDeclarations(theme);
-    const vicine = [];
-    for (const [index, first] of LABOUR.entries()) {
-      for (const second of LABOUR.slice(index + 1)) {
-        for (const vision of VISIONS) {
-          const distance = colorDistance(resolveColor(first, declarations), resolveColor(second, declarations), vision);
-          if (distance < 10) vicine.push(`${first} e ${second} in ${vision}: ${distance.toFixed(1)}`);
-        }
-      }
-    }
-    assert.deepEqual(vicine, [], `queste due serie si confondono:\n  ${vicine.join("\n  ")}`);
-  });
-}

@@ -6,7 +6,7 @@
 // portale sull'indice Eurostat, e la pagina lo dice dove le mostra.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
-import { bindScrollEdge, initChart, keepChartFitted } from "./chart-frame.ts";
+import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
 import {
   axisLine,
   chartGrid,
@@ -91,7 +91,7 @@ function endLabelRoom(labels: readonly string[]): number {
 // linea con il suo nome. L'Italia è la linea piena in primario, l'UE-27 tratteggiata in grigio, ognuna
 // con il nome in fondo: nessuna legenda.
 function drawRecovery(node: HTMLElement, series: RecoverySeries): void {
-  const instance = initChart(node);
+  const instance = fittedChart(node);
   if (instance === null) {
     if (echartsFailed()) {
       node.innerHTML = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
@@ -99,7 +99,6 @@ function drawRecovery(node: HTMLElement, series: RecoverySeries): void {
     }
     return;
   }
-  keepChartFitted(instance, node);
   const theme = siteTheme();
   const words = comeVaWords(t, LOCALE_TAG);
   const last = series.quarters.length - 1;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Employed, unemployed and inactive people in Italy quarter by quarter since 2009, with the governments in office in the background. Eurostat data, changes per government computed by the portal.">
+    <meta name="description" content="How many people aged 15 to 64 are employed in Italy compared with the EU-27, how it has changed since 2009, the gap for women and for men, and who is not employed out of 100 people. Eurostat data, differences in points computed by the portal.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/lavoro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/lavoro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/lavoro">
@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_GB">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Jobs, government by government: employed, unemployed and inactive · Come siamo messi?">
-    <meta property="og:description" content="Employed, unemployed and inactive people in Italy quarter by quarter since 2009, with the governments in office in the background. Eurostat data, changes per government computed by the portal.">
+    <meta property="og:title" content="How many people are employed in Italy? The employment rate, the EU-27, women and men · Come siamo messi?">
+    <meta property="og:description" content="How many people aged 15 to 64 are employed in Italy compared with the EU-27, how it has changed since 2009, the gap for women and for men, and who is not employed out of 100 people. Eurostat data, differences in points computed by the portal.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/lavoro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Jobs, government by government: employed, unemployed and inactive · Come siamo messi?</title>
+    <title>How many people are employed in Italy? The employment rate, the EU-27, women and men · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=282">
-    <link rel="stylesheet" href="/styles.css?v=282">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=283">
+    <link rel="stylesheet" href="/styles.css?v=283">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,32 +63,118 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section come-va-page" id="lavoro">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Eurostat · Italy, since 2009, every quarter</p>
-            <h1>How are jobs changing in Italy?</h1>
-          </div>
-          <!-- Fallback text with the snapshot figures: come-va.js rewrites it for the selected government. -->
-          <p data-come-va-lead><span data-lead="labour-intro">Under the Meloni government, from Q3 2022 (the third quarter, July to September) to Q2 2026,</span> <b data-lead="labour">employment is up by 1.1 million, unemployment down by 560 thousand and the inactive population down by 822 thousand.</b></p>
+      <!-- /lavoro on the A2 template (CLAUDE.md, «Il modello A2»): the question, the answer in one sentence,
+           then four questions that follow each other (handoff in docs/design/developer-handoff, «Lavoro»).
+           Sentences, figures and bar widths are written by scripts/build-leads.ts from src/site/labour-model.ts:
+           the page reads without JavaScript; src/site/labour-page.ts draws the line charts and the detail tables. -->
+      <section class="home-hero" id="lavoro">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Eurostat · Italy and EU-27, since 2009, every quarter</p>
+          <h1 id="lavoro-title">How many people are employed in Italy?</h1>
+          <p class="home-lead"><b id="lavoro-intro-answer" data-lead="labour-lead">In the second quarter of 2026, 63.2% of people aged 15 to 64 were employed in Italy; in the EU-27, 71.2%.</b></p>
+          <p class="home-source">Eurostat, labour force survey. The employment rate is the share of people aged 15 to 64 who are in work (<a href="/en/vocabolario#occupati">who counts as employed</a>). Q1, Q2, Q3 and Q4 are the quarters of the year: Q1 runs from January to March.</p>
         </div>
-        <div id="come-va" data-come-va="lavoro" aria-busy="true"><p class="visually-hidden">Loading Eurostat data…</p>
-          <!-- Card skeleton: the question, the answer and the supporting figures already written by npm run build:leads
-               (come-va-model.ts), the chart at its height; come-va.js replaces it without moving the screen. -->
-          <article class="analysis-playground playground-split playground-light come-va-card" data-skeleton aria-busy="true" aria-labelledby="come-va-skeleton-title">
-            <header class="playground-head"><div><h2 id="come-va-skeleton-title">How many people work, look for work or do not look for it?</h2><div class="playground-answer"><div><span data-lead="labour-card-label">Employed, Meloni government, from Q3 2022 to Q2 2026</span><b data-lead="labour-card-value">+1.1 million</b><small data-lead="labour-card-note">+4.8% vs Q3 2022</small></div></div></div><div class="playground-controls"><div class="view-switch come-va-series" role="group" aria-label="Which group of people"><button type="button" class="active" aria-pressed="true" disabled>Employed</button><button type="button" aria-pressed="false" disabled>Unemployed</button><button type="button" aria-pressed="false" disabled>Inactive</button></div></div></header>
-            <div class="playground-stage come-va-stage"></div>
-            <p class="card-caption" data-lead="labour-caption">Employed, 15-64 (Eurostat). Pick a government from the menu or on the chart; change and note: portal calculations.</p>
-            <details class="card-details"><summary>Details, method and source</summary></details>
+        <article class="analysis-card thread-card" id="tasso-occupazione" aria-labelledby="lavoro-title">
+          <p class="thread-question">Question 1 of 4</p>
+          <div class="playground-answer"><div><span data-lead="labour-level-label">People aged 15 to 64 in work in Italy, Q2 2026</span><b data-lead="labour-level-value">63.2%</b><small data-lead="labour-level-note">In the EU-27, 71.2%: 8.0 percentage points higher.</small></div></div>
+          <ol class="bar-rows answer-bars" aria-label="Employment rate of Italy and the EU-27 in the same quarter, on a row that runs from 0 to 100 people out of 100">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="labour-level-it-value">63.2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-level-it" style="width:63.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="labour-level-eu-value">71.2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-level-eu" style="width:71.2%"></span></span></li>
+          </ol>
+          <p class="card-caption">The full row is everyone aged 15 to 64: the bars run from 0 to 100%. Same quarter and same ages for both; the gap in points is a portal calculation.</p>
+          <details class="card-details">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body"><p>Eurostat, lfsi_emp_q: employment rate (EMP_LFS) of people aged 15 to 64, as a percentage of the population of the same age (PC_POP), seasonally adjusted. Employed means having worked at least one hour in the survey week, or having a job one was only absent from. The portal takes the latest quarter in which every series on the page has a value; the difference between the two rates is in percentage points, not in percent. EU-27 means today’s 27 member states, also for the years when the Union had fewer.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 2 of 4</p>
+          <h2 id="storia-title">Has it always been this way?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer"><div><span data-lead="labour-history-label">Employment rate in Italy, from Q1 2009 to Q2 2026</span><b data-lead="labour-history-value">+5.8 points</b><small data-lead="labour-history-note">From Q1 2009 to Q2 2026 the Italian rate went from 57.4% to 63.2%. EU-27 minus Italy: 5.9 points in Q1 2009, 8.0 points in Q2 2026.</small></div></div>
+            <div class="chart-panels">
+              <div class="chart-panel" aria-busy="true">
+                <h3>Employment rate, ages 15 to 64</h3>
+                <div class="stage-echart chart-panel-chart" id="labour-total-chart" role="img" aria-label="Employment rate of Italy and the EU-27 quarter by quarter since 2009, as a percentage of people aged 15 to 64. The values are in the details table."></div>
+              </div>
+              <div class="chart-panel" aria-busy="true">
+                <h3>Gap: EU-27 minus Italy</h3>
+                <div class="stage-echart chart-panel-chart" id="labour-gap-chart" role="img" aria-label="Gap between the EU-27 and the Italian employment rate, quarter by quarter, in percentage points: portal calculation. The values are in the details table."></div>
+              </div>
+            </div>
+            <p class="card-caption" data-lead="labour-history-caption">Seasonally adjusted Eurostat rates; changes and the gap in percentage points are portal calculations. In Q1 2018 the Italian series has a break flagged by Eurostat: the line stops there and the value stays.</p>
+            <details class="card-details">
+              <summary>The values, quarter by quarter</summary>
+              <div class="card-details-body" data-labour-table="history"></div>
+            </details>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Same Eurostat series (lfsi_emp_q, EMP_LFS, seasonally adjusted, ages 15-64, PC_POP), for Italy and the EU-27 from the first quarter both have. The change is the difference between two rates, in percentage points: it is not a percentage growth of the rate. The gap is the EU-27 rate minus the Italian one, quarter by quarter: portal calculation. Eurostat flags a break in series with «b», a change in the way the survey is run: the chart breaks the line in that quarter and the value stays, in the table with its flag.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+            </details>
           </article>
-        </div>
-        <noscript><p>Enable JavaScript to explore the data. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
+        </li>
+        <li class="thread-step" id="donne-uomini">
+          <p class="thread-question">Question 3 of 4</p>
+          <h2 id="donne-uomini-title">Where is the gap concentrated?</h2>
+          <article class="analysis-card step-card" aria-labelledby="donne-uomini-title">
+            <div class="playground-answer"><div><span data-lead="labour-sex-label">Women, Q2 2026: Italy below the EU-27 by</span><b data-lead="labour-sex-value">12.5 points</b><small data-lead="labour-sex-note">Men: Italy below the EU-27 by 3.7 points. Each group is compared with the EU-27 figure for the same sex.</small></div></div>
+            <ol class="bar-rows answer-bars" aria-label="Employment rate of women and men in Italy and the EU-27, in the same quarter, on a row that runs from 0 to 100">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Women, Italy</span><span class="bar-row-figure" data-lead="labour-sex-women-it-value">54.5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-sex-women-it" style="width:54.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Women, EU-27</span><span class="bar-row-figure" data-lead="labour-sex-women-eu-value">67.0%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Men, Italy</span><span class="bar-row-figure" data-lead="labour-sex-men-it-value">71.7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-sex-men-it" style="width:71.7%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Men, EU-27</span><span class="bar-row-figure" data-lead="labour-sex-men-eu-value">75.4%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span></li>
+            </ol>
+            <div class="chart-panels">
+              <div class="chart-panel" aria-busy="true">
+                <h3>Women</h3>
+                <div class="stage-echart chart-panel-chart" id="labour-women-chart" role="img" aria-label="Employment rate of women aged 15 to 64, Italy and EU-27, quarter by quarter since 2009. The values are in the details table."></div>
+              </div>
+              <div class="chart-panel" aria-busy="true">
+                <h3>Men</h3>
+                <div class="stage-echart chart-panel-chart" id="labour-men-chart" role="img" aria-label="Employment rate of men aged 15 to 64, Italy and EU-27, quarter by quarter since 2009. The values are in the details table."></div>
+              </div>
+            </div>
+            <p class="card-caption">Each rate is over people of the same sex aged 15 to 64 (Eurostat); the gaps in points are portal calculations. Both charts share the same scale.</p>
+            <details class="card-details">
+              <summary>The values, quarter by quarter</summary>
+              <div class="card-details-body" data-labour-table="sex"></div>
+            </details>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q: employment rate (EMP_LFS) of women and of men aged 15 to 64, each as a percentage of the population of the same sex and age (PC_POP), seasonally adjusted. Italian women are compared with EU-27 women and men with men, in the same quarter. The 2018 break in series also applies to these two Italian series.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="chi-non-lavora">
+          <p class="thread-question">Question 4 of 4</p>
+          <h2 id="chi-non-lavora-title">And who is not employed?</h2>
+          <article class="analysis-card step-card" aria-labelledby="chi-non-lavora-title">
+            <div class="playground-answer"><div><span data-lead="labour-groups-label">Out of 100 people aged 15 to 64 in Italy, Q2 2026, not in work</span><b data-lead="labour-groups-value">36.8</b><small data-lead="labour-groups-note">3.9 are looking for work and 32.9 are not (inactive); the other 63.2 are in work.</small></div></div>
+            <ol class="bar-rows answer-bars" aria-label="Out of 100 people aged 15 to 64 in Italy: employed, looking for work and inactive, on a row that runs from 0 to 100">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Employed</span><span class="bar-row-figure" data-lead="labour-groups-employed-value">63.2</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-groups-employed" style="width:63.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Looking for work</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Inactive</span><span class="bar-row-figure" data-lead="labour-groups-inactive-value">32.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-inactive" style="width:32.9%"></span></span></li>
+            </ol>
+            <p class="card-callout">The share looking for work is not the unemployment rate: that one is computed on the labour force alone (people in work plus people looking for work), while here the base is everyone aged 15 to 64.</p>
+            <p class="card-caption">Employed: Eurostat rate. Looking for work and inactive: portal calculations on the Eurostat rates for the same quarter, on the same base of 100 people.</p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, people aged 15 to 64, as a percentage of the population of the same age (PC_POP), seasonally adjusted: employed (EMP_LFS) and labour force (ACT), that is people in work plus people looking for work. The portal computes looking for work = labour force minus employed, inactive = 100 minus labour force. The three shares add up to 100. Inactive means neither in work nor looking for work: students, people caring for the home or for relatives, people who stopped looking. The table sets the EU-27 alongside, in the same quarter.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
         <p class="next-chapter"><a href="/en/crescita">Continue: whether Italy’s economy grows as fast as the rest of Europe&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>Employed, unemployed and inactive people: Eurostat, labour force survey. The list of governments comes from the Presidency of the Council; assigning quarters to governments and the changes per government are declared portal calculations.</p>
+      <p>Employment and activity rates: Eurostat, labour force survey (lfsi_emp_q). Gaps in points, changes and shares out of 100 people are declared portal calculations.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data catalogue</a>
@@ -100,6 +186,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -114,25 +201,23 @@
         "/breakdown.js",
         "/budget-totals.js",
         "/chart-frame.js",
-        "/chart-notes.js",
         "/chart-theme.js",
         "/come-va-model.js",
-        "/come-va.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
-        "/europe-model.js",
-        "/glossary.js",
         "/i18n/en.js",
         "/income-model.js",
         "/irpef.js",
+        "/labour-model.js",
+        "/labour-page.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=282" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=283" }));
     </script>
     <!-- caricatore:fine -->
   </body>

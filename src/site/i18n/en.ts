@@ -1093,8 +1093,6 @@ export const EN: Readonly<Record<string, string>> = {
   "mld €": "bn €",
   "€ su 100": "€ per 100",
   "€ al litro": "€ per litre",
-  mln: "million",
-  mila: "thousand",
   indice: "index",
   "%": "%",
   "mln €": "m €",
@@ -1162,11 +1160,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Quali regioni versano più di quanto ricevono?": "Which regions pay in more than they receive?",
   "Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.":
     "Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.",
-  // Pagine "Come va l'Italia?": lavoro, crescita, pressione fiscale (come-va.js).
+  // Pagine "Come va l'Italia?": lavoro, crescita, pressione fiscale.
   Lavoro: "Jobs",
-  "Come cambia il lavoro in Italia?": "How are jobs changing in Italy?",
-  "Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.":
-    "Employed, unemployed and inactive people quarter by quarter since 2009, with the governments in office in the background. Eurostat data.",
+  "Quante persone lavorano in Italia?": "How many people are employed in Italy?",
+  "Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.":
+    "The employment rate since 2009, Italy next to the EU-27, women and men, and who is not employed out of 100 people. Eurostat data.",
   Crescita: "Growth",
   "Cresciamo quanto gli altri?": "Are we growing as much as other countries?",
   "Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.":
@@ -1174,44 +1172,20 @@ export const EN: Readonly<Record<string, string>> = {
   "Pressione fiscale": "Tax burden",
   "Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.":
     "Taxes and social contributions as a share of GDP since 1995, Italy and Europe, with the governments in office in the background. Eurostat data.",
-  "I dati su lavoro, crescita e tasse non sono disponibili in questo momento. Riprova ricaricando la pagina.":
-    "The data on jobs, growth and taxes are not available right now. Try reloading the page.",
+  "I dati sulla pressione fiscale non sono disponibili in questo momento. Riprova ricaricando la pagina.":
+    "The tax burden data are not available right now. Try reloading the page.",
   "{0}\u00a0mln": "{0}\u00a0million",
   "{0}\u00a0mila": "{0}\u00a0thousand",
   "T{0} {1}": "Q{0} {1}",
-  "{0} (il primo trimestre, da gennaio a marzo)": "{0} (the first quarter, January to March)",
-  "{0} (il secondo trimestre, da aprile a giugno)": "{0} (the second quarter, April to June)",
-  "{0} (il terzo trimestre, da luglio a settembre)": "{0} (the third quarter, July to September)",
-  "{0} (il quarto trimestre, da ottobre a dicembre)": "{0} (the fourth quarter, October to December)",
   "governo {0}": "{0} government",
   "Ogni periodo è assegnato al governo rimasto in carica per più giorni al suo interno; il punto zero di un governo è l’ultimo periodo concluso prima dell’insediamento. Il primo dato può essere ereditato; shock esterni, come la pandemia del 2020, e la composizione del Parlamento non sono attribuiti automaticamente al governo.":
     "Each period is assigned to the government that was in office for most of its days; a government's starting point is the last period completed before it took office. The first figure may be inherited; external shocks, such as the 2020 pandemic, and the makeup of Parliament are not automatically attributed to the government.",
   "Governi:": "Governments:",
   "cronologia ufficiale": "official list",
   Occupati: "Employed",
-  Disoccupati: "Unemployed",
-  Inattivi: "Inactive",
-  "Quante persone lavorano, cercano lavoro o non lo cercano?": "How many people work, look for work or do not look for it?",
   "dal {0} al {1}": "from {0} to {1}",
-  "{0} in più": "up by {0}",
-  "{0} in meno": "down by {0}",
-  "rimasti fermi": "unchanged",
-  fermi: "unchanged",
-  "Con il {0}, {1},": "Under the {0}, {1},",
-  "gli occupati sono {0}, i disoccupati {1} e gli inattivi {2}.": "employment is {0}, unemployment {1} and the inactive population {2}.",
   Trimestre: "Quarter",
   Governo: "Government",
-  "{0}, {1}, {2}": "{0}, {1}, {2}",
-  "Occupati da 15 a 64 anni, dati Eurostat destagionalizzati.": "Employed people aged 15 to 64, seasonally adjusted Eurostat data.",
-  "Disoccupati: chi non lavora e cerca lavoro (da 15 a 74 anni), dati Eurostat destagionalizzati.":
-    "Unemployed: people without work who are looking for it (aged 15 to 74), seasonally adjusted Eurostat data.",
-  "Inattivi: chi non lavora e non cerca lavoro (da 15 a 64 anni), dati Eurostat non destagionalizzati.":
-    "Inactive: people without work who are not looking for it (aged 15 to 64), Eurostat data not seasonally adjusted.",
-  "Scegli la fascia di un governo; la variazione è un calcolo del portale.":
-    "Pick a government from the menu or on the chart; the change is a portal calculation.",
-  "Quale gruppo di persone": "Which group of people",
-  "{0} in Italia, trimestre per trimestre, con i governi in carica. Frecce per scegliere il governo; i valori sono nella tabella dei dettagli.":
-    "{0} in Italy, quarter by quarter, with the governments in office. Arrow keys choose the government; the values are in the table in the details.",
   "Nell’UE-27, negli stessi anni, {0} {1}: il {2} è l’ultimo anno con i dati di tutti e due.":
     "In the EU-27, over the same years, from {0} to {1}: {2} is the last year with data for both.",
   "… altre {0} …": "… {0} more …",
@@ -1406,10 +1380,6 @@ export const EN: Readonly<Record<string, string>> = {
   "divario fra i gruppi: calcolo del portale": "gap between the groups: portal calculation",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
   "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
-  "Il conteggio parte dal primo trimestre disponibile, non dall’insediamento.":
-    "The count starts from the first quarter available, not from the day the government took office.",
-  "Migliaia di persone, per trimestre. Il governo di ogni trimestre è un’attribuzione del portale.":
-    "Thousands of people, by quarter. The government of each quarter is the portal’s own attribution.",
   "Il governo di ogni periodo è un’attribuzione del portale.": "The government of each period is the portal’s own attribution.",
   "Pressione fiscale, % del PIL.": "Tax burden, % of GDP.",
 
@@ -1851,16 +1821,9 @@ export const EN: Readonly<Record<string, string>> = {
     "This is a portal simulation, not published data, run on the latest available year. Those with almost everything in homes gain few euros but a lot in proportion; those with much else besides gain many euros but few points. That’s why a price rise widens the gap in euros while narrowing the shares: the same result found by the New Zealand Treasury, where the idea comes from. The percentage is calculated on net wealth, that is once mortgages and other debts have been taken out: for the less wealthy half the home alone is already worth more than the whole net wealth of the group, so that number also measures how indebted the group is. In the question «What is household wealth made of?» the same ratio is calculated on total assets, and comes out lower. And the groups don’t distinguish homeowners from renters: for those who own nothing, every price rise pushes the first rung of the ladder further away.",
   "La curva conta quanto si spende per abitare (affitto, interessi del mutuo, utenze), non il prezzo per comprare casa.":
     "The curve counts what is spent on living in a home (rent, mortgage interest, utilities), not the price of buying one.",
-  "Le variazioni “durante il governo” sono calcolate dal portale come differenza tra l’ultimo trimestre attribuito al governo e l’ultimo trimestre concluso prima del suo insediamento.":
-    'The changes "under the government" are computed by the portal as the difference between the last quarter assigned to the government and the last quarter completed before it took office.',
-  "Eurostat, indagine sulle forze di lavoro": "Eurostat, labour force survey",
   "Eurostat, entrate fiscali e contributive delle amministrazioni pubbliche": "Eurostat, tax and social contribution receipts of general government",
   "«n.d.»: Eurostat non ha ancora pubblicato il dato per {0}.": "“n/a”: Eurostat has not yet published the value for {0}.",
   "Gli altri «n.d.» sono periodi che Eurostat non pubblica per quel paese.": "The other “n/a” cells are periods Eurostat does not publish for that country.",
-  "Sono le serie trimestrali di Eurostat, non i dati mensili ISTAT dei giornali: i totali possono differire di qualche decina di migliaia.":
-    "These are Eurostat's quarterly series, not the monthly ISTAT figures in the news: totals may differ by a few tens of thousands.",
-  "{0} (15–64 anni) e disoccupati (15–74 anni) sono destagionalizzati: Eurostat toglie l’effetto delle stagioni. Gli inattivi (15–64 anni) no, perché la serie destagionalizzata non è pubblicata.":
-    "{0} (ages 15 to 64) and unemployed (ages 15 to 74) are seasonally adjusted: Eurostat removes the effect of the seasons. The inactive (ages 15 to 64) are not, because the seasonally adjusted series is not published.",
   "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».":
     "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
   "{0} dei conti pubblici che incontri sul sito, ognuna spiegata in due righe secondo l’uso di una fonte ufficiale":
@@ -1994,13 +1957,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Note on the chart: from {0} to {1} the share rises by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
   "Nota sul grafico: dal {0} al {1} la quota scende di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
     "Note on the chart: from {0} to {1} the share falls by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
-  "{0}: {1} in un trimestre": "{0}: {1} in one quarter",
-  "Nota sul grafico: dal {0} al {1} gli occupati salgono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} the number of employed people rises by {2}, the largest change between two quarters in the series (a portal calculation).",
-  "Nota sul grafico: dal {0} al {1} gli occupati scendono di {2}, la variazione più ampia fra due trimestri della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} the number of employed people falls by {2}, the largest change between two quarters in the series (a portal calculation).",
-  "Occupati 15-64 anni (Eurostat). Scegli un governo dal menu o sul grafico; variazione e nota: calcolo del portale.":
-    "Employed, 15-64 (Eurostat). Pick a government from the menu or on the chart; change and note: portal calculations.",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
   "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La cifra è come pubblicata.":
     "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The figure is as published.",
@@ -2324,5 +2280,49 @@ export const EN: Readonly<Record<string, string>> = {
   Durata: "Length",
   Divario: "Gap",
   "{0} (in carica)": "{0} (in office)",
-  "Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.": "The chart is not available right now. Reload the page to try again."
+  "Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.": "The chart is not available right now. Reload the page to try again.",
+  // /lavoro sul modello A2 (labour-model.ts, labour-page.ts).
+  "{0}\u00a0punti": "{0}\u00a0points",
+  "Italia sotto l’UE-27 di": "Italy below the EU-27 by",
+  "Italia sopra l’UE-27 di": "Italy above the EU-27 by",
+  "Italia alla pari con l’UE-27:": "Italy level with the EU-27:",
+  "Nel {0} in Italia lavorava {1} delle persone fra 15 e 64 anni; nell’UE-27 {2}.":
+    "In the {0}, {1} of people aged 15 to 64 were employed in Italy; in the EU-27, {2}.",
+  "Nell’UE-27 {0}: {1}\u00a0punti percentuali in più.": "In the EU-27, {0}: {1}\u00a0percentage points higher.",
+  "Nell’UE-27 {0}: {1}\u00a0punti percentuali in meno.": "In the EU-27, {0}: {1}\u00a0percentage points lower.",
+  "Nell’UE-27 la stessa quota, {0}.": "The EU-27 had the same share, {0}.",
+  "Dal {0} al {1} il tasso italiano è rimasto fermo {2}.": "From {0} to {1} the Italian rate stayed at {2}.",
+  "Dal {0} al {1} il tasso italiano è passato {2} {3}.": "From {0} to {1} the Italian rate went from {2} to {3}.",
+  "Persone fra 15 e 64 anni che lavorano in Italia, {0}": "People aged 15 to 64 in work in Italy, {0}",
+  "Tasso di occupazione in Italia, dal {0} al {1}": "Employment rate in Italy, from {0} to {1}",
+  invariato: "unchanged",
+  "UE-27 meno Italia: {0} nel {1}, {2} nel {3}.": "EU-27 minus Italy: {0} in {1}, {2} in {3}.",
+  "Tassi destagionalizzati di Eurostat; variazioni e distanza in punti percentuali sono calcoli del portale. Nel {0} la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.":
+    "Seasonally adjusted Eurostat rates; changes and the gap in percentage points are portal calculations. In {0} the Italian series has a break flagged by Eurostat: the line stops there and the value stays.",
+  "Tassi destagionalizzati di Eurostat; variazioni e distanza in punti percentuali sono calcoli del portale.":
+    "Seasonally adjusted Eurostat rates; changes and the gap in percentage points are portal calculations.",
+  "Donne, {0}: {1}": "Women, {0}: {1}",
+  "Uomini: {0} {1}. Ognuno è confrontato con il dato UE-27 dello stesso sesso.": "Men: {0} {1}. Each group is compared with the EU-27 figure for the same sex.",
+  "Su 100 persone fra 15 e 64 anni in Italia, {0}, non lavorano": "Out of 100 people aged 15 to 64 in Italy, {0}, not in work",
+  "{0} cercano lavoro e {1} non lo cercano (inattive); le altre {2} lavorano.":
+    "{0} are looking for work and {1} are not (inactive); the other {2} are in work.",
+  "(b): rottura di serie segnalata da Eurostat.": "(b): break in series flagged by Eurostat.",
+  "Tasso di occupazione fra 15 e 64 anni, in % della popolazione della stessa età (Eurostat); la distanza, UE-27 meno Italia in punti, è un calcolo del portale. Dal trimestre più recente. {0}":
+    "Employment rate of people aged 15 to 64, as a % of the population of the same age (Eurostat); the gap, EU-27 minus Italy in points, is a portal calculation. Most recent quarter first. {0}",
+  Distanza: "Gap",
+  "UE-27 meno Italia": "EU-27 minus Italy",
+  "Tasso di occupazione di donne e uomini fra 15 e 64 anni, in % della popolazione della stessa età e dello stesso sesso (Eurostat). Dal trimestre più recente. {0}":
+    "Employment rate of women and men aged 15 to 64, as a % of the population of the same age and sex (Eurostat). Most recent quarter first. {0}",
+  "Donne, Italia": "Women, Italy",
+  "Donne, UE-27": "Women, EU-27",
+  "Uomini, Italia": "Men, Italy",
+  "Uomini, UE-27": "Men, EU-27",
+  "Su 100 persone fra 15 e 64 anni, {0}. Occupate: tasso di occupazione Eurostat; in cerca di lavoro e inattive: calcoli del portale sui tassi Eurostat.":
+    "Out of 100 people aged 15 to 64, {0}. Employed: Eurostat employment rate; looking for work and inactive: portal calculations on the Eurostat rates.",
+  Gruppo: "Group",
+  Occupate: "Employed",
+  "In cerca di lavoro": "Looking for work",
+  Inattive: "Inactive",
+  "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
+  "rottura di serie": "break in series"
 };
