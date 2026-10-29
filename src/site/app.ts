@@ -37,7 +37,6 @@ import {
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
-  isStateSpendingRegionsSnapshot,
   isTerritorialAccountsSnapshot,
   isWealthSnapshot
 } from "./types.ts";
@@ -123,6 +122,8 @@ function repaintPage(context: AppContext): void {
   context.playgrounds.get("debt")?.render();
   // /previsto-e-speso (src/site/execution-page.ts): il tema cambia i colori del grafico della storia.
   context.playgrounds.get("execution")?.render();
+  // /regioni (src/site/regioni-page.ts): il tema cambia i colori del grafico della storia.
+  context.playgrounds.get("regions")?.render();
   // /crescita (src/site/growth-page.ts): il tema cambia i colori del grafico del ritorno al 2008.
   context.playgrounds.get("growth")?.render();
   // /lavoro (src/site/labour-page.ts): il tema cambia i colori dei suoi quattro grafici.
@@ -439,6 +440,24 @@ async function initializeExecution(context: AppContext): Promise<void> {
   restoreExecutionLocation();
   // Il grafico della storia arriva con ECharts: allora la pagina si ridisegna, e la tabella dei valori
   // che il grafico scrive nei dettagli prende il bordo che sfuma.
+  void echartsReady().then(() => {
+    page.render();
+  });
+}
+
+// /regioni sul modello A2, come /previsto-e-speso: frasi e barre sono già nell'HTML per il territorio di
+// partenza (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) le riscrive per il
+// territorio chiesto dall'indirizzo o dal menu, disegna la storia e scrive tabelle e file dei dettagli.
+async function initializeRegionsPage(context: AppContext): Promise<void> {
+  const data = fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot);
+  const { createRegionsController, restoreRegionsLocation } = await import("./regioni-page.ts");
+  const page = createRegionsController(context, await data);
+  context.playgrounds.set("regions", page);
+  bindEvents(context);
+  page.render();
+  page.bind();
+  restoreRegionsLocation();
+  // La storia arriva con ECharts: allora la pagina si ridisegna.
   void echartsReady().then(() => {
     page.render();
   });
@@ -826,6 +845,9 @@ async function initialize(context: AppContext): Promise<void> {
       case "execution":
         await initializeExecution(context);
         break;
+      case "regions":
+        await initializeRegionsPage(context);
+        break;
       case "analysis":
         await initializeAnalysis(context);
         break;
@@ -841,7 +863,7 @@ async function initialize(context: AppContext): Promise<void> {
       case "insights":
         await initializeInsights(context);
         break;
-      // Regioni e il viaggio di un euro montano il loro modulo a parte (initializeRegions e
+      // Il viaggio di un euro monta il suo modulo a parte (initializeEuroJourney e
       // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
       // questa riga il menu resta muto.
       // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
@@ -922,51 +944,8 @@ async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Pr
 
 void initializeEuropeDebt();
 
-// Pagina Regioni: residuo fiscale (CPT, Presidenza del Consiglio) e spesa dello
-// Stato per regione (BDAP). Il modulo è caricato solo qui, come per Europa.
-async function initializeRegions(): Promise<void> {
-  const root = document.querySelector("[data-regions]");
-  if (!root) return;
-  try {
-    // L'indice ISTAT serve solo per dire di quanto sono saliti i prezzi nel periodo del
-    // grafico: i valori restano quelli pubblicati, non li rivalutiamo.
-    const [accounts, stateSpending, inflation, { mountRegionsExplorer }] = await Promise.all([
-      fetchJson("/data/territorial-accounts.json", isTerritorialAccountsSnapshot),
-      fetchJson("/data/state-spending-regions.json", isStateSpendingRegionsSnapshot).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      }),
-      fetchJson("/data/inflation.json", isInflationSnapshot).catch((error: unknown) => {
-        console.error(error);
-        return null;
-      }),
-      // Le cifre e le tabelle non aspettano la libreria dei grafici: regioni.ts la chiede al
-      // montaggio e disegna i grafici quando è pronta.
-      import("./regioni.ts")
-    ]);
-    // Come per Europa: la pulizia del montaggio di prima (osservatore e tre istanze ECharts) si
-    // chiama prima di rimontare, altrimenti ogni cambio di tema lasciava tre grafici in memoria.
-    let disposeRegions: (() => void) | null = null;
-    const drawRegions = (): void => {
-      disposeRegions?.();
-      disposeRegions = mountRegionsExplorer(root, { accounts, stateSpending, inflation }, { t, locale: LOCALE_TAG });
-    };
-    drawRegions();
-    onThemeChange(drawRegions);
-  } catch (error) {
-    console.error(error);
-    root.textContent = t`I dati sulle regioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
-    root.setAttribute("role", "alert");
-  } finally {
-    // Come per il confronto europeo: finita l'attesa, il riquadro non tiene più il posto.
-    root.removeAttribute("aria-busy");
-  }
-}
-
-void initializeRegions();
-
 // Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
-// petrolifero della Commissione europea). Si monta come Europa e Regioni: un modulo
+// petrolifero della Commissione europea). Si monta come il confronto europeo: un modulo
 // suo, caricato solo qui.
 async function initializeEuroJourney(): Promise<void> {
   const root = document.querySelector("[data-euro-journey]");

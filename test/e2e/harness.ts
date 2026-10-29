@@ -115,7 +115,7 @@ export const SITE_PAGES = [
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
   { path: "/lavoro", code: "LAV", inMenu: true, answer: "#lavoro-intro-answer", ready: '[data-labour-table="history"] table' },
-  { path: "/regioni", code: "REG", inMenu: true, answer: "[data-regions-lead]", ready: "[data-regions-lead]:not(:empty)" },
+  { path: "/regioni", code: "REG", inMenu: true, answer: "#regions-answer", ready: '[data-regions-table="history"] table' },
   { path: "/europa", code: "EUR", inMenu: true, answer: "#europa-intro-answer", ready: '[data-europe-table="history"] table' },
   { path: "/crescita", code: "CRE", inMenu: true, answer: "#crescita-intro-answer", ready: '[data-growth-table="recovery"] table' },
   { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "#pressione-fiscale-intro-answer", ready: '[data-tax-table="history"] table' },

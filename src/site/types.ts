@@ -66,6 +66,7 @@ export type PlaygroundId =
   | "drivers"
   | "analysis"
   | "execution"
+  | "regions"
   | "pensions"
   | "debt"
   | "growth"
@@ -1936,6 +1937,16 @@ export interface TerritorialLicense {
   readonly termsUrl: string;
 }
 
+// Gli abitanti di ogni territorio vengono da Eurostat (popolazione al 1° gennaio per regione NUTS 2,
+// dove Bolzano e Trento sono due regioni come nei CPT): servono solo per i valori per abitante, che
+// sono un calcolo del portale.
+export interface TerritorialPopulationSource {
+  readonly label: string;
+  readonly code: string;
+  readonly url: string;
+  readonly note: string;
+}
+
 export interface TerritorialSource {
   readonly label: string;
   readonly note: string;
@@ -1946,6 +1957,7 @@ export interface TerritorialSource {
   readonly unit: string;
   readonly retrievedAt: string;
   readonly datasets: readonly TerritorialDataset[];
+  readonly population: TerritorialPopulationSource;
 }
 
 export type TerritorialLevel = "central" | "regional" | "local";
@@ -1966,6 +1978,13 @@ export interface TerritorialRegion {
   readonly macro: TerritorialMacro;
   readonly revenue: TerritorialSeries;
   readonly spending: TerritorialSeries;
+  // Gli interessi sul debito contati nella spesa del territorio (categoria «S - 364 - Interessi e
+  // altri oneri finanziari» della tavola SP_PA_CE), in milioni come la spesa: i CPT li attribuiscono
+  // alla regione di chi detiene i titoli, e il residuo della pagina li toglie (guida CPT, 5.3).
+  readonly interest: readonly number[];
+  // Abitanti al 1° gennaio di ogni anno di years (Eurostat); null dove Eurostat non pubblica la
+  // regione con i confini di oggi (Emilia-Romagna e Marche nel 2000).
+  readonly population: readonly (number | null)[];
 }
 
 export interface TerritorialAccountsSnapshot {
@@ -1980,6 +1999,8 @@ export function isTerritorialAccountsSnapshot(value: unknown): value is Territor
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "methodUrl", "universe", "unit", "retrievedAt"])) return false;
   if (!hasRecordArrays(source, ["datasets"])) return false;
+  const population = recordAt(source, "population");
+  if (population === undefined || !hasStrings(population, ["label", "code", "url", "note"])) return false;
   const license = recordAt(source, "license");
   return license !== undefined && hasStrings(license, ["name", "url", "termsUrl"]);
 }

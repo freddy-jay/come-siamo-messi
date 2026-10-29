@@ -96,8 +96,8 @@ export const NAV_LINKS = [
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,
-    question: t`Quali regioni versano più di quanto ricevono?`,
-    blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.`
+    question: t`Quali territori versano più di quanto ricevono?`,
+    blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
   },
   {
     href: "/europa",

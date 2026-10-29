@@ -917,6 +917,9 @@ html.nav-locked { overflow: hidden; }
 .field-box > span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .field-box select { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .field-box select:disabled { color: var(--muted); cursor: default; }
+/* /regioni: il menu del territorio sta in testa alla seconda domanda, largo quanto i nomi più lunghi e
+   non quanto la scheda. */
+#componenti .field-box { max-width: 360px; }
 .field-number { display: flex; align-items: baseline; gap: 8px; }
 .field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .field-number b { color: var(--muted); white-space: nowrap; font-size: 14px; }
@@ -1356,8 +1359,6 @@ a.term-link { padding-block: 12px; }
 @media (hover: hover) and (pointer: fine) {
   .playground-share:hover { border-color: var(--primary); }
 }
-/* Una riga sotto il grafico che dice quello che la fonte dice (o non dice) di un tratto della serie. */
-.chart-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; justify-self: start; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; text-align: left; }
 /* Le schede di una pagina con l'anatomia nuova si seguono una sotto l'altra, anche quando fra due
    schede interattive ce n'è una fissa (gli interessi su /debito-pubblico, «Dove ti collochi?» su
    /ricchezza); i dettagli da aprire stanno dopo, divisi da un filo. Ogni scheda è una colonna sola
@@ -2236,7 +2237,7 @@ dialog h3 { margin-top: 32px; }
   /* Una tendina per riga: a due colonne il testo utile era 135px. */
   .europe-controls { grid-template-columns: 1fr; }
   /* A 390px le tre pillole stanno su una riga con 10px di lato invece di 16. */
-  .europe-unit-switch button, .regions-switch button { padding-inline: 10px; }
+  .europe-unit-switch button { padding-inline: 10px; }
 }
 
 @media (max-width: 767px) {
@@ -2305,20 +2306,6 @@ dialog h3 { margin-top: 32px; }
 .income-search-hint { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
 .income-search-hint.is-invalid { color: var(--error-ink); }
 
-/* Regioni: residuo fiscale (CPT) e spesa dello Stato per regione (BDAP). Mobile
-   first: il grafico a barre orizzontali tiene tutte le 21 righe leggibili a 390px. */
-[data-regions] { min-width: 0; }
-.regions-stage { min-height: 0; padding: 20px 12px; }
-.regions-chart { width: 100%; height: 300px; }
-.regions-chart.tall { height: 600px; }
-/* Il comando di una scheda (il territorio, le pillole della misura) sta in testa, sopra il grafico
-   (D38). Il menu si ferma a 280px: da solo, a tutta scheda, era lungo 1.180px a 1280. */
-.regions-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 280px)); align-items: start; gap: 12px; }
-.regions-controls .view-switch { grid-column: 1 / -1; justify-self: start; max-width: 100%; }
-/* La tabella sta nei dettagli: larga quanto la scheda, scorre dentro il suo riquadro; sotto il nome
-   riscritto di ogni regione, quello pubblicato da BDAP. */
-[data-regions] .europe-table { width: 100%; }
-[data-regions] .europe-table small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }
 /* Chiuso, il pannello è una sola riga di 44px (il minimo del comando): i 16px di respiro sopra e
@@ -2326,14 +2313,6 @@ dialog h3 { margin-top: 32px; }
    in una scheda di 55. Lo stesso respiro vale aperto e chiuso, così il titolo non si sposta. */
 .europe-history-panel > summary { padding-block: 11px; }
 
-.regions-method { margin-top: 12px; }
-.regions-method p { margin: 0 0 12px; }
-.regions-method a { color: var(--primary); font-weight: 700; }
-@media (min-width: 992px) {
-  .regions-stage { padding: 32px 32px; }
-  .regions-chart { height: 360px; }
-  .regions-chart.tall { height: 690px; }
-}
 
 /* La sfumatura sul bordo destro di una tabella che scorre di lato (D32): finché c'è altro oltre il
    bordo destro (data-more, scritto da bindScrollEdge in chart-frame.ts) le ultime colonne sfumano, e
@@ -2451,18 +2430,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 }
 @media (max-width: 767px) {
   .analysis-playground[data-skeleton][aria-busy="true"] > .playground-stage:empty::before { top: 16px; width: calc(100% - 16px); }
-}
-/* /regioni: la classifica di ventun righe (i nomi a sinistra, la traccia di ogni barra) e la storia
-   di una regione (assi e griglia), con i margini della griglia del grafico (rankingGrid in regioni.ts). */
-[data-regions][aria-busy="true"] .regions-chart {
-  padding: 8px 0 30px;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 30%, var(--grid) 30% 70%, transparent 70% 100%) left top / 96px calc(100% / 21) repeat-y content-box,
-    repeating-linear-gradient(to bottom, transparent 0 22%, var(--track-fill) 22% 78%, transparent 78% 100%) 112px top / calc(100% - 112px) calc(100% / 21) repeat-y content-box;
-}
-[data-regions][aria-busy="true"] .regions-chart:not(.tall) {
-  border-bottom: 2px solid var(--grid);
-  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--grid) calc(25% - 1px) 25%) content-box;
 }
 
 /* Le altre due forme del palco, dichiarate nel valore di data-skeleton (le schede di /debito-pubblico
@@ -2590,18 +2557,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* Home: il diagramma di flusso è raggiungibile con Tab, frecce per scorrere le voci. */
 
-/* Pagina /regioni: correzioni della critica di design. Regole solo di questa pagina,
-   aggiunte in coda per non riscrivere quelle condivise. */
-
-/* Ventuno righe: la classifica che si scorre per trovare la propria regione può arrivare a una
-   schermata (D38), con barre da 18px (--chart-bar-compact). Una riga è alta 24px sul telefono e 28px
-   da 576px, dove le barre tornano a 22px; i 16px sono i margini della griglia della classifica, che
-   non ha l'asse dei valori (le cifre sono scritte accanto a ogni barra). */
-.regions-chart.tall { height: calc(21 * 24px + 16px); }
-
-@media (min-width: 576px) {
-  .regions-chart.tall { height: calc(21 * 28px + 16px); }
-}
 
 /* ── Pagina Ricchezza (/ricchezza) ──────────────────────────────────────────────
    Regole della sola pagina della ricchezza, aggiunte dopo la critica di design.

@@ -50,6 +50,7 @@ import {
   type InequalitySnapshot,
   type PensionsSnapshot,
   type SnapshotGuard,
+  type TerritorialAccountsSnapshot,
   type Translate,
   isCatalogIndexSnapshot,
   isComeVaSnapshot,
@@ -74,7 +75,7 @@ import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.t
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
-import { regionsLead, residualAnswer, residualCaption } from "../src/site/regioni-model.ts";
+import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import {
   type Insight,
   debtRankInsight,
@@ -238,6 +239,17 @@ function executionLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e larghezze delle barre da
+// territorial-accounts.json, con le funzioni di src/site/regioni-model.ts, che usa anche il browser, per il
+// territorio di partenza (il Piemonte). Le chiavi si leggono in italiano.
+function regionsLeads(
+  read: (t: Translate, locale: string, data: TerritorialAccountsSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): TerritorialAccountsSnapshot => snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -250,10 +262,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...pensionsLeads(pensionsTexts),
   ...debtLeads(debtTexts),
   wealth: ({ t, locale }) => wealthLead(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot)),
-  // /regioni: la risposta in grassetto e le due estremità della classifica, per l'ultimo anno (la
-  // scelta di partenza della pagina). Due elementi perché la frase ha una parte in grassetto.
-  regions: ({ t, locale }) => regionsLeadFor(t, locale)?.answer ?? null,
-  "regions-ends": ({ t, locale }) => regionsLeadFor(t, locale)?.ends ?? null,
+  // /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e righe da src/site/regioni-model.ts,
+  // per il territorio di partenza.
+  ...regionsLeads(regionsTexts),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
@@ -274,8 +285,6 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...lightCardLeads("wealth-median-card", ({ t, locale }) => wealthMedianCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   ...lightCardLeads("wealth-top-card", ({ t, locale }) => wealthTopCardFigure(t, moneyFormatters(locale), snapshot("wealth.json", isWealthSnapshot))),
   // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
-  ...lightCardLeads("regions-card", regionsAnswerFor),
-  "regions-caption": regionsCaptionFor,
   // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
   // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
   // delle barre sta in LEAD_WIDTHS.
@@ -334,7 +343,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...pensionsLeads((_t, _locale, data) => pensionsWidths(data)),
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
-  ...executionLeads((_t, _locale, data) => executionWidths(data))
+  ...executionLeads((_t, _locale, data) => executionWidths(data)),
+  ...regionsLeads((_t, _locale, data) => regionsWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -363,23 +373,6 @@ function populationDates(locale: string): { readonly updated: string; readonly r
   const dataset = source.datasets.find(item => item.id === "populationJanuary");
   const format = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "Europe/Rome" });
   return dataset === undefined ? null : { updated: format.format(new Date(dataset.updated)), read: format.format(new Date(source.retrievedAt)) };
-}
-
-function regionsLeadFor(t: Translate, locale: string): ReturnType<typeof regionsLead> {
-  const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
-  const year = accounts.years.at(-1);
-  return year === undefined ? null : regionsLead(t, locale, accounts, year);
-}
-
-function regionsAnswerFor({ t }: LeadContext): CardFigure | null {
-  const accounts = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot);
-  const year = accounts.years.at(-1);
-  return year === undefined ? null : residualAnswer(t, accounts, year);
-}
-
-function regionsCaptionFor({ t }: LeadContext): string | null {
-  const year = snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot).years.at(-1);
-  return year === undefined ? null : residualCaption(t, year);
 }
 
 function europeCaptionFor(t: Translate): string | null {

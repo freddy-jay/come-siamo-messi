@@ -224,7 +224,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Residuo fiscale`,
       official: "residuo fiscale",
-      definition: t`Quanto un territorio versa in tasse e contributi meno quanto riceve in spesa pubblica, nello stesso anno. I Conti Pubblici Territoriali pubblicano entrate e spese per regione; la differenza la calcola il portale.`,
+      definition: t`Entrate pubbliche attribuite a un territorio meno spese pubbliche attribuite allo stesso territorio, nello stesso anno, sui Conti Pubblici Territoriali: la differenza la calcola il portale. Non dice quanto pagano e ricevono i residenti.`,
       pages: ["/regioni"],
       source: {
         publisher: "cpt",

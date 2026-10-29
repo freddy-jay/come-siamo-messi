@@ -66,6 +66,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },
+  regions: { file: "src/site/app.ts", fn: "initializeRegionsPage" },
   analysis: { file: "src/site/app.ts", fn: "initializeAnalysis" },
   taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },
   catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
@@ -75,7 +76,6 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
   europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" },
-  regions: { file: "src/site/app.ts", fn: "initializeRegions" },
   euroJourney: { file: "src/site/app.ts", fn: "initializeEuroJourney" }
 };
 

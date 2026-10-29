@@ -309,7 +309,7 @@ const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[
   { path: "/pensioni", scope: "#pensions-history-chart" },
   { path: "/debito-pubblico", scope: "main .analysis-playground" },
   { path: "/lavoro", scope: "#labour-total-chart" },
-  { path: "/regioni", scope: "main [_echarts_instance_]" },
+  { path: "/regioni", scope: "#regions-history-chart" },
   { path: "/europa", scope: "#europe-history-chart" }
 ];
 
@@ -509,7 +509,7 @@ async function chooseOther(page: Page, control: string): Promise<{ readonly init
   return { initial, chosen };
 }
 
-for (const entry of [{ path: "/regioni", control: 'main select[data-control="region"]' }] as const) {
+for (const entry of [{ path: "/regioni", control: "main select#regions-territory" }] as const) {
   check(run, "SITO-13", `${entry.path}: dopo un cambio di tema la pagina si rimonta e tiene la scelta del lettore`, async ({ open }) => {
     const page = await open(entry.path, { ...sizeFor(1280) });
     const { chosen } = await chooseOther(page, entry.control);

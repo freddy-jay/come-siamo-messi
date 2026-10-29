@@ -39,7 +39,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // colori anche nei sorgenti, dove i commenti restano.
 // Le misure dell'integrazione di tutte le pull request aperte (30 settembre 2026): grafo di app.js
 // 78,5 KB, en.js 57,2 KB; ogni modulo proprio porta con sé quelli che importa solo lui (europe.js il
-// modello, il formato compatto e la frase; regioni.js il suo modello; come-va.js come-va-model.js).
+// modello, il formato compatto e la frase; regioni-page.js il suo modello; come-va.js come-va-model.js).
 // Il 2 ottobre 2026 (scheda leggera, D38) app/pensions.ts è uscito dal grafo di app.js: arriva con
 // import() solo su /pensioni, insieme a pensions-workers.js che lo importa. Grafo di app.js 73,5 KB,
 // pensions-workers.js con pensions.js 10,4 KB. Sempre il 2 ottobre, chart-notes.js (le note sui salti, 1,2 KB)
@@ -107,7 +107,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // (le classi MEF, condivise con /redditi), chart-frame.js e answer-bars.js, 7,7 KB (prima la pagina
   // caricava app/tax-receipt.js, tetto 10 KB).
   "/taxes-page.js": 8 * KB,
-  "/regioni.js": 11 * KB,
+  // /regioni sul modello A2 (29 ottobre 2026): regioni-page.js con regioni-model.js, chart-frame.js e
+  // answer-bars.js, 6,2 KB (prima la pagina caricava regioni.js, tetto 11 KB).
+  "/regioni-page.js": 7 * KB,
   "/vocabolario.js": 10 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;

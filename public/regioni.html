@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <meta name="description" content="Residuo fiscale per abitante nei 21 territori: dove le entrate pubbliche attribuite superano le spese senza interessi, territorio per territorio e dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.">
     <link rel="canonical" href="https://www.comesiamomessi.it/regioni">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/regioni">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/regioni">
@@ -13,24 +13,22 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?">
-    <meta property="og:description" content="Residuo fiscale regione per regione: quali regioni versano più di quanto ricevono e come è cambiato dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio e la spesa dello Stato per regione pubblicata da BDAP.">
+    <meta property="og:title" content="Residuo fiscale per abitante, territorio per territorio · Come siamo messi?">
+    <meta property="og:description" content="Residuo fiscale per abitante nei 21 territori: dove le entrate pubbliche attribuite superano le spese senza interessi, territorio per territorio e dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.">
     <meta property="og:url" content="https://www.comesiamomessi.it/regioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Residuo fiscale per regione: chi versa e chi riceve · Come siamo messi?</title>
+    <title>Residuo fiscale per abitante, territorio per territorio · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=290">
-    <link rel="stylesheet" href="/styles.css?v=290">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=291">
+    <link rel="stylesheet" href="/styles.css?v=291">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/state-spending-regions.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -63,39 +61,109 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section" id="regioni">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Conti Pubblici Territoriali · Presidenza del Consiglio</p>
-            <h1 id="regioni-title">Quali regioni versano<br> più di quanto ricevono?</h1>
-          </div>
-          <!-- La risposta in cifre la scrive npm run build:leads da territorial-accounts.json (regionsLead,
-               regioni-model.ts); regioni.js la riscrive solo quando il lettore sceglie un altro anno. -->
-          <p><b data-regions-lead data-lead="regions">Nel 2023, 9 territori su 21 (19 regioni più Trento e Bolzano) hanno versato più di quanto hanno ricevuto.</b> <span data-lead="regions-ends">In cima Lombardia, con un residuo di +52,5 mld €; in fondo Sicilia, con −17,5 mld €.</span> La differenza fra quanto un territorio versa e quanto riceve si chiama <a class="term-link" href="/vocabolario#residuo-fiscale">residuo fiscale</a>: è un calcolo del portale sui Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio.</p>
+      <!-- /regioni sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase, poi
+           tre domande che si seguono (consegna in docs/design/developer-handoff, «Regioni»). Frasi, cifre e
+           larghezze delle barre le scrive scripts/build-leads.ts da src/site/regioni-model.ts per il
+           territorio di partenza (il Piemonte): la pagina si legge senza JavaScript. src/site/regioni-page.ts
+           le riscrive a ogni scelta del territorio, disegna la storia e scrive tabelle e file dei dettagli. -->
+      <section class="home-hero" id="regioni">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Conti Pubblici Territoriali · Presidenza del Consiglio, con Eurostat</p>
+          <h1 id="regioni-title">Quali territori versano più di quanto ricevono?</h1>
+          <p class="home-lead"><b id="regions-answer" data-lead="regions-lead">Nel 2023, in 12 territori su 21 le entrate pubbliche attribuite superano le spese senza interessi. Il residuo per abitante, calcolo del portale, va da 6.966 euro (Lombardia) a −4.213 euro (Sardegna).</b></p>
+          <p class="home-source">I Conti Pubblici Territoriali (CPT) della Presidenza del Consiglio attribuiscono a ogni regione, e alle province autonome di Trento e Bolzano, le entrate e le spese di tutta la pubblica amministrazione. Il <a class="term-link" href="/vocabolario#residuo-fiscale">residuo fiscale</a> è la differenza fra le due, senza gli interessi sul debito, divisa per gli abitanti al 1° gennaio pubblicati da Eurostat: un calcolo del portale.</p>
         </div>
-        <div id="regions-explorer" data-regions aria-busy="true">
-          <p class="visually-hidden">Caricamento dei dati ufficiali…</p>
-          <!-- Sagoma: la scheda leggera come la disegna regioni.js (domanda, risposta, classifica alla sua
-               altezza, didascalia, dettagli) e i due dettagli della pagina; il primo disegno la sostituisce
-               senza spostare lo schermo. Risposta e didascalia le scrive npm run build:leads. -->
-          <div aria-hidden="true" inert>
-          <article class="analysis-playground playground-split playground-light" data-skeleton aria-busy="true">
-            <header class="playground-head"><div><h2>Chi versa più di quanto riceve, territorio per territorio?</h2><div class="playground-answer"><div><span data-lead="regions-card-label">2023: 19 regioni più Trento e Bolzano</span><b data-lead="regions-card-value">9 su 21</b></div></div></div></header>
-            <div class="playground-stage regions-stage"><div class="regions-chart tall"></div></div>
-            <p class="card-caption" data-lead="regions-caption">Entrate meno spese, miliardi di euro, 2023: a destra dello zero, in blu, chi versa più di quanto riceve. Calcolo del portale sui CPT. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
-            <details class="card-details"><summary>Dettagli, metodo e fonte</summary></details>
+        <article class="analysis-card thread-card" id="residuo" aria-labelledby="regioni-title">
+          <p class="thread-question">Domanda 1 di 3</p>
+          <div class="playground-answer"><div><span data-lead="regions-rank-label">Residuo per abitante più alto, Lombardia, 2023</span><b data-lead="regions-rank-value">+6.966 €</b><small data-lead="regions-rank-note">Il più basso: Sardegna, −4.213 euro. In 9 territori il residuo è negativo: lì le spese senza interessi superano le entrate attribuite.</small></div></div>
+          <p class="card-callout">Il residuo non misura quanto pagano e ricevono i residenti, né i trasferimenti fra regioni, né la qualità dei servizi: dice dove i CPT attribuiscono le entrate e le spese pubbliche di un anno.</p>
+          <div class="chart-panel">
+            <h3 data-lead="regions-rank-title">Residuo per abitante, tutti i 21 territori, 2023, euro</h3>
+            <p class="bar-reference-note">A destra dello zero i territori dove le entrate attribuite superano le spese senza interessi, a sinistra quelli dove le spese superano le entrate. Stessa scala per tutte le righe.</p>
+            <ul class="gap-rows gap-rows-named" aria-label="Residuo per abitante dei 21 territori, in euro, dal più alto al più basso, su una scala con lo zero al centro">
+              <li class="gap-scale" aria-hidden="true"><span class="gap-scale-ticks"><span data-lead="regions-rank-scale-low">−10.000</span><span>0</span><span data-lead="regions-rank-scale-high">+10.000</span></span><span></span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-1-name">Lombardia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-1-positive" style="width:69.7%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-1-value">+6.966</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-2-name">Valle d&#39;Aosta</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-2-positive" style="width:55.7%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-2-value">+5.574</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-3-name">Emilia Romagna</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-3-positive" style="width:42.1%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-3-value">+4.206</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-4-name">Veneto</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-4-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-4-positive" style="width:35.4%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-4-value">+3.541</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-5-name">Toscana</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-5-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-5-positive" style="width:24.8%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-5-value">+2.478</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-6-name">Provincia Autonoma di Bolzano</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-6-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-6-positive" style="width:21%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-6-value">+2.097</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-7-name">Liguria</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-7-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-7-positive" style="width:14.3%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-7-value">+1.433</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-8-name">Piemonte</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-8-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-8-positive" style="width:11.7%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-8-value">+1.168</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-9-name">Marche</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-9-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-9-positive" style="width:10.9%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-9-value">+1.089</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-10-name">Umbria</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-10-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-10-positive" style="width:9.4%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-10-value">+938</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-11-name">Lazio</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-11-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-11-positive" style="width:3%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-11-value">+301</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-12-name">Provincia Autonoma di Trento</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-12-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-12-positive" style="width:0.1%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-12-value">+6</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-13-name">Molise</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-13-negative" style="width:2.9%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-13-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-13-value">−288</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-14-name">Abruzzo</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-14-negative" style="width:5.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-14-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-14-value">−578</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-15-name">Friuli Venezia Giulia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-15-negative" style="width:6.1%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-15-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-15-value">−614</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-16-name">Campania</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-16-negative" style="width:10.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-16-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-16-value">−1.084</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-17-name">Basilicata</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-17-negative" style="width:14%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-17-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-17-value">−1.399</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-18-name">Puglia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-18-negative" style="width:17%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-18-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-18-value">−1.702</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-19-name">Calabria</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-19-negative" style="width:25.4%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-19-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-19-value">−2.537</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-20-name">Sicilia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-20-negative" style="width:32.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-20-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-20-value">−3.273</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-21-name">Sardegna</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-21-negative" style="width:42.1%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-21-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-21-value">−4.213</span></li>
+            </ul>
+          </div>
+          <p class="card-caption">Euro correnti per abitante, arrotondati all’euro. I nomi sono quelli dei CPT: Trento e Bolzano sono due territori, come nella fonte. Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli.</p>
+          <details class="card-details" id="residuo-dettagli">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body"><p>Per ogni territorio e anno il portale calcola: [entrate CPT − (spese CPT − interessi CPT)] in milioni di euro × 1.000.000 ÷ abitanti al 1° gennaio dello stesso anno (Eurostat, demo_r_d2jan), e arrotonda all’euro. Entrate e spese sono i totali del settore Pubblica Amministrazione consolidato (Stato, Regioni, enti locali, enti di previdenza), in euro correnti come pubblicati; gli interessi sono la riga «Interessi e altri oneri finanziari» della tavola delle spese per categoria. Trento e Bolzano sono due regioni anche nella classificazione europea NUTS 2, quindi ogni territorio ha i suoi abitanti, senza stime. Valori per abitante e residuo sono calcoli del portale, non cifre pubblicate dai CPT in questa forma.</p><p>Perché senza interessi: i CPT contano gli interessi sul debito nella regione di chi possiede i titoli di Stato (soprattutto Lombardia e Lazio), ma sono pagamenti agli investitori, non servizi resi in quella regione. La guida CPT del 2007 avverte che senza questa correzione la differenza fra entrate e spese non è un residuo fiscale in senso stretto. <a href="https://politichecoesione.governo.it/media/lvijyngd/guida-ai-conti-pubblici-territoriali-cpt.pdf#page=91" target="_blank" rel="noreferrer">Guida CPT del 2007, paragrafi 5.1 e 5.3&nbsp;↗</a></p><p>Un’avvertenza sul Lazio: secondo la stessa guida, la spesa per il personale, gli acquisti e gli investimenti va alla regione in cui si trovano uffici e opere, quindi la spesa delle sedi centrali dei ministeri, a Roma, conta come spesa del Lazio. Dal 2022, per la spesa dei ministeri, i CPT partono dai dati della Ragioneria generale dello Stato. <a href="https://politichecoesione.governo.it/media/rprhmduv/sistan_aggiornamenti-metodologici-rispetto-alla-guida-cpt_anno-2022.pdf#page=3" target="_blank" rel="noreferrer">Aggiornamenti metodologici CPT del 2022&nbsp;↗</a></p><div data-regions-table="ranking"></div><p><a data-regions-csv="ranking" download="regioni-residuo-per-abitante.csv" href="#" hidden>Scarica i valori dei 21 territori (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="componenti">
+          <p class="thread-question">Domanda 2 di 3</p>
+          <h2 id="componenti-title">E nel territorio scelto?</h2>
+          <article class="analysis-card step-card" aria-labelledby="componenti-title">
+            <label for="regions-territory" class="field-box"><span>Territorio</span><select id="regions-territory" disabled><option value="01" selected>Piemonte</option><option value="02">Valle d&#39;Aosta</option><option value="03">Lombardia</option><option value="05">Veneto</option><option value="06">Friuli Venezia Giulia</option><option value="07">Liguria</option><option value="08">Emilia Romagna</option><option value="09">Toscana</option><option value="10">Umbria</option><option value="11">Marche</option><option value="12">Lazio</option><option value="13">Abruzzo</option><option value="14">Molise</option><option value="15">Campania</option><option value="16">Puglia</option><option value="17">Basilicata</option><option value="18">Calabria</option><option value="19">Sicilia</option><option value="20">Sardegna</option><option value="21">Provincia Autonoma di Trento</option><option value="22">Provincia Autonoma di Bolzano</option></select></label>
+            <div class="playground-answer" aria-live="polite"><div><span data-lead="regions-territory-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-territory-value">+1.168 €</b><small data-lead="regions-territory-note">Piemonte, 2023: i CPT attribuiscono 20.370 euro di entrate e 19.202 euro di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="regions-territory-title">Entrate e spese per abitante, Piemonte, 2023, euro</h3>
+              <ol class="bar-rows answer-bars" aria-label="Entrate e spese senza interessi per abitante del territorio scelto, in euro, su una scala che parte da zero, uguale per tutti i territori">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Entrate attribuite</span><span class="bar-row-figure" data-lead="regions-territory-revenue">20.370</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="regions-territory-revenue" style="width:50.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Spese attribuite, senza interessi</span><span class="bar-row-figure" data-lead="regions-territory-spending">19.202</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="regions-territory-spending" style="width:48%"></span></span></li>
+              </ol>
+              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="regions-territory-scale-high">40.000 €</span></p>
+            </div>
+            <p class="card-caption">Le due barre stanno sulla stessa scala per tutti i 21 territori: cambiando territorio cambia la barra, non la misura. La scelta aggiorna anche la storia qui sotto.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le cifre dei CPT del territorio scelto, in milioni di euro, e le stesse divise per gli abitanti al 1° gennaio dello stesso anno. Ogni cifra per abitante è arrotondata all’euro dopo la divisione, una per una: per questo il residuo arrotondato può differire di 1 euro dalla differenza delle due cifre arrotondate.</p><div data-regions-table="territory"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+            </details>
           </article>
-          <details class="page-detail"><summary>Di più: com’è cambiato ogni territorio dal 2000</summary></details>
-          <details class="page-detail"><summary>Altre domande sulle regioni</summary></details>
-          </div>
-        </div>
-        <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/">Catalogo open CPT</a></p></noscript>
+        </li>
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Domanda 3 di 3</p>
+          <h2 id="storia-title">È sempre stato così?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer"><div><span data-lead="regions-history-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-history-value">+1.168 €</b><small data-lead="regions-history-note">Nel 2001 era 3.094 euro. Dal 2001 al 2023 il valore più alto è del 2018 (3.665 euro), il più basso del 2010 (1.112 euro). Euro correnti, non rivalutati per l’inflazione.</small></div></div>
+            <div class="chart-panel">
+              <h3 data-lead="regions-history-title">Residuo per abitante, Piemonte, dal 2001 al 2023, euro correnti</h3>
+              <div class="stage-echart chart-panel-chart" id="regions-history-chart" role="img" aria-label="Residuo per abitante del territorio scelto, anno per anno, in euro correnti. I valori sono nella tabella sotto il grafico."></div>
+              <details class="card-details">
+                <summary>I valori, anno per anno</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div>
+            <p class="card-caption">Una linea, in euro correnti per abitante, non rivalutati per l’inflazione; segue il territorio scelto. Solo gli anni con i conti CPT e gli abitanti Eurostat dello stesso anno, dallo stesso anno per tutti i territori: per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi. Il grafico descrive i valori, non le loro cause.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>La stessa formula della prima domanda, anno per anno, per il territorio scelto. Nessun anno è stimato o interpolato: un anno senza abitanti resta vuoto.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
         <p class="next-chapter"><a href="/le-mie-tasse">E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate e spese sono della fonte, la differenza è un calcolo del portale. La spesa dello Stato per regione viene dalla Spesa Statale Regionalizzata pubblicata da BDAP (MEF).</p>
+      <p>Residuo fiscale dai Conti Pubblici Territoriali (Presidenza del Consiglio dei Ministri, Dipartimento per le politiche di coesione, licenza CC BY 3.0): entrate, spese e interessi sono della fonte, la differenza e i valori per abitante sono calcoli del portale. Abitanti al 1° gennaio da Eurostat (demo_r_d2jan).</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -107,6 +175,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -119,6 +188,7 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
@@ -126,12 +196,12 @@
         "/leads.js",
         "/page-start.js",
         "/regioni-model.js",
-        "/regioni.js",
+        "/regioni-page.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=290" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=291" }));
     </script>
     <!-- caricatore:fine -->
   </body>

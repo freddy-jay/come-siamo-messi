@@ -237,10 +237,14 @@ void test("il 10% più ricco: la quota pubblicata dalla Banca d'Italia (top10Sha
   assert.equal(insight.chart.zeroBased, true, "una quota parte da zero");
 });
 
-void test("territori che versano più di quanto ricevono: entrate meno spese dell'ultimo anno CPT", () => {
+// Il residuo è quello di /regioni: entrate meno spese senza gli interessi sul debito, che i CPT contano
+// nella regione di chi detiene i titoli di Stato (guida CPT del 2007, paragrafo 5.3).
+void test("territori che versano più di quanto ricevono: entrate meno spese senza interessi dell'ultimo anno CPT", () => {
   const data = territorial();
   const index = data.years.length - 1;
-  const positive = data.regions.filter(region => must(region.revenue.total[index], "entrate") - must(region.spending.total[index], "spese") > 0).length;
+  const positive = data.regions.filter(
+    region => must(region.revenue.total[index], "entrate") - (must(region.spending.total[index], "spese") - must(region.interest[index], "interessi")) > 0
+  ).length;
   const figures = must(regionsFigures(data), "cifre dei territori");
   assert.equal(figures.year, data.years.at(-1));
   assert.equal(figures.positive, positive);
