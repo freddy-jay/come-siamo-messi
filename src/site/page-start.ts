@@ -9,10 +9,8 @@
 // Foglia senza dipendenze e senza DOM: la caricano anche Node e i test.
 
 // La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
-// selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
-// pagine che montano un modulo proprio (il viaggio di un euro):
-// la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
-// piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
+// selettore presente vince, come nella catena di if che c'era in app.ts). "static" sono le pagine
+// senza dati (la 404): menu e piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
   | "income"
   | "pensions"
@@ -30,13 +28,13 @@ export type MainPageId =
   | "catalog"
   | "vocabulary"
   | "insights"
-  | "ownModule"
+  | "journey"
   | "static"
   | "home";
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
 // anche dentro /debito-pubblico.
-export type SideFeatureId = "europeDebt" | "euroJourney";
+export type SideFeatureId = "europeDebt";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -58,8 +56,8 @@ export interface StartEntry {
   // precarica la libreria (a priorità bassa, dopo i dati) invece di chiederla solo al primo
   // grafico. Misurato il 3 ottobre 2026 aprendo ogni pagina a 390 e 1280 px senza toccarla: la
   // chiedono la home, pensioni, debito, ricchezza, disuguaglianza, in un grafico, europa, regioni,
-  // lavoro, crescita, pressione fiscale, previsto e speso e il viaggio di un euro; non la chiedono
-  // redditi, le mie tasse, catalogo, vocabolario, analisi e la 404.
+  // lavoro, crescita, pressione fiscale e previsto e speso; non la chiedono redditi, le mie tasse, il
+  // viaggio di un euro, catalogo, vocabolario, analisi e la 404.
   readonly charts: boolean;
   // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
   readonly modules: readonly string[];
@@ -143,7 +141,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/in-un-grafico.js"]
     }
   ],
-  ["ownModule", { selector: "[data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
+  // /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: il modulo riscrive frasi e barre e scrive le
+  // tabelle; nessun grafico ECharts (waterfall e panieri sono barre HTML).
+  ["journey", { selector: "[data-journey-table]", data: ["/data/euro-journey.json"], later: [], charts: false, modules: ["/euro-journey-page.js"] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
   ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]
@@ -152,8 +152,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
 export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
   // Il confronto europeo dentro /debito-pubblico, fermo sul debito: legge la sua fetta di europe.json
   // (scripts/sync-europe.ts, debtSlice). /europa è una pagina principale (MAIN_PAGES).
-  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }],
-  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }]
+  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }]
 ];
 
 // La pagina principale del documento: has dice se un selettore c'è (nel browser querySelector,
@@ -163,8 +162,9 @@ export function mainPage(has: (selector: string) => boolean): MainPageId {
   return "home";
 }
 
-export function sideFeatures(has: (selector: string) => boolean): readonly SideFeatureId[] {
-  return SIDE_FEATURES.filter(([, entry]) => entry.selector !== null && has(entry.selector)).map(([id]) => id);
+// Le parti accanto alla pagina principale presenti nel documento, con quello che chiedono all'avvio.
+export function sideFeatureEntries(has: (selector: string) => boolean): readonly StartEntry[] {
+  return SIDE_FEATURES.flatMap(([, entry]) => (entry.selector !== null && has(entry.selector) ? [entry] : []));
 }
 
 export function startPath(path: StartPath, lang: "it" | "en"): string {

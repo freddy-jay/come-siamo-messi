@@ -141,37 +141,6 @@ export function euroAmount(t: Translate, formatters: MoneyFormatters, value: num
   return t`${formatters.integer.format(Math.round(value))}\u00a0€`;
 }
 
-// /viaggio-di-un-euro: il titolo dice chi paga («La tua azienda spende 100 euro per te») e chiede
-// quanti diventano spesa nel carrello; la frase risponde con il numero e poi passa dalla cifra che
-// il lettore conosce, il netto: «45 su 100 finiscono nel carrello. Sul tuo conto ne arrivano 53; 8 sono
-// IVA e accise in quello che compri.» Il 45 non sono soldi ricevuti (quelli sono il netto): è quanto vale la spesa, tolte le
-// tasse che stanno nel prezzo. Per lo stipendio medio e la spesa media, nell'ultimo anno
-// pubblicato, come la prima scheda. Due elementi: la risposta in neretto (data-lead="euro-journey")
-// e il resto (data-lead="euro-journey-detail"). I numeri li calcola euroJourneyLeadInput
-// (euro-journey-model.ts): leads.ts sta nel percorso critico di ogni pagina e non si porta dietro
-// il modello del viaggio.
-export interface EuroJourneyLeadInput {
-  // Su 100 euro spesi dall'azienda: la spesa nel carrello, il netto sul conto, IVA e accise.
-  readonly goods: number;
-  readonly net: number;
-  readonly consumption: number;
-}
-
-export interface EuroJourneyLead {
-  readonly answer: string;
-  readonly detail: string;
-}
-
-export function euroJourneyLead(t: Translate, { goods, net, consumption }: EuroJourneyLeadInput): EuroJourneyLead {
-  return {
-    // Una frase che si regge da sola, letta anche fuori dalla pagina: «45.» da solo era una cifra senza
-    // soggetto (WWDC22, «Design app experiences with charts»: «If read in isolation, it should be
-    // informative»).
-    answer: t`${goods} su 100 finiscono nel carrello.`,
-    detail: t`Sul tuo conto ne arrivano ${net}; ${consumption} sono IVA e accise in quello che compri.`
-  };
-}
-
 // --- la risposta della prima scheda --------------------------------------------------------------
 // La cifra grande in cima alla prima scheda di una pagina (etichetta, cifra, nota), scritta
 // nell'HTML da scripts/build-leads.ts per la scelta di partenza (l'ultimo anno, come pubblicato) e

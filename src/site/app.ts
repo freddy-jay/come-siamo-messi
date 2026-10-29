@@ -705,6 +705,27 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
+// /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: frasi, waterfall e barre dei panieri sono già
+// nell'HTML (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo
+// snapshot arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
+// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: le barre sono HTML sui token del foglio.
+async function initializeJourney(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const pageModule = import("./euro-journey-page.ts");
+  try {
+    const data = fetchJson("/data/euro-journey.json", isEuroJourneySnapshot);
+    const { renderJourneyPage, restoreJourneyLocation } = await pageModule;
+    restoreJourneyLocation();
+    renderJourneyPage(await data);
+  } catch (error) {
+    // Le tabelle dicono che non possono rispondere invece di restare vuote; il riquadro d'errore lo
+    // accende initialize().
+    const { showJourneyUnavailable } = await pageModule;
+    showJourneyUnavailable();
+    throw error;
+  }
+}
+
 // /disuguaglianza sul modello A2, come /europa: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
 // il modulo della pagina (import(), solo qui) disegna i quattro grafici e scrive le tabelle dei
 // dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
@@ -842,11 +863,11 @@ async function initialize(context: AppContext): Promise<void> {
       case "insights":
         await initializeInsights(context);
         break;
-      // Il viaggio di un euro monta il suo modulo a parte (initializeEuroJourney e
-      // le altre qui sotto), ma menu, hamburger e tasti condivisi vivono in bindEvents: senza
-      // questa riga il menu resta muto.
-      // Le pagine senza dati (static, la 404) uguale: menu e piè di pagina e basta.
-      case "ownModule":
+      case "journey":
+        await initializeJourney(context);
+        break;
+      // Le pagine senza dati (static, la 404): menu, hamburger e tasti condivisi vivono in bindEvents,
+      // senza questa riga il menu resta muto; menu e piè di pagina e basta.
       case "static":
         bindEvents(context);
         break;
@@ -922,40 +943,3 @@ async function mountEurope(root: Element, data: Promise<EuropeWireSnapshot>): Pr
 }
 
 void initializeEuropeDebt();
-
-// Pagina «Il viaggio di un euro»: dal costo del lavoro al carrello (Eurostat e Bollettino
-// petrolifero della Commissione europea). Si monta come il confronto europeo: un modulo
-// suo, caricato solo qui.
-async function initializeEuroJourney(): Promise<void> {
-  const root = document.querySelector("[data-euro-journey]");
-  if (!root) return;
-  try {
-    const [snapshot, { mountEuroJourney, refreshEuroJourneyLead }] = await Promise.all([
-      fetchJson("/data/euro-journey.json", isEuroJourneySnapshot),
-      import("./euro-journey.ts")
-    ]);
-    const journeyRoot = mustBe(root, HTMLElement, "[data-euro-journey]");
-    // La frase d'apertura è già nell'HTML (scripts/build-leads.ts, dalla stessa euroJourneyLead):
-    // qui si riscrive solo se lo snapshot arrivato dice altro, così la pagina non si muove.
-    refreshEuroJourneyLead(snapshot, { t, locale: LOCALE_TAG });
-    const drawJourney = (): void => {
-      mountEuroJourney(journeyRoot, { snapshot }, { t, locale: LOCALE_TAG });
-    };
-    drawJourney();
-    onThemeChange(drawJourney);
-    // Le schede non aspettano la libreria dei grafici: si rimontano una volta quando è pronta (o,
-    // se non arriva, per scrivere «grafico non disponibile» al posto del disegno).
-    void echartsReady().then(() => {
-      if (journeyRoot.isConnected) drawJourney();
-    });
-  } catch (error) {
-    console.error(error);
-    root.textContent = t`I dati sul viaggio di un euro non sono disponibili in questo momento. Riprova ricaricando la pagina.`;
-    root.setAttribute("role", "alert");
-  } finally {
-    // Le sagome dell'HTML tengono il posto finché la pagina non è disegnata, anche se fallisce.
-    root.removeAttribute("aria-busy");
-  }
-}
-
-void initializeEuroJourney();

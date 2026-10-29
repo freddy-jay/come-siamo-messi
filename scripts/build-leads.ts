@@ -16,20 +16,17 @@
 //
 // Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
-// LEAD_WIDTHS con quel nome (le quattro tappe della scala di /viaggio-di-un-euro). Allo stesso modo una
+// LEAD_WIDTHS con quel nome (il waterfall di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
 // classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
 // seguito da class="…", scritta dalla voce di LEAD_CLASSES.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { MILESTONE_IDS, OUTFLOW_IDS, defaultJourneyFigures, euroJourneyLeadInput, type JourneyFirstFigures } from "../src/site/euro-journey-model.ts";
+import { journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
-  type CardFigure,
   type MoneyFormatters,
   catalogCounts,
   catalogLead,
-  type EuroJourneyLead,
-  euroJourneyLead,
   moneyFormatters,
   perResidentLine,
   perResidentMethod,
@@ -40,6 +37,7 @@ import {
 import { escapeHtml } from "../src/site/text.ts";
 import {
   type ComeVaSnapshot,
+  type EuroJourneySnapshot,
   type EuropeWireSnapshot,
   type ExecutionSnapshot,
   type IncomeSnapshot,
@@ -104,17 +102,6 @@ function snapshot<T>(file: string, guard: SnapshotGuard<T>): T {
   return payload;
 }
 
-// La frase del viaggio di un euro: i numeri dal modello, il testo da leads.ts.
-function journeyLead(t: Translate): EuroJourneyLead | null {
-  const input = euroJourneyLeadInput(snapshot("euro-journey.json", isEuroJourneySnapshot));
-  return input === null ? null : euroJourneyLead(t, input);
-}
-
-// Le tre schede del viaggio, intere alla prima resa: risposte, scala, carrelli e litro.
-function journeyFigures({ t, locale }: { readonly t: Translate; readonly locale: string }): JourneyFirstFigures | null {
-  return defaultJourneyFigures(t, locale, snapshot("euro-journey.json", isEuroJourneySnapshot));
-}
-
 interface LeadContext {
   readonly t: Translate;
   readonly locale: string;
@@ -122,16 +109,6 @@ interface LeadContext {
 }
 
 type Lead = (context: LeadContext) => string | null;
-
-// La risposta di una scheda leggera (D38): etichetta e cifra. La nota alla prima resa è vuota (c'è
-// solo con «Rivalutato a oggi», che arriva da un gesto del lettore), quindi nell'HTML non c'è: un
-// <small> vuoto terrebbe 4px di spazio che la scheda poi toglie.
-function lightCardLeads(name: string, figure: (context: LeadContext) => CardFigure | null): Readonly<Record<string, Lead>> {
-  return {
-    [`${name}-label`]: context => figure(context)?.label ?? null,
-    [`${name}-value`]: context => figure(context)?.value ?? null
-  };
-}
 
 // Una scheda di /in-un-grafico: il fatto che fa da titolo e la riga di didascalia, dalle funzioni di
 // src/site/insights-model.ts che la pagina usa per disegnare la stessa scheda.
@@ -257,6 +234,17 @@ function wealthLeads(read: (t: Translate, locale: string, data: WealthSnapshot) 
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e larghezze delle barre da
+// euro-journey.json, con le funzioni di src/site/euro-journey-model.ts, che usa anche il browser. Le chiavi
+// si leggono in italiano.
+function journeyLeads(
+  read: (t: Translate, locale: string, data: EuroJourneySnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): EuroJourneySnapshot => snapshot("euro-journey.json", isEuroJourneySnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -286,29 +274,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   "catalog-themes": ({ locale }) => catalogCounts(moneyFormatters(locale), snapshot("catalog-families.json", isCatalogIndexSnapshot)).themes,
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
   ...incomeLeads(incomeTexts),
-  // Il carosello della home: cifra e frase di ogni scheda.
-  "euro-journey": ({ t }) => journeyLead(t)?.answer ?? null,
-  "euro-journey-detail": ({ t }) => journeyLead(t)?.detail ?? null,
-  // La risposta della prima scheda di ogni pagina, alla scelta di partenza.
-  // /regioni: la risposta e le due cifre di contorno, dentro la sagoma della prima scheda.
-  // /viaggio-di-un-euro: le tre schede leggere intere. Nella prima, le quattro tappe della scala
-  // (azienda, lordo, netto, carrello) e le quattro uscite fra una tappa e l'altra; la larghezza
-  // delle barre sta in LEAD_WIDTHS.
-  ...lightCardLeads("coins-card", context => journeyFigures(context)?.coins.answer ?? null),
-  ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-mile-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].value ?? null])),
-  ...Object.fromEntries(OUTFLOW_IDS.map(id => [`coins-step-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.outflows[id] ?? null])),
-  "coins-range": context => journeyFigures(context)?.range ?? null,
-  ...lightCardLeads("carts-card", context => journeyFigures(context)?.carts.answer ?? null),
-  ...Object.fromEntries(
-    (["food", "bar", "average", "goods", "fuel"] as const).map(basket => [
-      `carts-${basket}`,
-      (context: LeadContext) => journeyFigures(context)?.carts.values[basket] ?? null
-    ])
-  ),
-  "carts-withheld": context => journeyFigures(context)?.carts.withheld ?? null,
-  ...lightCardLeads("litre-card", context => journeyFigures(context)?.litre.answer ?? null),
-  "litre-product": context => journeyFigures(context)?.litre.product ?? null,
-  "litre-taxes": context => journeyFigures(context)?.litre.taxes ?? null,
+  // /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e righe da src/site/euro-journey-model.ts.
+  ...journeyLeads(journeyTexts),
   // /debito-pubblico: la didascalia della classifica europea, sotto le barre della sagoma.
   "europe-caption": ({ t }) => europeCaptionFor(t),
   // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
@@ -335,10 +302,9 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
 };
 
-// Le larghezze scritte nello stile, una per nome: la barra di ogni tappa della scala del viaggio, in
-// percento di quello che l'azienda spende.
+// Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.
 export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
-  ...Object.fromEntries(MILESTONE_IDS.map(id => [`coins-bar-${id}`, (context: LeadContext) => journeyFigures(context)?.coins.milestones[id].width ?? null])),
+  ...journeyLeads((_t, _locale, data) => journeyWidths(data)),
   ...homeLeads(homeWidths),
   ...debtLeads((t, formatters, _lang, data) => debtWidths(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => growthWidths(data)),

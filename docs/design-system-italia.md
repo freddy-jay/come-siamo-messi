@@ -399,13 +399,10 @@ trascrizione qui sopra aveva davvero 21 passi mancanti, scoperti proprio così.
   Le sue quattordici regole sono esenti anche dal passaggio sulle spaziature.
 - **Le quattro tinte dei paesi** (`--country-1..4`): il design system non pubblica una tavolozza
   categoriale. Verificate con il validatore dei daltonismi della skill `dataviz`.
-- **Le cinque destinazioni del viaggio di un euro** (`--journey-*`): la regola vuole una sola scala
-  blu per gli importi. Qui il blu dice una cosa sola, quello che arriva nel carrello, lo stesso
-  colore del numero della risposta; i contributi prendono il seagreen (i ruoli `--secondary-deep`
-  e `--secondary-light`) e le imposte due grigi (`gray-15` e `gray-45`), perché vanno all'INPS e
-  allo Stato. Cinque gradini del primario si separerebbero lo stesso (misurati con
-  `scripts/contrast.ts --separazione`): la deroga è di significato, non di distanza. Contrasto e
-  separazione in visione anomala, nei due temi, li tiene `test/contrast.test.ts`.
+- **Le cinque destinazioni del viaggio di un euro** (`--journey-*`, con il seagreen di `--secondary-deep`
+  e `--secondary-light`): deroga ritirata il 29 ottobre 2026 con il modello A2 di /viaggio-di-un-euro.
+  Il waterfall usa il grigio del contesto per le uscite e il primario per quello che resta nel
+  carrello, come le altre risposte disegnate; le cinque tinte non hanno più dove stare.
 - **Le tinte trasparenti** (aloni, griglie, fasce di governo): il file ufficiale pubblica colori
   pieni, e un alone ha bisogno di un canale alfa che lì non esiste.
 - **`--muted` a `slate-36` invece di `slate-44`**: il token semantico del sistema scende a 4,38:1

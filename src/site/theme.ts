@@ -94,17 +94,6 @@ export interface ChartGeometry {
   readonly labelGap: number;
 }
 
-// Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro: contributi del
-// datore, contributi del lavoratore, imposte sul reddito, IVA e accise, e quello che arriva nel
-// carrello. Le stesse cinque tinte colorano le monete (nel CSS) e i grafici (qui).
-export interface JourneyPalette {
-  readonly employer: string;
-  readonly employee: string;
-  readonly incomeTax: string;
-  readonly consumption: string;
-  readonly goods: string;
-}
-
 // La tavolozza del sito, in sola lettura: chi la riceve legge un colore, non lo cambia.
 export interface Theme {
   readonly paper: string;
@@ -167,7 +156,6 @@ export interface Theme {
   readonly fontSans: string;
   readonly sankey: SankeyTheme;
   readonly chart: ChartGeometry;
-  readonly journey: JourneyPalette;
 }
 
 // Le quattro tinte dei paesi: viola, mattone, ocra, verde smeraldo. Nessun blu e nessun azzurro,
@@ -343,14 +331,6 @@ function readTheme(): Theme {
       labelBelow: readNumber("--chart-label-below"),
       labelAbove: readNumber("--chart-label-above"),
       labelGap: readNumber("--chart-label-gap")
-    }),
-    // Il viaggio di un euro: le cinque destinazioni, nell'ordine del viaggio.
-    journey: Object.freeze({
-      employer: read("--journey-employer"),
-      employee: read("--journey-employee"),
-      incomeTax: read("--journey-income-tax"),
-      consumption: read("--journey-consumption"),
-      goods: read("--journey-goods")
     })
   });
 }

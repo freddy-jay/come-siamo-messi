@@ -25,49 +25,39 @@ import {
 } from "../scripts/sync-euro-journey.ts";
 import {
   BASKET_IDS,
-  CASE_IDS,
-  MILESTONE_IDS,
   OUTFLOW_IDS,
-  PAGE_CASE_IDS,
-  STEP_IDS,
-  allocateCoins,
+  PAGE_CASE,
+  TABLE_CASE_IDS,
   averageRateInYear,
   basketComparison,
-  basketStartYear,
   basketTaxShare,
-  coinMilestones,
-  coinsFigures,
-  companyPerGross,
   earningsFor,
-  euroJourneyLeadInput,
   findCase,
-  freedomDay,
   journey,
   journeyFor,
+  journeyTables,
+  journeyTexts,
+  journeyWidths,
   litreBreakdown,
-  priceLevel,
+  litreIn,
+  litreSentence,
+  outflowAmounts,
   rateOn,
-  savingsPath,
-  stepAmounts,
+  roundedJourney,
   taxShareInYear
 } from "../src/site/euro-journey-model.ts";
+import { waterfallRows } from "../src/site/answer-bars.ts";
+import { EN } from "../src/site/i18n/en.ts";
 import { must } from "../src/site/errors.ts";
-import { euroJourneyLead, translator } from "../src/site/leads.ts";
+import { translator } from "../src/site/leads.ts";
 import { OfficialHostError, SnapshotShapeError } from "../scripts/errors.ts";
-import { isEuroJourneySnapshot, isInflationSnapshot, type EuroJourneyFuelWeek, type EuroJourneySnapshot, type InflationSnapshot } from "../src/site/types.ts";
+import { isEuroJourneySnapshot, type EuroJourneyCaseId, type EuroJourneyFuelWeek, type EuroJourneySnapshot } from "../src/site/types.ts";
 
 const SNAPSHOT_PATH = fileURLToPath(new URL("../public/data/euro-journey.json", import.meta.url));
-const INFLATION_PATH = fileURLToPath(new URL("../public/data/inflation.json", import.meta.url));
 
 async function snapshot(): Promise<EuroJourneySnapshot> {
   const parsed: unknown = JSON.parse(await readFile(SNAPSHOT_PATH, "utf8"));
   if (!isEuroJourneySnapshot(parsed)) throw new SnapshotShapeError(SNAPSHOT_PATH, "Snapshot euro-journey.json non nella forma attesa");
-  return parsed;
-}
-
-async function inflation(): Promise<InflationSnapshot> {
-  const parsed: unknown = JSON.parse(await readFile(INFLATION_PATH, "utf8"));
-  if (!isInflationSnapshot(parsed)) throw new SnapshotShapeError(INFLATION_PATH, "Snapshot inflation.json non nella forma attesa");
   return parsed;
 }
 
@@ -218,7 +208,7 @@ void test("lo snapshot locale è coerente, dichiarato e verificato sul cuneo fis
   assert.deepEqual(data.coverage.breakYears, [JRC_FIRST_YEAR], "dal 2024 le stime sono del JRC: l'interruzione di serie va dichiarata");
   assert.deepEqual(
     data.cases.map(item => item.id),
-    [...CASE_IDS]
+    ["low", "average", "high", "family"]
   );
   assert.equal(data.source.label, "Eurostat · Commissione europea");
   assert.equal(new URL(data.source.oilBulletin.fileUrl).hostname, "energy.ec.europa.eu");
@@ -329,170 +319,182 @@ void test("le norme dello snapshot portano al testo ufficiale, e un indirizzo su
   }, /Regole di legge/);
 });
 
+const ALL_CASES: readonly EuroJourneyCaseId[] = [...TABLE_CASE_IDS, "family"];
+
+// Il primo anno in cui un paniere ha il dato: la benzina parte con il Bollettino (2005).
+function firstYear(data: EuroJourneySnapshot, basket: (typeof BASKET_IDS)[number]): number {
+  return basket === "fuel" ? Math.max(data.coverage.startYear, data.fuel.years[0]?.year ?? data.coverage.latestYear) : data.coverage.startYear;
+}
+
 void test("il viaggio torna al centesimo: ogni euro di costo del lavoro finisce in una delle cinque destinazioni", async () => {
   const data = await snapshot();
-  for (const caseId of CASE_IDS) {
+  for (const caseId of ALL_CASES) {
     for (const basket of BASKET_IDS) {
-      for (let year = basketStartYear(data, basket); year <= data.coverage.latestYear; year += 1) {
+      for (let year = firstYear(data, basket); year <= data.coverage.latestYear; year += 1) {
         const value = must(journey(data, caseId, basket, year), `${caseId} ${basket} ${year}`);
-        const amounts = stepAmounts(value);
-        const spent = STEP_IDS.reduce((sum, id) => sum + amounts[id], 0);
+        const amounts = outflowAmounts(value);
+        const spent = OUTFLOW_IDS.reduce((sum, id) => sum + amounts[id], 0) + value.goods;
         // Costo del lavoro più trasferimenti ricevuti: le cinque destinazioni li esauriscono.
         assert.ok(Math.abs(spent - (value.labourCost + value.transfers)) < 0.01, `${caseId} ${basket} ${year}`);
         assert.ok(Math.abs(value.goods + value.consumptionTaxes - value.net) < 0.01);
-        assert.ok(value.labourPerGoods > 1 && value.labourPerGoods < 10, `${caseId} ${basket} ${year}: ${value.labourPerGoods}`);
-        // Le cento monete del costo del lavoro fanno cento; i trasferimenti sono monete in più.
-        const coins = allocateCoins(value);
-        assert.equal(
-          STEP_IDS.reduce((sum, id) => sum + coins.counts[id], 0),
-          100,
-          `${caseId} ${basket} ${year}`
-        );
-        assert.equal(coins.extra, Math.max(0, Math.round((value.transfers / value.labourCost) * 100)));
-        assert.ok(STEP_IDS.every(id => coins.counts[id] >= 0));
       }
     }
   }
 });
 
-// Le uscite si contano sulle cento monete del costo del lavoro, e i trasferimenti aggiungono solo
-// monete di merce: due profili con lo stesso costo del lavoro e gli stessi contributi hanno le
-// stesse monete di contributi. Prima la famiglia ne prendeva 25 del datore contro 24 dello
-// stipendio medio, perché tutto si ridivideva sul totale con gli assegni.
-void test("monete: la famiglia e lo stipendio medio hanno le stesse monete di contributi, e gli assegni sono monete di merce in più", async () => {
+// Consegna, «Viaggio»: continuità di ogni passaggio, componenti arrotondate e residuo dichiarati.
+void test("il waterfall: ogni passaggio è il precedente meno l'uscita stampata, e il carrello è il residuo, per ogni single e ogni anno", async () => {
   const data = await snapshot();
-  for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
-    const average = must(journey(data, "average", "average", year), `medio ${year}`);
-    const family = must(journey(data, "family", "average", year), `famiglia ${year}`);
-    assert.equal(family.labourCost, average.labourCost, `${year}: stesso costo del lavoro`);
-    const averageCoins = allocateCoins(average);
-    const familyCoins = allocateCoins(family);
-    assert.equal(familyCoins.counts.employer, averageCoins.counts.employer, `${year}: contributi del datore`);
-    assert.ok(familyCoins.extra > 0, `${year}: gli assegni per i figli sono monete in più`);
-    // La merce della famiglia sulle cento monete più le monete in più: nessuna uscita diventa merce.
-    const outflows = familyCoins.counts.employer + familyCoins.counts.employee + familyCoins.counts.incomeTax + familyCoins.counts.consumption;
-    assert.equal(familyCoins.counts.goods, 100 - outflows);
-  }
-  // Lo stipendio basso del 2025 ha una moneta di trasferimenti, lo stipendio medio nessuna: la
-  // risposta, le monete e la legenda contano tutte sulle stesse cento.
-  const low = allocateCoins(must(journey(data, "low", "average", data.coverage.latestYear), "basso"));
-  const average = allocateCoins(must(journey(data, "average", "average", data.coverage.latestYear), "medio"));
-  assert.equal(
-    STEP_IDS.reduce((sum, id) => sum + low.counts[id], 0),
-    100
-  );
-  assert.equal(average.extra, 0);
-  assert.deepEqual(average.counts, { employer: 24, employee: 7, incomeTax: 16, consumption: 8, goods: 45 });
-});
-
-// La scala della prima scheda passa dalle due cifre che il lettore conosce dalla busta paga, il
-// lordo e il netto. Escono dalle stesse monete delle uscite, con una regola sola: così 100 meno i
-// contributi dell'azienda fa il lordo scritto, il lordo meno contributi tuoi e imposte fa il netto
-// scritto, il netto meno IVA e accise fa il carrello scritto, che è la risposta della pagina.
-void test("la scala: lordo, netto e carrello escono dalle monete e tornano con le loro sottrazioni, per ogni single e ogni anno", async () => {
-  const data = await snapshot();
-  for (const caseId of PAGE_CASE_IDS) {
+  for (const caseId of TABLE_CASE_IDS) {
     for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
       const value = must(journey(data, caseId, "average", year), `${caseId} ${year}`);
-      const coins = allocateCoins(value);
-      const stairs = coinMilestones(coins);
-      const name = `${caseId} ${year}`;
-      assert.equal(stairs.company, 100, name);
-      assert.equal(stairs.company - coins.counts.employer, stairs.gross, `${name}: 100 meno i contributi dell'azienda fa il lordo`);
-      assert.equal(stairs.gross - coins.counts.employee - coins.counts.incomeTax, stairs.net, `${name}: il lordo meno contributi e imposte fa il netto`);
-      assert.equal(stairs.net - coins.counts.consumption, stairs.cart, `${name}: il netto meno IVA e accise fa il carrello`);
-      assert.equal(stairs.cart, coins.counts.goods, `${name}: il carrello della scala è la moneta della risposta`);
-      assert.ok(stairs.company > stairs.gross && stairs.gross > stairs.net && stairs.net > stairs.cart && stairs.cart > 0, `${name}: la scala scende`);
-      // Una tappa sta al più a una moneta dalla sua quota arrotondata da sola: è il prezzo di una
-      // scala che torna con le sue sottrazioni. Il lordo ha una sola uscita prima di sé, e coincide.
-      const share = (amount: number): number => Math.round((amount / value.labourCost) * 100);
-      assert.equal(stairs.gross, share(value.gross), `${name}: il lordo`);
-      assert.ok(Math.abs(stairs.net - share(value.net)) <= 1, `${name}: netto ${stairs.net} contro ${share(value.net)}`);
-      assert.ok(Math.abs(stairs.cart - share(value.goods)) <= 1, `${name}: carrello ${stairs.cart} contro ${share(value.goods)}`);
+      const { outflows, residual, rows } = roundedJourney(value);
+      const amounts = outflowAmounts(value);
+      assert.deepEqual(
+        rows.map(row => row.kind),
+        ["start", "step", "step", "step", "step", "end"]
+      );
+      assert.equal(rows[0]?.after, 100);
+      for (const [index, id] of OUTFLOW_IDS.entries()) {
+        const row = must(rows[index + 1], `riga ${id}`);
+        const previous = must(rows[index], `riga prima di ${id}`);
+        // Ogni uscita è la sua quota vera arrotondata, e riparte da quello che restava.
+        assert.equal(outflows[id], Math.round((amounts[id] / value.labourCost) * 100), `${caseId} ${year} ${id}`);
+        assert.equal(row.before, previous.after, `${caseId} ${year} ${id}`);
+        assert.equal(row.after, row.before - outflows[id], `${caseId} ${year} ${id}`);
+        assert.equal(row.change, -outflows[id]);
+        // La barra galleggia fra dopo e prima: finisce dove comincia la barra di prima.
+        assert.equal(row.offset, row.after);
+        assert.ok(Math.abs(row.offset + row.width - row.before) < 1e-9);
+      }
+      const end = must(rows.at(-1), "ultima riga");
+      assert.equal(end.after, residual);
+      assert.equal(residual, 100 - OUTFLOW_IDS.reduce((sum, id) => sum + outflows[id], 0));
+      assert.equal(end.width, residual);
+      // Il residuo sta a meno di due euro dal valore non arrotondato dei beni.
+      assert.ok(Math.abs(residual - (value.goods / value.labourCost) * 100) < 2, `${caseId} ${year}: ${residual}`);
     }
   }
 });
 
-void test("la scala della pagina: stipendio medio, ultimo anno, 100, 76, 53 e 45, ognuna la quota vera arrotondata", async () => {
-  const data = await snapshot();
-  const year = data.coverage.latestYear;
-  const value = must(journey(data, "average", "average", year), "stipendio medio");
-  const coins = allocateCoins(value);
-  const stairs = coinMilestones(coins);
-  assert.deepEqual(stairs, { company: 100, gross: 76, net: 53, cart: 45 });
-  // Per il profilo che la pagina mostra, ogni tappa è anche la sua quota arrotondata da sola: se uno
-  // snapshot nuovo le separa, la scala e lo scontrino dei dettagli direbbero due numeri diversi.
-  const share = (amount: number): number => Math.round((amount / value.labourCost) * 100);
-  assert.deepEqual(stairs, { company: 100, gross: share(value.gross), net: share(value.net), cart: share(value.goods) });
-  // La lettura al contrario: per 100 euro di lordo l'azienda spende il lordo più i suoi contributi.
-  assert.ok(Math.abs(companyPerGross(value) - (100 + (value.employerContributions / value.gross) * 100)) < 1e-9);
-  assert.equal(Math.round(companyPerGross(value)), 132);
-
-  // Le cifre come le scrivono la pagina e scripts/build-leads.ts: tappe, larghezze, uscite col meno vero.
-  const t = translator({});
-  const figures = coinsFigures(t, "it-IT", "average", year, value);
-  assert.equal(figures.answer.label, `Stipendio medio, ${year}: spesa nel carrello su 100 euro che l’azienda spende per te`);
-  assert.equal(figures.answer.value, "45 su 100");
-  for (const id of MILESTONE_IDS) assert.deepEqual(figures.milestones[id], { value: String(stairs[id]), width: `${stairs[id]}%` }, id);
-  for (const id of OUTFLOW_IDS) assert.equal(figures.outflows[id], `−${coins.counts[id]}`, id);
-  assert.equal(figures.perGross.value, "132\u00a0euro");
-  assert.ok(!JSON.stringify(figures).includes("costo del lavoro"), "il nome tecnico non sta nella scheda");
-
-  // La frase d'apertura: il carrello, il netto sul conto, IVA e accise; le tre cifre della scala.
-  const input = must(euroJourneyLeadInput(data), "frase d'apertura");
-  assert.deepEqual(input, { goods: stairs.cart, net: stairs.net, consumption: coins.counts.consumption });
-  assert.equal(input.net - input.consumption, input.goods, "netto meno IVA e accise fa il carrello");
-  assert.deepEqual(euroJourneyLead(t, input), {
-    answer: "45 su 100 finiscono nel carrello.",
-    detail: "Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri."
-  });
+void test("waterfallRows: un'uscita nulla non ha barra, e una scala più larga del totale accorcia tutte le righe allo stesso modo", () => {
+  assert.deepEqual(
+    waterfallRows(100, [30, 0, 20]).map(row => [row.before, row.after, row.offset, row.width]),
+    [
+      [0, 100, 0, 100],
+      [100, 70, 70, 30],
+      [70, 70, 70, 0],
+      [70, 50, 50, 20],
+      [0, 50, 0, 50]
+    ]
+  );
+  assert.deepEqual(
+    waterfallRows(100, [30], 200).map(row => [row.offset, row.width]),
+    [
+      [0, 50],
+      [35, 15],
+      [0, 35]
+    ]
+  );
 });
 
-void test("i cinque carrelli: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {
+// La pagina: il caso dello stipendio medio, l'ultimo anno, e le frasi scritte con le cifre del waterfall.
+void test("la pagina: stipendio medio, ultimo anno, il waterfall da 100 al carrello, e le cifre della seconda domanda dalla fonte", async () => {
   const data = await snapshot();
-  const fuelStart = basketStartYear(data, "fuel");
-  for (const caseId of CASE_IDS) {
+  const year = data.coverage.latestYear;
+  const item = findCase(data, PAGE_CASE);
+  assert.equal(item.code, "P1_NCH_AW100", "il caso della consegna: single senza figli, 100% del salario medio");
+  const value = must(journey(data, PAGE_CASE, "average", year), "ultimo anno");
+  const { outflows, residual, rows } = roundedJourney(value);
+  const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi della pagina");
+  const widths = must(journeyWidths(data), "larghezze della pagina");
+  const left = rows.slice(1, 5).map(row => row.after);
+  assert.match(must(texts["journey-lead"], "frase"), new RegExp(`^Nel ${year}, .* restano circa ${residual}\u00a0euro di beni e servizi nel carrello`));
+  assert.equal(texts["journey-cart-value"], `Circa ${residual}\u00a0€`);
+  assert.equal(
+    texts["journey-cart-note"],
+    `Da 100 euro si passa a ${left[0]} dopo i contributi del datore, a ${left[1]} dopo i contributi del lavoratore, a ${left[2]} dopo l’imposta sul reddito e a ${left[3]} dopo IVA e accise.`
+  );
+  for (const id of OUTFLOW_IDS) {
+    assert.equal(texts[`journey-step-${id}`], `−${outflows[id]}\u00a0€`);
+    assert.equal(widths[`journey-bar-${id}`], `${outflows[id]}%`);
+  }
+  assert.equal(texts["journey-step-goods"], `${residual}\u00a0€`);
+  assert.equal(widths["journey-bar-goods"], `${residual}%`);
+  assert.equal(widths["journey-gap-consumption"], `${residual}%`);
+  // Il caso Eurostat in importi annui, come pubblicati.
+  const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
+  assert.equal(texts["journey-pay-value"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);
+  assert.match(must(texts["journey-pay-caption"], "didascalia"), /P1_NCH_AW100/);
+  // In inglese le stesse cifre, con la frase tradotta.
+  const english = must(journeyTexts(translator(EN), "en-GB", data), "frasi in inglese");
+  assert.match(must(english["journey-lead"], "frase inglese"), new RegExp(`about €${residual} of goods and services`));
+});
+
+void test("le tabelle dei dettagli: importi annui, quote con un decimale e cifre del grafico, i tre single e i cinque panieri", async () => {
+  const data = await snapshot();
+  const tables = must(journeyTables(translator({}), "it-IT", data), "tabelle");
+  const rounded = roundedJourney(must(journey(data, PAGE_CASE, "average", data.coverage.latestYear), "ultimo anno"));
+  const last = must(tables.steps.rows.at(-1), "riga del carrello");
+  assert.equal(last[0], "Beni e servizi nel carrello");
+  assert.equal(last[3], `${rounded.residual}, il residuo`);
+  assert.ok(tables.steps.rows.every(cells => cells.length === tables.steps.head.length));
+  assert.deepEqual(
+    tables.cases.rows.map(cells => cells[0]?.split(" (")[0]),
+    ["Stipendio basso, 67% del medio", "Stipendio medio", "Stipendio alto, 167% del medio"]
+  );
+  assert.equal(tables.baskets.rows.length, BASKET_IDS.length);
+  assert.match(must(litreSentence(translator({}), "it-IT", data), "frase del litro"), /^Un litro di benzina nel \d{4} costava in media/);
+});
+
+void test("i cinque panieri: lo stesso prelievo prima della spesa, cambia solo IVA e accise, e la benzina manca prima del 2005", async () => {
+  const data = await snapshot();
+  const fuelStart = firstYear(data, "fuel");
+  assert.equal(fuelStart, 2005);
+  for (const caseId of ALL_CASES) {
     for (let year = data.coverage.startYear; year <= data.coverage.latestYear; year += 1) {
       const comparison = basketComparison(data, caseId, year);
       assert.equal(comparison.carts.length + comparison.missing.length, BASKET_IDS.length);
-      // Un dato che manca resta fra i mancanti: nessun carrello a zero.
+      // Un dato che manca resta fra i mancanti: nessun paniere a zero.
       assert.deepEqual(comparison.missing, year < fuelStart ? ["fuel"] : [], `${caseId} ${year}`);
       for (const cart of comparison.carts) {
-        // Carrello, IVA e accise e prelievo fanno 100: il netto si spende tutto, in un solo tipo di cose.
+        // Beni, IVA e accise e prelievo fanno 100: il netto si spende tutto, in un solo tipo di cose.
         assert.ok(Math.abs(cart.goods + cart.consumptionTaxes + comparison.withheld - 100) < 1e-9, `${caseId} ${cart.basket} ${year}`);
         const value = must(journey(data, caseId, cart.basket, year), `${caseId} ${cart.basket} ${year}`);
         assert.ok(Math.abs(cart.goods - (value.goods / value.labourCost) * 100) < 1e-9);
-        assert.ok(Math.abs(cart.labourPerGoods - value.labourPerGoods) < 1e-12);
       }
       const goods = comparison.carts.map(cart => cart.goods);
       assert.deepEqual(
         goods,
         [...goods].sort((left, right) => right - left),
-        `${caseId} ${year}: dal carrello più pieno`
+        `${caseId} ${year}: dal valore più alto`
       );
-      if (year >= fuelStart) assert.equal(comparison.carts.at(-1)?.basket, "fuel", `${caseId} ${year}: la benzina ha il carrello più vuoto`);
-      // La famiglia riceve gli assegni per i figli: il prelievo è più basso di contributi e imposte.
-      const row = earningsFor(findCase(data, caseId), year);
-      const taxes = ((row.labourCost - row.gross + row.employeeContributions + row.incomeTax) / row.labourCost) * 100;
-      assert.ok(Math.abs(taxes - comparison.transfers - comparison.withheld) < 1e-9, `${caseId} ${year}`);
-      if (caseId === "family") assert.ok(comparison.transfers > 1, `${year}: ${comparison.transfers}`);
+      if (year >= fuelStart) assert.equal(comparison.carts.at(-1)?.basket, "fuel", `${caseId} ${year}: la benzina lascia meno beni`);
     }
-  }
-});
-
-void test("la risposta della pagina, stipendio medio e spesa media, sta intorno ai due euro di lavoro per un euro nel carrello", async () => {
-  const data = await snapshot();
-  const latest = must(journey(data, "average", "average", data.coverage.latestYear), "anno più recente");
-  const first = must(journey(data, "average", "average", data.coverage.startYear), "2002");
-  for (const value of [latest, first]) {
-    assert.ok(value.labourPerGoods > 1.9 && value.labourPerGoods < 2.6, String(value.labourPerGoods));
-    assert.ok(value.labourPerSpent < value.labourPerGoods);
-    assert.ok(value.consumptionShare > 0.1 && value.consumptionShare < 0.2);
   }
   // Il carburante non ha il prezzo senza tasse prima del 2005: nessun valore inventato.
   assert.equal(basketTaxShare(data, "fuel", 2004), null);
   assert.equal(journey(data, "average", "fuel", 2004), null);
-  assert.equal(basketStartYear(data, "fuel"), 2005);
+});
+
+// Consegna, «Viaggio»: stesso profilo e anno fra i panieri, ordinati; un paniere senza dato è «n.d.» in fondo, senza barra.
+void test("le righe dei panieri seguono l'ordine dei valori, e la benzina senza l'anno del Bollettino è «n.d.» in fondo, non zero", async () => {
+  const data = await snapshot();
+  const t = translator({});
+  const texts = must(journeyTexts(t, "it-IT", data), "frasi");
+  const comparison = basketComparison(data, PAGE_CASE, data.coverage.latestYear);
+  const tenths = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  comparison.carts.forEach((cart, index) => {
+    assert.equal(texts[`journey-basket-${index + 1}-value`], `${tenths.format(cart.goods)}\u00a0€`);
+  });
+  const withoutFuel: EuroJourneySnapshot = { ...data, fuel: { ...data.fuel, years: data.fuel.years.filter(row => row.year !== data.coverage.latestYear) } };
+  const missing = must(journeyTexts(t, "it-IT", withoutFuel), "frasi senza benzina");
+  const widths = must(journeyWidths(withoutFuel), "larghezze senza benzina");
+  assert.equal(missing["journey-basket-5-name"], "Solo benzina");
+  assert.equal(missing["journey-basket-5-value"], "n.d.");
+  assert.equal(widths["journey-basket-5"], "0%");
+  assert.match(must(missing["journey-baskets-note"], "nota"), /Dato non disponibile per il \d{4}: Solo benzina\./);
+  assert.equal(litreIn(withoutFuel, data.coverage.latestYear), null);
 });
 
 void test("le aliquote IVA seguono le date di legge, e un anno a cavallo è la media pesata sui giorni", () => {
@@ -539,13 +541,6 @@ void test("la media pesata per tratti coincide con il conto giorno per giorno e 
   assert.throws(() => taxShareInYear([{ since: "1° luglio 2012", rate: 20, reference: "prova", url }], 2012), /Data non valida/);
 });
 
-void test("il giorno di liberazione conta i giorni dell'anno, bisestili compresi", () => {
-  assert.deepEqual(freedomDay(2025, 0.5), { dayOfYear: 183, month: 6, day: 2, daysInYear: 365 });
-  assert.deepEqual(freedomDay(2024, 0.5), { dayOfYear: 183, month: 6, day: 1, daysInYear: 366 });
-  assert.equal(freedomDay(2025, 0).dayOfYear, 1);
-  assert.equal(freedomDay(2025, 1.2).dayOfYear, 365);
-});
-
 void test("un litro si scompone in prodotto, accisa, IVA sul prodotto e IVA sull'accisa", async () => {
   const data = await snapshot();
   for (const row of data.fuel.years) {
@@ -554,34 +549,6 @@ void test("un litro si scompone in prodotto, accisa, IVA sul prodotto e IVA sull
     // Un'accisa negativa vorrebbe dire che i due prezzi della fonte non tornano con l'aliquota.
     assert.ok(litre.excise > 0.4 && litre.excise < 0.9, `${row.year}: accisa ${litre.excise}`);
   }
-});
-
-void test("lo scenario del risparmio parte dal 2002 con il livello dei prezzi ricavato dalla variazione ISTAT del 2003", async () => {
-  const [data, prices] = await Promise.all([snapshot(), inflation()]);
-  const base = must(priceLevel(prices, 2002), "livello 2002");
-  assert.ok(Math.abs(base - 100 / 1.027) < 1e-9);
-  assert.equal(priceLevel(prices, 2001), null);
-  const path = savingsPath(data.bondYields, prices, RATES.governmentBonds, 2002, 1000);
-  const [start] = path;
-  assert.deepEqual(start, { year: 2002, needed: 1000, mattress: 1000, bondNet: 1000, bondGross: 1000, taxesPaid: 0, yieldRate: null, inflationRate: null });
-  const last = must(path.at(-1), "ultimo anno");
-  assert.equal(last.year, Math.min(prices.latestYear, data.bondYields.at(-1)?.year ?? 0));
-  assert.ok(last.bondGross > last.bondNet && last.bondNet > last.needed && last.needed > last.mattress);
-  assert.ok(Math.abs(last.needed - (1000 * must(priceLevel(prices, last.year), "livello finale")) / base) < 1e-9);
-  // Le tasse pagate si sommano anno per anno sugli interessi del capitale già tassato: sono meno
-  // della distanza fra il BTP senza tasse e quello dopo le tasse, che conta anche gli interessi
-  // mancati sulle tasse pagate.
-  let paid = 0;
-  for (const [index, point] of path.entries()) {
-    const previous = path[index - 1];
-    if (previous === undefined || point.yieldRate === null) continue;
-    paid += previous.bondNet * (point.yieldRate / 100) * (must(rateOn(RATES.governmentBonds, `${point.year}-12-31`), "aliquota") / 100);
-    assert.ok(Math.abs(point.taxesPaid - paid) < 1e-9, String(point.year));
-    // Il capitale dopo le tasse più le tasse di quell'anno fanno il capitale più tutti gli interessi.
-    const taxOfYear = point.taxesPaid - previous.taxesPaid;
-    assert.ok(Math.abs(point.bondNet + taxOfYear - previous.bondNet * (1 + point.yieldRate / 100)) < 1e-9, String(point.year));
-  }
-  assert.ok(last.taxesPaid > 0 && last.taxesPaid < last.bondGross - last.bondNet);
 });
 
 // La guardia è quella che usa la pagina quando legge lo snapshot: una sezione rotta deve
@@ -625,9 +592,6 @@ void test("journeyFor separa gli assegni dagli altri trasferimenti e tiene il ne
   assert.equal(value.transfers, 12);
   assert.equal(value.otherTransfers, 3);
   assert.ok(Math.abs(value.goods - 66 * 0.85) < 1e-9);
-  assert.ok(Math.abs(value.labourPerGoods - 100 / (66 * 0.85)) < 1e-9);
-  assert.ok(Math.abs(value.labourPerSpent - 100 / 66) < 1e-9);
-  assert.ok(Math.abs(value.netTaxShare - (1 - (66 * 0.85) / 100)) < 1e-9);
   // Una differenza sotto il centesimo è arrotondamento della fonte, non un trasferimento.
   assert.equal(
     journeyFor({ year: 2020, labourCost: 100, gross: 76, employeeContributions: 7, incomeTax: 15, familyAllowances: 0, net: 54.004, flag: "" }, 0.15)

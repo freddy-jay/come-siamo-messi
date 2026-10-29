@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta name="description" content="Quanto resta nel carrello da 100 euro di costo del lavoro: il caso Eurostat dello stipendio medio, da contributi e imposta sul reddito a IVA e accise, che cosa vuol dire «stipendio medio» e cinque panieri a confronto. Dati Eurostat e Commissione europea.">
     <link rel="canonical" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/viaggio-di-un-euro">
@@ -13,25 +13,24 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?">
-    <meta property="og:description" content="La tua azienda spende 100 euro per te: quanti diventano spesa nel carrello, passando per il lordo e il netto della busta paga. Contributi, imposte sul reddito, IVA e accise, e un litro di benzina scomposto. Dati Eurostat e Commissione europea.">
+    <meta property="og:title" content="Quanto resta nel carrello da 100 euro di costo del lavoro? Il viaggio di un euro · Come siamo messi?">
+    <meta property="og:description" content="Quanto resta nel carrello da 100 euro di costo del lavoro: il caso Eurostat dello stipendio medio, da contributi e imposta sul reddito a IVA e accise, che cosa vuol dire «stipendio medio» e cinque panieri a confronto. Dati Eurostat e Commissione europea.">
     <meta property="og:url" content="https://www.comesiamomessi.it/viaggio-di-un-euro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello? Il viaggio di un euro · Come siamo messi?</title>
+    <title>Quanto resta nel carrello da 100 euro di costo del lavoro? Il viaggio di un euro · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=293">
-    <link rel="stylesheet" href="/styles.css?v=293">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=294">
+    <link rel="stylesheet" href="/styles.css?v=294">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
-    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -63,62 +62,98 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section come-va-page journey-page" id="viaggio-di-un-euro">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Eurostat · Commissione europea</p>
-            <h1>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h1>
+      <!-- /viaggio-di-un-euro sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
+           poi tre domande che si seguono (consegna in docs/design/developer-handoff, «Il viaggio di un euro»).
+           Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/euro-journey-model.ts:
+           la pagina si legge senza JavaScript. src/site/euro-journey-page.ts scrive le tabelle dei dettagli,
+           il litro di benzina e le aliquote IVA. -->
+      <section class="home-hero" id="viaggio-di-un-euro">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Eurostat · Commissione europea</p>
+          <h1 id="viaggio-title">Quanto resta nel carrello da 100 euro di costo del lavoro?</h1>
+          <p class="home-lead"><b id="viaggio-intro-answer" data-lead="journey-lead">Nel 2025, nel caso Eurostat di una persona single senza figli con lo stipendio medio, di ogni 100 euro di costo del lavoro restano circa 45 euro di beni e servizi nel carrello, dopo contributi, imposta sul reddito, IVA e accise.</b></p>
+          <p class="home-source">È un esempio modellato dal portale su dati Eurostat, non la busta paga di una persona. Il costo del lavoro è tutto quello che l’azienda spende per chi lavora: il salario lordo più i <a class="term-link" href="/vocabolario#contributi-sociali">contributi</a> che versa lei. Il carrello è il valore dei beni e servizi comprati spendendo tutto il netto, tolte IVA e accise che stanno nei prezzi: non sono soldi che si ricevono.</p>
+        </div>
+        <article class="analysis-card thread-card" id="viaggio" aria-labelledby="viaggio-title">
+          <p class="thread-question">Domanda 1 di 3</p>
+          <div class="playground-answer"><div><span data-lead="journey-cart-label">Beni e servizi nel carrello per 100 euro di costo del lavoro, stipendio medio, 2025</span><b data-lead="journey-cart-value">Circa 45 €</b><small data-lead="journey-cart-note">Da 100 euro si passa a 76 dopo i contributi del datore, a 69 dopo i contributi del lavoratore, a 53 dopo l’imposta sul reddito e a 45 dopo IVA e accise.</small></div></div>
+          <p class="card-callout">Ogni uscita è arrotondata a euro interi per conto suo, e i beni nel carrello sono quello che resta: così ogni riga è la precedente meno la cifra scritta, e la somma torna a 100. È un caso modellato, non la busta paga osservata di una persona.</p>
+          <div class="chart-panel">
+            <h3 data-lead="journey-steps-title">Da 100 euro di costo del lavoro ai beni nel carrello, stipendio medio, 2025, euro arrotondati dal portale</h3>
+            <ol class="bar-rows answer-bars" aria-label="Da 100 euro di costo del lavoro ai beni nel carrello: ogni riga toglie un’uscita da quello che restava, su una scala da 0 a 100 euro">
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Costo del lavoro</span><span class="bar-row-figure" data-lead="journey-step-labour">100 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="journey-bar-labour" style="width:100%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Contributi del datore</span><span class="bar-row-figure" data-lead="journey-step-employer">−24 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-employer" style="width:76%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-employer" style="width:24%"></span></span><span class="waterfall-left" data-lead="journey-left-employer">Restano 76 €, lo stipendio lordo</span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Contributi del lavoratore</span><span class="bar-row-figure" data-lead="journey-step-employee">−7 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-employee" style="width:69%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-employee" style="width:7%"></span></span><span class="waterfall-left" data-lead="journey-left-employee">Restano 69 €</span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Imposta sul reddito</span><span class="bar-row-figure" data-lead="journey-step-incomeTax">−16 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-incomeTax" style="width:53%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-incomeTax" style="width:16%"></span></span><span class="waterfall-left" data-lead="journey-left-incomeTax">Restano 53 €, lo stipendio netto</span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">IVA e accise nel carrello</span><span class="bar-row-figure" data-lead="journey-step-consumption">−8 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-consumption" style="width:45%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-consumption" style="width:8%"></span></span><span class="waterfall-left" data-lead="journey-left-consumption">Restano 45 €</span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Beni e servizi nel carrello</span><span class="bar-row-figure" data-lead="journey-step-goods">45 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="journey-bar-goods" style="width:45%"></span></span></li>
+            </ol>
+            <p class="bar-scale" aria-hidden="true"><span>0</span><span>100&nbsp;€</span></p>
           </div>
-          <!-- La frase la scrive scripts/build-leads.ts dallo snapshot (npm run build:leads); app.js la riscrive solo se lo snapshot arrivato dice altro. -->
-          <p data-euro-lead><b data-lead="euro-journey">45 su 100 finiscono nel carrello.</b> <span data-lead="euro-journey-detail">Sul tuo conto ne arrivano 53; 8 sono IVA e accise in quello che compri.</span></p>
-        </div>
-        <div id="viaggio" data-euro-journey aria-busy="true"><p class="visually-hidden">Caricamento dei dati Eurostat…</p>
-          <article class="analysis-playground playground-split playground-light" id="journey-coins" aria-labelledby="journey-coins-title">
-            <header class="playground-head"><div><h2 id="journey-coins-title">Il viaggio di 100 euro</h2><div class="playground-answer"><div><span data-lead="coins-card-label">Stipendio medio, 2025: spesa nel carrello su 100 euro che l’azienda spende per te</span><b data-lead="coins-card-value">45 su 100</b></div></div></div></header>
-            <div class="playground-stage"><ol class="bar-rows journey-stairs" aria-label="La scala di 100 euro che l’azienda spende per te: il lordo, il netto e la spesa nel carrello, con le uscite fra una tappa e l’altra">
-              <li class="bar-row bar-row-static journey-stair" data-milestone="company"><span class="bar-row-name">L’azienda spende per te</span><span class="bar-row-figure" data-lead="coins-mile-company">100</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-company" style="width:100%"></span></span><span class="journey-stair-note">il tuo lordo più i contributi che versa lei</span></li>
-              <li class="journey-cut" data-step="employer"><span>contributi che versa l’azienda</span><b data-lead="coins-step-employer">−24</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="gross"><span class="bar-row-name">Il tuo lordo in busta paga</span><span class="bar-row-figure" data-lead="coins-mile-gross">76</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-gross" style="width:76%"></span></span></li>
-              <li class="journey-cut" data-step="employee"><span>contributi che versi tu</span><b data-lead="coins-step-employee">−7</b></li>
-              <li class="journey-cut" data-step="incomeTax"><span>imposte sul tuo reddito</span><b data-lead="coins-step-incomeTax">−16</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="net"><span class="bar-row-name">Il tuo netto, sul conto</span><span class="bar-row-figure" data-lead="coins-mile-net">53</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="coins-bar-net" style="width:53%"></span></span></li>
-              <li class="journey-cut" data-step="consumption"><span>IVA e accise in quello che compri</span><b data-lead="coins-step-consumption">−8</b></li>
-              <li class="bar-row bar-row-static journey-stair" data-milestone="cart"><span class="bar-row-name">Spesa nel carrello</span><span class="bar-row-figure" data-lead="coins-mile-cart">45</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="coins-bar-cart" style="width:45%"></span></span></li>
-            </ol></div>
-            <p class="card-caption"><span data-lead="coins-range">Stipendio basso: 52 su 100. Stipendio alto: 39.</span> Lavoratore single che spende tutto il netto nella spesa media; calcolo del portale su dati Eurostat.</p>
-            <details class="card-details" id="journey-coins-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-coins-details></div></details>
+          <p class="card-caption">Una scala sola, da 0 a 100 euro. Ogni uscita parte da quello che restava dopo la riga sopra; l’ultima riga riparte da zero e mostra quello che resta nel carrello. Contributi del datore, IVA e accise, quote su 100 e arrotondamento sono calcoli del portale su dati Eurostat.</p>
+          <details class="card-details" id="viaggio-dettagli">
+            <summary>Dettagli, metodo e fonte</summary>
+            <div class="card-details-body"><p>Eurostat, earn_nt_net: il modello fiscale con cui la Commissione europea confronta i paesi, caso P1_NCH_AW100 (una persona single senza figli con il salario medio). Sono della fonte il costo del lavoro, il salario lordo, i contributi del lavoratore, l’imposta sul reddito e il netto, in euro l’anno; i contributi del datore sono il costo del lavoro meno il lordo, calcolo del portale. IVA e accise sono una stima del portale: il gettito di IVA e di accise e imposte di consumo di tutte le amministrazioni pubbliche (gov_10a_taxag) diviso la spesa per consumi finali delle famiglie (nama_10_gdp), applicato a tutto il netto. Un po’ per eccesso, perché una parte la pagano imprese ed enti pubblici; un po’ per difetto, perché altre imposte sui consumi restano fuori.</p><p>Il portale riporta ogni importo a 100 euro di costo del lavoro e arrotonda a euro interi le quattro uscite, ciascuna per conto suo; i beni nel carrello sono il residuo, 100 meno le quattro uscite arrotondate. Il residuo comprende anche i pochi trasferimenti che il netto pubblicato da Eurostat porta con sé e l’arrotondamento: la tabella ha gli importi annui e le quote con un decimale accanto alle cifre del grafico. I contributi non spariscono: servono soprattutto a pagare le pensioni e costruiscono quella di chi li versa; le imposte pagano i servizi pubblici.</p><div data-journey-table="steps"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table" target="_blank" rel="noreferrer">Eurostat, earn_nt_net&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table" target="_blank" rel="noreferrer">Eurostat, nama_10_gdp&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="stipendio-medio">
+          <p class="thread-question">Domanda 2 di 3</p>
+          <h2 id="stipendio-medio-title">Che cosa significa «stipendio medio»?</h2>
+          <article class="analysis-card step-card" aria-labelledby="stipendio-medio-title">
+            <div class="playground-answer"><div><span data-lead="journey-pay-label">Salario lordo annuo del caso «stipendio medio», 2025</span><b data-lead="journey-pay-value">40.056 €</b><small data-lead="journey-pay-note">Il costo per il datore di lavoro è 52.905,96 € l’anno: il salario lordo più i contributi a suo carico. Sono importi annui, non mensili.</small></div></div>
+            <p class="card-callout">«Medio» vuol dire una <a class="term-link" href="/vocabolario#media">media</a>: il totale dei salari diviso per il numero dei lavoratori considerati. Il salario medio non è lo stipendio <a class="term-link" href="/vocabolario#mediana">mediano</a>, quello di chi sta a metà della fila. E il paniere medio è un’ipotesi del modello, non la spesa di ogni famiglia.</p>
+            <table class="journey-case">
+              <thead><tr><th scope="col">Scelta</th><th scope="col">Caso usato</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Persona</th><td>Single senza figli</td></tr>
+                <tr><th scope="row">Salario lordo annuo</th><td data-lead="journey-pay-gross">40.056 €</td></tr>
+                <tr><th scope="row">Costo annuo per il datore di lavoro</th><td data-lead="journey-pay-cost">52.905,96 €</td></tr>
+                <tr><th scope="row">Come si spende il netto</th><td>Tutto nel paniere medio, con il peso che IVA e accise hanno, in media, sui consumi delle famiglie</td></tr>
+              </tbody>
+            </table>
+            <p class="card-caption" data-lead="journey-pay-caption">Caso Eurostat P1_NCH_AW100, 2025: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.</p>
+            <details class="card-details" id="stipendio-medio-dettagli">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Eurostat, earn_nt_net. Il salario medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). Il caso della pagina ne prende il 100% per una persona single senza figli; Eurostat pubblica anche il 67% e il 167%, nella tabella qui sotto, e una coppia con due figli, che la pagina non usa: gli assegni per i figli non vengono dal costo del lavoro, e sugli stessi 100 euro la sua risposta non si confronterebbe con le altre. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il 2024 come interruzione di serie, e la pagina non confronta anni dei due modelli.</p><div data-journey-table="cases"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table" target="_blank" rel="noreferrer">Eurostat, earn_nt_net&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split playground-light" id="journey-carts" aria-labelledby="journey-carts-title">
-            <header class="playground-head"><div><h2 id="journey-carts-title">Quanto resta nel carrello, secondo che cosa compri?</h2><div class="playground-answer"><div><span data-lead="carts-card-label">Stipendio medio, 2025: euro nel carrello su 100</span><b data-lead="carts-card-value">Da 50,5 € con pane e latte a 21,3 € con la benzina</b></div></div></div></header>
-            <div class="playground-stage"><ul class="bar-rows journey-carts" aria-label="Euro di spesa nel carrello su 100 euro che l’azienda spende per te, per tipo di spesa" data-carts>
-              <li class="bar-row journey-cart-row" data-basket="food"><span class="bar-row-name">Pane e latte</span><span class="bar-row-figure" data-lead="carts-food">50,5 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:96.2%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="bar"><span class="bar-row-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="carts-bar">47,7 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:90.8%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="average"><span class="bar-row-name">Spesa media</span><span class="bar-row-figure" data-lead="carts-average">44,6 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:84.8%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="goods"><span class="bar-row-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="carts-goods">43,1 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:82.1%"></span></span></li>
-              <li class="bar-row journey-cart-row" data-basket="fuel"><span class="bar-row-name">Benzina</span><span class="bar-row-figure" data-lead="carts-fuel">21,3 €</span><span class="bar-row-track journey-cart-track" aria-hidden="true"><span class="bar-row-bar is-answer" style="width:40.6%"></span></span></li>
-            </ul><p class="journey-calendar-key journey-carts-key" aria-hidden="true"><span class="is-cart"><i></i>Nel carrello</span><span class="is-cart-taxes"><i></i>IVA e accise</span></p></div>
-            <p class="card-caption">Calcolo del portale. Contributi e imposte (<span data-lead="carts-withheld">47,5 €</span>), uguali per tutti, non sono disegnati.</p>
-            <details class="card-details" id="journey-carts-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-carts-details></div></details>
+        </li>
+        <li class="thread-step" id="carrelli">
+          <p class="thread-question">Domanda 3 di 3</p>
+          <h2 id="carrelli-title">Quanto resta in carrelli diversi?</h2>
+          <article class="analysis-card step-card" aria-labelledby="carrelli-title">
+            <div class="playground-answer"><div><span data-lead="journey-baskets-label">Beni e servizi per 100 euro di costo del lavoro, stipendio medio, 2025, cinque panieri</span><b data-lead="journey-baskets-value">Da 21,3 a 50,5 €</b><small data-lead="journey-baskets-note">Il valore più alto con pane e latte, il più basso con la sola benzina. Con la spesa media 44,6 €: è il carrello della prima domanda senza l’arrotondamento a euro interi.</small></div></div>
+            <p class="card-callout">Pane e latte e la sola benzina sono scenari estremi del modello: tutto il netto speso in una cosa sola. Non sono abitudini osservate delle famiglie.</p>
+            <div class="chart-panel">
+              <h3 data-lead="journey-baskets-title">Beni e servizi rimasti per 100 euro di costo del lavoro, stipendio medio, 2025, dal valore più alto al più basso</h3>
+              <ol class="bar-rows answer-bars" aria-label="Beni e servizi rimasti per 100 euro di costo del lavoro in cinque panieri, dal valore più alto al più basso, sulla stessa scala che parte da zero">
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-1-name">Pane e latte</span><span class="bar-row-figure" data-lead="journey-basket-1-value">50,5 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-1" style="width:84.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-2-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="journey-basket-2-value">47,7 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-2" style="width:79.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-3-name">Spesa media</span><span class="bar-row-figure" data-lead="journey-basket-3-value">44,6 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-3" style="width:74.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-4-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="journey-basket-4-value">43,1 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-4" style="width:71.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-5-name">Solo benzina</span><span class="bar-row-figure" data-lead="journey-basket-5-value">21,3 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-5" style="width:35.4%"></span></span></li>
+              </ol>
+              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="journey-baskets-scale-high">60 €</span></p>
+            </div>
+            <p class="card-caption">Stesso caso, stesso anno e stessi 100 euro di costo del lavoro in ogni riga: contributi e imposta sul reddito sono uguali, cambia solo quanto del netto prendono IVA e accise. Calcolo del portale, con un decimale.</p>
+            <details class="card-details" id="carrelli-dettagli">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Calcolo del portale: come se tutto il netto dello stipendio medio andasse in un solo tipo di spesa. Per la spesa media IVA e accise sono il gettito diviso i consumi delle famiglie, come nella prima domanda. Per pane e latte, bar e ristorante, vestiti e telefono conta solo l’IVA, alle aliquote di legge: la quota d’imposta dentro un prezzo con aliquota r è r diviso (100 + r). Per la sola benzina accisa e IVA sono la differenza fra il prezzo con le tasse e quello senza, medie annue del Bollettino petrolifero della Commissione europea; prima del 2005 il Bollettino non pubblica il prezzo senza tasse, e il dato manca.</p><p data-journey-litre></p><div data-journey-table="baskets"></div><p>Le aliquote IVA sono parametri curati a mano, ognuno con la sua norma e il link al testo ufficiale (Normattiva nella versione in vigore al 31 dicembre 2025, o EUR-Lex):</p><div data-journey-laws></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a> · <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noreferrer">Commissione europea, Bollettino petrolifero settimanale&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
           </article>
-          <article class="analysis-playground playground-split playground-light" id="journey-fuel" aria-labelledby="journey-fuel-title">
-            <header class="playground-head"><div><h2 id="journey-fuel-title">Quante tasse ci sono in un litro di benzina?</h2><div class="playground-answer"><div><span data-lead="litre-card-label">Benzina, 2025, media dell’anno</span><b data-lead="litre-card-value">1,03 € di tasse su 1,73 €</b></div></div></div></header>
-            <div class="playground-stage"><div class="journey-litre-split">
-              <p class="journey-litre-label"><span>Prodotto e distribuzione</span><b data-lead="litre-product">0,70 €</b></p>
-              <p class="journey-litre-label is-taxes"><span>Accisa e IVA</span><b data-lead="litre-taxes">1,03 €</b></p>
-              <div class="journey-litre-track" aria-hidden="true"><span class="journey-litre-taxes" data-litre-taxes style="width:59.5%"></span></div>
-            </div></div>
-            <p class="card-caption">Prezzi con e senza tasse: Bollettino petrolifero della Commissione europea. La divisione fra accisa e IVA è del portale.</p>
-            <details class="card-details" id="journey-fuel-details"><summary>Dettagli, metodo e fonte</summary><div class="card-details-body" data-fuel-details></div></details>
-          </article>
-          <details class="page-detail" id="journey-laws-more"><summary>Le aliquote di legge e i dati della pagina</summary><div data-laws></div></details>
-        </div>
-        <noscript><p>Attiva JavaScript per esplorare i dati. <a href="https://ec.europa.eu/eurostat/databrowser/">Eurostat</a></p></noscript>
-        <p class="next-chapter"><a href="/le-mie-tasse">Continua: le imposte che paghi, dove finiscono? Il tuo scontrino fiscale&nbsp;→</a></p>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/le-mie-tasse">Continua: quanto pesa l’IRPEF sui redditi dichiarati?&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>Redditi, cuneo fiscale, gettito di IVA e accise e consumi delle famiglie: Eurostat. Prezzi della benzina con e senza tasse: Bollettino petrolifero settimanale della Commissione europea. Aliquote IVA curate a mano, ciascuna con il link al testo ufficiale; quote e giorno di liberazione sono calcoli del portale, dichiarati come tali.</p>
+      <p>Redditi, contributi, imposta sul reddito, gettito di IVA e accise e consumi delle famiglie: Eurostat. Prezzi della benzina con e senza tasse: Bollettino petrolifero settimanale della Commissione europea. Aliquote IVA curate a mano, ciascuna con il link al testo ufficiale; quote su 100 euro, arrotondamento e panieri sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Catalogo dei dati</a>
@@ -130,6 +165,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -148,14 +184,14 @@
         "/echarts.js",
         "/errors.js",
         "/euro-journey-model.js",
-        "/euro-journey.js",
+        "/euro-journey-page.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=293" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=294" }));
     </script>
     <!-- caricatore:fine -->
   </body>

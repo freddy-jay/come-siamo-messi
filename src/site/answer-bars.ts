@@ -30,6 +30,39 @@ export function widthStyle(width: number): string {
   return `${String(width)}%`;
 }
 
+// Il waterfall (consegna in docs/design/developer-handoff, «Componenti da condividere»): una riga per il
+// totale di partenza, una per ogni uscita, una per quello che resta, tutte sulla stessa scala che parte da
+// zero. Ogni uscita riparte da quello che restava dopo la precedente: before è il restante di prima, after
+// quello di dopo, ed è before meno l'uscita scritta sulla riga, così il passaggio torna sempre con le cifre
+// stampate. La barra di un'uscita galleggia fra after e before: offset è la parte vuota a sinistra, width la
+// barra; le due larghezze escono dagli stessi arrotondamenti di barWidths, quindi un'uscita finisce dove
+// comincia la precedente, al pixel. L'ultima riga, quello che resta, riparte da zero.
+export type WaterfallKind = "start" | "step" | "end";
+
+export interface WaterfallRow {
+  readonly kind: WaterfallKind;
+  readonly before: number;
+  readonly after: number;
+  readonly change: number;
+  readonly offset: number;
+  readonly width: number;
+}
+
+export function waterfallRows(start: number, outflows: readonly number[], scale: number = start): readonly WaterfallRow[] {
+  const at = (value: number): number => barWidths([value], scale)[0] ?? 0;
+  const rows: WaterfallRow[] = [{ kind: "start", before: 0, after: start, change: start, offset: 0, width: at(start) }];
+  let left = start;
+  for (const outflow of outflows) {
+    const after = left - outflow;
+    const low = Math.min(left, after);
+    const high = Math.max(left, after);
+    rows.push({ kind: "step", before: left, after, change: -outflow, offset: at(low), width: percent(at(high) - at(low)) });
+    left = after;
+  }
+  rows.push({ kind: "end", before: 0, after: left, change: left, offset: 0, width: at(left) });
+  return rows;
+}
+
 // Il limite della scala comune, simmetrica sullo zero, uguale per tutte le schede dei governi (/crescita,
 // /pressione-fiscale) e per tutte le righe di ogni scheda:
 // il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo

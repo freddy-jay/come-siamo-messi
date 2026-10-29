@@ -138,8 +138,8 @@ export const NAV_LINKS = [
     href: "/viaggio-di-un-euro",
     group: "tu",
     label: t`Il viaggio di un euro`,
-    question: t`La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?`,
-    blurb: t`Da quello che l’azienda spende per te al carrello, passando per lordo e netto: contributi, imposte, IVA e accise, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
+    question: t`Quanto resta nel carrello da 100 euro di costo del lavoro?`,
+    blurb: t`Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.`
   },
   {
     href: "/redditi",

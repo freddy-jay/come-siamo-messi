@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { brotliCompressSync } from "node:zlib";
-import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
+import { MAIN_PAGES, mainPage, sideFeatureEntries, startPath } from "../src/site/page-start.ts";
 import { ECHARTS_SRC, ECHARTS_VERSION } from "../src/site/echarts.ts";
 import { htmlHas, loaderModules, pageLanguage, pagePreloads, sitePages } from "../scripts/build-preloads.ts";
 
@@ -89,7 +89,10 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
   // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
   "/pensions-page.js": 9 * KB,
-  "/euro-journey.js": 14 * KB,
+  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026): euro-journey-page.js con euro-journey-model.js,
+  // answer-bars.js e chart-frame.js, 7,7 KB (prima euro-journey.js con il modello e i grafici dei dettagli,
+  // tetto 14 KB).
+  "/euro-journey-page.js": 8 * KB,
   "/europe.js": 14 * KB,
   // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e
   // europe-model.js (i nomi delle voci COFOG e l'elenco dei 27 paesi), come-va-model.js, chart-frame.js
@@ -121,7 +124,7 @@ function startJson(page: string): readonly string[] {
   const html = readPage(page);
   const lang = pageLanguage(page);
   const has = (selector: string): boolean => htmlHas(html, selector);
-  const entries = [MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1], ...sideFeatures(has).map(id => SIDE_FEATURES.find(([side]) => side === id)?.[1])];
+  const entries = [MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1], ...sideFeatureEntries(has)];
   // Contano anche gli snapshot chiesti dopo il primo disegno: sono byte che la pagina scarica.
   return [...new Set(entries.flatMap(entry => (entry ? [...entry.data, ...entry.later].map(path => startPath(path, lang)) : [])))];
 }

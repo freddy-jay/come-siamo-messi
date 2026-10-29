@@ -72,11 +72,10 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
   vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },
   insights: { file: "src/site/app.ts", fn: "initializeInsights" },
-  ownModule: { file: "src/site/app.ts", fn: null },
+  journey: { file: "src/site/app.ts", fn: "initializeJourney" },
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
-  europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" },
-  euroJourney: { file: "src/site/app.ts", fn: "initializeEuroJourney" }
+  europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" }
 };
 
 function requestedSnapshots(file: string, fn: string): Set<string> {

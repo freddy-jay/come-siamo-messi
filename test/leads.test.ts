@@ -35,7 +35,7 @@ void test("ogni frase dichiarata in LEADS è usata in italiano e in inglese", ()
 // Le barre disegnate in HTML hanno la larghezza nello stile: la scrive lo stesso script, dallo
 // stesso snapshot, e il primo test di questo file la confronta come confronta le frasi.
 void test("ogni larghezza dichiarata in LEAD_WIDTHS è usata in italiano e in inglese", () => {
-  assert.ok(Object.keys(LEAD_WIDTHS).length >= 4, "le quattro tappe della scala del viaggio");
+  assert.ok(Object.keys(LEAD_WIDTHS).length >= 10, "le barre del waterfall del viaggio e delle pagine A2");
   for (const name of Object.keys(LEAD_WIDTHS)) {
     const pages = sitePages().filter(page => readPage(page).includes(`data-lead-width="${name}" style="width:`));
     assert.ok(
@@ -49,15 +49,19 @@ void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un dat
   for (const page of ["viaggio-di-un-euro.html", "en/viaggio-di-un-euro.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    const gross = /data-lead-width="coins-bar-gross" style="width:(\d+)%"/.exec(html)?.[1];
-    assert.ok(gross !== undefined && Number(gross) > 50 && Number(gross) < 100, `${page}: la barra del lordo ha la sua larghezza nell'HTML`);
-    assert.equal(/data-lead="coins-mile-gross">(\d+)</.exec(html)?.[1], gross, `${page}: la barra del lordo è larga quanto la sua cifra`);
-    const stale = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross" style="width:1%"');
+    // Il waterfall: la barra dei contributi del datore è larga quanto la sua cifra, e il vuoto a
+    // sinistra quanto resta dopo di lei.
+    const bar = /data-lead-width="journey-bar-employer" style="width:(\d+)%"/.exec(html)?.[1];
+    const gap = /data-lead-width="journey-gap-employer" style="width:(\d+)%"/.exec(html)?.[1];
+    assert.ok(bar !== undefined && Number(bar) > 0 && Number(bar) < 50, `${page}: la barra dei contributi del datore ha la sua larghezza nell'HTML`);
+    assert.equal(Number(gap) + Number(bar), 100, `${page}: la prima uscita parte da 100`);
+    assert.match(html, new RegExp(`data-lead="journey-step-employer">−€?${bar}`), `${page}: la barra è larga quanto la sua cifra`);
+    const stale = html.replace(`data-lead-width="journey-bar-employer" style="width:${bar}%"`, 'data-lead-width="journey-bar-employer" style="width:1%"');
     assert.notEqual(stale, html);
     assert.equal(withLeads(stale, lang), html, `${page}: la larghezza torna quella dello snapshot`);
-    const bare = html.replace(`data-lead-width="coins-bar-gross" style="width:${gross}%"`, 'data-lead-width="coins-bar-gross"');
+    const bare = html.replace(`data-lead-width="journey-bar-employer" style="width:${bar}%"`, 'data-lead-width="journey-bar-employer"');
     assert.throws(() => withLeads(bare, lang), /data-lead-width senza style/);
-    const unknown = html.replace('data-lead-width="coins-bar-gross"', 'data-lead-width="senza-voce"');
+    const unknown = html.replace('data-lead-width="journey-bar-employer"', 'data-lead-width="senza-voce"');
     assert.throws(() => withLeads(unknown, lang), /senza voce in LEAD_WIDTHS/);
   }
 });
