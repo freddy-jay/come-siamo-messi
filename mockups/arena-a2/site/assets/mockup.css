@@ -16,6 +16,8 @@
 
 .comparison.is-stacked .comparison-row{grid-template-columns:minmax(0,1fr) var(--number-width);row-gap:4px}.comparison.is-stacked .comparison-label{grid-column:1/-1}.comparison.is-stacked .comparison-axis{grid-template-columns:minmax(0,1fr) var(--number-width)}.comparison.is-stacked .comparison-axis>span:first-child{display:none}
 
+.comparison-expansion{margin-top:18px;border-top:1px solid var(--line)}.comparison-expansion>summary{min-height:48px;padding:14px 0;cursor:pointer;color:var(--primary);font-weight:700;font-size:15px}.comparison-expansion[open]>.prototype-chart-title{margin-top:18px}
+
 .prototype-review-note a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--primary)}
 
 .prototype-panels{display:grid;gap:28px}.prototype-glossary-index{margin:0 0 32px}.prototype-glossary-index summary{min-height:48px;padding:12px;cursor:pointer}.prototype-glossary-index nav,.prototype-dictionary nav{display:flex;flex-wrap:wrap;gap:8px}.prototype-glossary-index a,.prototype-dictionary a{display:inline-flex;align-items:center;min-height:44px;padding:10px;color:var(--primary)}.prototype-dictionary{margin-top:64px}.prototype-dictionary article{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:24px}.prototype-dictionary h3{font-size:26px;margin:0 0 8px}.prototype-dictionary p{font-size:17px;line-height:1.6}.prototype-definition a{display:inline-flex;align-items:center;min-height:44px;color:var(--primary)}

@@ -997,8 +997,8 @@
         "en": "27 countries"
       },
       "unit": {
-        "it": "crescita del PIL reale · T1 2000–T2 2026",
-        "en": "real GDP growth · Q1 2000–Q2 2026"
+        "it": "27 paesi confrontati · 8 nella prima vista · T1 2000–T2 2026",
+        "en": "27 countries compared · 8 in the initial view · Q1 2000–Q2 2026"
       },
       "bridge": {
         "it": "L’indice descrive una variazione, non ne spiega il motivo.",
@@ -1009,13 +1009,13 @@
       "sourcePath": "public/data/come-va.json#/gdp/series",
       "method": {
         "it": "Per ciascuno dei 27 paesi UE, variazione del PIL reale calcolata dal portale fra T1 2000 e T2 2026. Sono disponibili tutti i 27 valori; l’UE-27 non è inclusa nella classifica dei paesi.",
-        "en": "The EU-27 is a Eurostat aggregate, not the arithmetic average of countries. These data do not establish a causal link to governments."
+        "en": "For each of the 27 EU countries, the portal calculates the change in real GDP between Q1 2000 and Q2 2026. Eight countries in the lower part of the ranking are shown first; the complete chart, table and CSV contain all 27. The EU-27 aggregate is not included in the country ranking."
       },
       "chart": {
         "kind": "dots",
         "title": {
-          "it": "Crescita cumulata del PIL reale per paese",
-          "en": "Cumulative real GDP growth by country"
+          "it": "Parte bassa della classifica: 8 paesi su 27",
+          "en": "Lower part of the ranking: 8 of 27 countries"
         },
         "unit": {
           "it": "variazione percentuale · T1 2000–T2 2026",
@@ -1269,7 +1269,206 @@
             },
             "value": 14.6
           }
-        ]
+        ],
+        "referenceNote": {
+          "it": "Qui mostriamo 8 paesi nella parte bassa della classifica. Gli altri 19 sono nel grafico completo apribile dopo questo confronto, fino all’Irlanda (+254,6%).",
+          "en": "This view shows 8 countries in the lower part of the ranking. The other 19 appear in the complete chart below, up to Ireland (+254.6%)."
+        },
+        "expandRows": [
+          {
+            "label": {
+              "it": "Italia (IT)",
+              "en": "Italy (IT)"
+            },
+            "value": 14.6
+          },
+          {
+            "label": {
+              "it": "Grecia (EL)",
+              "en": "Greece (EL)"
+            },
+            "value": 21.6
+          },
+          {
+            "label": {
+              "it": "Germania (DE)",
+              "en": "Germany (DE)"
+            },
+            "value": 31.4
+          },
+          {
+            "label": {
+              "it": "Portogallo (PT)",
+              "en": "Portugal (PT)"
+            },
+            "value": 31.7
+          },
+          {
+            "label": {
+              "it": "Finlandia (FI)",
+              "en": "Finland (FI)"
+            },
+            "value": 34.9
+          },
+          {
+            "label": {
+              "it": "Francia (FR)",
+              "en": "France (FR)"
+            },
+            "value": 38.4
+          },
+          {
+            "label": {
+              "it": "Austria (AT)",
+              "en": "Austria (AT)"
+            },
+            "value": 42
+          },
+          {
+            "label": {
+              "it": "Belgio (BE)",
+              "en": "Belgium (BE)"
+            },
+            "value": 48.7
+          },
+          {
+            "label": {
+              "it": "Paesi Bassi (NL)",
+              "en": "Netherlands (NL)"
+            },
+            "value": 48.7
+          },
+          {
+            "label": {
+              "it": "Danimarca (DK)",
+              "en": "Denmark (DK)"
+            },
+            "value": 52.9
+          },
+          {
+            "label": {
+              "it": "Spagna (ES)",
+              "en": "Spain (ES)"
+            },
+            "value": 56.2
+          },
+          {
+            "label": {
+              "it": "Svezia (SE)",
+              "en": "Sweden (SE)"
+            },
+            "value": 68.7
+          },
+          {
+            "label": {
+              "it": "Ungheria (HU)",
+              "en": "Hungary (HU)"
+            },
+            "value": 79.6
+          },
+          {
+            "label": {
+              "it": "Lussemburgo (LU)",
+              "en": "Luxembourg (LU)"
+            },
+            "value": 82.4
+          },
+          {
+            "label": {
+              "it": "Cechia (CZ)",
+              "en": "Czechia (CZ)"
+            },
+            "value": 83.3
+          },
+          {
+            "label": {
+              "it": "Croazia (HR)",
+              "en": "Croatia (HR)"
+            },
+            "value": 84.4
+          },
+          {
+            "label": {
+              "it": "Slovenia (SI)",
+              "en": "Slovenia (SI)"
+            },
+            "value": 86.5
+          },
+          {
+            "label": {
+              "it": "Estonia (EE)",
+              "en": "Estonia (EE)"
+            },
+            "value": 114.2
+          },
+          {
+            "label": {
+              "it": "Lettonia (LV)",
+              "en": "Latvia (LV)"
+            },
+            "value": 117.3
+          },
+          {
+            "label": {
+              "it": "Bulgaria (BG)",
+              "en": "Bulgaria (BG)"
+            },
+            "value": 129.1
+          },
+          {
+            "label": {
+              "it": "Slovacchia (SK)",
+              "en": "Slovakia (SK)"
+            },
+            "value": 129.8
+          },
+          {
+            "label": {
+              "it": "Cipro (CY)",
+              "en": "Cyprus (CY)"
+            },
+            "value": 136.3
+          },
+          {
+            "label": {
+              "it": "Romania (RO)",
+              "en": "Romania (RO)"
+            },
+            "value": 138.7
+          },
+          {
+            "label": {
+              "it": "Polonia (PL)",
+              "en": "Poland (PL)"
+            },
+            "value": 153.6
+          },
+          {
+            "label": {
+              "it": "Lituania (LT)",
+              "en": "Lithuania (LT)"
+            },
+            "value": 171.2
+          },
+          {
+            "label": {
+              "it": "Malta (MT)",
+              "en": "Malta (MT)"
+            },
+            "value": 219.1
+          },
+          {
+            "label": {
+              "it": "Irlanda (IE)",
+              "en": "Ireland (IE)"
+            },
+            "value": 254.6
+          }
+        ],
+        "expandedTitle": {
+          "it": "Tutti i 27 paesi UE, dalla crescita più bassa alla più alta",
+          "en": "All 27 EU countries, from lowest to highest growth"
+        }
       }
     },
     {

@@ -8,6 +8,8 @@ REVIEW_CSS='''
 
 REVIEW_CSS+='\n.comparison.is-stacked .comparison-row{grid-template-columns:minmax(0,1fr) var(--number-width);row-gap:4px}.comparison.is-stacked .comparison-label{grid-column:1/-1}.comparison.is-stacked .comparison-axis{grid-template-columns:minmax(0,1fr) var(--number-width)}.comparison.is-stacked .comparison-axis>span:first-child{display:none}\n'
 
+REVIEW_CSS+='\n.comparison-expansion{margin-top:18px;border-top:1px solid var(--line)}.comparison-expansion>summary{min-height:48px;padding:14px 0;cursor:pointer;color:var(--primary);font-weight:700;font-size:15px}.comparison-expansion[open]>.prototype-chart-title{margin-top:18px}\n'
+
 def nice_step(maximum,intervals=5):
     if maximum<=0:return 1
     scale=10**math.floor(math.log10(maximum/intervals))
@@ -46,7 +48,11 @@ def comparison(chart,lang,esc,tr,fmt,heading=True,domain=None):
         label=tr(row['label'],lang);role=row.get('role') or ('focus'if label.startswith(('Italia','Italy'))else'reference'if label.startswith(('UE-27','EU-27'))else'')
         value=row.get('value');display=fmt(value,lang,chart.get('digits',1));display=('+'+display if negative and isinstance(value,(int,float))and value>0 else display)
         body+='<div class="comparison-row is-'+role+'"><span class="comparison-label">'+esc(row['label'],lang)+'</span>'+track(value,domain,reference=chart.get('reference',{}).get('value'))+'<span class="comparison-value">'+display+'</span></div>'
-    return body+'</div>'
+    body+='</div>'
+    if chart.get('expandRows'):
+        expanded=dict(chart,rows=chart['expandRows'],expandRows=None,title=chart['expandedTitle'],referenceNote=None)
+        body+='<details class="comparison-expansion"><summary>'+('Mostra tutti i 27 paesi' if lang=='it' else 'Show all 27 countries')+'</summary>'+comparison(expanded,lang,esc,tr,fmt)+'</details>'
+    return body
 
 def review_rows(chart,lang,tr):
     kind=chart['kind'];en=lang=='en'
