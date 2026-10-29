@@ -1,0 +1,23 @@
+{
+  "winner": "a001",
+  "score": 90.0,
+  "otherScore": 78.0,
+  "reason": "a001 offers a publication-ready seven-slide campaign with verified-scope copy and coherent links, while a002 weakens two slides into unresolved verification placeholders and gives less actionable follow-up.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "completed": 7,
+  "failed": 0,
+  "totalArenaJobsIncludingSupersededWealthRun": 14,
+  "thread": "Una mappa di domande quotidiane: che cosa spendiamo, quanto cresce l’economia, chi dichiara redditi bassi, come si confrontano pensioni e lavoro, quanto pesa il fisco, e che cosa cambia tra territori. La mappa unisce i temi senza far dipendere la comprensione di una slide dalle altre.",
+  "coverageReasoning": "La selezione attraversa finanza pubblica, crescita, redditi, pensioni, lavoro, fisco e territori. Ricchezza, debito, disuguaglianza, spesa europea e simulazione del viaggio di un euro restano fuori da queste sette aperture: non sono esauriti dal carosello e si possono esplorare nel catalogo del sito. Gli anni differiscono perché si usa per ciascun tema l’ultimo dato indicato nell’evidenza, sempre dichiarando periodo e perimetro. Le statistiche descrivono aggregati o popolazioni definite, non il caso individuale.",
+  "implementationAdjustments": [
+    "Scelta dei sette temi, ordine, domande e filo della proposta vincente conservati.",
+    "Fonti generiche sostituite con gli URL ufficiali degli stessi contenuti verificati nell’handoff.",
+    "Tolto dal testo rivolto al lettore il commento sul vintage del mockup: la versione42,2/40,0 è coerente con lo snapshot e con il browser pubblico.",
+    "La quota redditi si riferisce ai contribuenti IRPEF; non si afferma che ciascuno abbia presentato un modello di dichiarazione.",
+    "Domande di approfondimento accorciate per leggibilità senza cambiare tema; la prima riguarda le voci di spesa della pagina di destinazione.",
+    "Lancio riferito alla versione dell’handoff attualmente in implementazione. Verificare dati, nuove viste Lavoro/Regioni e link sul deploy di rilascio.",
+    "Risposte sintetizzate per la gerarchia visiva del carosello; testo completo originario e limiti restano negli artefatti del torneo. Nessun nuovo filo o tema introdotto dall’impaginazione."
+  ],
+  "releaseTarget": "Versione editoriale dell’handoff in corso d’implementazione; il lancio segue il suo rilascio."
+}

@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-29",
+  "preview": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/linkedin",
+  "pdf": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/linkedin/come-siamo-messi-sette-domande-linkedin.pdf",
+  "zip": "https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/linkedin/linkedin-campaign-package.zip",
+  "projectId": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5",
+  "deploymentId": "appgdep_6ae3299771188191ab2b045a46f2e10b",
+  "versionId": "appgprj_6ae2674ecfc88191b0e73bdaf3030bb5~appgver_a804df2955e48191a77c6d8b6fdb15e7",
+  "status": "succeeded",
+  "sourceCommit": "94fd2034f2f0278a7238063f36ce50bb65abb216",
+  "publishedAt": "2026-10-29T11:10:32.968251+00:00",
+  "audience": "owner-private",
+  "linkedInPostSent": false,
+  "releaseTarget": "forthcoming implementation of editorial handoff",
+  "arena": {
+    "currentJobs": 7,
+    "supersededJobs": 7,
+    "total": 14,
+    "model": "gpt-6-luna",
+    "effort": "low",
+    "score": 90,
+    "opponentScore": 78,
+    "failed": 0
+  },
+  "verification": {
+    "pdfPages": 7,
+    "canvas": [
+      1080,
+      1350
+    ],
+    "previewViews": 6,
+    "localLinks": 14,
+    "javascriptErrors": 0,
+    "independentDataReview": "no material inaccuracies"
+  }
+}
