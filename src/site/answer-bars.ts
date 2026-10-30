@@ -63,50 +63,6 @@ export function waterfallRows(start: number, outflows: readonly number[], scale:
   return rows;
 }
 
-// Uno scarto totale e i contributi con segno che lo compongono. Il totale viene prima, da zero al
-// saldo; le parti si sommano da zero, nell'ordine dichiarato. La scala comprende tutti i passaggi,
-// non solo il saldo: contributi opposti possono annullarsi o superare il totale in valore assoluto.
-export interface SignedCompositionRow {
-  readonly before: number;
-  readonly after: number;
-  readonly change: number;
-  readonly offset: number;
-  readonly width: number;
-}
-
-export interface SignedComposition {
-  readonly total: number;
-  readonly min: number;
-  readonly max: number;
-  readonly zero: number;
-  readonly rows: readonly SignedCompositionRow[];
-}
-
-export function signedCompositionRows(values: readonly number[]): SignedComposition | null {
-  if (values.some(value => !Number.isFinite(value))) return null;
-  let cumulative = 0;
-  const parts = values.map(change => {
-    const before = cumulative;
-    cumulative += change;
-    return { before, after: cumulative, change };
-  });
-  if (!Number.isFinite(cumulative) || parts.some(row => !Number.isFinite(row.after))) return null;
-  const total = cumulative;
-  const low = Math.min(0, ...parts.map(row => row.after));
-  const high = Math.max(0, ...parts.map(row => row.after));
-  const lowerLimit = roundedLimit([-low]);
-  const upperLimit = roundedLimit([high]);
-  const min = low < 0 ? -Math.max(-low, Number.isFinite(lowerLimit) ? lowerLimit : -low) : 0;
-  const max = high > 0 ? Math.max(high, Number.isFinite(upperLimit) ? upperLimit : high) : low < 0 ? 0 : 1;
-  if (!Number.isFinite(max - min)) return null;
-  const at = (value: number): number => percent(((value - min) / (max - min)) * 100);
-  const rows = [{ before: 0, after: total, change: total }, ...parts].map(row => {
-    const offset = at(Math.min(row.before, row.after));
-    return { ...row, offset, width: percent(at(Math.max(row.before, row.after)) - offset) };
-  });
-  return { total, min, max, zero: at(0), rows };
-}
-
 // Il limite della scala comune, simmetrica sullo zero, uguale per tutte le schede dei governi (/crescita,
 // /pressione-fiscale) e per tutte le righe di ogni scheda:
 // il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo

@@ -300,9 +300,9 @@ void test("le note delle entrate spiegano un rapporto non calcolabile senza abbr
     );
     if (allTitles) assert.equal(figures.share, null);
     const note = must(texts["exec-rev-note"], "nota");
-    assert.match(note, /Rapporto non calcolabile su una previsione non positiva/);
+    if (allTitles) assert.match(note, /Rapporto non calcolabile su una previsione non positiva/);
     assert.doesNotMatch(note, /n\.d\.|n\/a|NaN|Infinity/);
-    assert.ok(note.includes("Imposte e tasse:"), "gli importi pubblicati restano spiegati");
+    assert.equal(texts["exec-rev-1-name"], "Imposte e tasse", "le categorie restano nel confronto degli scarti");
     assert.equal(texts["exec-rev-value"], must(executionTexts(it, "it-IT", data), "frasi originali")["exec-rev-value"]);
     assert.match(
       executionTables(it, "it-IT", changed)

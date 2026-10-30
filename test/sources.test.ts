@@ -32,7 +32,7 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
 
 void test("la ricchezza viene da Banca d’Italia e il debito da Eurostat, con perimetri distinti", () => {
   const rows = sourceRows(t, data);
-  assert.deepEqual(new Set(rows.filter(row => row.href === "/ricchezza").map(row => row.family)), new Set(["bancaditalia"]));
+  assert.deepEqual(new Set(rows.filter(row => row.href === "/ricchezza").map(row => row.family)), new Set(["bancaditalia", "istat"]));
   assert.ok(rows.filter(row => row.href === "/debito-pubblico" && row.file === "debt.json").every(row => row.family === "eurostat"));
   const interest = rows.find(row => row.codes.includes("gov_10a_main"));
   assert.ok(interest);

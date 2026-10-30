@@ -301,11 +301,20 @@ function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures
 
 function povertyTexts(t: Translate, words: InequalityWords, poverty: PovertyFigures): Record<string, string> {
   const family =
-    poverty.family === null ? "" : ` ${t`Per due adulti con due figli sotto i 14 anni era ${words.money(poverty.family)}: la soglia cambia con la famiglia.`}`;
+    poverty.family === null
+      ? t`La soglia per la famiglia non è disponibile per questa indagine.`
+      : t`Per due adulti con due figli sotto i 14 anni: ${words.money(poverty.family)} l’anno per tutta la famiglia.`;
   return {
-    "ineq-poverty-label": t`Persone sotto la soglia di rischio di povertà in Italia, ${surveyYears(t, poverty.year)}`,
+    "ineq-poverty-label": t`Persone a rischio di povertà in Italia, ${surveyYears(t, poverty.year)}`,
     "ineq-poverty-value": words.percent(poverty.italy),
-    "ineq-poverty-note": `${t`Nell’UE-27 ${words.thePercent(poverty.eu)}. In Italia la soglia per una persona sola era ${words.money(poverty.single)} l’anno.`}${family}`
+    "ineq-poverty-note": t`Hanno un reddito sotto la soglia del proprio paese. Il confronto con l’UE usa la stessa indagine.`,
+    "ineq-poverty-title": t`Quante persone sono sotto la soglia? ${surveyYears(t, poverty.year)}`,
+    "ineq-poverty-it-value": words.percent(poverty.italy),
+    "ineq-poverty-eu-value": words.percent(poverty.eu),
+    "ineq-poverty-scale-high": words.percent(roundedLimit([poverty.italy, poverty.eu])),
+    "ineq-threshold-example": t`Per una persona sola: ${words.money(poverty.single)} l’anno.`,
+    "ineq-threshold-family": family,
+    "ineq-threshold-year": t`Soglie italiane sui redditi ${poverty.year - 1}, indagine ${poverty.year}`
   };
 }
 
@@ -345,7 +354,15 @@ export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<stri
   const shares = sharesFigures(data);
   if (ratio === null || shares === null) return null;
   const [italy, eu] = barWidths([ratio.italy.value, ratio.eu.value], ratioLimit(ratio));
-  const widths: Record<string, string> = { "ineq-ratio-it": widthStyle(italy ?? 0), "ineq-ratio-eu": widthStyle(eu ?? 0) };
+  const poverty = povertyFigures(data);
+  if (poverty === null) return null;
+  const [povertyItaly, povertyEu] = barWidths([poverty.italy, poverty.eu], roundedLimit([poverty.italy, poverty.eu]));
+  const widths: Record<string, string> = {
+    "ineq-poverty-it": widthStyle(povertyItaly ?? 0),
+    "ineq-poverty-eu": widthStyle(povertyEu ?? 0),
+    "ineq-ratio-it": widthStyle(italy ?? 0),
+    "ineq-ratio-eu": widthStyle(eu ?? 0)
+  };
   const limit = sharesLimit(shares);
   widths["ineq-share-total"] = widthStyle(barWidths([100], limit)[0] ?? 0);
   // Le quote pubblicate possono sommare 99,9 o 100,1: nessuna rinormalizzazione e nessun

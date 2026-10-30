@@ -317,13 +317,25 @@ check(
       norm(await card.locator(".playground-answer b").innerText()),
       `${oneDecimal("it", must(disValue(inequality.poverty.italy, year), "Italia"))}%`
     );
-    const note = norm(await card.locator(".playground-answer small").innerText());
-    assert.ok(note.includes(`${oneDecimal("it", must(disValue(inequality.poverty.eu27, year), "UE-27"))}%`), note);
-    assert.ok(note.includes(`${must(disValue(inequality.threshold.A1, year), "persona sola").toLocaleString("de-DE")} € l’anno`), note);
-    assert.ok(note.includes(`${must(disValue(inequality.threshold.A2_CH2_LT14, year), "famiglia").toLocaleString("de-DE")} €`), note);
+    assert.equal(
+      norm(await card.locator('[data-lead="ineq-poverty-eu-value"]').innerText()),
+      `${oneDecimal("it", must(disValue(inequality.poverty.eu27, year), "UE-27"))}%`
+    );
+    assert.ok(
+      norm(await card.locator('[data-lead="ineq-threshold-example"]').innerText()).includes(
+        `${must(disValue(inequality.threshold.A1, year), "persona sola").toLocaleString("de-DE")} € l’anno`
+      )
+    );
+    assert.ok(
+      norm(await card.locator('[data-lead="ineq-threshold-family"]').innerText()).includes(
+        `${must(disValue(inequality.threshold.A2_CH2_LT14, year), "famiglia").toLocaleString("de-DE")} €`
+      )
+    );
+    assert.equal(await card.locator("#poverty-history").getAttribute("open"), null);
+    await card.locator("#poverty-history > summary").click();
     assert.match(norm(await card.locator(".card-callout").innerText()), /non (?:è )?la povertà assoluta/i);
     await page.locator("#inequality-threshold-chart svg").waitFor();
-    for (const selector of ["#poverta .chart-panel:first-child", "#poverta .chart-panel:last-child"]) {
+    for (const selector of ["#poverty-history .chart-panel:first-child", "#poverty-history .chart-panel:last-child"]) {
       const chart = await page.evaluate(readChart, selector);
       assert.equal(chart?.yMin, 0, `${selector}: l'asse parte da zero`);
     }

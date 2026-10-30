@@ -154,9 +154,11 @@ void test("domanda 4: rischio di povertà di Italia e UE-27 nella stessa indagin
   assert.equal(poverty.eu, valueAt(data.poverty.eu27, poverty.year));
   assert.equal(poverty.single, valueAt(data.threshold.A1, poverty.year));
   assert.ok(poverty.family !== null && poverty.family > poverty.single);
-  const note = must(inequalityTexts(italian, "it-IT", data)?.["ineq-poverty-note"], "nota");
-  assert.match(note, /per una persona sola/);
-  assert.match(note, /due adulti con due figli sotto i 14 anni/);
+  const texts = must(inequalityTexts(italian, "it-IT", data), "frasi");
+  assert.match(texts["ineq-threshold-example"] ?? "", /Per una persona sola/);
+  assert.match(texts["ineq-threshold-family"] ?? "", /due adulti con due figli sotto i 14 anni/);
+  assert.equal(texts["ineq-poverty-it-value"], "18,6%");
+  assert.equal(texts["ineq-poverty-eu-value"], "16,3%");
 });
 
 void test("un dato mancante è «n.d.» nelle tabelle e un buco nelle linee, mai uno zero", async () => {

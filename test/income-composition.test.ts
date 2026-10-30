@@ -21,14 +21,14 @@ void test("income composition uses published cells and counts the suppressed res
   const widths = must(incomeWidths(raw), "income widths");
   assert.equal(widths["inc-total"], "100%");
   let right = 100;
-  for (const key of [...figures.rows.map((_, index) => `inc-band-${String(index + 1)}`), "inc-unallocated"]) {
+  for (const key of figures.rows.map((_, index) => `inc-band-${String(index + 1)}`)) {
     const width = parseFloat(must(widths[key], "part width"));
     const offset = parseFloat(must(widths[`${key}-gap`], "part offset"));
     assert.ok(Math.abs(width + offset - right) < 0.11);
     right = offset;
   }
   assert.equal(right, 0);
-  assert.equal(widths["inc-unallocated"], "0%", "a tiny residual is named, never given an inflated minimum bar");
+  assert.equal(widths["inc-unallocated"], undefined, "the unallocated count belongs in the details, not a fake sixth band");
 });
 
 void test("income composition with no suppressed cells has a zero residual", async () => {

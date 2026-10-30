@@ -25,10 +25,11 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
-    <link rel="stylesheet" href="/styles.css?v=301">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=302">
+    <link rel="stylesheet" href="/styles.css?v=302">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -105,17 +106,17 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Patrimonio netto mediano, dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-history-value">−21.842 €</b><small data-lead="wealth-history-note">Da 200.104 euro a 178.262 euro: la differenza è un calcolo del portale. Il valore più basso della serie è del 2016: 156.341 euro. Euro correnti, non corretti per l’inflazione.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="wealth-history-title">Patrimonio netto mediano per famiglia, dal 2010 al 1° trimestre 2026, euro correnti</h3>
+              <h3 data-lead="wealth-history-title">Patrimonio netto mediano per famiglia, dal 2010 al 1° trimestre 2026</h3><p class="bar-reference-note" data-lead="wealth-real-note">Calcolo del portale con i prezzi al consumo ISTAT. Corretto per l’inflazione, il confronto arriva al 2025: da 263.425 euro nel 2010 a 178.112 euro nel 2025, tutti espressi in euro del 2025. Per gli anni successivi manca ancora l’indice annuo.</p>
               <div class="stage-echart chart-panel-chart" id="wealth-history-chart" role="img" aria-label="Patrimonio netto mediano per famiglia, anno per anno, in euro correnti. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
                 <summary>I valori, anno per anno</summary>
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">Una linea, in euro correnti, non rivalutati per l’inflazione. Scegli un anno sulla linea: la risposta qui sopra dice la differenza dal primo anno. Il grafico descrive i valori, non le loro cause.</p></div>
+            <p class="card-caption">La linea blu mostra gli euro dell’anno. La linea tratteggiata li corregge per l’inflazione, sulla stessa scala. Scegli un anno sulla linea blu per leggere la variazione nominale dal primo anno.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>La stessa mediana della prima domanda, anno per anno. Per ogni anno l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente, che si ferma al trimestre scritto accanto. Valori nominali, come pubblicati: la serie non separa l’effetto dei prezzi delle case, dei debiti o della composizione delle famiglie. La differenza fra due anni è un calcolo del portale; nessun anno è stimato.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p data-lead="wealth-real-method">Calcolo del portale: patrimonio dell’anno × indice dei prezzi del 2025 ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT · Prezzi al consumo&nbsp;↗</a></p><p>La stessa mediana della prima domanda, anno per anno. Per ogni anno l’ultimo trimestre pubblicato: il quarto, salvo l’anno più recente, che si ferma al trimestre scritto accanto. Valori nominali, come pubblicati: la serie non separa l’effetto dei prezzi delle case, dei debiti o della composizione delle famiglie. La differenza fra due anni è un calcolo del portale; nessun anno è stimato.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -218,7 +219,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=302" }));
     </script>
     <!-- caricatore:fine -->
   </body>

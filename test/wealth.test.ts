@@ -334,7 +334,7 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   const html = await readFile(new URL("../public/ricchezza.html", import.meta.url), "utf8");
   const externalUrls = (html.match(/https:\/\/[^\s"']+/g) ?? []).map(value => new URL(value).hostname);
   for (const hostname of externalUrls) {
-    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
+    assert.match(hostname, /(^|\.)(rgs\.mef\.gov\.it|ec\.europa\.eu|bancaditalia\.it|istat\.it|comesiamomessi\.it)$/, `fonte non dichiarata: ${hostname}`);
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");

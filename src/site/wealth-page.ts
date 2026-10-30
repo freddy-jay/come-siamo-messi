@@ -3,7 +3,7 @@
 // quello che ha bisogno del browser: il grafico della seconda domanda (la mediana dal 2010), la cui
 // risposta segue l'anno scelto sulla linea; le tabelle dei dettagli; la ricerca dell'intervallo fra le
 // soglie pubblicate. Tutte le cifre sono come pubblicate dalla Banca d'Italia, in euro correnti: la
-// pagina non rivaluta.
+// pagina affianca la rivalutazione con l’indice annuo ISTAT, entro gli anni disponibili.
 //
 // La ricerca dice fra quali soglie cade il patrimonio scritto, mai una posizione dentro l'intervallo.
 // L'importo resta nella pagina: non va nell'indirizzo, non si salva e non parte verso nessun server.
@@ -15,8 +15,18 @@ import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
-import type { PlaygroundController, WealthSnapshot } from "./types.ts";
-import { historySeries, placementText, wealthTables, wealthTexts, wealthClasses, wealthWidths, type WealthTable } from "./wealth-model.ts";
+import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
+import {
+  realHistory,
+  wealthRealTexts,
+  historySeries,
+  placementText,
+  wealthTables,
+  wealthTexts,
+  wealthClasses,
+  wealthWidths,
+  type WealthTable
+} from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -30,8 +40,8 @@ interface WealthState {
 // Le scritte e le barre riscritte dallo snapshot arrivato e dall'anno scelto, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03).
-function renderTexts(data: WealthSnapshot, year: number | null): void {
-  const texts = wealthTexts(t, LOCALE_TAG, data, year);
+function renderTexts(data: WealthSnapshot, year: number | null, inflation: InflationSnapshot | null): void {
+  const texts = { ...wealthTexts(t, LOCALE_TAG, data, year), ...wealthRealTexts(t, LOCALE_TAG, data, inflation) };
   const widths = wealthWidths(data);
   const classes = wealthClasses(data);
   for (const node of document.querySelectorAll("main [data-lead-class]")) {
@@ -41,7 +51,7 @@ function renderTexts(data: WealthSnapshot, year: number | null): void {
   }
   for (const node of document.querySelectorAll("main [data-lead]")) {
     if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
+    const text = texts[node.dataset["lead"] ?? ""];
     if (text !== undefined && node.textContent !== text) node.textContent = text;
   }
   for (const node of document.querySelectorAll("main [data-lead-width]")) {
@@ -88,13 +98,14 @@ function writeYear(year: number, last: number | undefined): void {
 // Il grafico della seconda domanda: la mediana anno per anno, sulla linea del sito con «Tutti gli anni»,
 // «Confronta due anni» e la tabella dei valori nei dettagli del suo riquadro (ctx.cardDetails). Scegliere
 // un anno cambia anche la risposta sopra il grafico.
-function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState): void {
+function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState, inflation: InflationSnapshot | null): void {
   const chart = document.getElementById("wealth-history-chart");
   if (!chart) return;
   const panel = chart.parentElement;
   const details = panel?.querySelector(":scope > .card-details > .card-details-body");
   if (panel && details instanceof HTMLElement) ctx.cardDetails.set(panel, details);
   const points = historySeries(data);
+  const real = realHistory(data, inflation);
   const years = points.flatMap(point => (point.value === null ? [] : [point.year]));
   const last = years.at(-1);
   const selected = state.year !== null && years.includes(state.year) ? state.year : (last ?? null);
@@ -104,12 +115,18 @@ function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState
     onSelectYear: year => {
       state.year = year;
       writeYear(year, last);
-      renderTexts(data, year);
-      renderHistory(ctx, data, state);
+      renderTexts(data, year, inflation);
+      renderHistory(ctx, data, state, inflation);
     },
     formatValue: figure,
     tableFormat: figure,
-    axis: moneyAxis(points.map(point => point.value)),
+    axis: moneyAxis([...points, ...(real?.points ?? [])].map(point => point.value)),
+    seriesName: t`Euro dell’anno`,
+    ...(real === null
+      ? {}
+      : {
+          reference: { name: t`Euro del ${real.baseYear}`, points: real.points, missingNote: () => t`Indice annuo dei prezzi non disponibile per questo anno.` }
+        }),
     ariaTitle: t`Patrimonio netto mediano per famiglia, anno per anno`,
     valueLabel: t`Mediana`,
     missingNote: () => t`mediana non pubblicata dalla Banca d’Italia per quell’anno`,
@@ -183,19 +200,19 @@ function askedYear(data: WealthSnapshot): number | null {
   return null;
 }
 
-export function createWealthController(ctx: AppContext, data: WealthSnapshot): PlaygroundController {
+export function createWealthController(ctx: AppContext, data: WealthSnapshot, inflation: InflationSnapshot | null = null): PlaygroundController {
   const state: WealthState = { year: askedYear(data) };
   let tablesWritten = false;
   let searchBound = false;
   return {
     render() {
-      renderTexts(data, state.year);
+      renderTexts(data, state.year, inflation);
       // Le tabelle non dipendono dal tema: si scrivono una volta, così chi le ha fatte scorrere resta dov'era.
       if (!tablesWritten) {
         renderTables(data);
         tablesWritten = true;
       }
-      renderHistory(ctx, data, state);
+      renderHistory(ctx, data, state, inflation);
     },
     bind() {
       if (searchBound) return;

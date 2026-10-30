@@ -18,7 +18,7 @@
 import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { percentArticle, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import type { Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import type { InflationSnapshot, Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 
 // --- Le cifre ----------------------------------------------------------------------------------------
 
@@ -43,6 +43,59 @@ export function historySeries(data: WealthSnapshot): readonly HistoryPoint[] {
   const first = data.series.findIndex(row => row.medianWealth !== null);
   if (first < 0) return [];
   return data.series.slice(first).map(row => ({ year: row.year, value: row.medianWealth }));
+}
+
+// Annual-average consumer prices measure purchasing power, not changes in asset prices.
+// A partial wealth year has no annual comparison, even if an unrelated index entry exists.
+export function realHistory(
+  data: WealthSnapshot,
+  inflation: InflationSnapshot | null
+): { readonly baseYear: number; readonly points: readonly HistoryPoint[] } | null {
+  if (inflation === null) return null;
+  const nominal = historySeries(data);
+  const covered = nominal.filter(
+    point =>
+      point.value !== null &&
+      point.year <= inflation.latestYear &&
+      (point.year !== data.coverage.latestYear || data.coverage.latestQuarter === null || data.coverage.latestQuarter === 4) &&
+      Number.isFinite(inflation.index[String(point.year)]) &&
+      (inflation.index[String(point.year)] ?? 0) > 0
+  );
+  const last = covered.at(-1);
+  if (last === undefined) return null;
+  const base = inflation.index[String(last.year)];
+  if (base === undefined || !Number.isFinite(base) || base <= 0) return null;
+  return {
+    baseYear: last.year,
+    points: nominal.map(point => {
+      const index = inflation.index[String(point.year)];
+      return {
+        year: point.year,
+        value:
+          point.year <= last.year && point.value !== null && index !== undefined && Number.isFinite(index) && index > 0 ? (point.value * base) / index : null
+      };
+    })
+  };
+}
+
+export function wealthRealTexts(t: Translate, locale: string, data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> {
+  const history = realHistory(data, inflation);
+  if (history === null)
+    return {
+      "wealth-real-note": t`Il confronto corretto per l’inflazione non è disponibile: manca un indice dei prezzi per gli anni del patrimonio.`,
+      "wealth-real-method": ""
+    };
+  const known = history.points.filter(point => point.value !== null);
+  const first = known[0];
+  const last = known.at(-1);
+  if (first === undefined || last === undefined || first.value === null || last.value === null) return {};
+  const euro = numberFormat(locale, { maximumFractionDigits: 0 });
+  const coverage = history.points.some(point => point.year > history.baseYear) ? t`Per gli anni successivi manca ancora l’indice annuo.` : "";
+  return {
+    "wealth-real-note":
+      `${t`Calcolo del portale con i prezzi al consumo ISTAT.`} ${t`Corretto per l’inflazione, il confronto arriva al ${history.baseYear}: da ${euro.format(first.value)}\u00a0euro nel ${first.year} a ${euro.format(last.value)}\u00a0euro nel ${last.year}, tutti espressi in euro del ${history.baseYear}.`} ${coverage}`.trim(),
+    "wealth-real-method": t`Calcolo del portale: patrimonio dell’anno × indice dei prezzi del ${history.baseYear} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.`
+  };
 }
 
 // Le tre quote di un periodo: il 10% più ricco e la metà meno ricca come la Banca d'Italia le pubblica,
@@ -204,7 +257,7 @@ function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], a
       chosen.year === first.year
         ? t`È il primo anno della serie. ${lowestSentence} ${nominal}`
         : t`Da ${w.euros(first.value)} a ${w.euros(chosen.value)}: la differenza è un calcolo del portale. ${lowestSentence} ${nominal}`,
-    "wealth-history-title": t`Patrimonio netto mediano per famiglia, dal ${w.period(first.year)} al ${w.period(last.year)}, euro correnti`
+    "wealth-history-title": t`Patrimonio netto mediano per famiglia, dal ${w.period(first.year)} al ${w.period(last.year)}`
   };
 }
 

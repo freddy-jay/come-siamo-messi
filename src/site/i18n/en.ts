@@ -1,9 +1,44 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Calcolo del portale con i prezzi al consumo ISTAT.": "Portal calculation using ISTAT consumer prices.",
+  "Per gli anni successivi manca ancora l’indice annuo.": "The annual index is not yet available for later years.",
+  "Indice dei prezzi per confrontare il patrimonio al netto dell’inflazione: calcolo del portale":
+    "Price index for an inflation-adjusted wealth comparison: portal calculation",
+  "Totale dei contribuenti": "Total taxpayers",
+  "Il confronto corretto per l’inflazione non è disponibile: manca un indice dei prezzi per gli anni del patrimonio.":
+    "The inflation-adjusted comparison is unavailable: there is no price index for the wealth years.",
+  "Corretto per l’inflazione, il confronto arriva al {0}: da {1}\u00a0euro nel {2} a {3}\u00a0euro nel {4}, tutti espressi in euro del {5}.":
+    "The inflation-adjusted comparison runs to {0}: from {1}\u00a0euros in {2} to {3}\u00a0euros in {4}, all in {5}\u00a0euros.",
+  "Calcolo del portale: patrimonio dell’anno × indice dei prezzi del {0} ÷ indice dell’anno. Usiamo l’indice medio annuo dei prezzi al consumo ISTAT. Serve a confrontare il potere d’acquisto; non misura l’andamento dei prezzi delle case. Il patrimonio è quello di fine anno.":
+    "Portal calculation: wealth in the year × the {0} price index ÷ the index for that year. We use ISTAT’s annual average consumer price index to compare purchasing power; it does not measure house price changes. Wealth is measured at year end.",
+  "Euro dell’anno": "Current euros",
+  "Euro del {0}": "{0}\u00a0euros",
+  "Indice annuo dei prezzi non disponibile per questo anno.": "Annual price index unavailable for this year.",
+
+  "Differenza complessiva: {0}\u00a0miliardi di euro.": "Overall difference: {0}\u00a0billion euros.",
+  "Entrate previste e riscosse, {0}": "Forecast and collected revenue, {0}",
+  "Previsto definitivo": "Final forecast",
+  "Ogni barra parte da zero: a sinistra gli incassi in meno rispetto al previsto, a destra quelli in più.":
+    "Each bar starts at zero: revenue below the forecast goes left, revenue above it goes right.",
+
+  "{0} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.":
+    "The total includes {0} taxpayers whom we cannot allocate precisely to the bands. This is the difference calculated by the portal between the official total and the published counts, not a sixth income band.",
+  "Le barre mostrano i conteggi pubblicati. Per una piccola parte dei contribuenti non conosciamo la fascia precisa: il totale li comprende. Apri una fascia per vedere i limiti possibili.":
+    "The bars show the published counts. For a small number of taxpayers the exact band is unknown; the total includes them. Open a band to see its possible range.",
+
+  "La soglia per la famiglia non è disponibile per questa indagine.": "The household threshold is unavailable for this survey.",
+  "Per due adulti con due figli sotto i 14 anni: {0} l’anno per tutta la famiglia.":
+    "For two adults with two children under 14: {0} a year for the whole household.",
+  "Persone a rischio di povertà in Italia, {0}": "People at risk of poverty in Italy, {0}",
+  "Hanno un reddito sotto la soglia del proprio paese. Il confronto con l’UE usa la stessa indagine.":
+    "Their income is below their country’s threshold. The EU comparison uses the same survey.",
+  "Quante persone sono sotto la soglia? {0}": "How many people are below the threshold? {0}",
+  "Per una persona sola: {0} l’anno.": "For a person living alone: {0} a year.",
+  "Soglie italiane sui redditi {0}, indagine {1}": "Italian thresholds for {0} incomes, {1} survey",
+
   "Rapporto non calcolabile su una previsione non positiva.": "The ratio cannot be calculated when the forecast is zero or negative.",
   "Previsione definitiva: {0}\u00a0miliardi.": "Final forecast: {0}\u00a0billion.",
-  "{0}: {1} su {2}\u00a0miliardi.": "{0}: {1} out of {2}\u00a0billion.",
   "Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo.":
     "The ratio for this band cannot be calculated because total income is zero or negative.",
   "Rapporto non calcolabile": "Ratio cannot be calculated",
@@ -49,9 +84,6 @@ export const EN: Readonly<Record<string, string>> = {
   "definizione diversa da quella europea": "definition differs from the European one",
   "dato stimato": "estimated figure",
   "dato provvisorio": "provisional figure",
-  "Scarto totale delle entrate finali": "Total difference in final revenue",
-  "Il totale è in cima. Le tre parti si sommano partendo da zero: gli scarti negativi vanno verso sinistra, quelli positivi verso destra. Il punto d’arrivo è lo scarto totale.":
-    "The total is at the top. The three parts add up starting from zero: negative differences move left, positive ones move right. The endpoint is the total difference.",
   "Anticipo per motivi di lavoro": "Early retirement for labour-market reasons",
   "Anticipo per capacità lavorativa ridotta": "Early retirement for reduced work capacity",
   "Dato non disponibile: {0}.": "Data unavailable: {0}.",
@@ -59,12 +91,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le {0} categorie disponibili sommano il totale.": "The {0} available categories add up to the total.",
   "Contribuenti per fascia di reddito complessivo, {0}, persone nei conteggi pubblicati": "Taxpayers by total-income band, {0}, people in published counts",
   "{0} contribuenti": "{0} taxpayers",
-  "Totale dei contribuenti, comprese le celle nascoste": "Total taxpayers, including suppressed cells",
-  "Celle nascoste, non distribuite fra le barre": "Suppressed cells, not allocated across the bars",
-  "Differenza fra il totale ufficiale e i conteggi pubblicati: calcolo del portale. Non è una sesta fascia di reddito.":
-    "Difference between the official total and published counts: calculated by this site. This is not a sixth income band.",
-  "Le cinque fasce non si sovrappongono. Le barre mostrano soltanto i conteggi pubblicati dal MEF: {0} contribuenti restano separati perché non conosciamo la loro distribuzione completa fra le fasce. Il totale li comprende. Nei dettagli di ogni fascia restano i limiti possibili, senza stimare un punto intermedio.":
-    "The five bands do not overlap. The bars show only counts published by the Ministry of Economy and Finance: {0} taxpayers remain separate because their complete distribution across the bands is unknown. The total includes them. Each band's details retain the possible bounds, without estimating a midpoint.",
   "Quota della fascia: {0}.": "Share of the band: {0}.",
   "Totale nella fascia: {0} contribuenti. Quota possibile: {1}.": "Total in the band: {0} taxpayers. Possible share: {1}.",
   "Conteggi pubblicati": "Published counts",
@@ -1555,10 +1581,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Al quinto più povero {0}. Ogni quinto è un quinto delle persone, ordinate per reddito; le cinque quote pubblicate sommano {1}.":
     "To the poorest fifth {0}. Each fifth is a fifth of the people, sorted by income; the five published shares add up to {1}.",
   "Su 100\u00a0€ di reddito disponibile equivalente, {0}": "Out of €100 of equivalised disposable income, {0}",
-  "Per due adulti con due figli sotto i 14 anni era {0}: la soglia cambia con la famiglia.":
-    "For two adults with two children under 14 it was {0}: the threshold changes with the household.",
-  "Persone sotto la soglia di rischio di povertà in Italia, {0}": "People below the at-risk-of-poverty threshold in Italy, {0}",
-  "Nell’UE-27 {0}. In Italia la soglia per una persona sola era {1} l’anno.": "In the EU-27, {0}. In Italy the threshold for a single adult was {1} a year.",
   "Rapporto S80/S20 dei 27 paesi UE, {0} (Eurostat), dal più alto: il primo è il più alto, non il peggiore. Le posizioni sono un calcolo del portale; «=» vuol dire a pari merito. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. Note di Eurostat: (p) provvisorio, (b) interruzione di serie, (e) stimato.":
     "S80/S20 ratio of the 27 EU countries, {0} (Eurostat), from the highest: first is the highest, not the worst. The ranks are a portal calculation; «=» means joint rank. The EU-27, at the bottom, is an aggregate and is not ranked. Eurostat flags: (p) provisional, (b) break in series, (e) estimated.",
   "S80/S20": "S80/S20",
@@ -1820,9 +1842,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate finali riscosse, {0}": "Final revenue collected, {0}",
   "Su {0}\u00a0miliardi previsti in via definitiva: {1} riscosso, calcolo del portale.":
     "Out of €{0}\u00a0billion in final forecasts: {1} collected, a portal calculation.",
-  "{0}: {1} su {2}\u00a0miliardi ({3}).": "{0}: €{1}\u00a0billion of €{2}\u00a0billion ({3}).",
-  "I prestiti (Titolo IV) non sono entrate finali e restano fuori.": "Borrowing (Title IV) is not final revenue and is left out.",
-  "Riscosso meno previsto in via definitiva, per titolo, {0}, miliardi di euro": "Collected minus the final forecast, by title, {0}, € billion",
   "Accertato nel {0}: {1}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, {2} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e {3} sono riscossi e non ancora versati.":
     "Assessed in {0}: {1}. It is the right to collect accrued in the year, neither the forecast nor the amount collected. Of the amount collected, {2} has already been paid into the Treasury (the State’s account at the Banca d’Italia) and {3} has been collected but not yet paid in.",
   "«{0}» {1}\u00a0miliardi": "“{0}” €{1}\u00a0billion",
@@ -1875,7 +1894,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Patrimonio netto mediano, dal {0} al {1}": "Median net wealth, from {0} to {1}",
   "È il primo anno della serie. {0} {1}": "It is the first year of the series. {0} {1}",
   "Da {0} a {1}: la differenza è un calcolo del portale. {2} {3}": "From {0} to {1}: the difference is a portal calculation. {2} {3}",
-  "Patrimonio netto mediano per famiglia, dal {0} al {1}, euro correnti": "Median net wealth per household, from {0} to {1}, current euros",
+  "Patrimonio netto mediano per famiglia, dal {0} al {1}": "Median net wealth per household, from {0} to {1}",
   "Nel {0} il 10% più ricco aveva {1}.": "In {0} the richest 10% held {1}.",
   "Quota del patrimonio netto di tutte le famiglie che ha il 10% più ricco, {0}": "Share of the net wealth of all households held by the richest 10%, {0}",
   "La metà meno ricca ne aveva {0}; il 40% in mezzo {1}, cioè 100 meno le due quote pubblicate: calcolo del portale.{2}":

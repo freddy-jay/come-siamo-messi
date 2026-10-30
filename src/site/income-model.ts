@@ -281,12 +281,10 @@ function distributionTexts(t: Translate, words: IncomeWords, data: IncomeSnapsho
         : t`Su ${words.integer.format(figures.total)} contribuenti: ${half}. Le dichiarazioni sono state presentate nel ${figures.declarationYear}.`,
     "inc-bands-title": t`Contribuenti per fascia di reddito complessivo, ${figures.taxYear}, persone nei conteggi pubblicati`,
     "inc-bands-scale-high": t`${words.integer.format(figures.total)} contribuenti`,
-    "inc-total-name": t`Totale dei contribuenti, comprese le celle nascoste`,
+    "inc-total-name": t`Totale dei contribuenti`,
     "inc-total-value": words.integer.format(figures.total),
-    "inc-unallocated-name": t`Celle nascoste, non distribuite fra le barre`,
-    "inc-unallocated-value": words.integer.format(figures.unallocated),
-    "inc-unallocated-note": t`Differenza fra il totale ufficiale e i conteggi pubblicati: calcolo del portale. Non è una sesta fascia di reddito.`,
-    "inc-bands-caption": t`Le cinque fasce non si sovrappongono. Le barre mostrano soltanto i conteggi pubblicati dal MEF: ${words.integer.format(figures.unallocated)} contribuenti restano separati perché non conosciamo la loro distribuzione completa fra le fasce. Il totale li comprende. Nei dettagli di ogni fascia restano i limiti possibili, senza stimare un punto intermedio.`
+    "inc-unallocated-note": t`${words.integer.format(figures.unallocated)} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.`,
+    "inc-bands-caption": t`Le barre mostrano i conteggi pubblicati. Per una piccola parte dei contribuenti non conosciamo la fascia precisa: il totale li comprende. Apri una fascia per vedere i limiti possibili.`
   };
   figures.rows.forEach((row, index) => {
     const n = String(index + 1);
@@ -397,9 +395,13 @@ export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, stri
   const rows = ageRows(data);
   if (figures === null || rows === null) return null;
   const widths: Record<string, string> = {};
-  const composition = waterfallRows(figures.total, [...figures.rows.map(row => row.known), figures.unallocated], figures.total);
+  const composition = waterfallRows(
+    figures.total,
+    figures.rows.map(row => row.known),
+    figures.total
+  );
   widths["inc-total"] = "100%";
-  for (const [index, key] of [...figures.rows.map((_, index) => `inc-band-${String(index + 1)}`), "inc-unallocated"].entries()) {
+  for (const [index, key] of figures.rows.map((_, index) => `inc-band-${String(index + 1)}`).entries()) {
     widths[key] = widthStyle(composition[index + 1]?.width ?? 0);
     widths[`${key}-gap`] = widthStyle(composition[index + 1]?.offset ?? 0);
   }

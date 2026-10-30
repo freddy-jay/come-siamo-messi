@@ -90,7 +90,7 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ["europe", { selector: "#spesa-ue", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-page.js"] }],
   // /ricchezza sul modello A2, come /regioni: il modulo disegna la mediana dal 2010, scrive le tabelle e
   // accende la ricerca dell'intervallo; niente indice dei prezzi (la pagina non rivaluta euro).
-  ["wealth", { selector: "#wealth-history-chart", data: ["/data/wealth.json"], later: [], charts: true, modules: ["/wealth-page.js"] }],
+  ["wealth", { selector: "#wealth-history-chart", data: ["/data/wealth.json", "/data/inflation.json"], later: [], charts: true, modules: ["/wealth-page.js"] }],
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
   // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda

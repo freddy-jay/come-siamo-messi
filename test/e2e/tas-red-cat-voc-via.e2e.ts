@@ -254,6 +254,7 @@ check(run, "TAS-29", "domanda 2: cinque fasce sulla stessa scala, la più alta i
   const first = card.locator("details.bar-row-more").first();
   await first.locator("summary").click();
   await settle(page);
+  assert.equal(await first.getAttribute("open"), "");
   assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
 });
 
@@ -413,15 +414,14 @@ for (const lang of LANGS_BOTH) {
   });
 }
 
-check(run, "RED-24", "domanda 1: totale, conteggi pubblicati e celle nascoste separate; limiti possibili delle fasce visibili", async ({ open }) => {
+check(run, "RED-24", "domanda 1: totale e cinque fasce, con conteggi non assegnabili e intervalli nei dettagli", async ({ open }) => {
   const page = await open(INCOME, { width: 1280, height: 900 });
   const card = page.locator("#apertura");
   const figures = must(distributionFigures(income), "fasce");
   assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-share-value"));
   assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(plain), [
     redText("it", "inc-total-name"),
-    ...figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`)),
-    redText("it", "inc-unallocated-name")
+    ...figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`))
   ]);
   const known = figures.rows.map(row =>
     income.groups.reduce((sum, group) => sum + row.classes.reduce((subtotal, index) => subtotal + (group.counts[index] ?? 0), 0), 0)
@@ -430,7 +430,7 @@ check(run, "RED-24", "domanda 1: totale, conteggi pubblicati e celle nascoste se
   const integer = new Intl.NumberFormat("it-IT");
   assert.deepEqual(
     (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
-    [income.total, ...known, unallocated].map(value => integer.format(value))
+    [income.total, ...known].map(value => integer.format(value))
   );
   assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "la prima fascia è la risposta");
   assert.equal(
@@ -438,21 +438,25 @@ check(run, "RED-24", "domanda 1: totale, conteggi pubblicati e celle nascoste se
     income.total,
     "scala in contribuenti, con il totale ufficiale"
   );
-  await assertComposition(card.locator(".answer-bars"), income.total, [...known, unallocated]);
+  await assertComposition(card.locator(".answer-bars"), income.total, known);
   for (const [index, row] of figures.rows.entries()) {
     const range = card.locator(`[data-lead="inc-band-${String(index + 1)}-range"]`);
-    assert.ok(await isShown(range), "i limiti possibili restano visibili senza aprire la fascia");
+    assert.equal(await isShown(range), false, "gli intervalli sono nei dettagli della fascia");
+    await card.locator(".bar-row-more > summary").nth(index).click();
+    assert.ok(await isShown(range));
     assert.equal(plain(await range.innerText()), redText("it", `inc-band-${String(index + 1)}-range`));
     assert.ok(must(known[index], "conteggio pubblicato") <= row.count[0], "nessuna cella nascosta assegnata a una fascia");
   }
-  assert.match(plain(await card.locator('[data-lead="inc-unallocated-note"]').innerText()), /Non è una sesta fascia/);
+  await card.locator("#apertura-dettagli > summary").click();
+  const unallocatedNote = plain(await card.locator('[data-lead="inc-unallocated-note"]').innerText());
+  assert.ok(unallocatedNote.includes(integer.format(unallocated)));
+  assert.match(unallocatedNote, /non una sesta fascia/);
   const callout = card.locator(".card-callout");
   assert.ok(await isShown(callout), "il limite si vede senza aprire nulla");
   assert.match(plain(await callout.innerText()), /non tutti i residenti.*quadro LM/);
   // Una fascia si apre e dice le classi MEF che contiene, con il nome ufficiale.
   const first = card.locator("details.bar-row-more").first();
-  await first.locator("summary").click();
-  await settle(page);
+  assert.equal(await first.getAttribute("open"), "");
   assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
 });
 

@@ -224,3 +224,5 @@ serie separatamente e una revisione può arrivare in date diverse. Il sync non m
 componenti per farle coincidere con lo stock EDP e rifiuta composizioni incoerenti con il loro
 totale, salvo gli arrotondamenti della fonte. Quando i due totali differiscono, le didascalie
 ne riportano entrambi. Le quote restano calcoli del portale sulle somme delle componenti.
+
+Il confronto storico su `/ricchezza` affianca agli euro correnti una serie in euro dell’ultimo anno completo coperto dall’indice NIC ISTAT (`inflation.json`). Calcolo del portale: patrimonio × indice dell’anno base ÷ indice dell’anno osservato. L’indice è una media annua e misura prezzi al consumo, non prezzi delle attività patrimoniali. Non si rivaluta il trimestre incompleto né si prolunga l’indice: al 30 ottobre 2026 la linea corretta arriva al 2025, quella nominale al primo trimestre 2026. Su `/disuguaglianza` il rischio di povertà è confrontato fra Italia e UE prima degli esempi di soglia; le serie storiche sono un approfondimento facoltativo.

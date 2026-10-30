@@ -55,6 +55,7 @@ import {
   isIncomeSnapshot,
   isIrpefSnapshot,
   isInequalitySnapshot,
+  isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
   type StateAccountSnapshot,
@@ -69,7 +70,7 @@ import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
-import { wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
+import { wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
@@ -239,6 +240,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // /ricchezza sul modello A2, come /regioni: frasi, cifre e righe da src/site/wealth-model.ts, all'ultimo
   // anno della mediana.
   ...wealthLeads(wealthTexts),
+  ...wealthLeads((t, locale, data) => wealthRealTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.

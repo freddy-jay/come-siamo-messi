@@ -261,11 +261,26 @@ check(run, "PES-21", "domanda 4: i titoli I, II e III, senza i prestiti, con ris
   const page = await open(PES_PATH);
   const titles = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED).sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
   const card = page.locator("#entrate");
-  assert.deepEqual(
-    await card.locator(".bar-row-figure").allInnerTexts(),
-    [titles.reduce((sum, item) => sum + item.collected - item.definitive, 0), ...titles.map(item => item.collected - item.definitive)].map(signedBn)
-  );
   const collected = titles.reduce((sum, item) => sum + item.collected, 0);
+  const forecast = titles.reduce((sum, item) => sum + item.definitive, 0);
+  assert.deepEqual(
+    (await card.locator(".bar-row-figure").allInnerTexts()).map(value => value.replace(/\s+/g, " ").trim()),
+    [forecast, collected].map(value => billions(value).replace(/\s+/g, " ").trim())
+  );
+  assert.deepEqual(
+    await card.locator(".gap-row-figure").allInnerTexts(),
+    titles.map(item => signedBn(item.collected - item.definitive))
+  );
+  for (const [index, item] of titles.entries()) {
+    const row = card.locator(".gap-row").nth(index);
+    const zeroSide = item.collected < item.definitive ? "positive" : "negative";
+    assert.equal(
+      await row
+        .locator(`[data-lead-width="exec-rev-${String(index + 1)}-${zeroSide}"]`)
+        .evaluate(node => (node instanceof HTMLElement ? node.style.width : null)),
+      "0%"
+    );
+  }
   assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), billions(collected));
   await openCardDetails(page, card);
   assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
@@ -609,7 +624,9 @@ check(run, "DEB-17", "?scene=maturity apre «Altre domande sul debito» e porta 
     true,
     "«Altre domande sul debito» si apre"
   );
-  const top = await page.locator("#debt-maturity").evaluate(element => element.getBoundingClientRect().top);
+  // scrollY è arrotondato al pixel dal browser: un bordo a 4204,65625 arriva a −0,34375.
+  // Confrontiamo coordinate alla stessa precisione, senza cambiare la posizione attesa.
+  const top = await page.locator("#debt-maturity").evaluate(element => Math.round(element.getBoundingClientRect().top));
   assert.ok(top >= 0 && top < 200, `la durata è in cima allo schermo (${String(top)} px)`);
 });
 

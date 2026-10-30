@@ -274,6 +274,7 @@ function renderCharts(data: InequalitySnapshot): void {
   for (const spec of panelSpecs(data)) {
     const node = document.getElementById(spec.id);
     if (!(node instanceof HTMLElement)) continue;
+    if (node.closest("details:not([open])")) continue;
     drawPanel(node, spec, redraw);
     const panel = node.closest(".chart-panel");
     if (panel instanceof HTMLElement && (node.querySelector("svg, canvas") !== null || node.classList.contains("is-empty"))) panel.removeAttribute("aria-busy");
@@ -293,7 +294,9 @@ export function createInequalityController(data: InequalitySnapshot): Playground
       renderCharts(data);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      document.getElementById("poverty-history")?.addEventListener("toggle", () => {
+        renderCharts(data);
+      });
     }
   };
 }

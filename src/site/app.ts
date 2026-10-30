@@ -672,16 +672,16 @@ async function initializeTaxes(context: AppContext): Promise<void> {
 
 // /ricchezza sul modello A2, come /regioni: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
 // modulo della pagina (import(), solo qui) disegna la mediana dal 2010, scrive le tabelle dei dettagli e
-// accende la ricerca dell'intervallo fra le soglie quando arrivano i dati. Nessun euro da rivalutare: la
-// pagina non ha il commutatore «Come pubblicato / Rivalutato a oggi» e non chiede l'indice dei prezzi.
+// accende la ricerca dell’intervallo fra le soglie. L’indice ISTAT serve al confronto in euro costanti.
 async function initializeWealth(context: AppContext): Promise<void> {
   const pageModule = import("./wealth-page.ts");
   try {
     const data = fetchJson("/data/wealth.json", isWealthSnapshot);
+    const prices = fetchJson("/data/inflation.json", isInflationSnapshot).catch(() => null);
     const { createWealthController, restoreWealthLocation } = await pageModule;
     // I link della pagina di prima si riscrivono prima che il grafico legga l'anno dall'indirizzo.
     restoreWealthLocation();
-    const page = createWealthController(context, await data);
+    const page = createWealthController(context, await data, await prices);
     context.playgrounds.set("wealth", page);
     bindEvents(context);
     page.render();

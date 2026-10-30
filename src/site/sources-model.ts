@@ -481,7 +481,8 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         file: "wealth.json",
         keys: ["file"],
         about: t => t`Patrimonio netto delle famiglie, distribuzione e soglie per trimestre; statistiche sperimentali`
-      }
+      },
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per confrontare il patrimonio al netto dell’inflazione: calcolo del portale` }
     ]
   },
   {

@@ -25,10 +25,11 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
-    <link rel="stylesheet" href="/styles.css?v=301">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=302">
+    <link rel="stylesheet" href="/styles.css?v=302">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -105,17 +106,17 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Median net wealth, from 2010 to Q1 2026</span><b data-lead="wealth-history-value">−€21,842</b><small data-lead="wealth-history-note">From €200,104 to €178,262: the difference is a portal calculation. The lowest value in the series is from 2016: €156,341. Current euros, not adjusted for inflation.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="wealth-history-title">Median net wealth per household, from 2010 to Q1 2026, current euros</h3>
+              <h3 data-lead="wealth-history-title">Median net wealth per household, from 2010 to Q1 2026</h3><p class="bar-reference-note" data-lead="wealth-real-note">Portal calculation using ISTAT consumer prices. The inflation-adjusted comparison runs to 2025: from 263,425 euros in 2010 to 178,112 euros in 2025, all in 2025 euros. The annual index is not yet available for later years.</p>
               <div class="stage-echart chart-panel-chart" id="wealth-history-chart" role="img" aria-label="Median net wealth per household, year by year, in current euros. The values are in the table below the chart."></div>
               <details class="card-details">
                 <summary>The values, year by year</summary>
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">One line, in current euros, not adjusted for inflation. Pick a year on the line: the answer above gives the difference from the first year. The chart describes the values, not their causes.</p></div>
+            <p class="card-caption">The blue line shows current euros. The dashed line adjusts for inflation on the same scale. Select a year on the blue line to read the nominal change from the first year.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>The same median as in the first question, year by year. Each year uses its latest published quarter: the fourth, except the most recent year, which stops at the quarter written beside it. Nominal values, as published: the series does not separate the effect of house prices, debts or household composition. The difference between two years is a portal calculation; no year is estimated.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p data-lead="wealth-real-method">Portal calculation: wealth in the year × the 2025 price index ÷ the index for that year. We use ISTAT’s annual average consumer price index to compare purchasing power; it does not measure house price changes. Wealth is measured at year end.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT · Consumer prices&nbsp;↗</a></p><p>The same median as in the first question, year by year. Each year uses its latest published quarter: the fourth, except the most recent year, which stops at the quarter written beside it. Nominal values, as published: the series does not separate the effect of house prices, debts or household composition. The difference between two years is a portal calculation; no year is estimated.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -219,7 +220,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=302" }));
     </script>
     <!-- caricatore:fine -->
   </body>

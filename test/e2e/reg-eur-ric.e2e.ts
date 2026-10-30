@@ -1045,3 +1045,18 @@ toConfirm(run, "RIC-32", "senza wealth.json la ricerca e il grafico dicono che n
   assert.match(result, /ricerca non è disponibile/);
   assert.equal(await page.locator("#wealth-search").getAttribute("aria-busy"), null);
 });
+
+check(run, "RIC-33", "patrimonio nominale e corretto per inflazione: anni comuni nella tabella, nessuna stima per il 2026", async ({ open }) => {
+  const page = await open(WEALTH_PATH);
+  const card = page.locator("#storia");
+  assert.match(plain(await card.locator('[data-lead="wealth-real-note"]').innerText()), /Calcolo del portale.*ISTAT.*2025/);
+  const details = card.locator(".chart-panel > details");
+  await details.locator(":scope > summary").click();
+  const headers = await details.locator("th").allInnerTexts();
+  assert.ok(headers.some(text => text.includes("Euro del 2025")));
+  const first = details.locator("tbody tr").filter({ has: page.getByText("2010", { exact: true }) });
+  assert.match(plain(await first.innerText()), /263\.425/);
+  const latest = details.locator("tbody tr").filter({ has: page.getByText("2026", { exact: true }) });
+  assert.match(plain(await latest.innerText()), /Indice annuo dei prezzi non disponibile/);
+  assert.doesNotMatch(plain(await latest.innerText()), /263\.425/);
+});
