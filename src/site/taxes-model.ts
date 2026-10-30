@@ -15,7 +15,7 @@
 // pagina lo dice dove li mostra: i rapporti fra totali, le cinque fasce e le loro quote, la media di
 // classe (imposta netta della classe divisa per tutti i suoi contribuenti, anche quelli senza imposta).
 
-import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeRange } from "./income-classes.ts";
 import { percentArticle } from "./leads.ts";
@@ -239,22 +239,16 @@ function bandsTexts(t: Translate, words: TaxWords, data: IrpefSnapshot, figures:
 }
 
 function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<string, string> {
-  const topIndex = highest(figures.bands, band => band.taxShare);
-  const top = must(figures.bands[topIndex], "fascia con più IRPEF");
-  const lastIndex = figures.bands.length - 1;
-  const last = must(figures.bands[lastIndex], "ultima fascia");
-  // La quota dell'IRPEF della fascia è già la cifra in grande: la frase dice l'altra metà del confronto.
-  const main = t`Nella stessa fascia sta ${shareWithArticle(words, top.taxpayerShare)} dei contribuenti.`;
-  const tail =
-    topIndex === lastIndex
-      ? ""
-      : t`Nella fascia ${rangePhrase(t, words, last.range)}, ${shareWithArticle(words, last.taxpayerShare)} dei contribuenti rappresenta ${shareWithArticle(words, last.taxShare)} dell’IRPEF netta dichiarata.`;
+  const first = must(figures.bands[0], "prima fascia");
   const texts: Record<string, string> = {
-    "tax-shares-label": t`Quota dell’IRPEF netta dichiarata nella fascia ${rangePhrase(t, words, top.range)}, anno d’imposta ${figures.taxYear}`,
-    "tax-shares-value": words.percent(top.taxShare),
-    "tax-shares-note": tail === "" ? main : `${main} ${tail}`,
-    "tax-shares-title": t`Contribuenti e IRPEF netta dichiarata per fascia, ${figures.taxYear}, in % dei rispettivi totali`,
-    "tax-shares-scale-high": "100%",
+    "tax-shares-note": t`Chi ha un reddito ${rangePhrase(t, words, first.range)} rappresenta ${shareWithArticle(words, first.taxpayerShare)} di tutti i contribuenti e contribuisce al ${words.percent(first.taxShare)} dell’IRPEF totale dichiarata.`,
+    "tax-shares-title": t`Contribuenti e IRPEF per fascia di reddito, ${figures.taxYear}`,
+    "tax-shares-period": t`Anno d’imposta ${figures.taxYear} · Dichiarazioni ${figures.declarationYear}`,
+    "tax-shares-totals": t`Totali MEF: ${words.one.format(figures.total.taxpayers / 1_000_000)}\u00a0milioni di contribuenti · ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta dichiarata.`,
+    "tax-shares-people-label": t`% di tutti i contribuenti`,
+    "tax-shares-tax-label": t`% dell’IRPEF totale`,
+    "tax-shares-scale-mid": `${words.integer.format(sharesLimit(figures) / 2)}%`,
+    "tax-shares-scale-high": `${words.integer.format(sharesLimit(figures))}%`,
     "tax-shares-rounding":
       figures.classTaxSum === figures.total.netTax
         ? t`Le imposte delle cinque fasce sommano il totale ufficiale MEF.`
@@ -265,8 +259,6 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
     const name = rangeName(t, words, band.range);
     texts[`tax-share-${n}-people-name`] = name;
     texts[`tax-share-${n}-people-value`] = words.percent(band.taxpayerShare);
-    // Ogni composizione ripete i nomi delle fasce: resta leggibile anche da sola.
-    texts[`tax-share-${n}-tax-band`] = name;
     texts[`tax-share-${n}-tax-value`] = words.percent(band.taxShare);
   });
   return texts;
@@ -318,6 +310,10 @@ function bandsLimit(figures: TaxFigures): number {
   return roundedLimit(figures.bands.map(band => band.ratio ?? 0));
 }
 
+function sharesLimit(figures: TaxFigures): number {
+  return roundedLimit(figures.bands.flatMap(band => [band.taxpayerShare, band.taxShare]));
+}
+
 export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
   if (figures === null) return null;
@@ -331,18 +327,13 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
   ).forEach((width, index) => {
     widths[`tax-band-${String(index + 1)}`] = widthStyle(width);
   });
-  // Due composizioni distinte. Il denominatore è il totale ufficiale anche quando gli importi
-  // arrotondati delle classi lasciano un piccolo residuo: non si rinormalizzano le cinque quote.
+  // Confronto per fascia: tutte le barre partono da zero e usano la stessa scala.
+  // Le quote conservano i rispettivi totali ufficiali, senza rinormalizzazione.
   for (const kind of ["people", "tax"] as const) {
-    widths[`tax-share-${kind}-total`] = "100%";
     const parts = figures.bands.map(band => (kind === "people" ? band.taxpayerShare : band.taxShare));
-    waterfallRows(100, parts, 100)
-      .slice(1, -1)
-      .forEach((part, index) => {
-        const key = `tax-share-${String(index + 1)}-${kind}`;
-        widths[key] = widthStyle(part.width);
-        widths[`${key}-offset`] = widthStyle(part.offset);
-      });
+    barWidths(parts, sharesLimit(figures)).forEach((width, index) => {
+      widths[`tax-share-${String(index + 1)}-${kind}`] = widthStyle(width);
+    });
   }
   return widths;
 }

@@ -156,12 +156,12 @@ const TAX_QUESTION: Readonly<Record<Lang, string>> = {
 const TAX_STEPS: Readonly<Record<Lang, readonly string[]>> = {
   it: [
     "Quanto risulta di IRPEF ogni 100 euro di reddito?",
-    "Quali fasce rappresentano più contribuenti e più IRPEF dichiarata?",
+    "Quanti contribuenti ci sono in ogni fascia e quale quota dell’IRPEF viene da quella fascia?",
     "Qual è la media nella classe che comprende il tuo reddito?"
   ],
   en: [
     "How much IRPEF is recorded for every €100 of income?",
-    "Which bands account for the most taxpayers and reported IRPEF?",
+    "How many taxpayers are in each income band, and what share of total IRPEF comes from it?",
     "What is the average in the class containing your income?"
   ]
 };
@@ -258,30 +258,44 @@ check(run, "TAS-29", "domanda 2: cinque fasce sulla stessa scala, la più alta i
   assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
 });
 
-check(run, "TAS-30", "domanda 3: due composizioni con totale e quote contigue sui rispettivi totali ufficiali", async ({ open }) => {
+check(run, "TAS-30", "domanda 3: due barre per fascia, stesso zero e scala comune", async ({ open }) => {
   const page = await open(TAX, { width: 1280, height: 900 });
   const card = page.locator("#quote");
   const figures = must(taxFigures(irpef), "cifre");
-  const panels = card.locator(".composition-panels .chart-panel");
-  assert.equal(await panels.count(), 2, "contribuenti e imposta hanno ciascuno il proprio totale");
-  for (const [index, kind] of ["people", "tax"].entries()) {
-    const panel = panels.nth(index);
-    assert.deepEqual((await panel.locator(".bar-row-figure").allInnerTexts()).map(plain), [
-      "100%",
-      ...figures.bands.map((_, at) => taxText("it", `tax-share-${String(at + 1)}-${kind}-value`))
+  const pairs = card.locator(".tax-share-pair");
+  assert.equal(await pairs.count(), figures.bands.length);
+  await card.scrollIntoViewIfNeeded();
+  await settle(page);
+  for (const [index, band] of figures.bands.entries()) {
+    const pair = pairs.nth(index);
+    assert.deepEqual((await pair.locator(".bar-row-figure").allInnerTexts()).map(plain), [
+      taxText("it", `tax-share-${String(index + 1)}-people-value`),
+      taxText("it", `tax-share-${String(index + 1)}-tax-value`)
     ]);
-    await assertComposition(
-      panel.locator(".bar-rows"),
-      100,
-      figures.bands.map(band => (kind === "people" ? band.taxpayerShare : band.taxShare))
+    const tracks = await pair.locator(".bar-row-track").evaluateAll(nodes =>
+      nodes.map(node => {
+        const track = node.getBoundingClientRect();
+        const bar = node.firstElementChild?.getBoundingClientRect();
+        return { x: track.x, width: track.width, barX: bar?.x, barWidth: bar?.width };
+      })
     );
-    assert.equal(plain(await panel.locator(".bar-scale > span").last().innerText()), "100%");
+    const people = must(tracks[0], "contribuenti");
+    const tax = must(tracks[1], "imposta");
+    assert.equal(people.x, tax.x, "stesso zero per il confronto");
+    assert.equal(people.width, tax.width, "stessa scala per entrambe le misure");
+    for (const [at, share] of [band.taxpayerShare, band.taxShare].entries()) {
+      const track = must(tracks[at], "barra");
+      assert.equal(track.barX, track.x, "ogni barra parte da zero");
+      const renderedPercent = (must(track.barWidth, "larghezza") / track.width) * 100;
+      assert.ok(Math.abs(renderedPercent - share * 2) < 0.1, "larghezza proporzionale alla quota su scala 0–50%");
+    }
   }
+  assert.equal(plain(await card.locator(".bar-scale > span").last().innerText()), "50%");
   assert.equal(await card.locator(".bar-row-bar.is-answer").count(), figures.bands.length);
-  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length + 2, "due totali oltre ai cinque gruppi di contribuenti");
+  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length);
   assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto MEF di 3.000 euro, non redistribuito");
-  assert.match(plain(await card.locator('[data-lead="tax-shares-rounding"]').innerText()), /3.000 euro in meno/);
   await openAllDetails(page);
+  assert.match(plain(await card.locator('[data-lead="tax-shares-rounding"]').innerText()), /3.000 euro in meno/);
   const total = card.locator('[data-irpef-table="shares"] tbody tr').last();
   assert.match(plain(await total.innerText()), /Totale MEF/);
 });

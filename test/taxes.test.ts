@@ -197,15 +197,14 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
     plain(texts["tax-bands-note"]),
     "Il rapporto fra i totali dichiarati varia da 6,7 euro di imposta netta ogni 100 euro di reddito complessivo al netto della cedolare secca nella fascia fino a 20.000 euro a 34,2 euro nella fascia oltre 100.000 euro. Nelle tre fasce intermedie è 14,6, 21,2 e 26,9 euro."
   );
-  assert.equal(texts["tax-shares-value"], "28,7%");
   assert.equal(
     plain(texts["tax-shares-note"]),
-    "Nella stessa fascia sta il 34,1% dei contribuenti. Nella fascia oltre 100.000 euro, l’1,8% dei contribuenti rappresenta il 22,6% dell’IRPEF netta dichiarata."
+    "Chi ha un reddito fino a 20.000 euro rappresenta il 47,1% di tutti i contribuenti e contribuisce al 6,2% dell’IRPEF totale dichiarata."
   );
   assert.equal(taxesClasses(data)?.["tax-band-5"], "bar-row-bar is-answer", "la fascia con il rapporto più alto è la risposta");
   const widths = must(taxesWidths(data), "larghezze");
   assert.equal(widths["tax-band-5"], "85.4%", "34,18 € su una scala da 0 a 40 €");
-  assert.equal(widths["tax-share-1-people"], "47.1%", "47,13% su una scala da 0 a 100%");
+  assert.equal(widths["tax-share-1-people"], "94.3%", "47,13% su una scala da 0 a 50%");
 });
 
 void test("la media di classe divide l'imposta netta per tutti i contribuenti della classe", async () => {
@@ -332,24 +331,16 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e la pagina segue 
   }
 });
 
-void test("IRPEF: due composizioni distinte sui totali ufficiali senza rinormalizzare", async () => {
+void test("IRPEF: le due percentuali usano la stessa scala senza rinormalizzare i totali", async () => {
   const data = await readIrpef();
   const figures = must(taxFigures(data), "cifre");
   const widths = must(taxesWidths(data), "larghezze");
-  assert.equal(widths["tax-share-people-total"], "100%");
-  assert.equal(widths["tax-share-tax-total"], "100%");
-  for (const kind of ["people", "tax"] as const) {
-    let remaining = 100;
-    let previous = 100;
-    for (const [index, band] of figures.bands.entries()) {
-      remaining -= kind === "people" ? band.taxpayerShare : band.taxShare;
-      const offset = Math.round(remaining * 10) / 10;
-      const key = `tax-share-${String(index + 1)}-${kind}`;
-      assert.equal(widths[`${key}-offset`], `${String(offset)}%`);
-      assert.equal(widths[key], `${String(Math.round((previous - offset) * 10) / 10)}%`);
-      previous = offset;
-    }
-  }
+  const texts = must(taxesTexts(it, "it-IT", data), "testi");
+  assert.equal(texts["tax-shares-scale-high"], "50%");
+  assert.equal(widths["tax-share-1-people"], "94.3%");
+  assert.equal(widths["tax-share-1-tax"], "12.3%");
+  assert.equal(widths["tax-share-5-people"], "3.5%");
+  assert.equal(widths["tax-share-5-tax"], "45.2%");
   assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto ufficiale di 3.000 euro");
   assert.ok(figures.bands.reduce((total, band) => total + band.taxShare, 0) < 100, "le quote non sono rinormalizzate");
   assert.match(must(taxesTexts(it, "it-IT", data)?.["tax-shares-rounding"], "nota"), /3.000/);

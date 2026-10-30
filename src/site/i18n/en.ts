@@ -1,6 +1,14 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
+  "Chi ha un reddito {0} rappresenta {1} di tutti i contribuenti e contribuisce al {2} dell’IRPEF totale dichiarata.":
+    "People with income {0} make up {1} of all taxpayers and contribute {2} of total declared IRPEF.",
+  "Contribuenti e IRPEF per fascia di reddito, {0}": "Taxpayers and IRPEF by income band, {0}",
+  "Anno d’imposta {0} · Dichiarazioni {1}": "Tax year {0} · Returns filed in {1}",
+  "Totali MEF: {0}\u00a0milioni di contribuenti · {1}\u00a0miliardi di euro di IRPEF netta dichiarata.":
+    "MEF totals: {0}\u00a0million taxpayers · {1}\u00a0billion euros of declared net IRPEF.",
+  "% di tutti i contribuenti": "% of all taxpayers",
+  "% dell’IRPEF totale": "% of total IRPEF",
   "Calcolo del portale con i prezzi al consumo ISTAT.": "Portal calculation using ISTAT consumer prices.",
   "Per gli anni successivi manca ancora l’indice annuo.": "The annual index is not yet available for later years.",
   "Indice dei prezzi per confrontare il patrimonio al netto dell’inflazione: calcolo del portale":
@@ -1772,11 +1780,6 @@ export const EN: Readonly<Record<string, string>> = {
   "IRPEF netta ogni 100\u00a0€ di reddito della fascia, {0}, euro": "Net IRPEF per €100 of income in each band, {0}, euros",
   "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). IRPEF netta {3}\u00a0miliardi di euro su {4}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
     "MEF classes included: from «{0}» to «{1}» ({2} classes). Net IRPEF €{3}\u00a0billion on €{4}\u00a0billion of total income excluding rents taxed separately.",
-  "Nella stessa fascia sta {0} dei contribuenti.": "The same band contains {0} of taxpayers.",
-  "Nella fascia {0}, {1} dei contribuenti rappresenta {2} dell’IRPEF netta dichiarata.":
-    "In the band {0}, {1} of taxpayers account for {2} of reported net IRPEF.",
-  "Quota dell’IRPEF netta dichiarata nella fascia {0}, anno d’imposta {1}": "Share of reported net IRPEF in the band {0}, {1} tax year",
-  "Contribuenti e IRPEF netta dichiarata per fascia, {0}, in % dei rispettivi totali": "Taxpayers and reported net IRPEF by band, {0}, as % of each total",
 
   "Riga TOTALE del calcolo dell’IRPEF, anno d’imposta {0}, come la pubblica il MEF: frequenze in numero di contribuenti, ammontari in migliaia di euro.":
     "TOTALE row of the IRPEF calculation, {0} tax year, as published by the MEF: frequencies in number of taxpayers, amounts in thousands of euros.",
