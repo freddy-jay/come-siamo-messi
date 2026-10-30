@@ -1,26 +1,26 @@
-# Open questions
+# Research backlog
 
-Decisions made from this backlog are summarized in [`analyses.md`](analyses.md).
+This is a list of possible investigations, not current requirements or a promise of delivery. Decisions and methods are recorded in [analyses.md](analyses.md); published behavior is specified in [docs/comportamento-atteso.md](docs/comportamento-atteso.md). Status below reflects the A2 pages at 30 October 2026.
 
-- Can we compare governments? For example, how did Party X’s period compare with Party Y’s?
-    - How can we make comparisons meaningful: shares and annualized change by default, with absolute values as a switch?
-    - How should we handle inherited budgets, mid-year changes of government, coalitions, and external shocks?
+## Already covered, with limits
 
-- Can we estimate the impact of pensions?
-    - Which part of pension expenditure is actually visible in the State budget?
-    - Is there enough data to forecast how much pensions will cost in the future?
-    - Can we explain how pensions are financed without implying that a particular tax is earmarked for them?
+- **Budgets and execution:** the home shows final authorised spending and expected revenue. `/previsto-e-speso` compares initial budgets, final authorisations and payments for the current budget year, and compares expected with collected revenue. It does not explain causes or label the gap as waste, saving or evasion.
+- **Taxes and collection:** the home shows the largest taxes; `/previsto-e-speso` shows differences between expected and collected amounts by tax type. These are different questions from explaining why revenue grew.
+- **Pensions:** `/pensioni` shows ESSPROS pension expenditure, its share of GDP, composition, beneficiaries relative to employment and the financing of all social protection. The latter is not a pension financing account. The State budget is explicitly a different scope; the page does not forecast pension costs.
+- **Government periods:** `/crescita` and `/pressione-fiscale` compare changes over defined government periods. They describe timing, not a party’s or government’s causal impact. `/lavoro` now compares employment and activity rates over time, by sex and against the EU-27.
+- **Interest:** `/debito-pubblico` separates general-government interest expense (Eurostat) from State-budget authorisations (BDAP). Their difference is not a comparable balance or saving.
+- **Households and distribution:** `/redditi`, `/ricchezza` and `/disuguaglianza` use MEF tax declarations, Banca d’Italia wealth data and Eurostat income-distribution measures. They cover different populations and concepts; they are not interchangeable estimates of the same household.
 
-- What explains the change in spending or revenue from one year to the next?
-- Did actual spending match the original budget, and what changed during the year?
-- Which changes are genuinely unusual rather than just large percentages from a small base?
-- Which taxes account for most revenue, and which explain its recent growth?
-- Does the State collect what it planned or assessed?
-- How much do interest payments change the annual balance?
+## Still questions to investigate
+
+- What additional evidence could explain spending or revenue changes, beyond describing their size?
+- Which changes are unusual once revisions, small bases and changes of scope are accounted for?
+- Can government-period comparisons account for inherited budgets, mid-year transitions, coalitions and external shocks without implying causation?
+- Which official pension projections are suitable, and how should their assumptions and uncertainty be presented?
 - Which spending is rigid in the short term, and what would transparent scenarios look like?
 - Are public works moving from funding to completion and payment?
 - How can citizens compare their local authority with genuinely similar peers?
 - What do health accounts reveal about cost composition, without claiming to measure care quality?
 - Is the public workforce growing, shrinking, ageing, or changing contract mix?
 - How much EU funding is credited to Italy, and how is that different from money actually spent?
-- Which questions about households, wages, wealth, or income distribution require sources beyond BDAP?
+- Which remaining questions about wages, households and distribution need sources not yet published on the site?

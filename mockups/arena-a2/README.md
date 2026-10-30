@@ -1,5 +1,9 @@
 # Mockup rivisti sui 29 commenti
 
+> **Prototipo e archivio del 29 ottobre 2026.** Il riferimento progettuale accettato è il [developer handoff](../../docs/design/developer-handoff/README.md); la PR 70 ha già integrato le pagine descritte nel suo [stato di integrazione](../../docs/design/developer-handoff/stato.md). Numeri, conteggi, controlli e pubblicazione riportati qui riguardano il mockup. Non sono lo stato del deploy pubblico né nuove verifiche del sito corrente.
+>
+> `CONTRACT.md`, i `task.md`, i prompt, i vincitori e i giudizi sotto `arena/` e `review-arena/` conservano gli incarichi e le decisioni di allora. Non sono istruzioni operative per una nuova sessione. Le precedenti sintesi restano archiviate; non autorizzano a ripristinare domande superate o a eseguire nuovi tornei. I collegamenti a Sites indicano la galleria privata di riferimento e possono richiedere accesso.
+
 [Galleria privata](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site) · [Riscontro punto per punto](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/commenti.html) · [Indice locale](site/index.html) · [Developer handoff](../../docs/design/developer-handoff/README.md) · [Handoff per telefono](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/handoff.html)
 
 Revisione del 29 ottobre 2026: tutti i 29 commenti del proprietario sono documentati in `comments-addressed.json` e nelle pagine IT/EN `commenti.html`. Il nuovo riferimento delle domande è `review-decisions.json`: i commenti autorizzano modifiche alla precedente sintesi editoriale, conservata in `synthesis.json`.

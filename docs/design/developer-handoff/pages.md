@@ -1,5 +1,7 @@
 # Schede delle 17 pagine
 
+> **Consegna accettata del 29 ottobre 2026, base `30b80d54`.** Le sequenze, i vincoli e i criteri restano il riferimento progettuale; percorsi del mockup, file allora esistenti, attività «da integrare», conteggi e valori descrivono quella base. La PR 70 ne ha già integrato il seguito: leggere lo [stato di integrazione e la mappa dei moduli correnti](stato.md) prima di intervenire. Le prove qui riportate non sono nuove esecuzioni sulla versione corrente.
+
 Il contenuto puntuale IT/EN vive nei JSON collegati. Le risposte qui non vengono ricopiate come costanti: vanno calcolate dagli snapshot di produzione. Le ancore indicate sono quelle del mockup; preservare o migrare in modo esplicito eventuali ancore pubbliche già usate.
 
 ## Home

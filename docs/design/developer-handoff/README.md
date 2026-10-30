@@ -1,6 +1,6 @@
 # Developer handoff: Come siamo messi?
 
-Data: 29 ottobre 2026. Riferimento dei mockup: commit `30b80d54`, branch `codex/editorial-storylines`. Il feedback più recente del proprietario conferma la direzione. Questo documento prepara l’integrazione; non certifica che le altre pagine di produzione siano già state riscritte.
+Consegna accettata del 29 ottobre 2026. Riferimento dei mockup: commit `30b80d54`, branch `codex/editorial-storylines`. Il feedback del proprietario conferma la direzione editoriale. La PR 70 ha integrato il seguito nel codice: lo [stato di integrazione](stato.md), verificato sul commit `3093f16c`, distingue le decisioni già attuate dai vincoli da preservare. Non è una certificazione del merge o del rilascio pubblico.
 
 ## Da dove partire
 
@@ -11,7 +11,7 @@ Data: 29 ottobre 2026. Riferimento dei mockup: commit `30b80d54`, branch `codex/
 - [Piano dati e formule](data-plan.md): cosa è già nella produzione, cosa va aggiunto e quali limiti preservare.
 - [Criteri di accettazione e sequenza dei lavori](acceptance.md).
 
-Nel repository, il pacchetto di riferimento è `mockups/arena-a2/`. `content/*.json` contiene testo IT/EN, figure, grafici, note visibili, metodo e fonti. `review-decisions.json` è il registro corrente delle domande; `synthesis.json` conserva la proposta precedente, superata dove i commenti hanno richiesto modifiche. Non ripartire dai vecchi vincitori in `arena/` per riscegliere il filo delle pagine.
+Nel repository, il pacchetto di riferimento è `mockups/arena-a2/`. `content/*.json` contiene testo IT/EN, figure, grafici, note visibili, metodo e fonti. `review-decisions.json` è il registro delle domande approvate per il mockup; `synthesis.json` conserva la proposta precedente, superata dove i commenti hanno richiesto modifiche. Non ripartire dai vecchi vincitori in `arena/` per riscegliere il filo delle pagine.
 
 `review_charts.py` e `render_mockups.py` sono prototipi eseguibili, utili a capire geometria e comportamento. Il codice da consegnare al sito resta TypeScript sotto `src/site/`, HTML statico e CSS condiviso. Non portare Python, la struttura della galleria, i testi numerici congelati o il suo JavaScript inline nel percorso di produzione.
 
@@ -21,7 +21,7 @@ La galleria è privata del proprietario: un altro sviluppatore può usare il pac
 
 Ogni pagina risponde subito a una domanda comprensibile. Il numero iniziale è derivato dallo snapshot, ha unità e periodo, e precede i controlli. Le domande successive nascono da ciò che il lettore ha appena visto: livello, storia, differenze, composizione o confronto personale. Non aggiungere grafici per raggiungere un numero fisso di schede.
 
-Il filo A2 della home resta il riferimento: apertura con risposta disegnata, sequenza «Domanda n di N», dettagli facoltativi, fonte e metodo raggiungibili. Al momento ci sono 62 passaggi su 17 pagine; Redditi ha tre passaggi, Pressione fiscale e Previsto e speso cinque. Il numero va derivato dal contenuto della pagina. Vocabolario e Catalogo sono pagine di riferimento; «In un grafico» è una proposta di accorpamento.
+Il filo A2 della home resta il riferimento: apertura con risposta disegnata, sequenza «Domanda n di N», dettagli facoltativi, fonte e metodo raggiungibili. La consegna del mockup contiene 62 passaggi su 17 pagine; Redditi ha tre passaggi, Pressione fiscale e Previsto e speso cinque. Il numero va derivato dal contenuto della pagina. Vocabolario e Catalogo sono pagine di riferimento. I 17 mockup includono «In un grafico», il cui accorpamento è stato attuato nella PR 70: oggi le due rotte rimandano al Catalogo.
 
 I valori numerici dei JSON del mockup sono esempi verificati sulla fotografia dei dati disponibile, non costanti da incollare nei testi di produzione. Dopo una sincronizzazione, risposte, grafici, tabelle, CSV, confronti e frasi iniziali devono aggiornarsi dalla stessa funzione di modello.
 
@@ -33,7 +33,7 @@ I valori numerici dei JSON del mockup sono esempi verificati sulla fotografia de
 4. Comportamenti e geometria dei mockup; le misure isolate del prototipo si adattano ai token di produzione.
 5. Decisioni delle due Arena sulle rappresentazioni condivise, non sulla scelta di tutte le domande.
 
-Prima di integrare, confrontare il branch con il `main` aggiornato e con il lavoro parallelo del proprietario. La home A2 è già presente in questo worktree (`src/site/home-page.ts`, `home-model.ts` e moduli `app/`); il resto del pacchetto rimane un handoff di mockup. Non sostituire l’albero `public/` con `mockups/arena-a2/site/` e non unire indiscriminatamente tutto il branch sopra modifiche concorrenti.
+Per nuovi interventi confrontare il branch con il ramo di destinazione e con il lavoro parallelo del proprietario. I controller A2 correnti sono elencati nello [stato di integrazione](stato.md): non ripartire dai vecchi file nominati nelle schede del 29 ottobre. Non sostituire l’albero `public/` con `mockups/arena-a2/site/`.
 
 ## Sistema visivo e layout
 
@@ -60,13 +60,15 @@ Valori attuali di produzione: colonna `--content-column: 1320px`; risposta `clam
 | --- | --- |
 | 390px | Una colonna; testo e nome categoria completi; nessuno scroll della pagina in orizzontale; controllo almeno 44×44px; campo almeno 16px |
 | 820px | Mantiene la lettura verticale; grafici e note senza colonne strette; valori mai tagliati |
-| 1280px | Griglia più ampia quando utile; schede dei governi a larghezza piena; nessun riquadro stretto con spazio inutilizzato |
+| 1280px e 1440px | Griglia più ampia quando utile; schede dei governi a larghezza piena; nessun riquadro stretto con spazio inutilizzato |
+
+La verifica corrente copre tutte e quattro le larghezze in IT/EN e in entrambi i temi; la vista tecnica `/analisi` esiste solo in italiano. Le matrici storiche del mockup restano quelle effettivamente eseguite.
 
 Nel prototipo: colonna massima 1120px, padding pagina 16px sul telefono/28px oltre, spazio fra passaggi 42/52px; scheda 18/28px orizzontali. Le schede diventano due colonne da 992px; il confronto dei governi resta a una colonna. Questi numeri spiegano l’intento della preview, ma non introducono una seconda scala tipografica o un breakpoint globale nuovo nella produzione, che ha già il proprio comportamento sotto 768px.
 
 ## Componenti da condividere
 
-I nomi seguenti indicano contratti proposti, non nuovi file già esistenti. Preferire estensioni dei componenti attuali a copie per pagina. Le righe di dati si formattano una volta e alimentano grafico, tabella, CSV e testo accessibile.
+I nomi seguenti descrivono i contratti della consegna, non nomi obbligatori di file. Preferire estensioni dei componenti attuali a copie per pagina. Le righe di dati si formattano una volta e alimentano grafico, tabella, CSV e testo accessibile.
 
 | Componente | Dati/varianti | Comportamento |
 | --- | --- | --- |
@@ -124,15 +126,15 @@ Rileggere `.claude/skills/writing-site-typescript/SKILL.md` prima di modificare 
 
 Riutilizzare `src/site/answer-bars.ts`, `app/charts.ts`, `app/playground.ts`, `theme.ts`, `chart-theme.ts`, `text.ts`, `leads.ts` e i modelli di pagina. ECharts rimane vendorizzato e caricato da `echartsReady()` solo dove serve. Il nuovo confronto HTML può restare HTML se mantiene parità con tabelle, tema e accessibilità; non richiede una libreria nuova.
 
-Le nuove fonti illustrate nel piano dati devono diventare sync TypeScript con `OFFICIAL_HOST`, controllo dei redirect, validazione e scrittura atomica. Registrare metadati, flags e copertura; agganciare ogni sync a `package.json`/`npm run sync`. Non fetchare l’API ufficiale direttamente dal browser né usare `mockups/.../evidence` come database di produzione.
+Le fonti del piano dati sono integrate nei sync elencati nello [stato di integrazione](stato.md). Ogni estensione successiva deve usare sync TypeScript con `OFFICIAL_HOST`, controllo dei redirect, validazione e scrittura atomica. Registrare metadati, flags e copertura; agganciare ogni sync a `package.json`/`npm run sync`. Non fetchare l’API ufficiale direttamente dal browser né usare `mockups/.../evidence` come database di produzione.
 
 Per ogni pagina: aggiornare HTML IT/EN e le corrispondenti domande in `NAV_LINKS`; montaggio lazy in `app.ts`; lead statici e larghezze da modello; `page-start.ts` e precarichi; traduzioni; `site-assets.json`/`.vercelignore`; metodo e documentazione. Nuove rotte o rimozioni comportano anche sitemap, `llms.txt`, link di menu/footer e redirect. Alzare `?v=` secondo le regole correnti quando cambia il codice sito o `styles.css`.
 
-## Decisioni ancora da chiudere durante l’integrazione
+## Decisioni attuate e condizioni da preservare
 
-- **Accorpamento di In un grafico:** è una proposta esplicita del mockup. Migrare il PIL in Crescita; trasferire interessi/istruzione solo se anno, perimetro e criterio contabile coincidono. Poi definire redirect e aggiornare registro/link; non eliminare preventivamente la rotta.
+- **Accorpamento di In un grafico:** attuato nella PR 70. Redirect localizzati al Catalogo, PIL in Crescita e confronto interessi/istruzione nelle autorizzazioni dello Stato in Debito. Fonti e codice nello [stato di integrazione](stato.md).
 - **Dati aggiornati:** scegliere al momento della sync l’ultimo periodo comune per ogni confronto, senza forzare tutti i capitoli all’anno più recente disponibile per la sola Italia.
 - **Campi incompleti:** medie di età e intervalli si ricalcolano dalla completezza della nuova pubblicazione MEF; il fatto che oggi manchino tre medie non deve diventare un limite hardcoded per sempre.
 - **Conflitti con il lavoro parallelo:** adottare le regole e i token del ramo di destinazione, conservando il significato e i comportamenti descritti; documentare eventuali adattamenti visivi nel PR.
 
-Non serve un altro torneo per iniziare l’integrazione. Le specifiche correnti, le evidenze e la checklist di accettazione sono il punto di partenza.
+Le rappresentazioni accettate non richiedono un nuovo torneo. Usare i vincoli della consegna insieme allo stato del codice e alle indicazioni più recenti del proprietario.

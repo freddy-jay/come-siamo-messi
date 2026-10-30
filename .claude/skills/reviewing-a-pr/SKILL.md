@@ -33,5 +33,7 @@ No confirmed finding left unfixed, and `npm run check` green after the fixes.
 
 ## Nel corpo della PR
 
-Under «Verifica»: "`/code-review high`: N rilievi, N corretti (commit), N respinti", then one
-line per refuted finding with the reason it does not hold.
+Under «Verifica»: name the review actually performed (`/code-review high` in Claude Code,
+otherwise manual review of the base-relative diff), then N findings, N fixed and N refuted.
+Give one line per refuted finding with its evidence. Do not claim a tool or review ran when
+it was unavailable.

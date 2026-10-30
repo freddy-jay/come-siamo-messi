@@ -5,10 +5,12 @@ description: Use when a change in "Come siamo messi?" touches a page's HTML, pub
 
 # Verifying visuals
 
-The matrix is every page the PR touches × 390, 820, 1280 and 1440 px × light and dark, plus
-the English clone at 390 px, plus every deep link the page supports (`?scene=`, `?voce=`,
+The matrix is every page whose rendering the PR changes × Italian and English × 390, 820,
+1280 and 1440 px × light and dark, plus every deep link the page supports (`?scene=`, `?voce=`,
 `?anno=`, as the page writes them). Every view is checked by the script **and** read by eye:
-checking any width by script alone is not allowed.
+checking any width by script alone is not allowed. The legacy `/analisi` page is Italian-only;
+record that exception. Documentation-only changes with no rendered output change do not
+require new screenshots; record them as not applicable, not as visually verified.
 
 ## Steps
 
@@ -23,7 +25,7 @@ checking any width by script alone is not allowed.
 2. Run the script on the Italian pages and their deep links, then on the English clones:
    ```sh
    npm run verifica:visiva -- --port 4173 --pages "pensioni,pensioni?scene=funding&voce=contributions"
-   npm run verifica:visiva -- --port 4173 --pages en/pensioni --widths 390 --themes light
+   npm run verifica:visiva -- --port 4173 --pages en/pensioni
    ```
 3. Run it on production (`main`) for the same pages, to tell new findings from old ones:
    ```sh
@@ -65,7 +67,7 @@ stubs `/_vercel/*`, and for each page, width and theme records:
   row (for example «Veneto» in the bars and in «Tutti i valori in tabella») must match one of that
   row's numbers; +13,3 against +13,2 is the same figure rounded twice and fails;
 - **warnings**, not failures, printed as «avviso» for the eye:
-  - equal-height tiles in a grid (catalogue cards, «Lo sapevi?» tiles, home carousel) with a tall
+  - equal-height tiles in a grid (catalogue cards and question links) with a tall
     empty strip; entries of a definition list (`dl`, the vocabulary) are not tiles;
   - a block of a data card empty for more than 40% and 150 px in total, even when the emptiness
     is split above and below a centred chart (each strip under the SITO-73 limit: /previsto-e-speso);
@@ -93,6 +95,7 @@ any finding (warnings do not change the exit code).
 The script's summary for the branch and for production, in a code block, and the matrix under
 «Verifica», one row per page or deep link, a check mark or the defect in words in each cell.
 
-| Pagina | 390 chiaro | 390 scuro | 820 chiaro | 820 scuro | 1280 chiaro | 1280 scuro | 1440 chiaro | 1440 scuro | EN 390 |
-|---|---|---|---|---|---|---|---|---|---|
-| /pensioni | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Pagina e lingua | 390 chiaro | 390 scuro | 820 chiaro | 820 scuro | 1280 chiaro | 1280 scuro | 1440 chiaro | 1440 scuro |
+|---|---|---|---|---|---|---|---|---|
+| /pensioni · IT | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| /en/pensioni · EN | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |

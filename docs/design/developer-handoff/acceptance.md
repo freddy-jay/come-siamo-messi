@@ -1,5 +1,7 @@
 # Sequenza di integrazione e criteri di accettazione
 
+> **Consegna accettata del 29 ottobre 2026, base `30b80d54`.** Le sequenze, i vincoli e i criteri restano il riferimento progettuale; percorsi del mockup, file allora esistenti, attività «da integrare», conteggi e valori descrivono quella base. La PR 70 ne ha già integrato il seguito: leggere lo [stato di integrazione e la mappa dei moduli correnti](stato.md) prima di intervenire. Le prove qui riportate non sono nuove esecuzioni sulla versione corrente.
+
 ## Stato di partenza verificato
 
 Riferimento mockup `30b80d54`: 17 pagine, 62 passaggi, IT/EN e due temi. `npm run check` è passato con 486 test. La revisione dei mockup ha verificato 204 combinazioni (390/820/1280 × due lingue × due temi × 17), poi controlli mirati dopo correzioni e 12 viste aggiuntive per l’espansione Crescita 8→27 paesi.
@@ -25,14 +27,14 @@ Le fasi sono pacchetti revisionabili, non un obbligo di produrre molte PR o avvi
 
 ## Condizioni comuni per ogni pagina
 
-- [ ] Un’unica domanda h1, coerente con il registro di navigazione e con la traduzione EN.
-- [ ] Risposta iniziale con numero, unità e periodo derivata dal modello e già nell’HTML; nessun controllo obbligatorio prima del fatto.
+- [ ] Per le pagine di dati, un’unica domanda h1 coerente con il registro di navigazione e con la traduzione EN. La home mantiene il titolo generale; Catalogo e Vocabolario sono pagine di riferimento, fuori da `NAV_LINKS`.
+- [ ] Nelle pagine di dati, risposta iniziale con numero, unità e periodo derivata dal modello e già nell’HTML; nessun controllo obbligatorio prima del fatto. Il Vocabolario apre con una definizione e il Catalogo con la provenienza dei numeri.
 - [ ] Domande e ordine corrispondenti alla scheda di handoff, salvo adattamento motivato dalle indicazioni più recenti del proprietario.
 - [ ] Grafico, testo, tabella e CSV condividono gli stessi dati e la stessa selezione.
 - [ ] Fonte ufficiale, nome originale, note di elaborazione e limiti di lettura raggiungibili; i limiti essenziali sono visibili senza aprire dettagli.
 - [ ] Nessuna percentuale su base negativa/non confrontabile; `null` non diventa zero; anno e popolazione comuni quando si confronta.
 - [ ] Primo schermo leggibile a 390px; nessuna pagina in scroll orizzontale, etichetta tagliata o cifra più grande del proprio ruolo.
-- [ ] 390, 820 e 1280px, IT/EN, chiaro/scuro aperti e controllati visivamente sul build pubblicabile.
+- [ ] Verifica corrente: 390, 820, 1280 e 1440px, IT/EN, chiaro/scuro aperti e controllati visivamente sul build pubblicabile; `/analisi` solo IT. Questa matrice non amplia retroattivamente le prove storiche riportate sopra.
 - [ ] Focus visibile, ordine logico, target 44px, label dei campi, interazioni da tastiera e messaggi accessibili.
 - [ ] Caricamento lento, errore, vuoto, zero, `null`, testo lungo e riduzione del movimento trattati esplicitamente.
 - [ ] Testi in `t`, traduzioni complete e link localizzati; nessun CSS colore scritto nel modulo del grafico.

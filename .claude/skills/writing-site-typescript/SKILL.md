@@ -15,7 +15,8 @@ things: the house fix for each lint error, and the rules no lint can catch.
 ## Where code lives
 
 `src/site/**/*.ts` is the site, compiled to `public/**/*.js` by `npm run build:site`
-(`tsc -p tsconfig.site.json --noCheck`) — **the only build step**. Every `.js` under `public/` **except `public/vendor/`** is that output:
+(`tsc -p tsconfig.site.json --noCheck`), **the only frontend compilation step**.
+`npm run build` also packages `dist/`; separate generators update committed HTML. Every `.js` under `public/` **except `public/vendor/`** is that output:
 gitignored, overwritten by the next build, never edited by hand. `scripts/`, `test/` and `server.ts` are TypeScript run directly by
 Node 24 with type stripping. The repository commits exactly two `.js` files, neither of them
 emitted: `eslint.config.js` and the vendored `public/vendor/echarts.min.js`
@@ -56,9 +57,11 @@ declared once in `src/site/echarts.ts`.
 - **A snapshot field is declared in `src/site/types.ts` first.** Every sync script and the
   frontend import those interfaces, so writer and reader break together at typecheck time.
   Adding the field in the script alone leaves the reader untyped.
-- **No hex and no `rgba()` outside the two colour blocks of `public/styles.css`** (`:root`
-  and `:root[data-theme="dark"]`) **and `src/site/theme.ts`** — comments included.
-  `test/theme.test.ts` walks every emitted module and fails otherwise. The CSS keyword
+- **Site modules read colours from `src/site/theme.ts`: no hex or `rgba()` in other
+  modules**, comments included. New CSS colours belong in the role blocks (`:root` and
+  `:root[data-theme="dark"]`). `test/theme.test.ts` checks the modules and prevents
+  repeated CSS hex values outside `:root`; existing single-use CSS literals are permitted
+  by that test, not a model for new component colours. The CSS keyword
   `white` is banned the same way, and the same test fails on it in the modules and outside
   the two blocks: text over a solid fill uses `--on-primary`, `--on-negative`, `--on-selected`
   or `--stack-1/2/3-text`; full white is `var(--white)`, `siteTheme().white` in a module.
@@ -68,7 +71,7 @@ declared once in `src/site/echarts.ts`.
   `src/site/europe-model.ts` is imported by Node tests, so it takes colours as arguments.
 - **Source and inference stay separate in the UI**, not only in the README. Every number
   traces to BDAP (host-checked against `rgs.mef.gov.it`) or a declared external source
-  (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT). Every portal
+  (ISTAT, Eurostat, Banca d'Italia, MEF Dipartimento delle Finanze, CPT, Commission Weekly Oil Bulletin). Every portal
   computation — share, per-capita, revaluation, estimate, interval — is labelled as such
   where it is shown.
 - **Say no more than the data says.** `previsioni definitive` are "spese autorizzate", not

@@ -1,4 +1,10 @@
-• ## Obiettivo
+# Programma iniziale (archivio)
+
+Questo è il brief originario del progetto, conservato per documentarne l’intento. Non descrive l’interfaccia attuale e non introduce requisiti nuovi. In particolare, l’apertura con il Sankey è stata sostituita dalla home A2: risposta prima dei controlli e quattro domande in sequenza.
+
+Per le regole correnti leggere [AGENTS.md](AGENTS.md); per i comportamenti [docs/comportamento-atteso.md](docs/comportamento-atteso.md); per fonti, metodi e limiti [README.md](README.md). Le proposte ancora da valutare sono in [questions.md](questions.md). Il testo seguente resta quello del brief.
+
+## Obiettivo
 
   Creare un portale di educazione civica dedicato ai conti pubblici italiani. Il sito deve aiutare i cittadini a capire, in modo semplice e concreto, come funziona il bilancio dello Stato e come vengono utilizzate le risorse pubbliche dai
   diversi enti.

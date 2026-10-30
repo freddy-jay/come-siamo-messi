@@ -1,4 +1,6 @@
-# Testi e contenuti: titoli, frasi e didascalie confrontati con i grafici
+# Testi e contenuti: revisione storica del 28 ottobre 2026
+
+Documento storico, precedente alla migrazione A2 del 28–29 ottobre. Le tabelle «Prima/Dopo», i conteggi e i rilievi registrano quella revisione, non lo stato attuale né un elenco di modifiche da applicare. Per il comportamento corrente valgono [comportamento-atteso.md](comportamento-atteso.md) e [AGENTS.md](../AGENTS.md); per le decisioni A2, la [consegna](design/developer-handoff/README.md).
 
 Revisione del 28 ottobre 2026 (branch `claude/copy-alignment-e0a298`). Domanda di partenza del
 proprietario: su /ricchezza il titolo «Quanto possiede la famiglia di mezzo?» confonde, perché chi
@@ -40,7 +42,7 @@ mai dire più dei dati (punto 3), italiano semplice (punto 4).
   coerenti** (gergo, nomi doppi per la stessa cosa).
 - **1 parola unificata in tutto il sito**: «l'UE-27» (123 sostituzioni in 19 file: moduli, pagine,
   test e `docs/comportamento-atteso.md`).
-- Restano **7 rilievi aperti** (in fondo), lasciati di proposito perché toccano parti che un'altra
+- Restavano **7 rilievi aperti al 28 ottobre** (in fondo), lasciati di proposito perché toccavano parti che un'altra
   sessione sta cambiando, una regola del sito o una decisione del proprietario.
 
 ## Pagina per pagina
@@ -160,11 +162,9 @@ la sua scelta.
 |---|---|---|---|
 | Mediana: «Il valore della famiglia di mezzo…» ed esempio «…della famiglia di mezzo» | «…della famiglia a metà classifica…» | La stessa parola del titolo di /ricchezza. | N26-vocabolario |
 
-## Elenco delle parole
+## Elenco delle parole usato nella revisione
 
-Le parole da usare, quelle da evitare e che cosa vogliono dire (W25-elenco). Le regole che `CLAUDE.md`
-e `AGENTS.md` già fissano (spese autorizzate, previsione definitiva) sono ripetute qui perché
-l'elenco serva da solo.
+Questo era il vocabolario adottato nella revisione (W25-elenco), non una seconda fonte di regole. Restano vincolanti i principi di `AGENTS.md`; nomi di comandi, titoli e perimetri delle pagine vanno verificati nel comportamento corrente. Per esempio «pagato» e «riscosso» descrivono la misura della fonte, non sono parole riservate a una singola pagina.
 
 | Usare | Evitare | Che cosa vuol dire |
 |---|---|---|
@@ -184,7 +184,9 @@ l'elenco serva da solo.
 | **calcolo del portale**, **stima del portale** | — | Ogni numero che il portale ricava. |
 | **Rivalutato a oggi** / **Come pubblicato** | rivalutazione monetaria (come nome del comando) | I due stati del comando sull'inflazione. |
 
-## Rilievi lasciati aperti
+## Rilievi lasciati aperti allora
+
+Dopo A2 non vanno trattati come sette difetti ancora presenti: /in-un-grafico è ritirata; /europa ha una nuova domanda; Pensioni, Ricchezza e Le mie tasse hanno cambiato struttura e misure. Le questioni linguistiche trasversali, come gli articoli delle date e i nomi dei territori, richiedono una nuova verifica prima di aprire un intervento. I riferimenti al codice sotto sono quelli del 28 ottobre.
 
 1. **La riga sotto la cifra della prima scheda di /ricchezza** dice ancora «1° trimestre 2026,
    patrimonio della famiglia di mezzo» (`wealthMedianCardAnswer` in `src/site/leads.ts`). Non l'ho

@@ -1,5 +1,7 @@
 # Apple Human Interface Guidelines — audit of the site
 
+> **Ambito storico:** audit del 22 ottobre 2026. «Changed», conteggi, percorsi e problemi aperti descrivono quella revisione; alcuni moduli sono stati sostituiti dalla PR 70. Le fonti esterne restano riferimenti, non nuove regole vincolanti. Per le istruzioni adottate e la mappa corrente, vedere [l’indice della documentazione](README.md).
+
 Audit carried out on **2026-10-22** against the Apple Human Interface Guidelines
 (<https://developer.apple.com/design/human-interface-guidelines>), read that day from Apple's own
 pages (the JSON behind each page, converted to text), not from memory. Each decision below names

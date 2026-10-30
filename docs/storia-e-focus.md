@@ -1,4 +1,6 @@
-# Focus and story: what a reader sees, and what to cut
+# Focus and story: historical review of 28 October 2026
+
+This records a review before the A2 migration of 28–29 October. The measurements, proposals and changes below describe that stage of the site, not current acceptance criteria. The A2 handoff superseded the proposal to put a period change in every first card; the current page sequences are specified in [comportamento-atteso.md](comportamento-atteso.md), under the principles in [AGENTS.md](../AGENTS.md). The navigation decision is recorded there as SITO-29 and SITO-26.
 
 Review of 28 October 2026, after the owner's question «maybe too much clutter? we need to direct
 focus, make data clear and tell a story». Sources read for this note, from the live pages:
@@ -21,7 +23,7 @@ focus, make data clear and tell a story». Sources read for this note, from the 
 The full notes, with every page opened and timestamps, were kept outside the repository; the quotes
 below carry their source.
 
-## What a reader sees today (390 px, every «Dettagli» closed)
+## What a reader saw on 28 October (390 px, every «Dettagli» closed)
 
 Measured with Playwright on the deploy build, counting only what is rendered (`checkVisibility`):
 
@@ -119,7 +121,7 @@ domande · <gruppo>» with at most three pages of the same group that the path d
   three or four recessive gridlines. That matches «Label selectively — never a number on every
   point» (dataviz skill) and «you want the data itself to be most prominent» (HIG Charts).
 
-## Kept on purpose
+## Kept on purpose in that review
 
 - The «calcolo del portale» labels in the captions stay where the figure is shown: separating
   source from inference is the project's second rule, and «Sometimes, simple means adding context

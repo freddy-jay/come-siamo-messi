@@ -1,5 +1,7 @@
 # Design system .italia — note di riferimento
 
+> **Ambito:** appunti e adozione documentati nel settembre 2026. Le tabelle conservano i token ufficiali e le decisioni di allora; i valori correnti del portale si verificano in `public/styles.css`, `src/site/theme.ts` e nelle [regole del repository](../AGENTS.md). Questo riferimento esterno non prevale sulle scelte successive del proprietario; vedere [l’indice della documentazione](README.md).
+
 Appunti presi il **2026-09-08** da <https://designers.italia.it/design-system/fondamenti/> (tutte le
 sottopagine) e dal file ufficiale dei token
 <https://github.com/italia/design-tokens-italia/blob/main/dist/css/variables.css>.

@@ -1,5 +1,7 @@
 # Dati, formule e integrazione delle fonti
 
+> **Consegna accettata del 29 ottobre 2026, base `30b80d54`.** Le sequenze, i vincoli e i criteri restano il riferimento progettuale; percorsi del mockup, file allora esistenti, attività «da integrare», conteggi e valori descrivono quella base. La PR 70 ne ha già integrato il seguito: leggere lo [stato di integrazione e la mappa dei moduli correnti](stato.md) prima di intervenire. Le prove qui riportate non sono nuove esecuzioni sulla versione corrente.
+
 Riferimento: i valori del mockup e le evidenze in `mockups/arena-a2/`, al commit `30b80d54`. Le evidenze servono per riprodurre e collaudare l’analisi; la produzione deve usare snapshot tipizzati generati dai sync ufficiali. Unità, popolazioni e periodo di ogni nuova colonna sono parte del contratto.
 
 ## Estensioni necessarie

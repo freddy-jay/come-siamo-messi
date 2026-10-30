@@ -32,10 +32,12 @@ inside `main`, at least half inside the window; links do not count.
 ## Passa se
 
 - `h1 uguale alla domanda: sì` (the `NAV_LINKS` question word for word; in English its
-  translation). The home has no question of its own (its entry is the section `/#conti`); it
-  is judged by the next point only.
-- The first sentence answers with a real number from the snapshot, and comes before any
-  control.
+  translation) for pages registered in `NAV_LINKS`. The home keeps «Come siamo messi?»
+  (its menu entry points to `/#conti`). Catalogo, Vocabolario and 404 have their own clear
+  titles and answers; they are outside that registry.
+- On data pages the first sentence answers with a real number from the snapshot, before
+  any control. Catalogo answers with provenance, Vocabolario with a definition and the 404
+  with the missing-page explanation; do not invent a statistic to satisfy the digit check.
 - At most one chart on the first screen; horizontal overflow 0 px.
 - Each figure has one home in a card: it appears at most twice, as the answer and in one place
   of the chart (not again in a legend, a callout and a readout). The page's opening sentence
@@ -44,7 +46,7 @@ inside `main`, at least half inside the window; links do not count.
 - Controls on the first screen and page height are not higher than on main, or the PR body
   says why.
 - One reading at 390 px is enough: short sentences, jargon glossed in brackets the first time
-  ("mediana (la famiglia di mezzo)"), counters that agree ("1 pubblicazione"), no marketing
+  ("mediana (il valore a metà classifica)"), counters that agree ("1 pubblicazione"), no marketing
   verbs, "qui sopra" and "qui sotto" still true in one column, no em dash in reader-facing text.
 - No new way to navigate and no second place for the same answer: grouped menu, no chips or
   tab strip in the bar, no search in the menu, IT/EN toggle in the bar.

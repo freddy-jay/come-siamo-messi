@@ -1,5 +1,7 @@
 # Integrazione e verifiche, 28 ottobre 2026
 
+> **Archivio del 28 ottobre 2026.** Stati, proposte e risultati qui sotto si riferiscono a quella fase, precedente ai 29 commenti del proprietario e alla PR 70. Per la direzione accettata leggere il [developer handoff](../developer-handoff/README.md), per ciò che è già integrato il suo [stato](../developer-handoff/stato.md). I rapporti delle singole pagine di questa cartella sono raccomandazioni storiche, non istruzioni correnti.
+
 ## Stato
 
 Worktree: `codex/editorial-storylines`, creato da `origin/main` b98d1fe5 (#64). Integrati il ramo `claude/home-a2` ac9b6cad e il ramo `claude/copy-alignment-e0a298` ce7a441c. Il checkout principale e il suo lavoro non committato non sono stati modificati. La base #64 precede il lavoro locale su registro editoriale e spiegazioni: quel lavoro resta nel checkout principale e va conservato nella successiva integrazione. Nessun push, rilascio o merge su main.
