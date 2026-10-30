@@ -94,8 +94,8 @@ jobs:
             case "$1" in
               sito) echo "test/e2e/sito.e2e.ts" ;;
               sito-formato-schede) echo "test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts" ;;
-              home-pes-deb-pen-lav-cre-prf) echo "test/e2e/home-pes-deb.e2e.ts test/e2e/home-history.e2e.ts test/e2e/derived-csv.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts" ;;
-              reg-eur-ric-tas-red-cat-voc-via) echo "test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts" ;;
+              home-pes-deb-pen-lav-cre-prf) echo "test/e2e/home-pes-deb.e2e.ts test/e2e/home-history.e2e.ts test/e2e/budget-guide.e2e.ts test/e2e/derived-csv.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts" ;;
+              reg-eur-ric-tas-red-cat-voc-via) echo "test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/tax-answer-state.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts" ;;
               *) echo "::error::gruppo sconosciuto: $1" >&2; return 1 ;;
             esac
           }

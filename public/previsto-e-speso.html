@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,16 +70,16 @@
         <div class="home-hero-copy">
           <p class="eyebrow"><span></span> MEF · Rendiconto generale dello Stato, dal 2011</p>
           <h1 id="previsto-title">Quanto è stato pagato dell’autorizzato?</h1>
-          <p class="home-lead"><b id="execution-answer" data-lead="exec-lead">Nel 2025 il rendiconto dello Stato registra 941,6 miliardi di euro di spese autorizzate in via definitiva e 843,9 miliardi pagati nell’anno.</b></p>
+          <p class="home-lead"><b id="execution-answer" data-lead="exec-lead">Nel 2025, su 941,6 miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati 843,9 nello stesso anno. Il confronto esclude 40,3 miliardi pagati per impegni degli anni precedenti.</b></p>
           <p class="home-source">Il rendiconto dello Stato pubblicato dal MEF su BDAP, la banca dati delle amministrazioni pubbliche. Spese finali, senza il rimborso dei prestiti. «Autorizzato» vuol dire <a class="term-link" href="/vocabolario#previsione-definitiva">previsione definitiva</a>: il tetto di spesa a fine anno, dopo le variazioni, non una spesa fatta.</p>
         </div>
         <article class="analysis-card thread-card" id="pagato" aria-labelledby="previsto-title">
           <p class="thread-question">Domanda 1 di 5</p>
-          <div class="playground-answer"><div><span data-lead="exec-paid-label">Spese finali pagate nell’anno, 2025</span><b data-lead="exec-paid-value">843,9 mld €</b><small data-lead="exec-paid-note">Su 941,6 miliardi autorizzati in via definitiva, 97,7 miliardi non risultano pagati nell’anno. Il bilancio iniziale ne prevedeva 915,8.</small></div></div>
+          <div class="playground-answer"><div><span data-lead="exec-paid-label">Pagato per le spese del 2025 (in conto competenza)</span><b data-lead="exec-paid-value">843,9 mld €</b><small data-lead="exec-paid-note">Su 941,6 miliardi autorizzati in via definitiva, 97,7 miliardi non risultano pagati in conto competenza. Il bilancio iniziale ne prevedeva 915,8.</small></div></div>
           <p class="card-callout">Lo scarto fra autorizzato e pagato non è automaticamente un risparmio: una spesa può essere impegnata e pagata l’anno dopo, rinviata o non fatta, e il rendiconto da solo non dice quale.</p>
           <div class="chart-panel">
             <h3 data-lead="exec-paid-title">Spese finali, 2025, miliardi di euro</h3>
-            <ol class="bar-rows answer-bars" aria-label="Spese finali: bilancio iniziale, autorizzazione definitiva e pagato nell’anno, in miliardi di euro, su una scala che parte da zero">
+            <ol class="bar-rows answer-bars" aria-label="Spese finali: bilancio iniziale, autorizzazione definitiva e pagato in conto competenza, in miliardi di euro, su una scala che parte da zero">
               <li class="bar-row bar-row-static"><span class="bar-row-name">Bilancio iniziale (legge di bilancio)</span><span class="bar-row-figure" data-lead="exec-paid-initial-value">915,8</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="exec-paid-initial" style="width:91.6%"></span></span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name">Autorizzato in via definitiva</span><span class="bar-row-figure" data-lead="exec-paid-definitive-value">941,6</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="exec-paid-definitive" style="width:94.2%"></span></span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name">Pagato nell’anno (in conto competenza)</span><span class="bar-row-figure" data-lead="exec-paid-paid-value">843,9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="exec-paid-paid" style="width:84.4%"></span></span></li>
@@ -99,16 +99,16 @@
           <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="storia-title">E negli altri anni?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="exec-history-label">Spese finali pagate nell’anno, in % delle spese autorizzate, 2025</span><b data-lead="exec-history-value">89,6%</b><small data-lead="exec-history-note">Dal 2011 al 2025 la quota più bassa è del 2020, 81,6%, la più alta del 2024, 90,2%. È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.</small></div></div>
+            <div class="playground-answer"><div><span data-lead="exec-history-label">Pagato in conto competenza, in % dell’autorizzato definitivo, 2025</span><b data-lead="exec-history-value">89,6%</b><small data-lead="exec-history-note">Dal 2011 al 2025 la quota più bassa è del 2020, 81,6%, la più alta del 2024, 90,2%. È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.</small></div></div>
             <div class="chart-panel">
-              <h3 data-lead="exec-history-title">Autorizzato e pagato nell’anno, dal 2011 al 2025, miliardi di euro</h3>
-              <div class="stage-echart chart-panel-chart" id="execution-history-chart" role="img" aria-label="Spese finali autorizzate in via definitiva e pagate nell’anno, anno per anno, in miliardi di euro. I valori sono nella tabella sotto il grafico."></div>
+              <h3 data-lead="exec-history-title">Autorizzazioni definitive e pagamenti in conto competenza, dal 2011 al 2025, miliardi di euro</h3>
+              <div class="stage-echart chart-panel-chart" id="execution-history-chart" role="img" aria-label="Spese finali: autorizzazioni definitive e pagamenti in conto competenza, anno per anno, in miliardi di euro. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
                 <summary>I valori, anno per anno</summary>
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">Due linee sulla stessa scala da zero, in euro come pubblicati e non rivalutati: piena il pagato nell’anno, tratteggiata l’autorizzato. Il grafico descrive i valori, non le loro cause.</p>
+            <p class="card-caption">Due linee sulla stessa scala da zero, in euro come pubblicati e non rivalutati: piena il pagato in conto competenza, tratteggiata l’autorizzazione definitiva. Il grafico descrive i valori, non le loro cause.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Le stesse colonne della prima domanda per ogni rendiconto delle spese pubblicato su BDAP, senza la categoria 61. La quota pagata è il pagato in conto competenza diviso per l’autorizzazione definitiva dello stesso anno, per 100, sui valori pieni: calcolo del portale. Nessun anno è interpolato.</p><div data-execution-table="history"></div><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Rendiconto delle spese per capitolo, CSV originale (BDAP)&nbsp;↗</a></p></div>
@@ -119,7 +119,7 @@
           <p class="thread-question">Domanda 3 di 5</p>
           <h2 id="categorie-title">Dove i pagamenti superano o restano sotto il bilancio iniziale?</h2>
           <article class="analysis-card step-card" aria-labelledby="categorie-title">
-            <div class="playground-answer"><div><span data-lead="exec-cat-label">Rimborsi d’imposta ai contribuenti: pagato nell’anno meno bilancio iniziale, 2025</span><b data-lead="exec-cat-value">+8,0 mld €</b><small data-lead="exec-cat-note">Lo scarto più grande in meno è nella categoria «Soldi girati a Regioni, Comuni e altri enti»: 31,2 miliardi sotto il bilancio iniziale. 7 categorie su 20 hanno pagato più del bilancio iniziale, 13 meno.</small></div></div>
+            <div class="playground-answer"><div><span data-lead="exec-cat-label">Rimborsi d’imposta ai contribuenti: pagato in conto competenza meno bilancio iniziale, 2025</span><b data-lead="exec-cat-value">+8,0 mld €</b><small data-lead="exec-cat-note">Lo scarto più grande in meno è nella categoria «Soldi girati a Regioni, Comuni e altri enti»: 31,2 miliardi sotto il bilancio iniziale. 7 categorie su 20 hanno pagato più del bilancio iniziale, 13 meno.</small></div></div>
             <p class="card-callout" data-lead="exec-cat-callout">Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale: nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva. Uno scarto, da solo, non dice se c’è stato spreco o risparmio.</p>
             <div class="chart-panel">
               <h3 data-lead="exec-cat-title">Pagato meno bilancio iniziale, per categoria, 2025, miliardi di euro: le 8 differenze più grandi su 20</h3>
@@ -197,7 +197,7 @@
       </ol>
 
       <section class="analysis-section">
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="spending"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 2 di 4 · Quanto è stato pagato dell’autorizzato?</p><ol class="budget-path-steps"><li><a href="/#conti"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/#da-finanziare"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/#da-finanziare">Continua: quanto resta da finanziare?&nbsp;→</a></p></nav><!-- percorso:fine -->
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="Il bilancio in 4 domande" data-budget-path="spending"><p class="eyebrow"><span></span> Il bilancio in 4 domande</p><p class="budget-path-head">Capitolo 2 di 4 · Quanto è stato pagato dell’autorizzato?</p><ol class="budget-path-steps"><li><a href="/#da-dove-arrivano"><span class="budget-path-number">1</span> Entrate</a></li><li><a href="/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spese</a></li><li><a href="/#da-finanziare"><span class="budget-path-number">3</span> Da finanziare</a></li><li><a href="/debito-pubblico"><span class="budget-path-number">4</span> Debito</a></li></ol><p class="next-chapter"><a href="/#da-finanziare">Continua: quanto resta da finanziare?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 
@@ -235,7 +235,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>

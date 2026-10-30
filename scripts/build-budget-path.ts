@@ -1,5 +1,5 @@
-// Scrive la striscia «Il bilancio in 4 domande» nelle tre pagine del percorso, in italiano e in
-// inglese, fra i segnaposto BUDGET_PATH_START e BUDGET_PATH_END.
+// Scrive la striscia «Il bilancio in 4 domande» nelle pagine di spese e debito e due rimandi
+// compatti alle tappe successive nella home, in italiano e in inglese, fra i loro segnaposto.
 //
 // La striscia è testo del portale e non dipende da nessuno snapshot: scritta nell'HTML la trovano
 // anche i crawler che non eseguono JavaScript (come il menu statico), e la pagina non si sposta
@@ -10,7 +10,17 @@
 //   node scripts/build-budget-path.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { BUDGET_PATH_END, BUDGET_PATH_PAGES, BUDGET_PATH_START, type BudgetPathLanguage, budgetPathHtml } from "../src/site/budget-path.ts";
+import {
+  BUDGET_PATH_END,
+  BUDGET_PATH_PAGES,
+  BUDGET_PATH_START,
+  BUDGET_CONTINUATION_END,
+  HOME_BUDGET_STEPS,
+  type BudgetPathLanguage,
+  budgetPathHtml,
+  budgetContinuationHtml,
+  budgetContinuationStart
+} from "../src/site/budget-path.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { ScriptError } from "./errors.ts";
@@ -31,6 +41,19 @@ export function staticBudgetPath(lang: BudgetPathLanguage, current: (typeof BUDG
   return budgetPathHtml(translator(lang === "en" ? EN : {}), lang, current);
 }
 
+export function withBudgetContinuations(html: string, lang: BudgetPathLanguage): string {
+  let updated = html;
+  const t = translator(lang === "en" ? EN : {});
+  for (const current of HOME_BUDGET_STEPS) {
+    const start = budgetContinuationStart(current);
+    const from = updated.indexOf(start);
+    const to = updated.indexOf(BUDGET_CONTINUATION_END, from);
+    if (from < 0 || to < from) throw new ScriptError(`segnaposto ${start} mancante nella home`);
+    updated = `${updated.slice(0, from + start.length)}${budgetContinuationHtml(t, lang, current)}${updated.slice(to)}`;
+  }
+  return updated;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const { page, current } of BUDGET_PATH_PAGES) {
     for (const lang of ["it", "en"] as const) {
@@ -38,5 +61,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       writeFileSync(path, withBudgetPath(readFileSync(path, "utf8"), staticBudgetPath(lang, current)));
       process.stdout.write(`${path.pathname}: percorso scritto\n`);
     }
+  }
+  for (const lang of ["it", "en"] as const) {
+    const path = budgetPathPagePath("index", lang);
+    writeFileSync(path, withBudgetContinuations(readFileSync(path, "utf8"), lang));
+    process.stdout.write(`${path.pathname}: rimandi del percorso scritti\n`);
   }
 }

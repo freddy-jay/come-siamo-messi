@@ -102,10 +102,10 @@ function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { yea
     },
     formatValue: value => formatCompactMoney(value),
     axis: moneyAxis([...series.paid, ...series.definitive].map(point => point.value)),
-    ariaTitle: t`Spese finali autorizzate e pagate nell’anno, anno per anno`,
-    valueLabel: t`Pagato nell’anno`,
-    seriesName: t`Pagato`,
-    reference: { name: t`Autorizzato`, points: series.definitive },
+    ariaTitle: t`Spese finali: autorizzazioni definitive e pagamenti in conto competenza, anno per anno`,
+    valueLabel: t`Pagato in conto competenza`,
+    seriesName: t`Pagato in conto competenza`,
+    reference: { name: t`Autorizzato in via definitiva`, points: series.definitive },
     anatomy: true,
     zeroBased: true
   });

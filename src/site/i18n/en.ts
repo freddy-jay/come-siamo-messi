@@ -379,16 +379,6 @@ export const EN: Readonly<Record<string, string>> = {
   "aggiunte durante l’anno": "added during the year",
   "riduzioni durante l’anno": "reduced during the year",
   "Previsione definitiva": "Final forecast",
-  "Quota pagata · {0}": "Share paid · {0}",
-  "Rimasto sulla carta · {0}": "Left on paper · {0}",
-  "previsione definitiva meno pagato nell’anno: calcolo del portale": "final forecast minus what was paid during the year: a portal calculation",
-  "Arretrati pagati · {0}": "Arrears paid · {0}",
-  "impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a {0}":
-    "commitments made in past years and settled now: they add to what was paid during the year, which with them reaches {0}",
-  "Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale":
-    "Source: BDAP · Ragioneria Generale dello Stato; the share paid and what is left on paper are calculations made by the portal",
-  "Di {0} previsti a fine anno ne sono stati pagati {1}: {2}\u00a0euro ogni 100 sono rimasti sulla carta. ":
-    "Of {0} forecast for the end of the year, {1} was paid: {2}\u00a0euros out of every 100 remained on paper. ",
   "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.":
     "Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.",
   " “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.":
@@ -758,7 +748,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.":
     "Expected revenue and authorised spending of the State budget, item by item, with MEF data.",
   "Quanto è stato pagato dell’autorizzato?": "How much of the authorised amount was paid?",
-  "pagato nell’anno ({0}) diviso previsione definitiva: calcolo del portale": "paid within the year ({0}) divided by the final forecast: portal calculation",
   "previsione iniziale più variazioni: il tetto di spesa di fine anno": "initial forecast plus changes: the year-end spending ceiling",
   "Previsione definitiva · {0}": "Final forecast · {0}",
   "variazioni in corso d’anno divise per la previsione iniziale su {0}: calcolo del portale":
@@ -852,8 +841,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The employment rate since 2009, Italy next to the EU-27, women and men, and who is not employed out of 100 people. Eurostat data.",
   Crescita: "Growth",
   "Cresciamo quanto gli altri?": "Are we growing as much as other countries?",
-  "Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.":
-    "Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.",
   "Pressione fiscale": "Tax burden",
   "Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.":
     "Taxes and social contributions as a share of GDP since 1995, Italy next to the EU-27 and the other countries, during governments’ terms, and taxes on companies. Eurostat data.",
@@ -1026,8 +1013,8 @@ export const EN: Readonly<Record<string, string>> = {
     "What general government (the State, local authorities, social security bodies) still has to repay to those who lent it money, leaving out loans between them. It is debt measured under the European rules, often as a share of GDP.",
   "Il costo dei prestiti: quello che lo Stato paga ogni anno a chi possiede i suoi titoli, come BTP e BOT, oltre a restituire la somma alla scadenza. È una spesa che non paga né servizi né investimenti.":
     "The cost of borrowing: what the State pays every year to the holders of its bonds, such as BTPs and BOTs, on top of repaying the sum at maturity. It is spending that pays for neither services nor investment.",
-  "Il prodotto interno lordo: il valore di tutti i beni e servizi prodotti in un paese in un anno. Serve da metro per confrontare debito e tasse fra paesi e fra anni diversi.":
-    "Gross domestic product: the value of all the goods and services produced in a country in a year. It is the yardstick for comparing debt and taxes across countries and years.",
+  "Il prodotto interno lordo è il valore dei beni e servizi finali prodotti in un paese in un anno, senza contare due volte i prodotti usati per farne altri. Serve da metro per confrontare debito e tasse fra paesi e anni diversi.":
+    "Gross domestic product is the value of final goods and services produced in a country in a year, without counting products used to make others twice. It is a yardstick for comparing debt and taxes across countries and years.",
   "La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.":
     "The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index (NIC), which follows the average basket of Italian households.",
   "Occupati, disoccupati, inattivi": "Employed, unemployed, inactive",
@@ -1663,10 +1650,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Contribuenti e IRPEF netta dichiarata per fascia, {0}, in % dei rispettivi totali": "Taxpayers and reported net IRPEF by band, {0}, as % of each total",
   "{0}: contribuenti": "{0}: taxpayers",
   ", fascia {0}": ", band {0}",
-  "IRPEF netta media per contribuente nella classe MEF che comprende {0}, anno d’imposta {1}":
-    "Average net IRPEF per taxpayer in the MEF class containing {0}, {1} tax year",
-  "Un reddito complessivo dichiarato di {0} rientra nella classe MEF «{1}». Nelle dichiarazioni {2}, l’IRPEF netta media della classe è {3} per contribuente, su {4} contribuenti.":
-    "A declared total income of {0} falls in the MEF class «{1}». In the {2} returns, the class’s average net IRPEF was {3} per taxpayer, across {4} taxpayers.",
   "Riga TOTALE del calcolo dell’IRPEF, anno d’imposta {0}, come la pubblica il MEF: frequenze in numero di contribuenti, ammontari in migliaia di euro.":
     "TOTALE row of the IRPEF calculation, {0} tax year, as published by the MEF: frequencies in number of taxpayers, amounts in thousands of euros.",
   "Voce MEF": "MEF item",
@@ -1707,25 +1690,15 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposte di registro e di bollo": "Registration and stamp duties",
   "Imposte sui giochi": "Gaming taxes",
   "Vendita di generi di monopolio": "Sale of state-monopoly goods",
-  "Nel {0} il rendiconto dello Stato registra {1}\u00a0miliardi di euro di spese autorizzate in via definitiva e {2}\u00a0miliardi pagati nell’anno.":
-    "In {0} the State’s final accounts record €{1}\u00a0billion of finally authorised spending and €{2}\u00a0billion paid during the year.",
-  "Spese finali pagate nell’anno, {0}": "Final spending paid during the year, {0}",
-  "Su {0}\u00a0miliardi autorizzati in via definitiva, {1}\u00a0miliardi non risultano pagati nell’anno. Il bilancio iniziale ne prevedeva {2}.":
-    "Out of €{0}\u00a0billion finally authorised, €{1}\u00a0billion is not recorded as paid during the year. The initial budget provided for €{2}\u00a0billion.",
-  "Le spese pagate nell’anno arrivano all’autorizzazione definitiva, {0}\u00a0miliardi. Il bilancio iniziale ne prevedeva {1}.":
-    "Spending paid during the year reaches the final authorisation, €{0}\u00a0billion. The initial budget provided for €{1}\u00a0billion.",
   "Spese finali, {0}, miliardi di euro": "Final spending, {0}, € billion",
   "Oltre al pagato in conto competenza, nel {0} lo Stato ha pagato {1} di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.":
     "Besides payments against current-year appropriations, in {0} the State paid {1} of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.",
   "Dal {0} al {1} la quota più bassa è del {2}, {3}, la più alta del {4}, {5}.": "From {0} to {1} the lowest share is in {2}, {3}, the highest in {4}, {5}.",
-  "Spese finali pagate nell’anno, in % delle spese autorizzate, {0}": "Final spending paid during the year, as a % of authorised spending, {0}",
   "È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.":
     "It is a portal calculation on the account totals: on its own it does not say whether spending was delayed, saved or not carried out.",
-  "Autorizzato e pagato nell’anno, dal {0} al {1}, miliardi di euro": "Authorised and paid during the year, from {0} to {1}, € billion",
   "{0} categorie su {1} hanno pagato più del bilancio iniziale, {2} meno.": "{0} of {1} categories paid more than the initial budget, {2} less.",
   "Lo scarto più grande in meno è nella categoria «{0}»: {1}\u00a0miliardi sotto il bilancio iniziale.":
     "The largest shortfall is in the category “{0}”: €{1}\u00a0billion below the initial budget.",
-  "{0}: pagato nell’anno meno bilancio iniziale, {1}": "{0}: paid during the year minus the initial budget, {1}",
   "Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale:":
     "Here we use the initial budget; the other questions use the final budget, updated during the year. Paying more than the initial budget does not mean exceeding the final ceiling:",
   "nel {0} nessuna delle {1} categorie ha pagato più della sua autorizzazione definitiva.":
@@ -1781,8 +1754,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The {0} tax types of Title I in {1}, in € billion, largest shortfall first; code and name as in the final accounts. The difference, collected minus forecast, is a portal calculation on the full values: redone on the rounded figures it can differ by 0.1.",
   "Tipologia nel rendiconto": "Tax type in the final accounts",
   Articoli: "Articles",
-  "Spese finali autorizzate e pagate nell’anno, anno per anno": "Final spending authorised and paid during the year, year by year",
-  "Pagato nell’anno": "Paid during the year",
   "Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.":
     "Median and mean net wealth, the median since 2010, the share of the richest 10% and between which thresholds your household falls. Banca d’Italia data.",
   "p50, la mediana": "p50, the median",
@@ -2009,5 +1980,44 @@ export const EN: Readonly<Record<string, string>> = {
   "Serie curata a mano dal portale sui dati ISTAT, fino al {0}.": "Series kept by hand by the portal from ISTAT data, up to {0}.",
   "Letto il {0}; pubblicato dalla fonte il {1}.": "Read on {0}; published by the source on {1}.",
   "Letto il {0}.": "Read on {0}.",
-  "{0} fonti → {1} pagine": "{0} sources → {1} pages"
+  "{0} fonti → {1} pagine": "{0} sources → {1} pages",
+  "Da dove arrivano le entrate dello Stato?": "Where does State revenue come from?",
+  "Percorso sul bilancio. Continua: {0}": "Budget guide. Continue: {0}",
+  "Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.":
+    "Italian GDP compared with the EU-27 aggregate and other countries since 2000, across government periods. Eurostat data.",
+  "Nel {0}, su {1} miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati {2} nello stesso anno. Il confronto esclude {3} miliardi pagati per impegni degli anni precedenti.":
+    "In {0}, the State paid €{2}\u00a0billion against €{1} billion of definitive spending authorisations for that year. This comparison excludes €{3} billion paid for commitments from previous years.",
+  "Pagato per le spese del {0} (in conto competenza)": "Payments for {0} spending (against current-year appropriations)",
+  "Su {0} miliardi autorizzati in via definitiva, {1} miliardi non risultano pagati in conto competenza. Il bilancio iniziale ne prevedeva {2}.":
+    "Out of €{0} billion definitively authorised, €{1} billion is not recorded as paid against current-year appropriations. The initial budget provided for €{2}\u00a0billion.",
+  "I pagamenti in conto competenza raggiungono l’autorizzazione definitiva di {0} miliardi. Il bilancio iniziale ne prevedeva {1}.":
+    "Payments against current-year appropriations reach the definitive authorisation of €{0} billion. The initial budget provided for €{1}\u00a0billion.",
+  "Pagato in conto competenza, in % dell’autorizzato definitivo, {0}": "Payments against current-year appropriations, as % of definitive authorisations, {0}",
+  "Autorizzazioni definitive e pagamenti in conto competenza, dal {0} al {1}, miliardi di euro":
+    "Definitive authorisations and payments against current-year appropriations, from {0} to {1}, € billion",
+  "{0}: pagato in conto competenza meno bilancio iniziale, {1}": "{0}: payments against current-year appropriations minus the initial budget, {1}",
+  "Spese finali: autorizzazioni definitive e pagamenti in conto competenza, anno per anno":
+    "Final spending: definitive authorisations and payments against current-year appropriations, year by year",
+  "Pagato in conto competenza": "Paid against current-year appropriations",
+  "Autorizzato in via definitiva": "Definitively authorised",
+  "Quota pagata in conto competenza · {0}": "Share paid against current-year appropriations · {0}",
+  "pagato in conto competenza ({0}) diviso autorizzazioni definitive: calcolo del portale":
+    "payments against current-year appropriations ({0}) divided by definitive authorisations: a portal calculation",
+  "Autorizzato meno pagato in conto competenza · {0}": "Authorised minus paid against current-year appropriations · {0}",
+  "autorizzazioni definitive meno pagamenti in conto competenza: calcolo del portale. La differenza non indica da sola risparmi o spese abbandonate.":
+    "definitive authorisations minus payments against current-year appropriations: a portal calculation. The difference alone does not show savings or abandoned spending.",
+  "Pagamenti per impegni degli anni precedenti · {0}": "Payments for prior-year commitments · {0}",
+  "Pagamenti in conto residui: riguardano impegni degli anni precedenti, non necessariamente pagamenti in ritardo.":
+    "Payments in conto residui concern commitments from previous years, not necessarily overdue payments.",
+  "Di {0} autorizzati in via definitiva, {1} sono stati pagati in conto competenza. La differenza è {2}: calcolo del portale. ":
+    "Of {0} definitively authorised, {1} was paid against current-year appropriations. The difference is {2}: a portal calculation. ",
+  "La differenza è pari al {0}% delle autorizzazioni definitive. ": "The difference is {0}% of definitive authorisations. ",
+  "Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata in conto competenza e differenza rispetto alle autorizzazioni definitive sono calcoli del portale":
+    "Source: BDAP · Ragioneria Generale dello Stato; the share paid against current-year appropriations and the difference from definitive authorisations are portal calculations",
+  "IRPEF netta media nella classe MEF «{0}», anno d’imposta {1}": "Average net IRPEF in MEF class «{0}», tax year {1}",
+  "{0} di reddito dichiarato: classe MEF «{1}».": "Declared income of {0}: MEF class «{1}».",
+  "Imposta netta divisa per tutti i {0} contribuenti della classe: calcolo del portale.":
+    "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
+  "La media della classe non è disponibile.": "The class average is unavailable.",
+  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}"
 };

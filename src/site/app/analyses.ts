@@ -169,10 +169,10 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
       ? spendingExecutionTotals(row)
       : (categories.find(item => item.code === selection["category"]) ?? spendingExecutionTotals(row));
   const scopeLabel = budgetScopeLabel(categories, selection["category"], true);
-  const realization = data.definitive ? (data.paidCompetence / data.definitive) * 100 : null;
+  const realization = data.definitive > 0 ? (data.paidCompetence / data.definitive) * 100 : null;
   // La differenza fra le due cifre come le stampa la tappa del percorso, così la sottrazione torna.
   const unspent = asShownCompact(data.definitive) - asShownCompact(data.paidCompetence);
-  const changeShare = data.initial ? (data.variations / data.initial) * 100 : null;
+  const changeShare = data.initial > 0 ? (data.variations / data.initial) * 100 : null;
   return {
     title: t`Lo Stato ha speso quanto aveva previsto?`,
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
@@ -205,33 +205,36 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
         t`previsione iniziale più variazioni: il tetto di spesa di fine anno`
       ) +
       metric(
-        t`Quota pagata · ${row.year}`,
+        t`Quota pagata in conto competenza · ${row.year}`,
         realization !== null && Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`,
-        t`pagato nell’anno (${formatCompactMoney(data.paidCompetence)}) diviso previsione definitiva: calcolo del portale`
+        t`pagato in conto competenza (${formatCompactMoney(data.paidCompetence)}) diviso autorizzazioni definitive: calcolo del portale`
       ) +
       metric(
-        t`Rimasto sulla carta · ${row.year}`,
+        t`Autorizzato meno pagato in conto competenza · ${row.year}`,
         formatCompactMoney(unspent, { signed: false }),
-        t`previsione definitiva meno pagato nell’anno: calcolo del portale`
+        t`autorizzazioni definitive meno pagamenti in conto competenza: calcolo del portale. La differenza non indica da sola risparmi o spese abbandonate.`
       ) +
       metric(
-        t`Arretrati pagati · ${row.year}`,
+        t`Pagamenti per impegni degli anni precedenti · ${row.year}`,
         formatCompactMoney(data.paidResiduals),
-        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(asShownCompact(data.paidCompetence) + asShownCompact(data.paidResiduals))}`
+        t`Pagamenti in conto residui: riguardano impegni degli anni precedenti, non necessariamente pagamenti in ritardo.`
       ),
     // Il limite della cifra resta visibile nel piede (D36); la sottrazione che il lettore farebbe da
     // solo, il perimetro e la regola di arrotondamento stanno in «Metodo e limiti».
     boundary: t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`,
     method: (
-      (unspent > 0 && data.definitive > 0
-        ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)}\u00a0euro ogni 100 sono rimasti sulla carta. `
-        : "") +
+      t`Di ${formatCompactMoney(data.definitive)} autorizzati in via definitiva, ${formatCompactMoney(data.paidCompetence)} sono stati pagati in conto competenza. La differenza è ${formatCompactMoney(unspent)}: calcolo del portale. ` +
+      (data.definitive > 0 ? t`La differenza è pari al ${decimalFormatter.format((unspent / data.definitive) * 100)}% delle autorizzazioni definitive. ` : "") +
       (selection["category"] === "total"
         ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.`
         : "") +
       ROUNDING_NOTE
     ).trim(),
-    source: sourceMarkup(ctx, "budget-execution", t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale`)
+    source: sourceMarkup(
+      ctx,
+      "budget-execution",
+      t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata in conto competenza e differenza rispetto alle autorizzazioni definitive sono calcoli del portale`
+    )
   };
 }
 

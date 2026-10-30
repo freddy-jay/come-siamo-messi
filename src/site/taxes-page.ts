@@ -11,7 +11,7 @@
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import { parseIncomeInput } from "./income-classes.ts";
-import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText, type TaxTable } from "./taxes-model.ts";
+import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxClassTexts, taxPlacementText, type TaxTable } from "./taxes-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
 
@@ -68,22 +68,37 @@ function renderTables(data: IrpefSnapshot): void {
 // importo: una richiesta comprensibile, e il campo dice aria-invalid. Importo: la classe e le sue cifre.
 // Il risultato vive in aria-live: durante la scrittura si aspetta una pausa, Invio o l'uscita dal campo
 // rispondono subito.
-function bindSearch(data: IrpefSnapshot): void {
+function renderClassAnswer(data: IrpefSnapshot, value: number | undefined): void {
+  const answer = document.getElementById("tax-class-answer");
+  if (!(answer instanceof HTMLElement)) return;
+  const texts = value === undefined ? undefined : taxClassTexts(t, LOCALE_TAG, data, value, "search");
+  for (const node of answer.querySelectorAll("[data-lead]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    node.textContent = texts?.[node.dataset["lead"] ?? ""] ?? "";
+  }
+  answer.hidden = value === undefined;
+}
+
+function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
   const form = document.getElementById("tax-search");
   const input = document.getElementById("tax-search-amount");
   const output = document.getElementById("tax-search-result");
   if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) || !(output instanceof HTMLElement)) return;
+  let edited = false;
   const render = (): void => {
     const parsed = parseIncomeInput(input.value, LOCALE_TAG);
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
+        if (edited) renderClassAnswer(data, undefined);
         output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene e la sua IRPEF netta media.`)}</p>`;
         return;
       case "invalid":
+        renderClassAnswer(data, undefined);
         output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.`)}</p>`;
         return;
       case "value": {
+        renderClassAnswer(data, parsed.value);
         const result = taxPlacementText(t, LOCALE_TAG, data, parsed.value);
         output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
@@ -94,6 +109,7 @@ function bindSearch(data: IrpefSnapshot): void {
   };
   let pending: ReturnType<typeof setTimeout> | undefined;
   const now = (): void => {
+    edited = true;
     clearTimeout(pending);
     render();
   };
@@ -103,21 +119,24 @@ function bindSearch(data: IrpefSnapshot): void {
   });
   input.addEventListener("change", now);
   input.addEventListener("input", () => {
+    edited = true;
     clearTimeout(pending);
     pending = setTimeout(render, 400);
   });
   input.disabled = false;
   form.removeAttribute("aria-busy");
-  // Un importo già nel campo (il browser lo rimette tornando sulla pagina) ha subito la sua classe.
-  render();
+  // Il controller richiama la ricerca anche dopo un cambio di tema. Un campo mai toccato e vuoto
+  // mantiene l'esempio dichiarato; dopo una modifica, svuotarlo non rimette una vecchia risposta.
+  return render;
 }
 
 export function createTaxesController(data: IrpefSnapshot): PlaygroundController {
   let tablesWritten = false;
-  let searchBound = false;
+  let renderSearch: (() => void) | undefined;
   return {
     render() {
       renderTexts(data);
+      renderSearch?.();
       // Le tabelle non dipendono dal tema: si scrivono una volta, così chi le ha fatte scorrere resta dov'era.
       if (!tablesWritten) {
         renderTables(data);
@@ -125,9 +144,10 @@ export function createTaxesController(data: IrpefSnapshot): PlaygroundController
       }
     },
     bind() {
-      if (searchBound) return;
-      bindSearch(data);
-      searchBound = true;
+      if (renderSearch !== undefined) return;
+      renderSearch = bindSearch(data);
+      // Anche un importo ripristinato dal browser riceve subito la sua risposta.
+      renderSearch?.();
     }
   };
 }

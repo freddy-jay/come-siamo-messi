@@ -33,6 +33,44 @@ function navTargets(): string[] {
   return [...list.matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
 }
 
+function discoveryLinks(): readonly { readonly href: string; readonly label: string; readonly question: string; readonly blurb: string }[] {
+  const block = must(/export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1], "NAV_LINKS nel sorgente");
+  return [...block.matchAll(/href: "([^"]+)",\s*group: "[^"]+",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
+    href: must(match[1], "destinazione"),
+    label: must(match[2], "etichetta"),
+    question: must(match[3], "domanda"),
+    blurb: must(match[4], "presentazione").replaceAll("\\u00a0", "\u00a0")
+  }));
+}
+
+function decodedText(text: string): string {
+  return text.replaceAll("&nbsp;", "\u00a0").replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+}
+
+void test("le schede statiche di home e 404 promettono la domanda e la misura correnti del registro", async () => {
+  const links = discoveryLinks();
+  assert.equal(links.length, navTargets().length, "tutte le voci del registro hanno domanda e presentazione");
+  for (const lang of ["it", "en"] as const) {
+    for (const page of ["index", "404"]) {
+      const path = `../public/${lang === "en" ? "en/" : ""}${page}.html`;
+      const html = await readFile(new URL(path, import.meta.url), "utf8");
+      const cards = [...html.matchAll(/<a href="([^"]+)"><span>([^<]*)<\/span><h3>([^<]*)<\/h3>(?:<p>([^<]*)<\/p>)?<\/a>/g)];
+      const expected = links.filter(link => page === "404" || !link.href.startsWith("/#"));
+      for (const link of expected) {
+        const href = lang === "it" ? link.href : link.href.startsWith("/#") ? `/en${link.href.slice(1)}` : `/en${link.href}`;
+        const card = must(
+          cards.find(match => match[1] === href),
+          `${path}: scheda ${href}`
+        );
+        const translated = (source: string): string => (lang === "it" ? source : must(EN[source], `traduzione: ${source}`));
+        assert.equal(decodedText(must(card[2], "etichetta")), translated(link.label), `${path}: etichetta ${href}`);
+        assert.equal(decodedText(must(card[3], "domanda")), translated(link.question), `${path}: domanda ${href}`);
+        if (page === "404") assert.equal(decodedText(must(card[4], "presentazione")), translated(link.blurb), `${path}: misura ${href}`);
+      }
+    }
+  }
+});
+
 // I link comuni che renderSiteFooter aggiunge in fondo al piè di pagina (catalogo, atlante, …),
 // letti dal sorgente: la copia statica di ogni pagina li deve contenere tutti. Prima il test
 // cercava solo il catalogo, e una pagina a cui mancava un link aggiunto più tardi al piè di pagina

@@ -23,6 +23,7 @@ import {
   taxesTables,
   taxesTexts,
   taxesWidths,
+  taxClassTexts,
   taxPlacementText
 } from "../src/site/taxes-model.ts";
 import { isIrpefSnapshot, type IrpefSnapshot } from "../src/site/types.ts";
@@ -220,8 +221,32 @@ void test("la media di classe divide l'imposta netta per tutti i contribuenti de
   assert.equal(classMeanTax(must(data.classes[2], "zero")), 0);
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
   assert.equal(texts["tax-class-value"], "5.341\u00a0€");
-  assert.match(must(texts["tax-class-note"], "nota"), /^Un reddito complessivo dichiarato di 30\.000\u00a0€ rientra nella classe MEF «da 29\.000 a 35\.000»\./);
+  assert.match(must(texts["tax-class-label"], "etichetta"), /^Esempio con 30\.000\u00a0€ di reddito:/);
+  assert.match(must(texts["tax-class-note"], "nota"), /^30\.000\u00a0€ di reddito dichiarato: classe MEF «da 29\.000 a 35\.000»\./);
   assert.equal(placeTaxIncome(data, EXAMPLE_INCOME).item.label, "da 29.000 a 35.000");
+});
+
+void test("la risposta in grande usa la classe cercata e distingue una media assente dallo zero", async () => {
+  const data = await readIrpef();
+  for (const [income, label, mean] of [
+    [0, "zero", "0\u00a0€"],
+    [-2000, "minore di -1.000", "0\u00a0€"],
+    [35001, "da 35.000 a 40.000", "7.330\u00a0€"]
+  ] as const) {
+    const answer = taxClassTexts(it, "it-IT", data, income, "search");
+    assert.equal(answer["tax-class-label"], `IRPEF netta media nella classe MEF «${label}», anno d’imposta 2024`);
+    assert.equal(answer["tax-class-value"], mean);
+    assert.match(plain(answer["tax-class-note"]), /calcolo del portale/);
+    assert.doesNotMatch(Object.values(answer).join(" "), /Esempio|30\.000|5\.341/);
+  }
+  const missing = {
+    ...data,
+    classes: data.classes.map(item => (item.label === "da 29.000 a 35.000" ? { ...item, taxpayers: 0 } : item))
+  };
+  const unavailable = taxClassTexts(it, "it-IT", missing, 30000, "search");
+  assert.equal(unavailable["tax-class-value"], "n.d.");
+  assert.match(plain(unavailable["tax-class-note"]), /La media della classe non è disponibile\./);
+  assert.doesNotMatch(plain(unavailable["tax-class-note"]), /divisa per tutti i 0/);
 });
 
 // I confini della consegna («Ricerca classe»): limiti inclusivi ed esclusivi come nella fonte.

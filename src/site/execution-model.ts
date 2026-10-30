@@ -344,13 +344,13 @@ export function taxTypeName(t: Translate, row: { readonly official: string }): s
 function spendingTexts(t: Translate, w: Words, figures: SpendingFigures): Record<string, string> {
   const limit = spendingLimit(figures);
   return {
-    "exec-lead": t`Nel ${figures.year} il rendiconto dello Stato registra ${w.bn(figures.definitive)}\u00a0miliardi di euro di spese autorizzate in via definitiva e ${w.bn(figures.paid)}\u00a0miliardi pagati nell’anno.`,
-    "exec-paid-label": t`Spese finali pagate nell’anno, ${figures.year}`,
+    "exec-lead": t`Nel ${figures.year}, su ${w.bn(figures.definitive)}\u00a0miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati ${w.bn(figures.paid)} nello stesso anno. Il confronto esclude ${w.bn(figures.paidResiduals)}\u00a0miliardi pagati per impegni degli anni precedenti.`,
+    "exec-paid-label": t`Pagato per le spese del ${figures.year} (in conto competenza)`,
     "exec-paid-value": w.amount(figures.paid),
     "exec-paid-note":
       figures.unspent > 0
-        ? t`Su ${w.bn(figures.definitive)}\u00a0miliardi autorizzati in via definitiva, ${w.bn(figures.unspent)}\u00a0miliardi non risultano pagati nell’anno. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`
-        : t`Le spese pagate nell’anno arrivano all’autorizzazione definitiva, ${w.bn(figures.definitive)}\u00a0miliardi. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`,
+        ? t`Su ${w.bn(figures.definitive)}\u00a0miliardi autorizzati in via definitiva, ${w.bn(figures.unspent)}\u00a0miliardi non risultano pagati in conto competenza. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`
+        : t`I pagamenti in conto competenza raggiungono l’autorizzazione definitiva di ${w.bn(figures.definitive)}\u00a0miliardi. Il bilancio iniziale ne prevedeva ${w.bn(figures.initial)}.`,
     "exec-paid-title": t`Spese finali, ${figures.year}, miliardi di euro`,
     "exec-paid-initial-value": w.bn(figures.initial),
     "exec-paid-definitive-value": w.bn(figures.definitive),
@@ -371,11 +371,11 @@ function historyTexts(t: Translate, w: Words, history: HistoryFigures): Record<s
       ? ""
       : t`Dal ${first} al ${history.latest.year} la quota più bassa è del ${history.lowest.year}, ${w.percent(history.lowest.share)}, la più alta del ${history.highest.year}, ${w.percent(history.highest.share)}.`;
   return {
-    "exec-history-label": t`Spese finali pagate nell’anno, in % delle spese autorizzate, ${history.latest.year}`,
+    "exec-history-label": t`Pagato in conto competenza, in % dell’autorizzato definitivo, ${history.latest.year}`,
     "exec-history-value": w.percent(history.latest.share),
     "exec-history-note":
       `${range} ${t`È un calcolo del portale sulle somme del rendiconto: da solo non dice se una spesa è stata rinviata, risparmiata o non fatta.`}`.trim(),
-    "exec-history-title": t`Autorizzato e pagato nell’anno, dal ${first} al ${history.latest.year}, miliardi di euro`
+    "exec-history-title": t`Autorizzazioni definitive e pagamenti in conto competenza, dal ${first} al ${history.latest.year}, miliardi di euro`
   };
 }
 
@@ -393,7 +393,7 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures): Rec
       : "";
   const over = categories.overDefinitive;
   const texts: Record<string, string> = {
-    "exec-cat-label": t`${name}: pagato nell’anno meno bilancio iniziale, ${categories.year}`,
+    "exec-cat-label": t`${name}: pagato in conto competenza meno bilancio iniziale, ${categories.year}`,
     "exec-cat-value": w.signedAmount(headline.gap),
     "exec-cat-note": [other, counts].filter(Boolean).join(" "),
     "exec-cat-callout": `${t`Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale:`} ${

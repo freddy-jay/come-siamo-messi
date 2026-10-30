@@ -22,8 +22,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -133,7 +133,7 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="fascia-title">Qual è la media nella classe che comprende il tuo reddito?</h2>
           <article class="analysis-card step-card" aria-labelledby="fascia-title">
-            <div class="playground-answer"><div><span data-lead="tax-class-label">IRPEF netta media per contribuente nella classe MEF che comprende 30.000 €, anno d’imposta 2024</span><b data-lead="tax-class-value">5.341 €</b><small data-lead="tax-class-note">Un reddito complessivo dichiarato di 30.000 € rientra nella classe MEF «da 29.000 a 35.000». Nelle dichiarazioni 2025, l’IRPEF netta media della classe è 5.341 € per contribuente, su 4.899.564 contribuenti.</small></div></div>
+            <div class="playground-answer" id="tax-class-answer"><div><span data-lead="tax-class-label">Esempio con 30.000 € di reddito: IRPEF netta media della classe, anno d’imposta 2024</span><b data-lead="tax-class-value">5.341 €</b><small data-lead="tax-class-note">30.000 € di reddito dichiarato: classe MEF «da 29.000 a 35.000». Imposta netta divisa per tutti i 4.899.564 contribuenti della classe: calcolo del portale.</small></div></div>
             <p class="card-callout">È la media delle imposte dichiarate in quella classe, non il calcolo della tua imposta. Il reddito che scrivi resta in questa pagina: non entra nell’indirizzo, non si salva e non viene inviato.</p>
             <form id="tax-search" class="income-search" aria-busy="true">
               <label for="tax-search-amount" class="field-box"><span>Reddito complessivo annuo</span><div class="field-number"><input id="tax-search-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="tax-search-result" disabled><b>€</b></div></label>
@@ -185,7 +185,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -3,19 +3,19 @@
 // passo). Nessuna pagina nuova e nessuna cifra nuova: ogni capitolo è una pagina del sito (o una
 // voce della home, quando la pagina non c'è) che dà già la sua risposta.
 //
-//   1. Entrate        /#conti                 la scheda dei conti in home
+//   1. Entrate        /#da-dove-arrivano      la composizione delle entrate in home
 //   2. Spese          /previsto-e-speso       autorizzato e pagato
-//   3. Da finanziare  /?detail=financingGap   la voce «Da finanziare» aperta nella scheda dei conti
+//   3. Da finanziare  /#da-finanziare         la differenza fra autorizzazioni e previsioni
 //   4. Debito         /debito-pubblico
 //
-// Le domande dei passi 1, 2 e 4 sono le stesse chiavi t`…` di NAV_LINKS (src/site/app/nav.ts), e
-// test/budget-path.test.ts controlla che restino uguali; il passo 3 non ha una pagina nel menu e ha
-// una domanda sua, con la parola del sito («da finanziare», mai «deficit»).
+// Le domande dei passi 2 e 4 sono le stesse chiavi t`…` di NAV_LINKS (src/site/app/nav.ts).
+// I passi 1 e 3 indicano due risposte distinte della home, con una domanda propria; il passo 3
+// usa la parola del sito («da finanziare», mai «deficit»).
 //
 // Foglia senza DOM e senza stato, come leads.ts: la usano scripts/build-budget-path.ts, che scrive
-// la striscia nell'HTML delle tre pagine (italiano e inglese) per chi non esegue JavaScript e per
-// non spostare nulla quando il codice parte, il test che ne controlla la copia, e app/home.ts, che
-// in home passa dal capitolo 1 al 3 quando si apre la voce «Da finanziare».
+// la striscia nelle pagine di spese e debito e due rimandi compatti nella home, in italiano e in
+// inglese. Il percorso si può seguire anche senza JavaScript, senza alterare le quattro domande
+// del racconto della home. Il test controlla le copie e le risposte raggiunte.
 import { escapeHtml } from "./text.ts";
 import type { Translate } from "./types.ts";
 
@@ -35,7 +35,7 @@ export interface BudgetStep {
 
 export function budgetPath(t: Translate): readonly BudgetStep[] {
   return [
-    { id: "revenue", path: "/#conti", label: t`Entrate`, question: t`Le entrate bastano per le spese?` },
+    { id: "revenue", path: "/#da-dove-arrivano", label: t`Entrate`, question: t`Da dove arrivano le entrate dello Stato?` },
     { id: "spending", path: "/previsto-e-speso", label: t`Spese`, question: t`Quanto è stato pagato dell’autorizzato?` },
     { id: "gap", path: "/#da-finanziare", label: t`Da finanziare`, question: t`Quanto resta da finanziare?` },
     { id: "debt", path: "/debito-pubblico", label: t`Debito`, question: t`Quanto debito abbiamo e chi lo possiede?` }
@@ -81,14 +81,29 @@ export function budgetPathHtml(t: Translate, lang: BudgetPathLanguage, current: 
   return `<nav class="budget-path" aria-label="${escapeHtml(title)}" data-budget-path="${current}"><p class="eyebrow"><span></span> ${escapeHtml(title)}</p><p class="budget-path-head">${escapeHtml(t`Capitolo ${index + 1} di ${steps.length}`)} · ${escapeHtml(here.question)}</p><ol class="budget-path-steps">${items}</ol>${continueLink}</nav>`;
 }
 
+// Nella home il percorso usa solo un link dopo ogni risposta coinvolta, senza una seconda
+// numerazione. Riusa i passi del percorso, così la tappa successiva non può divergere dalla striscia.
+export const HOME_BUDGET_STEPS = ["revenue", "gap"] as const;
+
+export function budgetContinuationHtml(t: Translate, lang: BudgetPathLanguage, current: (typeof HOME_BUDGET_STEPS)[number]): string {
+  const steps = budgetPath(t);
+  const next = steps[steps.findIndex(step => step.id === current) + 1];
+  if (next === undefined) return "";
+  return `<p class="step-card-link" data-budget-continue="${current}"><a href="${budgetStepHref(next.path, lang)}">${escapeHtml(t`Percorso sul bilancio. Continua: ${lowerFirst(next.question)}`)}&nbsp;→</a></p>`;
+}
+
+export function budgetContinuationStart(current: (typeof HOME_BUDGET_STEPS)[number]): string {
+  return `<!-- percorso:${current}:inizio (scritto da scripts/build-budget-path.ts) -->`;
+}
+
+export const BUDGET_CONTINUATION_END = "<!-- percorso:continua:fine -->";
+
 // I segnaposto fra cui scripts/build-budget-path.ts scrive la striscia nelle pagine.
 export const BUDGET_PATH_START = "<!-- percorso:inizio (scritto da scripts/build-budget-path.ts) -->";
 export const BUDGET_PATH_END = "<!-- percorso:fine -->";
 
-// Le pagine che portano la striscia e il capitolo che ognuna mostra all'arrivo. La home è il
-// capitolo 1: diventa il 3 nel browser, quando la voce «Da finanziare» è aperta.
-// La home (capitoli 1 e 3) non porta la striscia: è lei stessa il racconto in quattro domande del
-// modello A2, e i due capitoli puntano alle sue domande (#conti, #da-finanziare).
+// La home non porta la striscia: conserva il racconto in quattro domande del modello A2.
+// I capitoli 1 e 3 raggiungono #da-dove-arrivano e #da-finanziare, con i soli rimandi compatti.
 export const BUDGET_PATH_PAGES = [
   { page: "previsto-e-speso", current: "spending" },
   { page: "debito-pubblico", current: "debt" }

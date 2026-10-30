@@ -162,7 +162,7 @@ void test("le spese finali del 2025: iniziale, definitivo e pagato senza il rimb
   const texts = must(executionTexts(it, "it-IT", await snapshot()), "frasi");
   assert.equal(
     texts["exec-lead"],
-    "Nel 2025 il rendiconto dello Stato registra 941,6\u00a0miliardi di euro di spese autorizzate in via definitiva e 843,9\u00a0miliardi pagati nell’anno."
+    "Nel 2025, su 941,6\u00a0miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati 843,9 nello stesso anno. Il confronto esclude 40,3\u00a0miliardi pagati per impegni degli anni precedenti."
   );
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /ha speso|ha incassato|evasion/i, text);
 });
@@ -174,6 +174,23 @@ void test("la seconda domanda: la quota pagata è sul definitivo, ogni anno, sui
   for (const row of history.rows) assert.ok(row.share !== null && Math.abs(row.share - (row.paid / row.definitive) * 100) < 1e-9);
   assert.equal(history.latest.year, 2025);
   assert.ok(history.lowest.share <= history.latest.share && history.latest.share <= history.highest.share);
+});
+
+void test("i pagamenti per impegni precedenti cambiano l’esclusione visibile, non il pagato o la quota dell’anno", async () => {
+  const data = await snapshot();
+  const latest = must(data.budgetExecution.at(-1), "ultimo rendiconto");
+  const changed: ExecutionSnapshot = {
+    ...data,
+    budgetExecution: data.budgetExecution.map(row =>
+      row.year === latest.year ? { ...row, categories: row.categories.map(item => ({ ...item, paidResiduals: item.code === "1" ? BILLION : 0 })) } : row
+    )
+  };
+  const before = must(executionTexts(it, "it-IT", data), "frasi originali");
+  const after = must(executionTexts(it, "it-IT", changed), "frasi con residui diversi");
+  assert.match(must(after["exec-lead"], "risposta"), /esclude 1,0\u00a0miliardi pagati per impegni degli anni precedenti/);
+  assert.notEqual(after["exec-lead"], before["exec-lead"]);
+  assert.equal(after["exec-paid-value"], before["exec-paid-value"], "i residui non entrano nel pagato in conto competenza");
+  assert.equal(after["exec-history-value"], before["exec-history-value"], "la quota mantiene il numeratore in conto competenza");
 });
 
 void test("la terza domanda: pagato meno iniziale per ogni categoria tranne la 61, nei due versi", async () => {
@@ -251,7 +268,7 @@ void test("le frasi in inglese e nell'HTML sono quelle del modello", async () =>
   const english = must(executionTexts(en, "en-GB", data), "frasi inglesi");
   assert.equal(
     english["exec-lead"],
-    "In 2025 the State’s final accounts record €941.6\u00a0billion of finally authorised spending and €843.9\u00a0billion paid during the year."
+    "In 2025, the State paid €843.9\u00a0billion against €941.6\u00a0billion of definitive spending authorisations for that year. This comparison excludes €40.3\u00a0billion paid for commitments from previous years."
   );
   for (const [page, lang] of [
     ["../public/previsto-e-speso.html", "it"],

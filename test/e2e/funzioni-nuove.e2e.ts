@@ -68,10 +68,10 @@ interface Stop {
 const STOPS: readonly Stop[] = [
   {
     id: "revenue",
-    path: "/#conti",
-    href: { it: "/#conti", en: "/en#conti" },
+    path: "/#da-dove-arrivano",
+    href: { it: "/#da-dove-arrivano", en: "/en#da-dove-arrivano" },
     label: { it: "Entrate", en: "Revenue" },
-    question: { it: "Le entrate bastano per le spese?", en: "Does revenue cover spending?" }
+    question: { it: "Da dove arrivano le entrate dello Stato?", en: "Where does State revenue come from?" }
   },
   {
     id: "spending",
@@ -101,7 +101,7 @@ function stopAfter(stop: Stop): Stop | undefined {
 }
 
 // Le tappe che portano la striscia: la home (capitoli 1 e 3) è il racconto in quattro domande del
-// modello A2 e non la ha, le sue tappe puntano alle sue domande (#conti, #da-finanziare).
+// modello A2 e non la ha, le sue tappe puntano alle sue domande (#da-dove-arrivano, #da-finanziare).
 const STRIP_STOPS = STOPS.filter(stop => stop.id === "spending" || stop.id === "debt");
 
 // Arrivati su una tappa della home: l'ancora c'è ed è in vista.
@@ -300,7 +300,7 @@ for (const lang of ["it", "en"] as const) {
   check(run, "SITO-84", `/ (${lang}): niente striscia «Il bilancio in 4 domande» e niente rimando in testa`, async ({ open }) => {
     const page = await open("/", { lang, width: 390, height: 844 });
     assert.equal(await page.locator(".budget-path, .budget-path-entry").count(), 0);
-    for (const id of ["conti", "da-finanziare"]) assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} c'è`);
+    for (const id of ["conti", "da-dove-arrivano", "da-finanziare"]) assert.equal(await page.locator(`#${id}`).count(), 1, `#${id} c'è`);
   });
 }
 

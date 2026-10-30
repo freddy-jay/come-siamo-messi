@@ -42,7 +42,7 @@ export interface NavSource {
 // Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
 // menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
 // il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
-// carosello in home e i controlli dei test (menu statico, sitemap, manifest di
+// griglie di domande e i controlli dei test (menu statico, sitemap, manifest di
 // pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
 // elencati in AGENTS.md.
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
@@ -111,7 +111,7 @@ export const NAV_LINKS = [
     group: "confronti",
     label: t`Crescita`,
     question: t`Cresciamo quanto gli altri?`,
-    blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.`
+    blurb: t`Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.`
   },
   {
     href: "/pressione-fiscale",

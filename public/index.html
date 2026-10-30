@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -93,6 +93,7 @@
               <div data-home-sources></div>
             </div>
           </details>
+          <!-- percorso:gap:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="gap"><a href="/debito-pubblico">Percorso sul bilancio. Continua: quanto debito abbiamo e chi lo possiede?&nbsp;→</a></p><!-- percorso:continua:fine -->
         </article>
       </section>
 
@@ -141,6 +142,7 @@
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Le imposte sono le entrate tributarie del rendiconto per voce, previsioni definitive. I nomi sono riscritti dal portale; il nome ufficiale è nella riga aperta. «Le altre entrate» sono le entrate finali che non sono imposte: multe, dividendi, rimborsi e vendite di beni.</p></div>
             </details>
+            <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/previsto-e-speso">Percorso sul bilancio. Continua: quanto è stato pagato dell’autorizzato?&nbsp;→</a></p><!-- percorso:continua:fine -->
           </article>
         </li>
         <li class="thread-step" id="sempre-cosi">
@@ -180,7 +182,7 @@
           <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>Quanto resta nel carrello da 100 euro di costo del lavoro?</h3></a>
           <a href="/redditi"><span>Redditi</span><h3>Come si distribuiscono i redditi dichiarati?</h3></a>
           <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto possiede una famiglia italiana?</h3></a>
-          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto è diseguale l’Italia?</h3></a>
+          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto distano i redditi alti da quelli bassi?</h3></a>
         </div>
       </section>
     </main>
@@ -227,7 +229,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>

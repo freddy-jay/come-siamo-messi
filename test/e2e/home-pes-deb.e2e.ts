@@ -128,7 +128,7 @@ const latestRevenue = must(
   "revenueCollection dell'ultimo anno"
 );
 const spendingCategories = latestExecution.categories.filter(item => item.code !== SPENDING_EXCLUDED);
-const sumOf = (field: "initial" | "definitive" | "paidCompetence"): number => spendingCategories.reduce((sum, item) => sum + item[field], 0);
+const sumOf = (field: "initial" | "definitive" | "paidCompetence" | "paidResiduals"): number => spendingCategories.reduce((sum, item) => sum + item[field], 0);
 const INITIAL = sumOf("initial");
 const AUTHORISED = sumOf("definitive");
 const PAID = sumOf("paidCompetence");
@@ -159,20 +159,15 @@ check(run, "PES-01", "l'h1 è «Quanto è stato pagato dell’autorizzato?», la
   assert.equal((await firstScreen(page)).h1, "Quanto è stato pagato dell’autorizzato?");
 });
 
-check(
-  run,
-  "PES-16",
-  "la frase in grassetto dà autorizzato e pagato nell'anno delle spese finali dell'ultimo anno, dai valori dello snapshot",
-  async ({ open }) => {
-    const page = await open(PES_PATH);
-    const answer = page.locator("#execution-answer");
-    assert.equal(await answer.evaluate(element => element.tagName), "B", "la frase è in grassetto");
-    assert.equal(
-      await textOf(answer),
-      `Nel ${String(latestExecution.year)} il rendiconto dello Stato registra ${bn(AUTHORISED)}${NBSP}miliardi di euro di spese autorizzate in via definitiva e ${bn(PAID)}${NBSP}miliardi pagati nell’anno.`
-    );
-  }
-);
+check(run, "PES-16", "la frase in grassetto dà autorizzato e pagato in conto competenza, con i pagamenti per impegni precedenti esclusi", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const answer = page.locator("#execution-answer");
+  assert.equal(await answer.evaluate(element => element.tagName), "B", "la frase è in grassetto");
+  assert.equal(
+    await textOf(answer),
+    `Nel ${String(latestExecution.year)}, su ${bn(AUTHORISED)}${NBSP}miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati ${bn(PAID)} nello stesso anno. Il confronto esclude ${bn(sumOf("paidResiduals"))}${NBSP}miliardi pagati per impegni degli anni precedenti.`
+  );
+});
 
 check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, con il collegamento al vocabolario", async ({ open }) => {
   const page = await open(PES_PATH);

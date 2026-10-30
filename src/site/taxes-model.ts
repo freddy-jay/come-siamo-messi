@@ -264,13 +264,24 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   return texts;
 }
 
-function classTexts(t: Translate, words: TaxWords, data: IrpefSnapshot): Record<string, string> {
-  const place = placeTaxIncome(data, EXAMPLE_INCOME);
+// La stessa risposta serve all'esempio statico e al reddito scritto dal lettore. Il nome MEF,
+// l'anno e la media si aggiornano insieme: nessuna cifra dell'esempio resta sopra un'altra classe.
+export function taxClassTexts(t: Translate, locale: string, data: IrpefSnapshot, value: number, kind: "example" | "search"): Readonly<Record<string, string>> {
+  const words = taxWords(t, locale);
+  const place = placeTaxIncome(data, value);
   const mean = place.mean === null ? t`n.d.` : words.money(place.mean);
+  const about = t`${words.amount(value)} di reddito dichiarato: classe MEF «${place.item.label}».`;
+  const calculation =
+    place.mean === null
+      ? t`La media della classe non è disponibile.`
+      : t`Imposta netta divisa per tutti i ${words.integer.format(place.item.taxpayers)} contribuenti della classe: calcolo del portale.`;
   return {
-    "tax-class-label": t`IRPEF netta media per contribuente nella classe MEF che comprende ${words.money(EXAMPLE_INCOME)}, anno d’imposta ${data.taxYear}`,
+    "tax-class-label":
+      kind === "example"
+        ? t`Esempio con ${words.amount(value)} di reddito: IRPEF netta media della classe, anno d’imposta ${data.taxYear}`
+        : t`IRPEF netta media nella classe MEF «${place.item.label}», anno d’imposta ${data.taxYear}`,
     "tax-class-value": mean,
-    "tax-class-note": t`Un reddito complessivo dichiarato di ${words.money(EXAMPLE_INCOME)} rientra nella classe MEF «${place.item.label}». Nelle dichiarazioni ${data.declarationYear}, l’IRPEF netta media della classe è ${mean} per contribuente, su ${words.integer.format(place.item.taxpayers)} contribuenti.`
+    "tax-class-note": `${about} ${calculation}`
   };
 }
 
@@ -284,7 +295,7 @@ export function taxesTexts(t: Translate, locale: string, data: IrpefSnapshot): R
     ...totalsTexts(t, words, figures),
     ...bandsTexts(t, words, data, figures),
     ...sharesTexts(t, words, figures),
-    ...classTexts(t, words, data)
+    ...taxClassTexts(t, locale, data, EXAMPLE_INCOME, "example")
   };
 }
 

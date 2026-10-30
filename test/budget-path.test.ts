@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { budgetPathPagePath, staticBudgetPath } from "../scripts/build-budget-path.ts";
+import { budgetPathPagePath, staticBudgetPath, withBudgetContinuations } from "../scripts/build-budget-path.ts";
 import { siteSource } from "../scripts/site-modules.ts";
 import { BUDGET_PATH_END, BUDGET_PATH_PAGES, BUDGET_PATH_START, budgetPath, budgetStepHref } from "../src/site/budget-path.ts";
 import { must } from "../src/site/errors.ts";
@@ -36,6 +36,51 @@ void test("il percorso ha quattro passi, nell'ordine entrate, spese, da finanzia
   );
 });
 
+void test("Entrate raggiunge la composizione delle entrate, distinta dalla risposta da finanziare", async () => {
+  const steps = budgetPath(tFor("it"));
+  const revenue = must(
+    steps.find(step => step.id === "revenue"),
+    "passo entrate"
+  );
+  const gap = must(
+    steps.find(step => step.id === "gap"),
+    "passo da finanziare"
+  );
+  assert.equal(revenue.path, "/#da-dove-arrivano");
+  assert.equal(gap.path, "/#da-finanziare");
+  for (const lang of LANGS) {
+    const html = await readFile(budgetPathPagePath("index", lang), "utf8");
+    const revenueAnswer = must(/<li class="thread-step" id="da-dove-arrivano">([\s\S]*?)<\/article>/.exec(html)?.[1], "risposta sulle entrate");
+    const gapAnswer = must(/<article[^>]+id="da-finanziare"[^>]*>([\s\S]*?)<\/article>/.exec(html)?.[1], "risposta da finanziare");
+    assert.match(revenueAnswer, /data-lead="home-taxes-value">[^<]*\d/);
+    assert.match(gapAnswer, /data-lead="home-gap-value">[^<]*\d/);
+  }
+});
+
+void test("le due risposte della home offrono il prossimo capitolo del percorso, senza un'altra lista di domande", async () => {
+  for (const lang of LANGS) {
+    const html = await readFile(budgetPathPagePath("index", lang), "utf8");
+    for (const [current, path] of [
+      ["revenue", "/previsto-e-speso"],
+      ["gap", "/debito-pubblico"]
+    ] as const) {
+      const continuation = must(
+        new RegExp(`<p class="step-card-link" data-budget-continue="${current}">([\\s\\S]*?)<\\/p>`).exec(html)?.[1],
+        `${lang}: prossimo capitolo dopo ${current}`
+      );
+      assert.match(continuation, /Percorso sul bilancio|Budget guide/);
+      assert.ok(continuation.includes(`href="${budgetStepHref(path, lang)}"`));
+    }
+  }
+});
+
+void test("i rimandi statici della home seguono i passi e le traduzioni del percorso", async () => {
+  for (const lang of LANGS) {
+    const html = await readFile(budgetPathPagePath("index", lang), "utf8");
+    assert.equal(withBudgetContinuations(html, lang), html, `${lang}/index: esegui node scripts/build-budget-path.ts`);
+  }
+});
+
 void test("le domande dei passi nel menu sono quelle di NAV_LINKS, parola per parola", () => {
   const questions = navQuestions();
   assert.ok(questions.size >= 10, `voci di NAV_LINKS lette: ${questions.size}`);
@@ -43,7 +88,7 @@ void test("le domande dei passi nel menu sono quelle di NAV_LINKS, parola per pa
   const inMenu = steps.filter(step => questions.has(step.path));
   assert.deepEqual(
     inMenu.map(step => step.id),
-    ["revenue", "spending", "debt"]
+    ["spending", "debt"]
   );
   for (const step of inMenu) assert.equal(step.question, questions.get(step.path), `${step.id}: la domanda non è quella del menu`);
   // In inglese la stessa chiave dà la stessa traduzione del menu.
@@ -72,6 +117,7 @@ void test("dopo «Continua:» la domanda può ripartire minuscola: comincia con 
 });
 
 void test("in inglese gli indirizzi sono quelli che il server risponde senza redirect", () => {
+  assert.equal(budgetStepHref("/#da-dove-arrivano", "en"), "/en#da-dove-arrivano");
   assert.equal(budgetStepHref("/#conti", "en"), "/en#conti");
   assert.equal(budgetStepHref("/?detail=financingGap", "en"), "/en?detail=financingGap");
   assert.equal(budgetStepHref("/debito-pubblico", "en"), "/en/debito-pubblico");

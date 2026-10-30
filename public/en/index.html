@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -93,6 +93,7 @@
               <div data-home-sources></div>
             </div>
           </details>
+          <!-- percorso:gap:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="gap"><a href="/en/debito-pubblico">Budget guide. Continue: how much debt do we have, and who holds it?&nbsp;→</a></p><!-- percorso:continua:fine -->
         </article>
       </section>
 
@@ -141,6 +142,7 @@
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Taxes are the tax revenue of the final accounts by item, final forecasts. The names are rewritten by the portal; the official name is in the opened row. “Other revenue” is final revenue that is not tax: fines, dividends, refunds and sales of assets.</p></div>
             </details>
+            <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/en/previsto-e-speso">Budget guide. Continue: how much of the authorised amount was paid?&nbsp;→</a></p><!-- percorso:continua:fine -->
           </article>
         </li>
         <li class="thread-step" id="sempre-cosi">
@@ -180,7 +182,7 @@
           <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>How much of €100 in labour cost ends up in the basket?</h3></a>
           <a href="/en/redditi"><span>Income</span><h3>How is reported income distributed?</h3></a>
           <a href="/en/ricchezza"><span>Wealth</span><h3>How much does an Italian household own?</h3></a>
-          <a href="/en/disuguaglianza"><span>Inequality</span><h3>How unequal is Italy?</h3></a>
+          <a href="/en/disuguaglianza"><span>Inequality</span><h3>How far apart are high and low incomes?</h3></a>
         </div>
       </section>
     </main>
@@ -228,7 +230,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>

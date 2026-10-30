@@ -22,8 +22,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -133,7 +133,7 @@
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="fascia-title">What is the average in the class containing your income?</h2>
           <article class="analysis-card step-card" aria-labelledby="fascia-title">
-            <div class="playground-answer"><div><span data-lead="tax-class-label">Average net IRPEF per taxpayer in the MEF class containing €30,000, 2024 tax year</span><b data-lead="tax-class-value">€5,341</b><small data-lead="tax-class-note">A declared total income of €30,000 falls in the MEF class «da 29.000 a 35.000». In the 2025 returns, the class’s average net IRPEF was €5,341 per taxpayer, across 4,899,564 taxpayers.</small></div></div>
+            <div class="playground-answer" id="tax-class-answer"><div><span data-lead="tax-class-label">Example with €30,000 of income: average net IRPEF for the class, tax year 2024</span><b data-lead="tax-class-value">€5,341</b><small data-lead="tax-class-note">Declared income of €30,000: MEF class «da 29.000 a 35.000». Net tax divided by all 4,899,564 taxpayers in the class: a portal calculation.</small></div></div>
             <p class="card-callout">This is the average tax declared in that class, not a calculation of your tax. The income you type stays on this page: it is not added to the address, saved or sent.</p>
             <form id="tax-search" class="income-search" aria-busy="true">
               <label for="tax-search-amount" class="field-box"><span>Annual total income</span><div class="field-number"><input id="tax-search-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="tax-search-result" disabled><b>€</b></div></label>
@@ -186,7 +186,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>

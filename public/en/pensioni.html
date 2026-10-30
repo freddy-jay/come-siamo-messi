@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
-    <link rel="stylesheet" href="/styles.css?v=299">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
+    <link rel="stylesheet" href="/styles.css?v=300">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,7 +76,7 @@
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
           <p class="thread-question">Question 1 of 4</p>
           <div class="playground-answer"><div><span data-lead="pens-weight-label">Pension spending in Italy, 2024, as % of GDP</span><b data-lead="pens-weight-value">15.85%</b><small data-lead="pens-weight-note">In the EU-27, 12.57%, provisional. In euros, Italian spending is €350.4bn.</small></div></div>
-          <p class="card-callout">These are all the pensions counted by ESSPROS, paid by INPS and the other social security bodies, not only those that go through the State budget: the budget’s “Pension policy” item is a different, smaller measure.</p>
+          <p class="card-callout">These are all the pensions counted by ESSPROS, paid by INPS and the other social security bodies, not only those that go through the State budget: the item «Politiche previdenziali» (pension policies) in the State budget is a different, smaller measure.</p>
           <div class="chart-panel">
             <h3 data-lead="pens-weight-title">Pension spending as % of GDP, 2024</h3>
             <ol class="bar-rows answer-bars" aria-label="Pension spending as a percentage of GDP in Italy and the EU-27 in the same year, on a scale that starts at zero">
@@ -226,7 +226,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
     </script>
     <!-- caricatore:fine -->
   </body>
