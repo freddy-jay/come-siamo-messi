@@ -544,3 +544,33 @@ check(run, "HOME-45", "/: «Rivalutato a oggi» nella scheda scura cambia il gra
   assert.equal(await valueSwitch(page).locator('[data-value-mode="real"]').getAttribute("aria-pressed"), "true", "«Rivalutato a oggi» è scelto");
   assert.equal(plain(await page.locator(PER_HEAD).innerText()), before, "la riga per abitante resta quella");
 });
+
+check(run, "SITO-32", "/analisi: le componenti native rispondono a clic, Invio e Spazio e conservano il fuoco", async ({ open }) => {
+  const page = await open("/analisi?analysis=taxes", { width: 1280, height: 900, waitForData: false });
+  const board = page.locator("#playground-stage .stack-board");
+  await board.locator('button[data-stage-key="focus"]').first().waitFor({ state: "visible" });
+  await settle(page);
+  const buttons = board.locator('button[data-stage-key="focus"]');
+  assert.ok((await buttons.count()) >= 3, "le componenti sono pulsanti nativi");
+  assert.equal(await board.locator('button[aria-pressed="true"]').count(), 1);
+  const total = board.locator(".bar-row-static").first();
+  assert.ok((await total.innerText()).includes("Totale entrate tributarie"));
+  assert.equal(await total.locator("button").count(), 0, "il totale non è una componente selezionabile");
+  for (const [index, key] of [null, "Enter", "Space"].entries()) {
+    const target = buttons.nth(index);
+    const value = await target.getAttribute("data-stage-value");
+    const figure = plain((await target.locator(".bar-row-figure").innerText()).split("·")[0] ?? "");
+    assert.ok(value !== null && figure !== "");
+    if (key === null) await target.click();
+    else {
+      await target.focus();
+      await page.keyboard.press(key);
+    }
+    await settle(page);
+    const selected = board.locator('button[aria-pressed="true"]');
+    assert.equal(await selected.count(), 1);
+    assert.equal(await selected.getAttribute("data-stage-value"), value);
+    assert.equal(plain(await page.locator("#analysis-playground [data-playground-answer] b").innerText()), figure, "la cifra segue la componente scelta");
+    assert.equal(await selected.evaluate(element => element === document.activeElement), true, "il fuoco resta sulla componente dopo il render");
+  }
+});

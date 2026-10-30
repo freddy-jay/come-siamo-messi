@@ -17,9 +17,11 @@ import type { EuropeChartMetric, EuropeDisplayUnit, EuropeRankedRow } from "./eu
 import { siteTheme } from "./theme.ts";
 import {
   axisLine,
+  axisTicks,
   barRadius,
   barThickness,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartNumber,
@@ -509,15 +511,15 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
     // metà classifica) le righe si stringono e il grafico resta alto otto righe, così la scheda sta
     // in 0,8 schermate con ogni voce.
     const rowHeight = Math.min(theme.chart.row, (8 * theme.chart.row) / Math.max(drawn.length, 1));
-    const barsHeight = Math.round(drawn.length * rowHeight + 55);
+    const barsHeight = Math.round(drawn.length * rowHeight + 55 + theme.chart.fontSize + 2 * theme.chart.labelGap);
     barsNode.style.height = `${barsHeight}px`;
     bars?.resize();
     const barSize = barThickness(theme, barsNode.clientWidth);
     // La riga dell'Italia: una fascia del fondo delle tabelle (--row-italy) larga quanto il
     // grafico, nomi compresi, e un pallino azzurro accanto al nome.
-    const grid = chartGrid(theme, { left: 128, right: 80, containLabel: false });
+    const grid = timeChartGrid(theme, { left: 128, right: 80, containLabel: false });
     const { top: gridTop, bottom: gridBottom } = theme.chart.inset;
-    const band = (barsHeight - gridTop - gridBottom) / Math.max(drawn.length, 1);
+    const band = (barsHeight - gridTop - gridBottom - theme.chart.fontSize - 2 * theme.chart.labelGap) / Math.max(drawn.length, 1);
     const italyRow = drawn.findIndex(row => typeof row !== "number" && row.geo === "IT");
     italyBand = italyRow < 0 ? null : { y: gridTop + italyRow * band, height: band };
     const dot = theme.chart.radius * 2;
@@ -541,7 +543,11 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
         xAxis: {
           type: "value",
           min: Math.min(0, ...drawn.flatMap(row => (typeof row === "number" ? [] : [row.value]))),
-          axisLabel: { show: false },
+          ...timeAxisName(theme, units[state.unit]),
+          splitNumber: 2,
+          axisLine: axisLine(theme),
+          axisTick: { show: true },
+          axisLabel: { ...axisTicks(theme), formatter: (value: number): string => historyAxis().tick(value) },
           splitLine: { show: false }
         },
         // Posizione e nome sono due blocchi a larghezza fissa; la riga di buco è scritta in grigio,
@@ -605,7 +611,7 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
               ...chartName(theme, true),
               formatter: (p: EuropeValueParam): string => {
                 const row = rowOf(p.dataIndex);
-                return row ? format(p.value) + (row.flag ? ` [${row.flag}]` : "") : "";
+                return row ? format(p.value) : "";
               }
             }
           }
@@ -649,12 +655,13 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       animation: false,
       color: [...contextGeos.map(() => theme.contextMark), ...historyGeos.map(geo => historyColor(geo))],
       legend: { show: false },
-      grid: chartGrid(theme, { right: nameRoom + 8 }),
+      grid: timeChartGrid(theme, { right: nameRoom + 8 }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EuropeTooltipParam[]): string => `${escapeHtml(params[0]?.axisValue ?? "")}<br>${tooltipRows(params)}`
       },
       xAxis: {
+        ...timeAxisName(theme, t`Anno`),
         type: "category",
         data: historyYearsList,
         boundaryGap: false,
@@ -737,7 +744,9 @@ export function mountEuropeComparison(root: HTMLElement, wire: EuropeWireSnapsho
       extremes && lastHistoryYear !== undefined
         ? t`Valori Eurostat di oggi. UE-27 tratteggiata; in chiaro gli altri Stati, nominati il più alto e il più basso nel ${lastHistoryYear}.`
         : t`Valori come li pubblica Eurostat oggi; l’UE-27 è tratteggiata.`,
-      shownFlags.length ? t`I punti vuoti sono segnalati dalla fonte (${flagLegend(shownFlags)}).` : ""
+      shownFlags.length
+        ? t`I punti vuoti sono segnalati dalla fonte (${[...new Set(shownFlags.flatMap(row => flagCodes(row.flag)))].map(flags).join("; ")}).`
+        : ""
     ]
       .filter(Boolean)
       .join(" ");

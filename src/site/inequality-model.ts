@@ -18,7 +18,7 @@
 // persona sola e quella di due adulti con due figli sotto i 14 anni. Posizioni, differenze, variazioni
 // in percentuale e medie stimate sono calcoli del portale, e la pagina lo dice dove li mostra.
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { comeVaWords } from "./come-va-model.ts";
 import { COUNTRIES } from "./europe-model.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
@@ -252,10 +252,10 @@ function ratioTexts(t: Translate, locale: string, words: InequalityWords, ratio:
     ? t`L’Italia è ${ordinal(locale, ratio.italy.rank)} a pari merito su ${ratio.rows.length} paesi UE, dal rapporto più alto: posizione calcolata dal portale.`
     : t`L’Italia è ${ordinal(locale, ratio.italy.rank)} su ${ratio.rows.length} paesi UE, dal rapporto più alto: posizione calcolata dal portale.`;
   return {
-    "ineq-ratio-label": t`Rapporto S80/S20 in Italia, ${surveyYears(t, ratio.year)}`,
+    "ineq-ratio-label": t`Reddito del quinto più ricco rispetto al più povero in Italia, ${surveyYears(t, ratio.year)}`,
     "ineq-ratio-value": t`${words.two.format(ratio.italy.value)} volte`,
     "ineq-ratio-note": `${t`Nell’UE-27 il rapporto è ${words.two.format(ratio.eu.value)}.`} ${position}`,
-    "ineq-ratio-title": t`Rapporto S80/S20, ${surveyYears(t, ratio.year)}`,
+    "ineq-ratio-title": t`Reddito del quinto più ricco rispetto al più povero, ${surveyYears(t, ratio.year)}`,
     "ineq-ratio-it-value": words.two.format(ratio.italy.value),
     "ineq-ratio-eu-value": words.two.format(ratio.eu.value),
     "ineq-ratio-scale-high": words.tick.format(ratioLimit(ratio))
@@ -270,10 +270,10 @@ function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigu
   const ratioTo = words.two.format(history.ratioTo);
   const ratio =
     history.ratioTo < history.ratioFrom
-      ? t`Dall’indagine ${from.year} a quella ${to.year} il rapporto S80/S20 è sceso da ${ratioFrom} a ${ratioTo}.`
+      ? t`Dall’indagine ${from.year} a quella ${to.year} il rapporto fra i due quinti è sceso da ${ratioFrom} a ${ratioTo}.`
       : history.ratioTo > history.ratioFrom
-        ? t`Dall’indagine ${from.year} a quella ${to.year} il rapporto S80/S20 è salito da ${ratioFrom} a ${ratioTo}.`
-        : t`Dall’indagine ${from.year} a quella ${to.year} il rapporto S80/S20 è rimasto a ${ratioTo}.`;
+        ? t`Dall’indagine ${from.year} a quella ${to.year} il rapporto fra i due quinti è salito da ${ratioFrom} a ${ratioTo}.`
+        : t`Dall’indagine ${from.year} a quella ${to.year} il rapporto fra i due quinti è rimasto a ${ratioTo}.`;
   // Il verso di una media stimata, a parole: «è salita del 54%», «è scesa del 3%», «è rimasta uguale».
   const move = (value: number | null): string =>
     value === null ? t`non si può confrontare` : value > 0 ? t`è salita del ${value}%` : value < 0 ? t`è scesa del ${Math.abs(value)}%` : t`è rimasta uguale`;
@@ -291,7 +291,7 @@ function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures
     "ineq-shares-value": words.share(shares.values.QU5),
     "ineq-shares-note": t`Al quinto più povero ${words.share(shares.values.QU1)}. Ogni quinto è un quinto delle persone, ordinate per reddito; le cinque quote pubblicate sommano ${words.one.format(shares.sum)}.`,
     "ineq-shares-title": t`Su 100\u00a0€ di reddito disponibile equivalente, ${surveyYears(t, shares.year)}`,
-    "ineq-shares-scale-high": words.money(sharesLimit(shares))
+    "ineq-shares-scale-high": Number.isInteger(sharesLimit(shares)) ? words.money(sharesLimit(shares)) : words.share(sharesLimit(shares))
   };
   QUINTILES.forEach((code, index) => {
     texts[`ineq-share-${String(index + 1)}-value`] = words.share(shares.values[code]);
@@ -335,7 +335,7 @@ function ratioLimit(ratio: RatioFigures): number {
 }
 
 function sharesLimit(shares: SharesFigures): number {
-  return roundedLimit(QUINTILES.map(code => shares.values[code]));
+  return Math.max(100, shares.sum);
 }
 
 // Le larghezze delle barre, per nome di data-lead-width: Italia e UE-27 sulla scala da zero della
@@ -346,12 +346,21 @@ export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<stri
   if (ratio === null || shares === null) return null;
   const [italy, eu] = barWidths([ratio.italy.value, ratio.eu.value], ratioLimit(ratio));
   const widths: Record<string, string> = { "ineq-ratio-it": widthStyle(italy ?? 0), "ineq-ratio-eu": widthStyle(eu ?? 0) };
-  barWidths(
+  const limit = sharesLimit(shares);
+  widths["ineq-share-total"] = widthStyle(barWidths([100], limit)[0] ?? 0);
+  // Le quote pubblicate possono sommare 99,9 o 100,1: nessuna rinormalizzazione e nessun
+  // pezzo tagliato. Il totale resta 100; le parti occupano la loro somma sulla stessa scala.
+  waterfallRows(
+    shares.sum,
     QUINTILES.map(code => shares.values[code]),
-    sharesLimit(shares)
-  ).forEach((width, index) => {
-    widths[`ineq-share-${String(index + 1)}`] = widthStyle(width);
-  });
+    limit
+  )
+    .slice(1, -1)
+    .forEach((part, index) => {
+      const key = `ineq-share-${String(index + 1)}`;
+      widths[key] = widthStyle(part.width);
+      widths[`${key}-offset`] = widthStyle(part.offset);
+    });
   return widths;
 }
 

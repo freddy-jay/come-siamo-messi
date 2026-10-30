@@ -3,7 +3,7 @@
     "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; Italia, UE-27, Francia, Germania e Spagna",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia (tramite ISTAT) e gli altri paesi trasmettono nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) e dell'indagine sulle forze di lavoro (occupati). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-10-29T22:01:17.514Z",
+    "retrievedAt": "2026-10-30T12:30:19.299Z",
     "datasets": [
       {
         "id": "expenditureTotal",
@@ -28,6 +28,30 @@
         "code": "spr_exp_pens",
         "label": "Spesa pensionistica, invalidità",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.DIS.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureAnticipatedOldAge",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, pensioni anticipate",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.AOLD.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditurePartial",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, pensioni parziali",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.PART.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureEarlyReducedCapacity",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, pensionamento anticipato per ridotta capacità lavorativa",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.ERRC.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "expenditureEarlyLabourMarket",
+        "code": "spr_exp_pens",
+        "label": "Spesa pensionistica, pensionamento anticipato per motivi del mercato del lavoro",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.ERLM.TOTAL.MIO_NAC.IT?format=SDMX-CSV"
       },
       {
         "id": "receiptsTotal",
@@ -125,245 +149,417 @@
       "total": 90166000000,
       "oldAge": 64100000000,
       "survivors": 16280000000,
-      "disability": 3266000000
+      "disability": 3266000000,
+      "anticipatedOldAge": 0,
+      "partial": 0,
+      "earlyReducedCapacity": 4829000000,
+      "earlyLabourMarket": 1691000000
     },
     {
       "year": 1991,
       "total": 99935000000,
       "oldAge": 71241000000,
       "survivors": 18144000000,
-      "disability": 3361000000
+      "disability": 3361000000,
+      "anticipatedOldAge": 0,
+      "partial": 0,
+      "earlyReducedCapacity": 5159000000,
+      "earlyLabourMarket": 2030000000
     },
     {
       "year": 1992,
       "total": 111710000000,
       "oldAge": 80158000000,
       "survivors": 20226000000,
-      "disability": 3665000000
+      "disability": 3665000000,
+      "anticipatedOldAge": 0,
+      "partial": 0,
+      "earlyReducedCapacity": 5461000000,
+      "earlyLabourMarket": 2200000000
     },
     {
       "year": 1993,
       "total": 118755000000,
       "oldAge": 85489000000,
       "survivors": 21628000000,
-      "disability": 4286000000
+      "disability": 4286000000,
+      "anticipatedOldAge": 0,
+      "partial": 0,
+      "earlyReducedCapacity": 5263000000,
+      "earlyLabourMarket": 2089000000
     },
     {
       "year": 1994,
       "total": 127881000000,
       "oldAge": 91857000000,
       "survivors": 23922000000,
-      "disability": 4534000000
+      "disability": 4534000000,
+      "anticipatedOldAge": 0,
+      "partial": 0,
+      "earlyReducedCapacity": 5540000000,
+      "earlyLabourMarket": 2028000000
     },
     {
       "year": 1995,
       "total": 132456000000,
       "oldAge": 68167000000,
       "survivors": 23615000000,
-      "disability": 7014000000
+      "disability": 7014000000,
+      "anticipatedOldAge": 31140000000,
+      "partial": 0,
+      "earlyReducedCapacity": 419000000,
+      "earlyLabourMarket": 2101000000
     },
     {
       "year": 1996,
       "total": 144881000000,
       "oldAge": 78727000000,
       "survivors": 26737000000,
-      "disability": 7364000000
+      "disability": 7364000000,
+      "anticipatedOldAge": 29472000000,
+      "partial": 0,
+      "earlyReducedCapacity": 493000000,
+      "earlyLabourMarket": 2088000000
     },
     {
       "year": 1997,
       "total": 156538000000,
       "oldAge": 85035000000,
       "survivors": 28737000000,
-      "disability": 8033000000
+      "disability": 8033000000,
+      "anticipatedOldAge": 32127000000,
+      "partial": 0,
+      "earlyReducedCapacity": 647000000,
+      "earlyLabourMarket": 1959000000
     },
     {
       "year": 1998,
       "total": 158178000000,
       "oldAge": 88715000000,
       "survivors": 28112000000,
-      "disability": 7320000000
+      "disability": 7320000000,
+      "anticipatedOldAge": 31840000000,
+      "partial": 0,
+      "earlyReducedCapacity": 571000000,
+      "earlyLabourMarket": 1620000000
     },
     {
       "year": 1999,
       "total": 167193000000,
       "oldAge": 93370000000,
       "survivors": 30189000000,
-      "disability": 7627000000
+      "disability": 7627000000,
+      "anticipatedOldAge": 34128000000,
+      "partial": 0,
+      "earlyReducedCapacity": 638000000,
+      "earlyLabourMarket": 1241000000
     },
     {
       "year": 2000,
       "total": 171274000000,
       "oldAge": 97133000000,
       "survivors": 30049000000,
-      "disability": 7152000000
+      "disability": 7152000000,
+      "anticipatedOldAge": 35475000000,
+      "partial": 0,
+      "earlyReducedCapacity": 547000000,
+      "earlyLabourMarket": 918000000
     },
     {
       "year": 2001,
       "total": 178874000000,
       "oldAge": 101802000000,
       "survivors": 31466000000,
-      "disability": 7042000000
+      "disability": 7042000000,
+      "anticipatedOldAge": 37110000000,
+      "partial": 0,
+      "earlyReducedCapacity": 598000000,
+      "earlyLabourMarket": 856000000
     },
     {
       "year": 2002,
       "total": 188663000000,
       "oldAge": 106707000000,
       "survivors": 32834000000,
-      "disability": 8469000000
+      "disability": 8469000000,
+      "anticipatedOldAge": 38740000000,
+      "partial": 0,
+      "earlyReducedCapacity": 721000000,
+      "earlyLabourMarket": 1192000000
     },
     {
       "year": 2003,
       "total": 195708000000,
       "oldAge": 111632000000,
       "survivors": 33763000000,
-      "disability": 8063000000
+      "disability": 8063000000,
+      "anticipatedOldAge": 40242000000,
+      "partial": 0,
+      "earlyReducedCapacity": 708000000,
+      "earlyLabourMarket": 1300000000
     },
     {
       "year": 2004,
       "total": 203269000000,
       "oldAge": 116151000000,
       "survivors": 34919000000,
-      "disability": 7755000000
+      "disability": 7755000000,
+      "anticipatedOldAge": 42417000000,
+      "partial": 0,
+      "earlyReducedCapacity": 689000000,
+      "earlyLabourMarket": 1338000000
     },
     {
       "year": 2005,
       "total": 210038000000,
       "oldAge": 120270000000,
       "survivors": 36062000000,
-      "disability": 7529000000
+      "disability": 7529000000,
+      "anticipatedOldAge": 44109000000,
+      "partial": 0,
+      "earlyReducedCapacity": 690000000,
+      "earlyLabourMarket": 1378000000
     },
     {
       "year": 2006,
       "total": 217160000000,
       "oldAge": 124624000000,
       "survivors": 36778000000,
-      "disability": 7533000000
+      "disability": 7533000000,
+      "anticipatedOldAge": 45957000000,
+      "partial": 0,
+      "earlyReducedCapacity": 692000000,
+      "earlyLabourMarket": 1576000000
     },
     {
       "year": 2007,
       "total": 225104000000,
       "oldAge": 130911000000,
       "survivors": 37613000000,
-      "disability": 7637000000
+      "disability": 7637000000,
+      "anticipatedOldAge": 46877000000,
+      "partial": 0,
+      "earlyReducedCapacity": 715000000,
+      "earlyLabourMarket": 1351000000
     },
     {
       "year": 2008,
       "total": 233841000000,
       "oldAge": 137228000000,
       "survivors": 38500000000,
-      "disability": 7914000000
+      "disability": 7914000000,
+      "anticipatedOldAge": 48027000000,
+      "partial": 0,
+      "earlyReducedCapacity": 733000000,
+      "earlyLabourMarket": 1439000000
     },
     {
       "year": 2009,
       "total": 243066000000,
       "oldAge": 144212000000,
       "survivors": 40059000000,
-      "disability": 8359000000
+      "disability": 8359000000,
+      "anticipatedOldAge": 48180000000,
+      "partial": 0,
+      "earlyReducedCapacity": 752000000,
+      "earlyLabourMarket": 1504000000
     },
     {
       "year": 2010,
       "total": 248597000000,
       "oldAge": 149135000000,
       "survivors": 40583000000,
-      "disability": 8069000000
+      "disability": 8069000000,
+      "anticipatedOldAge": 48491000000,
+      "partial": 0,
+      "earlyReducedCapacity": 750000000,
+      "earlyLabourMarket": 1569000000
     },
     {
       "year": 2011,
       "total": 254347000000,
       "oldAge": 156340000000,
       "survivors": 41171000000,
-      "disability": 7700000000
+      "disability": 7700000000,
+      "anticipatedOldAge": 47099000000,
+      "partial": 0,
+      "earlyReducedCapacity": 709000000,
+      "earlyLabourMarket": 1328000000
     },
     {
       "year": 2012,
       "total": 260102000000,
       "oldAge": 163679000000,
       "survivors": 42070000000,
-      "disability": 9824000000
+      "disability": 9824000000,
+      "anticipatedOldAge": 42632000000,
+      "partial": 0,
+      "earlyReducedCapacity": 657000000,
+      "earlyLabourMarket": 1240000000
     },
     {
       "year": 2013,
       "total": 265657000000,
       "oldAge": 173092000000,
       "survivors": 43147000000,
-      "disability": 10048000000
+      "disability": 10048000000,
+      "anticipatedOldAge": 37646000000,
+      "partial": 0,
+      "earlyReducedCapacity": 645000000,
+      "earlyLabourMarket": 1079000000
     },
     {
       "year": 2014,
       "total": 267592000000,
       "oldAge": 179589000000,
       "survivors": 43544000000,
-      "disability": 10194000000
+      "disability": 10194000000,
+      "anticipatedOldAge": 32428000000,
+      "partial": 0,
+      "earlyReducedCapacity": 634000000,
+      "earlyLabourMarket": 1203000000
     },
     {
       "year": 2015,
       "total": 271890000000,
       "oldAge": 186235000000,
       "survivors": 43872000000,
-      "disability": 10277000000
+      "disability": 10277000000,
+      "anticipatedOldAge": 29362000000,
+      "partial": 0,
+      "earlyReducedCapacity": 666000000,
+      "earlyLabourMarket": 1478000000
     },
     {
       "year": 2016,
       "total": 271484000000,
       "oldAge": 189212000000,
       "survivors": 43671000000,
-      "disability": 10427000000
+      "disability": 10427000000,
+      "anticipatedOldAge": 25998000000,
+      "partial": 0,
+      "earlyReducedCapacity": 587000000,
+      "earlyLabourMarket": 1589000000
     },
     {
       "year": 2017,
       "total": 274178000000,
       "oldAge": 193511000000,
       "survivors": 43826000000,
-      "disability": 10299000000
+      "disability": 10299000000,
+      "anticipatedOldAge": 24273000000,
+      "partial": 0,
+      "earlyReducedCapacity": 577000000,
+      "earlyLabourMarket": 1692000000
     },
     {
       "year": 2018,
       "total": 279234000000,
       "oldAge": 197293000000,
       "survivors": 44123000000,
-      "disability": 10471000000
+      "disability": 10471000000,
+      "anticipatedOldAge": 24835000000,
+      "partial": 0,
+      "earlyReducedCapacity": 560000000,
+      "earlyLabourMarket": 1952000000
     },
     {
       "year": 2019,
       "total": 285612000000,
       "oldAge": 189689000000,
       "survivors": 44393000000,
-      "disability": 10652000000
+      "disability": 10652000000,
+      "anticipatedOldAge": 38279000000,
+      "partial": 0,
+      "earlyReducedCapacity": 501000000,
+      "earlyLabourMarket": 2098000000
     },
     {
       "year": 2020,
       "total": 292692000000,
       "oldAge": 196026000000,
       "survivors": 44749000000,
-      "disability": 10973000000
+      "disability": 10973000000,
+      "anticipatedOldAge": 38582000000,
+      "partial": 0,
+      "earlyReducedCapacity": 480000000,
+      "earlyLabourMarket": 1882000000
     },
     {
       "year": 2021,
       "total": 298337000000,
       "oldAge": 201284000000,
       "survivors": 44869000000,
-      "disability": 11614000000
+      "disability": 11614000000,
+      "anticipatedOldAge": 38384000000,
+      "partial": null,
+      "earlyReducedCapacity": 460000000,
+      "earlyLabourMarket": 1726000000,
+      "flags": {
+        "oldAge": "p",
+        "survivors": "p",
+        "disability": "p",
+        "anticipatedOldAge": "p",
+        "earlyReducedCapacity": "p",
+        "earlyLabourMarket": "p"
+      }
     },
     {
       "year": 2022,
       "total": 309254000000,
       "oldAge": 211575000000,
       "survivors": 46052000000,
-      "disability": 11828000000
+      "disability": 11828000000,
+      "anticipatedOldAge": 37822000000,
+      "partial": null,
+      "earlyReducedCapacity": 438000000,
+      "earlyLabourMarket": 1539000000,
+      "flags": {
+        "oldAge": "p",
+        "survivors": "p",
+        "disability": "p",
+        "anticipatedOldAge": "p",
+        "earlyReducedCapacity": "p",
+        "earlyLabourMarket": "p"
+      }
     },
     {
       "year": 2023,
       "total": 331851000000,
       "oldAge": 230094000000,
       "survivors": 49184000000,
-      "disability": 12681000000
+      "disability": 12681000000,
+      "anticipatedOldAge": 37885000000,
+      "partial": null,
+      "earlyReducedCapacity": 447000000,
+      "earlyLabourMarket": 1560000000,
+      "flags": {
+        "oldAge": "p",
+        "survivors": "p",
+        "disability": "p",
+        "anticipatedOldAge": "p",
+        "earlyReducedCapacity": "p",
+        "earlyLabourMarket": "p"
+      }
     },
     {
       "year": 2024,
       "total": 350367000000,
       "oldAge": 246052000000,
       "survivors": 51839000000,
-      "disability": 13503000000
+      "disability": 13503000000,
+      "anticipatedOldAge": 37027000000,
+      "partial": null,
+      "earlyReducedCapacity": 442000000,
+      "earlyLabourMarket": 1504000000,
+      "flags": {
+        "oldAge": "p",
+        "survivors": "p",
+        "disability": "p",
+        "anticipatedOldAge": "p",
+        "earlyReducedCapacity": "p",
+        "earlyLabourMarket": "p"
+      }
     }
   ],
   "receipts": [

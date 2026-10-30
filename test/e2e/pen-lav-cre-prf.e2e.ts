@@ -4,6 +4,7 @@
 // non si scrivono a mano: la prossima sincronizzazione li cambia. Gli strumenti di misura comuni stanno in
 // harness.ts; qui ci sono solo i comandi di queste pagine.
 import assert from "node:assert/strict";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
@@ -12,7 +13,7 @@ import { quarterPeriod } from "../../src/site/come-va-model.ts";
 import type { Period } from "../../src/site/come-va-model.ts";
 import { EN } from "../../src/site/i18n/en.ts";
 import { translator } from "../../src/site/leads.ts";
-import { pensionsTexts } from "../../src/site/pensions-model.ts";
+import { pensionsTexts, SPENDING_CATEGORIES } from "../../src/site/pensions-model.ts";
 import { numberFormat } from "../../src/site/text.ts";
 import { isComeVaSnapshot, isPensionsSnapshot } from "../../src/site/types.ts";
 import type { ComeVaSnapshot, Government, PensionsSnapshot, Translate } from "../../src/site/types.ts";
@@ -276,26 +277,42 @@ check(
   }
 );
 
-check(
-  run,
-  "PEN-38",
-  "/pensioni: domanda 3, il totale e le tre categorie ufficiali sulla stessa scala, la somma e il resto detti calcoli del portale",
-  async ({ open }) => {
-    const page = await open(PEN_PATH, { width: 1280, height: 900 });
-    const card = page.locator("#composizione");
-    const row = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
-    const covered = row.oldAge + row.survivors + row.disability;
-    const billions = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} mld €`;
-    assert.equal(norm(await card.locator(".playground-answer b").innerText()), norm(billions(covered)));
-    const note = norm(await card.locator(".playground-answer small").innerText());
-    assert.ok(note.includes(norm(billions(row.total))) && note.includes(norm(billions(row.total - covered))), note);
-    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Totale pensioni", "Vecchiaia", "Superstiti", "Invalidità"]);
-    const callout = norm(await card.locator(".card-callout").innerText());
-    assert.match(callout, /calcoli del portale/);
-    assert.match(callout, /(?:non lo attribuisce a nessuna categoria|al resto non attribuiamo una categoria)/);
-    assert.doesNotMatch(norm(await card.innerText()), /anticipat|prepensionament|altre pensioni/i, "il resto non prende un nome");
-  }
-);
+check(run, "PEN-38", "/pensioni: domanda 3, categorie pubblicate leggibili, offset e precisione della fonte, mancanti nei dettagli", async ({ open }) => {
+  const page = await open(PEN_PATH, { width: 1280, height: 900 });
+  const card = page.locator("#composizione");
+  const row = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
+  const parts = SPENDING_CATEGORIES.flatMap(key => (row[key] === null ? [] : [row[key]]));
+  const covered = parts.reduce<number>((sum, value) => sum + value, 0);
+  assert.equal(norm(await card.locator(".playground-answer b").innerText()), penText("it", "pens-mix-value"));
+  assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-mix-note"));
+  assert.deepEqual((await card.locator(".bar-row:visible .bar-row-name").allInnerTexts()).map(norm), [
+    "Totale pensioni",
+    "Vecchiaia",
+    "Superstiti",
+    "Pensioni anticipate",
+    "Invalidità",
+    "Anticipo per motivi di lavoro",
+    "Anticipo per capacità lavorativa ridotta"
+  ]);
+  const amount = numberFormat("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  assert.deepEqual((await card.locator(".bar-row:visible .bar-row-figure").allInnerTexts()).map(norm), [
+    `${amount.format(row.total / 1e9)} mld €`,
+    ...parts.map(value => `${amount.format(value / 1e9)} mld €`)
+  ]);
+  assert.doesNotMatch(
+    norm(await card.locator(".bar-rows").innerText()),
+    /\((?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|p)\)|n\.d\./,
+    "niente codici o abbreviazioni nel grafico"
+  );
+  await assertComposition(card.locator(".bar-rows"), row.total, parts);
+  const callout = norm(await card.locator(".card-callout").innerText());
+  assert.match(callout, /provvisori/, "la nota è detta in parole una volta sola");
+  assert.equal(covered, row.total, "i sei importi pubblicati riconciliano al totale; PART resta mancante");
+  await card.locator("details.card-details > summary").click();
+  assert.equal(await card.locator('[data-pensions-table="mix"] tbody tr').count(), 10, "totale, sette categorie, somma e differenza");
+  const missing = card.locator('[data-pensions-table="mix"] tbody tr', { hasText: "Pensioni parziali" });
+  assert.match(norm(await missing.innerText()), /non (?:pubblicat|disponibil)/i, "la categoria senza dato resta nei dettagli, scritta per esteso");
+});
 
 check(
   run,
@@ -350,10 +367,12 @@ check(
     const row = must(pensions.receipts.at(-1), "ultimo anno delle entrate");
     const share = (value: number): string => `${FORMATS.it.one.format((value / row.total) * 100)}%`;
     const figures = (await card.locator(".bar-row-figure").allInnerTexts()).map(norm);
-    assert.equal(figures.length, 3);
+    assert.equal(figures.length, 4);
+    assert.ok(must(figures[0], "totale").startsWith("100%"));
     [row.contributions, row.generalGovernment, row.other].forEach((value, index) => {
-      assert.ok(must(figures[index], "riga").startsWith(share(value)), `riga ${String(index + 1)}: ${must(figures[index], "riga")}`);
+      assert.ok(must(figures[index + 1], "riga").startsWith(share(value)), `riga ${String(index + 1)}: ${must(figures[index + 1], "riga")}`);
     });
+    await assertComposition(card.locator(".bar-rows"), row.total, [row.contributions, row.generalGovernment, row.other]);
     assert.match(norm(await card.locator(".card-callout").innerText()), /non solo delle pensioni/);
   }
 );
@@ -401,7 +420,9 @@ for (const lang of LANGS) {
     await openAllDetails(page);
     const text = norm(await page.locator("main").innerText());
     const causes = lang === "it" ? /per colpa|grazie a|a causa|covid|pandemi|crisi|riforma/i : /because of|thanks to|due to|covid|pandemic|crisis|reform/i;
-    assert.doesNotMatch(text, causes, "nessuna causa");
+    // «due to» appartiene al nome ufficiale di una categoria, non a una spiegazione del portale.
+    const withoutOfficialCategory = text.replaceAll("Early retirement benefit due to reduced capacity to work", "");
+    assert.doesNotMatch(withoutOfficialCategory, causes, "nessuna causa fuori dal nome ufficiale della categoria");
     const funding =
       lang === "it"
         ? /occupati per (ogni )?pensionato|lavorano per (ogni )?pensionato|pagano le pensioni/i
@@ -714,12 +735,11 @@ check(
     const inactive = round1(100 - active);
     assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
     assert.equal(await readText(card.locator(".playground-answer b")), FORMATS.it.one.format(round1(looking + inactive)));
-    assert.deepEqual(
-      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
-      [employed, looking, inactive].map(value => FORMATS.it.one.format(value))
-    );
-    const shares = await barShares(card.locator(".answer-bars"));
-    assert.ok(Math.abs(shares.reduce((sum, share) => sum + share, 0) - 100) < 1.5, `le tre barre riempiono una riga: ${shares.join(", ")}`);
+    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [
+      "100",
+      ...[employed, looking, inactive].map(value => FORMATS.it.one.format(value))
+    ]);
+    await assertComposition(card.locator(".answer-bars"), 100, [employed, looking, inactive]);
     const callout = card.locator(".card-callout");
     assert.ok(await callout.isVisible(), "il limite si vede senza aprire i dettagli");
     const denominator = await readText(callout);
@@ -903,7 +923,13 @@ check(run, "CRE-19", "domanda 1: la cifra è la crescita dell'Italia; Italia e U
   const track = must(await card.locator(".bar-row-track").first().boundingBox(), "la riga").width;
   const [italyWidth = 0, euWidth = 0] = widths;
   const ratio = growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end) / growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end);
-  assert.ok(Math.abs(Math.max(...widths) - track) <= 1, "la barra più lunga riempie la riga");
+  const limit = Number.parseFloat(await readText(card.locator('[data-lead="growth-pair-scale-high"]')));
+  const values = [growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end), growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end)];
+  assert.equal(await readText(card.locator('[data-lead="growth-pair-scale-low"]')), "0");
+  values.forEach((value, index) => {
+    const expected = Math.round((value / limit) * 1000) / 10;
+    assert.ok(Math.abs(must(widths[index], "larghezza") - (track * expected) / 100) <= 1, "barra sulla scala numerica dichiarata");
+  });
   assert.ok(Math.abs(italyWidth / euWidth - ratio) < 0.02, `le due barre stanno nel rapporto dei valori (${String(italyWidth)} / ${String(euWidth)})`);
 });
 
@@ -1417,7 +1443,7 @@ check(run, "PRF-06", "le variazioni della pressione fiscale sono in punti, non i
 check(
   run,
   "PRF-16",
-  "domanda 5: le imposte sui redditi delle società di cinque paesi nello stesso anno, con il segno dei dati provvisori e il limite di lettura visibile",
+  "domanda 5: cinque paesi nello stesso anno, valori puliti nel grafico, provvisorietà spiegata e flag conservati nei dettagli",
   async ({ open }) => {
     const block = comeVa.corporateTaxes;
     const geos = ["IT", "DE", "FR", "ES", "EU27_2020"] as const;
@@ -1429,7 +1455,9 @@ check(
     const italy = must(block.series.IT[index], "Italia");
     assert.equal(await readText(card.locator(".playground-answer b")), `${prfPercent(italy)} del PIL`);
     assert.ok((await readText(card.locator(".playground-answer span"))).endsWith(year));
-    const expected = geos
+    const expected = geos.map(geo => FORMATS.it.one.format(must(block.series[geo][index], geo))).sort();
+    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm).sort(), expected, "i cinque valori ufficiali senza flag nel grafico");
+    const expectedDetailValues = geos
       .map(geo => {
         const value = must(block.series[geo][index], geo);
         const flag = block.flags[geo][year] ?? "";
@@ -1437,16 +1465,27 @@ check(
         return flag ? `${figure} (${flag})` : figure;
       })
       .sort();
-    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm).sort(), expected, "i cinque valori, con il loro flag");
     assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "una barra sola in primario");
     const provisional = geos.filter(geo => (block.flags[geo][year] ?? "").includes("p"));
     const caption = await readText(card.locator(".card-caption"));
-    assert.ok(provisional.length ? caption.startsWith("Dato provvisorio (p)") : caption.startsWith("Nessuno dei"), caption);
+    assert.ok(provisional.length ? caption.startsWith("Dato provvisorio secondo Eurostat:") : caption.startsWith("Nessuno dei"), caption);
+    const countryNames = { IT: "Italia", DE: "Germania", FR: "Francia", ES: "Spagna", EU27_2020: "UE-27" };
+    for (const geo of provisional) assert.ok(caption.includes(countryNames[geo]), `la nota nomina ${countryNames[geo]}`);
+    assert.doesNotMatch(caption, /\([pde]\)/, "la qualità è spiegata senza flag tecnici");
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
-    assert.match(await readText(callout), /D51B_C2/);
+    assert.doesNotMatch(await readText(callout), /D51B_C2/, "il codice della fonte resta nei dettagli");
+    assert.match(await readText(callout), /plusvalenze comprese/, "resta il perimetro delle imposte confrontate");
     assert.match(await readText(callout), /non è l’aliquota/);
-    assert.equal(await card.locator('[data-tax-table="corporate"] tbody tr').count(), 5);
+    const table = card.locator('[data-tax-table="corporate"]');
+    assert.equal(await table.locator("tbody tr").count(), 5);
+    await card.locator("details > summary").click();
+    assert.deepEqual(
+      (await table.locator("tbody tr td:last-child").allInnerTexts()).map(norm).sort(),
+      expectedDetailValues,
+      "la tabella conserva valori e flag ufficiali"
+    );
+    assert.match(await readText(table), /D51B_C2/, "il codice della fonte è consultabile nei dettagli");
   }
 );
 

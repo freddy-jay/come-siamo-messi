@@ -33,6 +33,10 @@ type PensionSeriesId =
   | "expenditureOldAge"
   | "expenditureSurvivors"
   | "expenditureDisability"
+  | "expenditureAnticipatedOldAge"
+  | "expenditurePartial"
+  | "expenditureEarlyReducedCapacity"
+  | "expenditureEarlyLabourMarket"
   | "receiptsTotal"
   | "receiptsContributions"
   | "receiptsGeneralGovernment"
@@ -65,7 +69,7 @@ export interface EurostatObservation {
 // I valori di una colonna, indicizzati per anno. I flag di qualità entrano nello snapshot per la
 // quota sul PIL, per i paesi del confronto e per le due serie di workersAndPensioners (vedi
 // FlagsByYear): la pagina dice quando un valore è provvisorio, stimato o di definizione nazionale, e
-// non inventa una nota dove Eurostat non la mette. Spesa ed entrate in euro restano senza flag.
+// non inventa una nota dove Eurostat non la mette. Anche la spesa conserva i flag per categoria.
 export type SeriesByYear = Readonly<Record<number, number>>;
 
 // I flag di una colonna, per anno: solo gli anni che ne hanno uno.
@@ -116,6 +120,20 @@ export const SOURCE_DATASETS = [
   { id: "expenditureOldAge", code: "spr_exp_pens", key: "A.OLD.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, vecchiaia" },
   { id: "expenditureSurvivors", code: "spr_exp_pens", key: "A.SRV.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, superstiti" },
   { id: "expenditureDisability", code: "spr_exp_pens", key: "A.DIS.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, invalidità" },
+  { id: "expenditureAnticipatedOldAge", code: "spr_exp_pens", key: "A.AOLD.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, pensioni anticipate" },
+  { id: "expenditurePartial", code: "spr_exp_pens", key: "A.PART.TOTAL.MIO_NAC.IT", label: "Spesa pensionistica, pensioni parziali" },
+  {
+    id: "expenditureEarlyReducedCapacity",
+    code: "spr_exp_pens",
+    key: "A.ERRC.TOTAL.MIO_NAC.IT",
+    label: "Spesa pensionistica, pensionamento anticipato per ridotta capacità lavorativa"
+  },
+  {
+    id: "expenditureEarlyLabourMarket",
+    code: "spr_exp_pens",
+    key: "A.ERLM.TOTAL.MIO_NAC.IT",
+    label: "Spesa pensionistica, pensionamento anticipato per motivi del mercato del lavoro"
+  },
   { id: "receiptsTotal", code: "spr_rec_sumt", key: "A.TOTAL.MIO_NAC.IT", label: "Entrate della protezione sociale, totale" },
   { id: "receiptsContributions", code: "spr_rec_sumt", key: "A.SCO.MIO_NAC.IT", label: "Entrate della protezione sociale, contributi sociali" },
   { id: "receiptsGeneralGovernment", code: "spr_rec_sumt", key: "A.GOV_GEN.MIO_NAC.IT", label: "Entrate della protezione sociale, fiscalità generale" },
@@ -236,13 +254,45 @@ function requireRows<Row>(rows: readonly Row[], what: string): readonly Row[] {
   return rows;
 }
 
+// Conserva l'anno del totale anche quando una categoria non è pubblicata. Un dato mancante
+// non diventa zero e non fa arretrare tutta la composizione all'ultimo anno completo.
 function toExpenditureRow(row: MergedYearRow): PensionExpenditureRow | null {
   const total = numberColumn(row, "total");
-  const oldAge = numberColumn(row, "oldAge");
-  const survivors = numberColumn(row, "survivors");
-  const disability = numberColumn(row, "disability");
-  if (total === undefined || oldAge === undefined || survivors === undefined || disability === undefined) return null;
-  return { year: row.year, total, oldAge, survivors, disability };
+  if (total === undefined) return null;
+  return {
+    year: row.year,
+    total,
+    oldAge: numberColumn(row, "oldAge") ?? null,
+    survivors: numberColumn(row, "survivors") ?? null,
+    disability: numberColumn(row, "disability") ?? null,
+    anticipatedOldAge: numberColumn(row, "anticipatedOldAge") ?? null,
+    partial: numberColumn(row, "partial") ?? null,
+    earlyReducedCapacity: numberColumn(row, "earlyReducedCapacity") ?? null,
+    earlyLabourMarket: numberColumn(row, "earlyLabourMarket") ?? null
+  };
+}
+
+// Le sette categorie sono additive per la spesa (ESSPROS), non per i beneficiari.
+// Fonte: https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/36405.pdf
+const EXPENDITURE_COLUMNS = {
+  total: "expenditureTotal",
+  oldAge: "expenditureOldAge",
+  survivors: "expenditureSurvivors",
+  disability: "expenditureDisability",
+  anticipatedOldAge: "expenditureAnticipatedOldAge",
+  partial: "expenditurePartial",
+  earlyReducedCapacity: "expenditureEarlyReducedCapacity",
+  earlyLabourMarket: "expenditureEarlyLabourMarket"
+} as const;
+
+export function buildExpenditure(seriesByMeasure: PensionSeriesByMeasure): readonly PensionExpenditureRow[] {
+  const series = Object.entries(EXPENDITURE_COLUMNS).map(([column, id]) => ({ column, rows: seriesFor(seriesByMeasure, id) }));
+  const flags = Object.fromEntries(series.map(({ column, rows }) => [column, seriesFlags(rows)]));
+  const columns = Object.fromEntries(series.map(({ column, rows }) => [column, seriesToRows(rows, { scale: 1_000_000 })]));
+  return requireRows(keepComplete(mergeYearRows(columns), toExpenditureRow), "la spesa pensionistica").map(row => {
+    const flagsOfYear = flagsForYear(flags, row.year);
+    return flagsOfYear === undefined ? row : { ...row, flags: flagsOfYear };
+  });
 }
 
 function toReceiptsRow(row: MergedYearRow): PensionReceiptsRow | null {
@@ -341,18 +391,7 @@ export function buildWorkersAndPensioners(seriesByMeasure: PensionSeriesByMeasur
 }
 
 export function buildSnapshot(seriesByMeasure: PensionSeriesByMeasure): PensionsSnapshot {
-  const expenditure = requireRows(
-    keepComplete(
-      mergeYearRows({
-        total: seriesToRows(seriesFor(seriesByMeasure, "expenditureTotal"), { scale: 1_000_000 }),
-        oldAge: seriesToRows(seriesFor(seriesByMeasure, "expenditureOldAge"), { scale: 1_000_000 }),
-        survivors: seriesToRows(seriesFor(seriesByMeasure, "expenditureSurvivors"), { scale: 1_000_000 }),
-        disability: seriesToRows(seriesFor(seriesByMeasure, "expenditureDisability"), { scale: 1_000_000 })
-      }),
-      toExpenditureRow
-    ),
-    "la spesa pensionistica"
-  );
+  const expenditure = buildExpenditure(seriesByMeasure);
   const receipts = requireRows(
     keepComplete(
       mergeYearRows({

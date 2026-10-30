@@ -914,12 +914,19 @@ export interface PensionsCoverage {
   readonly latestYear: number;
 }
 
+// Le sette categorie ESSPROS sono componenti della spesa, non conteggi di beneficiari.
+// null significa valore non pubblicato: PART manca dal 2021, mentre prima era zero.
 export interface PensionExpenditureRow {
   readonly year: number;
   readonly total: number;
-  readonly oldAge: number;
-  readonly survivors: number;
-  readonly disability: number;
+  readonly oldAge: number | null;
+  readonly survivors: number | null;
+  readonly disability: number | null;
+  readonly anticipatedOldAge: number | null;
+  readonly partial: number | null;
+  readonly earlyReducedCapacity: number | null;
+  readonly earlyLabourMarket: number | null;
+  readonly flags?: EurostatFlags;
 }
 
 export interface PensionReceiptsRow {

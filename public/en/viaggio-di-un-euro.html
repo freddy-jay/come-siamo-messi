@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
               <li class="bar-row bar-row-static"><span class="bar-row-name">VAT and excise in the basket</span><span class="bar-row-figure" data-lead="journey-step-consumption">−€8</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-consumption" style="width:45%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-consumption" style="width:8%"></span></span><span class="waterfall-left" data-lead="journey-left-consumption">€45 left</span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name">Goods and services in the basket</span><span class="bar-row-figure" data-lead="journey-step-goods">€45</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="journey-bar-goods" style="width:45%"></span></span></li>
             </ol>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span>€100</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Euros per €100 of labour cost</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>€100</span></p></div>
           </div>
           <p class="card-caption">One scale, from €0 to €100. Each outflow starts from what was left after the row above; the last row starts again from zero and shows what is left in the basket. Employer contributions, VAT and excise, shares per 100 and rounding are the portal’s calculations on Eurostat data.</p>
           <details class="card-details" id="viaggio-dettagli">
@@ -114,7 +114,7 @@
                 <tr><th scope="row">How net pay is spent</th><td>All in the average basket, with the weight VAT and excise have, on average, in household consumption</td></tr>
               </tbody>
             </table>
-            <p class="card-caption" data-lead="journey-pay-caption">Eurostat case P1_NCH_AW100, 2025: a single person without children on 100% of the average wage, in the tax model the European Commission uses to compare countries. The portal scales these amounts to €100 to show the shares.</p>
+            <p class="card-caption" data-lead="journey-pay-caption">Eurostat case, 2025: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.</p>
             <details class="card-details" id="stipendio-medio-dettagli">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, earn_nt_net. Average pay is the average gross pay of people working in industry and services (NACE sections B to N; C to K until 2007). The page’s case takes 100% of it for a single person without children; Eurostat also publishes 67% and 167%, in the table below, and a couple with two children, which the page does not use: child allowances do not come from labour cost, and on the same €100 its answer would not compare with the others. Until 2023 the estimates are the OECD’s, from 2024 the Commission’s Joint Research Centre’s (EUROMOD): Eurostat flags 2024 as a break in series, and the page does not compare years from the two models.</p><div data-journey-table="cases"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table" target="_blank" rel="noreferrer">Eurostat, earn_nt_net&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -124,21 +124,21 @@
         <li class="thread-step" id="carrelli">
           <p class="thread-question">Question 3 of 3</p>
           <h2 id="carrelli-title">How much is left in different baskets?</h2>
-          <article class="analysis-card step-card" aria-labelledby="carrelli-title">
-            <div class="playground-answer"><div><span data-lead="journey-baskets-label">Goods and services per €100 of labour cost, average wage, 2025, five baskets</span><b data-lead="journey-baskets-value">From 21.3 to €50.5</b><small data-lead="journey-baskets-note">The highest value with bread and milk, the lowest with petrol only. With average spending, €44.6: the basket of the first question without rounding to whole euros.</small></div></div>
-            <p class="card-callout">Bread and milk and petrol only are extreme scenarios of the model: all of net pay spent on one thing. They are not observed household habits.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="carrelli-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="journey-baskets-label">Goods and services per €100 of labour cost, average wage, 2025, five baskets</span><b data-lead="journey-baskets-value">From 21.3 to €50.5</b><small data-lead="journey-baskets-note">The highest value with bread and milk, the lowest with petrol only. With average spending, €44.6: the basket of the first question without rounding to whole euros.</small></div></div>
+            <p class="card-callout">Bread and milk and petrol only are extreme scenarios of the model: all of net pay spent on one thing. They are not observed household habits.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="journey-baskets-title">Goods and services left per €100 of labour cost, average wage, 2025, from the highest value to the lowest</h3>
               <ol class="bar-rows answer-bars" aria-label="Goods and services left per €100 of labour cost in five baskets, from the highest value to the lowest, on the same scale starting at zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-1-name">Bread and milk</span><span class="bar-row-figure" data-lead="journey-basket-1-value">€50.5</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-1" style="width:84.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-2-name">Café and restaurant</span><span class="bar-row-figure" data-lead="journey-basket-2-value">€47.7</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-2" style="width:79.6%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-3-name">Average spending</span><span class="bar-row-figure" data-lead="journey-basket-3-value">€44.6</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-3" style="width:74.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-4-name">Clothes and a phone</span><span class="bar-row-figure" data-lead="journey-basket-4-value">€43.1</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-4" style="width:71.8%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-5-name">Petrol only</span><span class="bar-row-figure" data-lead="journey-basket-5-value">€21.3</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-5" style="width:35.4%"></span></span></li>
+                <li data-lead-class="journey-basket-1-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-1-name">Bread and milk</span><span class="bar-row-figure" data-lead="journey-basket-1-value">€50.5</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-1" style="width:84.2%"></span></span></li>
+                <li data-lead-class="journey-basket-2-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-2-name">Café and restaurant</span><span class="bar-row-figure" data-lead="journey-basket-2-value">€47.7</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-2" style="width:79.6%"></span></span></li>
+                <li data-lead-class="journey-basket-3-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-3-name">Average spending</span><span class="bar-row-figure" data-lead="journey-basket-3-value">€44.6</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-3" style="width:74.3%"></span></span></li>
+                <li data-lead-class="journey-basket-4-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-4-name">Clothes and a phone</span><span class="bar-row-figure" data-lead="journey-basket-4-value">€43.1</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-4" style="width:71.8%"></span></span></li>
+                <li data-lead-class="journey-basket-5-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-5-name">Petrol only</span><span class="bar-row-figure" data-lead="journey-basket-5-value">€21.3</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-5" style="width:35.4%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="journey-baskets-scale-high">€60</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Goods and services per €100 of labour cost</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="journey-baskets-scale-high">€60</span></p></div>
             </div>
-            <p class="card-caption">Same case, same year and the same €100 of labour cost on every row: contributions and income tax are the same, only the share of net pay taken by VAT and excise changes. A portal calculation, with one decimal.</p>
+            <p class="card-caption">Same case, same year and the same €100 of labour cost on every row: contributions and income tax are the same, only the share of net pay taken by VAT and excise changes. A portal calculation, with one decimal.</p></div>
             <details class="card-details" id="carrelli-dettagli">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>A portal calculation: as if all the net pay of the average wage went on one kind of spending. For average spending, VAT and excise are revenue divided by household consumption, as in the first question. For bread and milk, café and restaurant, clothes and a phone only VAT counts, at the statutory rates: the tax share inside a price with rate r is r divided by (100 + r). For petrol only, excise and VAT are the difference between the price with taxes and without, annual averages of the European Commission’s Weekly Oil Bulletin; before 2005 the Bulletin does not publish the price without taxes, and the figure is missing.</p><p data-journey-litre></p><div data-journey-table="baskets"></div><p>The VAT rates are hand-curated parameters, each with its law and a link to the official text (Normattiva as in force on 31 December 2025, or EUR-Lex):</p><div data-journey-laws></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a> · <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noreferrer">European Commission, Weekly Oil Bulletin&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -192,7 +192,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

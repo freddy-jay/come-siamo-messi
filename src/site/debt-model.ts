@@ -10,7 +10,7 @@
 // solo Stato centrale, non un pagamento. Le due cifre degli interessi non si sottraggono.
 
 import { hasUnavailableDeepDetails, SPENDING_GROUPS } from "./budget-items.ts";
-import { barWidths, widthStyle } from "./answer-bars.ts";
+import { barWidths, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { debtShareNote } from "./chart-notes.ts";
 import { defaultEuropeChoice } from "./europe-lead.ts";
 import { observation } from "./europe-model.ts";
@@ -29,6 +29,7 @@ export interface DebtBar {
   readonly name: string;
   readonly value: string;
   readonly width: number;
+  readonly offset: number;
   // La descrizione nella riga aperta (vuota per le barre del confronto).
   readonly about: string;
 }
@@ -42,6 +43,7 @@ export interface DebtStock {
   readonly value: string;
   readonly note: string;
   readonly year: number;
+  readonly scale: number;
   readonly bars: readonly DebtBar[];
 }
 
@@ -60,9 +62,10 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
     value: compactMoney(t, formatters, row.euro),
     note: t`di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza`,
     year: choice.year,
+    scale: Math.max(italy, eu),
     bars: [
-      { key: "it", name: t`Italia`, value: percent(formatters, italy), width: italyWidth, about: "" },
-      { key: "eu", name: t`UE-27`, value: percent(formatters, eu), width: euWidth, about: "" }
+      { key: "it", name: t`Italia`, value: percent(formatters, italy), width: italyWidth, offset: 0, about: "" },
+      { key: "eu", name: t`UE-27`, value: percent(formatters, eu), width: euWidth, offset: 0, about: "" }
     ]
   };
 }
@@ -89,8 +92,9 @@ export function debtHistory(t: Translate, formatters: MoneyFormatters, data: Deb
 }
 
 // Domanda 3, «Chi detiene il debito?»: i sei gruppi di detentori di Eurostat nell'ultimo anno, dal più
-// grande, con la quota sulla loro somma (calcolo del portale) e l'importo.
+// grande, con la quota sul totale ufficiale della stessa pubblicazione e l'importo.
 export interface DebtHolders {
+  readonly total: number;
   readonly label: string;
   readonly value: string;
   readonly note: string;
@@ -119,33 +123,39 @@ function compositionReleaseNote(t: Translate, formatters: MoneyFormatters, data:
   const total = data.compositionTotals.find(row => row.year === year);
   const stock = data.stock.find(row => row.year === year);
   if (total === undefined || stock === undefined || Math.abs(total.euro - stock.euro) <= Math.max(2_000_000, Math.abs(total.euro) * 1e-6)) return "";
-  return t` Totale della composizione: ${compactMoney(t, formatters, total.euro)}; totale nella serie storica dello stesso anno: ${compactMoney(t, formatters, stock.euro)}. Le due serie Eurostat sono pubblicate separatamente.`;
+  return t` La serie storica riporta ${compactMoney(t, formatters, stock.euro)} per lo stesso anno: è una pubblicazione Eurostat distinta da questa composizione.`;
 }
 
 export function debtHolders(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtHolders | null {
   const row = data.holders.at(-1);
   if (row === undefined) return null;
-  const total = DEBT_HOLDER_KEYS.reduce((sum, key) => sum + row[key], 0);
-  if (!(total > 0)) return null;
+  const total = data.compositionTotals.find(item => item.year === row.year)?.euro;
+  if (total === undefined || !(total > 0)) return null;
   const keys = [...DEBT_HOLDER_KEYS].sort((a, b) => row[b] - row[a]);
   const top = keys[0];
   if (top === undefined) return null;
-  const widths = barWidths(keys.map(key => row[key]));
+  const geometry = waterfallRows(
+    total,
+    keys.map(key => row[key]),
+    total
+  );
   const share = (key: DebtHolderKey): string => percent(formatters, (row[key] / total) * 100);
   const provisional = Object.values(row.flags ?? {}).includes("p");
   return {
+    total,
     label: t`Il gruppo più grande, fine ${row.year}`,
     value: compactMoney(t, formatters, row[top]),
     note: t`${debtHolderShort(t, top)}: ${share(top)} del debito`,
     caption:
       (provisional
-        ? t`Quote sul totale dei sei gruppi: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
-        : t`Quote sul totale dei sei gruppi: calcolo del portale.`) + compositionReleaseNote(t, formatters, data, row.year),
+        ? t`Quote sul totale ufficiale della composizione: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
+        : t`Quote sul totale ufficiale della composizione: calcolo del portale.`) + compositionReleaseNote(t, formatters, data, row.year),
     bars: keys.map((key, index) => ({
       key,
       name: debtHolderShort(t, key),
       value: t`${share(key)} · ${compactMoney(t, formatters, row[key])}`,
-      width: widths[index] ?? 0,
+      width: geometry[index + 1]?.width ?? 0,
+      offset: geometry[index + 1]?.offset ?? 0,
       about: holderAbout(t, key)
     }))
   };
@@ -210,6 +220,7 @@ export function debtEducationComparison(t: Translate, formatters: MoneyFormatter
 // «Altre domande sul debito»: la forma (titoli, prestiti, depositi) e la durata all'emissione
 // nell'ultimo anno. La forma va dalla più grande; le durate restano in ordine di durata.
 export interface DebtSplit {
+  readonly total: number;
   readonly title: string;
   readonly caption: string;
   readonly bars: readonly DebtBar[];
@@ -222,14 +233,18 @@ interface SplitItem {
   readonly value: number;
 }
 
-function splitBars(t: Translate, formatters: MoneyFormatters, items: readonly SplitItem[]): DebtBar[] {
-  const total = items.reduce((sum, item) => sum + item.value, 0);
-  const widths = barWidths(items.map(item => item.value));
+function splitBars(t: Translate, formatters: MoneyFormatters, items: readonly SplitItem[], total: number): DebtBar[] {
+  const geometry = waterfallRows(
+    total,
+    items.map(item => item.value),
+    total
+  );
   return items.map((item, index) => ({
     key: item.key,
     name: item.name,
     value: t`${percent(formatters, total > 0 ? (item.value / total) * 100 : 0)} · ${compactMoney(t, formatters, item.value)}`,
-    width: widths[index] ?? 0,
+    width: geometry[index + 1]?.width ?? 0,
+    offset: geometry[index + 1]?.offset ?? 0,
     about: item.about
   }));
 }
@@ -237,6 +252,8 @@ function splitBars(t: Translate, formatters: MoneyFormatters, items: readonly Sp
 export function debtInstruments(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtSplit | null {
   const row = data.instruments.at(-1);
   if (row === undefined) return null;
+  const total = data.compositionTotals.find(item => item.year === row.year)?.euro;
+  if (total === undefined || !(total > 0)) return null;
   const items: SplitItem[] = [
     {
       key: "securities",
@@ -258,6 +275,7 @@ export function debtInstruments(t: Translate, formatters: MoneyFormatters, data:
     }
   ];
   return {
+    total,
     title: t`In che forma è il debito? Fine ${row.year}`,
     caption:
       (Object.values(row.flags ?? {}).includes("p") ? t`Dati ${row.year} provvisori (Eurostat).` : t`Dati ${row.year} (Eurostat).`) +
@@ -265,7 +283,8 @@ export function debtInstruments(t: Translate, formatters: MoneyFormatters, data:
     bars: splitBars(
       t,
       formatters,
-      items.sort((a, b) => b.value - a.value)
+      items.sort((a, b) => b.value - a.value),
+      total
     )
   };
 }
@@ -273,6 +292,8 @@ export function debtInstruments(t: Translate, formatters: MoneyFormatters, data:
 export function debtMaturity(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtSplit | null {
   const row = data.maturity.at(-1);
   if (row === undefined) return null;
+  const total = data.compositionTotals.find(item => item.year === row.year)?.euro;
+  if (total === undefined || !(total > 0)) return null;
   const items: SplitItem[] = [
     {
       key: "upTo1",
@@ -296,11 +317,12 @@ export function debtMaturity(t: Translate, formatters: MoneyFormatters, data: De
     }
   ];
   return {
+    total,
     title: t`Con quale durata è emesso il debito? Fine ${row.year}`,
     caption:
       (Object.values(row.flags ?? {}).includes("p") ? t`Dati ${row.year} provvisori (Eurostat).` : t`Dati ${row.year} (Eurostat).`) +
       compositionReleaseNote(t, formatters, data, row.year),
-    bars: splitBars(t, formatters, items)
+    bars: splitBars(t, formatters, items, total)
   };
 }
 
@@ -331,9 +353,19 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
     "debt-stock-label": stock.label,
     "debt-stock-value": stock.value,
     "debt-stock-note": stock.note,
+    "debt-ratio-scale-high": percent(formatters, stock.scale),
+    "debt-holder-scale-high": compactMoney(t, formatters, holders.total),
+    "debt-instrument-scale-high": compactMoney(t, formatters, instruments.total),
+    "debt-maturity-scale-high": compactMoney(t, formatters, maturity.total),
     "debt-ratio-title": t`Debito in percentuale del PIL, ${stock.year}`,
     "debt-history-label": history.label,
     "debt-history-answer": history.answer,
+    "debt-holder-total-name": t`Totale dei detentori`,
+    "debt-holder-total-value": compactMoney(t, formatters, holders.total),
+    "debt-instrument-total-name": t`Totale per forma del debito`,
+    "debt-instrument-total-value": compactMoney(t, formatters, instruments.total),
+    "debt-maturity-total-name": t`Totale per durata all’emissione`,
+    "debt-maturity-total-value": compactMoney(t, formatters, maturity.total),
     "debt-holders-label": holders.label,
     "debt-holders-value": holders.value,
     "debt-holders-note": holders.note,
@@ -363,7 +395,11 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
   const instruments = debtInstruments(t, formatters, data.debt);
   const maturity = debtMaturity(t, formatters, data.debt);
   if (stock === null || holders === null || instruments === null || maturity === null) return null;
-  const widths: Record<string, string> = {};
+  const widths: Record<string, string> = {
+    "debt-holder-total": "100%",
+    "debt-instrument-total": "100%",
+    "debt-maturity-total": "100%"
+  };
   for (const [prefix, bars] of [
     ["debt-ratio", stock.bars],
     ["debt-holder", holders.bars],
@@ -372,6 +408,7 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
   ] as const)
     bars.forEach((bar, index) => {
       widths[`${prefix}-${String(index + 1)}`] = widthStyle(bar.width);
+      if (prefix !== "debt-ratio") widths[`${prefix}-${String(index + 1)}-gap`] = widthStyle(bar.offset);
     });
   return widths;
 }

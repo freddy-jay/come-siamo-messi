@@ -104,7 +104,7 @@ const ROUND_BUTTONS = [
 // Bottoni, scelte e chip con una parola: pillole. Le schede e i bottoni che contengono più righe
 // (le voci sotto le barre, i link a scheda) restano a 4px, come tutto ciò che contiene qualcosa.
 // I gruppi del menu non stanno qui: sul telefono diventano righe del pannello, senza bordo né fondo.
-const PILLS = [".button", ".source-link", ".stack-legend button", ".sankey-back", ".year-chip", ".timeline-action", ".playground-share"] as const;
+const PILLS = [".button", ".source-link", ".sankey-back", ".year-chip", ".timeline-action", ".playground-share"] as const;
 
 // Le regole che nominano esattamente quel selettore (non una sua variante) e dichiarano la proprietà.
 const rulesFor = (rules: readonly { selector: string; body: string }[], selector: string, property: string): Map<string, string>[] =>

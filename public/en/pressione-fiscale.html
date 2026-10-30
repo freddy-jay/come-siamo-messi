@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,7 +82,7 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="tax-level-it-value">42.9%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-level-it" style="width:85.8%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="tax-level-eu-value">40.5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-level-eu" style="width:81%"></span></span></li>
           </ol>
-          <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% of GDP</span></p>
+          <div class="chart-scale"><p class="chart-axis-title">Taxes and contributions (% of GDP)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% of GDP</span></p></div>
           <p class="card-caption">The bars start from zero and share the scale of the third question. Same year for Italy and the EU-27; the gap in points is a portal calculation.</p>
           <details class="card-details">
               <summary>Details, method and source</summary>
@@ -95,9 +95,9 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Question 2 of 5</p>
           <h2 id="storia-title">Has it always been above the EU-27?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="tax-history-label">Years in which the Italian tax burden was below the EU-27’s, from 1995 to 2025</span><b data-lead="tax-history-value">9 of 31</b><small data-lead="tax-history-note">In 2025 Italy was 2.4 percentage points higher.</small></div></div>
-            <div class="chart-panel" aria-busy="true">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-history-label">Years in which the Italian tax burden was below the EU-27’s, from 1995 to 2025</span><b data-lead="tax-history-value">9 of 31</b><small data-lead="tax-history-note">In 2025 Italy was 2.4 percentage points higher.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Tax burden, % of GDP, year by year</h3>
               <div class="stage-echart chart-panel-chart" id="tax-history-chart" role="img" aria-label="Tax burden of Italy and the EU-27 year by year since 1995, as % of GDP. The values are in the table below the chart."></div>
               <details class="card-details">
@@ -105,7 +105,7 @@
                 <div class="card-details-body" data-tax-table="history"></div>
               </details>
             </div>
-            <p class="card-caption">Ratios published by Eurostat; the count of years and the gaps in points are portal calculations, on the values to one decimal: level does not count as below. Where a value is missing the line stops, because a missing value is not zero.</p>
+            <p class="card-caption">Ratios published by Eurostat; the count of years and the gaps in points are portal calculations, on the values to one decimal: level does not count as below. Where a value is missing the line stops, because a missing value is not zero.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Same Eurostat series (gov_10a_taxag, D2_D5_D91_D61_M_D995, S13, PC_GDP). The portal counts the years with both the Italian and the EU-27 value, and among them those in which the Italian ratio was lower; no year is interpolated. A year with only the Italian value stays in the table with «n/a» for the EU-27.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -115,9 +115,9 @@
         <li class="thread-step" id="paesi">
           <p class="thread-question">Question 3 of 5</p>
           <h2 id="paesi-title">What about other countries?</h2>
-          <article class="analysis-card step-card" aria-labelledby="paesi-title">
-            <div class="playground-answer"><div><span data-lead="tax-countries-label">EU countries with a higher tax burden than Italy, 2025</span><b data-lead="tax-countries-value">4 of 26</b><small data-lead="tax-countries-note">Highest: France, 45.9%. Lowest: Ireland, 22.6%. Higher does not mean better or worse: it is a ratio, not a judgement on services or policies.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="paesi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-countries-label">EU countries with a higher tax burden than Italy, 2025</span><b data-lead="tax-countries-value">4 of 26</b><small data-lead="tax-countries-note">Highest: France, 45.9%. Lowest: Ireland, 22.6%. Higher does not mean better or worse: it is a ratio, not a judgement on services or policies.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="tax-countries-title">8 countries out of 27, those with the highest ratio, 2025</h3>
               <p class="bar-reference-note" data-lead="tax-countries-reference">The dashed line in every row is the EU-27: 40.5%. Italy minus EU-27: +2.4 points of GDP.</p>
               <ol class="bar-rows answer-bars" aria-label="Tax burden of the countries in the first view in the same year, as % of GDP, on a scale starting from zero, with the EU-27 line">
@@ -130,9 +130,9 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-country-7-name">Luxembourg</span><span class="bar-row-figure" data-lead="tax-country-7-value">42.1%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-country-7" class="bar-row-bar is-context" data-lead-width="tax-country-7" style="width:84.2%"></span><span class="bar-row-reference" data-lead-width="tax-countries-eu" style="width:81%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-country-8-name">Germany</span><span class="bar-row-figure" data-lead="tax-country-8-value">41.3%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-country-8" class="bar-row-bar is-context" data-lead-width="tax-country-8" style="width:82.6%"></span><span class="bar-row-reference" data-lead-width="tax-countries-eu" style="width:81%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% of GDP</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Taxes and contributions (% of GDP)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% of GDP</span></p></div>
             </div>
-            <p class="card-caption">A selection of the 27 EU countries, named in the chart title: all 27 are in the details table. A position describes a ratio, not a judgement on services or policies.</p>
+            <p class="card-caption">A selection of the 27 EU countries, named in the chart title: all 27 are in the details table. A position describes a ratio, not a judgement on services or policies.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, gov_10a_taxag, same item and same unit for every country, in the latest year that all 27 countries and the EU-27 have. The chart shows the eight countries with the highest ratio (if Italy were not among them, the seven highest and Italy); when values are level the order follows the country code. The table has all 27 countries, from the highest ratio; the EU-27 and the euro area are aggregates and are not listed.</p><div data-tax-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -150,8 +150,8 @@
                 <h3 data-lead="tax-gov-1-name">Berlusconi II</h3>
                 <p class="government-dates" data-lead="tax-gov-1-dates">11 June 2001 → 23 April 2005 · 46 months</p>
                 <p class="government-dates" data-lead="tax-gov-1-years">Comparison between 2001 and 2005</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-1-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-1-italy-negative" style="width:30%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-1-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-1-italy">−0.9 points</span></li>
                 </ul>
               </li>
@@ -159,8 +159,8 @@
                 <h3 data-lead="tax-gov-2-name">Berlusconi III</h3>
                 <p class="government-dates" data-lead="tax-gov-2-dates">23 April 2005 → 17 May 2006 · 13 months</p>
                 <p class="government-dates" data-lead="tax-gov-2-years">Comparison between 2005 and 2006</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-2-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-2-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-2-italy-positive" style="width:33.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-2-italy">+1.0 points</span></li>
                 </ul>
               </li>
@@ -168,8 +168,8 @@
                 <h3 data-lead="tax-gov-3-name">Prodi II</h3>
                 <p class="government-dates" data-lead="tax-gov-3-dates">17 May 2006 → 8 May 2008 · 24 months</p>
                 <p class="government-dates" data-lead="tax-gov-3-years">Comparison between 2006 and 2008</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-3-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-3-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-3-italy-positive" style="width:40%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-3-italy">+1.2 points</span></li>
                 </ul>
               </li>
@@ -177,8 +177,8 @@
                 <h3 data-lead="tax-gov-4-name">Berlusconi IV</h3>
                 <p class="government-dates" data-lead="tax-gov-4-dates">8 May 2008 → 16 November 2011 · 42 months</p>
                 <p class="government-dates" data-lead="tax-gov-4-years">Comparison between 2008 and 2011</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-4-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-4-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-4-italy-positive" style="width:6.7%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-4-italy">+0.2 points</span></li>
                 </ul>
               </li>
@@ -186,8 +186,8 @@
                 <h3 data-lead="tax-gov-5-name">Monti</h3>
                 <p class="government-dates" data-lead="tax-gov-5-dates">16 November 2011 → 28 April 2013 · 17 months</p>
                 <p class="government-dates" data-lead="tax-gov-5-years">Comparison between 2011 and 2013</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-5-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-5-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-5-italy-positive" style="width:70%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-5-italy">+2.1 points</span></li>
                 </ul>
               </li>
@@ -195,8 +195,8 @@
                 <h3 data-lead="tax-gov-6-name">Letta</h3>
                 <p class="government-dates" data-lead="tax-gov-6-dates">28 April 2013 → 22 February 2014 · 10 months</p>
                 <p class="government-dates" data-lead="tax-gov-6-years">Comparison between 2013 and 2014</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-6-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-6-italy-negative" style="width:6.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-6-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-6-italy">−0.2 points</span></li>
                 </ul>
               </li>
@@ -204,8 +204,8 @@
                 <h3 data-lead="tax-gov-7-name">Renzi</h3>
                 <p class="government-dates" data-lead="tax-gov-7-dates">22 February 2014 → 12 December 2016 · 34 months</p>
                 <p class="government-dates" data-lead="tax-gov-7-years">Comparison between 2014 and 2016</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-7-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-7-italy-negative" style="width:33.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-7-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-7-italy">−1.0 points</span></li>
                 </ul>
               </li>
@@ -213,8 +213,8 @@
                 <h3 data-lead="tax-gov-8-name">Gentiloni</h3>
                 <p class="government-dates" data-lead="tax-gov-8-dates">12 December 2016 → 1 June 2018 · 18 months</p>
                 <p class="government-dates" data-lead="tax-gov-8-years">Comparison between 2016 and 2018</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-8-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-8-italy-negative" style="width:16.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-8-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-8-italy">−0.5 points</span></li>
                 </ul>
               </li>
@@ -222,8 +222,8 @@
                 <h3 data-lead="tax-gov-9-name">Conte I</h3>
                 <p class="government-dates" data-lead="tax-gov-9-dates">1 June 2018 → 5 September 2019 · 15 months</p>
                 <p class="government-dates" data-lead="tax-gov-9-years">Comparison between 2018 and 2019</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-9-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-9-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-9-italy-positive" style="width:23.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-9-italy">+0.7 points</span></li>
                 </ul>
               </li>
@@ -231,8 +231,8 @@
                 <h3 data-lead="tax-gov-10-name">Conte II</h3>
                 <p class="government-dates" data-lead="tax-gov-10-dates">5 September 2019 → 13 February 2021 · 17 months</p>
                 <p class="government-dates" data-lead="tax-gov-10-years">Comparison between 2019 and 2021</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-10-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-10-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-10-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-10-italy">unchanged</span></li>
                 </ul>
               </li>
@@ -240,8 +240,8 @@
                 <h3 data-lead="tax-gov-11-name">Draghi</h3>
                 <p class="government-dates" data-lead="tax-gov-11-dates">13 February 2021 → 22 October 2022 · 20 months</p>
                 <p class="government-dates" data-lead="tax-gov-11-years">Comparison between 2021 and 2022</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-11-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-11-italy-negative" style="width:26.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-11-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-11-italy">−0.8 points</span></li>
                 </ul>
               </li>
@@ -249,8 +249,8 @@
                 <h3 data-lead="tax-gov-12-name">Meloni</h3>
                 <p class="government-dates" data-lead="tax-gov-12-dates">22 October 2022 → in office · 38 months until 31 December 2025</p>
                 <p class="government-dates" data-lead="tax-gov-12-years">Comparison between 2022 and 2025 · partial term</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-12-chart" class="gap-rows gap-rows-wide" aria-label="Change in the Italian tax burden over the period, in percentage points, on the scale shared by all cards">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Change in tax burden (percentage points)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-12-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-12-italy-positive" style="width:43.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-12-italy">+1.3 points</span></li>
                 </ul>
               </li>
@@ -265,21 +265,21 @@
         <li class="thread-step" id="imprese">
           <p class="thread-question">Question 5 of 5</p>
           <h2 id="imprese-title">How much do taxes on company income contribute?</h2>
-          <article class="analysis-card step-card" aria-labelledby="imprese-title">
-            <div class="playground-answer"><div><span data-lead="tax-corporate-label">Taxes on company income in Italy, 2025</span><b data-lead="tax-corporate-value">2.7% of GDP</b><small data-lead="tax-corporate-note">In the EU-27, 3.2%: in Italy this item is 0.5 GDP points lower.</small></div></div>
-            <p class="card-callout">It is one item of revenue: taxes on the income or profits of corporations (Eurostat code D51B_C2, holding gains included). It does not include the other levies paid by businesses, such as social contributions, and it is not the statutory or effective rate paid by an individual company.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="imprese-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-corporate-label">Taxes on company income in Italy, 2025</span><b data-lead="tax-corporate-value">2.7% of GDP</b><small data-lead="tax-corporate-note">In the EU-27, 3.2%: in Italy this item is 0.5 GDP points lower.</small></div></div>
+            <p class="card-callout">It is one item of revenue: taxes on the income or profits of corporations (holding gains included). It does not include the other levies paid by businesses, such as social contributions, and it is not the statutory or effective rate paid by an individual company.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="tax-corporate-title">Taxes on company income, % of GDP, 2025</h3>
               <ol class="bar-rows answer-bars" aria-label="Taxes on company income as % of GDP, Italy, Germany, France, Spain and the EU-27 in the same year, on a scale starting from zero">
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-1-name">EU-27</span><span class="bar-row-figure" data-lead="tax-corporate-1-value">3.2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-1" class="bar-row-bar is-context" data-lead-width="tax-corporate-1" style="width:80%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-2-name">Spain</span><span class="bar-row-figure" data-lead="tax-corporate-2-value">3.2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-2" class="bar-row-bar is-context" data-lead-width="tax-corporate-2" style="width:80%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-3-name">France</span><span class="bar-row-figure" data-lead="tax-corporate-3-value">3.2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-3" class="bar-row-bar is-context" data-lead-width="tax-corporate-3" style="width:80%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-4-name">Germany</span><span class="bar-row-figure" data-lead="tax-corporate-4-value">2.8 (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-4" class="bar-row-bar is-context" data-lead-width="tax-corporate-4" style="width:70%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-4-name">Germany</span><span class="bar-row-figure" data-lead="tax-corporate-4-value">2.8</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-4" class="bar-row-bar is-context" data-lead-width="tax-corporate-4" style="width:70%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-5-name">Italy</span><span class="bar-row-figure" data-lead="tax-corporate-5-value">2.7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-5" class="bar-row-bar is-answer" data-lead-width="tax-corporate-5" style="width:67.5%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-corporate-scale-high">4% of GDP</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Corporate income taxes (% of GDP)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-corporate-scale-high">4% of GDP</span></p></div>
             </div>
-            <p class="card-caption"><span data-lead="tax-corporate-flags">Provisional value (p) according to Eurostat: Germany.</span> The tax burden of the previous questions already includes this item, together with the other taxes and the contributions paid by people and businesses. Same year for all: the latest the five have.</p>
+            <p class="card-caption"><span data-lead="tax-corporate-flags">Provisional data according to Eurostat: Germany.</span> The tax burden of the previous questions already includes this item, together with the other taxes and the contributions paid by people and businesses. Same year for all: the latest the five have.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, gov_10a_taxag: item D51B_C2 (taxes on the income or profits of corporations, holding gains included), general government (sector S13), as a percentage of GDP (PC_GDP). The portal takes the latest year that Italy, Germany, France, Spain and the EU-27 all have; a provisional value carries the mark «p» next to the figure. The share of GDP compares a public revenue with the country’s economy.</p><div data-tax-table="corporate"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -334,7 +334,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

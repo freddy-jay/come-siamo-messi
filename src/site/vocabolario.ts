@@ -19,6 +19,7 @@
 // degli snapshot o calcoli dichiarati del portale, e si aprono a richiesta: il primo schermo
 // è solo testo, e nessuno snapshot si scarica finché non apri un esempio.
 
+import { waterfallRows } from "./answer-bars.ts";
 import { revenueCollectionTotals } from "./budget-totals.ts";
 import { assertNever, must, mustBe } from "./errors.ts";
 import { GLOSSARY_IDS, type GlossaryId } from "./glossary.ts";
@@ -676,17 +677,20 @@ async function loadExample(kind: GlossaryExampleId, options: VocabularyOptions):
 interface BarRow {
   readonly label: string;
   readonly share: number;
+  readonly offset?: number;
   readonly value: string;
   readonly strong: boolean;
 }
 
-function barsMarkup(rows: readonly BarRow[]): string {
+function barsMarkup(rows: readonly BarRow[], axisName: string, maximum: string): string {
   return `<div class="vocabulary-bars" aria-hidden="true">${rows
     .map(
       row =>
-        `<div class="vocabulary-bar${row.strong ? " is-answer" : ""}"><span>${escapeHtml(row.label)}</span><span class="vocabulary-bar-track"><i style="width:${Math.max(0, Math.min(100, row.share)).toFixed(2)}%"></i></span><b>${escapeHtml(row.value)}</b></div>`
+        `<div class="vocabulary-bar${row.strong ? " is-answer" : ""}"><span>${escapeHtml(row.label)}</span><span class="vocabulary-bar-track"><i style="margin-left:${String(row.offset ?? 0)}%;width:${Math.max(0, Math.min(100, row.share)).toFixed(2)}%"></i></span><b>${escapeHtml(row.value)}</b></div>`
     )
-    .join("")}</div>`;
+    .join(
+      ""
+    )}</div><div class="chart-scale"><p class="chart-axis-title">${escapeHtml(axisName)}</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>${escapeHtml(maximum)}</span></p></div>`;
 }
 
 function answerMarkup(figure: string, caption: string): string {
@@ -698,7 +702,7 @@ function sourceLink(url: string, label: string): string {
   return `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(label)}\u00a0<span aria-hidden="true">↗</span></a>`;
 }
 
-// Inflazione: quanti euro di oggi servono per quello che in un anno passato costava 100 €.
+// Inflazione: quanti euro di oggi servono per quello che in un anno passato costava 100\u00a0€.
 // È il calcolo del pulsante «Rivalutato a oggi», con l'anno più recente dell'indice.
 export function inflationExample(t: Translate, locale: string, snapshot: InflationSnapshot): ExampleView | null {
   const years = Object.keys(snapshot.index)
@@ -721,7 +725,7 @@ export function inflationExample(t: Translate, locale: string, snapshot: Inflati
     range: { label: t`Anno di partenza:`, min: first, max: last, step: 1, value: Math.max(first, Math.min(last, latest - 10)) },
     output: year => {
       const value = valueIn(year);
-      if (value === null) return { html: `<p>${escapeHtml(t`n.d.: l’indice ISTAT non copre il ${year}.`)}</p>`, valueText: String(year) };
+      if (value === null) return { html: `<p>${escapeHtml(t`L’indice ISTAT non copre il ${year}.`)}</p>`, valueText: String(year) };
       const change = value - 100;
       const direction =
         change >= 0
@@ -730,10 +734,14 @@ export function inflationExample(t: Translate, locale: string, snapshot: Inflati
       return {
         html:
           answerMarkup(`≈ ${euro1.format(value)}`, t`servono nel ${latest} per comprare quello che nel ${year} costava ${euro0.format(100)}.`) +
-          barsMarkup([
-            { label: String(year), share: (100 / scale) * 100, value: euro0.format(100), strong: false },
-            { label: String(latest), share: (value / scale) * 100, value: euro1.format(value), strong: true }
-          ]) +
+          barsMarkup(
+            [
+              { label: String(year), share: (100 / scale) * 100, value: euro0.format(100), strong: false },
+              { label: String(latest), share: (value / scale) * 100, value: euro1.format(value), strong: true }
+            ],
+            t`Costo del paniere (€)`,
+            euro1.format(scale)
+          ) +
           `<p class="vocabulary-example-text">${escapeHtml(direction)}</p>`,
         valueText: String(year)
       };
@@ -757,22 +765,24 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
       const reached = slices.filter(slice => slice.taxable > 0);
       const marginal = reached.at(-1)?.rate ?? must(slices[0], "primo scaglione").rate;
       const average = income > 0 ? (tax / income) * 100 : 0;
-      // La barra è il reddito sulla scala del cursore: cresce con lui, e le soglie dei tre
-      // scaglioni restano ferme sotto, così si vede in quale fascia cade l'ultimo euro.
-      const track = slices
-        .map((slice, index) => {
-          const width = (slice.taxable / IRPEF_EXAMPLE_MAX) * 100;
-          if (width <= 0) return "";
-          return `<i class="vocabulary-slice slice-${index + 1}${width < 9 ? " is-narrow" : ""}" style="width:${width.toFixed(2)}%"><span>${escapeHtml(percent(slice.rate * 100, locale, 0))}</span></i>`;
-        })
-        .join("");
-      const ticks = slices
-        .filter(slice => slice.to !== null)
-        .map(slice => {
-          const at = must(slice.to, "soglia dello scaglione");
-          return `<span class="vocabulary-tick" style="left:${((at / IRPEF_EXAMPLE_MAX) * 100).toFixed(2)}%">${escapeHtml(euro0.format(at))}</span>`;
-        })
-        .join("");
+      const parts = waterfallRows(
+        income,
+        slices.map(slice => slice.taxable)
+      );
+      const chart = barsMarkup(
+        [
+          { label: t`Reddito imponibile totale`, share: income > 0 ? 100 : 0, value: euro0.format(income), strong: false },
+          ...slices.map((slice, index) => ({
+            label: t`Parte tassata al ${percent(slice.rate * 100, locale, 0)}`,
+            share: parts[index + 1]?.width ?? 0,
+            offset: parts[index + 1]?.offset ?? 0,
+            value: euro0.format(slice.taxable),
+            strong: true
+          }))
+        ],
+        t`Reddito imponibile (€)`,
+        euro0.format(income)
+      );
       // Le soglie stanno una volta sola, sotto la barra: le righe dicono solo l'aliquota e l'imposta,
       // e la base («su 2000 €») solo per lo scaglione dell'ultimo euro, l'unica fetta non piena.
       // Ogni cifra compare al più due volte nell'esempio (SITO-74).
@@ -792,7 +802,7 @@ export function irpefExample(t: Translate, locale: string): ExampleView {
       return {
         html:
           answerMarkup(euro0.format(tax), t`di IRPEF lorda stimata su ${euro0.format(income)} di reddito imponibile.`) +
-          `<div class="vocabulary-irpef" aria-hidden="true"><div class="vocabulary-irpef-track">${track}</div><div class="vocabulary-irpef-ticks">${ticks}</div></div>` +
+          chart +
           `<ul class="vocabulary-irpef-lines">${lines}</ul>` +
           `<p class="vocabulary-example-text">${escapeHtml(
             income > 0
@@ -842,7 +852,7 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
       // L'ultimo anno può fermarsi a un trimestre (il primo 2026): lo stesso periodo che /ricchezza
       // scrive nella sua risposta, con le stesse parole.
       const period = wealthPeriodLabel(t, snapshot.coverage, year);
-      if (!row) return { html: `<p>${escapeHtml(t`n.d.: la Banca d’Italia non pubblica media e mediana per il ${period}.`)}</p>`, valueText: period };
+      if (!row) return { html: `<p>${escapeHtml(t`La Banca d’Italia non pubblica media e mediana per il ${period}.`)}</p>`, valueText: period };
       const thresholds = snapshot.thresholds.find(item => item.year === year);
       const bracket = thresholds ? meanBracket(thresholds, row.mean) : null;
       const share =
@@ -858,10 +868,14 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
       return {
         html:
           answerMarkup(euro0.format(row.median), t`è la mediana del ${period}: il patrimonio netto della famiglia a metà classifica.`) +
-          barsMarkup([
-            { label: t`Mediana`, share: (row.median / scale) * 100, value: euro0.format(row.median), strong: true },
-            { label: t`Media`, share: (row.mean / scale) * 100, value: euro0.format(row.mean), strong: false }
-          ]) +
+          barsMarkup(
+            [
+              { label: t`Mediana`, share: (row.median / scale) * 100, value: euro0.format(row.median), strong: true },
+              { label: t`Media`, share: (row.mean / scale) * 100, value: euro0.format(row.mean), strong: false }
+            ],
+            t`Patrimonio netto per famiglia (€)`,
+            euro0.format(scale)
+          ) +
           `<p class="vocabulary-example-text">${escapeHtml(t`La media è ${euro0.format(row.mean)}, ${decimal.format(row.mean / row.median)} volte la mediana: i patrimoni più grandi la tirano su.`)}${share ? ` ${escapeHtml(share)}` : ""}</p>`,
         valueText: period
       };
@@ -870,7 +884,7 @@ export function medianExample(t: Translate, locale: string, snapshot: WealthSnap
   };
 }
 
-// Accertato, riscosso, versato: dove si fermano 100 € di entrate accertate. Le somme sono
+// Accertato, riscosso, versato: dove si fermano 100\u00a0€ di entrate accertate. Le somme sono
 // quelle di /previsto-e-speso (entrate finali, senza i nuovi prestiti): lo stesso snapshot
 // (execution.json) e la stessa funzione, revenueCollectionTotals. Il cursore parte dall'anno che
 // /previsto-e-speso mostra, l'ultimo delle spese, se le entrate lo hanno.
@@ -891,19 +905,23 @@ export function collectionExample(t: Translate, locale: string, snapshot: Execut
       const row = rows.find(item => item.year === year);
       const totals = row ? revenueCollectionTotals(row) : null;
       if (!totals || totals.assessed <= 0)
-        return { html: `<p>${escapeHtml(t`n.d.: il rendiconto non riporta entrate accertate per il ${year}.`)}</p>`, valueText: String(year) };
+        return { html: `<p>${escapeHtml(t`Il rendiconto non riporta entrate accertate per il ${year}.`)}</p>`, valueText: String(year) };
       const collected = (totals.collected / totals.assessed) * 100;
       const paid = (totals.paidToTreasury / totals.assessed) * 100;
       const scale = Math.max(100, collected, paid);
       return {
         html:
           answerMarkup(per100(paid), t`versati in Tesoreria nel ${year} ogni ${hundred} di entrate accertate.`) +
-          barsMarkup([
-            // Una cifra per barra (D38): gli euro su 100; i miliardi li dice la riga sotto.
-            { label: t`Accertato`, share: (100 / scale) * 100, value: hundred, strong: false },
-            { label: t`Riscosso`, share: (collected / scale) * 100, value: per100(collected), strong: false },
-            { label: t`Versato`, share: (paid / scale) * 100, value: per100(paid), strong: true }
-          ]) +
+          barsMarkup(
+            [
+              // Una cifra per barra (D38): gli euro su 100; i miliardi li dice la riga sotto.
+              { label: t`Accertato`, share: (100 / scale) * 100, value: hundred, strong: false },
+              { label: t`Riscosso`, share: (collected / scale) * 100, value: per100(collected), strong: false },
+              { label: t`Versato`, share: (paid / scale) * 100, value: per100(paid), strong: true }
+            ],
+            t`Euro per 100\u00a0€ accertati`,
+            per100(scale)
+          ) +
           `<p class="vocabulary-example-text">${escapeHtml(t`In miliardi: ${billions(totals.assessed)} accertati, ${billions(totals.collected)} riscossi, ${billions(totals.paidToTreasury)} versati.`)}</p>`,
         valueText: String(year)
       };

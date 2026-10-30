@@ -928,7 +928,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const parent = node.parentElement;
-      if (node.textContent === null || parent?.closest("td, th") !== null) continue;
+      if (node.textContent === null || parent?.closest("td, th, [data-category-label]") !== null) continue;
       if (!visible(parent) || clippedAway(parent, card)) continue;
       const block = blockOf(parent, card);
       blocks.set(block, `${blocks.get(block) ?? ""}${node.textContent}`);

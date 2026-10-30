@@ -15,7 +15,7 @@
 // pagina lo dice dove li mostra: i rapporti fra totali, le cinque fasce e le loro quote, la media di
 // classe (imposta netta della classe divisa per tutti i suoi contribuenti, anche quelli senza imposta).
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeRange } from "./income-classes.ts";
 import { percentArticle } from "./leads.ts";
@@ -217,7 +217,12 @@ function bandsTexts(t: Translate, words: TaxWords, data: IrpefSnapshot, figures:
   const texts: Record<string, string> = {
     "tax-bands-label": t`IRPEF netta ogni 100\u00a0€ di reddito nella fascia ${rangePhrase(t, words, top.range)}, anno d’imposta ${figures.taxYear}`,
     "tax-bands-value": words.euros100(top.ratio),
-    "tax-bands-note": middleText === "" ? ends : `${ends} ${middleText}`,
+    "tax-bands-note":
+      known.length < ratios.length
+        ? t`Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel grafico. I valori pubblicati restano nella tabella.`
+        : middleText === ""
+          ? ends
+          : `${ends} ${middleText}`,
     "tax-bands-title": t`IRPEF netta ogni 100\u00a0€ di reddito della fascia, ${figures.taxYear}, euro`,
     "tax-bands-scale-high": t`${words.integer.format(bandsLimit(figures))}\u00a0€`
   };
@@ -226,7 +231,7 @@ function bandsTexts(t: Translate, words: TaxWords, data: IrpefSnapshot, figures:
     const firstClass = must(data.classes[must(band.classes[0], "prima classe della fascia")], "classe MEF");
     const lastClass = must(data.classes[must(band.classes.at(-1), "ultima classe della fascia")], "classe MEF");
     texts[`tax-band-${n}-name`] = rangeName(t, words, band.range);
-    texts[`tax-band-${n}-value`] = words.euros100(band.ratio);
+    texts[`tax-band-${n}-value`] = band.ratio === null ? "" : words.euros100(band.ratio);
     texts[`tax-band-${n}-official`] =
       t`Classi MEF comprese: da «${firstClass.label}» a «${lastClass.label}» (${band.classes.length} classi). IRPEF netta ${words.billions(band.netTax)}\u00a0miliardi di euro su ${words.billions(band.income)}\u00a0miliardi di reddito complessivo al netto della cedolare secca.`;
   });
@@ -249,16 +254,19 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
     "tax-shares-value": words.percent(top.taxShare),
     "tax-shares-note": tail === "" ? main : `${main} ${tail}`,
     "tax-shares-title": t`Contribuenti e IRPEF netta dichiarata per fascia, ${figures.taxYear}, in % dei rispettivi totali`,
-    "tax-shares-scale-high": `${words.integer.format(sharesLimit(figures))}%`
+    "tax-shares-scale-high": "100%",
+    "tax-shares-rounding":
+      figures.classTaxSum === figures.total.netTax
+        ? t`Le imposte delle cinque fasce sommano il totale ufficiale MEF.`
+        : t`Le imposte delle cinque fasce sommano ${words.integer.format(Math.abs(figures.classTaxSum - figures.total.netTax) * THOUSAND)}\u00a0euro ${figures.classTaxSum < figures.total.netTax ? t`in meno` : t`in più`} del totale ufficiale: gli importi MEF sono arrotondati alle migliaia. Le quote usano il totale ufficiale, senza correzioni.`
   };
   figures.bands.forEach((band, index) => {
     const n = String(index + 1);
     const name = rangeName(t, words, band.range);
-    texts[`tax-share-${n}-people-name`] = t`${name}: contribuenti`;
+    texts[`tax-share-${n}-people-name`] = name;
     texts[`tax-share-${n}-people-value`] = words.percent(band.taxpayerShare);
-    // La riga dell'IRPEF segue quella dei contribuenti della stessa fascia: il nome della fascia non si
-    // ripete a vista, ma chi usa un lettore di schermo lo sente (testo nascosto).
-    texts[`tax-share-${n}-tax-band`] = t`, fascia ${name}`;
+    // Ogni composizione ripete i nomi delle fasce: resta leggibile anche da sola.
+    texts[`tax-share-${n}-tax-band`] = name;
     texts[`tax-share-${n}-tax-value`] = words.percent(band.taxShare);
   });
   return texts;
@@ -269,7 +277,7 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
 export function taxClassTexts(t: Translate, locale: string, data: IrpefSnapshot, value: number, kind: "example" | "search"): Readonly<Record<string, string>> {
   const words = taxWords(t, locale);
   const place = placeTaxIncome(data, value);
-  const mean = place.mean === null ? t`n.d.` : words.money(place.mean);
+  const mean = place.mean === null ? t`Media non disponibile` : words.money(place.mean);
   const about = t`${words.amount(value)} di reddito dichiarato: classe MEF «${place.item.label}».`;
   const calculation =
     place.mean === null
@@ -310,10 +318,6 @@ function bandsLimit(figures: TaxFigures): number {
   return roundedLimit(figures.bands.map(band => band.ratio ?? 0));
 }
 
-function sharesLimit(figures: TaxFigures): number {
-  return roundedLimit(figures.bands.flatMap(band => [band.taxpayerShare, band.taxShare]));
-}
-
 export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
   if (figures === null) return null;
@@ -327,13 +331,19 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
   ).forEach((width, index) => {
     widths[`tax-band-${String(index + 1)}`] = widthStyle(width);
   });
-  const limit = sharesLimit(figures);
-  figures.bands.forEach((band, index) => {
-    const n = String(index + 1);
-    const [people = 0, share = 0] = barWidths([band.taxpayerShare, band.taxShare], limit);
-    widths[`tax-share-${n}-people`] = widthStyle(people);
-    widths[`tax-share-${n}-tax`] = widthStyle(share);
-  });
+  // Due composizioni distinte. Il denominatore è il totale ufficiale anche quando gli importi
+  // arrotondati delle classi lasciano un piccolo residuo: non si rinormalizzano le cinque quote.
+  for (const kind of ["people", "tax"] as const) {
+    widths[`tax-share-${kind}-total`] = "100%";
+    const parts = figures.bands.map(band => (kind === "people" ? band.taxpayerShare : band.taxShare));
+    waterfallRows(100, parts, 100)
+      .slice(1, -1)
+      .forEach((part, index) => {
+        const key = `tax-share-${String(index + 1)}-${kind}`;
+        widths[key] = widthStyle(part.width);
+        widths[`${key}-offset`] = widthStyle(part.offset);
+      });
+  }
   return widths;
 }
 
@@ -344,7 +354,10 @@ export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, strin
   if (figures === null) return null;
   const top = highest(figures.bands, band => band.ratio);
   return Object.fromEntries(
-    figures.bands.map((_, index) => [`tax-band-${String(index + 1)}`, index === top ? "bar-row-bar is-answer" : "bar-row-bar is-context"])
+    figures.bands.flatMap((band, index) => [
+      [`tax-band-${index + 1}`, index === top ? "bar-row-bar is-answer" : "bar-row-bar is-context"],
+      [`tax-band-${index + 1}-row`, `tax-band-item${band.ratio === null ? " is-missing-row" : ""}`]
+    ])
   );
 }
 
@@ -449,7 +462,9 @@ export function taxPlacementText(t: Translate, locale: string, data: IrpefSnapsh
         : t`Nella classe ${words.integer.format(item.netTaxCount)} contribuenti su ${words.integer.format(item.taxpayers)} hanno un’imposta netta; la media comprende anche gli altri.`,
       band === undefined
         ? t`Sta nella fascia «${rangeName(t, words, range)}».`
-        : t`Sta nella fascia «${rangeName(t, words, range)}», con ${words.euros100(band.ratio)} di IRPEF netta ogni 100\u00a0€ di reddito.`,
+        : band.ratio === null
+          ? `${t`Sta nella fascia «${rangeName(t, words, range)}».`} ${t`Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo.`}`
+          : t`Sta nella fascia «${rangeName(t, words, range)}», con ${words.euros100(band.ratio)} di IRPEF netta ogni 100\u00a0€ di reddito.`,
       t`È la media della classe, non il calcolo della tua imposta: chi è nella stessa classe può dichiarare un’imposta molto diversa.`
     ]
   };

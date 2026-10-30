@@ -211,6 +211,7 @@ export function taxTypeLabels(t: Translate): Readonly<Record<string, string>> {
     "imposte sostitutive di imposte sui redditi": home["sostitutive-redditi"],
     "accise sui prodotti energetici, sull'energia elettrica e sul gas naturale": home["accise-energia"],
     "registro e bollo": t`Imposte di registro e di bollo`,
+    "altre tasse e imposte sugli affari": t`Altre imposte sugli affari`,
     "tasse e imposte da attività di gioco": t`Imposte sui giochi`,
     "entrate da vendita di generi di monopolio": t`Vendita di generi di monopolio`
   };

@@ -18,7 +18,7 @@
 // prima domanda fa la differenza sulle cifre che stampa accanto (941,6 − 843,9 = 97,7), come prima di
 // A2 (budget-totals.ts, executionAnswerFigures). Nessuna differenza si chiama risparmio, spreco o evasione.
 
-import { halfWidths, barWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { halfWidths, barWidths, roundedLimit, signedCompositionRows, symmetricLimit, widthStyle, type SignedComposition } from "./answer-bars.ts";
 import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from "./budget-items.ts";
 import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
@@ -186,6 +186,7 @@ export interface TitleRow {
 }
 
 export interface RevenueFigures {
+  readonly composition: SignedComposition;
   readonly year: number;
   // I titoli delle entrate finali, nell'ordine del rendiconto (I, II, III).
   readonly titles: readonly TitleRow[];
@@ -219,7 +220,10 @@ export function revenueFigures(data: ExecutionSnapshot): RevenueFigures | null {
     }))
     .sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
   if (!titles.length) return null;
+  const composition = signedCompositionRows(titles.map(item => item.gap / BILLION));
+  if (composition === null) return null;
   return {
+    composition,
     year: row.year,
     titles,
     definitive: totals.definitive,
@@ -416,16 +420,30 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures): Rec
 }
 
 function revenueTexts(t: Translate, w: Words, revenue: RevenueFigures): Record<string, string> {
-  const limit = symmetricLimit(revenue.titles.map(row => row.gap / BILLION));
+  const composition = revenue.composition;
+  const missingRatio = t`Rapporto non calcolabile su una previsione non positiva.`;
+  const totalNote =
+    revenue.share === null
+      ? `${t`Previsione definitiva: ${w.bn(revenue.definitive)}\u00a0miliardi.`} ${missingRatio}`
+      : t`Su ${w.bn(revenue.definitive)}\u00a0miliardi previsti in via definitiva: ${w.percent(revenue.share)} riscosso, calcolo del portale.`;
+  const tick = (value: number): string => (value < 0 ? `${MINUS}${w.tick.format(-value)}` : value > 0 ? `+${w.tick.format(value)}` : "0");
   const texts: Record<string, string> = {
     "exec-rev-label": t`Entrate finali riscosse, ${revenue.year}`,
     "exec-rev-value": w.amount(revenue.collected),
-    "exec-rev-note": `${t`Su ${w.bn(revenue.definitive)}\u00a0miliardi previsti in via definitiva: ${w.percent(revenue.share)} riscosso, calcolo del portale.`} ${revenue.titles
-      .map(row => t`${titleName(t, row)}: ${w.bn(row.collected)} su ${w.bn(row.definitive)}\u00a0miliardi (${w.percent(row.share)}).`)
+    "exec-rev-note": `${totalNote} ${revenue.titles
+      .map(row =>
+        row.share === null
+          ? `${t`${titleName(t, row)}: ${w.bn(row.collected)} su ${w.bn(row.definitive)}\u00a0miliardi.`} ${missingRatio}`
+          : t`${titleName(t, row)}: ${w.bn(row.collected)} su ${w.bn(row.definitive)}\u00a0miliardi (${w.percent(row.share)}).`
+      )
       .join(" ")} ${t`I prestiti (Titolo IV) non sono entrate finali e restano fuori.`}`,
     "exec-rev-title": t`Riscosso meno previsto in via definitiva, per titolo, ${revenue.year}, miliardi di euro`,
-    "exec-rev-scale-low": `${MINUS}${w.tick.format(limit)}`,
-    "exec-rev-scale-high": `+${w.tick.format(limit)}`,
+    "exec-rev-scale-low": tick(composition.min),
+    "exec-rev-scale-high": tick(composition.max),
+    "exec-rev-zero-label": composition.min < 0 && composition.max > 0 ? "0" : "",
+    "exec-rev-total-name": t`Scarto totale delle entrate finali`,
+    "exec-rev-total-value": w.signedBn(composition.total * BILLION),
+    "exec-rev-composition-note": t`Il totale è in cima. Le tre parti si sommano partendo da zero: gli scarti negativi vanno verso sinistra, quelli positivi verso destra. Il punto d’arrivo è lo scarto totale.`,
     "exec-rev-assessed": t`Accertato nel ${revenue.year}: ${w.amount(revenue.assessed)}. È il diritto a incassare maturato nell’anno, né il previsto né il riscosso. Del riscosso, ${w.amount(revenue.paidToTreasury)} sono già versati in Tesoreria (il conto dello Stato presso la Banca d’Italia) e ${w.amount(revenue.awaitingTransfer)} sono riscossi e non ancora versati.`
   };
   revenue.titles.forEach((row, index) => {
@@ -505,7 +523,8 @@ function gapWidths(widths: Record<string, string>, prefix: string, gaps: readonl
 }
 
 // Le larghezze di tutte le barre della pagina, per nome di data-lead-width: le tre della prima domanda
-// sulla scala da zero, le differenze delle domande 3, 4 e 5 sulla loro scala simmetrica.
+// sulla scala da zero, le differenze delle domande 3 e 5 sulla scala simmetrica, e la cascata
+// completa delle entrate della domanda 4 su una scala che comprende tutti i passaggi.
 export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string, string>> | null {
   const spending = spendingFigures(data);
   const categories = categoryFigures(data);
@@ -526,11 +545,12 @@ export function executionWidths(data: ExecutionSnapshot): Readonly<Record<string
     "exec-cat",
     categories.shown.map(row => row.gap)
   );
-  gapWidths(
-    widths,
-    "exec-rev",
-    revenue.titles.map(row => row.gap)
-  );
+  widths["exec-rev-zero"] = widthStyle(revenue.composition.zero);
+  revenue.composition.rows.forEach((row, index) => {
+    const key = index === 0 ? "exec-rev-total" : `exec-rev-${String(index)}`;
+    widths[key] = widthStyle(row.width);
+    widths[`${key}-gap`] = widthStyle(row.offset);
+  });
   gapWidths(
     widths,
     "exec-tax",

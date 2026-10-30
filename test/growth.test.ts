@@ -12,6 +12,8 @@ import {
   countryRanking,
   governmentChanges,
   growthTables,
+  growthWidths,
+  growthClasses,
   growthTexts,
   ordinal,
   pairGrowth,
@@ -201,4 +203,30 @@ void test("la classe della barra dell'Italia segue lo snapshot, in italiano e in
     assert.equal(withLeads(stale, lang), html);
     assert.throws(() => withLeads(html.replace('data-lead-class="growth-low-1"', 'data-lead-class="senza-voce"'), lang), /senza voce in LEAD_CLASSES/);
   }
+});
+
+void test("crescita: scale e barre mantengono variazioni negative, positive e nulle", async () => {
+  const data = await snapshot();
+  const range = must(pairGrowth(data), "periodo").range;
+  const changing = (end: number): readonly (number | null)[] =>
+    series(data, ITALY).map((value, index) => (index === range.start ? 100 : index === range.end ? end : value));
+  const mixed = { ...data, gdp: { ...data.gdp, series: { ...data.gdp.series, IT: changing(80), EU27_2020: changing(120) } } };
+  const widths = must(growthWidths(mixed), "larghezze");
+  assert.equal(widths["growth-pair-1"], "50%", "il calo occupa metà scala, non zero");
+  assert.equal(widths["growth-pair-1-offset"], "0%");
+  assert.equal(widths["growth-pair-2"], "50%");
+  assert.equal(widths["growth-pair-2-offset"], "50%", "la crescita parte dallo zero al centro");
+  const texts = must(growthTexts(italian, "it-IT", mixed), "testi");
+  assert.equal(texts["growth-pair-scale-low"], "−20%");
+  assert.equal(texts["growth-pair-scale-high"], "20%");
+  assert.match(must(growthClasses(mixed)?.["growth-pair-track"], "classe"), /signed-comparison-track/);
+  for (const group of ["low", "all"]) {
+    assert.ok(Number.parseFloat(must(widths[`growth-${group}-1`], "barra del calo")) > 0);
+    assert.match(must(texts[`growth-${group}-scale-low`], "scala negativa"), /^−/);
+  }
+  const zero = { ...data, gdp: { ...data.gdp, series: { ...data.gdp.series, IT: changing(100), EU27_2020: changing(100) } } };
+  assert.equal(growthWidths(zero)?.["growth-pair-1"], "0%");
+  assert.equal(growthWidths(zero)?.["growth-pair-1-offset"], "0%");
+  assert.equal(growthTexts(italian, "it-IT", zero)?.["growth-pair-scale-high"], "1%");
+  assert.doesNotMatch(must(growthClasses(zero)?.["growth-pair-track"], "classe"), /signed-comparison-track/);
 });

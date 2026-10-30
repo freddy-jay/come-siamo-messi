@@ -293,14 +293,12 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   assert.match(callout, /Il totale UE non è usato come riferimento/);
   assert.equal(
     peopleFlagNote(IT, "it-IT", people),
-    "Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea (d); beneficiari: Germania, dato stimato (e)."
+    "Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato."
   );
-  assert.deepEqual(Object.values(must(pensionsClasses(data), "le classi")), [
-    "bar-row-bar is-context",
-    "bar-row-bar is-answer",
-    "bar-row-bar is-context",
-    "bar-row-bar is-context"
-  ]);
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => must(pensionsClasses(data), "le classi")[`pens-people-${String(index)}`]),
+    ["bar-row-bar is-context", "bar-row-bar is-answer", "bar-row-bar is-context", "bar-row-bar is-context"]
+  );
 });
 
 // Ogni cifra si ricalcola qui dallo snapshot, per un'altra strada, e si confronta con quella che la
@@ -332,8 +330,11 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
 
   const mix = must(mixFigures(data), "la composizione");
   assert.ok(closeEnough(mix.covered + mix.rest, mix.total), "somma e resto tornano al totale");
-  assert.ok(mix.rest > 0, "le tre categorie non esauriscono il totale");
-  assert.doesNotMatch(must(texts["pens-mix-callout"], "il riquadro"), /anticipat|prepensionament|altre pensioni/i, "il resto non prende un nome");
+  assert.equal(mix.covered, 350_367_000_000, "le sei categorie pubblicate formano il totale 2024");
+  assert.equal(mix.rest, 0);
+  assert.equal(mix.values.partial, null, "la coincidenza della somma non trasforma PART in zero");
+  assert.match(must(texts["pens-mix-missing-note"], "la nota nei dettagli"), /Dato non disponibile: Pensioni parziali/);
+  assert.match(must(texts["pens-mix-callout"], "i flag"), /provvisorio/);
 
   const people = must(peopleFigures(data), "il confronto fra paesi");
   for (const row of people.rows) {
@@ -468,4 +469,57 @@ void test("la pagina delle pensioni cita Eurostat", async () => {
   // placeholder: la pagina deve dichiararsi "eurostat".
   assert.match(html, /class="site-header" data-source="eurostat"/);
   assert.match(html, /Eurostat/, "Eurostat va nominata nel testo, non solo nei link");
+});
+
+void test("la composizione conserva le sette categorie, gli zeri pubblicati e i mancanti senza arretrare l'anno", () => {
+  const data = buildSnapshot({
+    ...seriesFor([2020, 2024]),
+    expenditurePartial: [{ year: 2020, value: 0, flag: null }],
+    expenditureAnticipatedOldAge: [{ year: 2024, value: 37027, flag: "p" }],
+    expenditureEarlyReducedCapacity: [{ year: 2024, value: 442, flag: "p" }],
+    expenditureEarlyLabourMarket: [{ year: 2024, value: 1504, flag: "p" }]
+  });
+  assert.equal(data.expenditure.at(-1)?.year, 2024);
+  assert.equal(data.expenditure.at(-1)?.partial, null);
+  assert.equal(data.expenditure[0]?.partial, 0);
+  assert.equal(data.expenditure.at(-1)?.anticipatedOldAge, 37_027_000_000);
+  assert.equal(data.expenditure.at(-1)?.earlyReducedCapacity, 442_000_000);
+  assert.equal(data.expenditure.at(-1)?.earlyLabourMarket, 1_504_000_000);
+  assert.equal(data.expenditure.at(-1)?.flags?.["anticipatedOldAge"], "p");
+  assert.equal(data.expenditure.at(-1)?.flags?.["total"], undefined);
+});
+
+void test("componenti positive delle pensioni e del finanziamento proseguono dal totale sulla stessa scala", async () => {
+  const data = await readPensionsSnapshot();
+  const example: PensionsSnapshot = {
+    ...data,
+    expenditure: [
+      {
+        year: 2024,
+        total: 100,
+        oldAge: 40,
+        survivors: 20,
+        anticipatedOldAge: 15,
+        disability: 10,
+        earlyLabourMarket: 10,
+        earlyReducedCapacity: 5,
+        partial: null
+      }
+    ],
+    receipts: [{ year: 2024, total: 100, contributions: 45, generalGovernment: 50, other: 5 }]
+  };
+  const widths = must(pensionsWidths(example), "larghezze");
+  assert.equal(widths["pens-mix-total"], "100%");
+  assert.equal(widths["pens-mix-1"], "40%");
+  assert.equal(widths["pens-mix-gap-1"], "60%");
+  assert.equal(widths["pens-mix-gap-2"], "40%");
+  assert.equal(widths["pens-mix-7"], "0%");
+  assert.equal(widths["pens-funding-total"], "100%");
+  assert.equal(widths["pens-funding-gap-1"], "55%");
+  assert.equal(widths["pens-funding-gap-2"], "5%");
+  assert.equal(widths["pens-funding-gap-3"], "0%");
+  const texts = must(pensionsTexts(IT, "it-IT", example), "testi");
+  assert.equal(texts["pens-mix-7-value"], "");
+  assert.match(must(pensionsClasses(example)?.["pens-mix-row-7"], "riga senza dato"), /is-missing-row/);
+  assert.doesNotMatch(must(texts["pens-mix-1-value"], "prima componente"), /−|^-/);
 });

@@ -30,7 +30,7 @@ description: Use when a PR of "Come siamo messi?" shows a new number, rewrites a
   throwing `OfficialHostError` otherwise; no URL found inside fetched data is trusted.
 - Every portal calculation (share, per capita, revaluation, estimate, interval) is labelled
   where it is shown: "calcolo del portale", "stima del portale".
-- Missing data reads "n.d." with the reason, never 0: no `?? 0` or `|| 0` hides a missing value.
+- Missing data is explained in full words, never rendered as 0. Main charts omit missing rows and never show "n.d." or technical source codes; official codes and quality flags remain in the details. No `?? 0` or `|| 0` hides a missing value.
 - No percentage on a negative or sign-changing base: `shareOf` returns `null` there, keep it.
 - Budget figures say "spese autorizzate", "entrate previste", "previsione definitiva"; never
   "ha speso" or "ha incassato".

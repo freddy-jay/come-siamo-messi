@@ -15,7 +15,7 @@
 // Sono calcoli del portale, e la pagina lo dice dove li mostra: le cinque fasce e le loro quote, le
 // classi dei quantili, le medie (ammontare ufficiale diviso per i contribuenti).
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { waterfallRows, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeBandBounds, type IncomeRange } from "./income-classes.ts";
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
@@ -32,6 +32,8 @@ export interface DistributionRow {
   readonly range: IncomeRange;
   readonly classes: readonly number[];
   readonly count: CountBounds;
+  // Somma delle sole celle pubblicate, distinta dai limiti deducibili delle celle nascoste.
+  readonly known: number;
   // Le quote sul totale dei contribuenti, in percentuale, ai due estremi del conteggio.
   readonly share: readonly [number, number];
 }
@@ -40,22 +42,24 @@ export interface DistributionFigures {
   readonly taxYear: number;
   readonly declarationYear: number;
   readonly total: number;
+  readonly unallocated: number;
   readonly rows: readonly DistributionRow[];
 }
 
 export function distributionFigures(data: IncomeSnapshot): DistributionFigures | null {
   const classes = rangeClasses(data.bands);
   if (classes === null || data.total <= 0) return null;
-  return {
-    taxYear: data.taxYear,
-    declarationYear: data.declarationYear,
-    total: data.total,
-    rows: INCOME_RANGES.map((range, index) => {
-      const members = must(classes[index], "classi della fascia");
-      const count = nationalBounds(data, members);
-      return { range, classes: members, count, share: [(count[0] / data.total) * 100, (count[1] / data.total) * 100] };
-    })
-  };
+  const rows = INCOME_RANGES.map((range, index) => {
+    const members = must(classes[index], "classi della fascia");
+    const count = nationalBounds(data, members);
+    // null non diventa un contribuente noto: il residuo si conta una volta, fuori dalle fasce.
+    const known = data.groups.reduce((sum, group) => sum + members.reduce((part, member) => part + (group.counts[member] ?? 0), 0), 0);
+    const share: readonly [number, number] = [(count[0] / data.total) * 100, (count[1] / data.total) * 100];
+    return { range, classes: members, count, known, share };
+  });
+  const unallocated = data.total - rows.reduce((sum, row) => sum + row.known, 0);
+  if (unallocated < 0) return null;
+  return { taxYear: data.taxYear, declarationYear: data.declarationYear, total: data.total, rows, unallocated };
 }
 
 // --- Le età: classi dei quantili e media ------------------------------------------------------------
@@ -275,15 +279,25 @@ function distributionTexts(t: Translate, words: IncomeWords, data: IncomeSnapsho
       half === null
         ? t`Su ${words.integer.format(figures.total)} contribuenti. Le dichiarazioni sono state presentate nel ${figures.declarationYear}.`
         : t`Su ${words.integer.format(figures.total)} contribuenti: ${half}. Le dichiarazioni sono state presentate nel ${figures.declarationYear}.`,
-    "inc-bands-title": t`Contribuenti per fascia di reddito complessivo, ${figures.taxYear}, in % del totale`,
-    "inc-bands-scale-high": `${words.integer.format(bandsLimit(figures))}%`
+    "inc-bands-title": t`Contribuenti per fascia di reddito complessivo, ${figures.taxYear}, persone nei conteggi pubblicati`,
+    "inc-bands-scale-high": t`${words.integer.format(figures.total)} contribuenti`,
+    "inc-total-name": t`Totale dei contribuenti, comprese le celle nascoste`,
+    "inc-total-value": words.integer.format(figures.total),
+    "inc-unallocated-name": t`Celle nascoste, non distribuite fra le barre`,
+    "inc-unallocated-value": words.integer.format(figures.unallocated),
+    "inc-unallocated-note": t`Differenza fra il totale ufficiale e i conteggi pubblicati: calcolo del portale. Non è una sesta fascia di reddito.`,
+    "inc-bands-caption": t`Le cinque fasce non si sovrappongono. Le barre mostrano soltanto i conteggi pubblicati dal MEF: ${words.integer.format(figures.unallocated)} contribuenti restano separati perché non conosciamo la loro distribuzione completa fra le fasce. Il totale li comprende. Nei dettagli di ogni fascia restano i limiti possibili, senza stimare un punto intermedio.`
   };
   figures.rows.forEach((row, index) => {
     const n = String(index + 1);
     const first = must(data.bands[must(row.classes[0], "prima classe della fascia")], "classe MEF");
     const last = must(data.bands[must(row.classes.at(-1), "ultima classe della fascia")], "classe MEF");
     texts[`inc-band-${n}-name`] = rangeName(t, words, row.range);
-    texts[`inc-band-${n}-value`] = shareText(t, words, row.share);
+    texts[`inc-band-${n}-known-value`] = words.integer.format(row.known);
+    texts[`inc-band-${n}-range`] =
+      row.known === row.count[1]
+        ? t`Quota della fascia: ${shareText(t, words, row.share)}.`
+        : t`Totale nella fascia: ${countText(t, words, row.count)} contribuenti. Quota possibile: ${shareText(t, words, row.share)}.`;
     texts[`inc-band-${n}-official`] =
       row.count[0] === row.count[1]
         ? t`Classi MEF comprese: da «${first.label}» a «${last.label}» (${row.classes.length} classi). Contribuenti: ${countText(t, words, row.count)}.`
@@ -359,10 +373,6 @@ export function incomeTexts(t: Translate, locale: string, data: IncomeSnapshot):
 }
 
 // --- Le larghezze e le classi ---------------------------------------------------------------------
-function bandsLimit(figures: DistributionFigures): number {
-  return roundedLimit(figures.rows.map(row => row.share[1]));
-}
-
 // La scala delle età, da zero: contiene il limite superiore di ogni P90 e ogni media. Una classe aperta in
 // alto non ha limite: conta il suo limite inferiore, e la sua linea arriva in fondo alla scala.
 function agesLimit(rows: readonly AgeRow[]): number {
@@ -387,12 +397,12 @@ export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, stri
   const rows = ageRows(data);
   if (figures === null || rows === null) return null;
   const widths: Record<string, string> = {};
-  barWidths(
-    figures.rows.map(row => row.share[0]),
-    bandsLimit(figures)
-  ).forEach((width, index) => {
-    widths[`inc-band-${String(index + 1)}`] = widthStyle(width);
-  });
+  const composition = waterfallRows(figures.total, [...figures.rows.map(row => row.known), figures.unallocated], figures.total);
+  widths["inc-total"] = "100%";
+  for (const [index, key] of [...figures.rows.map((_, index) => `inc-band-${String(index + 1)}`), "inc-unallocated"].entries()) {
+    widths[key] = widthStyle(composition[index + 1]?.width ?? 0);
+    widths[`${key}-gap`] = widthStyle(composition[index + 1]?.offset ?? 0);
+  }
   const limit = agesLimit(rows);
   rows.forEach((row, index) => {
     const n = String(index + 1);
@@ -445,16 +455,17 @@ export function incomeTables(t: Translate, locale: string, data: IncomeSnapshot)
   const count = (value: number | null | undefined): string => (value === null || value === undefined ? t`n.d.` : words.integer.format(value));
   return {
     bands: {
-      caption: t`Contribuenti per fascia di reddito complessivo, anno d’imposta ${data.taxYear} (MEF). Fasce e quote: calcolo del portale; un intervallo dove il MEF non pubblica alcune celle.`,
-      head: [t`Fascia`, t`Classi MEF`, t`Contribuenti`, t`Quota`],
+      caption: t`Contribuenti per fascia di reddito complessivo, anno d’imposta ${data.taxYear} (MEF). Fasce, quote e limiti possibili: calcoli del portale. I conteggi pubblicati escludono ${words.integer.format(figures.unallocated)} contribuenti nelle celle nascoste; il totale ufficiale li comprende.`,
+      head: [t`Fascia`, t`Classi MEF`, t`Conteggi pubblicati`, t`Totale possibile`, t`Quota`],
       rows: [
         ...figures.rows.map(row => [
           rangeName(t, words, row.range),
           String(row.classes.length),
+          words.integer.format(row.known),
           countCell(t, words, row.count),
           shareText(t, words, row.share)
         ]),
-        [t`Totale`, String(data.bands.length), words.integer.format(data.total), "100%"]
+        [t`Totale`, String(data.bands.length), words.integer.format(figures.total - figures.unallocated), words.integer.format(data.total), "100%"]
       ]
     },
     ages: {

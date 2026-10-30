@@ -1110,7 +1110,6 @@ a.term-link { padding-block: 12px; }
 /* Il grafico di scena segue la larghezza del palco come gli altri widget (flow-steps,
    stack-board): a 780px fissi restava una scatolina centrata con mezzo schermo vuoto. */
 .stage-echart { width: 100%; max-width: none; height: var(--chart-height-stage); margin-inline: auto; }
-.stack-echart { max-width: none; height: 96px; }
 
 /* !important: le regole storiche ".analysis-card svg" (larghezza fissa + sfumatura ai bordi)
    non devono toccare l'SVG interno generato da ECharts. */
@@ -1187,7 +1186,7 @@ a.term-link { padding-block: 12px; }
 .playground-controls label { min-width: 0; min-height: 44px; padding: 8px 12px 8px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .playground-controls span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .playground-controls select, .playground-controls input { width: 100%; min-width: 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
-.playground-controls input[type="range"] { width: 155px; accent-color: var(--primary); }
+.playground-controls input[type="range"] { font-size: 16px; width: 155px; accent-color: var(--primary); }
 /* Su /previsto-e-speso la scheda si apre con i tre menu, senza titolo proprio: la domanda
    sta già nell'intestazione della sezione qui sopra. I menu stanno su una riga sola a
    tutta larghezza: nella colonna stretta che restava accanto al titolo si impilavano uno
@@ -1453,15 +1452,12 @@ a.term-link { padding-block: 12px; }
 .bar-row-more[open] > summary .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
 .bar-row-official { max-width: var(--measure); margin: 0 0 12px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 /* Il pezzo che le entrate non coprono: contornato, sulla stessa scala, con la sua cifra sotto. */
-.answer-gap-track { display: flex; }
-.answer-gap { height: 100%; display: block; box-sizing: border-box; border: 2px dashed var(--primary); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
-.answer-gap-label { grid-column: 1 / -1; justify-self: end; color: var(--primary); font-size: 14px; font-weight: 700; }
 /* Le barre crescono all'apertura, una dopo l'altra (60 ms): la larghezza non cambia, si scopre con un
    ritaglio, quindi la pagina non si sposta e la barra non si deforma (nessuna scala: la lunghezza è il
    dato). Con «riduci movimento» compaiono ferme. */
 @keyframes bar-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.answer-bars :is(.bar-row-bar, .answer-gap) { animation: bar-reveal .6s var(--ease-out) both; }
-.answer-bars > li:nth-child(2) :is(.bar-row-bar, .answer-gap) { animation-delay: 60ms; }
+.answer-bars .bar-row-bar { animation: bar-reveal .6s var(--ease-out) both; }
+.answer-bars > li:nth-child(2) .bar-row-bar { animation-delay: 60ms; }
 .answer-bars > li:nth-child(3) .bar-row-bar { animation-delay: 120ms; }
 .answer-bars > li:nth-child(4) .bar-row-bar { animation-delay: 180ms; }
 .answer-bars > li:nth-child(5) .bar-row-bar { animation-delay: 240ms; }
@@ -1469,7 +1465,7 @@ a.term-link { padding-block: 12px; }
 .answer-bars > li:nth-child(7) .bar-row-bar { animation-delay: 360ms; }
 .answer-bars > li:nth-child(8) .bar-row-bar { animation-delay: 420ms; }
 @media (prefers-reduced-motion: reduce) {
-  .answer-bars :is(.bar-row-bar, .answer-gap) { animation: none; }
+  .answer-bars .bar-row-bar { animation: none; }
 }
 /* La scheda scura: la frase e i dettagli nei colori delle superfici scure. */
 .analysis-card-dark .playground-answer span, .analysis-card-dark :is(.card-caption, .card-details-body) { color: var(--on-dark-soft); }
@@ -1609,12 +1605,6 @@ a.term-link { padding-block: 12px; }
 .flow-step.accent { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
 .flow-step.accent span, .flow-step.accent small { color: var(--on-primary); }
 .stack-board { width: min(100%, 980px); }
-.stack-total { margin-bottom: 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.stack-total b { font-family: var(--font-display); font-size: clamp(32px, 5vw, var(--type-hero-figure)); letter-spacing: var(--tracking-narrow); line-height: 1; }
-.stack-total span { color: var(--muted); font-size: 14px; }
-.stack-legend { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.stack-legend button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); background: var(--card); font-size: 14px; font-weight: 700; cursor: pointer; }
-.stack-legend button.selected { color: var(--on-selected); border-color: var(--selected); background: var(--selected); }
 /* Sotto le barre, la riga che dice di chi sono le quote: allineata alle barre e ai pulsanti. */
 .bar-list-note { width: 100%; max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 /* I pulsanti sotto le barre categoriali: stessa scelta che si fa toccando una barra, ma
@@ -2581,16 +2571,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .vocabulary-example-note { max-width: var(--measure); margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 14px; }
 /* L'IRPEF: il reddito come una barra sulla scala del cursore, colorata per scaglione (il blu
    più scuro è l'aliquota più alta), con le due soglie ferme sotto. */
-.vocabulary-irpef { margin-bottom: 12px; }
-.vocabulary-irpef-track { height: 36px; display: flex; overflow: hidden; border-radius: var(--radius); background: var(--surface-track); }
-.vocabulary-slice { min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-style: normal; font-weight: 700; }
-.vocabulary-slice.slice-1 { background: var(--stack-3); color: var(--stack-3-text); }
-.vocabulary-slice.slice-2 { background: var(--stack-2); color: var(--stack-2-text); }
-.vocabulary-slice.slice-3 { background: var(--stack-1); color: var(--stack-1-text); }
-.vocabulary-slice.is-narrow span { display: none; }
-.vocabulary-irpef-ticks { position: relative; height: 24px; margin-top: 6px; }
-.vocabulary-tick { position: absolute; top: 4px; transform: translateX(-50%); color: var(--muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
-.vocabulary-tick::before { content: ""; position: absolute; top: -8px; left: 50%; width: 1px; height: 6px; background: var(--line-strong); }
 .vocabulary-irpef-lines { margin: 0 0 12px; padding: 0; display: grid; list-style: none; font-size: 14px; }
 .vocabulary-irpef-lines li { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line-soft); }
 .vocabulary-irpef-lines b { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
@@ -2640,6 +2620,83 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 :where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle) { transition: transform 120ms var(--ease-out); }
 :where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active { transform: scale(.97); }
 :where(button.bar-row, .nav-group-toggle, summary):not(:disabled):active { opacity: .72; }
+
+/* Una scala riconoscibile: nome della misura, linea e tacche unite ai numeri. */
+.chart-scale { min-width: 0; margin: 4px 0 12px; }
+.chart-axis-title { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.chart-scale .bar-scale { margin: 0; padding-top: 8px; border-top: 1px solid var(--axis-line); }
+.chart-scale .bar-scale > span, .gap-scale-ticks > span { position: relative; }
+.chart-scale .bar-scale > span::before, .gap-scale-ticks > span::before { content: ""; position: absolute; top: -9px; height: 5px; border-left: 1px solid var(--axis-line); }
+.chart-scale .bar-scale > span:first-child::before, .gap-scale-ticks > span:first-child::before { left: 0; }
+.chart-scale .bar-scale > span:last-child::before, .gap-scale-ticks > span:last-child::before { right: 0; }
+.chart-scale .bar-scale > span:not(:first-child):not(:last-child)::before, .gap-scale-ticks > span:not(:first-child):not(:last-child)::before { left: 50%; }
+.gap-axis { min-width: 0; display: block; }
+.gap-axis > .chart-axis-title { display: block; }
+.gap-scale-ticks { padding-top: 8px; border-top: 1px solid var(--axis-line); }
+.chart-scale .interval-scale { margin: 0; border-top: 1px solid var(--axis-line); height: 24px; }
+.chart-scale .interval-scale > span { top: 8px; }
+.chart-scale .interval-scale > span::before { content: ""; position: absolute; top: -9px; height: 5px; border-left: 1px solid var(--axis-line); }
+.chart-scale .interval-scale > span:nth-child(2)::before { left: 50%; }
+.chart-scale .interval-scale > span:last-child::before { right: 0; }
+.signed-comparison-track { position: relative; }
+.signed-comparison-track::before { content: ""; position: absolute; inset-block: 0; left: 50%; border-left: 2px solid var(--zero-line); z-index: 1; }
+.composition-total { border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 12px; }
+.composition-total .bar-row-bar { background: var(--aggregate-grey); }
+/* Risposta e grafico condividono lo spazio largo senza allungare le righe del testo. */
+.step-intro, .step-visual { min-width: 0; }
+.step-intro > .playground-answer { margin-top: 0; }
+.step-intro > .card-callout { margin-block: 12px 0; }
+.step-visual > .card-caption { padding-inline: 0; padding-bottom: 12px; }
+.step-visual > :first-child { margin-top: 0; }
+.step-card > .playground-answer { margin-top: 0; }
+@media (min-width: 1100px) {
+  .step-card.has-side-visual { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 32px; align-items: start; }
+  .has-side-visual > .step-intro { grid-column: 1; }
+  .has-side-visual > .step-visual { grid-column: 2; }
+  .has-side-visual > :is(.card-details, .step-card-link, .step-card-rest) { grid-column: 1 / -1; }
+}
+.bar-scale .scale-zero { display: none; }
+.bar-rows:has(.signed-comparison-track) + .chart-scale .scale-zero { display: inline; position: absolute; left: 50%; transform: translateX(-50%); }
+.chart-scale .bar-scale:has(.scale-zero) { position: relative; }
+.analysis-card-dark .chart-axis-title { color: var(--on-dark-label); }
+.analysis-card-dark .chart-scale { --axis-line: var(--on-dark-axis-line); }
+.bar-row-track.is-missing { display: none; }
+.is-missing-row { display: none; }
+.signed-composition-track { position: relative; }
+.bar-row-zero { position: absolute; inset: 0 auto 0 0; border-right: 2px solid var(--zero-line); pointer-events: none; }
+.signed-composition-scale .bar-scale { position: relative; }
+.signed-composition-scale .signed-scale-zero { position: absolute; left: 0; top: 8px; }
+.signed-composition-scale .signed-scale-zero::before { display: none; }
+.signed-scale-zero > span { position: absolute; right: 0; transform: translateX(50%); }
+.signed-scale-zero > span:not(:empty)::before { content: ""; position: absolute; left: 50%; top: -9px; height: 5px; border-left: 1px solid var(--axis-line); }
+@media (min-width: 1100px) {
+  .step-card.has-side-visual { grid-template-columns: minmax(0, 1fr); }
+  .has-side-visual > .step-visual { grid-column: 1; }
+  .step-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 32px; align-items: start; }
+  .step-intro > .playground-answer { grid-column: 1; }
+  .step-intro > .card-callout { grid-column: 2; grid-row: 1; margin: 0; }
+  .step-intro > :not(.playground-answer):not(.card-callout) { grid-column: 1 / -1; }
+  .step-card.threshold-card { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .threshold-card > .step-intro { display: block; }
+  .threshold-card > .step-intro > .card-callout { margin-block: 12px; }
+  .threshold-card > .step-visual { grid-column: 2; }
+}
+@media (min-width: 1100px) {
+  .step-intro > h3 { grid-column: 1 / -1; grid-row: 1; }
+  .step-intro:has(> h3) > .card-callout { grid-row: 2; }
+}
+.driver-list { grid-template-columns: minmax(0, 1fr); }
+.driver-track i { max-width: 50%; }
+.driver-axis { grid-column: 1 / -1; }
+.driver-axis::before { content: none; }
+.meter-board .chart-scale { margin-inline: 24px; }
+
+/* Il nome della scala usa tutta la riga, le tacche restano allineate al disegno. */
+.gap-scale > span:empty { display: none; }
+.gap-scale > .gap-axis { display: contents; }
+.gap-scale .chart-axis-title { grid-column: 1 / -1; }
+.gap-scale .gap-scale-ticks { grid-column: 2; }
+.gap-rows-named .gap-scale .gap-scale-ticks { grid-column: 1; }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su

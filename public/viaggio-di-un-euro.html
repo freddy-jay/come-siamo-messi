@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -88,7 +88,7 @@
               <li class="bar-row bar-row-static"><span class="bar-row-name">IVA e accise nel carrello</span><span class="bar-row-figure" data-lead="journey-step-consumption">−8 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="journey-gap-consumption" style="width:45%"></span><span class="bar-row-bar is-context" data-lead-width="journey-bar-consumption" style="width:8%"></span></span><span class="waterfall-left" data-lead="journey-left-consumption">Restano 45 €</span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name">Beni e servizi nel carrello</span><span class="bar-row-figure" data-lead="journey-step-goods">45 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="journey-bar-goods" style="width:45%"></span></span></li>
             </ol>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span>100&nbsp;€</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Euro per 100&nbsp;€ di costo del lavoro</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>100&nbsp;€</span></p></div>
           </div>
           <p class="card-caption">Una scala sola, da 0 a 100 euro. Ogni uscita parte da quello che restava dopo la riga sopra; l’ultima riga riparte da zero e mostra quello che resta nel carrello. Contributi del datore, IVA e accise, quote su 100 e arrotondamento sono calcoli del portale su dati Eurostat.</p>
           <details class="card-details" id="viaggio-dettagli">
@@ -114,7 +114,7 @@
                 <tr><th scope="row">Come si spende il netto</th><td>Tutto nel paniere medio, con il peso che IVA e accise hanno, in media, sui consumi delle famiglie</td></tr>
               </tbody>
             </table>
-            <p class="card-caption" data-lead="journey-pay-caption">Caso Eurostat P1_NCH_AW100, 2025: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.</p>
+            <p class="card-caption" data-lead="journey-pay-caption">Caso Eurostat, 2025: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.</p>
             <details class="card-details" id="stipendio-medio-dettagli">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Eurostat, earn_nt_net. Il salario medio è il lordo medio di chi lavora nell’industria e nei servizi (le sezioni da B a N della classificazione NACE; fino al 2007 da C a K). Il caso della pagina ne prende il 100% per una persona single senza figli; Eurostat pubblica anche il 67% e il 167%, nella tabella qui sotto, e una coppia con due figli, che la pagina non usa: gli assegni per i figli non vengono dal costo del lavoro, e sugli stessi 100 euro la sua risposta non si confronterebbe con le altre. Fino al 2023 le stime sono dell’OCSE, dal 2024 del Centro comune di ricerca della Commissione (EUROMOD): Eurostat segnala il 2024 come interruzione di serie, e la pagina non confronta anni dei due modelli.</p><div data-journey-table="cases"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table" target="_blank" rel="noreferrer">Eurostat, earn_nt_net&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
@@ -124,21 +124,21 @@
         <li class="thread-step" id="carrelli">
           <p class="thread-question">Domanda 3 di 3</p>
           <h2 id="carrelli-title">Quanto resta in carrelli diversi?</h2>
-          <article class="analysis-card step-card" aria-labelledby="carrelli-title">
-            <div class="playground-answer"><div><span data-lead="journey-baskets-label">Beni e servizi per 100 euro di costo del lavoro, stipendio medio, 2025, cinque panieri</span><b data-lead="journey-baskets-value">Da 21,3 a 50,5 €</b><small data-lead="journey-baskets-note">Il valore più alto con pane e latte, il più basso con la sola benzina. Con la spesa media 44,6 €: è il carrello della prima domanda senza l’arrotondamento a euro interi.</small></div></div>
-            <p class="card-callout">Pane e latte e la sola benzina sono scenari estremi del modello: tutto il netto speso in una cosa sola. Non sono abitudini osservate delle famiglie.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="carrelli-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="journey-baskets-label">Beni e servizi per 100 euro di costo del lavoro, stipendio medio, 2025, cinque panieri</span><b data-lead="journey-baskets-value">Da 21,3 a 50,5 €</b><small data-lead="journey-baskets-note">Il valore più alto con pane e latte, il più basso con la sola benzina. Con la spesa media 44,6 €: è il carrello della prima domanda senza l’arrotondamento a euro interi.</small></div></div>
+            <p class="card-callout">Pane e latte e la sola benzina sono scenari estremi del modello: tutto il netto speso in una cosa sola. Non sono abitudini osservate delle famiglie.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="journey-baskets-title">Beni e servizi rimasti per 100 euro di costo del lavoro, stipendio medio, 2025, dal valore più alto al più basso</h3>
               <ol class="bar-rows answer-bars" aria-label="Beni e servizi rimasti per 100 euro di costo del lavoro in cinque panieri, dal valore più alto al più basso, sulla stessa scala che parte da zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-1-name">Pane e latte</span><span class="bar-row-figure" data-lead="journey-basket-1-value">50,5 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-1" style="width:84.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-2-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="journey-basket-2-value">47,7 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-2" style="width:79.6%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-3-name">Spesa media</span><span class="bar-row-figure" data-lead="journey-basket-3-value">44,6 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-3" style="width:74.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-4-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="journey-basket-4-value">43,1 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-4" style="width:71.8%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-5-name">Solo benzina</span><span class="bar-row-figure" data-lead="journey-basket-5-value">21,3 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-5" style="width:35.4%"></span></span></li>
+                <li data-lead-class="journey-basket-1-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-1-name">Pane e latte</span><span class="bar-row-figure" data-lead="journey-basket-1-value">50,5 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-1" style="width:84.2%"></span></span></li>
+                <li data-lead-class="journey-basket-2-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-2-name">Bar e ristorante</span><span class="bar-row-figure" data-lead="journey-basket-2-value">47,7 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-2" style="width:79.6%"></span></span></li>
+                <li data-lead-class="journey-basket-3-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-3-name">Spesa media</span><span class="bar-row-figure" data-lead="journey-basket-3-value">44,6 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-3" style="width:74.3%"></span></span></li>
+                <li data-lead-class="journey-basket-4-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-4-name">Vestiti e telefono</span><span class="bar-row-figure" data-lead="journey-basket-4-value">43,1 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-4" style="width:71.8%"></span></span></li>
+                <li data-lead-class="journey-basket-5-row" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="journey-basket-5-name">Solo benzina</span><span class="bar-row-figure" data-lead="journey-basket-5-value">21,3 €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="journey-basket-5" style="width:35.4%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="journey-baskets-scale-high">60 €</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Beni e servizi per 100&nbsp;€ di costo del lavoro</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="journey-baskets-scale-high">60 €</span></p></div>
             </div>
-            <p class="card-caption">Stesso caso, stesso anno e stessi 100 euro di costo del lavoro in ogni riga: contributi e imposta sul reddito sono uguali, cambia solo quanto del netto prendono IVA e accise. Calcolo del portale, con un decimale.</p>
+            <p class="card-caption">Stesso caso, stesso anno e stessi 100 euro di costo del lavoro in ogni riga: contributi e imposta sul reddito sono uguali, cambia solo quanto del netto prendono IVA e accise. Calcolo del portale, con un decimale.</p></div>
             <details class="card-details" id="carrelli-dettagli">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Calcolo del portale: come se tutto il netto dello stipendio medio andasse in un solo tipo di spesa. Per la spesa media IVA e accise sono il gettito diviso i consumi delle famiglie, come nella prima domanda. Per pane e latte, bar e ristorante, vestiti e telefono conta solo l’IVA, alle aliquote di legge: la quota d’imposta dentro un prezzo con aliquota r è r diviso (100 + r). Per la sola benzina accisa e IVA sono la differenza fra il prezzo con le tasse e quello senza, medie annue del Bollettino petrolifero della Commissione europea; prima del 2005 il Bollettino non pubblica il prezzo senza tasse, e il dato manca.</p><p data-journey-litre></p><div data-journey-table="baskets"></div><p>Le aliquote IVA sono parametri curati a mano, ognuno con la sua norma e il link al testo ufficiale (Normattiva nella versione in vigore al 31 dicembre 2025, o EUR-Lex):</p><div data-journey-laws></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a> · <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noreferrer">Commissione europea, Bollettino petrolifero settimanale&nbsp;↗</a> · <a href="/data/euro-journey.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
@@ -191,7 +191,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

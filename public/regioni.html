@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,7 +81,7 @@
             <h3 data-lead="regions-rank-title">Residuo per abitante, tutti i 21 territori, 2023, euro</h3>
             <p class="bar-reference-note">A destra dello zero i territori dove le entrate attribuite superano le spese senza interessi, a sinistra quelli dove le spese superano le entrate. Stessa scala per tutte le righe.</p>
             <ul class="gap-rows gap-rows-named" aria-label="Residuo per abitante dei 21 territori, in euro, dal più alto al più basso, su una scala con lo zero al centro">
-              <li class="gap-scale" aria-hidden="true"><span class="gap-scale-ticks"><span data-lead="regions-rank-scale-low">−10.000</span><span>0</span><span data-lead="regions-rank-scale-high">+10.000</span></span><span></span></li>
+              <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Entrate meno spese senza interessi, € per abitante</span><span class="gap-scale-ticks"><span data-lead="regions-rank-scale-low">−10.000</span><span>0</span><span data-lead="regions-rank-scale-high">+10.000</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-1-name">Lombardia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-1-positive" style="width:69.7%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-1-value">+6.966</span></li>
                 <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-2-name">Valle d&#39;Aosta</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-2-positive" style="width:55.7%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-2-value">+5.574</span></li>
                 <li class="gap-row"><span class="gap-row-name" data-lead="regions-rank-3-name">Emilia Romagna</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="regions-rank-3-positive" style="width:42.1%"></span></span></span><span class="gap-row-figure" data-lead="regions-rank-3-value">+4.206</span></li>
@@ -117,18 +117,18 @@
         <li class="thread-step" id="componenti">
           <p class="thread-question">Domanda 2 di 3</p>
           <h2 id="componenti-title">E nel territorio scelto?</h2>
-          <article class="analysis-card step-card" aria-labelledby="componenti-title">
-            <label for="regions-territory" class="field-box"><span>Territorio</span><select id="regions-territory" disabled><option value="01" selected>Piemonte</option><option value="02">Valle d&#39;Aosta</option><option value="03">Lombardia</option><option value="05">Veneto</option><option value="06">Friuli Venezia Giulia</option><option value="07">Liguria</option><option value="08">Emilia Romagna</option><option value="09">Toscana</option><option value="10">Umbria</option><option value="11">Marche</option><option value="12">Lazio</option><option value="13">Abruzzo</option><option value="14">Molise</option><option value="15">Campania</option><option value="16">Puglia</option><option value="17">Basilicata</option><option value="18">Calabria</option><option value="19">Sicilia</option><option value="20">Sardegna</option><option value="21">Provincia Autonoma di Trento</option><option value="22">Provincia Autonoma di Bolzano</option></select></label>
-            <div class="playground-answer" aria-live="polite"><div><span data-lead="regions-territory-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-territory-value">+1.168 €</b><small data-lead="regions-territory-note">Piemonte, 2023: i CPT attribuiscono 20.370 euro di entrate e 19.202 euro di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="componenti-title">
+            <div class="step-intro"><label for="regions-territory" class="field-box"><span>Territorio</span><select id="regions-territory" disabled><option value="01" selected>Piemonte</option><option value="02">Valle d&#39;Aosta</option><option value="03">Lombardia</option><option value="05">Veneto</option><option value="06">Friuli Venezia Giulia</option><option value="07">Liguria</option><option value="08">Emilia Romagna</option><option value="09">Toscana</option><option value="10">Umbria</option><option value="11">Marche</option><option value="12">Lazio</option><option value="13">Abruzzo</option><option value="14">Molise</option><option value="15">Campania</option><option value="16">Puglia</option><option value="17">Basilicata</option><option value="18">Calabria</option><option value="19">Sicilia</option><option value="20">Sardegna</option><option value="21">Provincia Autonoma di Trento</option><option value="22">Provincia Autonoma di Bolzano</option></select></label>
+            <div class="playground-answer" aria-live="polite"><div><span data-lead="regions-territory-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-territory-value">+1.168 €</b><small data-lead="regions-territory-note">Piemonte, 2023: i CPT attribuiscono 20.370 euro di entrate e 19.202 euro di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="regions-territory-title">Entrate e spese per abitante, Piemonte, 2023, euro</h3>
               <ol class="bar-rows answer-bars" aria-label="Entrate e spese senza interessi per abitante del territorio scelto, in euro, su una scala che parte da zero, uguale per tutti i territori">
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Entrate attribuite</span><span class="bar-row-figure" data-lead="regions-territory-revenue">20.370</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar" data-lead-width="regions-territory-revenue" style="width:50.9%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Spese attribuite, senza interessi</span><span class="bar-row-figure" data-lead="regions-territory-spending">19.202</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="regions-territory-spending" style="width:48%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="regions-territory-scale-high">40.000 €</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Euro per abitante</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="regions-territory-scale-high">40.000 €</span></p></div>
             </div>
-            <p class="card-caption">Le due barre stanno sulla stessa scala per tutti i 21 territori: cambiando territorio cambia la barra, non la misura. La scelta aggiorna anche la storia qui sotto.</p>
+            <p class="card-caption">Le due barre stanno sulla stessa scala per tutti i 21 territori: cambiando territorio cambia la barra, non la misura. La scelta aggiorna anche la storia qui sotto.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Le cifre dei CPT del territorio scelto, in milioni di euro, e le stesse divise per gli abitanti al 1° gennaio dello stesso anno. Ogni cifra per abitante è arrotondata all’euro dopo la divisione, una per una: per questo il residuo arrotondato può differire di 1 euro dalla differenza delle due cifre arrotondate.</p><div data-regions-table="territory"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
@@ -138,9 +138,9 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Domanda 3 di 3</p>
           <h2 id="storia-title">È sempre stato così?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="regions-history-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-history-value">+1.168 €</b><small data-lead="regions-history-note">Nel 2001 era 3.094 euro. Dal 2001 al 2023 il valore più alto è del 2018 (3.665 euro), il più basso del 2010 (1.112 euro). Euro correnti, non rivalutati per l’inflazione.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="regions-history-label">Residuo per abitante, Piemonte, 2023</span><b data-lead="regions-history-value">+1.168 €</b><small data-lead="regions-history-note">Nel 2001 era 3.094 euro. Dal 2001 al 2023 il valore più alto è del 2018 (3.665 euro), il più basso del 2010 (1.112 euro). Euro correnti, non rivalutati per l’inflazione.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="regions-history-title">Residuo per abitante, Piemonte, dal 2001 al 2023, euro correnti</h3>
               <div class="stage-echart chart-panel-chart" id="regions-history-chart" role="img" aria-label="Residuo per abitante del territorio scelto, anno per anno, in euro correnti. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
@@ -148,10 +148,10 @@
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">Il territorio scelto, anno per anno, in euro per abitante non corretti per l’inflazione. La serie parte dallo stesso anno per tutti: servono sia i conti CPT sia gli abitanti Eurostat. Il grafico non spiega le cause dei cambiamenti.</p>
+            <p class="card-caption">Il territorio scelto, anno per anno, in euro per abitante non corretti per l’inflazione. La serie parte dallo stesso anno per tutti: servono sia i conti CPT sia gli abitanti Eurostat. Il grafico non spiega le cause dei cambiamenti.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>La stessa formula della prima domanda, anno per anno, per il territorio scelto. Nessun anno è stimato o interpolato: un anno senza abitanti resta vuoto. Per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi: per questo la serie parte dal 2001 per tutti. Per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi: per questo la serie parte dal 2001 per tutti.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>La stessa formula della prima domanda, anno per anno, per il territorio scelto. Nessun anno è stimato o interpolato: un anno senza abitanti resta vuoto. Per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi: per questo la serie parte dal 2001 per tutti.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -201,7 +201,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

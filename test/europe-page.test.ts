@@ -116,13 +116,13 @@ void test("Domanda 1: la selezione del grafico, dichiarata, con l’UE-27 al suo
     const width = Number(must(widths[`eu-level-${String(index + 1)}`], "larghezza").replace("%", ""));
     assert.ok(Math.abs(width - (row.value / limit) * 100) <= 0.05, `${row.geo}: ${String(width)}%`);
   });
-  // Il dato provvisorio porta «(p)» accanto alla cifra, e la didascalia lo dice.
+  // Le cifre non mostrano codici; la didascalia spiega i dati provvisori.
   const provisional = shown.rows.filter(row => row.flag.includes("p"));
   provisional.forEach(row => {
     const index = shown.rows.indexOf(row) + 1;
-    assert.match(must(texts[`eu-level-${String(index)}-value`], "cifra"), /\(p\)$/);
+    assert.doesNotMatch(must(texts[`eu-level-${String(index)}-value`], "cifra"), /\([a-z]+\)/);
   });
-  assert.match(must(texts["eu-level-flags"], "flag"), provisional.length ? /^Dato provvisorio \(p\)/ : /^Nessuno dei dati/);
+  assert.match(must(texts["eu-level-flags"], "flag"), provisional.length ? /^Dato provvisorio secondo Eurostat/ : /^Nessuno dei dati/);
 });
 
 void test("Domanda 1: un paese senza l’ultimo anno riporta tutti all’anno prima; con un paese mancante sempre, nessun confronto", () => {

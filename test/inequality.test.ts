@@ -133,9 +133,13 @@ void test("domanda 3: cinque quote che sommano 100 su una scala da zero, il quin
   assert.ok(Math.abs(shares.sum - 100) <= 0.3, `${shares.sum}`);
   const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
   assert.equal(texts["ineq-shares-value"], `${shares.values.QU5.toFixed(1).replace(".", ",")}\u00a0€`);
-  const limit = roundedLimit(QUINTILES.map(code => shares.values[code]));
+  const limit = Math.max(100, shares.sum);
   const widths = must(inequalityWidths(data), "larghezze");
+  assert.equal(widths["ineq-share-total"], "100%");
+  let remaining = shares.sum;
   QUINTILES.forEach((code, index) => {
+    remaining -= shares.values[code];
+    assert.equal(widths[`ineq-share-${String(index + 1)}-offset`], `${String(Math.round(remaining * 10) / 10)}%`);
     assert.equal(widths[`ineq-share-${String(index + 1)}`], `${String(Math.round((shares.values[code] / limit) * 1000) / 10)}%`, code);
   });
   const table = must(inequalityTables(italian, "it-IT", data), "tabelle").shares;
@@ -193,4 +197,36 @@ void test("in inglese ogni frase è tradotta, con le stesse cifre", async () => 
   assert.deepEqual(Object.keys(en), Object.keys(it));
   for (const [key, text] of Object.entries(en)) assert.doesNotMatch(text, /\b(indagine|redditi|quinto|soglia|rapporto è)\b/, key);
   assert.match(must(en["ineq-lead"], "frase"), /^On \d{4} incomes \(\d{4} survey\), the richest 20%/);
+});
+
+void test("quinti: arrotondamento pubblicato sopra e sotto 100, zero e dato mancante", async () => {
+  const data = await snapshot();
+  const latest = must(sharesFigures(data), "quote");
+  for (const delta of [-0.1, 0.1]) {
+    const changed = {
+      ...data,
+      shares: {
+        ...data.shares,
+        QU1: data.shares.QU1.map(point => (point.year === latest.year ? { ...point, value: latest.values.QU1 + delta } : point))
+      }
+    };
+    const figures = must(sharesFigures(changed), "quote arrotondate");
+    const widths = must(inequalityWidths(changed), "larghezze");
+    assert.equal(figures.sum, 100 + delta, "la somma pubblicata resta diversa da 100");
+    assert.equal(widths["ineq-share-total"], delta > 0 ? "99.9%" : "100%", "totale ufficiale, sulla stessa scala delle parti");
+    assert.equal(widths["ineq-share-5-offset"], "0%");
+    const texts = must(inequalityTexts(italian, "it-IT", changed), "testi");
+    assert.equal(texts["ineq-shares-scale-high"], delta > 0 ? "100,1\u00a0€" : "100\u00a0€");
+    assert.match(must(texts["ineq-shares-note"], "nota"), delta > 0 ? /100,1/ : /99,9/);
+  }
+  const zero = {
+    ...data,
+    shares: {
+      ...data.shares,
+      QU1: data.shares.QU1.map(point => (point.year === latest.year ? { ...point, value: 0 } : point)),
+      QU5: data.shares.QU5.map(point => (point.year === latest.year ? { ...point, value: latest.values.QU5 + latest.values.QU1 } : point))
+    }
+  };
+  assert.equal(inequalityWidths(zero)?.["ineq-share-1"], "0%", "zero non inventa una barra minima");
+  assert.equal(inequalityWidths({ ...data, shares: { ...data.shares, QU1: [] } }), null, "una quota mancante impedisce la composizione");
 });

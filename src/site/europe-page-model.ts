@@ -272,11 +272,6 @@ function lowerFirst(text: string): string {
   return `${text.charAt(0).toLocaleLowerCase()}${text.slice(1)}`;
 }
 
-// Un valore della prima domanda con il segno del dato provvisorio («57,3% (p)»).
-function flagged(words: ComeVaWords, value: number, flag: string): string {
-  return flag ? `${words.percent(value)} (${flag})` : words.percent(value);
-}
-
 // La frase d'apertura: Italia e UE-27 nello stesso anno, con la stessa definizione.
 export function europeLeadSentence(t: Translate, locale: string, snapshot: EuropeWireSnapshot): string | null {
   const level = levelFigures(snapshot);
@@ -313,12 +308,12 @@ function levelTexts(t: Translate, locale: string, words: ComeVaWords, level: Lev
       shown.neighbours.length ? t` e i paesi più vicini all’Italia in classifica (${listNames(t, shown.neighbours.map(name))})` : ""
     }${t`, con l’UE-27 al suo posto. Tutti i ${level.rows.length} paesi sono nella tabella dei dettagli.`}`,
     "eu-level-flags": provisional.length
-      ? t`Dato provvisorio (p) secondo Eurostat: ${listNames(t, provisional)}.`
+      ? t`Dato provvisorio secondo Eurostat: ${listNames(t, provisional)}.`
       : t`Nessuno dei dati del grafico è segnato come provvisorio da Eurostat.`
   };
   shown.rows.forEach((row, index) => {
     texts[`eu-level-${String(index + 1)}-name`] = name(row.geo);
-    texts[`eu-level-${String(index + 1)}-value`] = flagged(words, row.value, row.flag);
+    texts[`eu-level-${String(index + 1)}-value`] = words.percent(row.value);
   });
   return texts;
 }

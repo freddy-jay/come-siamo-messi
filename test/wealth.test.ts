@@ -26,6 +26,7 @@ import {
   placementText,
   placeWealth,
   wealthTexts,
+  wealthClasses,
   wealthWidths
 } from "../src/site/wealth-model.ts";
 
@@ -303,9 +304,9 @@ void test("ricchezza: la ricerca dà l'intervallo ufficiale fra due soglie, mai 
     assert.doesNotMatch(text, /\d+° percentile/, `${value}: nessun percentile interpolato`);
   }
   assert.match(must(placementText(it, "it-IT", data, row.p40 + 1000), "fra p40 e p50").lines.join(" "), /Fra il 40% e il 50% delle famiglie/);
-  assert.match(must(placementText(it, "it-IT", data, row.p50), "p50").title, /Esattamente la soglia p50, la mediana/);
-  assert.match(must(placementText(it, "it-IT", data, 0), "zero").title, /Sotto la soglia p20/);
-  assert.match(must(placementText(it, "it-IT", data, 800_000), "800.000").title, /Sopra la soglia p90/);
+  assert.match(must(placementText(it, "it-IT", data, row.p50), "p50").title, /Esattamente la soglia 50% delle famiglie/);
+  assert.match(must(placementText(it, "it-IT", data, 0), "zero").title, /Sotto la soglia 20% delle famiglie/);
+  assert.match(must(placementText(it, "it-IT", data, 800_000), "800.000").title, /Sopra la soglia 90% delle famiglie/);
 });
 
 // Nella pagina nuova solo la scelta del lettore va nell'indirizzo: l'anno di partenza no, e il patrimonio
@@ -337,4 +338,26 @@ void test("la pagina della ricchezza cita la Banca d'Italia, non solo BDAP", asy
   }
   assert.match(html, /class="site-header" data-source="bancaditalia"/);
   assert.match(html, /Banca d’Italia/, "la Banca d'Italia va nominata nel testo, non solo nei link");
+});
+
+void test("ricchezza: totale e quote contigue, con il 40% centrale derivato", async () => {
+  const data = await readWealthSnapshot();
+  const widths = must(wealthWidths(data), "larghezze");
+  assert.equal(widths["wealth-share-total"], "100%");
+  assert.equal(widths["wealth-share-bottom-offset"], "92.7%");
+  assert.equal(widths["wealth-share-middle-offset"], "60.4%");
+  assert.equal(widths["wealth-share-top-offset"], "0%");
+  assert.equal(widths["wealth-share-middle"], "32.3%");
+  const texts = must(wealthTexts(translator({}), "it-IT", data), "testi");
+  assert.match(must(texts["wealth-top-note"], "nota"), /100 meno le due quote pubblicate: calcolo del portale/);
+});
+
+void test("la media mancante è omessa dal grafico e spiegata nella nota, senza diventare zero", async () => {
+  const data = await readWealthSnapshot();
+  const last = must(latestMedianRow(data), "ultima mediana");
+  const changed: WealthSnapshot = { ...data, series: data.series.map(row => (row.year === last.year ? { ...row, meanWealth: null } : row)) };
+  const texts = must(wealthTexts(translator({}), "it-IT", changed), "testi");
+  assert.equal(texts["wealth-median-mean"], "");
+  assert.match(must(texts["wealth-median-note"], "nota"), /non è pubblicata/);
+  assert.match(must(wealthClasses(changed)?.["wealth-median-mean-row"], "classe"), /is-missing-row/);
 });

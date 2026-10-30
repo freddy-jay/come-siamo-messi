@@ -51,3 +51,19 @@ for (const width of [390, 1280, 1440] as const) {
     );
   });
 }
+
+check(run, "SITO-74", "i limiti ripetuti delle categorie non sono cifre-risposta ripetute", async ({ open }) => {
+  const page = await open("/le-mie-tasse");
+  await page.evaluate(() => {
+    const fixture = document.createElement("article");
+    fixture.id = "repeat-fixture";
+    fixture.innerHTML =
+      "<span data-category-label>Fino a 100.000 €</span><span data-category-label>Oltre 100.000 €</span><span data-category-label>Fino a 100.000 €</span><span data-category-label>Oltre 100.000 €</span><p>42,5 €</p><p>42,5 €</p><p>42,5 €</p>";
+    document.querySelector("main")?.append(fixture);
+  });
+  const repeats = await repeatedFigures(page, { cardSelector: "#repeat-fixture" });
+  assert.deepEqual(
+    repeats.map(({ figure, count }) => ({ figure, count })),
+    [{ figure: "42,5 €", count: 3 }]
+  );
+});

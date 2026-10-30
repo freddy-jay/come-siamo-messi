@@ -9,7 +9,8 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
 import {
   axisLine,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartTooltip,
@@ -154,7 +155,7 @@ function drawHistory(node: HTMLElement, series: HistorySeries): void {
   instance.setOption(
     {
       animation: false,
-      grid: chartGrid(theme, { right }),
+      grid: timeChartGrid(theme, { right }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -167,6 +168,7 @@ function drawHistory(node: HTMLElement, series: HistorySeries): void {
         }
       },
       xAxis: {
+        ...timeAxisName(theme, t`Anno`),
         type: "category",
         data: [...series.years],
         boundaryGap: false,

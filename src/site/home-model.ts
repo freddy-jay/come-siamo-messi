@@ -7,7 +7,7 @@
 // Le cifre sono previsioni definitive del rendiconto (spese autorizzate, entrate previste), non
 // pagamenti: la frase lo dice con i verbi («ha autorizzato», «prevede»), mai «ha speso».
 
-import { barWidths, gapWidth, widthStyle } from "./answer-bars.ts";
+import { barWidths, gapWidth, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { hasCode, missionExamples, missionLabels, stateMissions, stateTaxes, taxLabels } from "./budget-items.ts";
 import { compactMoney, type MoneyFormatters } from "./leads.ts";
 import { seriesBreak } from "./series-break.ts";
@@ -88,6 +88,14 @@ export interface HomeItemRow {
   readonly example: string;
   readonly value: string;
   readonly width: number;
+  readonly offset: number;
+}
+
+export interface HomeRemainder {
+  readonly name: string;
+  readonly value: string;
+  readonly width: number;
+  readonly offset: number;
 }
 
 export interface HomeBreakdown {
@@ -96,6 +104,8 @@ export interface HomeBreakdown {
   readonly value: string;
   readonly note: string;
   readonly rows: readonly HomeItemRow[];
+  readonly total: number;
+  readonly remainders: readonly HomeRemainder[];
   readonly rest: string;
 }
 
@@ -108,14 +118,18 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
   if (top === undefined) return null;
   const labels = missionLabels(t);
   const examples = missionExamples(t);
-  const widths = barWidths(shown.map(item => item.value));
+  const total = row.actual.finalSpending;
+  const remainder = total - shown.reduce((sum, item) => sum + item.value, 0);
+  if (!(total > 0) || remainder < 0) return null;
+  const geometry = waterfallRows(total, [...shown.map(item => item.value), remainder], total);
   const rows = shown.map((item, index) => ({
     code: item.code,
     name: hasCode(labels, item.code) ? labels[item.code] : tidyLabel(item.label),
     official: tidyLabel(item.label),
     example: hasCode(examples, item.code) ? examples[item.code] : "",
     value: compactMoney(t, formatters, item.value),
-    width: widths[index] ?? 0
+    width: geometry[index + 1]?.width ?? 0,
+    offset: geometry[index + 1]?.offset ?? 0
   }));
   const others = missions.slice(HOME_MISSIONS);
   const othersTotal = others.reduce((sum, item) => sum + item.value, 0);
@@ -131,7 +145,16 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
     value: compactMoney(t, formatters, top.value),
     note: rows[0]?.name ?? "",
     rows,
-    rest
+    total,
+    remainders: [
+      {
+        name: t`Altre missioni, differenza dal totale`,
+        value: compactMoney(t, formatters, remainder),
+        width: geometry[shown.length + 1]?.width ?? 0,
+        offset: geometry[shown.length + 1]?.offset ?? 0
+      }
+    ],
+    rest: `${rest} ${t`Il resto è la differenza dal totale autorizzato: calcolo del portale.`}`
   };
 }
 
@@ -143,23 +166,41 @@ export function homeTaxes(t: Translate, formatters: MoneyFormatters, row: StateA
   const shown = HOME_TAXES.flatMap(code => taxes.filter(item => item.code === code)).sort((a, b) => b.value - a.value);
   const top = shown[0];
   if (top === undefined) return null;
-  const widths = barWidths(shown.map(item => item.value));
+  const total = row.actual.finalRevenue;
+  const otherTaxes = row.actual.taxRevenue - shown.reduce((sum, item) => sum + item.value, 0);
+  const otherRevenue = total - row.actual.taxRevenue;
+  if (!(total > 0) || otherTaxes < 0 || otherRevenue < 0) return null;
+  const geometry = waterfallRows(total, [...shown.map(item => item.value), otherTaxes, otherRevenue], total);
   const rows = shown.map((item, index) => ({
     code: item.code,
     name: hasCode(labels, item.code) ? labels[item.code] : tidyLabel(item.label),
     official: tidyLabel(item.label),
     example: "",
     value: compactMoney(t, formatters, item.value),
-    width: widths[index] ?? 0
+    width: geometry[index + 1]?.width ?? 0,
+    offset: geometry[index + 1]?.offset ?? 0
   }));
-  const otherTaxes = row.actual.taxRevenue - shown.reduce((sum, item) => sum + item.value, 0);
-  const otherRevenue = row.actual.finalRevenue - row.actual.taxRevenue;
   return {
     question: t`E da dove arrivano i ${billions(formatters, row.actual.finalRevenue)}\u00a0miliardi?`,
     label: t`L’entrata più grande, ${row.year}`,
     value: compactMoney(t, formatters, top.value),
     note: rows[0]?.name ?? "",
     rows,
+    total,
+    remainders: [
+      {
+        name: t`Altre imposte, differenza dal totale tributario`,
+        value: compactMoney(t, formatters, otherTaxes),
+        width: geometry[shown.length + 1]?.width ?? 0,
+        offset: geometry[shown.length + 1]?.offset ?? 0
+      },
+      {
+        name: t`Altre entrate, escluse le imposte`,
+        value: compactMoney(t, formatters, otherRevenue),
+        width: geometry[shown.length + 2]?.width ?? 0,
+        offset: geometry[shown.length + 2]?.offset ?? 0
+      }
+    ],
     rest: t`Le altre imposte insieme: ${compactMoney(t, formatters, otherTaxes)}. Le altre entrate (multe, dividendi, rimborsi): ${compactMoney(t, formatters, otherRevenue)}.`
   };
 }
@@ -204,14 +245,17 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
   const texts: Record<string, string> = {
     "home-lead": homeLead(t, formatters, row),
     "home-year": String(row.year),
+    "home-coverage-scale-high": compactMoney(t, formatters, Math.max(row.actual.finalSpending, row.actual.finalRevenue)),
+    "home-coverage-total-name": row.actual.finalSpending >= row.actual.finalRevenue ? t`Spese autorizzate` : t`Entrate previste`,
+    "home-coverage-total-value": compactMoney(t, formatters, Math.max(row.actual.finalSpending, row.actual.finalRevenue)),
+    "home-coverage-part-name": row.actual.finalSpending >= row.actual.finalRevenue ? t`Entrate previste` : t`Spese autorizzate`,
+    "home-coverage-part-value": compactMoney(t, formatters, Math.min(row.actual.finalSpending, row.actual.finalRevenue)),
+    "home-coverage-balance-name":
+      row.actual.finalSpending >= row.actual.finalRevenue ? t`Da finanziare, calcolo del portale` : t`Entrate oltre le spese autorizzate`,
+    "home-coverage-balance-value": compactMoney(t, formatters, Math.abs(row.actual.finalSpending - row.actual.finalRevenue)),
     "home-gap-label": gap.label,
     "home-gap-value": gap.value,
     "home-gap-note": gap.note,
-    "home-gap-bar-label": gap.gapLabel,
-    "home-bar-spending-label": gap.spending.label,
-    "home-bar-spending-value": gap.spending.value,
-    "home-bar-revenue-label": gap.revenue.label,
-    "home-bar-revenue-value": gap.revenue.value,
     "home-history-label": history.label,
     "home-history-answer": history.answer
   };
@@ -224,6 +268,14 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
     texts[`${prefix}-value`] = breakdown.value;
     texts[`${prefix}-note`] = breakdown.note;
     texts[`${prefix}-rest`] = breakdown.rest;
+    texts[`home-${kind}-total-name`] = kind === "mission" ? t`Totale delle spese autorizzate` : t`Totale delle entrate previste`;
+    texts[`home-${kind}-total-value`] = compactMoney(t, formatters, breakdown.total);
+    texts[`home-${kind}-scale-high`] = compactMoney(t, formatters, breakdown.total);
+    breakdown.remainders.forEach((remainder, index) => {
+      const key = `home-${kind}-rest-${String(index + 1)}`;
+      texts[`${key}-name`] = remainder.name;
+      texts[`${key}-value`] = remainder.value;
+    });
     breakdown.rows.forEach((item, index) => {
       const key = `home-${kind}-${String(index + 1)}`;
       texts[`${key}-name`] = item.name;
@@ -239,18 +291,29 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
 export function homeWidths(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
   const row = homeRow(data);
   if (row === null) return null;
-  const gap = homeGap(t, formatters, row);
-  const widths: Record<string, string> = {
-    "home-bar-spending": widthStyle(gap.spending.width),
-    "home-bar-revenue": widthStyle(gap.revenue.width),
-    "home-bar-gap": widthStyle(gap.gapWidth)
-  };
+  const widths: Record<string, string> = {};
+  const coverageTotal = Math.max(row.actual.finalSpending, row.actual.finalRevenue);
+  const coverage = waterfallRows(coverageTotal, [Math.min(row.actual.finalSpending, row.actual.finalRevenue), Math.abs(toFinance(row))], coverageTotal);
+  widths["home-coverage-total"] = widthStyle(coverage[0]?.width ?? 0);
+  for (const [index, key] of ["part", "balance"].entries()) {
+    widths[`home-coverage-${key}`] = widthStyle(coverage[index + 1]?.width ?? 0);
+    widths[`home-coverage-${key}-gap`] = widthStyle(coverage[index + 1]?.offset ?? 0);
+  }
   for (const [kind, breakdown] of [
     ["mission", homeMissions(t, formatters, row)],
     ["tax", homeTaxes(t, formatters, row)]
-  ] as const)
-    breakdown?.rows.forEach((item, index) => {
+  ] as const) {
+    if (breakdown === null) continue;
+    widths[`home-${kind}-total`] = "100%";
+    breakdown.rows.forEach((item, index) => {
       widths[`home-${kind}-${String(index + 1)}`] = widthStyle(item.width);
+      widths[`home-${kind}-${String(index + 1)}-gap`] = widthStyle(item.offset);
     });
+    breakdown.remainders.forEach((item, index) => {
+      const key = `home-${kind}-rest-${String(index + 1)}`;
+      widths[key] = widthStyle(item.width);
+      widths[`${key}-gap`] = widthStyle(item.offset);
+    });
+  }
   return widths;
 }

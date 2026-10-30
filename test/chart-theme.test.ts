@@ -6,6 +6,7 @@ import {
   barRadius,
   barThickness,
   chartName,
+  timeAxisName,
   chartNumber,
   chartTooltip,
   denseSeries,
@@ -167,7 +168,7 @@ void test("la scala dell'asse: 3 o 4 righe, il passo è il numero tondo più vic
   assert.deepEqual([dots.min, dots.max, dots.interval, dots.maxIsTick], [0, 30, 10, true]);
 });
 
-void test("l'unità sta una volta sola, sopra la tacca più alta; le altre tacche sono numeri nudi; niente linea d'asse", () => {
+void test("l'unità sta una volta sola, sopra la tacca più alta; le altre tacche sono numeri nudi; linea e tacche visibili", () => {
   const scale = valueScale(90.2, 350.4);
   const tick = (value: number): string => String(value);
   const label = unitAxisLabel(THEME, scale, "mld €", tick);
@@ -178,8 +179,8 @@ void test("l'unità sta una volta sola, sopra la tacca più alta; le altre tacch
   assert.ok(Math.abs((unit.width ?? 0) - 3 * 0.56 * 12) < 0.01, "la riga dell'unità è larga quanto «300»: il margine non cresce");
   const axis = valueAxis(THEME, scale, { unit: "mld €", tick });
   const ticks = must(axis.axisLabel, "le tacche dell'asse");
-  assert.equal(axis.axisLine?.show, false, "nessuna linea d'asse");
-  assert.equal(axis.axisTick?.show, false, "nessuna tacca");
+  assert.equal(axis.axisLine?.show, true, "la linea collega i numeri alla scala");
+  assert.equal(axis.axisTick?.show, true, "le tacche identificano la scala");
   assert.equal(axis.splitLine?.showMaxLine, false, "la riga del massimo (371,4) non si disegna");
   assert.equal(ticks.showMaxLabel, false);
   assert.equal(ticks.fontFamily, "fontSans");
@@ -443,4 +444,12 @@ void test("i grafici non animano i dati e disegnano le legende in HTML, non dent
     }
   }
   assert.deepEqual(found, [], `animazioni o legende dentro la tela:\n${found.join("\n")}`);
+});
+
+void test("il nome del tempo segue il significato dei dati e il tema", () => {
+  const axis = timeAxisName(THEME, "Anno d’indagine");
+  assert.equal(axis.name, "Anno d’indagine");
+  assert.equal(axis.nameLocation, "middle");
+  assert.equal(axis.nameTextStyle?.color, THEME.muted);
+  assert.equal(timeAxisName(THEME, "Trimestre", true).nameTextStyle?.color, THEME.onDarkLabel);
 });

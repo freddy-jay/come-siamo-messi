@@ -1,5 +1,6 @@
 // Controlli della pagina /disuguaglianza: numeri derivati dagli snapshot e interazioni IT/EN.
 import assert from "node:assert/strict";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Page } from "playwright";
@@ -285,7 +286,7 @@ check(
 check(
   run,
   "DIS-23",
-  "/disuguaglianza: domanda 3, cinque quote su 100 da zero, il quinto più ricco è la risposta, «su 100 €» spiegato senza aprire nulla",
+  "/disuguaglianza: domanda 3, totale e cinque quote su 100 con offset, il quinto più ricco è la risposta, «su 100 €» spiegato senza aprire nulla",
   async ({ open }) => {
     const page = await open(DIS_PATH, { width: 1280, height: 900 });
     const card = page.locator("#quinti");
@@ -294,10 +295,8 @@ check(
     const sum = values.reduce((total, value) => total + value, 0);
     assert.ok(Math.abs(sum - 100) <= 0.3, String(sum));
     const figures = (await card.locator(".bar-row-figure").allInnerTexts()).map(norm);
-    assert.deepEqual(
-      figures,
-      values.map(value => `${oneDecimal("it", value)} €`)
-    );
+    assert.deepEqual(figures, ["100 €", ...values.map(value => `${oneDecimal("it", value)} €`)]);
+    await assertComposition(card.locator(".bar-rows"), 100, values, Math.max(100, sum), sum);
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${oneDecimal("it", must(values[4], "QU5"))} €`);
     assert.equal(await card.locator(".bar-row:last-child .bar-row-bar.is-answer").count(), 1, "il quinto più ricco in primario");
     assert.match(norm(await card.locator(".card-callout").innerText()), /Non sono 100 euro a testa/);

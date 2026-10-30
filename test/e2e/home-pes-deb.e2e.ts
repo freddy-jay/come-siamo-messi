@@ -11,6 +11,8 @@
 // scrollLeft sulla fila, perché Playwright non fa un gesto di scorrimento con inerzia e aggancio:
 // la cosa provata è che contatore e punti seguono la scheda in testa.
 import assert from "node:assert/strict";
+import { stateTaxes } from "../../src/site/budget-items.ts";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
@@ -260,8 +262,8 @@ check(run, "PES-21", "domanda 4: i titoli I, II e III, senza i prestiti, con ris
   const titles = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED).sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
   const card = page.locator("#entrate");
   assert.deepEqual(
-    await card.locator(".gap-row-figure").allInnerTexts(),
-    titles.map(item => signedBn(item.collected - item.definitive))
+    await card.locator(".bar-row-figure").allInnerTexts(),
+    [titles.reduce((sum, item) => sum + item.collected - item.definitive, 0), ...titles.map(item => item.collected - item.definitive)].map(signedBn)
   );
   const collected = titles.reduce((sum, item) => sum + item.collected, 0);
   assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), billions(collected));
@@ -511,14 +513,23 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
 check(run, "DEB-12", "domanda 3: sei gruppi dal più grande, quota e importo per riga; una riga aperta dice chi ci sta dentro", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
   const card = page.locator("#chi-lo-detiene");
-  const total = HOLDER_KEYS.reduce((sum, key) => sum + LATEST_HOLDERS[key], 0);
+  const total = must(
+    debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
+    "totale ufficiale dei detentori"
+  ).euro;
   const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
   const top = must(sorted[0], "gruppo più grande");
   assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), billions(LATEST_HOLDERS[top]));
   const figures = await card.locator(".bar-row-figure").evaluateAll(list => list.map(node => node.textContent.trim()));
-  assert.equal(figures.length, 6);
+  assert.equal(figures.length, 7);
+  assert.equal(figures[0], billions(total));
+  await assertComposition(
+    card.locator(".bar-rows"),
+    total,
+    sorted.map(key => LATEST_HOLDERS[key])
+  );
   sorted.forEach((key, at) => {
-    assert.equal(figures[at], `${percent((LATEST_HOLDERS[key] / total) * 100)} · ${billions(LATEST_HOLDERS[key])}`, key);
+    assert.equal(figures[at + 1], `${percent((LATEST_HOLDERS[key] / total) * 100)} · ${billions(LATEST_HOLDERS[key])}`, key);
   });
   const row = card.locator("details.bar-row-more").first();
   await row.locator("> summary").click();
@@ -545,8 +556,34 @@ check(run, "DEB-14", "aperto «Altre domande sul debito»: la forma dalla più g
   await settle(page);
   assert.match(await textOf(page.locator("#debt-instruments h3")), /^In che forma è il debito\?/);
   assert.match(await textOf(page.locator("#debt-maturity h3")), /^Con quale durata è emesso il debito\?/);
-  assert.equal(await page.locator("#debt-instruments .bar-row").count(), 3);
-  assert.deepEqual(await rowNames(page.locator("#debt-maturity")), ["Fino a 1 anno", "1-5 anni", "5-10 anni", "10-30 anni", "Oltre 30 anni"]);
+  assert.equal(await page.locator("#debt-instruments .bar-row").count(), 4);
+  const instruments = must(debt.instruments.at(-1), "strumenti");
+  const maturity = must(debt.maturity.at(-1), "durate");
+  const totalFor = (year: number): number =>
+    must(
+      debt.compositionTotals.find(row => row.year === year),
+      "totale composizione"
+    ).euro;
+  await assertComposition(
+    page.locator("#debt-instruments .bar-rows"),
+    totalFor(instruments.year),
+    [instruments.securities, instruments.loans, instruments.currencyDeposits].sort((a, b) => b - a)
+  );
+  await assertComposition(page.locator("#debt-maturity .bar-rows"), totalFor(maturity.year), [
+    maturity.upTo1,
+    maturity.y1to5,
+    maturity.y5to10,
+    maturity.y10to30,
+    maturity.over30
+  ]);
+  assert.deepEqual(await rowNames(page.locator("#debt-maturity")), [
+    "Totale per durata all’emissione",
+    "Fino a 1 anno",
+    "1-5 anni",
+    "5-10 anni",
+    "10-30 anni",
+    "Oltre 30 anni"
+  ]);
 });
 
 check(run, "DEB-15", "tutte le cifre sono come pubblicate: nessun «Come pubblicato / Rivalutato a oggi» sulla pagina", async ({ open }) => {
@@ -705,6 +742,7 @@ check(
       .evaluate(node => node.getBoundingClientRect().width);
     assert.ok(Math.abs(must(spending, "barra delle spese") - track) <= 1, "le spese sono la barra intera");
     assert.ok(Math.abs(must(revenue, "barra delle entrate") - track * (HOME_REVENUE / HOME_SPENDING)) <= 1.5, "le entrate stanno sulla stessa scala");
+    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
   }
 );
 
@@ -727,9 +765,15 @@ check(
     const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
     assert.deepEqual(
       figures,
-      HOME_MISSIONS.slice(0, 8).map(value => Number((value / 1e9).toFixed(1))),
-      "le otto missioni più grandi, nell'ordine"
+      [HOME_SPENDING, ...HOME_MISSIONS.slice(0, 8), HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)].map(value =>
+        Number((value / 1e9).toFixed(1))
+      ),
+      "totale, otto missioni più grandi nell'ordine e resto"
     );
+    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [
+      ...HOME_MISSIONS.slice(0, 8),
+      HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)
+    ]);
     assert.equal(await card.locator(".answer-bars .bar-row-bar.is-answer").count(), 1, "una sola barra in primario");
     assert.equal(await textOf(card.locator('[data-lead="home-missions-value"]')), normalizeText(billions(must(HOME_MISSIONS[0], "prima missione"))));
     const second = card.locator(".bar-row-more").nth(1);
@@ -744,17 +788,24 @@ check(
   }
 );
 
-check(run, "HOME-49", "«E da dove arrivano»: cinque imposte, l'IRPEF per prima; le altre imposte e le altre entrate nella frase sotto", async ({ open }) => {
+check(run, "HOME-49", "«E da dove arrivano»: totale, cinque imposte, altre imposte e altre entrate, sui totali ufficiali", async ({ open }) => {
   const page = await open("/", HOME_PHONE);
   const card = page.locator("#da-dove-arrivano");
-  assert.equal(await card.locator(".answer-bars > li").count(), 5);
-  assert.match(await textOf(card.locator(".bar-row-name").first()), /^IRPEF/);
+  assert.equal(await card.locator(".answer-bars > li").count(), 8);
+  assert.match(await textOf(card.locator(".bar-row-name").nth(1)), /^IRPEF/);
   const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
+  const selectedCodes = ["irpef", "iva", "ires", "sostitutive-redditi", "accise-energia"];
+  const taxes = stateTaxes(HOME_ROW)
+    .filter(row => selectedCodes.includes(row.code))
+    .map(row => row.value)
+    .sort((a, b) => b - a);
+  const otherTaxes = HOME_ROW.actual.taxRevenue - taxes.reduce((sum, value) => sum + value, 0);
+  const otherRevenue = HOME_REVENUE - HOME_ROW.actual.taxRevenue;
   assert.deepEqual(
     figures,
-    [...figures].sort((a, b) => b - a),
-    "dalla più grande"
+    [HOME_REVENUE, ...taxes, otherTaxes, otherRevenue].map(value => Number((value / 1e9).toFixed(1)))
   );
+  await assertComposition(card.locator(".answer-bars"), HOME_REVENUE, [...taxes, otherTaxes, otherRevenue]);
   const rest = await textOf(card.locator('[data-lead="home-taxes-rest"]'));
   assert.match(rest, /^Le altre imposte insieme: .+\. Le altre entrate \(multe, dividendi, rimborsi\): /);
   assert.ok(rest.includes(normalizeText(billions(HOME_REVENUE - HOME_ROW.actual.taxRevenue))), rest);
@@ -936,9 +987,12 @@ check(run, "HOME-32", "sul grafico della scheda scura trascinare da un anno a un
 check(run, "HOME-51", "senza JavaScript frase, cifre e larghezze delle barre sono già nell'HTML", async ({ open }) => {
   const page = await open("/", { javaScript: false });
   assert.equal(await textOf(page.locator(".home-lead")), normalizeText(HOME_LEAD));
+  const labels = await page.locator(".answer-bars .bar-row-name:visible, .answer-bars .bar-row-figure:visible").allInnerTexts();
+  assert.doesNotMatch(labels.join(" "), /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/);
   assert.equal(await textOf(page.locator('[data-lead="home-gap-value"]')), normalizeText(billions(HOME_GAP)));
   const widths = await page.locator(".answer-bars [data-lead-width]").evaluateAll(bars => bars.map(bar => bar.getAttribute("style") ?? ""));
-  assert.equal(widths.length, 2 + 1 + 8 + 5, "barre delle spese e delle entrate, il pezzo che manca, otto missioni e cinque imposte");
+  assert.equal(widths.length, 5 + 19 + 15, "tre composizioni: totale, parti e spazi iniziali delle parti");
+  await assertComposition(page.locator("#da-finanziare .answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
   assert.ok(
     widths.every(style => /^width:\d+(?:\.\d)?%$/.test(style)),
     `larghezze scritte: ${widths.join(", ")}`

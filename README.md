@@ -150,6 +150,10 @@ sul fondo scuro, con i soli colori del design system `.italia`. Il metodo, le tr
 cambiano famiglia e i rapporti misurati stanno in `docs/design-system-italia.md`;
 `node scripts/contrast.ts` è lo strumento con cui si misurano, e `test/contrast.test.ts` li tiene.
 
+### Composizione delle pensioni
+
+`pensions.json` conserva il totale e le sette categorie di spesa Eurostat `spr_exp_pens`: `OLD`, `AOLD`, `PART`, `DIS`, `SRV`, `ERRC`, `ERLM`, con `spdepm=TOTAL` e unità `MIO_NAC` convertita da milioni a euro. Sono componenti additive della spesa, mentre i beneficiari delle diverse pensioni possono sovrapporsi ([metodo Eurostat, pagina 11](https://ec.europa.eu/eurostat/statistics-explained/SEPDF/cache/36405.pdf)). Nel 2024 i sei importi pubblicati sommano a 350.367 milioni di euro, pari al totale. `PART` è zero pubblicato fino al 2020, ma non disponibile dal 2021: resta `null`, mai ricostruito come zero. Le sei componenti 2024 hanno il flag `p` (provvisorio); il totale non lo ha. La pagina mostra prima il totale, poi una riga per componente, con importi positivi, scala comune e note accanto alle cifre. Somma degli importi disponibili e differenza dal totale sono calcoli del portale. Anche le entrate della protezione sociale hanno totale e componenti su righe distinte: il loro perimetro resta più ampio delle sole pensioni.
+
 ## Che cosa è fonte e che cosa è inferenza
 
 Provengono dal MEF: titolo, descrizione, tema, tag, data di modifica, frequenza, risorse, licenza e valori del conto. Sono inferenze dichiarate del portale: tipo di contenuto, cadenza, anni estratti dal testo e raggruppamenti visivi del diagramma. Queste ultime servono per orientarsi e non modificano i dati originali, che restano raggiungibili da ogni scheda.

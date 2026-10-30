@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,9 +81,9 @@
             <h3 data-lead="wealth-median-title">Median and mean net wealth per household, Q1 2026, euros</h3>
             <ol class="bar-rows answer-bars" aria-label="Median and mean net wealth per household, in euros, on the same scale starting at zero">
               <li class="bar-row bar-row-static"><span class="bar-row-name">Median, the household in the middle of the line</span><span class="bar-row-figure" data-lead="wealth-median-median">178,262</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="wealth-median-median" style="width:35.7%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name">Mean, the total divided by the households</span><span class="bar-row-figure" data-lead="wealth-median-mean">450,767</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-median-mean" style="width:90.2%"></span></span></li>
+              <li data-lead-class="wealth-median-mean-row" class="bar-row bar-row-static"><span class="bar-row-name">Mean, the total divided by the households</span><span class="bar-row-figure" data-lead="wealth-median-mean">450,767</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-median-mean" style="width:90.2%"></span></span></li>
             </ol>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-median-scale-high">€500,000</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Net wealth per household (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-median-scale-high">€500,000</span></p></div>
             <div class="median-halves" role="img" aria-label="Diagram of the median: households lined up from the lowest net wealth to the highest, split into two halves by the household in the middle">
               <span class="median-half">Half of households, from the lowest wealth</span>
               <span class="median-mark">median</span>
@@ -102,9 +102,9 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">Is that more or less than in 2010?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Median net wealth, from 2010 to Q1 2026</span><b data-lead="wealth-history-value">−€21,842</b><small data-lead="wealth-history-note">From €200,104 to €178,262: the difference is a portal calculation. The lowest value in the series is from 2016: €156,341. Current euros, not adjusted for inflation.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Median net wealth, from 2010 to Q1 2026</span><b data-lead="wealth-history-value">−€21,842</b><small data-lead="wealth-history-note">From €200,104 to €178,262: the difference is a portal calculation. The lowest value in the series is from 2016: €156,341. Current euros, not adjusted for inflation.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="wealth-history-title">Median net wealth per household, from 2010 to Q1 2026, current euros</h3>
               <div class="stage-echart chart-panel-chart" id="wealth-history-chart" role="img" aria-label="Median net wealth per household, year by year, in current euros. The values are in the table below the chart."></div>
               <details class="card-details">
@@ -112,7 +112,7 @@
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">One line, in current euros, not adjusted for inflation. Pick a year on the line: the answer above gives the difference from the first year. The chart describes the values, not their causes.</p>
+            <p class="card-caption">One line, in current euros, not adjusted for inflation. Pick a year on the line: the answer above gives the difference from the first year. The chart describes the values, not their causes.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>The same median as in the first question, year by year. Each year uses its latest published quarter: the fourth, except the most recent year, which stops at the quarter written beside it. Nominal values, as published: the series does not separate the effect of house prices, debts or household composition. The difference between two years is a portal calculation; no year is estimated.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -122,18 +122,19 @@
         <li class="thread-step" id="concentrazione">
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="concentrazione-title">How much wealth does the richest 10% hold?</h2>
-          <article class="analysis-card step-card" aria-labelledby="concentrazione-title">
-            <div class="playground-answer"><div><span data-lead="wealth-top-label">Share of the net wealth of all households held by the richest 10%, Q1 2026</span><b data-lead="wealth-top-value">60.4%</b><small data-lead="wealth-top-note">The less wealthy half held 7.3%; the middle 40% 32.3%, that is 100 minus the two published shares: a portal calculation. In 2010 the richest 10% held 52.0%.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Share of the net wealth of all households held by the richest 10%, Q1 2026</span><b data-lead="wealth-top-value">60.4%</b><small data-lead="wealth-top-note">The less wealthy half held 7.3%; the middle 40% 32.3%, that is 100 minus the two published shares: a portal calculation. In 2010 the richest 10% held 52.0%.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="wealth-top-title">Shares of the net wealth of all households, Q1 2026, percent</h3>
-              <ol class="bar-rows answer-bars" aria-label="Shares of the net wealth of all households, in percent, on a scale from 0 to 100">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Less wealthy half of households</span><span class="bar-row-figure" data-lead="wealth-share-bottom">7.3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-share-bottom" style="width:7.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Middle 40%, portal calculation</span><span class="bar-row-figure" data-lead="wealth-share-middle">32.3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-share-middle" style="width:32.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Richest 10%</span><span class="bar-row-figure" data-lead="wealth-share-top">60.4%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="wealth-share-top" style="width:60.4%"></span></span></li>
+              <ol class="bar-rows answer-bars composition-bars" aria-label="Shares of the net wealth of all households, in percent, on a scale from 0 to 100">
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">All households’ net wealth</span><span class="bar-row-figure">100%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-share-total" style="width:100%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Less wealthy half of households</span><span class="bar-row-figure" data-lead="wealth-share-bottom">7.3%</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-share-bottom-offset" style="width:92.7%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-share-bottom" style="width:7.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Middle 40%, portal calculation</span><span class="bar-row-figure" data-lead="wealth-share-middle">32.3%</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-share-middle-offset" style="width:60.4%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-share-middle" style="width:32.3%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Richest 10%</span><span class="bar-row-figure" data-lead="wealth-share-top">60.4%</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-share-top-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="wealth-share-top" style="width:60.4%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span>100%</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Net wealth (% of the total)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>100%</span></p></div>
             </div>
-            <p class="card-caption">The three rows add up to 100: each household is in only one. The shares of the less wealthy half and of the richest 10% are published by Banca d’Italia; the middle 40% is 100 minus the other two.</p>
+            <p class="card-caption">The first row is the total. The three shares below add up to 100: each household belongs to one group. The shares of the less wealthy half and the wealthiest 10% are published by Banca d’Italia; the middle 40% is calculated as 100 minus the other two.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Banca d’Italia, DWA: share of the net wealth of all households held by the 10% of households with the highest net wealth and by the half with the lowest, published to one decimal. The middle 40%, the households between the median and the richest-tenth threshold, has no published share: the portal computes it as 100 minus the two published shares, so it carries their rounding.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -143,27 +144,27 @@
         <li class="thread-step" id="soglie">
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="soglie-title">And where does your household fit?</h2>
-          <article class="analysis-card step-card" aria-labelledby="soglie-title">
-            <div class="playground-answer"><div><span data-lead="wealth-p90-label">Richest-10% threshold (p90), Q1 2026</span><b data-lead="wealth-p90-value">€766,481</b><small data-lead="wealth-p90-note">From this amount up are the 10% of households with the highest net wealth. Below p20 are the 20% with the lowest.</small></div></div>
+          <article class="analysis-card step-card has-side-visual threshold-card" aria-labelledby="soglie-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-p90-label">Threshold for the richest 10%, Q1 2026</span><b data-lead="wealth-p90-value">€766,481</b><small data-lead="wealth-p90-note">At and above this amount are the 10% of households with the highest net wealth. The first threshold separates the 20% with the lowest wealth.</small></div></div>
             <p class="card-callout">The wealth you type is neither saved nor sent. We show which published thresholds it falls between: Banca d’Italia’s data do not give a more precise position.</p>
             <form id="wealth-search" class="income-search" aria-busy="true">
               <label for="wealth-amount" class="field-box"><span>Household net wealth</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
             </form>
-            <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Type your household’s net wealth, even zero or negative, to see between which published thresholds it falls.</p></div>
-            <div class="chart-panel">
+            <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Type your household’s net wealth, even zero or negative, to see between which published thresholds it falls.</p></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="wealth-thresholds-title">The seven published thresholds, net wealth per household, Q1 2026</h3>
-              <p class="bar-reference-note">Each threshold pXX is the amount up to which XX% of households fall, lined up from the lowest net wealth. Between p20 and p40 the source publishes no threshold.</p>
+              <p class="bar-reference-note">Each amount is the maximum wealth for the share of households shown beside it, ranked from lowest wealth. The source publishes no threshold between 20% and 40%.</p>
               <ol class="bar-rows" aria-label="The household net wealth thresholds published by Banca d’Italia, in euros">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p20</span><span class="bar-row-figure" data-lead="wealth-threshold-p20">€26,016</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p40</span><span class="bar-row-figure" data-lead="wealth-threshold-p40">€129,273</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p50, the median</span><span class="bar-row-figure" data-lead="wealth-threshold-p50">€178,262</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p60</span><span class="bar-row-figure" data-lead="wealth-threshold-p60">€233,753</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p70</span><span class="bar-row-figure" data-lead="wealth-threshold-p70">€321,476</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p80</span><span class="bar-row-figure" data-lead="wealth-threshold-p80">€463,431</span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">p90, where the richest 10% begins</span><span class="bar-row-figure" data-lead="wealth-threshold-p90">€766,481</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">20% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p20">€26,016</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">40% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p40">€129,273</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">50% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p50">€178,262</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">60% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p60">€233,753</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">70% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p70">€321,476</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">80% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p80">€463,431</span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">90% of households</span><span class="bar-row-figure" data-lead="wealth-threshold-p90">€766,481</span></li>
               </ol>
             </div>
-            <p class="card-caption">Thresholds separate groups of households. They do not show how wealth is spread between them, so we do not estimate intermediate values.</p>
+            <p class="card-caption">Thresholds separate groups of households. They do not show how wealth is spread between them, so we do not estimate intermediate values.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Banca d’Italia, DWA: household net wealth thresholds (p20, p40, p50, p60, p70, p80, p90), in current euros; p50 is the median of the first question. The search compares the amount typed with the thresholds of the latest published period and returns the official interval it falls in: no percentile is interpolated between two thresholds. Below p20 and above p90 the source publishes no finer thresholds. Negative wealth, with debts larger than assets, lies below p20.</p><div data-wealth-table="thresholds"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -218,7 +219,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

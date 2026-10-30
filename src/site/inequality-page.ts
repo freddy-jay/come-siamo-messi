@@ -9,7 +9,8 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart, lineKey } from "./chart-frame.ts";
 import {
   axisLine,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartTooltip,
@@ -186,7 +187,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
   instance.setOption(
     {
       animation: false,
-      grid: chartGrid(theme, { right }),
+      grid: timeChartGrid(theme, { right }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -200,6 +201,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
         }
       },
       xAxis: {
+        ...timeAxisName(theme, spec.id === "inequality-estimates-chart" ? t`Anno del reddito` : t`Anno d’indagine`),
         type: "category",
         data: years.map(String),
         boundaryGap: false,

@@ -3,6 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
+import { halfWidths, symmetricLimit, waterfallRows, widthStyle } from "../answer-bars.ts";
 import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
 import { breakdownShare, breakdownTotal } from "../breakdown.ts";
@@ -13,7 +14,8 @@ import {
   bandLabel,
   barRadius,
   barThickness,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartTooltip,
@@ -30,10 +32,7 @@ import {
   selectedPoint,
   seriesBreak,
   tickTextWidth,
-  tileFill,
-  tileSeam,
   textHalo,
-  tileRadius,
   unitBox,
   valueAxis,
   type ValueAxisFormat,
@@ -53,7 +52,6 @@ import type { ChartNote } from "../chart-notes.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
-  EChartsItemTooltipParams,
   EChartsLabelParams,
   EChartsLike,
   EChartsMarkArea,
@@ -660,7 +658,7 @@ export function renderEchartsTimeLine(
   };
   chart.setOption({
     animation: false,
-    grid: endRoom ? chartGrid(theme, { right: endRoom }) : chartGrid(theme),
+    grid: endRoom ? timeChartGrid(theme, { right: endRoom }) : timeChartGrid(theme),
     tooltip: {
       ...chartTooltip(theme, "axis", dark),
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -679,6 +677,7 @@ export function renderEchartsTimeLine(
       }
     },
     xAxis: {
+      ...timeAxisName(theme, t`Anno`, dark),
       type: "category",
       data: years,
       boundaryGap: false,
@@ -1017,15 +1016,8 @@ export function mountStageTimeLine(
   renderEchartsTimeLine(ctx, container === null ? null : mustBe(container, HTMLElement, ".stage-echart"), points, selectedYear, options);
 }
 
-// Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
-// tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
-// dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
-// I tre gradini della barra, letti al momento del disegno e non all'import: una costante di
-// modulo resterebbe ferma al tema di allora. Sono tre e restano tre, perche' il testo che ci va
-// sopra e' dichiarato gradino per gradino in --stack-1/2/3-text.
-const STACK_STEPS = 3;
-const stackColors = (): readonly string[] => [siteTheme().stack1, siteTheme().stack2, siteTheme().stack3];
-
+// Composizioni interattive: il totale ufficiale precede le componenti, ognuna su una riga.
+// I pulsanti usano la delega data-stage-key del playground: niente istanza ECharts o legenda doppia.
 // Una voce della barra a tasselli e delle barre orizzontali: short è il nome corto per il
 // grafico, label la spiegazione per esteso nel riquadro sotto.
 export interface StackItem {
@@ -1042,111 +1034,59 @@ export interface CategoryBarItem {
   readonly value: number;
 }
 
-export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus"): string {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`scegli un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" aria-pressed="${item.key === selected}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+interface CompositionEntry extends StackItem {
+  readonly selectable: boolean;
 }
 
-export function mountStackedBar(
-  ctx: AppContext,
-  stage: HTMLElement,
-  items: readonly StackItem[],
-  selectedKey: string | undefined,
-  onSelectKey: (key: string) => void
-): void {
-  const node = stage.querySelector(".stack-echart");
-  if (node === null) return;
-  const library = echartsLibrary();
-  if (!library) {
-    drawWhenEchartsArrives(node, () => {
-      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
-    });
-    return;
-  }
-  const container = mustBe(node, HTMLElement, ".stack-echart");
-  const chart = chartFor(library, container);
-  const theme = siteTheme();
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  // Sui contenitori stretti i nomi non stanno dentro i tasselli e si accavallano:
-  // lì restano solo colori e tooltip, i nomi sono già tutti nella legenda sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.stackNames;
-  chart.setOption({
-    animation: false,
-    grid: { left: 0, right: 0, top: 4, bottom: 4 },
-    xAxis: { type: "value", show: false, max: total },
-    yAxis: { type: "category", show: false, data: [""] },
-    tooltip: {
-      ...chartTooltip(theme, "item"),
-      formatter: (params: EChartsItemTooltipParams): string => {
-        // Tassello chiesto ma non presente: nessun tooltip, non un tooltip inventato.
-        const item = items[params.seriesIndex];
-        if (!item) return "";
-        return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
-      }
-    },
-    series: items.map((item, index) => {
-      const share = item.value / total;
-      // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
-      // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-      const fill = tileFill(
-        theme,
-        { color: stackColors()[index % STACK_STEPS] ?? theme.primary, text: theme.stackText[index % STACK_STEPS] ?? theme.ink },
-        item.key === selectedKey
-      );
-      return {
-        name: item.short ?? item.label,
-        type: "bar",
-        stack: "totale",
-        barWidth: theme.chart.stack,
-        cursor: "pointer",
-        data: [item.value],
-        itemStyle: {
-          color: fill.color,
-          ...tileSeam(theme),
-          borderRadius: tileRadius(theme, index, items.length)
-        },
-        label: {
-          show: !narrow && share >= 0.16,
-          // Il colore del testo dentro un tassello sta nel foglio di stile, un valore per gradino:
-          // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
-          // scuri, perche' li' i tasselli sono azzurri chiari; sul tassello scelto è --on-selected.
-          // Scritto qui sarebbe una scelta di colore presa in TypeScript, che il secondo tema rende
-          // sbagliata in silenzio.
-          ...chartName(theme, true, fill.text),
-          overflow: "truncate",
-          width: 150,
-          formatter: () => item.short ?? item.label
-        }
-      };
+// Floating point sui valori in euro può lasciare pochi centesimi dopo la somma; questo margine
+// copre solo l'aritmetica binaria, non differenze sostanziali da nascondere al lettore.
+function compositionTolerance(total: number): number {
+  return Math.max(0.005, Math.abs(total) * Number.EPSILON * 16);
+}
+
+export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus", totalLabel = t`Totale`): string {
+  const sum = items.reduce((value, item) => value + item.value, 0);
+  const difference = total - sum;
+  const tolerance = compositionTolerance(total);
+  const composition = total > 0 && Number.isFinite(total) && items.every(item => Number.isFinite(item.value) && item.value >= 0) && difference >= -tolerance;
+  const entries: readonly CompositionEntry[] = [
+    { key: "total", label: totalLabel, value: total, selectable: false },
+    ...items.map(item => ({ ...item, selectable: true })),
+    ...(composition && difference > tolerance
+      ? [{ key: "difference", label: t`Differenza dal totale (calcolo del portale)`, value: difference, selectable: false }]
+      : [])
+  ];
+  const geometry = composition
+    ? waterfallRows(
+        total,
+        entries.slice(1).map(item => item.value),
+        total
+      )
+    : [];
+  const limit = symmetricLimit(entries.map(item => item.value));
+  const rows = entries
+    .map((item, index) => {
+      const figure = composition
+        ? `${escapeHtml(formatCompactMoney(item.value))} <small>· ${decimalFormatter.format((item.value / total) * 100)}%</small>`
+        : escapeHtml(formatCompactMoney(item.value));
+      const row = geometry[index];
+      const signed = halfWidths(item.value, limit);
+      const track = composition
+        ? `<span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" style="width:${widthStyle(row?.offset ?? 0)}"></span><span class="bar-row-bar ${index === 0 ? "is-answer" : "is-context"}" style="width:${widthStyle(row?.width ?? 0)}"></span></span>`
+        : `<span class="bar-row-track gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" style="width:${widthStyle(signed.negative)}"></span></span><span class="gap-row-half"><span class="gap-row-bar" style="width:${widthStyle(signed.positive)}"></span></span></span>`;
+      const content = `<span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${figure}</span>${track}`;
+      return item.selectable
+        ? `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected}">${content}</button></li>`
+        : `<li class="bar-row bar-row-static">${content}</li>`;
     })
-  });
-  const stackBound = ctx.chartStacks.has(container);
-  ctx.chartStacks.set(container, {
-    items,
-    onSelectKey,
-    narrow,
-    remount: () => {
-      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
-    }
-  });
-  if (!stackBound) {
-    chart.on("click", params => {
-      // Il grafico può sopravvivere allo stato (contenitore rimosso e rimesso): senza stato
-      // il click non fa nulla, invece di far cadere la pagina.
-      const meta = ctx.chartStacks.get(container);
-      if (!meta) return;
-      const item = meta.items[params.seriesIndex];
-      if (item) meta.onSelectKey(item.key);
-    });
-    new ResizeObserver(() => {
-      // Stessa guardia dei grafici a barre: l'ultima osservazione di un contenitore
-      // rimosso dal DOM non deve rimontare la scena vecchia su quella nuova.
-      if (!container.isConnected) return;
-      chart.resize();
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.stackNames;
-      const meta = ctx.chartStacks.get(container);
-      if (isNarrow !== meta?.narrow) meta?.remount();
-    }).observe(container);
-  }
+    .join("");
+  const axis = composition
+    ? `<div class="chart-scale"><p class="chart-axis-title">${t`Quota del totale (%)`}</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></p></div>`
+    : `<div class="chart-scale"><p class="chart-axis-title">${t`Importo (euro)`}</p><p class="bar-scale" aria-hidden="true"><span>${escapeHtml(formatCompactMoney(-limit))}</span><span>0</span><span>${escapeHtml(formatCompactMoney(limit))}</span></p></div>`;
+  const note = composition
+    ? t`Quote e differenza dal totale sono calcoli del portale. Gli importi mostrati sono arrotondati. Tocca una voce per leggerne il dettaglio.`
+    : t`Le voci sono mostrate come confronto: non formano una composizione positiva del totale. Gli importi mostrati sono arrotondati.`;
+  return `<div class="stack-board"><ul class="bar-rows answer-bars" aria-label="${composition ? t`Totale e componenti` : t`Totale e confronto per voce`}">${rows}</ul>${axis}<p class="bar-list-note">${note}</p></div>`;
 }
 
 // Chi ha fatto le quote sulle barre: il portale (il caso comune) o la fonte stessa.

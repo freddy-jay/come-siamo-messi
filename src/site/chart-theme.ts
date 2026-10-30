@@ -176,10 +176,9 @@ export interface ChartStroke {
   readonly lineStyle: EChartsLineStyle;
 }
 
-// Nessuna linea d'asse e nessuna tacca: l'asse è fatto dai soli numeri. Il colore resta, per chi
-// riaccende la linea su un asse di categorie che ne ha bisogno.
+// La linea collega le tacche alla scala: i numeri non restano sospesi sotto il grafico.
 export function axisLine(theme: Theme, dark = false): ChartStroke {
-  return { show: false, lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
+  return { show: true, lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
 }
 
 // Le righe della griglia: 1px nel colore --grid, chiaro. Il loro numero lo decide valueScale (3 o 4).
@@ -359,7 +358,7 @@ export interface ValueAxisFormat {
 }
 
 // L'asse dei valori di una serie nel tempo, intero: scala, numeri nudi con l'unità in cima, 3 o 4
-// righe chiare, nessuna linea d'asse, nessuna tacca. Chi lo usa passa solo la scala, l'unità e come
+// righe chiare, linea d’asse e tacche. Chi lo usa passa solo la scala, l’unità e come
 // scrivere un numero.
 export interface ValueAxisOptions {
   readonly unit: string;
@@ -375,7 +374,7 @@ export function valueAxis(theme: Theme, scale: AxisScale, { unit, tick, dark = f
     max: scale.max,
     interval: scale.interval,
     axisLine: axisLine(theme, dark),
-    axisTick: { show: false },
+    axisTick: { show: true },
     axisLabel: { ...axisTicks(theme, dark), margin: theme.chart.labelGap, showMaxLabel: scale.maxIsTick, formatter: label.formatter, rich: label.rich },
     splitLine: gridLines(theme, dark, scale.maxIsTick)
   };
@@ -791,4 +790,18 @@ export function referenceLine(theme: Theme, axis: ValueAxis, value: number, name
 // scelta. halo è il colore del filo che lo stacca dalle linee; senza, il nome sta sul fondo.
 export function bandLabel(theme: Theme, strong: boolean, color: string, halo?: string): EChartsLabel {
   return { ...chartName(theme, strong, color), ...(halo === undefined ? {} : textHalo(theme, halo)) };
+}
+
+// Il tempo resta nominato anche quando le cifre delle date sono molto rade sul telefono.
+export function timeAxisName(theme: Theme, name: string, dark = false): EChartsAxis {
+  return {
+    name,
+    nameLocation: "middle",
+    nameGap: theme.chart.fontSize + 2 * theme.chart.labelGap,
+    nameTextStyle: chartName(theme, false, dark ? theme.onDarkLabel : theme.muted)
+  };
+}
+
+export function timeChartGrid(theme: Theme, override: EChartsGrid = {}): EChartsGrid {
+  return chartGrid(theme, { bottom: theme.chart.inset.bottom + theme.chart.fontSize + 2 * theme.chart.labelGap, ...override });
 }

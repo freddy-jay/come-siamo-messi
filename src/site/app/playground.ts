@@ -32,7 +32,7 @@ export function unavailableScene(message: string, source: string): SceneView {
   return {
     controls: "",
     stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
-    readout: metric(t`Dati`, t`n.d.`, t`serie non disponibile`),
+    readout: metric(t`Dati`, t`Dati non disponibili`, t`serie non disponibile`),
     boundary: "",
     source
   };
@@ -600,10 +600,8 @@ export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, 
 }
 
 export function metric(label: string, value: string | null, note = ""): string {
-  // value è nullo quando la fonte quella cifra non la pubblica: si scrive "n.d.", come fa
-  // unavailableScene. Passare il nullo a escapeLabel stamperebbe la parola "null" al posto
-  // del numero, cioè un'assenza travestita da dato.
-  const text = value ?? t`n.d.`;
+  // Una cifra assente si spiega in parole: non è uno zero né la stringa "null".
+  const text = value ?? t`Dati non disponibili`;
   // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
   const wordy = text.length > 18 ? ' class="wordy"' : "";

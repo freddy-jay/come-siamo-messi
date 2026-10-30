@@ -13,7 +13,8 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
 import {
   axisLine,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartTooltip,
@@ -193,7 +194,7 @@ function drawPanel(node: HTMLElement, quarters: readonly string[], spec: PanelSp
   instance.setOption(
     {
       animation: false,
-      grid: chartGrid(theme, { right }),
+      grid: timeChartGrid(theme, { right }),
       tooltip: {
         ...chartTooltip(theme, "axis"),
         formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -207,6 +208,7 @@ function drawPanel(node: HTMLElement, quarters: readonly string[], spec: PanelSp
         }
       },
       xAxis: {
+        ...timeAxisName(theme, t`Trimestre`),
         type: "category",
         data: [...quarters],
         boundaryGap: false,

@@ -15,7 +15,7 @@
 // La ricerca dice fra quali soglie pubblicate cade un patrimonio, mai una posizione dentro l'intervallo:
 // fra due soglie la fonte non pubblica altro, e un percentile interpolato sarebbe un dato inventato.
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { percentArticle, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
@@ -153,11 +153,9 @@ function words(t: Translate, locale: string, data: WealthSnapshot): Words {
   };
 }
 
-// Il nome di una soglia nella ricerca: il codice della fonte, e per due soglie che cosa sono.
+// Il nome leggibile di una soglia; i codici ufficiali restano nei dettagli.
 export function thresholdName(t: Translate, key: ThresholdKey): string {
-  if (key === "p50") return t`p50, la mediana`;
-  if (key === "p90") return t`p90, l’inizio del 10% più ricco`;
-  return key;
+  return t`${thresholdPercent(key)}% delle famiglie`;
 }
 
 function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSeriesRow & { readonly medianWealth: number }): Record<string, string> {
@@ -179,7 +177,7 @@ function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSe
     "wealth-median-note": note,
     "wealth-median-title": t`Mediana e media del patrimonio netto per famiglia, ${w.period(row.year)}, euro`,
     "wealth-median-median": w.integer.format(median),
-    "wealth-median-mean": mean === null ? t`n.d.` : w.integer.format(mean),
+    "wealth-median-mean": mean === null ? "" : w.integer.format(mean),
     "wealth-median-scale-high": t`${w.integer.format(roundedLimit([median, mean ?? 0]))}\u00a0€`
   };
 }
@@ -226,9 +224,9 @@ function concentrationTexts(t: Translate, w: Words, data: WealthSnapshot, shares
 
 function thresholdTexts(t: Translate, w: Words, row: WealthThresholdsRow): Record<string, string> {
   const texts: Record<string, string> = {
-    "wealth-p90-label": t`Soglia del 10% più ricco (p90), ${w.period(row.year)}`,
+    "wealth-p90-label": t`Soglia del 10% più ricco, ${w.period(row.year)}`,
     "wealth-p90-value": w.figure(row.p90),
-    "wealth-p90-note": t`Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. Sotto p20 c’è il 20% con il patrimonio più basso.`,
+    "wealth-p90-note": t`Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. La prima soglia separa il 20% con il patrimonio più basso.`,
     "wealth-thresholds-title": t`Le sette soglie pubblicate, patrimonio netto per famiglia, ${w.period(row.year)}`
   };
   for (const key of THRESHOLD_KEYS) texts[`wealth-threshold-${key}`] = w.figure(row[key]);
@@ -250,20 +248,33 @@ export function wealthTexts(t: Translate, locale: string, data: WealthSnapshot, 
 
 // Le larghezze delle barre, per nome di data-lead-width: mediana e media sulla stessa scala da zero, le
 // tre quote su una scala da 0 a 100.
+export function wealthClasses(data: WealthSnapshot): Readonly<Record<string, string>> | null {
+  const row = latestMedianRow(data);
+  if (row === null) return null;
+  return { "wealth-median-mean-row": `bar-row bar-row-static${row.meanWealth === null ? " is-missing-row" : ""}` };
+}
+
 export function wealthWidths(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const row = latestMedianRow(data);
   const shares = latestConcentration(data);
   if (row === null || shares === null) return null;
   const mean = row.meanWealth ?? 0;
   const [median = 0, average = 0] = barWidths([row.medianWealth, mean], roundedLimit([row.medianWealth, mean]));
-  const [bottom = 0, middle = 0, top = 0] = barWidths([shares.bottom50, shares.middle40, shares.top10], 100);
-  return {
+  const widths: Record<string, string> = {
     "wealth-median-median": widthStyle(median),
     "wealth-median-mean": widthStyle(average),
-    "wealth-share-bottom": widthStyle(bottom),
-    "wealth-share-middle": widthStyle(middle),
-    "wealth-share-top": widthStyle(top)
+    "wealth-share-total": "100%"
   };
+  const parts = [shares.bottom50, shares.middle40, shares.top10];
+  const names = ["bottom", "middle", "top"];
+  waterfallRows(100, parts, 100)
+    .slice(1, -1)
+    .forEach((part, index) => {
+      const key = `wealth-share-${names[index] ?? String(index)}`;
+      widths[key] = widthStyle(part.width);
+      widths[`${key}-offset`] = widthStyle(part.offset);
+    });
+  return widths;
 }
 
 // --- La ricerca, in parole ------------------------------------------------------------------------------
@@ -289,7 +300,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
         title: t`Sotto la soglia ${named(place.upper)}`,
         lines: [
           t`Nel 20% delle famiglie con il patrimonio netto più basso, ${period}.`,
-          t`Sotto p20 la Banca d’Italia non pubblica altre soglie: non si può dire di più. Un patrimonio negativo, con debiti più grandi dei beni, sta qui.`
+          t`Sotto la soglia del 20% la Banca d’Italia non pubblica altre soglie: non si può dire di più. Un patrimonio negativo, con debiti più grandi dei beni, sta qui.`
         ]
       };
     case "at":
@@ -310,7 +321,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
         title: t`Sopra la soglia ${named(place.lower)}`,
         lines: [
           t`Nel 10% delle famiglie con il patrimonio netto più alto, ${period}.`,
-          t`Sopra p90 la Banca d’Italia non pubblica altre soglie: non si può dire di più.`
+          t`Sopra la soglia del 90% la Banca d’Italia non pubblica altre soglie: non si può dire di più.`
         ]
       };
   }

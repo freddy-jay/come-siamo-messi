@@ -458,12 +458,12 @@ function payTexts(t: Translate, w: Words, f: PageFigures): Record<string, string
     "journey-pay-note": t`Il costo per il datore di lavoro è ${w.centsFigure(f.earnings.labourCost)} l’anno: il salario lordo più i contributi a suo carico. Sono importi annui, non mensili.`,
     "journey-pay-gross": w.figure(f.earnings.gross),
     "journey-pay-cost": w.centsFigure(f.earnings.labourCost),
-    "journey-pay-caption": t`Caso Eurostat ${f.code}, ${f.year}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.`
+    "journey-pay-caption": t`Caso Eurostat, ${f.year}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.`
   };
 }
 
 // La terza domanda: i cinque panieri, dal valore dei beni più alto al più basso; un paniere senza dato in
-// fondo, con «n.d.» e senza barra.
+// omesso dal grafico e spiegato nella nota.
 function basketTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
   const { carts, missing } = f.baskets;
   const fullest = carts[0];
@@ -482,7 +482,7 @@ function basketTexts(t: Translate, w: Words, f: PageFigures): Record<string, str
     "journey-baskets-title": t`Beni e servizi rimasti per 100 euro di costo del lavoro, stipendio medio, ${f.year}, dal valore più alto al più basso`,
     "journey-baskets-scale-high": w.figure(roundedLimit(carts.map(cart => cart.goods)))
   };
-  const rows = [...carts.map(cart => ({ basket: cart.basket, value: w.tenthsFigure(cart.goods) })), ...missing.map(basket => ({ basket, value: t`n.d.` }))];
+  const rows = [...carts.map(cart => ({ basket: cart.basket, value: w.tenthsFigure(cart.goods) })), ...missing.map(basket => ({ basket, value: "" }))];
   rows.forEach((row, index) => {
     texts[`journey-basket-${index + 1}-name`] = basketName(t, row.basket);
     texts[`journey-basket-${index + 1}-value`] = row.value;
@@ -503,6 +503,17 @@ export function journeyTexts(t: Translate, locale: string, data: EuroJourneySnap
 // Le larghezze delle barre, per nome di data-lead-width: il waterfall su 0–100, dove ogni uscita ha il
 // vuoto a sinistra (journey-gap-…) e la sua barra; i panieri sulla scala arrotondata che contiene il più
 // alto, nello stesso ordine delle righe.
+export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
+  const f = pageFigures(data);
+  if (f === null) return null;
+  return Object.fromEntries(
+    Array.from({ length: BASKET_ROWS }, (_, index) => [
+      `journey-basket-${index + 1}-row`,
+      `bar-row bar-row-static${index >= f.baskets.carts.length ? " is-missing-row" : ""}`
+    ])
+  );
+}
+
 export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;

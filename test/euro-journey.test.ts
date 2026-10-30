@@ -37,6 +37,7 @@ import {
   journeyFor,
   journeyTables,
   journeyTexts,
+  journeyClasses,
   journeyWidths,
   litreBreakdown,
   litreIn,
@@ -425,7 +426,7 @@ void test("la pagina: stipendio medio, ultimo anno, il waterfall da 100 al carre
   // Il caso Eurostat in importi annui, come pubblicati.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
   assert.equal(texts["journey-pay-value"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);
-  assert.match(must(texts["journey-pay-caption"], "didascalia"), /P1_NCH_AW100/);
+  assert.doesNotMatch(must(texts["journey-pay-caption"], "didascalia"), /P1_NCH_AW100/);
   // In inglese le stesse cifre, con la frase tradotta.
   const english = must(journeyTexts(translator(EN), "en-GB", data), "frasi in inglese");
   assert.match(must(english["journey-lead"], "frase inglese"), new RegExp(`about €${residual} of goods and services`));
@@ -477,8 +478,8 @@ void test("i cinque panieri: lo stesso prelievo prima della spesa, cambia solo I
   assert.equal(journey(data, "average", "fuel", 2004), null);
 });
 
-// Consegna, «Viaggio»: stesso profilo e anno fra i panieri, ordinati; un paniere senza dato è «n.d.» in fondo, senza barra.
-void test("le righe dei panieri seguono l'ordine dei valori, e la benzina senza l'anno del Bollettino è «n.d.» in fondo, non zero", async () => {
+// Consegna, «Viaggio»: stesso profilo e anno fra i panieri, ordinati; un paniere senza dato è omesso dal grafico e spiegato nella nota.
+void test("le righe dei panieri seguono l'ordine dei valori, e la benzina senza l'anno del Bollettino è omessa dal grafico, non zero", async () => {
   const data = await snapshot();
   const t = translator({});
   const texts = must(journeyTexts(t, "it-IT", data), "frasi");
@@ -491,8 +492,9 @@ void test("le righe dei panieri seguono l'ordine dei valori, e la benzina senza 
   const missing = must(journeyTexts(t, "it-IT", withoutFuel), "frasi senza benzina");
   const widths = must(journeyWidths(withoutFuel), "larghezze senza benzina");
   assert.equal(missing["journey-basket-5-name"], "Solo benzina");
-  assert.equal(missing["journey-basket-5-value"], "n.d.");
+  assert.equal(missing["journey-basket-5-value"], "");
   assert.equal(widths["journey-basket-5"], "0%");
+  assert.match(must(journeyClasses(withoutFuel)?.["journey-basket-5-row"], "classe riga"), /is-missing-row/);
   assert.match(must(missing["journey-baskets-note"], "nota"), /Dato non disponibile per il \d{4}: Solo benzina\./);
   assert.equal(litreIn(withoutFuel, data.coverage.latestYear), null);
 });

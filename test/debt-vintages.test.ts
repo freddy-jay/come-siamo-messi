@@ -49,8 +49,8 @@ void test("una componente incoerente con il totale della propria pubblicazione f
 void test("la pagina spiega la differenza fra pubblicazioni senza cambiare le quote delle componenti", () => {
   const snapshot = buildSnapshot(differentReleases());
   for (const [t, locale, caveat] of [
-    [translator({}), "it-IT", /pubblicate separatamente/],
-    [translator(EN), "en-GB", /published separately/]
+    [translator({}), "it-IT", /pubblicazione Eurostat distinta/],
+    [translator(EN), "en-GB", /separate Eurostat publication/]
   ] as const) {
     const formatters = moneyFormatters(locale);
     for (const model of [debtHolders, debtInstruments, debtMaturity]) {

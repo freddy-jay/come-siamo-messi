@@ -13,7 +13,7 @@
 // disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
 
-import { widthStyle, barWidths } from "./answer-bars.ts";
+import { widthStyle, barWidths, waterfallRows } from "./answer-bars.ts";
 import { comeVaWords, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
@@ -216,6 +216,8 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
       : t`Dal ${firstLabel} al ${lastLabel} il tasso italiano è passato ${words.fromPercent(figures.italyFirst)} ${words.toPercent(figures.italy)}.`;
   return {
     "labour-lead": lead,
+    "labour-rate-scale-high": "100%",
+    "labour-groups-scale-high": t`100 persone`,
     "labour-level-label": t`Persone fra 15 e 64 anni che lavorano in Italia, ${lastLabel}`,
     "labour-level-value": words.percent(figures.italy),
     "labour-level-note": levelNote,
@@ -234,6 +236,8 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-sex-women-eu-value": words.percent(figures.womenEu),
     "labour-sex-men-it-value": words.percent(figures.menItaly),
     "labour-sex-men-eu-value": words.percent(figures.menEu),
+    "labour-groups-total-name": t`Tutte le persone fra 15 e 64 anni`,
+    "labour-groups-total-value": "100",
     "labour-groups-label": t`Su 100 persone fra 15 e 64 anni in Italia, ${lastLabel}, non lavorano`,
     "labour-groups-value": words.one.format(notWorking),
     "labour-groups-note": t`${words.one.format(italyMix.looking)} sono disoccupate e ${words.one.format(italyMix.inactive)} sono fuori dalle forze di lavoro (inattive); le altre ${words.one.format(italyMix.employed)} lavorano.`,
@@ -264,7 +268,14 @@ export function labourWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
     [figures.italy, figures.eu, figures.womenItaly, figures.womenEu, figures.menItaly, figures.menEu, italyMix.employed, italyMix.looking, italyMix.inactive],
     100
   );
-  return Object.fromEntries(names.map((name, index) => [name, widthStyle(widths[index] ?? 0)]));
+  const result = Object.fromEntries(names.map((name, index) => [name, widthStyle(widths[index] ?? 0)]));
+  const groups = waterfallRows(100, [italyMix.employed, italyMix.looking, italyMix.inactive], 100);
+  result["labour-groups-total"] = "100%";
+  for (const [index, key] of ["employed", "looking", "inactive"].entries()) {
+    result[`labour-groups-${key}`] = widthStyle(groups[index + 1]?.width ?? 0);
+    result[`labour-groups-${key}-gap`] = widthStyle(groups[index + 1]?.offset ?? 0);
+  }
+  return result;
 }
 
 // --- Le serie dei grafici --------------------------------------------------------------------------

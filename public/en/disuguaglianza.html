@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="How far apart high and low incomes are in Italy: the S80/S20 ratio against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
+    <meta name="description" content="How far apart high and low incomes are in Italy: the income ratio between the richest and poorest fifths against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/disuguaglianza">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/disuguaglianza">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/disuguaglianza">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
     <meta property="og:title" content="How far apart are high and low incomes? Inequality and risk of poverty · Come siamo messi?">
-    <meta property="og:description" content="How far apart high and low incomes are in Italy: the S80/S20 ratio against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
+    <meta property="og:description" content="How far apart high and low incomes are in Italy: the income ratio between the richest and poorest fifths against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/disuguaglianza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -74,15 +74,15 @@
         </div>
         <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
           <p class="thread-question">Question 1 of 4</p>
-          <div class="playground-answer"><div><span data-lead="ineq-ratio-label">S80/S20 ratio in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-ratio-value">5.13 times</b><small data-lead="ineq-ratio-note">In the EU-27 the ratio is 4.62. Italy ranks 6th of 27 EU countries, from the highest ratio: a ranking calculated by the portal.</small></div></div>
-          <p class="card-callout">S80/S20 divides the total income of the richest 20% by that of the poorest 20%. It compares two groups of people, not two people picked at a point in the ranking.</p>
+          <div class="playground-answer"><div><span data-lead="ineq-ratio-label">Income of the richest fifth relative to the poorest fifth in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-ratio-value">5.13 times</b><small data-lead="ineq-ratio-note">In the EU-27 the ratio is 4.62. Italy ranks 6th of 27 EU countries, from the highest ratio: a ranking calculated by the portal.</small></div></div>
+          <p class="card-callout">The ratio divides the total income of the richest 20% by that of the poorest 20%. It compares two groups of people, not two people picked at a point in the ranking.</p>
           <div class="chart-panel">
-            <h3 data-lead="ineq-ratio-title">S80/S20 ratio, 2025 survey (2024 incomes)</h3>
-            <ol class="bar-rows answer-bars" aria-label="S80/S20 ratio of Italy and the EU-27 in the same survey, on a scale that starts at zero">
+            <h3 data-lead="ineq-ratio-title">Income of the richest fifth relative to the poorest fifth, 2025 survey (2024 incomes)</h3>
+            <ol class="bar-rows answer-bars" aria-label="income ratio between the richest and poorest fifths of Italy and the EU-27 in the same survey, on a scale that starts at zero">
               <li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="ineq-ratio-it-value">5.13</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-ratio-it" style="width:64.1%"></span></span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="ineq-ratio-eu-value">4.62</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="ineq-ratio-eu" style="width:57.8%"></span></span></li>
             </ol>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-ratio-scale-high">8</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Income ratio between the two groups (times)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-ratio-scale-high">8</span></p></div>
           </div>
           <p class="card-caption">The bars start at zero, on the same scale for both rows; the scale also holds the highest ratio among the 27 countries. The striped EU-27 is an aggregate of the 27 countries. Ratios published by Eurostat; Italy’s ranking is a portal calculation: first means highest ratio, not worst.</p>
           <details class="card-details">
@@ -97,12 +97,12 @@
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">Is this gap getting smaller?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="ineq-history-label">Estimated mean of the poorest fifth, current euros, 2013 and 2024 incomes</span><b data-lead="ineq-history-value">€6,091 → €9,379</b><small data-lead="ineq-history-note">From the 2014 survey to the 2025 one the S80/S20 ratio fell from 5.78 to 5.13. Over the same period the estimated mean of the poorest fifth rose by 54%; that of the richest rose by 37%, from €35,201 to €48,396. In the first EU-SILC survey, in 2004, the ratio was 5.62.</small></div></div>
+            <div class="playground-answer"><div><span data-lead="ineq-history-label">Estimated mean of the poorest fifth, current euros, 2013 and 2024 incomes</span><b data-lead="ineq-history-value">€6,091 → €9,379</b><small data-lead="ineq-history-note">From the 2014 survey to the 2025 survey, the ratio between the two fifths fell from 5.78 to 5.13. Over the same period the estimated mean of the poorest fifth rose by 54%; that of the richest rose by 37%, from €35,201 to €48,396. In the first EU-SILC survey, in 2004, the ratio was 5.62.</small></div></div>
             <p class="card-callout" data-lead="ineq-history-callout">The means are portal estimates based on rounded Eurostat shares, so they are approximate. They are current euros, not adjusted for inflation: an increase does not always mean being able to buy more. Formula and data are in the details.</p>
             <div class="chart-panels">
               <div class="chart-panel" aria-busy="true">
-                <h3>S80/S20 ratio, by survey year</h3>
-                <div class="stage-echart chart-panel-chart" id="inequality-ratio-chart" role="img" aria-label="S80/S20 ratio of Italy from 2004 and of the EU-27 from 2010, by survey year. The values are in the table below the chart."></div>
+                <h3>income ratio between the richest and poorest fifths, by survey year</h3>
+                <div class="stage-echart chart-panel-chart" id="inequality-ratio-chart" role="img" aria-label="income ratio between the richest and poorest fifths of Italy from 2004 and of the EU-27 from 2010, by survey year. The values are in the table below the chart."></div>
                 <details class="card-details">
                   <summary>The values, year by year</summary>
                   <div class="card-details-body" data-inequality-table="ratio"></div>
@@ -127,21 +127,22 @@
         <li class="thread-step" id="quinti">
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="quinti-title">How is €100 of income divided?</h2>
-          <article class="analysis-card step-card" aria-labelledby="quinti-title">
-            <div class="playground-answer"><div><span data-lead="ineq-shares-label">To the richest fifth, out of every €100 of income, 2025 survey (2024 incomes)</span><b data-lead="ineq-shares-value">€38.7</b><small data-lead="ineq-shares-note">To the poorest fifth €7.5. Each fifth is a fifth of the people, sorted by income; the five published shares add up to 100.0.</small></div></div>
-            <p class="card-callout">Imagine the country’s total income as €100. Each row shows how much goes to a group containing 20% of people. It is not €100 per person or a wage.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="quinti-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">To the richest fifth, out of every €100 of income, 2025 survey (2024 incomes)</span><b data-lead="ineq-shares-value">€38.7</b><small data-lead="ineq-shares-note">To the poorest fifth €7.5. Each fifth is a fifth of the people, sorted by income; the five published shares add up to 100.0.</small></div></div>
+            <p class="card-callout">Imagine the country’s total income as €100. Each row shows how much goes to a group containing 20% of people. It is not €100 per person or a wage.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="ineq-shares-title">Out of €100 of equivalised disposable income, 2025 survey (2024 incomes)</h3>
-              <ol class="bar-rows answer-bars" aria-label="Share of equivalised disposable income of each of the five fifths of Italy’s population, in euros out of 100, on a scale that starts at zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Poorest fifth</span><span class="bar-row-figure" data-lead="ineq-share-1-value">€7.5</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-1" style="width:18.8%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Second fifth</span><span class="bar-row-figure" data-lead="ineq-share-2-value">€13.2</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-2" style="width:33%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Third fifth</span><span class="bar-row-figure" data-lead="ineq-share-3-value">€17.7</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-3" style="width:44.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Fourth fifth</span><span class="bar-row-figure" data-lead="ineq-share-4-value">€22.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-4" style="width:57.3%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Richest fifth</span><span class="bar-row-figure" data-lead="ineq-share-5-value">€38.7</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-share-5" style="width:96.8%"></span></span></li>
+              <ol class="bar-rows answer-bars composition-bars" aria-label="Share of equivalised disposable income of each of the five fifths of Italy’s population, in euros out of 100, on a scale that starts at zero">
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Total equivalised disposable income</span><span class="bar-row-figure">100&nbsp;€</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-total" style="width:100%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Poorest fifth</span><span class="bar-row-figure" data-lead="ineq-share-1-value">€7.5</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-1-offset" style="width:92.5%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-1" style="width:7.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Second fifth</span><span class="bar-row-figure" data-lead="ineq-share-2-value">€13.2</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-2-offset" style="width:79.3%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-2" style="width:13.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Third fifth</span><span class="bar-row-figure" data-lead="ineq-share-3-value">€17.7</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-3-offset" style="width:61.6%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-3" style="width:17.7%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Fourth fifth</span><span class="bar-row-figure" data-lead="ineq-share-4-value">€22.9</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-4-offset" style="width:38.7%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-4" style="width:22.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Richest fifth</span><span class="bar-row-figure" data-lead="ineq-share-5-value">€38.7</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-5-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="ineq-share-5" style="width:38.7%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-shares-scale-high">€40</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Euros per 100 of equivalised income</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-shares-scale-high">€100</span></p></div>
             </div>
-            <p class="card-caption">Shares published by Eurostat, one per fifth, with one decimal. The S80/S20 ratio of the first question is computed on unrounded values: dividing the richest fifth’s share by the poorest fifth’s does not reproduce it exactly.</p>
+            <p class="card-caption">Shares published by Eurostat, one per fifth, with one decimal. The income ratio between the richest and poorest fifths of the first question is computed on unrounded values: dividing the richest fifth’s share by the poorest fifth’s does not reproduce it exactly. The total remains 100 euros; the five parts retain the published shares, even when rounding makes their sum differ from 100.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, ilc_di01: share of total equivalised disposable income (SHARE) of each of the five fifths (QU1…QU5), Italy. Eurostat sorts people by equivalised disposable income and divides them into five groups of the same size: the poorest fifth is the 20% with the lowest incomes. The shares add up to 100 except for rounding.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
@@ -187,7 +188,7 @@
     </main>
 
     <footer data-footer>
-      <p>S80/S20 ratio, quintile shares, mean income, risk of poverty and threshold: Eurostat, EU-SILC survey on income and living conditions, carried out in Italy by ISTAT. Rankings, changes and the estimated quintile means are declared portal calculations.</p>
+      <p>income ratio between the richest and poorest fifths, quintile shares, mean income, risk of poverty and threshold: Eurostat, EU-SILC survey on income and living conditions, carried out in Italy by ISTAT. Rankings, changes and the estimated quintile means are declared portal calculations.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data sources</a>
@@ -228,7 +229,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

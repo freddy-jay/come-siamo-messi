@@ -205,7 +205,7 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
   assert.equal(taxesClasses(data)?.["tax-band-5"], "bar-row-bar is-answer", "la fascia con il rapporto più alto è la risposta");
   const widths = must(taxesWidths(data), "larghezze");
   assert.equal(widths["tax-band-5"], "85.4%", "34,18 € su una scala da 0 a 40 €");
-  assert.equal(widths["tax-share-1-people"], "94.3%", "47,13% su una scala da 0 a 50%");
+  assert.equal(widths["tax-share-1-people"], "47.1%", "47,13% su una scala da 0 a 100%");
 });
 
 void test("la media di classe divide l'imposta netta per tutti i contribuenti della classe", async () => {
@@ -244,7 +244,7 @@ void test("la risposta in grande usa la classe cercata e distingue una media ass
     classes: data.classes.map(item => (item.label === "da 29.000 a 35.000" ? { ...item, taxpayers: 0 } : item))
   };
   const unavailable = taxClassTexts(it, "it-IT", missing, 30000, "search");
-  assert.equal(unavailable["tax-class-value"], "n.d.");
+  assert.equal(unavailable["tax-class-value"], "Media non disponibile");
   assert.match(plain(unavailable["tax-class-note"]), /La media della classe non è disponibile\./);
   assert.doesNotMatch(plain(unavailable["tax-class-note"]), /divisa per tutti i 0/);
 });
@@ -329,5 +329,40 @@ void test("il titolo di /le-mie-tasse è la domanda del menu, e la pagina segue 
     assert.match(html, /<label for="tax-search-amount" class="field-box"><span>[^<]+<\/span><div class="field-number"><input id="tax-search-amount"/);
     assert.doesNotMatch(html, /tax-receipt|tax-contrib|analysis-card-dark/, `${page}: niente scontrino né scheda scura`);
     assert.match(html, /data-source="finanze"/);
+  }
+});
+
+void test("IRPEF: due composizioni distinte sui totali ufficiali senza rinormalizzare", async () => {
+  const data = await readIrpef();
+  const figures = must(taxFigures(data), "cifre");
+  const widths = must(taxesWidths(data), "larghezze");
+  assert.equal(widths["tax-share-people-total"], "100%");
+  assert.equal(widths["tax-share-tax-total"], "100%");
+  for (const kind of ["people", "tax"] as const) {
+    let remaining = 100;
+    let previous = 100;
+    for (const [index, band] of figures.bands.entries()) {
+      remaining -= kind === "people" ? band.taxpayerShare : band.taxShare;
+      const offset = Math.round(remaining * 10) / 10;
+      const key = `tax-share-${String(index + 1)}-${kind}`;
+      assert.equal(widths[`${key}-offset`], `${String(offset)}%`);
+      assert.equal(widths[key], `${String(Math.round((previous - offset) * 10) / 10)}%`);
+      previous = offset;
+    }
+  }
+  assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto ufficiale di 3.000 euro");
+  assert.ok(figures.bands.reduce((total, band) => total + band.taxShare, 0) < 100, "le quote non sono rinormalizzate");
+  assert.match(must(taxesTexts(it, "it-IT", data)?.["tax-shares-rounding"], "nota"), /3.000/);
+});
+
+void test("la ricerca spiega il rapporto assente della fascia senza n.d. e conserva la media della classe", async () => {
+  const data = await readIrpef();
+  for (const income of [0, -1]) {
+    const changed = { ...data, classes: data.classes.map(item => ({ ...item, incomeNetOfFlatTax: income })) };
+    const result = taxPlacementText(it, "it-IT", changed, 25000);
+    const original = taxPlacementText(it, "it-IT", data, 25000);
+    assert.equal(result.lines[1], original.lines[1], "la media della classe non dipende dal rapporto della fascia");
+    assert.match(result.lines.join(" "), /Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo/);
+    assert.doesNotMatch(result.lines.join(" "), /n\.d\.|n\/a|NaN|Infinity/);
   }
 });

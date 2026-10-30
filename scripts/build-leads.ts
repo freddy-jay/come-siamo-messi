@@ -22,7 +22,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
+import { journeyClasses, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -69,7 +69,7 @@ import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
-import { wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
+import { wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
@@ -288,6 +288,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
+  ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
+  ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),

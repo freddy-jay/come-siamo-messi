@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -81,11 +81,11 @@
             <h3 data-lead="pens-weight-title">Pension spending as % of GDP, 2024</h3>
             <ol class="bar-rows answer-bars" aria-label="Pension spending as a percentage of GDP in Italy and the EU-27 in the same year, on a scale that starts at zero">
               <li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="pens-weight-it-value">15.85%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-weight-it" style="width:79.3%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="pens-weight-eu-value">12.57% (p)</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="pens-weight-eu" style="width:62.9%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="pens-weight-eu-value">12.57%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="pens-weight-eu" style="width:62.9%"></span></span></li>
             </ol>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-high">20%</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Pension spending (% of GDP)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-high">20%</span></p></div>
           </div>
-          <p class="card-caption">The bars start at zero, on the same scale for both rows. The striped EU-27 is the European value published by Eurostat, not the average of the countries. Eurostat’s notes in brackets: (p) provisional, (e) estimated.</p>
+          <p class="card-caption">The bars start at zero, on the same scale for both rows. The striped EU-27 is the European value published by Eurostat, not the average of the countries.</p>
           <details class="card-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body"><p>Eurostat, spr_exp_pens: pension expenditure, all benefits (spdepb=TOTAL) and all schemes (spdepm=TOTAL), as a percentage of GDP (PC_GDP) and in millions of euros (MIO_NAC, for Italy). The same definition applies to Italy and the EU-27; the year is the latest both have. GDP is that of the same year and country. Eurostat may still revise provisional data.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">ESSPROS methodology&nbsp;↗</a></p></div>
@@ -97,10 +97,10 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">How has this share changed?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="pens-history-label">Pension spending in Italy, % of GDP, 1995 and 2024</span><b data-lead="pens-history-value">13.37 → 15.85%</b><small data-lead="pens-history-note">In Italy the share goes from 13.37% of GDP in 1995 to 15.85% in 2024. The peak was in 2020: 17.57%. Since 2008, the first year with EU-27 data, Italy is above the EU-27 in all 17 years.</small></div></div>
-            <p class="card-callout">A share of GDP rises when pensions grow, but also when GDP falls: on its own the ratio does not separate the two.</p>
-            <div class="chart-panel" aria-busy="true">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Pension spending in Italy, % of GDP, 1995 and 2024</span><b data-lead="pens-history-value">13.37 → 15.85%</b><small data-lead="pens-history-note">In Italy the share goes from 13.37% of GDP in 1995 to 15.85% in 2024. The peak was in 2020: 17.57%. Since 2008, the first year with EU-27 data, Italy is above the EU-27 in all 17 years.</small></div></div>
+            <p class="card-callout">A share of GDP rises when pensions grow, but also when GDP falls: on its own the ratio does not separate the two.</p></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Pension spending as % of GDP, Italy and EU-27</h3>
               <div class="stage-echart chart-panel-chart" id="pensions-history-chart" role="img" aria-label="Pension spending as a percentage of GDP in Italy and the EU-27, year by year; the EU-27 data start later. The values are in the table below the chart."></div>
               <details class="card-details">
@@ -108,7 +108,7 @@
                 <div class="card-details-body" data-pensions-table="history"></div>
               </details>
             </div>
-            <p class="card-caption">Annual Eurostat data, with no estimates for missing years. The EU-27 series starts later: gaps are not zeros. The axis starts at zero; the chart does not explain why values changed.</p>
+            <p class="card-caption">Annual Eurostat data, with no estimates for missing years. The EU-27 series starts later: gaps are not zeros. The axis starts at zero; the chart does not explain why values changed.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, spr_exp_pens, spdepb=TOTAL and spdepm=TOTAL, PC_GDP: the same series as the first question, for every published year. The EU-27 shares are estimated or provisional in almost every year (the notes are in the table). The count of years with Italy above the EU-27 and the year with the highest share are the portal’s readings of the published series.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
@@ -118,33 +118,37 @@
         <li class="thread-step" id="composizione">
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="composizione-title">Which pensions make up the total?</h2>
-          <article class="analysis-card step-card" aria-labelledby="composizione-title">
-            <div class="playground-answer"><div><span data-lead="pens-mix-label">Old age, survivors and disability together, 2024</span><b data-lead="pens-mix-value">€311.4bn</b><small data-lead="pens-mix-note">Out of a total of €350.4bn, the three official categories cover 88.9%; €39.0bn remain that these three categories do not contain.</small></div></div>
-            <p class="card-callout" data-lead="pens-mix-callout">The sum and the remainder are portal calculations. The three categories have their official Eurostat names; we do not assign a category to the remainder.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Total pension spending, 2024</span><b data-lead="pens-mix-value">€350.4bn</b><small data-lead="pens-mix-note">The 6 available categories add up to the total. The sum and difference are portal calculations.</small></div></div>
+            <p class="card-callout" data-lead="pens-mix-callout">Eurostat notes: provisional figure.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="pens-mix-title">Pension spending in Italy, 2024, billion euros</h3>
-              <ol class="bar-rows answer-bars" aria-label="Pension spending in Italy: the total and the three official categories, in billion euros, on a scale that starts at zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Total pensions</span><span class="bar-row-figure" data-lead="pens-mix-total-value">€350.4bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-mix-total" style="width:87.6%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-1-name">Old age</span><span class="bar-row-figure" data-lead="pens-mix-1-value">€246.1bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-mix-1" style="width:61.5%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-2-name">Survivors</span><span class="bar-row-figure" data-lead="pens-mix-2-value">€51.8bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-mix-2" style="width:13%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-3-name">Disability</span><span class="bar-row-figure" data-lead="pens-mix-3-value">€13.5bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-mix-3" style="width:3.4%"></span></span></li>
+              <ol class="bar-rows answer-bars" aria-label="Pension spending in Italy: total, then seven official categories, in billion euros">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Total pensions</span><span class="bar-row-figure" data-lead="pens-mix-total-value">€350.367bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-mix-total" style="width:100%"></span></span></li>
+                <li data-lead-class="pens-mix-row-1" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-1-name">Old age</span><span class="bar-row-figure" data-lead="pens-mix-1-value">€246.052bn</span><span data-lead-class="pens-mix-track-1" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-1" style="width:29.8%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-1" style="width:70.2%"></span></span></li>
+                <li data-lead-class="pens-mix-row-2" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-2-name">Survivors</span><span class="bar-row-figure" data-lead="pens-mix-2-value">€51.839bn</span><span data-lead-class="pens-mix-track-2" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-2" style="width:15%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-2" style="width:14.8%"></span></span></li>
+                <li data-lead-class="pens-mix-row-3" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-3-name">Anticipated old-age pensions</span><span class="bar-row-figure" data-lead="pens-mix-3-value">€37.027bn</span><span data-lead-class="pens-mix-track-3" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-3" style="width:4.4%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-3" style="width:10.6%"></span></span></li>
+                <li data-lead-class="pens-mix-row-4" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-4-name">Disability</span><span class="bar-row-figure" data-lead="pens-mix-4-value">€13.503bn</span><span data-lead-class="pens-mix-track-4" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-4" style="width:0.6%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-4" style="width:3.8%"></span></span></li>
+                <li data-lead-class="pens-mix-row-5" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-5-name">Early retirement for labour-market reasons</span><span class="bar-row-figure" data-lead="pens-mix-5-value">€1.504bn</span><span data-lead-class="pens-mix-track-5" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-5" style="width:0.1%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-5" style="width:0.5%"></span></span></li>
+                <li data-lead-class="pens-mix-row-6" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-6-name">Early retirement for reduced work capacity</span><span class="bar-row-figure" data-lead="pens-mix-6-value">€0.442bn</span><span data-lead-class="pens-mix-track-6" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-6" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-6" style="width:0.1%"></span></span></li>
+                <li data-lead-class="pens-mix-row-7" class="bar-row bar-row-static is-missing-row"><span class="bar-row-name" data-lead="pens-mix-7-name">Partial pensions</span><span class="bar-row-figure" data-lead="pens-mix-7-value"></span><span data-lead-class="pens-mix-track-7" class="bar-row-track waterfall-track is-missing" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-7" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-7" style="width:0%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-mix-scale-high">€400bn</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Pension spending (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-mix-scale-high">€350.367bn</span></p></div>
             </div>
-            <p class="card-caption">Euros of the year, as Eurostat publishes them, on the same scale for every row. The first row, in grey, is the total; the three below are the official categories, and together they do not reach the total.</p>
+            <p class="card-caption">The first row shows the total; the rows below show its parts, on the same scale. Amounts are in current-year euros.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, spr_exp_pens, in millions of national currency (MIO_NAC: for Italy euros, with the lira years converted at the fixed rate): the total (spdepb=TOTAL) and the three benefits the portal’s snapshot downloads, old age (OLD), survivors (SRV) and disability (DIS), all schemes. The names are the official ESSPROS ones. The sum of the three and the remainder against the total are portal calculations; the remainder is not assigned to any category.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, spr_exp_pens: the total (TOTAL) and all seven ESSPROS pension categories, means testing TOTAL. MIO_NAC is millions of national currency: for Italy euros, with lira years converted at the fixed exchange rate. Categories partition spending, while beneficiary counts may overlap. The sum uses only published values; missing values remain n/a.</p><p>Official source names: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-missing-note">Data unavailable: Partial pensions.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="persone">
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="persone-title">How many pensioners and employed people?</h2>
-          <article class="analysis-card step-card" aria-labelledby="persone-title">
-            <div class="playground-answer"><div><span data-lead="pens-people-label">Pension beneficiaries in Italy per 100 employed people aged 15 to 64, 2024</span><b data-lead="pens-people-value">68.3</b><small data-lead="pens-people-note">The ratio is 73.3 in France, 57.7 in Germany and 48.7 in Spain. A ratio calculated by the portal between two different counts: it does not say who funds pensions.</small></div></div>
-            <p class="card-callout" data-lead="pens-people-callout">Beneficiaries receive at least one pension on 31 December, including abroad: each person counts once. Employed people are aged 15 to 64, averaged across the four quarters. Someone who works and receives a pension can count in both groups; over-64s can count as beneficiaries, but not as employed here. We do not use the EU total: it can count people receiving pensions from two countries twice. Eurostat notes for 2024: employment: France and Spain, definition differs from the European one (d); beneficiaries: Germany, estimated (e).</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="persone-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Pension beneficiaries in Italy per 100 employed people aged 15 to 64, 2024</span><b data-lead="pens-people-value">68.3</b><small data-lead="pens-people-note">The ratio is 73.3 in France, 57.7 in Germany and 48.7 in Spain. A ratio calculated by the portal between two different counts: it does not say who funds pensions.</small></div></div>
+            <p class="card-callout" data-lead="pens-people-callout">Beneficiaries receive at least one pension on 31 December, including abroad: each person counts once. Employed people are aged 15 to 64, averaged across the four quarters. Someone who works and receives a pension can count in both groups; over-64s can count as beneficiaries, but not as employed here. We do not use the EU total: it can count people receiving pensions from two countries twice. Eurostat notes for 2024: employment: France and Spain, definition differs from the European one; beneficiaries: Germany, estimated figure.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="pens-people-title">Pension beneficiaries per 100 employed people aged 15 to 64, 2024</h3>
               <ol class="bar-rows answer-bars" aria-label="Pension beneficiaries per 100 employed people aged 15 to 64 in Italy, France, Germany and Spain in the same year, from the highest ratio, on a scale that starts at zero">
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-1-name">France</span><span class="bar-row-figure" data-lead="pens-people-1-value">73.3</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-1" class="bar-row-bar is-context" data-lead-width="pens-people-1" style="width:91.6%"></span></span></li>
@@ -152,9 +156,9 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-3-name">Germany</span><span class="bar-row-figure" data-lead="pens-people-3-value">57.7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-3" class="bar-row-bar is-context" data-lead-width="pens-people-3" style="width:72.1%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-4-name">Spain</span><span class="bar-row-figure" data-lead="pens-people-4-value">48.7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-4" class="bar-row-bar is-context" data-lead-width="pens-people-4" style="width:60.9%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-people-scale-high">80</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Beneficiaries per 100 employed people aged 15 to 64</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-people-scale-high">80</span></p></div>
             </div>
-            <p class="card-caption">The bars start at zero, on the same scale for the four countries, from the highest ratio: first means highest, not best or worst. Beneficiaries and employed people are published by Eurostat; the ratio per 100 employed is a portal calculation.</p>
+            <p class="card-caption">The bars start at zero, on the same scale for the four countries, from the highest ratio: first means highest, not best or worst. Beneficiaries and employed people are published by Eurostat; the ratio per 100 employed is a portal calculation.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Portal calculation: pension beneficiaries (spr_pns_ben, spdepm=TOTAL, spscheme=TOTAL, spdepb=TOTAL, sex=T, unit=PER) divided by employed people (lfsi_emp_a, indic_em=EMP_LFS, sex=T, age=Y15-64, unit=THS_PER), per 100. Employment is published in thousands and the portal multiplies it by 1,000 before the ratio. The year is the latest one all four countries have for both series. The ratio compares two counts: it says neither how much each employed person pays nor how pensions are funded.</p><div data-pensions-table="people"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table" target="_blank" rel="noreferrer">Beneficiaries: Eurostat, spr_pns_ben&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table" target="_blank" rel="noreferrer">Employment: Eurostat, lfsi_emp_a&nbsp;↗</a></p></div>
@@ -166,16 +170,17 @@
       <section class="analysis-section">
         <details class="page-detail" id="pensioni-altre">
           <summary>More questions about pensions</summary>
-          <article class="analysis-card step-card" id="finanziamento" aria-labelledby="finanziamento-title">
-            <h3 id="finanziamento-title" data-lead="pens-funding-title">Where does the money for social protection come from? 2024</h3>
+          <article class="analysis-card step-card has-side-visual" id="finanziamento" aria-labelledby="finanziamento-title">
+            <div class="step-intro"><h3 id="finanziamento-title" data-lead="pens-funding-title">Where does the money for social protection come from? 2024</h3>
             <div class="playground-answer"><div><span data-lead="pens-funding-label">2024, receipts of all social protection</span><b class="wordy" data-lead="pens-funding-value">Half from contributions, half from everyone’s taxes</b><small data-lead="pens-funding-note">€670.3bn in all. Shares of the total: portal calculation.</small></div></div>
-            <p class="card-callout">These are the receipts of all social protection (pensions, healthcare, family, unemployment…), not only of pensions: Eurostat does not split them by benefit, and the portal does not do it in its place.</p>
-            <ul class="bar-rows answer-bars" aria-label="Social protection receipts by item, as a share of the total, on a scale from zero to one hundred">
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-1-name">Social contributions</span><span class="bar-row-figure" data-lead="pens-funding-1-value">47.6% · €319.3bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-funding-1" style="width:47.6%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-2-name">Everyone’s taxes (general taxation)</span><span class="bar-row-figure" data-lead="pens-funding-2-value">50.5% · €338.5bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-funding-2" style="width:50.5%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-3-name">Other revenue</span><span class="bar-row-figure" data-lead="pens-funding-3-value">1.9% · €12.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-funding-3" style="width:1.9%"></span></span></li>
+            <p class="card-callout">These are the receipts of all social protection (pensions, healthcare, family, unemployment…), not only of pensions: Eurostat does not split them by benefit, and the portal does not do it in its place.</p></div>
+            <div class="step-visual"><ul class="bar-rows answer-bars" aria-label="Social protection receipts: total and components, as shares of the total">
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Total receipts</span><span class="bar-row-figure" data-lead="pens-funding-total-value">100% · €670.3bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-funding-total" style="width:100%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-1-name">Social contributions</span><span class="bar-row-figure" data-lead="pens-funding-1-value">47.6% · €319.3bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-funding-gap-1" style="width:52.4%"></span><span class="bar-row-bar is-context" data-lead-width="pens-funding-1" style="width:47.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-2-name">Everyone’s taxes (general taxation)</span><span class="bar-row-figure" data-lead="pens-funding-2-value">50.5% · €338.5bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-funding-gap-2" style="width:1.9%"></span><span class="bar-row-bar is-context" data-lead-width="pens-funding-2" style="width:50.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-funding-3-name">Other revenue</span><span class="bar-row-figure" data-lead="pens-funding-3-value">1.9% · €12.6bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-funding-gap-3" style="width:0%"></span><span class="bar-row-bar is-context" data-lead-width="pens-funding-3" style="width:1.9%"></span></span></li>
             </ul>
-            <p class="bar-scale" aria-hidden="true"><span>0</span><span>100%</span></p>
+            <div class="chart-scale"><p class="chart-axis-title">Social protection receipts (% of the total)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>100%</span></p></div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, spr_rec_sumt, in millions of national currency: social protection receipts, total (TOTAL), social contributions (SCO), general government contributions from general taxation (GOV_GEN) and other receipts (REC_OTH). The shares of the total are a portal calculation.</p><div data-pensions-table="funding"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_rec_sumt/default/table" target="_blank" rel="noreferrer">Eurostat, spr_rec_sumt&nbsp;↗</a></p></div>
@@ -226,7 +231,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

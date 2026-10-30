@@ -5,7 +5,7 @@
 // autonoma (Playwright ne serializza il testo, quindi non può chiamare altro in questo modulo).
 import { test } from "node:test";
 import type { Page } from "playwright";
-import { isIncomeSnapshot, isIrpefSnapshot, type IncomeSnapshot } from "../../src/site/types.ts";
+import { isIncomeSnapshot, isIrpefSnapshot, isStateAccountSnapshot, type IncomeSnapshot, type StateAccountSnapshot } from "../../src/site/types.ts";
 import { openAllDetails, openPage, shot, type CheckId, type CheckScope, type E2ERun } from "./harness.ts";
 import { E2EError } from "./services.ts";
 
@@ -397,6 +397,27 @@ function perturbIncome(data: IncomeSnapshot): IncomeSnapshot {
   return { ...data, groups, total: groups.reduce((sum, group) => sum + group.total, 0) };
 }
 
+// Totali, saldi e dettagli del conto dello Stato devono cambiare insieme: fattori
+// indipendenti possono far superare il totale alle missioni e invalidare la composizione.
+function perturbStateAccount(data: StateAccountSnapshot): unknown {
+  const scaleAmounts = (value: unknown): unknown => {
+    if (typeof value === "number") return value * 1.2;
+    if (Array.isArray(value)) return value.map(scaleAmounts);
+    if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, scaleAmounts(item)]));
+    return value;
+  };
+  return {
+    ...data,
+    series: data.series.map(row => ({
+      ...row,
+      actual: scaleAmounts(row.actual),
+      budget: scaleAmounts(row.budget),
+      details: scaleAmounts(row.details),
+      deepDetails: scaleAmounts(row.deepDetails)
+    }))
+  };
+}
+
 // Ogni snapshot della pagina cambia nelle misure, mantenendo la struttura necessaria al modello.
 
 export async function perturbAllSnapshots(page: Page): Promise<void> {
@@ -407,15 +428,17 @@ export async function perturbAllSnapshots(page: Page): Promise<void> {
       const original: unknown = await response.json();
       const pathname = new URL(route.request().url()).pathname;
       const changed =
-        pathname === "/data/income.json" && isIncomeSnapshot(original)
-          ? perturbIncome(original)
-          : pathname === "/data/irpef.json" && isIrpefSnapshot(original)
-            ? {
-                ...original,
-                total: { ...original.total, netTax: original.total.netTax * 1.2 },
-                classes: original.classes.map(row => ({ ...row, netTax: row.netTax * 1.2 }))
-              }
-            : perturbNumbers(original);
+        pathname === "/data/state-account.json" && isStateAccountSnapshot(original)
+          ? perturbStateAccount(original)
+          : pathname === "/data/income.json" && isIncomeSnapshot(original)
+            ? perturbIncome(original)
+            : pathname === "/data/irpef.json" && isIrpefSnapshot(original)
+              ? {
+                  ...original,
+                  total: { ...original.total, netTax: original.total.netTax * 1.2 },
+                  classes: original.classes.map(row => ({ ...row, netTax: row.netTax * 1.2 }))
+                }
+              : perturbNumbers(original);
       await route.fulfill({ response, json: changed });
     }
   );

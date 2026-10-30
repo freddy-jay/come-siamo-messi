@@ -10,7 +10,7 @@
 // cronologia dei governi della Presidenza del Consiglio. Ogni variazione, ogni indice riportato a 100
 // e ogni attribuzione di un periodo a un governo sono calcoli del portale, e la pagina lo dice.
 
-import { barWidths, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
 import type { CsvFile } from "./csv.ts";
@@ -384,10 +384,12 @@ function governmentTexts(t: Translate, locale: string, words: ComeVaWords, snaps
         : item.partial
           ? t`Confronto fra il ${words.periodLabel(from)} e il ${words.periodLabel(to)} · periodo parziale`
           : t`Confronto fra il ${words.periodLabel(from)} e il ${words.periodLabel(to)}`;
-    texts[`${key}-italy`] = item.italy === null ? t`n.d.` : words.percentDelta(item.italy);
-    texts[`${key}-eu`] = item.eu === null ? t`n.d.` : words.percentDelta(item.eu);
+    texts[`${key}-italy`] = item.italy === null ? "" : words.percentDelta(item.italy);
+    texts[`${key}-eu`] = item.eu === null ? "" : words.percentDelta(item.eu);
     texts[`${key}-gap`] =
-      item.italy === null || item.eu === null ? t`Divario non calcolabile.` : t`Italia meno UE-27: ${points(t, words, item.italy - item.eu)}`;
+      item.italy === null || item.eu === null
+        ? t`Il confronto non è disponibile: manca una variazione per questo periodo.`
+        : t`Italia meno UE-27: ${points(t, words, item.italy - item.eu)}`;
   });
   return texts;
 }
@@ -415,10 +417,58 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "growth-pair-note": t`crescita totale del PIL reale nel periodo: calcolo del portale`,
     "growth-pair-1-value": words.percentDelta(pair.italy),
     "growth-pair-2-value": words.percentDelta(pair.eu),
+    ...comparisonScales(words, "growth-pair", [pair.italy, pair.eu]),
+    ...comparisonScales(
+      words,
+      "growth-low",
+      shownCountries(ranking).rows.map(row => row.value)
+    ),
+    ...comparisonScales(
+      words,
+      "growth-all",
+      ranking.rows.map(row => row.value)
+    ),
     ...recoveryPart,
     ...rankingPart,
     ...governmentPart
   };
+}
+
+// Ogni confronto dichiara la sua scala. Con un calo, lo zero è al centro e le barre negative
+// vanno a sinistra; con soli aumenti, la scala parte da zero e usa tutta la larghezza.
+function comparisonDomain(values: readonly number[]): { readonly low: number; readonly high: number } {
+  if (values.some(value => value < 0)) {
+    const limit = symmetricLimit(values);
+    return { low: -limit, high: limit };
+  }
+  return { low: 0, high: roundedLimit(values) };
+}
+
+function comparisonScales(words: ComeVaWords, prefix: string, values: readonly number[]): Record<string, string> {
+  const domain = comparisonDomain(values);
+  return {
+    [`${prefix}-scale-low`]: domain.low < 0 ? `${MINUS}${words.tick.format(-domain.low)}%` : "0",
+    [`${prefix}-scale-high`]: `${words.tick.format(domain.high)}%`
+  };
+}
+
+function comparisonWidths(prefix: string, values: readonly number[]): Record<string, string> {
+  const domain = comparisonDomain(values);
+  const span = domain.high - domain.low;
+  const at = (value: number): number => barWidths([value - domain.low], span)[0] ?? 0;
+  const zero = at(0);
+  const widths: Record<string, string> = {};
+  values.forEach((value, index) => {
+    const key = `${prefix}-${String(index + 1)}`;
+    const point = at(value);
+    widths[key] = widthStyle(Math.round(Math.abs(point - zero) * 10) / 10);
+    widths[`${key}-offset`] = widthStyle(Math.min(point, zero));
+  });
+  return widths;
+}
+
+function comparisonClass(values: readonly number[]): string {
+  return `bar-row-track waterfall-track${comparisonDomain(values).low < 0 ? " signed-comparison-track" : ""}`;
 }
 
 // Le larghezze di tutte le barre della pagina, per nome di data-lead-width (vedi growthTexts).
@@ -426,19 +476,17 @@ export function growthWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
   const pair = pairGrowth(snapshot);
   const ranking = countryRanking(snapshot);
   if (pair === null || ranking === null) return null;
-  const widths: Record<string, string> = {};
-  const [italy = 0, eu = 0] = barWidths([pair.italy, pair.eu]);
-  widths["growth-pair-1"] = widthStyle(italy);
-  widths["growth-pair-2"] = widthStyle(eu);
-  // La prima vista e l'elenco completo hanno ognuno la sua scala: la barra più lunga riempie la riga.
-  const shown = shownCountries(ranking).rows;
-  barWidths(shown.map(row => row.value)).forEach((width, index) => {
-    widths[`growth-low-${String(index + 1)}`] = widthStyle(width);
-  });
-  const all = [...ranking.rows].reverse();
-  barWidths(all.map(row => row.value)).forEach((width, index) => {
-    widths[`growth-all-${String(index + 1)}`] = widthStyle(width);
-  });
+  const widths: Record<string, string> = {
+    ...comparisonWidths("growth-pair", [pair.italy, pair.eu]),
+    ...comparisonWidths(
+      "growth-low",
+      shownCountries(ranking).rows.map(row => row.value)
+    ),
+    ...comparisonWidths(
+      "growth-all",
+      [...ranking.rows].reverse().map(row => row.value)
+    )
+  };
   const changes = governmentChanges(snapshot);
   const limit = symmetricLimit(changes.flatMap(item => [item.italy ?? 0, item.eu ?? 0]));
   changes.forEach((item, index) => {
@@ -460,14 +508,24 @@ export function growthWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
 // script come le larghezze.
 export function growthClasses(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const ranking = countryRanking(snapshot);
-  if (ranking === null) return null;
+  const pair = pairGrowth(snapshot);
+  if (ranking === null || pair === null) return null;
   const role = (row: CountryGrowth): string => `bar-row-bar ${row.geo === ITALY ? "is-answer" : "is-context"}`;
-  const classes: Record<string, string> = {};
+  const classes: Record<string, string> = {
+    "growth-pair-track": comparisonClass([pair.italy, pair.eu]),
+    "growth-low-track": comparisonClass(shownCountries(ranking).rows.map(row => row.value)),
+    "growth-all-track": comparisonClass(ranking.rows.map(row => row.value))
+  };
   shownCountries(ranking).rows.forEach((row, index) => {
     classes[`growth-low-${String(index + 1)}`] = role(row);
   });
   [...ranking.rows].reverse().forEach((row, index) => {
     classes[`growth-all-${String(index + 1)}`] = role(row);
+  });
+  governmentChanges(snapshot).forEach((item, index) => {
+    for (const country of ["italy", "eu"] as const) {
+      classes[`growth-gov-${index + 1}-${country}-row`] = `gap-row${item[country] === null ? " is-missing-row" : ""}`;
+    }
   });
   return classes;
 }

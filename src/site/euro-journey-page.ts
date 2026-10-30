@@ -6,7 +6,7 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { journeyTables, journeyTexts, journeyWidths, litreSentence, type JourneyTable } from "./euro-journey-model.ts";
+import { journeyTables, journeyTexts, journeyClasses, journeyWidths, litreSentence, type JourneyTable } from "./euro-journey-model.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { assertNever } from "./errors.ts";
 import type { EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot } from "./types.ts";
@@ -28,6 +28,12 @@ function lawName(id: EuroJourneyLawId): string {
 function renderTexts(data: EuroJourneySnapshot): void {
   const texts = journeyTexts(t, LOCALE_TAG, data);
   const widths = journeyWidths(data);
+  const classes = journeyClasses(data);
+  for (const node of document.querySelectorAll("main [data-lead-class]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    const value = classes?.[node.dataset["leadClass"] ?? ""];
+    if (value !== undefined) node.className = value;
+  }
   for (const node of document.querySelectorAll("main [data-lead]")) {
     if (!(node instanceof HTMLElement)) continue;
     const text = texts?.[node.dataset["lead"] ?? ""];

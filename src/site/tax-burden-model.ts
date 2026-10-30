@@ -379,7 +379,7 @@ function governmentTexts(t: Translate, locale: string, words: ComeVaWords, snaps
       current.change === null
         ? t`${current.government.name}, in carica`
         : t`${current.government.name}, in carica: dal ${year(current.from)} al ${year(current.to)}`,
-    "tax-gov-value": current.change === null ? t`n.d.` : signedPoints(t, words, current.change),
+    "tax-gov-value": current.change === null ? "" : signedPoints(t, words, current.change),
     "tax-gov-note":
       current.start === null || current.end === null
         ? t`Il periodo è troppo breve per un confronto fra due anni.`
@@ -400,7 +400,7 @@ function governmentTexts(t: Translate, locale: string, words: ComeVaWords, snaps
         : item.partial
           ? t`Confronto fra il ${year(item.from)} e il ${year(item.to)} · periodo parziale`
           : t`Confronto fra il ${year(item.from)} e il ${year(item.to)}`;
-    texts[`${key}-italy`] = item.change === null ? t`n.d.` : signedPoints(t, words, item.change);
+    texts[`${key}-italy`] = item.change === null ? "" : signedPoints(t, words, item.change);
   });
   return texts;
 }
@@ -420,13 +420,13 @@ function corporateTexts(t: Translate, locale: string, words: ComeVaWords, corpor
           : t`Nell’UE-27 lo stesso rapporto, ${words.percent(corporate.eu)}.`,
     "tax-corporate-title": t`Imposte sui redditi delle società, % del PIL, ${corporate.year}`,
     "tax-corporate-flags": provisional.length
-      ? t`Dato provvisorio (p) secondo Eurostat: ${listNames(t, provisional)}.`
+      ? t`Dato provvisorio secondo Eurostat: ${listNames(t, provisional)}.`
       : t`Nessuno dei ${corporate.rows.length} dati è segnato come provvisorio da Eurostat.`
   };
   corporate.rows.forEach((row, index) => {
     texts[`tax-corporate-${String(index + 1)}-name`] = countryName(t, locale, row.geo);
     // Il numero senza «%»: l'unità sta nel titolo del grafico, e tre paesi alla pari non ripetono la stessa cifra.
-    texts[`tax-corporate-${String(index + 1)}-value`] = row.flag ? `${words.one.format(row.value)} (${row.flag})` : words.one.format(row.value);
+    texts[`tax-corporate-${String(index + 1)}-value`] = words.one.format(row.value);
   });
   return texts;
 }
@@ -511,6 +511,9 @@ export function taxBurdenClasses(snapshot: ComeVaSnapshot): Readonly<Record<stri
   });
   corporate.rows.forEach((row, index) => {
     classes[`tax-corporate-${String(index + 1)}`] = role(row.geo);
+  });
+  governmentChanges(snapshot).forEach((item, index) => {
+    classes[`tax-gov-${index + 1}-chart`] = `gap-rows gap-rows-wide${item.change === null ? " is-missing-row" : ""}`;
   });
   return classes;
 }

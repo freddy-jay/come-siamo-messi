@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=300">
-    <link rel="stylesheet" href="/styles.css?v=300">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=301">
+    <link rel="stylesheet" href="/styles.css?v=301">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,7 +82,7 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Italia</span><span class="bar-row-figure" data-lead="tax-level-it-value">42,9%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="tax-level-it" style="width:85.8%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name">UE-27</span><span class="bar-row-figure" data-lead="tax-level-eu-value">40,5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="tax-level-eu" style="width:81%"></span></span></li>
           </ol>
-          <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% del PIL</span></p>
+          <div class="chart-scale"><p class="chart-axis-title">Tasse e contributi (% del PIL)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% del PIL</span></p></div>
           <p class="card-caption">Le barre partono da zero e hanno la stessa scala della terza domanda. Stesso anno per l’Italia e per l’UE-27; la differenza in punti è un calcolo del portale.</p>
           <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
@@ -95,9 +95,9 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="storia-title">È sempre stata sopra l’UE-27?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="tax-history-label">Anni in cui la pressione fiscale italiana era sotto quella dell’UE-27, dal 1995 al 2025</span><b data-lead="tax-history-value">9 su 31</b><small data-lead="tax-history-note">Nel 2025 l’Italia era 2,4 punti percentuali sopra.</small></div></div>
-            <div class="chart-panel" aria-busy="true">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-history-label">Anni in cui la pressione fiscale italiana era sotto quella dell’UE-27, dal 1995 al 2025</span><b data-lead="tax-history-value">9 su 31</b><small data-lead="tax-history-note">Nel 2025 l’Italia era 2,4 punti percentuali sopra.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Pressione fiscale, % del PIL, anno per anno</h3>
               <div class="stage-echart chart-panel-chart" id="tax-history-chart" role="img" aria-label="Pressione fiscale dell’Italia e dell’UE-27 anno per anno dal 1995, in % del PIL. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
@@ -105,7 +105,7 @@
                 <div class="card-details-body" data-tax-table="history"></div>
               </details>
             </div>
-            <p class="card-caption">Rapporti pubblicati da Eurostat; il conteggio degli anni e le differenze in punti sono calcoli del portale, sui valori a un decimale: alla pari non conta come sotto. Dove manca un dato la linea si ferma, perché un dato mancante non è uno zero.</p>
+            <p class="card-caption">Rapporti pubblicati da Eurostat; il conteggio degli anni e le differenze in punti sono calcoli del portale, sui valori a un decimale: alla pari non conta come sotto. Dove manca un dato la linea si ferma, perché un dato mancante non è uno zero.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_taxag, D2_D5_D91_D61_M_D995, S13, PC_GDP). Il portale conta gli anni in cui ci sono il dato italiano e quello dell’UE-27, e fra questi quelli in cui il rapporto italiano era più basso; nessun anno è interpolato. Un anno con il solo dato italiano resta nella tabella con «n.d.» per l’UE-27.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -115,9 +115,9 @@
         <li class="thread-step" id="paesi">
           <p class="thread-question">Domanda 3 di 5</p>
           <h2 id="paesi-title">E negli altri paesi?</h2>
-          <article class="analysis-card step-card" aria-labelledby="paesi-title">
-            <div class="playground-answer"><div><span data-lead="tax-countries-label">Paesi UE con una pressione fiscale più alta di quella italiana, 2025</span><b data-lead="tax-countries-value">4 su 26</b><small data-lead="tax-countries-note">Più alto: Francia, 45,9%. Più basso: Irlanda, 22,6%. Più alto non vuol dire migliore né peggiore: è un rapporto, non un giudizio sui servizi o sulle politiche.</small></div></div>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="paesi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-countries-label">Paesi UE con una pressione fiscale più alta di quella italiana, 2025</span><b data-lead="tax-countries-value">4 su 26</b><small data-lead="tax-countries-note">Più alto: Francia, 45,9%. Più basso: Irlanda, 22,6%. Più alto non vuol dire migliore né peggiore: è un rapporto, non un giudizio sui servizi o sulle politiche.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="tax-countries-title">8 paesi su 27, quelli con il rapporto più alto, 2025</h3>
               <p class="bar-reference-note" data-lead="tax-countries-reference">La linea tratteggiata in ogni riga è l’UE-27: 40,5%. Italia meno UE-27: +2,4 punti di PIL.</p>
               <ol class="bar-rows answer-bars" aria-label="Pressione fiscale dei paesi della prima vista nello stesso anno, in % del PIL, su una scala che parte da zero, con la linea dell’UE-27">
@@ -130,9 +130,9 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-country-7-name">Lussemburgo</span><span class="bar-row-figure" data-lead="tax-country-7-value">42,1%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-country-7" class="bar-row-bar is-context" data-lead-width="tax-country-7" style="width:84.2%"></span><span class="bar-row-reference" data-lead-width="tax-countries-eu" style="width:81%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-country-8-name">Germania</span><span class="bar-row-figure" data-lead="tax-country-8-value">41,3%</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-country-8" class="bar-row-bar is-context" data-lead-width="tax-country-8" style="width:82.6%"></span><span class="bar-row-reference" data-lead-width="tax-countries-eu" style="width:81%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% del PIL</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Tasse e contributi (% del PIL)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-scale-high">50% del PIL</span></p></div>
             </div>
-            <p class="card-caption">Una selezione dei 27 paesi UE, detta nel titolo del grafico: tutti e 27 sono nella tabella dei dettagli. La posizione descrive un rapporto, non un giudizio sui servizi o sulle politiche.</p>
+            <p class="card-caption">Una selezione dei 27 paesi UE, detta nel titolo del grafico: tutti e 27 sono nella tabella dei dettagli. La posizione descrive un rapporto, non un giudizio sui servizi o sulle politiche.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Eurostat, gov_10a_taxag, stessa voce e stessa unità per tutti i paesi, nell’ultimo anno che i 27 paesi e l’UE-27 hanno tutti. Il grafico mostra gli otto paesi con il rapporto più alto (se l’Italia non fosse fra loro, i sette più alti e l’Italia); a parità di valore l’ordine segue la sigla del paese. La tabella ha tutti i 27 paesi, dal rapporto più alto; l’UE-27 e l’area euro sono aggregati e non entrano nell’elenco.</p><div data-tax-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -150,8 +150,8 @@
                 <h3 data-lead="tax-gov-1-name">Berlusconi II</h3>
                 <p class="government-dates" data-lead="tax-gov-1-dates">11 giugno 2001 → 23 aprile 2005 · 46 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-1-years">Confronto fra il 2001 e il 2005</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-1-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-1-italy-negative" style="width:30%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-1-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-1-italy">−0,9 punti</span></li>
                 </ul>
               </li>
@@ -159,8 +159,8 @@
                 <h3 data-lead="tax-gov-2-name">Berlusconi III</h3>
                 <p class="government-dates" data-lead="tax-gov-2-dates">23 aprile 2005 → 17 maggio 2006 · 13 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-2-years">Confronto fra il 2005 e il 2006</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-2-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-2-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-2-italy-positive" style="width:33.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-2-italy">+1,0 punti</span></li>
                 </ul>
               </li>
@@ -168,8 +168,8 @@
                 <h3 data-lead="tax-gov-3-name">Prodi II</h3>
                 <p class="government-dates" data-lead="tax-gov-3-dates">17 maggio 2006 → 8 maggio 2008 · 24 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-3-years">Confronto fra il 2006 e il 2008</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-3-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-3-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-3-italy-positive" style="width:40%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-3-italy">+1,2 punti</span></li>
                 </ul>
               </li>
@@ -177,8 +177,8 @@
                 <h3 data-lead="tax-gov-4-name">Berlusconi IV</h3>
                 <p class="government-dates" data-lead="tax-gov-4-dates">8 maggio 2008 → 16 novembre 2011 · 42 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-4-years">Confronto fra il 2008 e il 2011</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-4-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-4-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-4-italy-positive" style="width:6.7%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-4-italy">+0,2 punti</span></li>
                 </ul>
               </li>
@@ -186,8 +186,8 @@
                 <h3 data-lead="tax-gov-5-name">Monti</h3>
                 <p class="government-dates" data-lead="tax-gov-5-dates">16 novembre 2011 → 28 aprile 2013 · 17 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-5-years">Confronto fra il 2011 e il 2013</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-5-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-5-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-5-italy-positive" style="width:70%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-5-italy">+2,1 punti</span></li>
                 </ul>
               </li>
@@ -195,8 +195,8 @@
                 <h3 data-lead="tax-gov-6-name">Letta</h3>
                 <p class="government-dates" data-lead="tax-gov-6-dates">28 aprile 2013 → 22 febbraio 2014 · 10 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-6-years">Confronto fra il 2013 e il 2014</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-6-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-6-italy-negative" style="width:6.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-6-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-6-italy">−0,2 punti</span></li>
                 </ul>
               </li>
@@ -204,8 +204,8 @@
                 <h3 data-lead="tax-gov-7-name">Renzi</h3>
                 <p class="government-dates" data-lead="tax-gov-7-dates">22 febbraio 2014 → 12 dicembre 2016 · 34 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-7-years">Confronto fra il 2014 e il 2016</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-7-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-7-italy-negative" style="width:33.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-7-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-7-italy">−1,0 punti</span></li>
                 </ul>
               </li>
@@ -213,8 +213,8 @@
                 <h3 data-lead="tax-gov-8-name">Gentiloni</h3>
                 <p class="government-dates" data-lead="tax-gov-8-dates">12 dicembre 2016 → 1 giugno 2018 · 18 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-8-years">Confronto fra il 2016 e il 2018</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-8-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-8-italy-negative" style="width:16.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-8-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-8-italy">−0,5 punti</span></li>
                 </ul>
               </li>
@@ -222,8 +222,8 @@
                 <h3 data-lead="tax-gov-9-name">Conte I</h3>
                 <p class="government-dates" data-lead="tax-gov-9-dates">1 giugno 2018 → 5 settembre 2019 · 15 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-9-years">Confronto fra il 2018 e il 2019</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-9-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-9-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-9-italy-positive" style="width:23.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-9-italy">+0,7 punti</span></li>
                 </ul>
               </li>
@@ -231,8 +231,8 @@
                 <h3 data-lead="tax-gov-10-name">Conte II</h3>
                 <p class="government-dates" data-lead="tax-gov-10-dates">5 settembre 2019 → 13 febbraio 2021 · 17 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-10-years">Confronto fra il 2019 e il 2021</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-10-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-10-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-10-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-10-italy">invariata</span></li>
                 </ul>
               </li>
@@ -240,8 +240,8 @@
                 <h3 data-lead="tax-gov-11-name">Draghi</h3>
                 <p class="government-dates" data-lead="tax-gov-11-dates">13 febbraio 2021 → 22 ottobre 2022 · 20 mesi</p>
                 <p class="government-dates" data-lead="tax-gov-11-years">Confronto fra il 2021 e il 2022</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-11-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-11-italy-negative" style="width:26.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-11-italy-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-11-italy">−0,8 punti</span></li>
                 </ul>
               </li>
@@ -249,8 +249,8 @@
                 <h3 data-lead="tax-gov-12-name">Meloni</h3>
                 <p class="government-dates" data-lead="tax-gov-12-dates">22 ottobre 2022 → in carica · 38 mesi fino al 31 dicembre 2025</p>
                 <p class="government-dates" data-lead="tax-gov-12-years">Confronto fra il 2022 e il 2025 · periodo parziale</p>
-                <ul class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
-                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span><span></span></li>
+                <ul data-lead-class="tax-gov-12-chart" class="gap-rows gap-rows-wide" aria-label="Variazione della pressione fiscale italiana nel periodo, in punti percentuali, sulla scala comune a tutte le schede">
+                <li class="gap-scale" aria-hidden="true"><span></span><span class="gap-axis"><span class="chart-axis-title">Variazione della pressione fiscale (punti percentuali)</span><span class="gap-scale-ticks"><span data-lead="tax-gov-scale-low">−3</span><span>0</span><span data-lead="tax-gov-scale-high">+3</span></span></span><span></span></li>
                 <li class="gap-row"><span class="gap-row-name">Italia</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-12-italy-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar is-answer" data-lead-width="tax-gov-12-italy-positive" style="width:43.3%"></span></span></span><span class="gap-row-figure" data-lead="tax-gov-12-italy">+1,3 punti</span></li>
                 </ul>
               </li>
@@ -265,21 +265,21 @@
         <li class="thread-step" id="imprese">
           <p class="thread-question">Domanda 5 di 5</p>
           <h2 id="imprese-title">Quanto pesano le imposte sui redditi delle società?</h2>
-          <article class="analysis-card step-card" aria-labelledby="imprese-title">
-            <div class="playground-answer"><div><span data-lead="tax-corporate-label">Imposte sui redditi delle società in Italia, 2025</span><b data-lead="tax-corporate-value">2,7% del PIL</b><small data-lead="tax-corporate-note">Nell’UE-27 il 3,2%: in Italia questa voce vale 0,5 punti di PIL in meno.</small></div></div>
-            <p class="card-callout">È una voce sola del prelievo: le imposte sui redditi o sui profitti delle società (codice Eurostat D51B_C2, plusvalenze comprese). Non comprende gli altri prelievi a carico delle imprese, come i contributi sociali, e non è l’aliquota, legale o effettiva, pagata da una singola società.</p>
-            <div class="chart-panel">
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="imprese-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="tax-corporate-label">Imposte sui redditi delle società in Italia, 2025</span><b data-lead="tax-corporate-value">2,7% del PIL</b><small data-lead="tax-corporate-note">Nell’UE-27 il 3,2%: in Italia questa voce vale 0,5 punti di PIL in meno.</small></div></div>
+            <p class="card-callout">È una voce sola del prelievo: le imposte sui redditi o sui profitti delle società (plusvalenze comprese). Non comprende gli altri prelievi a carico delle imprese, come i contributi sociali, e non è l’aliquota, legale o effettiva, pagata da una singola società.</p></div>
+            <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="tax-corporate-title">Imposte sui redditi delle società, % del PIL, 2025</h3>
               <ol class="bar-rows answer-bars" aria-label="Imposte sui redditi delle società in % del PIL, Italia, Germania, Francia, Spagna e UE-27 nello stesso anno, su una scala che parte da zero">
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-1-name">UE-27</span><span class="bar-row-figure" data-lead="tax-corporate-1-value">3,2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-1" class="bar-row-bar is-context" data-lead-width="tax-corporate-1" style="width:80%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-2-name">Spagna</span><span class="bar-row-figure" data-lead="tax-corporate-2-value">3,2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-2" class="bar-row-bar is-context" data-lead-width="tax-corporate-2" style="width:80%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-3-name">Francia</span><span class="bar-row-figure" data-lead="tax-corporate-3-value">3,2</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-3" class="bar-row-bar is-context" data-lead-width="tax-corporate-3" style="width:80%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-4-name">Germania</span><span class="bar-row-figure" data-lead="tax-corporate-4-value">2,8 (p)</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-4" class="bar-row-bar is-context" data-lead-width="tax-corporate-4" style="width:70%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-4-name">Germania</span><span class="bar-row-figure" data-lead="tax-corporate-4-value">2,8</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-4" class="bar-row-bar is-context" data-lead-width="tax-corporate-4" style="width:70%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="tax-corporate-5-name">Italia</span><span class="bar-row-figure" data-lead="tax-corporate-5-value">2,7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="tax-corporate-5" class="bar-row-bar is-answer" data-lead-width="tax-corporate-5" style="width:67.5%"></span></span></li>
               </ol>
-              <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-corporate-scale-high">4% del PIL</span></p>
+              <div class="chart-scale"><p class="chart-axis-title">Imposte sul reddito delle società (% del PIL)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="tax-corporate-scale-high">4% del PIL</span></p></div>
             </div>
-            <p class="card-caption"><span data-lead="tax-corporate-flags">Dato provvisorio (p) secondo Eurostat: Germania.</span> La pressione fiscale delle domande precedenti comprende già questa voce, insieme alle altre imposte e ai contributi pagati da persone e imprese. Stesso anno per tutti: l’ultimo che hanno i cinque.</p>
+            <p class="card-caption"><span data-lead="tax-corporate-flags">Dato provvisorio secondo Eurostat: Germania.</span> La pressione fiscale delle domande precedenti comprende già questa voce, insieme alle altre imposte e ai contributi pagati da persone e imprese. Stesso anno per tutti: l’ultimo che hanno i cinque.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Eurostat, gov_10a_taxag: voce D51B_C2 (imposte sui redditi o profitti delle società, plusvalenze comprese), amministrazioni pubbliche (settore S13), in percentuale del PIL (PC_GDP). Il portale prende l’ultimo anno che Italia, Germania, Francia, Spagna e UE-27 hanno tutti; un dato provvisorio porta il segno «p» accanto alla cifra. La percentuale del PIL confronta un’entrata pubblica con l’economia del paese.</p><div data-tax-table="corporate"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_taxag&nbsp;↗</a></p></div>
@@ -333,7 +333,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=300" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=301" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -2,6 +2,7 @@
 // dettaglio di una voce e "Un dato, tanti anni". Qui stanno anche i motori del cambiamento di
 // /analisi, che usano le stesse righe del rendiconto.
 
+import { symmetricLimit } from "../answer-bars.ts";
 import { netGroupItems } from "./analyses.ts";
 import { interestGapNote, missionValue, spendingMacroLabel } from "./budget.ts";
 import type { AppContext } from "../context.ts";
@@ -1276,6 +1277,28 @@ function driverChanges(row: StateAccountRow, previous: StateAccountRow, measureI
     .sort((left, right) => Math.abs(right.delta) - Math.abs(left.delta));
 }
 
+// Ogni riga condivide una scala simmetrica: zero resta zero, anche per una variazione minima.
+export function driverBarsMarkup(displayedDrivers: readonly DriverChange[]): string {
+  const limit = symmetricLimit(displayedDrivers.map(item => item.delta));
+  const rows = displayedDrivers
+    .map(item => {
+      const percent = changePercent(item.currentValue, item.previousValue);
+      const width = (Math.abs(item.delta) / limit) * 50;
+      return `
+      <li title="${escapeLabel(item.label)}">
+        <div class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${isFiniteNumber(percent) ? t`${escapeHtml(formatPercent(percent))} sulla voce` : t`base precedente non confrontabile`}</small></div>
+        <div class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></div>
+      </li>`;
+    })
+    .join("");
+  const axis = moneyAxis([limit]);
+  const tick = axis.tick(limit);
+  return (
+    rows +
+    `<li class="driver-axis"><div class="chart-scale"><p class="chart-axis-title">${t`Variazione rispetto all’anno di confronto (${axis.unit})`}</p><p class="bar-scale" aria-hidden="true"><span>−${tick}</span><span>0</span><span>${tick}</span></p></div></li>`
+  );
+}
+
 function renderDrivers(ctx: AppContext, row: StateAccountRow, previous: StateAccountRow): void {
   const { elements, state } = ctx;
   const config = driverConfig(state.driverMeasure);
@@ -1297,7 +1320,6 @@ function renderDrivers(ctx: AppContext, row: StateAccountRow, previous: StateAcc
           }
         ]
       : drivers;
-  const maximum = Math.max(...displayedDrivers.map(item => Math.abs(item.delta)), 1);
   const direction = totalDelta >= 0 ? t`aumentate` : t`diminuite`;
   const inflationRate = state.valueMode === "real" ? inflationRateBetween(ctx, previous.year, row.year) : null;
   const inflationNote = isFiniteNumber(inflationRate)
@@ -1311,17 +1333,7 @@ function renderDrivers(ctx: AppContext, row: StateAccountRow, previous: StateAcc
     <div><span>${t`Rispetto al ${previous.year}`}</span><b>${escapeHtml(formatBillions(totalDelta, { signed: true }))}</b><small>${escapeHtml(formatPercent(changePercent(total, previousTotal)))}</small></div>
     <div><span>${t`Impatto maggiore`}</span><b>${escapeHtml(formatBillions(largest.delta, { signed: true }))}</b><small>${escapeLabel(largest.label)}</small></div>
   `;
-  must(elements.driverList, "#driver-list").innerHTML = displayedDrivers
-    .map(item => {
-      const percent = changePercent(item.currentValue, item.previousValue);
-      const width = Math.max(1.5, (Math.abs(item.delta) / maximum) * 49.5);
-      return `
-      <li title="${escapeLabel(item.label)}">
-        <div class="driver-row"><span>${escapeLabel(item.label)}</span><b>${escapeHtml(formatBillions(item.delta, { signed: true }))}</b><small>${isFiniteNumber(percent) ? t`${escapeHtml(formatPercent(percent))} sulla voce` : t`base precedente non confrontabile`}</small></div>
-        <div class="driver-track" aria-hidden="true"><i class="${item.delta >= 0 ? "positive" : "negative"}" style="width:${width}%"></i></div>
-      </li>`;
-    })
-    .join("");
+  must(elements.driverList, "#driver-list").innerHTML = driverBarsMarkup(displayedDrivers);
 }
 
 export function renderAnalyses(ctx: AppContext): void {

@@ -187,7 +187,7 @@ function collectCards(cardSelector: string): CardSample[] {
       range.selectNodeContents(node);
       const box = range.getBoundingClientRect();
       if (box.width >= 1 && box.height >= 1) content.push(page(box));
-      if (parent.closest("td, th") !== null) continue;
+      if (parent.closest("td, th, [data-category-label]") !== null) continue;
       const block = blockOf(parent, card);
       blocks.set(block, `${blocks.get(block) ?? ""}${text}`);
     }

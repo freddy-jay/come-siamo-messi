@@ -6,6 +6,7 @@
 //
 // Quello che un browser non può verificare sta in fondo al file, in un commento, e nel rapporto.
 import assert from "node:assert/strict";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page, Request, Route } from "playwright";
@@ -184,7 +185,9 @@ async function searchTax(page: Page, text: string): Promise<string> {
 async function barShares(card: Locator): Promise<readonly number[]> {
   return card
     .locator(".bar-row-track")
-    .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
+    .evaluateAll(tracks =>
+      tracks.map(track => (track.querySelector(".bar-row-bar")?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width)
+    );
 }
 
 for (const lang of LANGS_BOTH) {
@@ -254,19 +257,29 @@ check(run, "TAS-29", "domanda 2: cinque fasce sulla stessa scala, la più alta i
   assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
 });
 
-check(run, "TAS-30", "domanda 3: per ogni fascia contribuenti in grigio e IRPEF in primario, quote sui totali ufficiali", async ({ open }) => {
+check(run, "TAS-30", "domanda 3: due composizioni con totale e quote contigue sui rispettivi totali ufficiali", async ({ open }) => {
   const page = await open(TAX, { width: 1280, height: 900 });
   const card = page.locator("#quote");
   const figures = must(taxFigures(irpef), "cifre");
-  assert.deepEqual(
-    (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
-    figures.bands.flatMap((_, index) => [
-      taxText("it", `tax-share-${String(index + 1)}-people-value`),
-      taxText("it", `tax-share-${String(index + 1)}-tax-value`)
-    ])
-  );
+  const panels = card.locator(".composition-panels .chart-panel");
+  assert.equal(await panels.count(), 2, "contribuenti e imposta hanno ciascuno il proprio totale");
+  for (const [index, kind] of ["people", "tax"].entries()) {
+    const panel = panels.nth(index);
+    assert.deepEqual((await panel.locator(".bar-row-figure").allInnerTexts()).map(plain), [
+      "100%",
+      ...figures.bands.map((_, at) => taxText("it", `tax-share-${String(at + 1)}-${kind}-value`))
+    ]);
+    await assertComposition(
+      panel.locator(".bar-rows"),
+      100,
+      figures.bands.map(band => (kind === "people" ? band.taxpayerShare : band.taxShare))
+    );
+    assert.equal(plain(await panel.locator(".bar-scale > span").last().innerText()), "100%");
+  }
   assert.equal(await card.locator(".bar-row-bar.is-answer").count(), figures.bands.length);
-  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length);
+  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length + 2, "due totali oltre ai cinque gruppi di contribuenti");
+  assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto MEF di 3.000 euro, non redistribuito");
+  assert.match(plain(await card.locator('[data-lead="tax-shares-rounding"]').innerText()), /3.000 euro in meno/);
   await openAllDetails(page);
   const total = card.locator('[data-irpef-table="shares"] tbody tr').last();
   assert.match(plain(await total.innerText()), /Totale MEF/);
@@ -400,28 +413,39 @@ for (const lang of LANGS_BOTH) {
   });
 }
 
-check(run, "RED-24", "domanda 1: cinque fasce disgiunte sulla stessa scala da zero, i limiti dei dati visibili senza aprire nulla", async ({ open }) => {
+check(run, "RED-24", "domanda 1: totale, conteggi pubblicati e celle nascoste separate; limiti possibili delle fasce visibili", async ({ open }) => {
   const page = await open(INCOME, { width: 1280, height: 900 });
   const card = page.locator("#apertura");
   const figures = must(distributionFigures(income), "fasce");
   assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-share-value"));
-  assert.deepEqual(
-    (await card.locator(".bar-row-name").allInnerTexts()).map(plain),
-    figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`))
+  assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(plain), [
+    redText("it", "inc-total-name"),
+    ...figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`)),
+    redText("it", "inc-unallocated-name")
+  ]);
+  const known = figures.rows.map(row =>
+    income.groups.reduce((sum, group) => sum + row.classes.reduce((subtotal, index) => subtotal + (group.counts[index] ?? 0), 0), 0)
   );
+  const unallocated = income.total - known.reduce((sum, count) => sum + count, 0);
+  const integer = new Intl.NumberFormat("it-IT");
   assert.deepEqual(
     (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
-    figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-value`))
+    [income.total, ...known, unallocated].map(value => integer.format(value))
   );
   assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "la prima fascia è la risposta");
-  const limit = Number.parseFloat(plain(await card.locator(".bar-scale > span").last().innerText()));
-  const shares = await card
-    .locator(".bar-row-track")
-    .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
-  figures.rows.forEach((row, index) => {
-    assert.ok(limit >= row.share[1], `la scala contiene la fascia ${String(index + 1)}`);
-    assert.ok(Math.abs(must(shares[index], "riga") - row.share[0] / limit) < 0.01, `riga ${String(index + 1)}`);
-  });
+  assert.equal(
+    italianNumber(plain(await card.locator(".bar-scale > span").last().innerText())),
+    income.total,
+    "scala in contribuenti, con il totale ufficiale"
+  );
+  await assertComposition(card.locator(".answer-bars"), income.total, [...known, unallocated]);
+  for (const [index, row] of figures.rows.entries()) {
+    const range = card.locator(`[data-lead="inc-band-${String(index + 1)}-range"]`);
+    assert.ok(await isShown(range), "i limiti possibili restano visibili senza aprire la fascia");
+    assert.equal(plain(await range.innerText()), redText("it", `inc-band-${String(index + 1)}-range`));
+    assert.ok(must(known[index], "conteggio pubblicato") <= row.count[0], "nessuna cella nascosta assegnata a una fascia");
+  }
+  assert.match(plain(await card.locator('[data-lead="inc-unallocated-note"]').innerText()), /Non è una sesta fascia/);
   const callout = card.locator(".card-callout");
   assert.ok(await isShown(callout), "il limite si vede senza aprire nulla");
   assert.match(plain(await callout.innerText()), /non tutti i residenti.*quadro LM/);
@@ -1237,7 +1261,8 @@ check(run, "VOC-13", "versato: accertato, riscosso e versato ogni 100 €, con l
     await setExampleRange(page, "collection", year);
     const text = await exampleText(page, "collection");
     if (totals.assessed <= 0) {
-      assert.match(text, /^.*n\.d\./);
+      assert.match(text, /Il rendiconto non riporta entrate accertate/);
+      assert.doesNotMatch(text, /n\.d\./);
       continue;
     }
     // La cifra grande è quella della parola: il versato in Tesoreria ogni 100 € accertati. Le barre
@@ -1518,7 +1543,7 @@ interface BarRow {
 }
 
 async function barRows(card: Locator): Promise<readonly BarRow[]> {
-  const rows = await card.locator(".chart-panel .bar-rows > li").evaluateAll(items =>
+  const rows = await card.locator(".chart-panel .bar-rows > li:visible").evaluateAll(items =>
     items.map(item => {
       const track = item.querySelector(".bar-row-track")?.getBoundingClientRect();
       const bar = item.querySelector(".bar-row-bar")?.getBoundingClientRect();
@@ -1617,7 +1642,11 @@ check(
       const answer = await answerOf(page, id);
       assert.ok(answer.label !== "" && answer.value !== "" && answer.note !== "", `${id}: la risposta (${answer.label} · ${answer.value})`);
       assert.ok((await one.locator(":scope :is(.bar-rows, table)").count()) >= 1, `${id}: la figura`);
-      assert.equal(await one.locator(":scope > p.card-caption").count(), 1, `${id}: una didascalia`);
+      assert.equal(
+        await one.locator(":scope > p.card-caption, :scope > .step-visual > p.card-caption, :scope > .step-intro > p.card-caption").count(),
+        1,
+        `${id}: una didascalia`
+      );
       assert.equal(await one.locator(":scope > details.card-details").count(), 1, `${id}: un solo dettaglio`);
       assert.equal(plain(await one.locator(":scope > details.card-details > summary").innerText()), "Dettagli, metodo e fonte");
     }
@@ -1684,7 +1713,9 @@ for (const theme of THEMES_BOTH) {
         }),
         "il carrello nel colore della risposta"
       );
-      const callout = plain(await card.locator(":scope > .card-callout").innerText());
+      const callout = plain(
+        await card.locator(":scope > .card-callout, :scope > .step-visual > .card-callout, :scope > .step-intro > .card-callout").innerText()
+      );
       assert.match(callout, /arrotonda ogni uscita all[’']euro/);
       assert.match(callout, /sottrae dalla riga prima/);
       assert.match(callout, /carrello è ciò che resta/);
@@ -1736,11 +1767,16 @@ check(
       plain(must(rows[2], "costo").value),
       `${new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }).format(expectedEarnings.labourCost)} €`
     );
-    assert.match(plain(await card.locator(":scope > .card-caption").innerText()), /P1_NCH_AW100/);
-    const callout = card.locator(":scope > .card-callout");
+    const caption = plain(
+      await card.locator(":scope > .card-caption, :scope > .step-visual > .card-caption, :scope > .step-intro > .card-caption").innerText()
+    );
+    assert.doesNotMatch(caption, /P1_NCH_AW100/);
+    assert.match(caption, /single senza figli con il 100% del salario medio/);
+    const callout = card.locator(":scope > .card-callout, :scope > .step-visual > .card-callout, :scope > .step-intro > .card-callout");
     assert.equal(await callout.locator('a[href="/vocabolario#media"]').count(), 1);
     assert.equal(await callout.locator('a[href="/vocabolario#mediana"]').count(), 1);
     await openAllDetails(page);
+    assert.match(await card.locator(".card-details").innerText(), /P1_NCH_AW100/);
     const cases = await card.locator('[data-journey-table="cases"] tbody th').allInnerTexts();
     assert.deepEqual(
       cases.map(name => plain(name).split(" (")[0]),
@@ -1757,8 +1793,9 @@ check(
     const page = await open(JOURNEY);
     const card = journeyCard(page, "carrelli");
     const rows = await barRows(card);
-    assert.equal(rows.length, expectedBaskets.carts.length + expectedBaskets.missing.length);
-    const values = rows.flatMap(row => (row.figure === "n.d." ? [] : [italianNumber(row.figure)]));
+    assert.equal(rows.length, expectedBaskets.carts.length, "solo i panieri con dati disponibili nel grafico");
+    assert.doesNotMatch(rows.map(row => row.figure).join(" "), /n\.d\.|n\/a/);
+    const values = rows.map(row => italianNumber(row.figure));
     assert.deepEqual(
       values,
       [...values].sort((left, right) => right - left),
@@ -1768,16 +1805,19 @@ check(
       const row = must(rows[index], `riga ${index + 1}`);
       assert.equal(row.figure, `${oneDecimal.format(cart.goods)} €`, `${row.name}: il valore del modello`);
     }
-    for (const row of rows.filter(item => item.figure === "n.d.")) assert.ok(row.width < 0.5, `${row.name}: nessuna barra per un dato che manca`);
     const scale = italianNumber(plain(await card.locator(".bar-scale > span:last-child").innerText()));
-    for (const row of rows)
-      if (row.figure !== "n.d.")
-        assert.ok(Math.abs(row.width - (italianNumber(row.figure) / scale) * 100) < 1, `${row.name}: barra sulla scala da 0 a ${scale}`);
+    for (const row of rows) assert.ok(Math.abs(row.width - (italianNumber(row.figure) / scale) * 100) < 1, `${row.name}: barra sulla scala da 0 a ${scale}`);
     const first = must(values[0], "primo valore");
     const last = must(values.at(-1), "ultimo valore");
     assert.equal((await answerOf(page, "carrelli")).value, `Da ${oneDecimal.format(last)} a ${oneDecimal.format(first)} €`);
-    assert.match(plain(await card.locator(":scope > .card-callout").innerText()), /scenari estremi del modello.+Non sono abitudini osservate/);
-    assert.match(plain(await card.locator(":scope > .card-caption").innerText()), /Stesso caso, stesso anno e stessi 100 euro di costo del lavoro/);
+    assert.match(
+      plain(await card.locator(":scope > .card-callout, :scope > .step-visual > .card-callout, :scope > .step-intro > .card-callout").innerText()),
+      /scenari estremi del modello.+Non sono abitudini osservate/
+    );
+    assert.match(
+      plain(await card.locator(":scope > .card-caption, :scope > .step-visual > .card-caption, :scope > .step-intro > .card-caption").innerText()),
+      /Stesso caso, stesso anno e stessi 100 euro di costo del lavoro/
+    );
   }
 );
 

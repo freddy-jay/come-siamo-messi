@@ -11,15 +11,14 @@
 // del PIL con la stessa definizione per Italia e UE-27; spr_pns_ben per i beneficiari di almeno una
 // pensione al 31 dicembre, contati una volta, anche residenti all'estero; lfsi_emp_a per gli occupati
 // da 15 a 64 anni, media dell'anno; spr_rec_sumt per le entrate di tutta la protezione sociale. Sono
-// calcoli del portale, e la pagina lo dice dove li mostra: la somma delle tre categorie di spesa e il
-// resto rispetto al totale, i beneficiari per 100 occupati, le quote delle entrate, gli anni in cui
-// l'Italia sta sopra l'UE-27. Il resto della spesa non ha un nome: nessuna categoria inventata.
+// calcoli del portale, dichiarati dove compaiono: somma delle categorie pubblicate, differenza
+// dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionExpenditureRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
+import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
 
 // --- Domanda 1: il peso sul PIL, Italia e UE-27 -----------------------------------------------------
 export interface WeightFigures {
@@ -74,43 +73,65 @@ export function historyFigures(data: PensionsSnapshot): HistoryFigures | null {
   return { first, last, peak, shared: both.length, above, euFirstYear: data.gdpShare.find(row => row.eu27 !== null)?.year ?? null };
 }
 
-// --- Domanda 3: le tre categorie e il resto ---------------------------------------------------------
-export type SpendingCategory = "oldAge" | "survivors" | "disability";
-export const SPENDING_CATEGORIES: readonly SpendingCategory[] = ["oldAge", "survivors", "disability"];
+// --- Domanda 3: tutte le categorie ufficiali, con i mancanti dichiarati -----------------------------
+export type SpendingCategory = "oldAge" | "survivors" | "anticipatedOldAge" | "disability" | "earlyLabourMarket" | "earlyReducedCapacity" | "partial";
+export const SPENDING_CATEGORIES: readonly SpendingCategory[] = [
+  "oldAge",
+  "survivors",
+  "anticipatedOldAge",
+  "disability",
+  "earlyLabourMarket",
+  "earlyReducedCapacity",
+  "partial"
+];
+const CATEGORY_CODES: Readonly<Record<SpendingCategory, string>> = {
+  oldAge: "OLD",
+  survivors: "SRV",
+  anticipatedOldAge: "AOLD",
+  disability: "DIS",
+  earlyLabourMarket: "ERLM",
+  earlyReducedCapacity: "ERRC",
+  partial: "PART"
+};
 
 export interface MixFigures {
   readonly year: number;
   readonly total: number;
-  readonly values: Readonly<Record<SpendingCategory, number>>;
-  // La somma delle tre categorie e il resto rispetto al totale: calcoli del portale. Il resto non ha un
-  // nome ufficiale nello snapshot, e non gliene si dà uno.
+  readonly values: Readonly<Record<SpendingCategory, number | null>>;
+  readonly flags: EurostatFlags;
+  // Somma dei soli importi pubblicati e differenza dal totale: calcoli del portale.
+  // La differenza non sostituisce il valore di una categoria non pubblicata.
   readonly covered: number;
   readonly rest: number;
-}
-
-function categoryValue(row: PensionExpenditureRow, category: SpendingCategory): number {
-  switch (category) {
-    case "oldAge":
-      return row.oldAge;
-    case "survivors":
-      return row.survivors;
-    case "disability":
-      return row.disability;
-    default:
-      return assertNever(category, "categoryValue");
-  }
 }
 
 export function mixFigures(data: PensionsSnapshot): MixFigures | null {
   const row = data.expenditure.filter(item => item.total > 0).at(-1);
   if (row === undefined) return null;
-  const values = { oldAge: row.oldAge, survivors: row.survivors, disability: row.disability };
-  const covered = SPENDING_CATEGORIES.reduce((sum, category) => sum + categoryValue(row, category), 0);
-  return { year: row.year, total: row.total, values, covered, rest: row.total - covered };
+  const values = {
+    oldAge: row.oldAge,
+    survivors: row.survivors,
+    anticipatedOldAge: row.anticipatedOldAge,
+    disability: row.disability,
+    earlyLabourMarket: row.earlyLabourMarket,
+    earlyReducedCapacity: row.earlyReducedCapacity,
+    partial: row.partial
+  };
+  const published = SPENDING_CATEGORIES.flatMap(category => (values[category] === null ? [] : [values[category]]));
+  const covered = published.reduce((sum, value) => sum + value, 0);
+  return { year: row.year, total: row.total, values, flags: row.flags ?? {}, covered, rest: row.total - covered };
 }
 
 export function categoryLabels(t: Translate): Readonly<Record<SpendingCategory, string>> {
-  return { oldAge: t`Vecchiaia`, survivors: t`Superstiti`, disability: t`Invalidità` };
+  return {
+    oldAge: t`Vecchiaia`,
+    survivors: t`Superstiti`,
+    disability: t`Invalidità`,
+    anticipatedOldAge: t`Pensioni anticipate`,
+    partial: t`Pensioni parziali`,
+    earlyLabourMarket: t`Anticipo per motivi di lavoro`,
+    earlyReducedCapacity: t`Anticipo per capacità lavorativa ridotta`
+  };
 }
 
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
@@ -216,6 +237,7 @@ export interface PensionsWords {
   // «l’88,9%»: una quota calcolata dal portale, con un decimale.
   readonly theShare: (value: number) => string;
   readonly money: (value: number) => string;
+  readonly preciseMoney: (value: number) => string;
 }
 
 export function pensionsWords(t: Translate, locale: string): PensionsWords {
@@ -223,6 +245,7 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
   const lang = locale.startsWith("it") ? "it" : "en";
   const formatters = moneyFormatters(locale);
   const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const three = numberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
   // L'articolo («il », «l’», «lo ») diventa la preposizione articolata: «dal», «dall’», «dallo».
   const joined = (preposition: "da" | "a", value: number): string => {
     const article = percentArticle(lang, value);
@@ -239,7 +262,8 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
     fromPercent: value => joined("da", value),
     toPercent: value => joined("a", value),
     theShare: value => `${percentArticle(lang, value)}${one.format(value)}%`,
-    money: value => billions(t, formatters, value)
+    money: value => billions(t, formatters, value),
+    preciseMoney: value => t`${three.format(value / 1e9)}\u00a0mld\u00a0€`
   };
 }
 
@@ -271,8 +295,8 @@ function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures):
     "pens-weight-value": words.percent(weight.italy),
     "pens-weight-note": `${t`Nell’UE-27 ${words.thePercent(weight.eu)}${provisional}.`}${euros}`,
     "pens-weight-title": t`Spesa per pensioni in % del PIL, ${weight.year}`,
-    "pens-weight-it-value": flagged(words.percent(weight.italy), weight.italyFlag),
-    "pens-weight-eu-value": flagged(words.percent(weight.eu), weight.euFlag),
+    "pens-weight-it-value": words.percent(weight.italy),
+    "pens-weight-eu-value": words.percent(weight.eu),
     "pens-weight-scale-high": `${words.tick.format(weightLimit(weight))}%`
   };
 }
@@ -302,19 +326,28 @@ function historyTexts(t: Translate, words: PensionsWords, history: HistoryFigure
 
 function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<string, string> {
   const labels = categoryLabels(t);
-  const coveredShare = (mix.covered / mix.total) * 100;
+  const missing = SPENDING_CATEGORIES.filter(category => mix.values[category] === null);
+  const missingNote = missing.length ? t`Dato non disponibile: ${missing.map(category => labels[category]).join(", ")}.` : "";
+  const flags = [...new Set(Object.values(mix.flags).flatMap(flag => flag.split("")))];
+  const flagNotes = flags.length ? t`Note Eurostat: ${flags.map(flag => flagWords(t, flag)).join("; ")}.` : "";
+  const reconciliation =
+    mix.rest === 0
+      ? t`Le ${SPENDING_CATEGORIES.length - missing.length} categorie disponibili sommano il totale.`
+      : t`La differenza fra il totale e la somma degli importi pubblicati è ${words.preciseMoney(mix.rest)}.`;
   const texts: Record<string, string> = {
-    "pens-mix-label": t`Vecchiaia, superstiti e invalidità insieme, ${mix.year}`,
-    "pens-mix-value": words.money(mix.covered),
-    "pens-mix-note": t`Su un totale di ${words.money(mix.total)}, le tre categorie ufficiali ne coprono ${words.theShare(coveredShare)}; restano ${words.money(mix.rest)} che queste tre categorie non contengono.`,
-    "pens-mix-callout": t`Somma e resto sono calcoli del portale. Le tre categorie hanno i nomi ufficiali di Eurostat; al resto non attribuiamo una categoria.`,
+    "pens-mix-label": t`Spesa totale per pensioni, ${mix.year}`,
+    "pens-mix-value": words.money(mix.total),
+    "pens-mix-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
+    "pens-mix-callout": flagNotes || t`Importi pubblicati da Eurostat.`,
+    "pens-mix-missing-note": missingNote,
     "pens-mix-title": t`Spesa per pensioni in Italia, ${mix.year}, miliardi di euro`,
-    "pens-mix-total-value": words.money(mix.total),
-    "pens-mix-scale-high": t`${words.integer.format(mixLimit(mix) / 1e9)}\u00a0mld\u00a0€`
+    "pens-mix-total-value": words.preciseMoney(mix.total),
+    "pens-mix-scale-high": words.preciseMoney(mix.total)
   };
   SPENDING_CATEGORIES.forEach((category, index) => {
+    const value = mix.values[category];
     texts[`pens-mix-${String(index + 1)}-name`] = labels[category];
-    texts[`pens-mix-${String(index + 1)}-value`] = words.money(mix.values[category]);
+    texts[`pens-mix-${String(index + 1)}-value`] = value === null ? "" : words.preciseMoney(value);
   });
   return texts;
 }
@@ -324,13 +357,13 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<s
 function flagWords(t: Translate, flag: string): string {
   switch (flag) {
     case "d":
-      return t`definizione diversa da quella europea (d)`;
+      return t`definizione diversa da quella europea`;
     case "e":
-      return t`dato stimato (e)`;
+      return t`dato stimato`;
     case "p":
-      return t`dato provvisorio (p)`;
+      return t`dato provvisorio`;
     case "b":
-      return t`interruzione di serie (b)`;
+      return t`interruzione di serie`;
     default:
       return t`nota di Eurostat «${flag}»`;
   }
@@ -394,7 +427,8 @@ function fundingTexts(t: Translate, words: PensionsWords, funding: FundingFigure
     "pens-funding-value": halves
       ? t`Metà dai contributi, metà dalle tasse di tutti`
       : t`${words.one.format(contributions)}% dai contributi, ${words.one.format(generalGovernment)}% dalle tasse di tutti`,
-    "pens-funding-note": t`In tutto ${words.money(funding.total)}. Quote sul totale: calcolo del portale.`
+    "pens-funding-note": t`In tutto ${words.money(funding.total)}. Quote sul totale: calcolo del portale.`,
+    "pens-funding-total-value": t`100% · ${words.money(funding.total)}`
   };
   FUNDING_SOURCES.forEach((source, index) => {
     texts[`pens-funding-${String(index + 1)}-name`] = labels[source];
@@ -429,10 +463,6 @@ function weightLimit(weight: WeightFigures): number {
   return roundedLimit([weight.italy, weight.eu]);
 }
 
-function mixLimit(mix: MixFigures): number {
-  return roundedLimit([mix.total]);
-}
-
 function peopleLimit(people: PeopleFigures): number {
   return roundedLimit(people.rows.map(row => row.perHundred));
 }
@@ -446,10 +476,23 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   if (weight === null || mix === null || people === null || funding === null) return null;
   const [italy = 0, eu = 0] = barWidths([weight.italy, weight.eu], weightLimit(weight));
   const widths: Record<string, string> = { "pens-weight-it": widthStyle(italy), "pens-weight-eu": widthStyle(eu) };
-  const [total = 0, ...categories] = barWidths([mix.total, ...SPENDING_CATEGORIES.map(category => mix.values[category])], mixLimit(mix));
-  widths["pens-mix-total"] = widthStyle(total);
-  categories.forEach((width, index) => {
-    widths[`pens-mix-${String(index + 1)}`] = widthStyle(width);
+  // Solo i valori pubblicati consumano una parte del totale. Per una categoria mancante
+  // la riga principale viene nascosta e la nota spiega la mancanza; nessuno zero entra nei dati o nella somma.
+  const published = SPENDING_CATEGORIES.flatMap(category => {
+    const value = mix.values[category];
+    return value === null ? [] : [{ category, value }];
+  });
+  const mixRows = waterfallRows(
+    mix.total,
+    published.map(item => item.value),
+    mix.total
+  );
+  widths["pens-mix-total"] = widthStyle(mixRows[0]?.width ?? 0);
+  SPENDING_CATEGORIES.forEach((category, index) => {
+    const position = published.findIndex(item => item.category === category);
+    const row = position < 0 ? undefined : mixRows[position + 1];
+    widths[`pens-mix-${String(index + 1)}`] = widthStyle(row?.width ?? 0);
+    widths[`pens-mix-gap-${String(index + 1)}`] = widthStyle(row?.offset ?? 0);
   });
   barWidths(
     people.rows.map(row => row.perHundred),
@@ -457,12 +500,16 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   ).forEach((width, index) => {
     widths[`pens-people-${String(index + 1)}`] = widthStyle(width);
   });
-  // Le quote delle entrate su una scala da zero a cento: la barra più lunga non è il totale.
-  barWidths(
-    FUNDING_SOURCES.map(source => funding.shares[source]),
-    100
-  ).forEach((width, index) => {
-    widths[`pens-funding-${String(index + 1)}`] = widthStyle(width);
+  const fundingRows = waterfallRows(
+    funding.total,
+    FUNDING_SOURCES.map(source => funding.values[source]),
+    funding.total
+  );
+  widths["pens-funding-total"] = widthStyle(fundingRows[0]?.width ?? 0);
+  FUNDING_SOURCES.forEach((_source, index) => {
+    const row = fundingRows[index + 1];
+    widths[`pens-funding-${String(index + 1)}`] = widthStyle(row?.width ?? 0);
+    widths[`pens-funding-gap-${String(index + 1)}`] = widthStyle(row?.offset ?? 0);
   });
   return widths;
 }
@@ -476,6 +523,12 @@ export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string,
   people.rows.forEach((row, index) => {
     classes[`pens-people-${String(index + 1)}`] = `bar-row-bar ${row.geo === "IT" ? "is-answer" : "is-context"}`;
   });
+  const mix = mixFigures(data);
+  if (mix !== null)
+    SPENDING_CATEGORIES.forEach((category, index) => {
+      classes[`pens-mix-row-${String(index + 1)}`] = `bar-row bar-row-static${mix.values[category] === null ? " is-missing-row" : ""}`;
+      classes[`pens-mix-track-${String(index + 1)}`] = `bar-row-track waterfall-track${mix.values[category] === null ? " is-missing" : ""}`;
+    });
   return classes;
 }
 
@@ -512,13 +565,19 @@ export function pensionsTables(t: Translate, locale: string, data: PensionsSnaps
         .map(row => [String(row.year), share(row.italy, flagOf(row.flags, "italy")), share(row.eu27, flagOf(row.flags, "eu27"))])
     },
     mix: {
-      caption: t`Spesa per pensioni in Italia, ${mix.year}, miliardi di euro (Eurostat, ESSPROS). Le ultime due righe sono calcoli del portale.`,
-      head: [t`Voce`, t`Miliardi di euro`],
+      caption: t`Spesa per pensioni in Italia, ${mix.year}, milioni di euro (Eurostat, ESSPROS). (p): dato provvisorio. Le ultime due righe sono calcoli del portale.`,
+      head: [t`Voce`, t`Milioni di euro`],
       rows: [
-        [t`Totale pensioni`, words.one.format(mix.total / 1e9)],
-        ...SPENDING_CATEGORIES.map(category => [labels[category], words.one.format(mix.values[category] / 1e9)]),
-        [t`Somma delle tre categorie (calcolo del portale)`, words.one.format(mix.covered / 1e9)],
-        [t`Resto rispetto al totale (calcolo del portale)`, words.one.format(mix.rest / 1e9)]
+        [t`Totale pensioni`, flagged(words.integer.format(mix.total / 1e6), flagOf(mix.flags, "total"))],
+        ...SPENDING_CATEGORIES.map(category => {
+          const value = mix.values[category];
+          return [
+            `${labels[category]} (${CATEGORY_CODES[category]})`,
+            value === null ? t`Non pubblicato` : flagged(words.integer.format(value / 1e6), flagOf(mix.flags, category))
+          ];
+        }),
+        [t`Somma degli importi pubblicati (calcolo del portale)`, words.integer.format(mix.covered / 1e6)],
+        [t`Differenza dal totale (calcolo del portale)`, words.integer.format(mix.rest / 1e6)]
       ]
     },
     people: {
@@ -535,12 +594,8 @@ export function pensionsTables(t: Translate, locale: string, data: PensionsSnaps
       caption: t`Entrate di tutta la protezione sociale in Italia, ${funding.year} (Eurostat, ESSPROS): miliardi di euro e quota sul totale, calcolo del portale.`,
       head: [t`Voce`, t`Miliardi di euro`, t`Quota`],
       rows: [
-        ...FUNDING_SOURCES.map(source => [
-          fundingNames[source],
-          words.one.format(funding.values[source] / 1e9),
-          `${words.one.format(funding.shares[source])}%`
-        ]),
-        [t`Totale`, words.one.format(funding.total / 1e9), "100%"]
+        [t`Totale`, words.one.format(funding.total / 1e9), "100%"],
+        ...FUNDING_SOURCES.map(source => [fundingNames[source], words.one.format(funding.values[source] / 1e9), `${words.one.format(funding.shares[source])}%`])
       ]
     }
   };

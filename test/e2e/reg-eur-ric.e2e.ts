@@ -3,6 +3,7 @@
 // modelli del sito, così un errore del sito non si copia nel test. Le attese che il documento dice
 // «(da confermare)» stanno in toConfirm(); la parte ferma dello stesso codice resta in check().
 import assert from "node:assert/strict";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import type { Locator, Page } from "playwright";
 import {
@@ -372,7 +373,7 @@ check(run, "REG-29", "i link della pagina di prima portano alla domanda giusta, 
 check(run, "REG-09", "la didascalia della classifica rimanda al Lazio; nei dettagli la regola della guida CPT, con il paragrafo 5.1", async ({ open }) => {
   const page = await open(REG_PATH);
   assert.match(
-    plain(await page.locator("#residuo > .card-caption").innerText()),
+    plain(await page.locator("#residuo > .card-caption, #residuo > .step-visual > .card-caption").innerText()),
     /Il Lazio conta anche la spesa dei ministeri con sede a Roma: vedi Dettagli\.$/
   );
   const link = page.locator('#residuo-dettagli a[href*="guida-ai-conti-pubblici-territoriali-cpt.pdf#page=91"]');
@@ -881,20 +882,31 @@ check(run, "RIC-06", "la quota del 10% più ricco è la stessa nella risposta e 
   assert.equal(plain(await page.locator('[data-lead="wealth-share-bottom"]').innerText()), `${italian(WEALTH_BOTTOM, 1)}%`);
   assert.equal(plain(await page.locator('[data-lead="wealth-share-middle"]').innerText()), `${italian(middle, 1)}%`);
   assert.match(plain(await page.locator("#concentrazione .bar-rows").innerText()), /40% in mezzo, calcolo del portale/);
+  await assertComposition(page.locator("#concentrazione .bar-rows"), 100, [WEALTH_BOTTOM, middle, WEALTH_TOP]);
 });
 
-check(run, "RIC-10", "sotto la prima soglia e sopra l'ultima nessuna posizione più fine: la ricerca dice solo sotto p20 o sopra p90", async ({ open }) => {
-  const page = await open(WEALTH_PATH);
-  const below = await typeWealth(page, "0");
-  assert.match(below, /^Sotto la soglia p20 \(/, below);
-  assert.match(below, /non si può dire di più/);
-  const negative = await typeWealth(page, "\u221215.000");
-  assert.match(negative, /^Sotto la soglia p20/, "un patrimonio negativo sta sotto p20");
-  const above = await typeWealth(page, "800.000");
-  assert.ok(800_000 > WEALTH_THRESHOLDS.p90, "800.000 € sta sopra la soglia p90 dello snapshot");
-  assert.match(above, /^Sopra la soglia p90, l’inizio del 10% più ricco \(/, above);
-  assert.match(above, /non si può dire di più/);
-});
+check(
+  run,
+  "RIC-10",
+  "sotto la prima soglia e sopra l'ultima nessuna posizione più fine: la ricerca dice solo nel 20% meno ricco o nel 10% più ricco",
+  async ({ open }) => {
+    const page = await open(WEALTH_PATH);
+    const below = await typeWealth(page, "0");
+    assert.match(below, /^Sotto la soglia 20% delle famiglie \(/, below);
+    assert.match(below, /Nel 20% delle famiglie con il patrimonio netto più basso/);
+    assert.ok(below.includes(euros(WEALTH_THRESHOLDS.p20)), "il limite inferiore pubblicato resta visibile");
+    assert.match(below, /non si può dire di più/);
+    const negative = await typeWealth(page, "\u221215.000");
+    assert.match(negative, /^Sotto la soglia 20% delle famiglie/, "un patrimonio negativo sta sotto p20");
+    const above = await typeWealth(page, "800.000");
+    assert.ok(800_000 > WEALTH_THRESHOLDS.p90, "800.000 € sta sopra la soglia p90 dello snapshot");
+    assert.match(above, /^Sopra la soglia 90% delle famiglie \(/, above);
+    assert.match(above, /Nel 10% delle famiglie con il patrimonio netto più alto/);
+    assert.ok(above.includes(euros(WEALTH_THRESHOLDS.p90)), "il limite superiore pubblicato resta visibile");
+    assert.match(above, /non si può dire di più/);
+    for (const result of [below, negative, above]) assert.doesNotMatch(result, /\bp(?:20|40|50|60|70|80|90)\b/, "nessun codice di percentile nella risposta");
+  }
+);
 
 check(run, "RIC-11", "svuotando il campo non c'è risposta: la scheda chiede di scrivere un importo", async ({ open }) => {
   const page = await open(WEALTH_PATH);
@@ -945,14 +957,14 @@ check(
     const between = await typeWealth(page, italian(WEALTH_THRESHOLDS.p40 + 1_000, 0));
     assert.equal(
       between,
-      `Fra la soglia p40 (${euros(WEALTH_THRESHOLDS.p40)}) e la soglia p50, la mediana (${euros(WEALTH_THRESHOLDS.p50)}) Fra il 40% e il 50% delle famiglie ha un patrimonio netto più basso, 1° trimestre ${WEALTH_YEAR}. Le soglie non dicono in che punto dell’intervallo: fra l’una e l’altra la Banca d’Italia non pubblica altro, e il portale non stima una posizione.`
+      `Fra la soglia 40% delle famiglie (${euros(WEALTH_THRESHOLDS.p40)}) e la soglia 50% delle famiglie (${euros(WEALTH_THRESHOLDS.p50)}) Fra il 40% e il 50% delle famiglie ha un patrimonio netto più basso, 1° trimestre ${WEALTH_YEAR}. Le soglie non dicono in che punto dell’intervallo: fra l’una e l’altra la Banca d’Italia non pubblica altro, e il portale non stima una posizione.`
     );
-    assert.doesNotMatch(between, /circa/);
+    assert.doesNotMatch(between, /circa|\bp(?:20|40|50|60|70|80|90)\b/);
     const median = await typeWealth(page, italian(WEALTH_MEDIAN, 0));
-    assert.match(median, /^Esattamente la soglia p50, la mediana \(/, median);
+    assert.match(median, /^Esattamente la soglia 50% delle famiglie \(/, median);
     assert.match(median, /Il 50% delle famiglie ha un patrimonio netto fino a questa cifra/);
     const gap = await typeWealth(page, italian(WEALTH_THRESHOLDS.p20 + 1, 0));
-    assert.match(gap, /^Fra la soglia p20 .* e la soglia p40 /, "fra p20 e p40 la fonte non pubblica una soglia");
+    assert.match(gap, /^Fra la soglia 20% delle famiglie .* e la soglia 40% delle famiglie /, "fra p20 e p40 la fonte non pubblica una soglia");
   }
 );
 

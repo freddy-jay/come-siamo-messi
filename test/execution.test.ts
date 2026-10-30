@@ -278,3 +278,38 @@ void test("le frasi in inglese e nell'HTML sono quelle del modello", async () =>
     assert.equal(withLeads(html, lang), html, `${page}: npm run build:leads`);
   }
 });
+
+void test("le note delle entrate spiegano un rapporto non calcolabile senza abbreviazioni, anche con totale non positivo", async () => {
+  const data = await snapshot();
+  for (const allTitles of [false, true]) {
+    const changed = {
+      ...data,
+      revenueCollection: data.revenueCollection.map(row => ({
+        ...row,
+        categories: row.categories.map(item => (allTitles || item.code === "1" ? { ...item, definitive: 0 } : item))
+      }))
+    };
+    const figures = must(revenueFigures(changed), "entrate con previsione nulla");
+    const texts = must(executionTexts(it, "it-IT", changed), "frasi con previsione nulla");
+    assert.equal(
+      must(
+        figures.titles.find(item => item.code === "1"),
+        "imposte"
+      ).share,
+      null
+    );
+    if (allTitles) assert.equal(figures.share, null);
+    const note = must(texts["exec-rev-note"], "nota");
+    assert.match(note, /Rapporto non calcolabile su una previsione non positiva/);
+    assert.doesNotMatch(note, /n\.d\.|n\/a|NaN|Infinity/);
+    assert.ok(note.includes("Imposte e tasse:"), "gli importi pubblicati restano spiegati");
+    assert.equal(texts["exec-rev-value"], must(executionTexts(it, "it-IT", data), "frasi originali")["exec-rev-value"]);
+    assert.match(
+      executionTables(it, "it-IT", changed)
+        ?.titles.rows.map(row => row.join(" "))
+        .join(" ") ?? "",
+      /n\.d\./,
+      "la tabella mantiene l'indicazione del dato non calcolabile"
+    );
+  }
+});

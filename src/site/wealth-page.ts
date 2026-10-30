@@ -16,7 +16,7 @@ import type { AppContext } from "./context.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { PlaygroundController, WealthSnapshot } from "./types.ts";
-import { historySeries, placementText, wealthTables, wealthTexts, wealthWidths, type WealthTable } from "./wealth-model.ts";
+import { historySeries, placementText, wealthTables, wealthTexts, wealthClasses, wealthWidths, type WealthTable } from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -33,6 +33,12 @@ interface WealthState {
 function renderTexts(data: WealthSnapshot, year: number | null): void {
   const texts = wealthTexts(t, LOCALE_TAG, data, year);
   const widths = wealthWidths(data);
+  const classes = wealthClasses(data);
+  for (const node of document.querySelectorAll("main [data-lead-class]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    const value = classes?.[node.dataset["leadClass"] ?? ""];
+    if (value !== undefined) node.className = value;
+  }
   for (const node of document.querySelectorAll("main [data-lead]")) {
     if (!(node instanceof HTMLElement)) continue;
     const text = texts?.[node.dataset["lead"] ?? ""];

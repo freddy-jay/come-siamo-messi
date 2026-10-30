@@ -263,7 +263,7 @@ void test("le frasi, le larghezze e le classi della pagina vengono dallo snapsho
   assert.equal(texts["inc-share-value"], `${share}%`);
   for (const [key, value] of Object.entries(english)) assert.doesNotMatch(value, /\b(contribuenti|anni|classi|fascia|mediana|calcolo)\b/, key);
   const widths = must(incomeWidths(data), "larghezze");
-  assert.equal(widths["inc-band-1"], "94.3%");
+  assert.equal(widths["inc-band-1"], "47.1%", "published counts on the full taxpayer total");
   for (const value of Object.values(widths)) assert.match(value, /^\d+(\.\d)?%$/);
   const classes = must(incomeClasses(data), "classi");
   const rows = must(ageRows(data), "età");

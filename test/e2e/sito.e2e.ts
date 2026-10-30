@@ -31,6 +31,7 @@ import {
 } from "./harness.ts";
 import { chartReports, clippedBoxes, perturbAllSnapshots, wrappedFigures } from "./sito-support.ts";
 import { PROJECT_ROOT } from "./services.ts";
+import { isStateAccountSnapshot } from "../../src/site/types.ts";
 
 const run = await startE2E();
 
@@ -61,6 +62,14 @@ for (const lang of ALL_LANGS) {
         assert.equal(screen.h1, screen.menuQuestion, "l'h1 è la domanda del menu, parola per parola");
         assert.equal(screen.answerInFirstScreen, true, `la frase-risposta sta nella prima schermata (bordo inferiore a ${screen.answerBottom} px)`);
         assert.match(screen.answer, /\d/, "la frase-risposta ha almeno una cifra");
+        const chartLabels = await page
+          .locator("main .bar-row-name:visible, main .bar-row-figure:visible, main .gap-row-name:visible, main .gap-row-figure:visible")
+          .allInnerTexts();
+        assert.doesNotMatch(
+          chartLabels.join(" "),
+          /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/,
+          "grafici principali senza codici tecnici o abbreviazioni di dati mancanti"
+        );
         assert.deepEqual(
           screen.controlsBeforeAnswer.map(control => control.control),
           [],
@@ -72,9 +81,9 @@ for (const lang of ALL_LANGS) {
 }
 
 // La frase-risposta la scrive il codice: l'HTML statico non ha la stessa frase, e quando lo
-// snapshot cambia la frase cambia (SITO-03). Lo snapshot cambiato è quello vero con ogni numero
-// moltiplicato per un fattore diverso (perturbNumbers): una frase che cita un valore, un primato o
-// un conteggio non resta uguale per caso.
+// snapshot cambia la frase cambia (SITO-03). Le misure cambiano con fattori deterministici;
+// le composizioni mantengono la coerenza fra parti e totale. Una frase che cita un valore,
+// un primato o un conteggio non resta uguale per caso.
 for (const entry of MENU_PAGES) {
   check(run, "SITO-03", `${entry.path}: la frase-risposta segue lo snapshot, non l'HTML`, async ({ open }) => {
     const normal = await open(entry.path);
@@ -89,6 +98,21 @@ for (const entry of MENU_PAGES) {
     assert.notEqual(after, original, `con lo snapshot cambiato la frase resta «${original.slice(0, 80)}»`);
     assert.notEqual(after, staticText, "con lo snapshot cambiato la frase non è quella dell'HTML statico: la scrive il codice");
     assert.match(after, /\d/, "la frase cambiata ha ancora una cifra");
+    if (entry.path === "/") {
+      const snapshot: unknown = JSON.parse(await readFile(`${PROJECT_ROOT}public/data/state-account.json`, "utf8"));
+      assert.ok(isStateAccountSnapshot(snapshot));
+      const row = snapshot.series.at(-1);
+      assert.ok(row);
+      const amounts = [row.actual.finalSpending, row.actual.finalRevenue, row.actual.finalSpending - row.actual.finalRevenue];
+      const decimal = new Intl.NumberFormat("it-IT", { useGrouping: "always", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      for (const amount of amounts) {
+        assert.ok(
+          after.includes(`${decimal.format((amount * 1.2) / 1_000_000_000)}\u00a0mld\u00a0€`),
+          "spese, entrate e differenza seguono gli importi cambiati, non solo una frase diversa"
+        );
+      }
+      assert.deepEqual(await consoleErrors(changed), [], "lo snapshot modificato resta valido per la pagina");
+    }
   });
 }
 

@@ -167,7 +167,7 @@ void test("Domanda 5: le imposte societarie dei cinque paesi nello stesso anno, 
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
   assert.equal(texts["tax-corporate-label"], `Imposte sui redditi delle società in Italia, ${corporate.year}`);
   const provisional = corporate.rows.filter(row => row.flag.includes("p"));
-  assert.match(must(texts["tax-corporate-flags"], "flag"), provisional.length ? /^Dato provvisorio \(p\)/ : /^Nessuno dei/);
+  assert.match(must(texts["tax-corporate-flags"], "flag"), provisional.length ? /^Dato provvisorio secondo Eurostat/ : /^Nessuno dei/);
 });
 
 void test("le frasi non danno cause né classifiche dei governi e dicono che i conti sono del portale", async () => {
