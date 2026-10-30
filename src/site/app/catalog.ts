@@ -456,6 +456,7 @@ export function bindCatalog(ctx: AppContext, loadFullCatalog: (ctx: AppContext) 
             renderCatalog(ctx);
           },
           () => {
+            if (state.mode !== "datasets") return;
             const grid = must(elements.grid, "#dataset-grid");
             grid.setAttribute("aria-busy", "false");
             grid.innerHTML = `<p class="grid-error" role="alert">${t`Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.`}</p>`;

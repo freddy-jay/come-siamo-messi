@@ -23,7 +23,7 @@ import { numberFormat, type NumberFormat } from "./text.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
 
 // --- Conteggi con le celle nascoste -----------------------------------------------------------------
-// countBounds e nationalBounds stanno in income-counts.ts, la foglia che legge anche /in-un-grafico.
+// countBounds e nationalBounds stanno in income-counts.ts, la foglia dei conteggi MEF.
 
 // La soglia della risposta: la prima fascia.
 const ANSWER_RANGE = 0;

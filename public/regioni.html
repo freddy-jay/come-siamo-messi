@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="cpt">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -76,7 +76,7 @@
         <article class="analysis-card thread-card" id="residuo" aria-labelledby="regioni-title">
           <p class="thread-question">Domanda 1 di 3</p>
           <div class="playground-answer"><div><span data-lead="regions-rank-label">Residuo per abitante più alto, Lombardia, 2023</span><b data-lead="regions-rank-value">+6.966 €</b><small data-lead="regions-rank-note">Il più basso: Sardegna, −4.213 euro. In 9 territori il residuo è negativo: lì le spese senza interessi superano le entrate attribuite.</small></div></div>
-          <p class="card-callout">Il residuo non misura quanto pagano e ricevono i residenti, né i trasferimenti fra regioni, né la qualità dei servizi: dice dove i CPT attribuiscono le entrate e le spese pubbliche di un anno.</p>
+          <p class="card-callout">I CPT attribuiscono entrate e spese pubbliche ai territori. Il residuo non dice quanto pagano e ricevono i residenti, quanto passa fra regioni o come funzionano i servizi.</p>
           <div class="chart-panel">
             <h3 data-lead="regions-rank-title">Residuo per abitante, tutti i 21 territori, 2023, euro</h3>
             <p class="bar-reference-note">A destra dello zero i territori dove le entrate attribuite superano le spese senza interessi, a sinistra quelli dove le spese superano le entrate. Stessa scala per tutte le righe.</p>
@@ -148,17 +148,17 @@
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">Una linea, in euro correnti per abitante, non rivalutati per l’inflazione; segue il territorio scelto. Solo gli anni con i conti CPT e gli abitanti Eurostat dello stesso anno, dallo stesso anno per tutti i territori: per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi. Il grafico descrive i valori, non le loro cause.</p>
+            <p class="card-caption">Il territorio scelto, anno per anno, in euro per abitante non corretti per l’inflazione. La serie parte dallo stesso anno per tutti: servono sia i conti CPT sia gli abitanti Eurostat. Il grafico non spiega le cause dei cambiamenti.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>La stessa formula della prima domanda, anno per anno, per il territorio scelto. Nessun anno è stimato o interpolato: un anno senza abitanti resta vuoto.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>La stessa formula della prima domanda, anno per anno, per il territorio scelto. Nessun anno è stimato o interpolato: un anno senza abitanti resta vuoto. Per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi: per questo la serie parte dal 2001 per tutti. Per il 2000 Eurostat non pubblica Emilia-Romagna e Marche con i confini di oggi: per questo la serie parte dal 2001 per tutti.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Scarica i valori del territorio, anno per anno (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Catalogo open CPT: tavole EN_PA_TS_CETOT, SP_PA_TS_CETOT e SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
       </ol>
 
       <section class="analysis-section">
-        <p class="next-chapter"><a href="/le-mie-tasse">E le tasse che versi tu, dove finiscono? Vai alla tua ricevuta&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/le-mie-tasse">Continua: quanto pesa l’IRPEF sui redditi dichiarati?&nbsp;→</a></p>
       </section>
     </main>
 
@@ -201,7 +201,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

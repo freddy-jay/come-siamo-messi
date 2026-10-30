@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="bancaditalia">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -145,7 +145,7 @@
           <h2 id="soglie-title">E la tua famiglia, dove si colloca?</h2>
           <article class="analysis-card step-card" aria-labelledby="soglie-title">
             <div class="playground-answer"><div><span data-lead="wealth-p90-label">Soglia del 10% più ricco (p90), 1° trimestre 2026</span><b data-lead="wealth-p90-value">766.481 €</b><small data-lead="wealth-p90-note">Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. Sotto p20 c’è il 20% con il patrimonio più basso.</small></div></div>
-            <p class="card-callout">Il patrimonio che scrivi resta in questa pagina: non entra nell’indirizzo, non si salva e non viene inviato. Il risultato dice fra quali soglie pubblicate cade, non in che punto preciso: fra due soglie la Banca d’Italia non pubblica altro, e il portale non stima una posizione.</p>
+            <p class="card-callout">Il patrimonio che scrivi non viene salvato né inviato. Ti diciamo fra quali soglie pubblicate si trova: i dati della Banca d’Italia non permettono una posizione più precisa.</p>
             <form id="wealth-search" class="income-search" aria-busy="true">
               <label for="wealth-amount" class="field-box"><span>Patrimonio netto della famiglia</span><div class="field-number"><input id="wealth-amount" type="text" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="wealth-search-result" disabled><b>€</b></div></label>
             </form>
@@ -163,7 +163,7 @@
                 <li class="bar-row bar-row-static"><span class="bar-row-name">p90, l’inizio del 10% più ricco</span><span class="bar-row-figure" data-lead="wealth-threshold-p90">766.481 €</span></li>
               </ol>
             </div>
-            <p class="card-caption">Un elenco, non un grafico: le soglie sono confini fra gruppi di famiglie, e la distanza fra l’una e l’altra non dice come sono distribuiti i patrimoni in mezzo. Un patrimonio uguale a una soglia è quella soglia; uno fra due soglie sta fra la più bassa e la più alta.</p>
+            <p class="card-caption">Le soglie separano gruppi di famiglie. Non dicono come sono distribuiti i patrimoni fra una soglia e l’altra, quindi non stimiamo valori intermedi.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Banca d’Italia, DWA: soglie del patrimonio netto per famiglia (p20, p40, p50, p60, p70, p80, p90), in euro correnti; p50 è la mediana della prima domanda. La ricerca confronta l’importo scritto con le soglie dell’ultimo periodo pubblicato e restituisce l’intervallo ufficiale in cui cade: nessun percentile è interpolato fra due soglie. Sotto p20 e sopra p90 la fonte non pubblica soglie più fini. Un patrimonio negativo, con debiti più grandi dei beni, sta sotto p20.</p><div data-wealth-table="thresholds"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
@@ -217,7 +217,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -9,6 +9,7 @@
 // la voce interessi del bilancio dello Stato è BDAP (state-account.json) ed è un'autorizzazione del
 // solo Stato centrale, non un pagamento. Le due cifre degli interessi non si sottraggono.
 
+import { hasUnavailableDeepDetails, SPENDING_GROUPS } from "./budget-items.ts";
 import { barWidths, widthStyle } from "./answer-bars.ts";
 import { debtShareNote } from "./chart-notes.ts";
 import { defaultEuropeChoice } from "./europe-lead.ts";
@@ -114,6 +115,13 @@ function holderAbout(t: Translate, key: DebtHolderKey): string {
   }
 }
 
+function compositionReleaseNote(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot, year: number): string {
+  const total = data.compositionTotals.find(row => row.year === year);
+  const stock = data.stock.find(row => row.year === year);
+  if (total === undefined || stock === undefined || Math.abs(total.euro - stock.euro) <= Math.max(2_000_000, Math.abs(total.euro) * 1e-6)) return "";
+  return t` Totale della composizione: ${compactMoney(t, formatters, total.euro)}; totale nella serie storica dello stesso anno: ${compactMoney(t, formatters, stock.euro)}. Le due serie Eurostat sono pubblicate separatamente.`;
+}
+
 export function debtHolders(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtHolders | null {
   const row = data.holders.at(-1);
   if (row === undefined) return null;
@@ -129,9 +137,10 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
     label: t`Il gruppo più grande, fine ${row.year}`,
     value: compactMoney(t, formatters, row[top]),
     note: t`${debtHolderShort(t, top)}: ${share(top)} del debito`,
-    caption: provisional
-      ? t`Quote sul totale dei sei gruppi: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
-      : t`Quote sul totale dei sei gruppi: calcolo del portale.`,
+    caption:
+      (provisional
+        ? t`Quote sul totale dei sei gruppi: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
+        : t`Quote sul totale dei sei gruppi: calcolo del portale.`) + compositionReleaseNote(t, formatters, data, row.year),
     bars: keys.map((key, index) => ({
       key,
       name: debtHolderShort(t, key),
@@ -160,14 +169,49 @@ export function debtInterest(t: Translate, formatters: MoneyFormatters, data: De
     label: t`Interessi passivi nel ${row.year}`,
     value: compactMoney(t, formatters, row.euro),
     note: t`di tutta la pubblica amministrazione, registrati quando maturano (Eurostat)`,
-    state: t`Il bilancio dello Stato autorizza invece ${compactMoney(t, formatters, state.actual.interestSpending)} per interessi e altri oneri finanziari nel ${state.year}: è una previsione definitiva del solo Stato centrale, non un pagamento. Le due cifre hanno perimetri e regole diverse e non si sottraggono.`
+    state: t`Il solo Stato centrale autorizza ${compactMoney(t, formatters, state.actual.interestSpending)} per interessi e altri oneri finanziari nel ${state.year}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.`
   };
+}
+
+export interface DebtEducationComparison {
+  readonly year: number;
+  readonly interest: number;
+  readonly school: number;
+  readonly university: number;
+  readonly education: number;
+  readonly answer: string;
+}
+
+// Solo autorizzazioni definitive del bilancio dello Stato, nello stesso anno: i saldi e le
+// missioni BDAP hanno lo stesso perimetro e criterio. Non usa gli interessi PA di Eurostat.
+export function debtEducationComparison(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): DebtEducationComparison | null {
+  for (const row of [...data.series].reverse()) {
+    if (hasUnavailableDeepDetails(row, SPENDING_GROUPS)) continue;
+    const missions = [...Object.values(row.deepDetails.currentSpending).flat(), ...Object.values(row.deepDetails.capitalSpending).flat()];
+    const schoolItems = missions.filter(item => item.code === "022");
+    const universityItems = missions.filter(item => item.code === "023");
+    const interest = row.actual.interestSpending;
+    if (schoolItems.length === 0 || universityItems.length === 0 || !Number.isFinite(interest) || interest < 0) continue;
+    const school = schoolItems.reduce((sum, item) => sum + item.value, 0);
+    const university = universityItems.reduce((sum, item) => sum + item.value, 0);
+    const education = school + university;
+    return {
+      year: row.year,
+      interest,
+      school,
+      university,
+      education,
+      answer: t`Nel ${row.year} il solo bilancio dello Stato autorizza ${compactMoney(t, formatters, interest)} per interessi e altri oneri finanziari e ${compactMoney(t, formatters, education)} per scuola e università: ${compactMoney(t, formatters, school)} per la missione «Istruzione scolastica» (022) e ${compactMoney(t, formatters, university)} per «Istruzione universitaria e formazione post-universitaria» (023).`
+    };
+  }
+  return null;
 }
 
 // «Altre domande sul debito»: la forma (titoli, prestiti, depositi) e la durata all'emissione
 // nell'ultimo anno. La forma va dalla più grande; le durate restano in ordine di durata.
 export interface DebtSplit {
   readonly title: string;
+  readonly caption: string;
   readonly bars: readonly DebtBar[];
 }
 
@@ -209,12 +253,15 @@ export function debtInstruments(t: Translate, formatters: MoneyFormatters, data:
     {
       key: "currencyDeposits",
       name: t`Valuta e depositi`,
-      about: t`Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.`,
+      about: t`Depositi e altre passività comprese nella voce ufficiale «Valuta e depositi».`,
       value: row.currencyDeposits
     }
   ];
   return {
     title: t`In che forma è il debito? Fine ${row.year}`,
+    caption:
+      (Object.values(row.flags ?? {}).includes("p") ? t`Dati ${row.year} provvisori (Eurostat).` : t`Dati ${row.year} (Eurostat).`) +
+      compositionReleaseNote(t, formatters, data, row.year),
     bars: splitBars(
       t,
       formatters,
@@ -248,7 +295,13 @@ export function debtMaturity(t: Translate, formatters: MoneyFormatters, data: De
       value: row.over30
     }
   ];
-  return { title: t`Con quale durata è emesso il debito? Fine ${row.year}`, bars: splitBars(t, formatters, items) };
+  return {
+    title: t`Con quale durata è emesso il debito? Fine ${row.year}`,
+    caption:
+      (Object.values(row.flags ?? {}).includes("p") ? t`Dati ${row.year} provvisori (Eurostat).` : t`Dati ${row.year} (Eurostat).`) +
+      compositionReleaseNote(t, formatters, data, row.year),
+    bars: splitBars(t, formatters, items)
+  };
 }
 
 function writeBars(texts: Record<string, string>, prefix: string, bars: readonly DebtBar[]): void {
@@ -270,6 +323,7 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
   const interest = debtInterest(t, formatters, data);
   const instruments = debtInstruments(t, formatters, data.debt);
   const maturity = debtMaturity(t, formatters, data.debt);
+  const education = debtEducationComparison(t, formatters, data.account);
   if (lead === null || stock === null || history === null || holders === null) return null;
   if (interest === null || instruments === null || maturity === null) return null;
   const texts: Record<string, string> = {
@@ -288,8 +342,12 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
     "debt-interest-value": interest.value,
     "debt-interest-note": interest.note,
     "debt-interest-state": interest.state,
+    "debt-education-answer":
+      education?.answer ?? t`Il confronto fra interessi e istruzione non è disponibile: mancano dati dello stesso anno nel rendiconto dello Stato.`,
     "debt-instruments-title": instruments.title,
-    "debt-maturity-title": maturity.title
+    "debt-instruments-caption": instruments.caption,
+    "debt-maturity-title": maturity.title,
+    "debt-maturity-caption": maturity.caption
   };
   writeBars(texts, "debt-ratio", stock.bars);
   writeBars(texts, "debt-holder", holders.bars);

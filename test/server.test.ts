@@ -211,3 +211,16 @@ void test("una cartella come /en serve il suo index.html, con o senza barra fina
   assert.equal(page.status, 200);
   assert.match(await page.text(), /<html lang="en">/);
 });
+
+void test("la pagina ritirata In un grafico rimanda al catalogo nella stessa lingua", async () => {
+  for (const [from, to] of [
+    ["/in-un-grafico", "/catalogo"],
+    ["/en/in-un-grafico", "/en/catalogo"]
+  ] as const) {
+    const response = await fetch(`${origin()}${from}?voce=interessi`, { redirect: "manual" });
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get("location"), to);
+    const target = await fetch(`${origin()}${to}`);
+    assert.equal(target.status, 200);
+  }
+});

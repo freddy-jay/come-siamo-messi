@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -105,7 +105,7 @@
                 <div class="stage-echart chart-panel-chart" id="labour-gap-chart" role="img" aria-label="Gap between the EU-27 and the Italian employment rate, quarter by quarter, in percentage points: portal calculation. The values are in the details table."></div>
               </div>
             </div>
-            <p class="card-caption" data-lead="labour-history-caption">Seasonally adjusted Eurostat rates; changes and the gap in percentage points are portal calculations. In Q1 2018 the Italian series has a break flagged by Eurostat: the line stops there and the value stays.</p>
+            <p class="card-caption" data-lead="labour-history-caption">Eurostat rates adjusted for seasonal effects. Changes and gaps in percentage points: portal calculations. In Q1 2018 the Italian series has a break flagged by Eurostat: the line stops there and the value stays.</p>
             <details class="card-details">
               <summary>The values, quarter by quarter</summary>
               <div class="card-details-body" data-labour-table="history"></div>
@@ -152,17 +152,17 @@
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="chi-non-lavora-title">And who is not employed?</h2>
           <article class="analysis-card step-card" aria-labelledby="chi-non-lavora-title">
-            <div class="playground-answer"><div><span data-lead="labour-groups-label">Out of 100 people aged 15 to 64 in Italy, Q2 2026, not in work</span><b data-lead="labour-groups-value">36.8</b><small data-lead="labour-groups-note">3.9 are looking for work and 32.9 are not (inactive); the other 63.2 are in work.</small></div></div>
-            <ol class="bar-rows answer-bars" aria-label="Out of 100 people aged 15 to 64 in Italy: employed, looking for work and inactive, on a row that runs from 0 to 100">
+            <div class="playground-answer"><div><span data-lead="labour-groups-label">Out of 100 people aged 15 to 64 in Italy, Q2 2026, not in work</span><b data-lead="labour-groups-value">36.8</b><small data-lead="labour-groups-note">3.9 are unemployed and 32.9 are outside the labour force (inactive); the other 63.2 are in work.</small></div></div>
+            <ol class="bar-rows answer-bars" aria-label="Out of 100 people aged 15 to 64 in Italy: employed, unemployed and inactive, on a row that runs from 0 to 100">
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Employed</span><span class="bar-row-figure" data-lead="labour-groups-employed-value">63.2</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-groups-employed" style="width:63.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Looking for work</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Unemployed</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Inactive</span><span class="bar-row-figure" data-lead="labour-groups-inactive-value">32.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-inactive" style="width:32.9%"></span></span></li>
             </ol>
-            <p class="card-callout">The share looking for work is not the unemployment rate: that one is computed on the labour force alone (people in work plus people looking for work), while here the base is everyone aged 15 to 64.</p>
-            <p class="card-caption">Employed: Eurostat rate. Looking for work and inactive: portal calculations on the Eurostat rates for the same quarter, on the same base of 100 people.</p>
+            <p class="card-callout">This share of unemployed people is calculated over everyone aged 15 to 64. The unemployment rate uses only the labour force: employed plus unemployed people.</p>
+            <p class="card-caption">Employed: Eurostat rate. Unemployed and inactive: portal calculations on the Eurostat rates for the same quarter, on the same base of 100 people.</p>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, people aged 15 to 64, as a percentage of the population of the same age (PC_POP), seasonally adjusted: employed (EMP_LFS) and labour force (ACT), that is people in work plus people looking for work. The portal computes looking for work = labour force minus employed, inactive = 100 minus labour force. The three shares add up to 100. Inactive means neither in work nor looking for work: students, people caring for the home or for relatives, people who stopped looking. The table sets the EU-27 alongside, in the same quarter.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, people aged 15 to 64, as a percentage of the population of the same age (PC_POP), seasonally adjusted: employed (EMP_LFS) and labour force (ACT), that is employed plus unemployed people. The portal computes unemployed = labour force minus employed, inactive = 100 minus labour force. The three shares add up to 100. Unemployed people are not in work, actively seek work and are available to start within two weeks; people who have already found a job starting within three months and are available also count. Inactive people are neither employed nor unemployed: they may be seeking work but unavailable to start. The table sets the EU-27 alongside, in the same quarter.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -214,7 +214,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

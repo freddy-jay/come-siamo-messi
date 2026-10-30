@@ -103,7 +103,8 @@ interface DeepBreakdownRow {
   readonly parentCode: string;
   readonly code: string;
   readonly label: string;
-  value: number;
+  // Null conserva una CP non pubblicata: anche una sola riga assente rende incompleto il padre.
+  value: number | null;
 }
 
 // L'identità di una voce di secondo livello: a quale voce padre appartiene, con quale
@@ -451,10 +452,13 @@ export function normalizeDeepBreakdownRows(text: string, kind: BreakdownKind): D
       ? { parentCode: cell(record, columns.parentCode, "codice della voce padre"), code: rawCode, label: friendlyLabel(rawLabel) }
       : revenueDetailIdentity(rawCode, rawLabel);
     const { parentCode, code, label } = identity;
-    const value = numberFrom(record[columns.value], "previsioni definitive", year);
+    // BDAP pubblica CP vuote anche quando la cassa CS è valorizzata (2015): non sono zero.
+    // Solo la cella presente ma vuota è un dato assente; una riga troncata o testo invalido resta errore.
+    const rawValue = record[columns.value];
+    const value = rawValue?.trim() === "" ? null : numberFrom(rawValue, "previsioni definitive", year);
     const key = `${year}\u0000${parentCode}\u0000${code}`;
     const existing = grouped.get(key);
-    if (existing) existing.value += value;
+    if (existing) existing.value = existing.value === null || value === null ? null : existing.value + value;
     else grouped.set(key, { year, parentCode, code, label, value });
   }
   return [...grouped.values()];
@@ -493,7 +497,7 @@ function breakdownTotal(items: readonly AccountDetailItem[]): number {
 function deepBreakdown(rows: readonly DeepBreakdownRow[], year: number, parentCode: string): AccountDetailItem[] {
   return rows
     .filter(row => row.year === year && row.parentCode === parentCode && row.value !== 0)
-    .map(({ code, label, value }) => ({ code, label, value }))
+    .flatMap(({ code, label, value }) => (value === null ? [] : [{ code, label, value }]))
     .sort((left, right) => right.value - left.value || left.label.localeCompare(right.label, "it"));
 }
 
@@ -562,10 +566,18 @@ export function buildSnapshot({
       currentSpending: {},
       capitalSpending: {}
     };
+    const deepDetailsUnavailable: Partial<Record<DetailKey, Record<string, "missing-source-values">>> = {};
     for (const key of DETAIL_KEYS) {
       const items = details[key];
       const rows = key.endsWith("Spending") ? spendingDeepRows : revenueDeepRows;
       for (const item of items.filter(detail => !detail.inferred)) {
+        // Non pubblichiamo somme parziali né una rettifica inferita che nasconda le CP mancanti.
+        if (rows.some(row => row.year === actual.year && row.parentCode === item.code && row.value === null)) {
+          const unavailable = deepDetailsUnavailable[key] ?? {};
+          unavailable[item.code] = "missing-source-values";
+          deepDetailsUnavailable[key] = unavailable;
+          continue;
+        }
         const children = deepBreakdown(rows, actual.year, item.code);
         if (!children.length) continue;
         const difference = item.value - breakdownTotal(children);
@@ -587,7 +599,8 @@ export function buildSnapshot({
       actual: pickPublicMeasures(actual),
       budget: budgetRow === undefined ? null : pickPublicMeasures(budgetRow),
       details,
-      deepDetails
+      deepDetails,
+      ...(Object.keys(deepDetailsUnavailable).length > 0 ? { deepDetailsUnavailable } : {})
     };
   });
   const latestActualYear = requireRow(series.at(-1), "ultimo anno del rendiconto").year;

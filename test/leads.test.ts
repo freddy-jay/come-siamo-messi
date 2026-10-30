@@ -85,3 +85,14 @@ void test("la risposta sui detentori del debito tiene la maiuscola in inglese e 
   assert.match(debtHoldersFigure(en.t, moneyFormatters(en.locale), "en", foreign).label, /^2024, foreign investors/);
   assert.match(debtHoldersFigure(it.t, moneyFormatters(it.locale), "it", foreign).label, /^2024, investitori esteri/);
 });
+
+void test("la pressione fiscale e l’IRPEF hanno risposte d’apertura distinte anche prima del JavaScript", () => {
+  const taxBurden = readPage("pressione-fiscale.html");
+  const incomeTax = readPage("le-mie-tasse.html");
+  const burdenAnswer = /id="pressione-fiscale-intro-answer"[^>]*>([^<]*)</.exec(taxBurden)?.[1] ?? "";
+  const incomeAnswer = /id="tasse-intro-answer"[^>]*>([^<]*)</.exec(incomeTax)?.[1] ?? "";
+  assert.match(burdenAnswer, /imposte e contributi sociali/);
+  assert.match(burdenAnswer, /prodotto interno lordo/);
+  assert.match(incomeAnswer, /IRPEF netta/);
+  assert.notEqual(burdenAnswer, incomeAnswer);
+});

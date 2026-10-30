@@ -3,7 +3,7 @@
     "label": "Eurostat · spesa, entrate e beneficiari della protezione sociale; occupati; Italia, UE-27, Francia, Germania e Spagna",
     "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia (tramite ISTAT) e gli altri paesi trasmettono nell'ambito di ESSPROS (Sistema europeo di statistiche integrate della protezione sociale) e dell'indagine sulle forze di lavoro (occupati). Le entrate coprono l'intera protezione sociale, non le sole pensioni: il finanziamento è comune a tutte le prestazioni sociali, non tracciabile per singola prestazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-10-29T15:20:15.737Z",
+    "retrievedAt": "2026-10-29T22:01:17.514Z",
     "datasets": [
       {
         "id": "expenditureTotal",

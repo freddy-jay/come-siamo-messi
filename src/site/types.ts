@@ -274,6 +274,10 @@ export interface AccountDeepDetails {
   readonly capitalSpending: Readonly<Record<string, readonly AccountDetailItem[]>>;
 }
 
+// Per ogni gruppo/padre omesso, il motivo: almeno una CP del secondo livello non è pubblicata.
+// Il totale del primo livello resta valido; nessun importo parziale viene presentato come completo.
+export type AccountDeepDetailsUnavailable = Readonly<Partial<Record<keyof AccountDetails, Readonly<Record<string, "missing-source-values">>>>>;
+
 // budget è nullo negli anni in cui la Legge di Bilancio non ha una riga per l'anno del
 // rendiconto: il confronto fra previsione e consuntivo semplicemente non esiste, e uno
 // zero al suo posto sarebbe un dato inventato.
@@ -283,6 +287,7 @@ export interface StateAccountRow {
   readonly budget: AccountAmounts | null;
   readonly details: AccountDetails;
   readonly deepDetails: AccountDeepDetails;
+  readonly deepDetailsUnavailable?: AccountDeepDetailsUnavailable;
 }
 
 export interface StateAccountSnapshot {
@@ -833,6 +838,14 @@ export interface DebtStockRow {
   readonly flags?: EurostatFlags;
 }
 
+// Totale del debito pubblicato insieme alle composizioni (gov_10dd_ggd, GD, S1_S2, TOTAL).
+// Può precedere una revisione dello stock EDP: non va sostituito con la serie gov_10dd_edpt1.
+export interface DebtCompositionTotalRow {
+  readonly year: number;
+  readonly euro: number;
+  readonly flags?: EurostatFlags;
+}
+
 export interface DebtInstrumentsRow {
   readonly year: number;
   readonly securities: number;
@@ -874,6 +887,7 @@ export interface DebtSnapshot {
   readonly source: DebtSource;
   readonly coverage: DebtCoverage;
   readonly stock: readonly DebtStockRow[];
+  readonly compositionTotals: readonly DebtCompositionTotalRow[];
   readonly instruments: readonly DebtInstrumentsRow[];
   readonly holders: readonly DebtHoldersRow[];
   readonly maturity: readonly DebtMaturityRow[];
@@ -882,7 +896,7 @@ export interface DebtSnapshot {
 
 export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity", "interest"])) return false;
+  if (!hasRecordArrays(value, ["stock", "compositionTotals", "instruments", "holders", "maturity", "interest"])) return false;
   const coverage = recordAt(value, "coverage");
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
 }
@@ -944,7 +958,7 @@ export interface PensionCountryRow {
   readonly flags?: EurostatFlags;
 }
 
-// Occupati e pensionati nello stesso anno: le due serie da cui /in-un-grafico calcola quanti occupati
+// Occupati e pensionati nello stesso anno: le due serie che permettono di confrontare quanti occupati
 // ci sono per ogni pensionato. Il rapporto non sta qui, perché non è un dato pubblicato: lo calcola
 // la pagina dove lo stampa, e lì lo dichiara. Gli anni sono quelli di tutte e due le serie; null
 // vuol dire che quell'anno una delle due non è pubblicata, mai uno zero.

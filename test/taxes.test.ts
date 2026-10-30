@@ -160,7 +160,7 @@ void test("il rapporto nazionale usa la riga TOTALE e il reddito al netto della 
   const texts = must(taxesTexts(it, "it-IT", data), "testi");
   assert.equal(
     plain(texts["tax-lead"]),
-    "Nelle dichiarazioni relative al 2024 risultano 197,4 miliardi di euro di IRPEF netta su 1.052,9 miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa 18,7 euro di IRPEF ogni 100 euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente."
+    "Per il 2024 risultano circa 18,7 euro di IRPEF netta dichiarata ogni 100 euro di reddito complessivo, esclusi gli affitti tassati a parte. Sono 197,4 miliardi di imposta su 1.052,9 miliardi di reddito: un rapporto fra totali, non la percentuale dovuta da ciascuno."
   );
   assert.equal(texts["tax-ratio-value"], "18,7\u00a0€");
   assert.match(plain(texts["tax-totals-rounding"]), /197\.394\.108 migliaia di euro, 3 migliaia in meno del totale ufficiale/);
@@ -275,7 +275,7 @@ void test("le tabelle dei dettagli tengono la riga TOTALE ufficiale e i nomi MEF
   const english = must(taxesTexts(en, "en-GB", data), "testi inglesi");
   assert.equal(
     plain(english["tax-lead"]),
-    "Returns for tax year 2024 report €197.4 billion in net IRPEF on €1,052.9 billion of total income excluding the flat tax on rents. That is about €18.7 of IRPEF per €100 of income. It is a ratio of totals, not every taxpayer’s tax rate."
+    "For tax year 2024, declared net IRPEF is about €18.7 per €100 of total income, excluding rents taxed separately. That is €197.4 billion of tax on €1,052.9 billion of income: a ratio of totals, not each person’s tax rate."
   );
 });
 

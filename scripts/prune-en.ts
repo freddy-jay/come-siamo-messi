@@ -16,8 +16,9 @@ function pruneEnglish(): void {
   const kept: string[] = [];
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at] ?? "";
-    const match = /^\s*("(?:[^"\\]|\\.)*"):( |$)/.exec(line);
-    const key: unknown = match?.[1] === undefined ? null : JSON.parse(match[1]);
+    const match = /^\s*("(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*):( |$)/.exec(line);
+    const rawKey = match?.[1];
+    const key: unknown = rawKey === undefined ? null : rawKey.startsWith('"') ? JSON.parse(rawKey) : rawKey;
     if (typeof key === "string" && stale.has(key)) {
       if (match?.[2] === "") at += 1;
       continue;

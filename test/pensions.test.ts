@@ -33,8 +33,7 @@ import {
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
-  weightFigures,
-  workersRatio
+  weightFigures
 } from "../src/site/pensions-model.ts";
 import { translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -209,8 +208,7 @@ void test("buildSnapshot si ferma se i quattro paesi non hanno nemmeno un anno i
   );
 });
 
-// Il rapporto fra occupati e pensionati di /in-un-grafico si calcola solo dove ci sono tutte e due le
-// serie: gli anni dell'una restano anche dove l'altra manca, con null e non con uno zero.
+// La serie storica di occupati e pensionati conserva anche le osservazioni non confrontabili: gli anni dell'una restano anche dove l'altra manca, con null e non con uno zero.
 void test("buildWorkersAndPensioners affianca occupati e pensionati senza inventare gli anni che mancano", () => {
   const rows = buildWorkersAndPensioners({
     employed: [
@@ -227,9 +225,6 @@ void test("buildWorkersAndPensioners affianca occupati e pensionati senza invent
     { year: 2009, employed: 22147000, pensioners: 16591344 },
     { year: 2010, employed: 21961000, pensioners: null, flags: { employed: "b" } }
   ]);
-  const [missing, complete] = rows;
-  assert.equal(workersRatio(must(complete, "riga 2009")), 22147000 / 16591344);
-  assert.equal(workersRatio(must(missing, "riga 2008")), null, "mai uno zero né una stima al posto del buco");
 });
 
 void test("buildSnapshot si ferma se occupati e pensionati non hanno nemmeno un anno in comune", () => {
@@ -416,7 +411,7 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     assert.ok(row.beneficiaries === null || row.beneficiaries > 1_000_000, `Beneficiari ${row.geo} ${row.year}`);
   }
   assert.notEqual(commonCountryYear(data.countries), null);
-  // Le due serie di /in-un-grafico: persone, un anno per riga, almeno un anno con tutte e due.
+  // Le due serie storiche: persone, un anno per riga, almeno un anno con tutte e due.
   const rows: readonly PensionWorkersRow[] = data.workersAndPensioners;
   for (const row of rows) {
     assert.ok(row.employed === null || (row.employed > 18_000_000 && row.employed < 28_000_000), `Occupati fuori scala nel ${row.year}: ${row.employed}`);

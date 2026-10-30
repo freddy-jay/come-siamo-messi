@@ -3,6 +3,8 @@
 // (SITO-88); una tacca negativa ha il meno vero U+2212, mai il trattino (SITO-89). Le tacche si
 // leggono dal grafico stesso: la scala che ECharts ha calcolato e il formatter che la pagina gli ha dato.
 import assert from "node:assert/strict";
+import { MAIN_PAGES } from "../../src/site/page-start.ts";
+import { SOURCE_PAGES } from "../../src/site/sources-model.ts";
 import { SITE_PAGES, check, openAllDetails, startE2E } from "./harness.ts";
 import { E2EError } from "./services.ts";
 
@@ -115,7 +117,14 @@ const TIME_SERIES_PAGES: ReadonlySet<string> = new Set([
   "/disuguaglianza"
 ]);
 
-for (const entry of SITE_PAGES) {
+// Il registro di avvio dichiara quali pagine disegnano grafici. Un test degli assi su
+// catalogo, vocabolario, redditi, tasse o viaggio non guardava alcun asse.
+const CHART_PAGES = SITE_PAGES.filter(entry => {
+  const source = SOURCE_PAGES.find(page => page.href === entry.path || (entry.path === "/" && page.page === "home"));
+  return source !== undefined && MAIN_PAGES.some(([id, start]) => id === source.page && start.charts);
+});
+
+for (const entry of CHART_PAGES) {
   for (const width of [390, 1280] as const) {
     check(
       run,
@@ -149,7 +158,7 @@ for (const entry of SITE_PAGES) {
   }
 }
 
-for (const entry of SITE_PAGES) {
+for (const entry of CHART_PAGES) {
   for (const lang of ["it", "en"] as const) {
     check(run, "SITO-89", `${entry.path} (${lang}): sugli assi dei valori una tacca negativa ha il meno vero (U+2212), mai il trattino`, async ({ open }) => {
       const page = await open(entry.path, { lang, width: 1280, height: 800 });

@@ -27,7 +27,6 @@ export type MainPageId =
   | "taxes"
   | "catalog"
   | "vocabulary"
-  | "insights"
   | "journey"
   | "static"
   | "home";
@@ -128,19 +127,6 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   ],
   // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
   ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], charts: false, modules: ["/vocabolario.js"] }],
-  // /in-un-grafico: i tre snapshot delle schede in vista. Le quattro schede dietro «Altri quattro
-  // fatti» chiedono i loro (pensioni, redditi, ricchezza, regioni) solo quando il lettore lo apre,
-  // come gli esempi del vocabolario: non sono dati d'avvio.
-  [
-    "insights",
-    {
-      selector: "[data-insights]",
-      data: ["/data/state-account.json", "/data/come-va.json", "/data/europe-debt.json"],
-      later: [],
-      charts: true,
-      modules: ["/in-un-grafico.js"]
-    }
-  ],
   // /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: il modulo riscrive frasi e barre e scrive le
   // tabelle; nessun grafico ECharts (waterfall e panieri sono barre HTML).
   ["journey", { selector: "[data-journey-table]", data: ["/data/euro-journey.json"], later: [], charts: false, modules: ["/euro-journey-page.js"] }],

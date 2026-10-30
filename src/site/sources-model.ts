@@ -15,7 +15,7 @@
 // accorpare») e ognuna delle sue schede usa i file e i dataset delle pagine che la spiegano per intero.
 // Le pagine di riferimento (/catalogo, /vocabolario) non hanno numeri propri.
 
-import { PortalError } from "./errors.ts";
+import { PortalError, assertNever } from "./errors.ts";
 import type { MainPageId } from "./page-start.ts";
 import { escapeHtml } from "./text.ts";
 import type {
@@ -135,24 +135,20 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "governments":
       return {
         name: t`Presidenza del Consiglio · i governi`,
-        covers: t`Le date dei governi, non dati`,
+        covers: t`Inizio e fine dei governi`,
         url: "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html",
         data: false
       };
     case "laws":
       return {
         name: t`Normattiva ed EUR-Lex · le norme`,
-        covers: t`Le aliquote IVA e le regole sull’accisa, non dati`,
+        covers: t`Le regole su IVA e accise`,
         url: "https://www.normattiva.it/",
         data: false
       };
     default:
-      return assertFamily(family);
+      return assertNever(family, "Famiglia di fonti");
   }
-}
-
-function assertFamily(family: never): never {
-  throw new PortalError(`Famiglia di fonti sconosciuta: ${String(family)}`);
 }
 
 // Un dataset come lo dichiara il blocco source di uno snapshot: la chiave con cui la mappa lo sceglie
@@ -219,9 +215,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const source = data[file].source;
       return [
         ...eurostat(source.datasets),
-        ...source.governments
-          .slice(0, 1)
-          .map(url => ({ key: "governments", family: "governments" as const, code: t`Governi cessati e in carica`, url, year: null }))
+        ...source.governments.map(url => ({ key: "governments", family: "governments" as const, code: t`Governi cessati e in carica`, url, year: null }))
       ];
     }
     case "euro-journey.json": {
@@ -230,7 +224,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
         rates[key].slice(-1).map(item => ({ key, family: "laws", code: item.reference, url: item.url, year: null }));
       return [
         ...eurostat(source.datasets),
-        { key: "oilBulletin", family: "oilBulletin", code: t`Weekly Oil Bulletin, storico dei prezzi`, url: source.oilBulletin.pageUrl, year: null },
+        { key: "oilBulletin", family: "oilBulletin", code: t`Weekly Oil Bulletin, storico dei prezzi`, url: source.oilBulletin.fileUrl, year: null },
         ...source.laws.map(law => ({ key: law.id, family: "laws" as const, code: law.reference, url: law.url, year: null })),
         ...rate("vatStandard"),
         ...rate("vatReduced"),
@@ -251,7 +245,7 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
           key: "classes",
           family: "finanze",
           code: t`Dichiarazioni ${snapshot.declarationYear}, anno d’imposta ${snapshot.taxYear}`,
-          url: snapshot.sources.table,
+          url: snapshot.sources.classes,
           year: null
         }
       ];
@@ -260,21 +254,17 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
       const snapshot = data[file];
       const code = t`Dichiarazioni ${snapshot.declarationYear}, anno d’imposta ${snapshot.taxYear}`;
       return [
-        { key: "distribution", family: "finanze", code, url: snapshot.sources.catalog, year: null },
-        { key: "ageTotals", family: "finanze", code, url: snapshot.sources.catalog, year: null }
+        { key: "distribution", family: "finanze", code, url: snapshot.sources.distribution, year: null },
+        { key: "ageTotals", family: "finanze", code, url: snapshot.sources.ageTotals, year: null }
       ];
     }
     case "wealth.json": {
       const source = data[file].source;
-      return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.url, year: null }];
+      return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
     }
     default:
-      return assertFile(file);
+      return assertNever(file, "Snapshot nella mappa delle fonti");
   }
-}
-
-function assertFile(file: never): never {
-  throw new PortalError(`Snapshot sconosciuto nella mappa delle fonti: ${String(file)}`);
 }
 
 // Quello che una pagina prende da un file: le chiavi dei dataset e che cosa misurano, con le parole
@@ -293,9 +283,16 @@ export interface SourcePageSpec {
   readonly uses: readonly SourceUse[];
 }
 
-const DEBT_HOLDERS = ["holderCentralBank", "holderOtherBanks", "holderOtherFinancial", "holderHouseholdsOther", "holderNonFinancialCorp", "holderRestOfWorld"];
-const DEBT_INSTRUMENTS = ["instrumentSecurities", "instrumentLoans", "instrumentCurrencyDeposits"];
-const DEBT_MATURITY = ["maturityUpTo1", "maturity1to5", "maturity5to10", "maturity10to30", "maturityOver30"];
+const DEBT_HOLDERS = [
+  "holderCentralBank",
+  "holderOtherBanks",
+  "holderOtherFinancial",
+  "holderHouseholdsOther",
+  "holderNonFinancialCorp",
+  "holderRestOfWorld"
+] as const;
+const DEBT_INSTRUMENTS = ["instrumentSecurities", "instrumentLoans", "instrumentCurrencyDeposits"] as const;
+const DEBT_MATURITY = ["maturityUpTo1", "maturity1to5", "maturity5to10", "maturity10to30", "maturityOver30"] as const;
 
 // Le pagine di dati nell'ordine del menu (NAV_LINKS), /in-un-grafico escluso (vedi in cima).
 export const SOURCE_PAGES: readonly SourcePageSpec[] = [
@@ -336,12 +333,22 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       },
       { file: "debt.json", keys: DEBT_HOLDERS, about: t => t`Chi detiene il debito: Banca d’Italia, banche, altri intermediari, famiglie e imprese, estero` },
       { file: "debt.json", keys: DEBT_INSTRUMENTS, about: t => t`In che forma è il debito: titoli, prestiti, valuta e depositi` },
-      { file: "debt.json", keys: DEBT_MATURITY, about: t => t`Il debito per durata dei titoli all’emissione` },
-      { file: "debt.json", keys: ["interestPaid"], about: t => t`Interessi passivi pagati in un anno da tutte le amministrazioni pubbliche` },
+      { file: "debt.json", keys: DEBT_MATURITY, about: t => t`Il debito per durata stabilita al momento dell’emissione` },
+      {
+        file: "debt.json",
+        keys: ["interestPaid"],
+        about: t => t`Interessi passivi maturati in un anno da tutte le amministrazioni pubbliche (competenza economica)`
+      },
       {
         file: "state-account.json",
         keys: ["actual"],
         about: t => t`Spesa per interessi del solo bilancio dello Stato (previsione definitiva), accanto a quella Eurostat`
+      },
+      {
+        file: "state-account.json",
+        keys: ["spending-deep"],
+        about: t =>
+          t`Spese autorizzate dal bilancio dello Stato per le missioni «Istruzione scolastica» (022) e «Istruzione universitaria e formazione post-universitaria» (023), confrontate con gli interessi dello stesso anno`
       },
       { file: "europe-debt.json", keys: ["debt_PC_GDP", "debt_MIO_EUR"], about: t => t`Il debito dei 27 paesi UE, in % del PIL e in euro` },
       { file: "europe-debt.json", keys: ["populationJanuary"], about: t => t`Abitanti al 1° gennaio, per il debito per abitante calcolato dal portale` }
@@ -404,7 +411,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     page: "labour",
     uses: [
       { file: "come-va.json", keys: ["employmentRate"], about: t => t`Tasso di occupazione da 15 a 64 anni, per trimestre, Italia e UE-27, donne e uomini` },
-      { file: "come-va.json", keys: ["activityRate"], about: t => t`Tasso di attività da 15 a 64 anni (chi lavora o cerca lavoro), per dire chi non lavora` }
+      {
+        file: "come-va.json",
+        keys: ["activityRate"],
+        about: t => t`Tasso di attività da 15 a 64 anni (chi lavora, oppure cerca lavoro ed è disponibile), per distinguere disoccupati e inattivi`
+      }
     ]
   },
   {
@@ -442,7 +453,11 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
         keys: ["earnings"],
         about: t => t`Dal costo del lavoro allo stipendio netto del lavoratore single con lo stipendio medio: contributi e imposta sul reddito`
       },
-      { file: "euro-journey.json", keys: ["taxes"], about: t => t`IVA e accise incassate in un anno, per la parte di tasse nel carrello stimata dal portale` },
+      {
+        file: "euro-journey.json",
+        keys: ["taxes"],
+        about: t => t`Gettito annuo di IVA e accise nei conti nazionali, per la parte di tasse nel carrello stimata dal portale`
+      },
       { file: "euro-journey.json", keys: ["consumption"], about: t => t`Spesa per consumi delle famiglie, l’altra metà della stessa stima` },
       { file: "euro-journey.json", keys: ["oilBulletin"], about: t => t`Prezzo della benzina in Italia con e senza tasse, settimana per settimana` },
       { file: "euro-journey.json", keys: ["vatStandard", "vatReduced", "vatSuperReduced"], about: t => t`Aliquote IVA ordinaria, ridotta e minima` },
@@ -465,7 +480,7 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       {
         file: "wealth.json",
         keys: ["file"],
-        about: t => t`Patrimonio netto delle famiglie: mediana, media, quote e soglie dei decili, per trimestre; statistiche sperimentali`
+        about: t => t`Patrimonio netto delle famiglie, distribuzione e soglie per trimestre; statistiche sperimentali`
       }
     ]
   },
@@ -487,6 +502,8 @@ export interface SourceRow {
   readonly href: string;
   readonly family: SourceFamily;
   readonly codes: readonly string[];
+  // Un collegamento per riferimento; per le serie BDAP annuali basta il file dell’ultimo anno.
+  readonly links: readonly SourceEntry[];
   // Il primo e l'ultimo anno dei rendiconti BDAP (un file per anno); null per gli altri.
   readonly years: readonly [number, number] | null;
   readonly url: string;
@@ -510,6 +527,11 @@ function rowOf(t: Translate, href: string, use: SourceUse, data: SourceSnapshots
     href,
     family,
     codes: [...new Set(picked.map(entry => entry.code))],
+    links: picked.filter(
+      (entry, index) =>
+        !picked.some(other => other.code === entry.code && (other.year ?? 0) > (entry.year ?? 0)) &&
+        picked.findIndex(other => other.code === entry.code && other.url === entry.url) === index
+    ),
     years: years.length ? [Math.min(...years), Math.max(...years)] : null,
     url: last.url,
     about: use.about(t),
@@ -590,8 +612,10 @@ function familiesMarkup(input: SourcesInput, rows: readonly SourceRow[]): string
 function codesMarkup(row: SourceRow): string {
   // Un codice (gov_10dd_edpt1, RND_SAL_CRU_ESERC_001) si scrive come codice; un nome ufficiale con gli
   // spazi (la norma, la pubblicazione MEF) resta testo.
-  const codes = row.codes.map(code => (/\s/.test(code) ? escapeHtml(code) : `<code>${escapeHtml(code)}</code>`)).join(", ");
-  return row.years === null ? codes : `${codes}, ${row.years[0]}–${row.years[1]}`;
+  const codes = row.links
+    .map(entry => outLink(entry.url, /\s/.test(entry.code) ? escapeHtml(entry.code) : `<code>${escapeHtml(entry.code)}</code>`))
+    .join(", ");
+  return row.years === null ? codes : `${codes}, ${row.years[0]}-${row.years[1]}`;
 }
 
 function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
@@ -602,7 +626,7 @@ function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
       .filter(row => row.href === spec.href)
       .map(
         row =>
-          `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${outLink(row.url, codesMarkup(row))} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
+          `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${codesMarkup(row)} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
       )
       .join("");
     return `<div><dt>${pageLink(input, spec.href)}<span>${escapeHtml(page.question)}</span></dt><dd><ul>${items}</ul></dd></div>`;
@@ -618,7 +642,12 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "income.json":
     case "irpef.json":
       return t`Letto il ${day(locale, data[file].fetchedAt)}; pubblicato dalla fonte il ${day(locale, data[file].sourceUpdatedAt)}.`;
-    case "state-account.json":
+    case "state-account.json": {
+      const read = t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
+      return data[file].series.some(row => Object.keys(row.deepDetailsUnavailable ?? {}).length > 0)
+        ? `${read} ${t`Alcuni dettagli non sono disponibili perché il file MEF contiene importi mancanti. I totali pubblicati restano disponibili; le lacune sono indicate nel file del portale e non valgono zero.`}`
+        : read;
+    }
     case "execution.json":
     case "debt.json":
     case "europe-debt.json":
@@ -631,7 +660,7 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "inequality.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
     default:
-      return assertFile(file);
+      return assertNever(file, "Snapshot nella mappa delle fonti");
   }
 }
 

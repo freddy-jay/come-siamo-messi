@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -106,7 +106,7 @@
                 <div class="stage-echart chart-panel-chart" id="labour-gap-chart" role="img" aria-label="Distanza fra il tasso di occupazione dell’UE-27 e quello dell’Italia, trimestre per trimestre, in punti percentuali: calcolo del portale. I valori sono nella tabella dei dettagli."></div>
               </div>
             </div>
-            <p class="card-caption" data-lead="labour-history-caption">Tassi destagionalizzati di Eurostat; variazioni e distanza in punti percentuali sono calcoli del portale. Nel T1 2018 la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.</p>
+            <p class="card-caption" data-lead="labour-history-caption">Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale. Nel T1 2018 la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.</p>
             <details class="card-details">
               <summary>I valori, trimestre per trimestre</summary>
               <div class="card-details-body" data-labour-table="history"></div>
@@ -153,17 +153,17 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="chi-non-lavora-title">E chi non lavora?</h2>
           <article class="analysis-card step-card" aria-labelledby="chi-non-lavora-title">
-            <div class="playground-answer"><div><span data-lead="labour-groups-label">Su 100 persone fra 15 e 64 anni in Italia, T2 2026, non lavorano</span><b data-lead="labour-groups-value">36,8</b><small data-lead="labour-groups-note">3,9 cercano lavoro e 32,9 non lo cercano (inattive); le altre 63,2 lavorano.</small></div></div>
-            <ol class="bar-rows answer-bars" aria-label="Su 100 persone fra 15 e 64 anni in Italia: occupate, in cerca di lavoro e inattive, su una riga che va da 0 a 100">
+            <div class="playground-answer"><div><span data-lead="labour-groups-label">Su 100 persone fra 15 e 64 anni in Italia, T2 2026, non lavorano</span><b data-lead="labour-groups-value">36,8</b><small data-lead="labour-groups-note">3,9 sono disoccupate e 32,9 sono fuori dalle forze di lavoro (inattive); le altre 63,2 lavorano.</small></div></div>
+            <ol class="bar-rows answer-bars" aria-label="Su 100 persone fra 15 e 64 anni in Italia: occupate, disoccupate e inattive, su una riga che va da 0 a 100">
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Occupate</span><span class="bar-row-figure" data-lead="labour-groups-employed-value">63,2</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-groups-employed" style="width:63.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">In cerca di lavoro</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3,9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Disoccupate</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3,9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
                 <li class="bar-row bar-row-static"><span class="bar-row-name">Inattive</span><span class="bar-row-figure" data-lead="labour-groups-inactive-value">32,9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-groups-inactive" style="width:32.9%"></span></span></li>
             </ol>
-            <p class="card-callout">La quota in cerca di lavoro non è il tasso di disoccupazione: quello si calcola sulle sole forze di lavoro (chi lavora più chi cerca lavoro), qui invece la base sono tutte le persone fra 15 e 64 anni.</p>
-            <p class="card-caption">Occupate: tasso Eurostat. In cerca di lavoro e inattive: calcoli del portale sui tassi Eurostat dello stesso trimestre, sulla stessa base di 100 persone.</p>
+            <p class="card-callout">Questa quota di disoccupate è calcolata su tutte le persone fra 15 e 64 anni. Il tasso di disoccupazione usa invece le sole forze di lavoro: occupate più disoccupate.</p>
+            <p class="card-caption">Occupate: tasso Eurostat. Disoccupate e inattive: calcoli del portale sui tassi Eurostat dello stesso trimestre, sulla stessa base di 100 persone.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè chi lavora più chi cerca lavoro. Il portale calcola in cerca di lavoro = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. Inattivo è chi non lavora e non cerca lavoro: studenti, chi si occupa della casa o di familiari, chi ha smesso di cercare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè occupati più disoccupati. Il portale calcola disoccupate = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. È disoccupato chi non lavora, cerca attivamente lavoro ed è disponibile a iniziare entro due settimane; conta anche chi ha già trovato un lavoro che inizierà entro tre mesi ed è disponibile. È inattivo chi non è né occupato né disoccupato: può anche cercare lavoro, ma non essere disponibile a iniziare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -214,7 +214,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

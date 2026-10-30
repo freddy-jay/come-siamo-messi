@@ -19,14 +19,14 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>How much of the authorised amount was paid? Planned and spent in the State budget · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -66,7 +66,7 @@
            the second question and the detail tables are drawn by src/site/execution-page.ts. -->
       <section class="home-hero" id="previsto">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> MEF · General State final accounts, since 2011</p>
+          <p class="eyebrow"><span></span> MEF · Rendiconto generale dello Stato, since 2011</p>
           <h1 id="previsto-title">How much of the authorised amount was paid?</h1>
           <p class="home-lead"><b id="execution-answer" data-lead="exec-lead">In 2025 the State’s final accounts record €941.6 billion of finally authorised spending and €843.9 billion paid during the year.</b></p>
           <p class="home-source">The State’s final accounts published by the MEF on BDAP, the public administration database. Final spending, excluding loan repayments. “Authorised” means the <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a>: the spending ceiling at year end, after the year’s changes, not money spent.</p>
@@ -84,7 +84,7 @@
             </ol>
             <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="exec-paid-scale-high">€1,000bn</span></p>
           </div>
-          <p class="card-caption">Three figures from the same final accounts, on the same scale from zero. Highlighted, payments against current-year appropriations: the year’s spending paid in that same year. The difference is a portal calculation.</p>
+          <p class="card-caption">Three figures from the same final accounts, on the same scale from zero. The highlighted bar shows the year’s spending paid in that same year (payments against current-year appropriations). The difference is a portal calculation.</p>
           <details class="card-details" id="pagato-dettagli">
             <summary>Details, method and source</summary>
             <div class="card-details-body"><p>Sums of the chapters of the spending accounts (BDAP), columns “Previsioni Iniziali CP”, “Previsioni Definitive CP” and “Pagato CP”, for every economic category except the repayment of financial liabilities (category 61), as everywhere on the site. The <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a> is the budget law plus the changes decided during the year. Between authorisation and payment there is the <a class="term-link" href="/en/vocabolario#impegno">commitment</a>; amounts <a class="term-link" href="/en/vocabolario#pagato">paid</a> against current-year appropriations concern that year’s spending. The difference between authorised and paid is taken on the two printed figures, so mental subtraction adds up.</p><p data-lead="exec-paid-residuals">Besides payments against current-year appropriations, in 2025 the State paid €40.3bn of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.</p><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Spending accounts by chapter, original CSV (BDAP)&nbsp;↗</a></p></div>
@@ -118,7 +118,7 @@
           <h2 id="categorie-title">Where are payments above or below the initial budget?</h2>
           <article class="analysis-card step-card" aria-labelledby="categorie-title">
             <div class="playground-answer"><div><span data-lead="exec-cat-label">Tax refunds to taxpayers: paid during the year minus the initial budget, 2025</span><b data-lead="exec-cat-value">+€8.0bn</b><small data-lead="exec-cat-note">The largest shortfall is in the category “Money passed on to Regions, Municipalities and other public bodies”: €31.2 billion below the initial budget. 7 of 20 categories paid more than the initial budget, 13 less.</small></div></div>
-            <p class="card-callout" data-lead="exec-cat-callout">Here the comparison is with the initial budget, voted before the year begins; the other questions use the final authorisation, which includes the year’s changes. Paying more than the initial budget does not mean exceeding the final ceiling: in 2025 none of the 20 categories paid more than its final authorisation. A difference, on its own, does not show waste or savings.</p>
+            <p class="card-callout" data-lead="exec-cat-callout">Here we use the initial budget; the other questions use the final budget, updated during the year. Paying more than the initial budget does not mean exceeding the final ceiling: in 2025 none of the 20 categories paid more than its final authorisation. A difference, on its own, does not show waste or savings.</p>
             <div class="chart-panel">
               <h3 data-lead="exec-cat-title">Paid minus the initial budget, by category, 2025, € billion: the 8 largest differences of 20</h3>
               <p class="bar-reference-note">Left of zero, the categories that paid less than the initial budget; right of zero, those that paid more. Same scale for every row.</p>
@@ -199,7 +199,7 @@
       </section>
     </main>
 
-    <footer data-footer><p>Spending by chapter and revenue by article from the General State final accounts, published by the Ministry of Economy and Finance (MEF) on BDAP, the public administration database. Sums, shares and differences are portal calculations, stated as such.</p><nav class="footer-links" data-static-links><a href="/en/vocabolario">Glossary</a><a href="/en/catalogo">Data sources</a><a href="/en/catalogo#atlante">Atlas of the systems</a><a href="/en/catalogo#copertura">What the data measure</a></nav></footer>
+    <footer data-footer><p>Spending by chapter and revenue by article from the Rendiconto generale dello Stato, published by the Ministero dell’Economia e delle Finanze (MEF) on BDAP, the public administration database. Sums, shares and differences are portal calculations, stated as such.</p><nav class="footer-links" data-static-links><a href="/en/vocabolario">Glossary</a><a href="/en/catalogo">Data sources</a><a href="/en/catalogo#atlante">Atlas of the systems</a><a href="/en/catalogo#copertura">What the data measure</a></nav></footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the final accounts. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
@@ -222,6 +222,7 @@
         "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
+        "/csv.js",
         "/echarts.js",
         "/errors.js",
         "/execution-model.js",
@@ -233,7 +234,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

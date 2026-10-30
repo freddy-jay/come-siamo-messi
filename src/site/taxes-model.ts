@@ -175,7 +175,7 @@ function highest(bands: readonly TaxBand[], value: (band: TaxBand) => number | n
 
 // --- Le scritte della pagina ------------------------------------------------------------------------
 function leadSentence(t: Translate, words: TaxWords, figures: TaxFigures): string {
-  return t`Nelle dichiarazioni relative al ${figures.taxYear} risultano ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta su ${words.billions(figures.total.incomeNetOfFlatTax)}\u00a0miliardi di reddito complessivo al netto della cedolare secca. Il rapporto è circa ${words.one.format(figures.ratio)}\u00a0euro di IRPEF ogni 100\u00a0euro di reddito. È un rapporto fra totali, non l’aliquota di ogni contribuente.`;
+  return t`Per il ${figures.taxYear} risultano circa ${words.one.format(figures.ratio)}\u00a0euro di IRPEF netta dichiarata ogni 100\u00a0euro di reddito complessivo, esclusi gli affitti tassati a parte. Sono ${words.billions(figures.total.netTax)}\u00a0miliardi di imposta su ${words.billions(figures.total.incomeNetOfFlatTax)}\u00a0miliardi di reddito: un rapporto fra totali, non la percentuale dovuta da ciascuno.`;
 }
 
 function totalsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<string, string> {

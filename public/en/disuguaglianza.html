@@ -19,14 +19,14 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>How far apart are high and low incomes? Inequality and risk of poverty · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -75,7 +75,7 @@
         <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
           <p class="thread-question">Question 1 of 4</p>
           <div class="playground-answer"><div><span data-lead="ineq-ratio-label">S80/S20 ratio in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-ratio-value">5.13 times</b><small data-lead="ineq-ratio-note">In the EU-27 the ratio is 4.62. Italy ranks 6th of 27 EU countries, from the highest ratio: a ranking calculated by the portal.</small></div></div>
-          <p class="card-callout">S80/S20 compares the total income of two groups, each made up of 20% of people: the one with the highest incomes (S80) and the one with the lowest (S20). It is not the income of people at the 80th and 20th percentiles.</p>
+          <p class="card-callout">S80/S20 divides the total income of the richest 20% by that of the poorest 20%. It compares two groups of people, not two people picked at a point in the ranking.</p>
           <div class="chart-panel">
             <h3 data-lead="ineq-ratio-title">S80/S20 ratio, 2025 survey (2024 incomes)</h3>
             <ol class="bar-rows answer-bars" aria-label="S80/S20 ratio of Italy and the EU-27 in the same survey, on a scale that starts at zero">
@@ -98,7 +98,7 @@
           <h2 id="storia-title">Is this gap getting smaller?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
             <div class="playground-answer"><div><span data-lead="ineq-history-label">Estimated mean of the poorest fifth, current euros, 2013 and 2024 incomes</span><b data-lead="ineq-history-value">€6,091 → €9,379</b><small data-lead="ineq-history-note">From the 2014 survey to the 2025 one the S80/S20 ratio fell from 5.78 to 5.13. Over the same period the estimated mean of the poorest fifth rose by 54%; that of the richest rose by 37%, from €35,201 to €48,396. In the first EU-SILC survey, in 2004, the ratio was 5.62.</small></div></div>
-            <p class="card-callout" data-lead="ineq-history-callout">The quintile means are portal estimates, not amounts published by Eurostat: national mean income × 5 × the quintile’s share ÷ 100. The poorest fifth’s share went from 6.8% to 7.5%, the richest fifth’s from 39.3% to 38.7%: shares rounded to one decimal make the estimates approximate. They are current euros, not adjusted for inflation: a rise in euros does not by itself measure purchasing power.</p>
+            <p class="card-callout" data-lead="ineq-history-callout">The means are portal estimates based on rounded Eurostat shares, so they are approximate. They are current euros, not adjusted for inflation: an increase does not always mean being able to buy more. Formula and data are in the details.</p>
             <div class="chart-panels">
               <div class="chart-panel" aria-busy="true">
                 <h3>S80/S20 ratio, by survey year</h3>
@@ -117,7 +117,7 @@
                 </details>
               </div>
             </div>
-            <p class="card-caption">Two charts, two scales: on the left the ratio published by Eurostat, on the right the means estimated by the portal. Where a value is missing there is no line, because a missing value is not a zero. The charts describe the values, not their causes.</p>
+            <p class="card-caption">Two charts, two scales: one shows the ratio published by Eurostat, the other the means estimated by the portal. Where a value is missing there is no line, because a missing value is not a zero. The charts describe the values, not their causes.</p>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, ilc_di11 (S80/S20 ratio), ilc_di03 (Italy’s mean equivalised disposable income, age TOTAL, sex T, MEAN_EI, in euros) and ilc_di01 (share of income of the poorest fifth, QU1, and of the richest, QU5, SHARE). The portal estimates a fifth’s mean as national mean × 5 × share ÷ 100: shares are published with one decimal, so the estimates are approximate and are nobody’s lowest or highest income. The answer compares the latest survey with the one eleven years earlier; the charts show the whole EU-SILC series, from the first survey in 2004. Each survey measures the previous year’s income: that is why the second chart runs by income year. Current euros, not revalued.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di03&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
@@ -129,7 +129,7 @@
           <h2 id="quinti-title">How is €100 of income divided?</h2>
           <article class="analysis-card step-card" aria-labelledby="quinti-title">
             <div class="playground-answer"><div><span data-lead="ineq-shares-label">To the richest fifth, out of every €100 of income, 2025 survey (2024 incomes)</span><b data-lead="ineq-shares-value">€38.7</b><small data-lead="ineq-shares-note">To the poorest fifth €7.5. Each fifth is a fifth of the people, sorted by income; the five published shares add up to 100.0.</small></div></div>
-            <p class="card-callout">“Out of €100” is a way of reading the shares: the country’s whole equivalised disposable income becomes a total of 100 euros, and each row says how many go to one fifth of the people. It is not €100 per person, nor a wage.</p>
+            <p class="card-callout">Imagine the country’s total income as €100. Each row shows how much goes to a group containing 20% of people. It is not €100 per person or a wage.</p>
             <div class="chart-panel">
               <h3 data-lead="ineq-shares-title">Out of €100 of equivalised disposable income, 2025 survey (2024 incomes)</h3>
               <ol class="bar-rows answer-bars" aria-label="Share of equivalised disposable income of each of the five fifths of Italy’s population, in euros out of 100, on a scale that starts at zero">
@@ -153,7 +153,7 @@
           <h2 id="poverta-title">How many people are at risk of poverty?</h2>
           <article class="analysis-card step-card" aria-labelledby="poverta-title">
             <div class="playground-answer"><div><span data-lead="ineq-poverty-label">People below the at-risk-of-poverty threshold in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-poverty-value">18.6%</b><small data-lead="ineq-poverty-note">In the EU-27, 16.3%. In Italy the threshold for a single adult was €13,237 a year. For two adults with two children under 14 it was €27,798: the threshold changes with the household.</small></div></div>
-            <p class="card-callout">The threshold is 60% of the country’s <a class="term-link" href="/en/vocabolario#mediana">median</a> income (that of the person in the middle): it signals a low income compared with others, does not by itself measure living conditions, and each country has its own. It is not absolute poverty.</p>
+            <p class="card-callout">Each country has its own threshold: 60% of <a class="term-link" href="/en/vocabolario#mediana">median</a> income, that of the person in the middle of the ranking. It measures low income compared with others, not absolute poverty or all living conditions.</p>
             <div class="chart-panels">
               <div class="chart-panel" aria-busy="true">
                 <h3>People below the threshold, % of the population</h3>
@@ -228,7 +228,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

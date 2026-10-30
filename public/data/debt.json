@@ -1,9 +1,9 @@
 {
   "source": {
     "label": "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano, interessi passivi della PA",
-    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
+    "note": "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione. Stock (gov_10dd_edpt1) e composizioni (gov_10dd_ggd) sono pubblicati separatamente: i totali possono differire dopo una revisione; ogni composizione è verificata sul totale della propria pubblicazione.",
     "url": "https://ec.europa.eu/eurostat/databrowser/",
-    "retrievedAt": "2026-09-30T15:53:49.987Z",
+    "retrievedAt": "2026-10-29T22:07:59.007Z",
     "datasets": [
       {
         "id": "stockEuro",
@@ -16,6 +16,12 @@
         "code": "gov_10dd_edpt1",
         "label": "Debito pubblico, quota sul PIL",
         "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10dd_edpt1/A.PC_GDP.S13.GD.IT?format=SDMX-CSV"
+      },
+      {
+        "id": "compositionTotal",
+        "code": "gov_10dd_ggd",
+        "label": "Totale del debito nella pubblicazione delle composizioni",
+        "apiUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10dd_ggd/A.GD.S1_S2.S13.TOTAL.MIO_EUR.IT?format=SDMX-CSV"
       },
       {
         "id": "instrumentSecurities",
@@ -194,82 +200,111 @@
     {
       "year": 2010,
       "euro": 1921443500000,
-      "gdpShare": 118.8
+      "gdpShare": 118.9
     },
     {
       "year": 2011,
       "euro": 1974407500000,
-      "gdpShare": 119.1
+      "gdpShare": 119.3
     },
     {
       "year": 2012,
       "euro": 2055839800000,
-      "gdpShare": 125.9
+      "gdpShare": 126.1
     },
     {
       "year": 2013,
       "euro": 2137704900000,
-      "gdpShare": 131.9
+      "gdpShare": 132
     },
     {
       "year": 2014,
       "euro": 2205114100000,
-      "gdpShare": 134.8
+      "gdpShare": 135
     },
     {
       "year": 2015,
-      "euro": 2241939600000,
-      "gdpShare": 134.8
+      "euro": 2242020300000,
+      "gdpShare": 135
     },
     {
       "year": 2016,
-      "euro": 2288631100000,
-      "gdpShare": 134.2
+      "euro": 2288716400000,
+      "gdpShare": 134.5
     },
     {
       "year": 2017,
-      "euro": 2333136600000,
-      "gdpShare": 133.7
+      "euro": 2333221600000,
+      "gdpShare": 134
     },
     {
       "year": 2018,
-      "euro": 2385736400000,
-      "gdpShare": 134.2
+      "euro": 2385769600000,
+      "gdpShare": 134.5
     },
     {
       "year": 2019,
-      "euro": 2415645600000,
-      "gdpShare": 133.9
+      "euro": 2415545900000,
+      "gdpShare": 134.2
     },
     {
       "year": 2020,
-      "euro": 2578177300000,
-      "gdpShare": 154.4
+      "euro": 2578064800000,
+      "gdpShare": 154.7
     },
     {
       "year": 2021,
-      "euro": 2686742900000,
-      "gdpShare": 145.8
+      "euro": 2686753000000,
+      "gdpShare": 146.1
     },
     {
       "year": 2022,
-      "euro": 2764481200000,
+      "euro": 2764638200000,
       "gdpShare": 138.4
     },
     {
       "year": 2023,
-      "euro": 2869976200000,
-      "gdpShare": 133.9
+      "euro": 2870272500000,
+      "gdpShare": 134
     },
     {
       "year": 2024,
-      "euro": 2967004100000,
-      "gdpShare": 134.7
+      "euro": 2967832900000,
+      "gdpShare": 134.3
+    },
+    {
+      "year": 2025,
+      "euro": 3097093300000,
+      "gdpShare": 136.7
+    }
+  ],
+  "compositionTotals": [
+    {
+      "year": 2020,
+      "euro": 2578177300000
+    },
+    {
+      "year": 2021,
+      "euro": 2686742900000
+    },
+    {
+      "year": 2022,
+      "euro": 2764481200000
+    },
+    {
+      "year": 2023,
+      "euro": 2869976200000
+    },
+    {
+      "year": 2024,
+      "euro": 2967004100000
     },
     {
       "year": 2025,
       "euro": 3095887600000,
-      "gdpShare": 137.1
+      "flags": {
+        "euro": "p"
+      }
     }
   ],
   "instruments": [

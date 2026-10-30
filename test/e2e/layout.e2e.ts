@@ -11,16 +11,13 @@ const LAYOUT_WIDTHS = [390, 820, 1280, 1440] as const;
 
 for (const width of LAYOUT_WIDTHS) {
   for (const entry of SITE_PAGES) {
-    check(run, "SITO-73", `${entry.path} a ${width} px: nessuna fascia vuota oltre il 20% della scheda o 200 px`, async ({ open }) => {
+    check(run, ["SITO-73", "SITO-74"], `${entry.path} a ${width} px: nessuna fascia vuota o cifra ripetuta oltre i limiti`, async ({ open }) => {
       const page = await open(entry.path, { width, height: HEIGHTS[width] });
       const broken = (await deadSpace(page)).filter(card => !card.ok);
       assert.deepEqual(
         broken.map(card => `${card.card} ${card.width}×${card.height}: ${card.emptyPx} px vuoti (${card.emptyPct}%), ${card.where}`),
         []
       );
-    });
-    check(run, "SITO-74", `${entry.path} a ${width} px: nessuna cifra compare più di due volte nella stessa scheda`, async ({ open }) => {
-      const page = await open(entry.path, { width, height: HEIGHTS[width] });
       const repeated = await repeatedFigures(page);
       assert.deepEqual(
         repeated.map(item => `${item.card}: «${item.figure}» ×${item.count}`),

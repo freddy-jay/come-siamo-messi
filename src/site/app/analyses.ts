@@ -2,6 +2,7 @@
 // pubbliche, territori, sanità e famiglie. Le prime cinque stanno nel mazzo "Tocca a te";
 // opere, territori e sanità sono approfondimenti raggiungibili solo da collegamento.
 
+import { hasUnavailableDeepDetails } from "../budget-items.ts";
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
 import type {
@@ -360,7 +361,7 @@ function netTaxGroups(taxGroups: Readonly<Record<string, readonly AccountDetailI
 }
 
 function taxItems(row: StateAccountRow): TaxItem[] {
-  const items = netTaxGroups(row.deepDetails.taxRevenue).sort((a, b) => b.value - a.value);
+  const items = hasUnavailableDeepDetails(row, ["taxRevenue"]) ? [] : netTaxGroups(row.deepDetails.taxRevenue).sort((a, b) => b.value - a.value);
   if (items.length) return items;
   return row.details.taxRevenue.map(item => ({ key: item.code, ...item }));
 }

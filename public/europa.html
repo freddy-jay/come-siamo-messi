@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/europe.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -76,7 +76,7 @@
         <article class="analysis-card thread-card" id="spesa-ue" aria-labelledby="europa-title">
           <p class="thread-question">Domanda 1 di 3</p>
           <div class="playground-answer"><div><span data-lead="eu-level-label">Spesa pubblica in Italia in rapporto al PIL, 2024</span><b data-lead="eu-level-value">50,4%</b><small data-lead="eu-level-note">Nell’UE-27 il 48,8%: l’Italia è 1,6 punti percentuali sopra. 4 degli altri 26 paesi hanno una quota più alta.</small></div></div>
-          <p class="card-callout">È la spesa di tutte le amministrazioni pubbliche, non quella del bilancio dello Stato che il sito mostra nelle altre pagine: perimetro e regole sono diversi, e una non sostituisce l’altra. Una quota più alta non dice nulla sulla qualità o sull’efficienza dei servizi.</p>
+          <p class="card-callout">Qui contano Stato, regioni, comuni ed enti di previdenza insieme. Il bilancio dello Stato nelle altre pagine segue regole diverse e copre solo una parte di questa spesa. Spendere di più sul PIL non significa avere servizi migliori.</p>
           <div class="chart-panel">
             <h3 data-lead="eu-level-title">Spesa pubblica, % del PIL, 2024: 7 paesi su 27 e l’UE-27</h3>
             <p class="bar-reference-note" data-lead="eu-level-selection">Nel grafico: la quota più alta (Finlandia) e la più bassa (Irlanda), Francia, Germania e Spagna, l’Italia e i paesi più vicini all’Italia in classifica (Belgio), con l’UE-27 al suo posto. Tutti i 27 paesi sono nella tabella dei dettagli.</p>
@@ -114,7 +114,7 @@
                 <div class="card-details-body" data-europe-table="history"></div>
               </details>
             </div>
-            <p class="card-caption">Quote pubblicate da Eurostat; il conteggio degli anni e le differenze in punti sono calcoli del portale, sui valori a un decimale: alla pari non conta come sopra. Dove manca un dato la linea non c’è, perché un dato mancante non è uno zero.</p>
+            <p class="card-caption">Quote di Eurostat; anni e differenze in punti calcolati dal portale sui valori a un decimale. Gli anni alla pari non contano come sopra. Dove manca un dato la linea si interrompe: non è uno zero.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Stessa serie Eurostat (gov_10a_exp, TE, S13, PC_GDP), anno per anno. Il portale conta gli anni in cui ci sono il dato italiano e quello dell’UE-27, e fra questi quelli in cui la quota italiana era più alta; nessun anno è interpolato. Dove Eurostat segna una discontinuità nella serie («b») la linea si interrompe e il punto resta. Il grafico descrive i valori, non le loro cause.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10a_exp&nbsp;↗</a></p></div>
@@ -196,7 +196,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

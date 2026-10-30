@@ -176,7 +176,10 @@ void test("catalogo e atlante stanno nella pagina dedicata, non in home", async 
   const catalog = await readFile(new URL("../public/catalogo.html", import.meta.url), "utf8");
   assert.match(catalog, /id="dataset-grid"/);
   assert.match(catalog, /id="atlas-grid"/);
-  assert.match(catalog, /id="retrieved-at"/);
+  // Nel catalogo A2 la lettura è dichiarata per ciascuno snapshot, non come data unica.
+  assert.match(catalog, /id="controllo"/);
+  assert.match(catalog, /Fonte, data di lettura e pagine/);
+  assert.match(catalog, /Letto il \d/);
   assert.match(catalog, /id="dataset-dialog"/);
 });
 
@@ -249,14 +252,22 @@ void test("le rettifiche tra file MEF nel dettaglio entrate tributarie riconcili
   }
 });
 
-void test("la serie IRPEF resta semanticamente continua oltre il cambio di classificazione", async () => {
+void test("il dettaglio IRPEF assente non viene pubblicato come completo oltre il cambio di classificazione", async () => {
   const account = await readStateAccount();
-  const irpef = (year: number) => account.series.find(item => item.year === year)?.deepDetails.taxRevenue["1"]?.find(item => item.code === "irpef");
-
-  assert.equal(irpef(2022)?.label, "Imposta sul reddito delle persone fisiche");
-  assert.equal(irpef(2023)?.label, "Imposta sul reddito delle persone fisiche");
-  // ?? 0 solo per il tipo: se irpef(anno) manca, il confronto resta falso come nell'originale
-  // (undefined > N è già falso in JS), senza far lanciare l'assert prima del previsto.
-  assert.ok((irpef(2022)?.value ?? 0) > 100_000_000_000);
-  assert.ok((irpef(2023)?.value ?? 0) > 100_000_000_000);
+  for (const year of [2022, 2023]) {
+    const row = must(
+      account.series.find(item => item.year === year),
+      `rendiconto ${year}`
+    );
+    assert.equal(row.deepDetailsUnavailable?.taxRevenue?.["1"], "missing-source-values");
+    assert.equal(row.deepDetails.taxRevenue["1"], undefined);
+    assert.ok(row.actual.taxRevenue > 100_000_000_000);
+  }
+  const latest = must(account.series.at(-1), "ultimo rendiconto");
+  const irpef = must(
+    latest.deepDetails.taxRevenue["1"]?.find(item => item.code === "irpef"),
+    "IRPEF ultimo rendiconto"
+  );
+  assert.equal(irpef.label, "Imposta sul reddito delle persone fisiche");
+  assert.ok(irpef.value > 100_000_000_000);
 });

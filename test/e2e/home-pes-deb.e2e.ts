@@ -25,12 +25,14 @@ import {
   waitForData,
   toggleEuroSwitch,
   euroSwitchChecked,
-  valueSwitch
+  valueSwitch,
+  delayRequests
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
   isAnalysesSnapshot,
   isDebtSnapshot,
+  isInflationSnapshot,
   isStateAccountSnapshot,
   type AnalysesSnapshot,
   type DebtSnapshot,
@@ -50,6 +52,7 @@ async function readSnapshot<T>(name: string, guard: (value: unknown) => value is
 const analyses: AnalysesSnapshot = await readSnapshot("analyses", isAnalysesSnapshot);
 const debt: DebtSnapshot = await readSnapshot("debt", isDebtSnapshot);
 const stateAccount: StateAccountSnapshot = await readSnapshot("state-account", isStateAccountSnapshot);
+const inflation = await readSnapshot("inflation", isInflationSnapshot);
 
 // ─── Come si scrivono i numeri (SITO-34, SITO-35) ────────────────────────────────────────────
 
@@ -212,7 +215,7 @@ check(
     ]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0);
     assert.equal(await page.locator("main [data-value-mode], main .euro-switch").count(), 0);
-    assert.equal(await page.locator("main nav.budget-path").count(), 1);
+    assert.equal(await page.locator("nav.budget-path").count(), 1);
   }
 );
 
@@ -252,7 +255,7 @@ check(run, "PES-20", "domanda 3: le otto differenze più grandi, pagato meno bil
   const callout = await textOf(card.locator(".card-callout"));
   assert.match(callout, /bilancio iniziale/);
   if (over === 0) assert.match(callout, /nessuna delle \d+ categorie ha pagato più della sua autorizzazione definitiva/);
-  await card.locator(":scope > details.card-details > summary").click();
+  await openCardDetails(page, card);
   await waitForData(page);
   assert.equal(await card.locator('[data-execution-table="categories"] tbody tr').count(), spendingCategories.length);
 });
@@ -267,6 +270,7 @@ check(run, "PES-21", "domanda 4: i titoli I, II e III, senza i prestiti, con ris
   );
   const collected = titles.reduce((sum, item) => sum + item.collected, 0);
   assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), billions(collected));
+  await openCardDetails(page, card);
   assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
 });
 
@@ -291,7 +295,7 @@ check(
       .sort((a, b) => a.gap - b.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
       .map(item => signedBn(item.gap));
     assert.deepEqual(await card.locator(".gap-row-figure").allInnerTexts(), expected);
-    await card.locator(":scope > details.card-details > summary").click();
+    await openCardDetails(page, card);
     await waitForData(page);
     assert.equal(await card.locator('[data-execution-table="taxTypes"] tbody tr').count(), types.length);
     const title = must(
@@ -347,7 +351,10 @@ check(run, "PES-13", "mai «ha speso» o «ha incassato» detti dell'autorizzato
   for (const lang of ["it", "en"] as const) {
     const page = await open(PES_PATH, { lang });
     const text = await pageText(page);
-    assert.doesNotMatch(text, /\bha speso\b|\bha incassato\b|\bhas spent\b|\bhas collected\b|\bspent\b/i, `testo ${lang}`);
+    // «Not money spent» è la distinzione richiesta, non un'affermazione di spesa effettiva.
+    if (lang === "en") assert.match(await textOf(page.locator(".home-source")), /not money spent/);
+    const claims = text.replace(/\bnot money spent\b/g, "");
+    assert.doesNotMatch(claims, /\bha speso\b|\bha incassato\b|\bhas spent\b|\bhas collected\b|\bspent\b/i, `testo ${lang}`);
     assert.doesNotMatch(text, BROKEN_WORDS, `testo ${lang}`);
   }
 });
@@ -711,7 +718,7 @@ check(run, "HOME-47", "le domande 2, 3 e 4 seguono nell'ordine, e la 2 e la 3 ri
   const counters = (await page.locator("main .thread-question").allTextContents()).map(normalizeText);
   assert.deepEqual(counters, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
   assert.equal(await textOf(page.locator("#dove-vanno-title")), `E dove vanno i ${num(HOME_SPENDING / 1e9, 1)}${NBSP}miliardi?`);
-  assert.equal(await textOf(page.locator("#da-dove-arrivano-title")), `E da dove arrivano i ${num(HOME_REVENUE / 1e9, 1)}?`);
+  assert.equal(await textOf(page.locator("#da-dove-arrivano-title")), `E da dove arrivano i ${num(HOME_REVENUE / 1e9, 1)}${NBSP}miliardi?`);
   assert.equal(await textOf(page.locator("#sempre-cosi-title")), "È sempre stato così?");
 });
 
@@ -785,6 +792,8 @@ check(
     assert.equal(await card.locator(".analysis-card-dark").count(), 1, "una scheda scura");
     assert.equal(await page.locator("main .analysis-card-dark").count(), 1, "una sola per pagina");
     const answer = card.locator('[data-lead="home-history-answer"]');
+    const caption = card.locator("[data-home-history-caption]");
+    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
     assert.equal(await textOf(answer), normalizeText(HOME_HISTORY));
     assert.doesNotMatch(await textOf(card), /covid|pandemia|crisi|guerra|crollo|perché|a causa/i, "cifre senza cause");
     const chart = card.locator("#home-history-chart");
@@ -798,8 +807,120 @@ check(
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", "«Rivalutato a oggi» scelto");
     assert.equal(await textOf(answer), normalizeText(HOME_HISTORY), "la frase resta quella come pubblicata");
     assert.notEqual(await chart.getAttribute("aria-label"), label, "il grafico è ridisegnato");
+    assert.match(await textOf(caption), /Grafico in euro del \d{4}, rivalutazione del portale con l’indice ISTAT/);
+    assert.match(await textOf(caption), /La frase in cima resta in euro dell’anno/);
+    await toggleEuroSwitch(valueSwitch(page));
+    await settle(page);
+    assert.equal(await chart.getAttribute("aria-label"), label, "il grafico torna ai valori pubblicati");
+    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
   }
 );
+
+for (const lang of ["it", "en"] as const) {
+  check(
+    run,
+    "DEB-14",
+    `debito (${lang}): forma e durata dichiarano i dati provvisori; il confronto con l’istruzione usa solo il rendiconto dello Stato`,
+    async ({ open }) => {
+      const page = await open(DEB_PATH, { width: 390, lang });
+      await page.locator("#debt-more > summary").click();
+      for (const [field, id] of [
+        ["instruments", "debt-instruments"],
+        ["maturity", "debt-maturity"]
+      ] as const) {
+        const row = must(debt[field].at(-1), field);
+        const caption = await textOf(page.locator(`[data-lead="${id}-caption"]`));
+        assert.ok(caption.includes(String(row.year)));
+        if (Object.values(row.flags ?? {}).includes("p")) assert.match(caption, lang === "it" ? /provvisori/ : /Provisional/);
+      }
+      const row = must(stateAccount.series.at(-1), "rendiconto");
+      const items = Object.values(row.deepDetails.currentSpending).flat().concat(Object.values(row.deepDetails.capitalSpending).flat());
+      const sum = (code: string): number => items.filter(item => item.code === code).reduce((total, item) => total + item.value, 0);
+      const comparison = page.locator("#debt-education");
+      const answer = await textOf(comparison.locator('[data-lead="debt-education-answer"]'));
+      for (const amount of [row.actual.interestSpending, sum("022") + sum("023"), sum("022"), sum("023")])
+        assert.ok(answer.includes(normalizeText(billions(amount, lang))), answer);
+      assert.ok(answer.includes(String(row.year)));
+      assert.match(answer, /Istruzione scolastica.*022.*Istruzione universitaria e formazione post-universitaria.*023/);
+      assert.match(
+        await textOf(comparison.locator(".card-caption")),
+        lang === "it" ? /Sono somme autorizzate, non pagamenti/ : /authorised amounts, not payments/
+      );
+      assert.equal(await comparison.locator("a[download]").getAttribute("href"), "/data/state-account.json");
+    }
+  );
+
+  check(run, "HOME-50", `home (${lang}): la didascalia segue le cifre della tabella in euro nominali e rivalutati`, async ({ open }) => {
+    const page = await open("/", { width: 1280, lang });
+    const card = page.locator("#sempre-cosi");
+    const answer = await textOf(card.locator('[data-lead="home-history-answer"]'));
+    const intro = await textOf(page.locator(".home-lead"));
+    await card.locator(".card-details > summary").click();
+    const row = must(
+      stateAccount.series.find(item => item.year === 2019),
+      "conto 2019"
+    );
+    const gap = row.actual.finalSpending - row.actual.finalRevenue;
+    const value = card
+      .locator(".card-table tbody tr")
+      .filter({ has: page.getByRole("rowheader", { name: "2019", exact: true }) })
+      .locator("td");
+    const caption = card.locator("[data-home-history-caption]");
+    assert.equal(await textOf(value), normalizeText(billions(gap, lang)));
+    const publishedCaption = await textOf(caption);
+    await toggleEuroSwitch(valueSwitch(page));
+    await settle(page);
+    const factor = must(inflation.index[String(inflation.latestYear)], "indice base") / must(inflation.index["2019"], "indice 2019");
+    assert.equal(await textOf(value), normalizeText(billions(gap * factor, lang)), "la tabella mostra l'importo rivalutato");
+    assert.match(await textOf(caption), new RegExp(String(inflation.latestYear)));
+    assert.match(await textOf(caption), lang === "it" ? /rivalutazione del portale con l’indice ISTAT/ : /revalued by the portal with the ISTAT price index/);
+    assert.equal(await textOf(card.locator('[data-lead="home-history-answer"]')), answer);
+    assert.equal(await textOf(page.locator(".home-lead")), intro);
+    await toggleEuroSwitch(valueSwitch(page));
+    await settle(page);
+    assert.equal(await textOf(value), normalizeText(billions(gap, lang)));
+    assert.equal(await textOf(caption), publishedCaption);
+  });
+
+  check(
+    run,
+    "SITO-75",
+    `debito (${lang}): confronto condiviso con ancora e libreria ritardata, poi ricarica; solo i parametri legacy vengono rimossi`,
+    async ({ open }) => {
+      const path = "/debito-pubblico?da.debt-history-euro=2019&a.debt-history-euro=2025#sempre-cosi";
+      const page = await open(path, {
+        width: 1280,
+        lang,
+        prepare: target => delayRequests(target, url => url.pathname.endsWith("/echarts.min.js"), 1200)
+      });
+      const chart = page.locator("#debt-history-euro");
+      await chart.scrollIntoViewIfNeeded();
+      await chart.locator("svg").first().waitFor({ state: "attached" });
+      const panel = page.locator("#sempre-cosi .chart-panel").first().locator(".timeline-compare");
+      for (const reload of [false, true]) {
+        if (reload) {
+          await page.reload();
+          await chart.scrollIntoViewIfNeeded();
+          await chart.locator("svg").first().waitFor({ state: "attached" });
+        }
+        await panel.waitFor({ state: "visible" });
+        assert.match(await textOf(panel), /^2019 → 2025/);
+        assert.equal(new URL(page.url()).searchParams.get("da.debt-history-euro"), "2019");
+        assert.equal(new URL(page.url()).searchParams.get("a.debt-history-euro"), "2025");
+      }
+      const legacy = await open("/debito-pubblico?scene=stock&anno=2019&voce=loans&da.debt-history-euro=2019&a.debt-history-euro=2025&keep=1", {
+        width: 1280,
+        lang
+      });
+      await legacy.waitForFunction(() => window.location.hash === "#quanto-debito");
+      const url = new URL(legacy.url());
+      assert.equal(url.searchParams.get("keep"), "1");
+      assert.equal(url.searchParams.get("da.debt-history-euro"), "2019");
+      assert.equal(url.searchParams.get("a.debt-history-euro"), "2025");
+      for (const key of ["scene", "anno", "voce"]) assert.equal(url.searchParams.has(key), false);
+    }
+  );
+}
 
 check(run, "HOME-32", "sul grafico della scheda scura trascinare da un anno a un altro apre il confronto, Esc lo chiude", async ({ open }) => {
   const page = await open("/", HOME_DESKTOP);

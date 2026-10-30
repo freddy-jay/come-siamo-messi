@@ -74,9 +74,9 @@ void test("Domanda 1: Italia e UE-27 sull'ultimo anno che hanno tutte e due", as
   assert.equal(roundedLimit([3.2, 2.7]), 4);
   assert.equal(roundedLimit([]), 1);
   const texts = must(taxBurdenTexts(italian, "it-IT", data), "scritte");
-  assert.match(must(texts["tax-lead"], "frase"), new RegExp(`^Nel ${level.year} imposte e contributi sociali erano`));
-  assert.match(must(texts["tax-lead"], "frase"), /prodotto interno lordo \(PIL\)/);
-  assert.match(must(texts["tax-lead"], "frase"), /non l’aliquota pagata da una singola persona/);
+  assert.match(must(texts["tax-burden-lead"], "frase"), new RegExp(`^Nel ${level.year} imposte e contributi sociali erano`));
+  assert.match(must(texts["tax-burden-lead"], "frase"), /prodotto interno lordo \(PIL\)/);
+  assert.match(must(texts["tax-burden-lead"], "frase"), /non le tasse pagate da ciascuno/);
 });
 
 void test("Domanda 2: gli anni sotto l'UE-27 si contano sui soli anni con tutti e due i dati, senza interpolare", async () => {
@@ -199,7 +199,7 @@ void test("la pagina /pressione-fiscale apre con la risposta e ha le cinque doma
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: l'h1 è la domanda del menu`);
-    assert.match(html, /<b id="pressione-fiscale-intro-answer" data-lead="tax-lead">[^<]*\d[^<]*<\/b>/, `${page}: la risposta già nell'HTML`);
+    assert.match(html, /<b id="pressione-fiscale-intro-answer" data-lead="tax-burden-lead">[^<]*\d[^<]*<\/b>/, `${page}: la risposta già nell'HTML`);
     assert.equal((html.match(/class="thread-question"/g) ?? []).length, 5, `${page}: cinque domande numerate`);
     const order = ["pressione-fiscale-intro-answer", "livello", "storia", "paesi", "governi", "imprese"].map(id => html.indexOf(`id="${id}"`));
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);

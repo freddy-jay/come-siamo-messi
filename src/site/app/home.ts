@@ -1050,7 +1050,13 @@ function renderAccountDetail(ctx: AppContext, id: AccountDetailId): void {
   // Stato" dove non c'è un ripartito: sono proprio le due voci che si leggono come soldi
   // spesi e soldi mancati davvero, quindi la nota lì serve di più, non di meno.
   const aggregate = breakdownItems.find(isAggregateRow);
+  const breakdownGroup = breakdownKey(id);
+  const missingSourceValues =
+    breakdownGroup !== null &&
+    state.accountChild?.parentId === id &&
+    row.deepDetailsUnavailable?.[breakdownGroup]?.[state.accountChild.code] === "missing-source-values";
   const boundaryNote = [
+    missingSourceValues ? t`Dettaglio non disponibile: il file MEF contiene importi mancanti. Il totale della voce resta quello pubblicato.` : "",
     t`Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.`,
     items.length && !singleRow ? t`Le quote sono calcolate dal portale sul totale della voce aperta.` : "",
     aggregate
@@ -1420,7 +1426,10 @@ export function renderDriverPanel(ctx: AppContext): void {
   state.analysisYear = accounts.coverage.latestActualYear;
   const analysisYear = must(elements.analysisYear, "#analysis-year");
   analysisYear.innerHTML = [...accounts.series]
-    .filter((item, index) => index > 0 && missionValue(item, "025") > 0)
+    .filter((item, index) => {
+      const value = missionValue(item, "025");
+      return index > 0 && value !== null && value > 0;
+    })
     .reverse()
     .map(item => `<option value="${item.year}">${item.year}</option>`)
     .join("");

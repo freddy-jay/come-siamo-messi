@@ -71,7 +71,6 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },
   catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
   vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },
-  insights: { file: "src/site/app.ts", fn: "initializeInsights" },
   journey: { file: "src/site/app.ts", fn: "initializeJourney" },
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },

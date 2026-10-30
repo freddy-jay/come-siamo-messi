@@ -1,6 +1,4 @@
-// I conteggi dei contribuenti con le celle che il MEF non pubblica: una foglia piccola, senza DOM, che
-// leggono la pagina /redditi (income-model.ts) e la scheda dei redditi di /in-un-grafico
-// (insights-model.ts). Sta a parte perché /in-un-grafico non si porti dietro tutto il modello di /redditi.
+// Conteggi e intervalli delle classi MEF usati dalla distribuzione dei redditi.
 import type { IncomeSnapshot } from "./types.ts";
 
 // Un conteggio non è un numero solo ma un intervallo: dove la fonte non pubblica la cella il conteggio

@@ -19,25 +19,7 @@ import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import type {
-  EurostatFlags,
-  PensionCountry,
-  PensionCountryRow,
-  PensionExpenditureRow,
-  PensionReceiptsRow,
-  PensionsSnapshot,
-  PensionWorkersRow,
-  Translate
-} from "./types.ts";
-
-// --- Il rapporto di /in-un-grafico ------------------------------------------------------------------
-// Gli occupati divisi per i pensionati dello stesso anno (workersAndPensioners): la scheda di
-// /in-un-grafico lo dichiara calcolo del portale. Solo con tutti e due i numeri e i pensionati sopra zero.
-export function workersRatio(row: PensionWorkersRow): number | null {
-  const { employed, pensioners } = row;
-  if (employed === null || pensioners === null || !Number.isFinite(employed) || !Number.isFinite(pensioners) || pensioners <= 0) return null;
-  return employed / pensioners;
-}
+import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionExpenditureRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
 
 // --- Domanda 1: il peso sul PIL, Italia e UE-27 -----------------------------------------------------
 export interface WeightFigures {
@@ -302,9 +284,7 @@ function historyTexts(t: Translate, words: PensionsWords, history: HistoryFigure
       ? t`In Italia il peso è ${words.thePercent(last.value)} del PIL sia nel ${first.year} sia nel ${last.year}.`
       : t`In Italia il peso passa ${words.fromPercent(first.value)} del PIL nel ${first.year} ${words.toPercent(last.value)} nel ${last.year}.`;
   const peakText =
-    peak.year === last.year
-      ? t`Il ${last.year} è l’anno con la quota più alta.`
-      : t`Il valore più alto è nel ${peak.year}, ${words.percent(peak.value)}: una quota più alta può venire anche da un PIL più basso, non solo da pensioni più alte.`;
+    peak.year === last.year ? t`Il ${last.year} è l’anno con la quota più alta.` : t`Il massimo è nel ${peak.year}: ${words.percent(peak.value)}.`;
   const eu =
     history.euFirstYear === null
       ? ""
@@ -327,7 +307,7 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<s
     "pens-mix-label": t`Vecchiaia, superstiti e invalidità insieme, ${mix.year}`,
     "pens-mix-value": words.money(mix.covered),
     "pens-mix-note": t`Su un totale di ${words.money(mix.total)}, le tre categorie ufficiali ne coprono ${words.theShare(coveredShare)}; restano ${words.money(mix.rest)} che queste tre categorie non contengono.`,
-    "pens-mix-callout": t`Le tre categorie sono quelle che lo snapshot del portale riporta con il loro nome ufficiale ESSPROS. La loro somma (${words.money(mix.covered)}) e il resto rispetto al totale (${words.money(mix.rest)}) sono calcoli del portale: il resto non ha qui un nome ufficiale, e il portale non lo attribuisce a nessuna categoria.`,
+    "pens-mix-callout": t`Somma e resto sono calcoli del portale. Le tre categorie hanno i nomi ufficiali di Eurostat; al resto non attribuiamo una categoria.`,
     "pens-mix-title": t`Spesa per pensioni in Italia, ${mix.year}, miliardi di euro`,
     "pens-mix-total-value": words.money(mix.total),
     "pens-mix-scale-high": t`${words.integer.format(mixLimit(mix) / 1e9)}\u00a0mld\u00a0€`
@@ -388,7 +368,7 @@ function peopleTexts(t: Translate, locale: string, words: PensionsWords, people:
     "pens-people-label": t`Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, ${people.year}`,
     "pens-people-value": words.one.format(people.italy.perHundred),
     "pens-people-note": t`Il rapporto è ${listOf(t, others)}. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.`,
-    "pens-people-callout": `${t`I beneficiari sono le persone che al 31 dicembre ricevono almeno una pensione, contate una volta anche se ne ricevono più d’una, e possono vivere all’estero; gli occupati da 15 a 64 anni sono la media dei quattro trimestri dell’anno. Non sono lo stesso gruppo di persone: chi lavora e ha già una pensione è in tutti e due i conteggi, chi lavora dopo i 64 anni in nessuno. Il totale UE non è usato come riferimento: somma i dati dei paesi senza togliere chi può ricevere una pensione da due paesi.`} ${peopleFlagNote(t, locale, people)}`,
+    "pens-people-callout": `${t`I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi.`} ${peopleFlagNote(t, locale, people)}`,
     "pens-people-title": t`Beneficiari di pensione ogni 100 occupati da 15 a 64 anni, ${people.year}`,
     "pens-people-scale-high": words.tick.format(peopleLimit(people))
   };

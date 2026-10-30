@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -86,7 +86,7 @@
             </ol>
             <p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="exec-paid-scale-high">1.000 mld €</span></p>
           </div>
-          <p class="card-caption">Tre cifre dello stesso rendiconto, sulla stessa scala da zero. In primario il pagato in conto competenza: le spese di quell’anno pagate nello stesso anno. La differenza è un calcolo del portale.</p>
+          <p class="card-caption">Tre cifre dello stesso rendiconto, sulla stessa scala da zero. La barra in evidenza mostra le spese dell’anno pagate nello stesso anno («pagato in conto competenza»). La differenza è un calcolo del portale.</p>
           <details class="card-details" id="pagato-dettagli">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body"><p>Somme dei capitoli del rendiconto delle spese (BDAP), colonne «Previsioni Iniziali CP», «Previsioni Definitive CP» e «Pagato CP», per tutte le categorie economiche tranne il rimborso delle passività finanziarie (categoria 61), come nel resto del sito. La <a class="term-link" href="/vocabolario#previsione-definitiva">previsione definitiva</a> è la legge di bilancio più le variazioni decise durante l’anno. Fra autorizzazione e pagamento c’è l’<a class="term-link" href="/vocabolario#impegno">impegno</a>; il <a class="term-link" href="/vocabolario#pagato">pagato</a> in conto competenza riguarda le spese di quell’anno. La differenza fra autorizzato e pagato si fa sulle due cifre stampate, così la sottrazione a mente torna.</p><p data-lead="exec-paid-residuals">Oltre al pagato in conto competenza, nel 2025 lo Stato ha pagato 40,3 mld € di impegni presi negli anni precedenti (i residui): stanno fuori da questo confronto, che riguarda le spese di quell’anno.</p><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Rendiconto delle spese per capitolo, CSV originale (BDAP)&nbsp;↗</a></p></div>
@@ -120,7 +120,7 @@
           <h2 id="categorie-title">Dove i pagamenti superano o restano sotto il bilancio iniziale?</h2>
           <article class="analysis-card step-card" aria-labelledby="categorie-title">
             <div class="playground-answer"><div><span data-lead="exec-cat-label">Rimborsi d’imposta ai contribuenti: pagato nell’anno meno bilancio iniziale, 2025</span><b data-lead="exec-cat-value">+8,0 mld €</b><small data-lead="exec-cat-note">Lo scarto più grande in meno è nella categoria «Soldi girati a Regioni, Comuni e altri enti»: 31,2 miliardi sotto il bilancio iniziale. 7 categorie su 20 hanno pagato più del bilancio iniziale, 13 meno.</small></div></div>
-            <p class="card-callout" data-lead="exec-cat-callout">Qui il confronto è con il bilancio iniziale, votato prima che l’anno cominci; le altre domande usano l’autorizzazione definitiva, che comprende le variazioni dell’anno. Pagare più dell’iniziale non vuol dire avere superato il tetto finale: nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva. Uno scarto, da solo, non dice se c’è stato spreco o risparmio.</p>
+            <p class="card-callout" data-lead="exec-cat-callout">Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale: nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva. Uno scarto, da solo, non dice se c’è stato spreco o risparmio.</p>
             <div class="chart-panel">
               <h3 data-lead="exec-cat-title">Pagato meno bilancio iniziale, per categoria, 2025, miliardi di euro: le 8 differenze più grandi su 20</h3>
               <p class="bar-reference-note">A sinistra dello zero le categorie che hanno pagato meno del bilancio iniziale, a destra quelle che hanno pagato di più. Stessa scala per tutte le righe.</p>
@@ -224,6 +224,7 @@
         "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
+        "/csv.js",
         "/echarts.js",
         "/errors.js",
         "/execution-model.js",
@@ -234,7 +235,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

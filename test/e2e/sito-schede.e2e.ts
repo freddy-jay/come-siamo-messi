@@ -549,6 +549,7 @@ check(
     const card = page.locator(MONEY_SERIES.card);
     await openDetails(card);
     const chart = chartOf(page, MONEY_SERIES.card);
+    await keyYear(page, chart, 2019); // Un anno diverso dalla base ISTAT: nell’anno base il valore resta uguale.
     const nominal = (await chart.getAttribute("aria-valuetext")) ?? "";
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "false");
     await toggleEuroSwitch(valueSwitch(page));
@@ -570,14 +571,17 @@ check(run, "SITO-57", "la home con ?euro=oggi si apre già in «Rivalutato a ogg
   assert.equal(await page.locator('#value-mode-switch [data-value-mode="nominal"]').getAttribute("aria-pressed"), "false");
 });
 
-toConfirm(run, "SITO-57", "passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata", async ({ open, observe }) => {
+check(run, "SITO-57", "passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata", async ({ open }) => {
   const page = await open("/?euro=oggi", sizeFor(1280));
+  // Il marchio della home porta a #top: per cambiare davvero pagina si passa da Pensioni.
+  await page.locator('footer a[href="/pensioni"]').first().click();
+  await page.waitForURL(url => url.pathname === "/pensioni");
+  await waitForData(page);
+  assert.equal(new URL(page.url()).search, "", "la pagina di destinazione non eredita la rivalutazione");
   await page.locator("header.site-header a.brand").first().click();
-  await page.waitForURL(url => url.pathname === "/");
+  await page.waitForURL(url => url.pathname === "/" && url.search === "");
   await waitForData(page);
   const state = await euroSwitchChecked(valueSwitch(page));
-  observe("commutatore sull'altra pagina", state);
-  observe("indirizzo", page.url());
   assert.equal(state, "false");
 });
 

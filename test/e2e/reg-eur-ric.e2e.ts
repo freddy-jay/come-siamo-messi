@@ -259,7 +259,9 @@ check(
     );
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), `${regSigned(must(REG_RANKING[0], "primo").residual)} €`);
     const callout = plain(await card.locator(".card-callout").innerText());
-    for (const words of ["residenti", "trasferimenti fra regioni", "qualità dei servizi"]) assert.ok(callout.includes(words), `il riquadro dice: ${words}`);
+    assert.match(callout, /non dice quanto pagano e ricevono i residenti/);
+    assert.match(callout, /quanto passa fra regioni/);
+    assert.match(callout, /come funzionano i servizi/);
     // Una sola scala: la mezza barra di ogni riga è il valore sul limite scritto in cima.
     const limit = Math.abs(parseItalian(await card.locator(".gap-scale-ticks > span").last().innerText()));
     const halves = await card.locator(".gap-row-track").evaluateAll(tracks =>
@@ -288,7 +290,7 @@ check(run, "REG-07", "a 390 px tutti i 21 nomi e i 21 valori della classifica so
     figures.every(figure => /^[+−]?\d/.test(figure) && !figure.includes("-")),
     figures.join(" ")
   );
-  assert.deepEqual(await horizontalOverflow(page), []);
+  assert.equal((await horizontalOverflow(page)).overflows, false);
 });
 
 // Ogni territorio, scelto dal menu in italiano e in inglese: risposta, barre, titoli, storia, tabelle,
@@ -381,7 +383,7 @@ check(run, "REG-09", "la didascalia della classifica rimanda al Lazio; nei detta
 check(run, "REG-14", "le tabelle dei dettagli scorrono dentro il loro riquadro, senza allargare la pagina", async ({ open }) => {
   const page = await open(REG_PATH, FIRST_SCREEN);
   await openAllDetails(page);
-  assert.deepEqual(await horizontalOverflow(page), []);
+  assert.equal((await horizontalOverflow(page)).overflows, false);
   assert.ok((await page.locator("#residuo .card-table").count()) === 1);
 });
 
@@ -597,7 +599,9 @@ check(
     });
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
-    assert.match(plain(await callout.innerText()), /non quella del bilancio dello Stato/);
+    const scope = plain(await callout.innerText());
+    assert.match(scope, /Stato, regioni, comuni ed enti di previdenza insieme/);
+    assert.match(scope, /bilancio dello Stato.*regole diverse.*solo una parte/);
     await openCardDetails(page, "#spesa-ue");
     assert.equal(await card.locator('[data-europe-table="countries"] tbody tr').count(), 28, "i 27 paesi e, in fondo, l'UE-27");
   }
@@ -1016,7 +1020,7 @@ for (const width of WIDTHS) {
     const page = await open(WEALTH_PATH, { width, height: HEIGHTS[width] });
     await openAllDetails(page);
     await settle(page);
-    assert.deepEqual(await horizontalOverflow(page), []);
+    assert.equal((await horizontalOverflow(page)).overflows, false);
     assert.deepEqual(await consoleErrors(page), []);
   });
 }

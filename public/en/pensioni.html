@@ -19,14 +19,14 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>How much do pensions weigh? Pension spending in Italy and the EU · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -98,7 +98,7 @@
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">How has this share changed?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="pens-history-label">Pension spending in Italy, % of GDP, 1995 and 2024</span><b data-lead="pens-history-value">13.37 → 15.85%</b><small data-lead="pens-history-note">In Italy the share goes from 13.37% of GDP in 1995 to 15.85% in 2024. The highest value is in 2020, 17.57%: a higher share can also come from lower GDP, not only from higher pensions. Since 2008, the first year with EU-27 data, Italy is above the EU-27 in all 17 years.</small></div></div>
+            <div class="playground-answer"><div><span data-lead="pens-history-label">Pension spending in Italy, % of GDP, 1995 and 2024</span><b data-lead="pens-history-value">13.37 → 15.85%</b><small data-lead="pens-history-note">In Italy the share goes from 13.37% of GDP in 1995 to 15.85% in 2024. The peak was in 2020: 17.57%. Since 2008, the first year with EU-27 data, Italy is above the EU-27 in all 17 years.</small></div></div>
             <p class="card-callout">A share of GDP rises when pensions grow, but also when GDP falls: on its own the ratio does not separate the two.</p>
             <div class="chart-panel" aria-busy="true">
               <h3>Pension spending as % of GDP, Italy and EU-27</h3>
@@ -108,7 +108,7 @@
                 <div class="card-details-body" data-pensions-table="history"></div>
               </details>
             </div>
-            <p class="card-caption">Annual points published by Eurostat, not interpolated; the axis starts at zero. The EU-27 data start later than Italy’s: where a value is missing there is no line, because missing data is not a zero. The chart describes the values, not their causes.</p>
+            <p class="card-caption">Annual Eurostat data, with no estimates for missing years. The EU-27 series starts later: gaps are not zeros. The axis starts at zero; the chart does not explain why values changed.</p>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Eurostat, spr_exp_pens, spdepb=TOTAL and spdepm=TOTAL, PC_GDP: the same series as the first question, for every published year. The EU-27 shares are estimated or provisional in almost every year (the notes are in the table). The count of years with Italy above the EU-27 and the year with the highest share are the portal’s readings of the published series.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
@@ -120,7 +120,7 @@
           <h2 id="composizione-title">Which pensions make up the total?</h2>
           <article class="analysis-card step-card" aria-labelledby="composizione-title">
             <div class="playground-answer"><div><span data-lead="pens-mix-label">Old age, survivors and disability together, 2024</span><b data-lead="pens-mix-value">€311.4bn</b><small data-lead="pens-mix-note">Out of a total of €350.4bn, the three official categories cover 88.9%; €39.0bn remain that these three categories do not contain.</small></div></div>
-            <p class="card-callout" data-lead="pens-mix-callout">The three categories are those the portal’s snapshot carries with their official ESSPROS name. Their sum (€311.4bn) and the remainder against the total (€39.0bn) are portal calculations: the remainder has no official name here, and the portal does not assign it to any category.</p>
+            <p class="card-callout" data-lead="pens-mix-callout">The sum and the remainder are portal calculations. The three categories have their official Eurostat names; we do not assign a category to the remainder.</p>
             <div class="chart-panel">
               <h3 data-lead="pens-mix-title">Pension spending in Italy, 2024, billion euros</h3>
               <ol class="bar-rows answer-bars" aria-label="Pension spending in Italy: the total and the three official categories, in billion euros, on a scale that starts at zero">
@@ -143,7 +143,7 @@
           <h2 id="persone-title">How many pensioners and employed people?</h2>
           <article class="analysis-card step-card" aria-labelledby="persone-title">
             <div class="playground-answer"><div><span data-lead="pens-people-label">Pension beneficiaries in Italy per 100 employed people aged 15 to 64, 2024</span><b data-lead="pens-people-value">68.3</b><small data-lead="pens-people-note">The ratio is 73.3 in France, 57.7 in Germany and 48.7 in Spain. A ratio calculated by the portal between two different counts: it does not say who funds pensions.</small></div></div>
-            <p class="card-callout" data-lead="pens-people-callout">Beneficiaries are the people who receive at least one pension on 31 December, counted once even if they receive more than one, and they may live abroad; employed people aged 15 to 64 are the average of the year’s four quarters. They are not the same group of people: those who work and already draw a pension are in both counts, those who work after 64 in neither. The EU total is not used as a benchmark: it adds up the countries’ figures without removing people who may receive a pension from two countries. Eurostat notes for 2024: employment: France and Spain, definition differs from the European one (d); beneficiaries: Germany, estimated (e).</p>
+            <p class="card-callout" data-lead="pens-people-callout">Beneficiaries receive at least one pension on 31 December, including abroad: each person counts once. Employed people are aged 15 to 64, averaged across the four quarters. Someone who works and receives a pension can count in both groups; over-64s can count as beneficiaries, but not as employed here. We do not use the EU total: it can count people receiving pensions from two countries twice. Eurostat notes for 2024: employment: France and Spain, definition differs from the European one (d); beneficiaries: Germany, estimated (e).</p>
             <div class="chart-panel">
               <h3 data-lead="pens-people-title">Pension beneficiaries per 100 employed people aged 15 to 64, 2024</h3>
               <ol class="bar-rows answer-bars" aria-label="Pension beneficiaries per 100 employed people aged 15 to 64 in Italy, France, Germany and Spain in the same year, from the highest ratio, on a scale that starts at zero">
@@ -226,7 +226,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

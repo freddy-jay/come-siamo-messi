@@ -91,39 +91,32 @@ void test("l'atlante copre tutti i temi e cita solo prodotti presenti", async ()
 // dell'atlante in un altro: sul telefono la pagina passava da 25 schermate a 14.
 void test("il catalogo apre con una domanda, e filtri e atlante stanno a un tocco", async () => {
   for (const [page, title, lang] of [
-    ["../public/catalogo.html", "Quali dati pubblica il MEF?", "it"],
-    ["../public/en/catalogo.html", "What data does the MEF publish?", "en"]
+    ["../public/catalogo.html", "Da dove vengono i numeri?", "it"],
+    ["../public/en/catalogo.html", "Where do the numbers come from?", "en"]
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è una domanda`);
-    assert.ok(html.indexOf('id="dataset-count"') < html.indexOf('id="search"'), `${page}: i conteggi vengono prima della ricerca`);
+    assert.ok(html.indexOf('class="home-lead"') < html.indexOf('id="search"'), `${page}: la risposta viene prima della ricerca`);
+    assert.match(html, /<details class="page-detail" id="catalogo">/, `${page}: il catalogo BDAP resta facoltativo`);
     const form = must(/<form class="catalog-tools"[\s\S]*?<\/form>/.exec(html)?.[0], `${page}: il modulo del catalogo`);
     const filters = must(/<details class="catalog-filters">[\s\S]*?<\/details>/.exec(form)?.[0], `${page}: i filtri stanno in un dettaglio`);
     for (const id of ["theme-strip", "content-filter", "theme-filter", "cadence-filter"])
       assert.match(filters, new RegExp(`id="${id}"`), `${page}: #${id} dentro i filtri`);
     assert.doesNotMatch(form.replace(filters, ""), /<select/, `${page}: fuori dal dettaglio resta solo la ricerca`);
-    const atlas = must(/<section class="atlas-section" id="atlante">[\s\S]*?<\/section>/.exec(html)?.[0], `${page}: la sezione dell'atlante`);
-    assert.match(
-      atlas,
-      /<details class="page-detail">\s*<summary>[^<]+<\/summary>\s*<div class="atlas-grid" id="atlas-grid"><\/div>\s*<\/details>/,
-      `${page}: le schede dell'atlante in un dettaglio (${lang})`
-    );
+    const atlas = must(/<details class="page-detail" id="atlante">[\s\S]*?<\/details>/.exec(html)?.[0], `${page}: il dettaglio dell'atlante (${lang})`);
+    assert.match(atlas, /<div class="atlas-grid" id="atlas-grid"><\/div>/, `${page}: le schede dell’atlante nel dettaglio`);
   }
-  // Chi arriva da «Atlante dei sistemi» (/catalogo#atlante) trova le schede aperte, e le ritrova
-  // aperte se le ha richiuse e tocca di nuovo quel link: l'ancora è la stessa, niente hashchange.
-  const catalog = await readFile(new URL("../src/site/app/catalog.ts", import.meta.url), "utf8");
-  assert.match(catalog, /window\.location\.hash === "#atlante"\) details\.open = true/);
-  assert.match(catalog, /addEventListener\("hashchange", openOnAnchor\)/);
-  assert.match(catalog, /closest\('a\[href\$="#atlante"\]'\)\) details\.open = true/);
 });
 
 void test("il client non carica dati o asset da servizi esterni", async () => {
   for (const page of ["index.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
-    const externalUrls = html.match(/https:\/\/[^\s"']+/g) ?? [];
-    for (const value of externalUrls) {
-      // schema.org è l'identificatore del vocabolario JSON-LD, non un asset caricato.
-      assert.match(new URL(value).hostname, /(^|\.)(rgs\.mef\.gov\.it|comesiamomessi\.it|schema\.org)$/, `${page}: ${value}`);
+    // I link alle fonti sono navigazione, non richieste automatiche. Gli asset restano locali.
+    const resources = [...html.matchAll(/<(?:script|img|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)];
+    for (const resource of resources) {
+      const value = must(resource[1], "URL della risorsa");
+      if (!value.startsWith("http")) continue;
+      assert.equal(new URL(value).hostname, "www.comesiamomessi.it", `${page}: ${value}`);
     }
     // Il collegamento alla fonte ufficiale arriva dal componente condiviso (data-source).
     assert.match(html, /class="site-header" data-source="mef"/, `${page} deve dichiarare la fonte MEF`);

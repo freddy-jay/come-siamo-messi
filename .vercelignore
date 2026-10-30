@@ -183,8 +183,6 @@
 !/public/en/disuguaglianza.html
 !/public/inequality-model.js
 !/public/inequality-page.js
-# «Che cosa dicono i conti, in un grafico?» (/in-un-grafico): la pagina, il suo modulo e il modello.
-!/public/en/in-un-grafico.html
-!/public/in-un-grafico.html
-!/public/in-un-grafico.js
-!/public/insights-model.js
+
+# File CSV derivati dalle stesse righe dei grafici e delle tabelle.
+!/public/csv.js

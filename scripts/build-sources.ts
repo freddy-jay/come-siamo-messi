@@ -89,7 +89,7 @@ export function withSources(html: string, content: Readonly<Record<SourcesBlock,
     const end = sourcesEnd(block);
     const from = page.indexOf(start);
     const to = page.indexOf(end);
-    if (from < 0 || to < from || page.indexOf(start, from + 1) >= 0) throw new ScriptError(`segnaposto ${start} mancante o ripetuto nella pagina`);
+    if (from < 0 || to < from || page.includes(start, from + 1)) throw new ScriptError(`segnaposto ${start} mancante o ripetuto nella pagina`);
     return `${page.slice(0, from + start.length)}${content[block]}${page.slice(to)}`;
   }, html);
 }

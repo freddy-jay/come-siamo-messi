@@ -9,6 +9,7 @@ import {
   budgetCategoryLabels,
   deepGroupItems,
   hasCode,
+  hasUnavailableDeepDetails,
   missionExamples,
   missionLabels,
   revenueTitleLabels
@@ -56,6 +57,7 @@ export interface MissionBreakdownPart {
 }
 
 export function missionBreakdown(row: StateAccountRow, missionCode: string): MissionBreakdownPart[] {
+  if (hasUnavailableDeepDetails(row, SPENDING_GROUPS)) return [];
   const parts = new Map<string, number>();
   for (const group of SPENDING_GROUPS) {
     for (const [detailCode, items] of Object.entries(deepGroupItems(row.deepDetails, group))) {
@@ -87,7 +89,8 @@ export function interestGapNote(published: StateAccountRow, format: (value: numb
   return revalued ? `${text} ${t`La cifra è come pubblicata, senza rivalutazione.`}` : text;
 }
 
-export function missionValue(row: StateAccountRow, missionCode: string): number {
+export function missionValue(row: StateAccountRow, missionCode: string): number | null {
+  if (hasUnavailableDeepDetails(row, SPENDING_GROUPS)) return null;
   return SPENDING_GROUPS.reduce(
     (total: number, group) =>
       total +

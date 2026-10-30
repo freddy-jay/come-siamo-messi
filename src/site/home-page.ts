@@ -84,6 +84,12 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
   selected.year ??= points.at(-1)?.year ?? null;
   const chart = document.getElementById("home-history-chart");
   if (!chart) return;
+  const caption = document.querySelector("[data-home-history-caption]");
+  if (caption instanceof HTMLElement)
+    caption.textContent =
+      ctx.state.valueMode === "real"
+        ? t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico in euro del ${ctx.state.inflationBaseYear}, rivalutazione del portale con l’indice ISTAT dei prezzi. La frase in cima resta in euro dell’anno, come pubblicati.`
+        : t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico e frase in cima in euro dell’anno, come pubblicati.`;
   const stage = chart.parentElement;
   const details = stage?.querySelector(":scope > .card-details > .card-details-body");
   if (stage && details instanceof HTMLElement) ctx.cardDetails.set(stage, details);

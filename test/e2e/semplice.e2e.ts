@@ -141,47 +141,27 @@ for (const entry of SITE_PAGES) {
   });
 }
 
-// Le pagine con schede in euro hanno il commutatore (/pensioni sul modello A2 non rivaluta euro e non lo ha;
-// /ricchezza sul modello A2, dal 29 ottobre 2026, nemmeno: tutte le sue cifre sono come pubblicate).
-for (const path of ["/debito-pubblico"] as const) {
-  check(run, "SITO-79", `${path}: il commutatore dei valori c'è, una volta, nell'apertura`, async ({ open }) => {
-    const page = await open(path, { width: 1280, height: 800 });
-    assert.equal(await page.locator("main .section-heading #value-mode-switch").count(), 1);
-    assert.equal(await page.locator("main :is(.value-switch, .euro-switch)").count(), 1);
-  });
-}
+// DEB-15 verifica che il debito A2 non rivaluta; DEB-12 verifica le righe native
+// espandibili dei detentori. Non ripetiamo qui i controlli del vecchio playground.
 
-// ─── SITO-80: la cifra della risposta segue l'anno scelto sul grafico ────────────────────────
-
-for (const path of ["/debito-pubblico"] as const) {
-  check(run, "SITO-80", `${path} a 390 px: scegliendo un anno sul grafico, la risposta della scheda passa a quell'anno`, async ({ open }) => {
-    const page = await open(path, { width: 390, height: 844 });
-    const ids = await page.evaluate(
-      selector =>
-        [...document.querySelectorAll(selector)]
-          .filter(card => card.querySelector("[role=slider]") !== null && card.closest("details.page-detail") === null)
-          .map(card => card.id),
-      LIGHT
-    );
-    assert.ok(ids.length > 0, "c'è almeno una scheda con la serie nel tempo");
-    for (const id of ids) {
-      const card = page.locator(`#${id}`);
-      const slider = card.locator("[role=slider]").first();
-      const answer = card.locator("[data-playground-answer]").first();
-      const before = (await slider.getAttribute("aria-valuetext")) ?? "";
-      const beforeAnswer = (await answer.textContent()) ?? "";
-      await slider.focus();
-      await slider.press("ArrowLeft");
-      await settle(page);
-      const after = (await slider.getAttribute("aria-valuetext")) ?? "";
-      const year = /^(\d{4})/.exec(after)?.[1] ?? "";
-      const afterAnswer = ((await answer.textContent()) ?? "").replace(/\s+/g, " ");
-      assert.notEqual(after, before, `${id}: la freccia sposta l'anno`);
-      assert.ok(year !== "" && afterAnswer.includes(year), `${id}: la risposta dice ${year}: «${afterAnswer}»`);
-      assert.notEqual(afterAnswer, beforeAnswer.replace(/\s+/g, " "), `${id}: la risposta cambia`);
-    }
-  });
-}
+// Il grafico del debito seleziona l'anno; la frase editoriale continua a descrivere l'intera serie.
+check(run, "SITO-80", "/debito-pubblico: la tastiera sceglie un anno sui due grafici senza riscrivere la storia completa", async ({ open }) => {
+  const page = await open("/debito-pubblico", { width: 390, height: 844 });
+  const story = page.locator('[data-lead="debt-history-answer"]');
+  const narrative = await story.innerText();
+  for (const id of ["#debt-history-euro", "#debt-history-ratio"]) {
+    const chart = page.locator(id);
+    await chart.scrollIntoViewIfNeeded();
+    await chart.locator("svg").first().waitFor();
+    const before = Number(await chart.getAttribute("aria-valuenow"));
+    await chart.focus();
+    await chart.press("ArrowLeft");
+    await settle(page);
+    assert.equal(Number(await chart.getAttribute("aria-valuenow")), before - 1, `${id}: la freccia sposta l'anno`);
+    assert.match((await chart.getAttribute("aria-valuetext")) ?? "", new RegExp(`^${before - 1}:`));
+    assert.equal(await story.innerText(), narrative, "la frase continua a descrivere la serie intera");
+  }
+});
 
 // /ricchezza sul modello A2: la risposta della seconda domanda segue l'anno scelto sulla linea.
 check(run, "SITO-80", "/ricchezza a 390 px: scegliendo un anno sulla linea della seconda domanda, la risposta passa a quell'anno", async ({ open }) => {
@@ -267,28 +247,4 @@ check(run, "SITO-75", "/ricchezza: un indirizzo con un confronto apre i dettagli
   assert.match((await panel.innerText()).replace(/\s+/g, " "), /\d{4} → \d{4}/, "il pannello dice i due anni");
 });
 
-// ─── SITO-81: la riga di un elenco si tocca e apre il suo dettaglio ──────────────────────────
-
-for (const path of ["/debito-pubblico"] as const) {
-  check(run, "SITO-81", `${path} a 390 px: toccare una riga di un elenco la sceglie e ne mostra il dettaglio dentro «Dettagli»`, async ({ open }) => {
-    const page = await open(path, { width: 390, height: 844 });
-    const ids = await page.evaluate(
-      selector =>
-        [...document.querySelectorAll(selector)]
-          .filter(card => card.querySelectorAll('button[data-stage-key="slice"]').length > 1 && card.closest("details.page-detail") === null)
-          .map(card => card.id),
-      LIGHT
-    );
-    assert.ok(ids.length > 0, "c'è almeno una scheda a elenco");
-    for (const id of ids) {
-      const card = page.locator(`#${id}`);
-      const row = card.locator('button[data-stage-key="slice"]').nth(1);
-      const name = ((await row.locator(".bar-row-name").first().textContent()) ?? "").replace(/\s+/g, " ").trim();
-      await row.click();
-      await settle(page);
-      assert.equal(await card.locator('button[data-stage-key="slice"]').nth(1).getAttribute("aria-pressed"), "true", `${id}: la riga toccata è scelta`);
-      const details = ((await card.locator("details.card-details").first().textContent()) ?? "").replace(/\s+/g, " ");
-      assert.ok(name !== "" && details.includes(name), `${id}: «Dettagli» parla di «${name}»`);
-    }
-  });
-}
+// SITO-81 sul debito A2 è coperto da DEB-12: il dettaglio si apre dentro la riga nativa.

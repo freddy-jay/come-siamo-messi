@@ -281,7 +281,7 @@ function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigu
     "ineq-history-label": t`Media stimata del quinto più povero, euro correnti, redditi ${from.year - 1} e ${to.year - 1}`,
     "ineq-history-value": t`${words.euros.format(from.bottom)} → ${words.money(to.bottom)}`,
     "ineq-history-note": `${ratio} ${t`Nello stesso periodo la media stimata del quinto più povero ${move(bottomChange)}; quella del più ricco ${move(topChange)}, da ${words.euros.format(from.top)} a ${words.money(to.top)}.`} ${t`Nella prima indagine EU-SILC, nel ${history.first.year}, il rapporto era ${words.two.format(history.first.value)}.`}`,
-    "ineq-history-callout": t`Le medie dei quinti sono stime del portale, non importi pubblicati da Eurostat: reddito medio nazionale × 5 × quota del quinto ÷ 100. La quota del quinto più povero è passata dal ${words.one.format(from.bottomShare)}% al ${words.one.format(to.bottomShare)}%, quella del più ricco dal ${words.one.format(from.topShare)}% al ${words.one.format(to.topShare)}%: quote arrotondate a un decimale rendono le stime approssimate. Sono euro correnti, non corretti per l’inflazione: un aumento in euro non misura da solo il potere d’acquisto.`
+    "ineq-history-callout": t`Le medie sono stime del portale: usano le quote arrotondate di Eurostat, quindi sono approssimate. Sono euro correnti, non corretti per l’inflazione: un aumento non significa per forza poter comprare di più. Formula e dati nei dettagli.`
   };
 }
 

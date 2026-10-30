@@ -19,14 +19,14 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Italy’s State budget explained with official data · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -47,7 +47,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -82,13 +82,13 @@
             <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-bar-spending-label">Authorised spending</span><span class="bar-row-figure" data-lead="home-bar-spending-value">€941.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-bar-spending" style="width:100%"></span></span></li>
             <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-bar-revenue-label">Expected revenue</span><span class="bar-row-figure" data-lead="home-bar-revenue-value">€754.6bn</span><span class="bar-row-track answer-gap-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-bar-revenue" style="width:80.1%"></span><span class="answer-gap" data-lead-width="home-bar-gap" style="width:19.9%"></span></span><span class="answer-gap-label" data-lead="home-gap-bar-label">€186.9bn left to finance</span></li>
           </ol>
-          <p class="card-caption">This is not the deficit in the news: Eurostat computes that one for the whole public sector, with different rules.</p>
+          <p class="card-caption">This is not the deficit in the news: Eurostat computes that one for the whole general government sector, with different rules.</p>
           <details class="card-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body">
               <p>“Left to finance” is the net balance to be financed in the final accounts: final authorised spending minus final expected revenue, both final forecasts. The State covers it with new borrowing, that is by issuing government bonds.</p>
               <p data-lead="account-per-head">about €15,970 of authorised spending per resident · a portal calculation</p>
-              <p data-lead="account-per-head-method">Spending per resident, a portal calculation: authorised spending for 2025 (the figure at the top, final appropriations) divided by 58,943,464 residents of Italy on 1 January 2025 (Eurostat, demo_pjan, version of 25 September 2026, read on 22 October 2026), rounded to the nearest ten euros. The figure is as published.</p>
+              <p data-lead="account-per-head-method">Spending per resident, a portal calculation: authorised spending for 2025 (the figure at the top, final appropriations) divided by 58,943,464 residents of Italy on 1 January 2025 (Eurostat, demo_pjan, version of 25 September 2026, read on 29 October 2026), rounded to the nearest ten euros. The figure is as published.</p>
               <p><a href="/en/previsto-e-speso">How much was actually paid and collected: Planned vs spent&nbsp;→</a></p>
               <div data-home-sources></div>
             </div>
@@ -109,7 +109,7 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-1-name">Money for Regions and Municipalities (health is included)</span><span class="bar-row-figure" data-lead="home-mission-1-value">€154.1bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-mission-1" style="width:100%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">The money the State passes on to Regions and Municipalities. This is mostly funding for regional health services (hospitals, family doctors, medicines), plus funds for Municipal services.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-2-name">Tax administration, tax refunds and public finance operations</span><span class="bar-row-figure" data-lead="home-mission-2-value">€132.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-2" style="width:85.8%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-2-official">Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica</span>». <span data-lead="home-mission-2-example">The State’s tax and finance machinery: the Revenue Agency and tax collection, tax refunds to taxpayers, management of State shareholdings.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-3-name">Pensions: State transfers to INPS</span><span class="bar-row-figure" data-lead="home-mission-3-value">€122.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-3" style="width:79.3%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-3-official">Politiche previdenziali</span>». <span data-lead="home-mission-3-example">State transfers to INPS: these cover the part of pensions and welfare payments that workers&#39; contributions aren’t enough to pay for.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interest on the public debt</span><span class="bar-row-figure" data-lead="home-mission-4-value">€99.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:64.3%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">The interest paid to those who have lent money to the State by buying BTP, BOT and other government bonds.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interest on the public debt</span><span class="bar-row-figure" data-lead="home-mission-4-value">€99.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:64.3%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">The amounts authorised for interest to those who have lent money to the State by buying BTP, BOT and other government bonds.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-5-name">Incentives and support for businesses</span><span class="bar-row-figure" data-lead="home-mission-5-value">€85.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-5" style="width:55.3%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-5-official">Competitività e sviluppo delle imprese</span>». <span data-lead="home-mission-5-example">Incentives for businesses: tax credits, loan guarantee funds, support for sectors in crisis or considered strategic.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-6-name">Universal child benefit, poverty and disability</span><span class="bar-row-figure" data-lead="home-mission-6-value">€67.1bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-6" style="width:43.6%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-6-official">Diritti sociali, politiche sociali e famiglia</span>». <span data-lead="home-mission-6-example">Support for people: the universal child benefit, anti-poverty measures such as the inclusion allowance, support for disability and long-term care needs.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-7-name">Schools</span><span class="bar-row-figure" data-lead="home-mission-7-value">€58.2bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-7" style="width:37.7%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-7-official">Istruzione scolastica</span>». <span data-lead="home-mission-7-example">Schools: the pay of teachers, the running of schools, support for pupils with disabilities.</span></p></details></li>
@@ -117,7 +117,7 @@
             </ul>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Spending areas (missioni) are the large chapters the final accounts divide spending into: each figure adds the area’s current and capital spending. The names are rewritten by the portal; the official name is in the opened row. The examples are indicative: an area contains hundreds of budget chapters.</p><p>Interest here is the “Debito pubblico” area. Public debt and In one chart use the “Spese per interessi” line of the budget balances: two tables of the same final accounts that classify items differently, both final forecasts.</p></div>
+              <div class="card-details-body"><p>Spending areas (missioni) are the large chapters the final accounts divide spending into: each figure adds the area’s current and capital spending. The names are rewritten by the portal; the official name is in the opened row. The examples are indicative: an area contains hundreds of budget chapters.</p><p>Interest here is the “Debito pubblico” area. The Public debt page shows accrued interest of all general government (Eurostat) and, separately, the “Spese per interessi” line of the State final-accounts balances (BDAP). The spending area and the balances line classify items differently: both are final forecasts, not payments.</p></div>
             </details>
           </article>
         </li>
@@ -149,7 +149,7 @@
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
             <div class="playground-answer"><div><span data-lead="home-history-label">Left to finance, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019 between €18bn and €78bn a year was left to finance. In 2020, €337.7bn, and never below €178bn since.</b></div></div>
             <div class="stage-echart home-history-chart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
-            <p class="card-caption">Net balance to be financed, final forecasts of the final accounts, in euros of each year. The sentence at the top gives the figures as published.</p>
+            <p class="card-caption" data-home-history-caption>Net balance to be financed, final forecasts of the final accounts. Chart and sentence above in euros of each year, as published.</p>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body">
@@ -168,7 +168,7 @@
         <h2 id="home-questions-title">More questions you can ask</h2>
         <div class="next-grid">
           <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much of the authorised amount was paid?</h3></a>
-          <a href="/en/in-un-grafico"><span>In one chart</span><h3>What do the accounts say, in one chart?</h3></a>
+
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3></a>
           <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions weigh?</h3></a>
           <a href="/en/regioni"><span>Regions</span><h3>Which territories contribute more than they receive?</h3></a>
@@ -228,7 +228,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

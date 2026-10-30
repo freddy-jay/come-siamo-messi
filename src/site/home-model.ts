@@ -155,7 +155,7 @@ export function homeTaxes(t: Translate, formatters: MoneyFormatters, row: StateA
   const otherTaxes = row.actual.taxRevenue - shown.reduce((sum, item) => sum + item.value, 0);
   const otherRevenue = row.actual.finalRevenue - row.actual.taxRevenue;
   return {
-    question: t`E da dove arrivano i ${billions(formatters, row.actual.finalRevenue)}?`,
+    question: t`E da dove arrivano i ${billions(formatters, row.actual.finalRevenue)}\u00a0miliardi?`,
     label: t`L’entrata più grande, ${row.year}`,
     value: compactMoney(t, formatters, top.value),
     note: rows[0]?.name ?? "",

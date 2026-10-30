@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -46,7 +46,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -71,16 +71,16 @@
         <div class="home-hero-copy">
           <p class="eyebrow"><span></span> Eurostat · Amministrazioni pubbliche</p>
           <h1 id="debito-title">Quanto debito abbiamo e chi lo possiede?</h1>
-          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">A fine 2025 il debito pubblico italiano vale 3.095,9 mld €, il 137,1% del PIL.</b></p>
-          <p class="home-source">Eurostat, dati che l’Italia trasmette tramite l’ISTAT: debito lordo consolidato di tutte le amministrazioni pubbliche. Il PIL (prodotto interno lordo) è il valore di tutto quello che l’Italia produce in un anno.</p>
+          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">A fine 2025 il debito pubblico italiano vale 3.097,1 mld €, il 136,7% del PIL.</b></p>
+          <p class="home-source">Eurostat, con dati trasmessi dall’ISTAT. Il debito riguarda tutti gli enti pubblici; i debiti fra un ente pubblico e l’altro non si contano. Il PIL (prodotto interno lordo) misura quanto produce l’economia in un anno.</p>
         </div>
         <article class="analysis-card thread-card" id="quanto-debito" aria-labelledby="quanto-debito-title">
           <p class="thread-question">Domanda 1 di 4</p>
           <h2 id="quanto-debito-title">Quanto debito abbiamo?</h2>
-          <div class="playground-answer"><div><span data-lead="debt-stock-label">Debito pubblico a fine 2025</span><b data-lead="debt-stock-value">3.095,9 mld €</b><small data-lead="debt-stock-note">di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza</small></div></div>
+          <div class="playground-answer"><div><span data-lead="debt-stock-label">Debito pubblico a fine 2025</span><b data-lead="debt-stock-value">3.097,1 mld €</b><small data-lead="debt-stock-note">di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza</small></div></div>
           <ol class="bar-rows answer-bars" aria-label="Debito in percentuale del PIL, Italia e UE-27, sulla stessa scala">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-1-name">Italia</span><span class="bar-row-figure" data-lead="debt-ratio-1-value">137,1%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="debt-ratio-1" style="width:100%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-2-name">UE-27</span><span class="bar-row-figure" data-lead="debt-ratio-2-value">81,7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-ratio-2" style="width:59.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-1-name">Italia</span><span class="bar-row-figure" data-lead="debt-ratio-1-value">136,7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="debt-ratio-1" style="width:100%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-2-name">UE-27</span><span class="bar-row-figure" data-lead="debt-ratio-2-value">81,5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-ratio-2" style="width:59.6%"></span></span></li>
           </ol>
           <p class="card-caption"><span data-lead="debt-ratio-title">Debito in percentuale del PIL, 2025</span>. Il rapporto con il PIL mette il debito accanto a quanto produce l’economia in un anno.</p>
           <details class="card-details">
@@ -95,7 +95,7 @@
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="sempre-cosi-title">È sempre stato così?</h2>
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="debt-history-label">Dal 1995 al 2025</span><b class="wordy" data-lead="debt-history-answer">In euro il debito è passato da 1.096,6 mld € a 3.095,9 mld €. In percentuale del PIL da 119,1% a 137,1%, con il salto più grande nel 2020: +20,5 punti in un anno.</b></div></div>
+            <div class="playground-answer"><div><span data-lead="debt-history-label">Dal 1995 al 2025</span><b class="wordy" data-lead="debt-history-answer">In euro il debito è passato da 1.096,6 mld € a 3.097,1 mld €. In percentuale del PIL da 119,1% a 136,7%, con il salto più grande nel 2020: +20,5 punti in un anno.</b></div></div>
             <div class="chart-panels">
               <div class="chart-panel">
                 <h3>In euro</h3>
@@ -136,7 +136,7 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-5-name">Famiglie italiane</span><span class="bar-row-figure" data-lead="debt-holder-5-value">11,8% · 365,3 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-holder-5" style="width:34.4%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-5-about">Famiglie italiane e istituzioni senza scopo di lucro, compresi i risparmiatori che comprano BTP direttamente.</p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-6-name">Imprese italiane</span><span class="bar-row-figure" data-lead="debt-holder-6-value">2,7% · 82,5 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-holder-6" style="width:7.8%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-6-about">Società italiane non finanziarie.</p></details></li>
             </ul>
-            <p class="card-caption" data-lead="debt-holders-caption">Quote sul totale dei sei gruppi: calcolo del portale. Dati 2025 provvisori (Eurostat).</p>
+            <p class="card-caption" data-lead="debt-holders-caption">Quote sul totale dei sei gruppi: calcolo del portale. Dati 2025 provvisori (Eurostat). Totale della composizione: 3.095,9 mld €; totale nella serie storica dello stesso anno: 3.097,1 mld €. Le due serie Eurostat sono pubblicate separatamente.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Eurostat (gov_10dd_ggd) divide il debito di fine anno per settore di chi lo detiene: sei gruppi, tutti dello stesso anno, che sommati danno il debito. Le quote sono un calcolo del portale. «Investitori esteri» è il resto del mondo (settore S.2).</p></div>
@@ -166,7 +166,7 @@
                 </details>
               </div>
             </div>
-            <p class="card-callout" data-lead="debt-interest-state">Il bilancio dello Stato autorizza invece 104,8 mld € per interessi e altri oneri finanziari nel 2025: è una previsione definitiva del solo Stato centrale, non un pagamento. Le due cifre hanno perimetri e regole diverse e non si sottraggono.</p>
+            <p class="card-callout" data-lead="debt-interest-state">Il solo Stato centrale autorizza 104,8 mld € per interessi e altri oneri finanziari nel 2025: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body">
@@ -181,13 +181,20 @@
       <section class="analysis-section">
         <details class="page-detail" id="debt-more">
           <summary>Altre domande sul debito</summary>
+          <article class="analysis-card step-card" id="debt-education" aria-labelledby="debt-education-title">
+            <h3 id="debt-education-title">E rispetto a scuola e università?</h3>
+            <p data-lead="debt-education-answer">Nel 2025 il solo bilancio dello Stato autorizza 104,8 mld € per interessi e altri oneri finanziari e 69,9 mld € per scuola e università: 58,2 mld € per la missione «Istruzione scolastica» (022) e 11,7 mld € per «Istruzione universitaria e formazione post-universitaria» (023).</p>
+            <p class="card-caption">Solo bilancio dello Stato: Ragioneria generale dello Stato, BDAP, previsioni definitive dello stesso anno. Sono somme autorizzate, non pagamenti. La riga «Spese per interessi» comprende altri oneri finanziari; non è il dato Eurostat di tutta la PA. Scuola e università: somma del portale delle missioni 022 e 023, spesa corrente e in conto capitale. Importi arrotondati separatamente.</p>
+            <p><a href="/data/state-account.json" download>Scarica i dati del rendiconto (JSON)</a></p>
+          </article>
           <article class="analysis-card step-card" id="debt-instruments" aria-labelledby="debt-instruments-title">
             <h3 id="debt-instruments-title" data-lead="debt-instruments-title">In che forma è il debito? Fine 2025</h3>
             <ul class="bar-rows answer-bars" aria-label="Il debito per forma, sulla stessa scala">
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-instrument-1-name">Titoli di Stato</span><span class="bar-row-figure" data-lead="debt-instrument-1-value">84,2% · 2.605,8 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="debt-instrument-1" style="width:100%"></span></span></summary><p class="bar-row-official" data-lead="debt-instrument-1-about">BTP, BOT, CCT e altri titoli negoziabili emessi sul mercato: la grande maggioranza del debito italiano.</p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-instrument-2-name">Prestiti</span><span class="bar-row-figure" data-lead="debt-instrument-2-value">10,3% · 319,4 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-instrument-2" style="width:12.3%"></span></span></summary><p class="bar-row-official" data-lead="debt-instrument-2-about">Prestiti ricevuti da banche, altri Stati o istituzioni internazionali (per esempio i fondi europei), non negoziati come titoli.</p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-instrument-3-name">Valuta e depositi</span><span class="bar-row-figure" data-lead="debt-instrument-3-value">5,5% · 170,7 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-instrument-3" style="width:6.5%"></span></span></summary><p class="bar-row-official" data-lead="debt-instrument-3-about">Banconote, monete e depositi che rientrano nella definizione statistica di debito pubblico.</p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-instrument-3-name">Valuta e depositi</span><span class="bar-row-figure" data-lead="debt-instrument-3-value">5,5% · 170,7 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-instrument-3" style="width:6.5%"></span></span></summary><p class="bar-row-official" data-lead="debt-instrument-3-about">Depositi e altre passività comprese nella voce ufficiale «Valuta e depositi».</p></details></li>
             </ul>
+            <p class="card-caption" data-lead="debt-instruments-caption">Dati 2025 provvisori (Eurostat). Totale della composizione: 3.095,9 mld €; totale nella serie storica dello stesso anno: 3.097,1 mld €. Le due serie Eurostat sono pubblicate separatamente.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Eurostat (gov_10dd_ggd), strumenti F3 (titoli), F4 (prestiti) e F2 (valuta e depositi). Quote sul totale dei tre: calcolo del portale.</p></div>
@@ -202,6 +209,7 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-maturity-4-name">10-30 anni</span><span class="bar-row-figure" data-lead="debt-maturity-4-value">35,7% · 1.105,7 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-maturity-4" style="width:100%"></span></span></summary><p class="bar-row-official" data-lead="debt-maturity-4-about">Emesso con durata originaria tra 10 e 30 anni.</p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-maturity-5-name">Oltre 30 anni</span><span class="bar-row-figure" data-lead="debt-maturity-5-value">20,4% · 631,0 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-maturity-5" style="width:57.1%"></span></span></summary><p class="bar-row-official" data-lead="debt-maturity-5-about">Emesso con durata originaria superiore a 30 anni: la parte più lontana nel tempo al momento dell’emissione.</p></details></li>
             </ul>
+            <p class="card-caption" data-lead="debt-maturity-caption">Dati 2025 provvisori (Eurostat). Totale della composizione: 3.095,9 mld €; totale nella serie storica dello stesso anno: 3.097,1 mld €. Le due serie Eurostat sono pubblicate separatamente.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body"><p>Durata originaria, cioè con cui il debito è stato emesso, non quanto manca al rimborso (Eurostat, gov_10dd_ggd). Quote sul totale delle cinque classi: calcolo del portale.</p></div>
@@ -227,7 +235,7 @@
     </main>
 
     <footer data-footer>
-      <p>Stock, composizione e scadenze vengono da Eurostat, dati trasmessi dall’Italia tramite ISTAT; la scheda sugli interessi dal conto dello Stato pubblicato da BDAP.</p>
+      <p>Stock, composizione, scadenze e interessi di tutta la PA vengono da Eurostat. Gli interessi autorizzati dallo Stato vengono dal rendiconto pubblicato da BDAP.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Fonti dei dati</a>
@@ -252,6 +260,7 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-items.js",
         "/chart-frame.js",
         "/chart-notes.js",
         "/chart-theme.js",
@@ -270,7 +279,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

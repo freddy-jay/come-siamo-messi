@@ -369,7 +369,7 @@ async function initializeHome(context: AppContext): Promise<void> {
 // anche se il lettore tocca due volte; se fallisce si può riprovare, e la pagina lo dice invece
 // di restare in attesa.
 function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
-  const { state, elements } = context;
+  const { state } = context;
   if (state.catalog !== null) return Promise.resolve(state.catalog);
   if (state.catalogRequest !== null) return state.catalogRequest;
   const request = fetchJson("/data/catalog.json", isCatalogSnapshot).then(
@@ -380,9 +380,6 @@ function loadFullCatalog(context: AppContext): Promise<CatalogSnapshot> {
     },
     (error: unknown) => {
       state.catalogRequest = null;
-      const grid = must(elements.grid, "#dataset-grid");
-      grid.innerHTML = `<p class="playground-empty">${t`Le pubblicazioni non sono arrivate. Ricarica la pagina per riprovare.`}</p>`;
-      grid.setAttribute("aria-busy", "false");
       throw error;
     }
   );
@@ -763,26 +760,6 @@ async function initializeVocabulary(context: AppContext): Promise<void> {
   mountVocabulary(root, { t, locale: LOCALE_TAG, pages: NAV_LINKS, fetchJson });
 }
 
-// Pagina «Che cosa dicono i conti, in un grafico?»: sette fatti, uno per scheda. Qui i tre snapshot
-// delle schede in vista; quelli delle quattro schede dietro «Altri quattro fatti» li chiede il modulo
-// quando il lettore apre il dettaglio. Titoli e didascalie sono già nell'HTML (build-leads): il
-// modulo disegna i grafici e i dettagli, e si ridisegna al cambio di tema e quando ECharts arriva.
-async function initializeInsights(context: AppContext): Promise<void> {
-  bindEvents(context);
-  const root = mustBe(document.querySelector("[data-insights]"), HTMLElement, "[data-insights]");
-  const [stateAccount, comeVa, europeDebt, { mountInsights }] = await Promise.all([
-    fetchJson("/data/state-account.json", isStateAccountSnapshot),
-    fetchJson("/data/come-va.json", isComeVaSnapshot),
-    fetchJson("/data/europe-debt.json", isEuropeDebtSnapshot),
-    import("./in-un-grafico.ts")
-  ]);
-  const page = mountInsights(root, { stateAccount, comeVa, europeDebt }, { t, locale: LOCALE_TAG, fetchJson });
-  onThemeChange(page.redraw);
-  void echartsReady().then(() => {
-    page.redraw();
-  });
-}
-
 // /redditi sul modello A2, come /pensioni: frasi, barre e intervalli per età sono già nell'HTML
 // (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli
 // e accende la ricerca della classe quando arrivano i dati. Nessun grafico ECharts.
@@ -856,9 +833,6 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "vocabulary":
         await initializeVocabulary(context);
-        break;
-      case "insights":
-        await initializeInsights(context);
         break;
       case "journey":
         await initializeJourney(context);

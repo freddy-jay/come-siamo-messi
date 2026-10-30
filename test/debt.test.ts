@@ -13,7 +13,18 @@ import {
   type DebtHoldersRow,
   type DebtMaturityRow
 } from "../src/site/types.ts";
-import { debtHistory, debtHolders, debtInterest, debtStock, debtTexts, type DebtPageData } from "../src/site/debt-model.ts";
+import {
+  debtEducationComparison,
+  debtHistory,
+  debtHolders,
+  debtInstruments,
+  debtInterest,
+  debtMaturity,
+  debtStock,
+  debtTexts,
+  type DebtPageData
+} from "../src/site/debt-model.ts";
+import { EN } from "../src/site/i18n/en.ts";
 import { compactMoney, moneyFormatters, translator } from "../src/site/leads.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { must } from "../src/site/errors.ts";
@@ -96,8 +107,16 @@ void test("buildSnapshot copre il periodo dichiarato e cita Eurostat, non BDAP",
     SOURCE_DATASETS.map(item => [
       item.id,
       [
-        { year: 2022, value: 100, flag: null },
-        { year: 2023, value: 110, flag: null }
+        {
+          year: 2022,
+          value: item.id.startsWith("instrument") ? 200 : item.id.startsWith("maturity") ? 120 : item.id === "compositionTotal" ? 600 : 100,
+          flag: null
+        },
+        {
+          year: 2023,
+          value: item.id.startsWith("instrument") ? 220 : item.id.startsWith("maturity") ? 132 : item.id === "compositionTotal" ? 660 : 110,
+          flag: null
+        }
       ]
     ])
   );
@@ -127,7 +146,7 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
 
-  const seriesList: readonly (readonly { readonly year: number }[])[] = [data.stock, data.instruments, data.holders, data.maturity];
+  const seriesList: readonly (readonly { readonly year: number }[])[] = [data.stock, data.compositionTotals, data.instruments, data.holders, data.maturity];
   for (const series of seriesList) {
     const years = series.map(row => row.year);
     assert.deepEqual(
@@ -146,20 +165,25 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 
   const instrumentRows: readonly PartialInstrumentsRow[] = data.instruments;
   for (const row of instrumentRows) {
-    const stockRow = data.stock.find(item => item.year === row.year);
-    if (!stockRow || row.securities == null || row.loans == null || row.currencyDeposits == null) continue;
-    assert.ok(closeEnough(stockRow.euro, row.securities + row.loans + row.currencyDeposits), `Composizione per strumento incoerente nel ${row.year}`);
+    const totalRow = must(
+      data.compositionTotals.find(item => item.year === row.year),
+      `totale della composizione ${row.year}`
+    );
+    if (row.securities == null || row.loans == null || row.currencyDeposits == null) continue;
+    assert.ok(closeEnough(totalRow.euro, row.securities + row.loans + row.currencyDeposits), `Composizione per strumento incoerente nel ${row.year}`);
   }
 
   const holderRows: readonly PartialHoldersRow[] = data.holders;
   for (const row of holderRows) {
-    const stockRow = data.stock.find(item => item.year === row.year);
-    if (!stockRow) continue;
+    const totalRow = must(
+      data.compositionTotals.find(item => item.year === row.year),
+      `totale della composizione ${row.year}`
+    );
     const values = [row.centralBank, row.otherBanks, row.otherFinancial, row.householdsOther, row.nonFinancialCorp, row.restOfWorld];
     if (!allDefined(values)) continue;
     assert.ok(
       closeEnough(
-        stockRow.euro,
+        totalRow.euro,
         values.reduce((sum: number, value: number) => sum + value, 0)
       ),
       `Composizione per detentore incoerente nel ${row.year}`
@@ -168,13 +192,15 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 
   const maturityRows: readonly PartialMaturityRow[] = data.maturity;
   for (const row of maturityRows) {
-    const stockRow = data.stock.find(item => item.year === row.year);
-    if (!stockRow) continue;
+    const totalRow = must(
+      data.compositionTotals.find(item => item.year === row.year),
+      `totale della composizione ${row.year}`
+    );
     const values = [row.upTo1, row.y1to5, row.y5to10, row.y10to30, row.over30];
     if (!allDefined(values)) continue;
     assert.ok(
       closeEnough(
-        stockRow.euro,
+        totalRow.euro,
         values.reduce((sum: number, value: number) => sum + value, 0)
       ),
       `Composizione per scadenza incoerente nel ${row.year}`
@@ -306,4 +332,67 @@ void test("la frase della storia del debito legge il salto più grande della quo
   const largest = steps.reduce((best, step) => (Math.abs(step.change) > Math.abs(best.change) ? step : best));
   assert.match(history.answer, new RegExp(`nel ${largest.year}: [+−]`));
   assert.doesNotMatch(history.answer, /perché|a causa|per colpa|grazie/, "nessuna causa");
+});
+
+void test("forma e durata: le segnalazioni p dell'ultimo anno restano visibili, anche in inglese, e spariscono solo con dati definitivi", async () => {
+  const data = await debtPageData();
+  const flagged: DebtSnapshot = {
+    ...data.debt,
+    instruments: data.debt.instruments.map(row => ({ ...row, flags: { securities: "p" } })),
+    maturity: data.debt.maturity.map(row => ({ ...row, flags: { upTo1: "p" } }))
+  };
+  for (const [t, locale, lang, pattern] of [
+    [translator({}), "it-IT", "it", /provvisori/],
+    [translator(EN), "en-GB", "en", /Provisional/]
+  ] as const) {
+    const formatters = moneyFormatters(locale);
+    for (const [field, model] of [
+      ["instruments", debtInstruments],
+      ["maturity", debtMaturity]
+    ] as const) {
+      const source = must(data.debt[field].at(-1), field);
+      const provisional = must(model(t, formatters, flagged), field);
+      assert.match(provisional.caption, pattern);
+      assert.ok(provisional.caption.includes(String(source.year)), "l'anno della segnalazione è quello della riga");
+      const definitive: DebtSnapshot = {
+        ...data.debt,
+        instruments: data.debt.instruments.map(row => ({ ...row, flags: {} })),
+        maturity: data.debt.maturity.map(row => ({ ...row, flags: {} }))
+      };
+      assert.doesNotMatch(must(model(t, formatters, definitive), field).caption, pattern);
+      const texts = must(debtTexts(t, formatters, lang, { ...data, debt: flagged }), "scritte");
+      assert.equal(texts[`debt-${field}-caption`], provisional.caption, "la didascalia arriva sia al build che al browser");
+    }
+  }
+});
+
+void test("interessi e istruzione: solo autorizzazioni dello stesso anno e bilancio dello Stato, mai interessi PA", async () => {
+  const { account } = await debtPageData();
+  const t = translator({});
+  const formatters = moneyFormatters("it-IT");
+  const result = must(debtEducationComparison(t, formatters, account), "confronto");
+  const row = must(
+    account.series.find(item => item.year === result.year),
+    "anno del confronto"
+  );
+  const total = (code: string): number =>
+    Object.values(row.deepDetails.currentSpending)
+      .flat()
+      .concat(Object.values(row.deepDetails.capitalSpending).flat())
+      .filter(item => item.code === code)
+      .reduce((sum, item) => sum + item.value, 0);
+  assert.equal(result.interest, row.actual.interestSpending);
+  assert.equal(result.school, total("022"));
+  assert.equal(result.university, total("023"));
+  assert.equal(result.education, total("022") + total("023"));
+  assert.match(result.answer, /solo bilancio dello Stato autorizza/);
+  assert.match(result.answer, /interessi e altri oneri finanziari/);
+  assert.doesNotMatch(result.answer, /Eurostat|pagati/);
+  const incomplete = { ...row, year: row.year + 1, deepDetails: { taxRevenue: {}, otherRevenue: {}, currentSpending: {}, capitalSpending: {} } };
+  assert.equal(
+    debtEducationComparison(t, formatters, { ...account, series: [...account.series, incomplete] })?.year,
+    row.year,
+    "si cerca l'ultimo anno completo per entrambi"
+  );
+  assert.equal(debtEducationComparison(t, formatters, { ...account, series: [incomplete] }), null, "la mancanza non diventa zero");
 });

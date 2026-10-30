@@ -23,6 +23,7 @@ import { budgetCategoryLabels, hasCode, revenueTitleLabels, taxTypeLabels } from
 import { executionAnswerFigures, revenueCollectionTotals, spendingExecutionTotals } from "./budget-totals.ts";
 import { compactMoney, moneyFormatters, type MoneyFormatters } from "./leads.ts";
 import { MINUS, numberFormat, tidyLabel, type NumberFormat } from "./text.ts";
+import type { CsvFile } from "./csv.ts";
 import type { BudgetExecutionYear, ExecutionSnapshot, RevenueCollectionYear, Translate } from "./types.ts";
 
 // Le categorie e i titoli che il resto del sito tiene fuori dai totali «finali».
@@ -395,7 +396,7 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures): Rec
     "exec-cat-label": t`${name}: pagato nell’anno meno bilancio iniziale, ${categories.year}`,
     "exec-cat-value": w.signedAmount(headline.gap),
     "exec-cat-note": [other, counts].filter(Boolean).join(" "),
-    "exec-cat-callout": `${t`Qui il confronto è con il bilancio iniziale, votato prima che l’anno cominci; le altre domande usano l’autorizzazione definitiva, che comprende le variazioni dell’anno. Pagare più dell’iniziale non vuol dire avere superato il tetto finale:`} ${
+    "exec-cat-callout": `${t`Qui usiamo il bilancio iniziale; nelle altre domande quello definitivo, aggiornato durante l’anno. Pagare più dell’iniziale non significa superare il tetto finale:`} ${
       over.length === 0
         ? t`nel ${categories.year} nessuna delle ${total} categorie ha pagato più della sua autorizzazione definitiva.`
         : over.length === 1
@@ -610,5 +611,25 @@ export function historySeries(data: ExecutionSnapshot): { readonly paid: readonl
   return {
     paid: rows.map(row => ({ year: row.year, value: row.paid })),
     definitive: rows.map(row => ({ year: row.year, value: row.definitive }))
+  };
+}
+
+// Tutte le tipologie della tabella, con i nomi ufficiali e gli importi in euro, senza arrotondarli a
+// miliardi. Il CSV originale BDAP per articolo rimane accanto, come fonte distinta da questa elaborazione.
+export function executionTaxTypesCsv(t: Translate, data: ExecutionSnapshot): CsvFile | null {
+  const taxes = taxTypeFigures(data);
+  if (taxes === null) return null;
+  return {
+    filename: `previsto-e-speso-imposte-${taxes.year}.csv`,
+    head: [
+      t`Anno`,
+      t`Codice tipologia`,
+      t`Tipologia (nome ufficiale)`,
+      t`Articoli`,
+      t`Previsto definitivo (EUR)`,
+      t`Riscosso (EUR)`,
+      t`Riscosso meno previsto (EUR)`
+    ],
+    rows: taxes.rows.map(row => [taxes.year, row.code, row.official, row.articles, row.definitive, row.collected, row.gap])
   };
 }

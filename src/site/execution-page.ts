@@ -10,8 +10,9 @@ import { formatCompactMoney, moneyAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
-import { executionTables, executionTexts, executionWidths, historySeries, type ExecutionTable } from "./execution-model.ts";
+import { executionTables, executionTaxTypesCsv, executionTexts, executionWidths, historySeries, type ExecutionTable } from "./execution-model.ts";
 import { escapeHtml } from "./text.ts";
+import { csvDownloadMarkup } from "./csv.ts";
 import type { ExecutionSnapshot, PlaygroundController } from "./types.ts";
 
 // Le scritte e le barre riscritte dallo snapshot arrivato, con le stesse funzioni di
@@ -60,7 +61,8 @@ function renderTables(data: ExecutionSnapshot): void {
               ? tables.taxTypes
               : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    const file = kind === "taxTypes" ? executionTaxTypesCsv(t, data) : null;
+    node.innerHTML = tableMarkup(table) + (file === null ? "" : csvDownloadMarkup(file, t`Scarica tutti i valori della tabella (CSV)`));
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /europa.
     const box = node.querySelector(".card-table");

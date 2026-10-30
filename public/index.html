@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -47,7 +47,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -88,7 +88,7 @@
             <div class="card-details-body">
               <p>«Da finanziare» è il saldo netto da finanziare del rendiconto: le spese finali autorizzate meno le entrate finali previste, tutte e due previsioni definitive. Lo Stato lo copre con nuovi prestiti, cioè emettendo titoli del debito.</p>
               <p data-lead="account-per-head">circa 15.970 € di spese autorizzate per abitante · calcolo del portale</p>
-              <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 25 settembre 2026, letta il 22 ottobre 2026), arrotondate alle decine di euro. La cifra è come pubblicata.</p>
+              <p data-lead="account-per-head-method">Spesa per abitante, calcolo del portale: le spese autorizzate del 2025 (la cifra in cima, previsione definitiva) divise per 58.943.464 residenti in Italia al 1° gennaio 2025 (Eurostat, demo_pjan, versione del 25 settembre 2026, letta il 29 ottobre 2026), arrotondate alle decine di euro. La cifra è come pubblicata.</p>
               <p><a href="/previsto-e-speso">Quanto è stato pagato e incassato davvero: Previsto e speso&nbsp;→</a></p>
               <div data-home-sources></div>
             </div>
@@ -109,7 +109,7 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-1-name">Soldi a Regioni e Comuni (dentro c’è la sanità)</span><span class="bar-row-figure" data-lead="home-mission-1-value">154,1 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="home-mission-1" style="width:100%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">I soldi che lo Stato gira a Regioni e Comuni. Qui dentro c’è soprattutto il finanziamento della sanità regionale (ospedali, medici di famiglia, farmaci), più i fondi per i servizi dei Comuni.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-2-name">Fisco, rimborsi d’imposta e macchina finanziaria</span><span class="bar-row-figure" data-lead="home-mission-2-value">132,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-2" style="width:85.8%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-2-official">Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica</span>». <span data-lead="home-mission-2-example">La macchina fiscale e finanziaria dello Stato: Agenzia delle Entrate e riscossione, rimborsi d’imposta ai contribuenti, gestione delle partecipazioni pubbliche.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-3-name">Pensioni: i trasferimenti dello Stato all’INPS</span><span class="bar-row-figure" data-lead="home-mission-3-value">122,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-3" style="width:79.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-3-official">Politiche previdenziali</span>». <span data-lead="home-mission-3-example">I trasferimenti dello Stato all’INPS: coprono la parte di pensioni e assegni sociali che i contributi dei lavoratori non bastano a pagare.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interessi sul debito pubblico</span><span class="bar-row-figure" data-lead="home-mission-4-value">99,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:64.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.</span></p></details></li>
+                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interessi sul debito pubblico</span><span class="bar-row-figure" data-lead="home-mission-4-value">99,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:64.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">Le somme autorizzate per gli interessi a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-5-name">Incentivi e sostegni alle imprese</span><span class="bar-row-figure" data-lead="home-mission-5-value">85,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-5" style="width:55.3%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-5-official">Competitività e sviluppo delle imprese</span>». <span data-lead="home-mission-5-example">Incentivi alle imprese: crediti d’imposta, fondi di garanzia per i prestiti, sostegni a settori in crisi o strategici.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-6-name">Assegno unico, povertà e disabilità</span><span class="bar-row-figure" data-lead="home-mission-6-value">67,1 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-6" style="width:43.6%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-6-official">Diritti sociali, politiche sociali e famiglia</span>». <span data-lead="home-mission-6-example">I sostegni alle persone: assegno unico per i figli, misure contro la povertà come l’assegno di inclusione, sostegni per la disabilità e la non autosufficienza.</span></p></details></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-7-name">Scuola</span><span class="bar-row-figure" data-lead="home-mission-7-value">58,2 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-7" style="width:37.7%"></span></span></summary><p class="bar-row-official">Nel rendiconto: «<span data-lead="home-mission-7-official">Istruzione scolastica</span>». <span data-lead="home-mission-7-example">La scuola: gli stipendi di maestri e professori, il funzionamento degli istituti, il sostegno agli alunni con disabilità.</span></p></details></li>
@@ -117,13 +117,13 @@
             </ul>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Le missioni sono i grandi capitoli in cui il rendiconto divide la spesa: ogni cifra somma la spesa corrente e quella in conto capitale della missione. I nomi sono riscritti dal portale; il nome ufficiale è nella riga aperta. Gli esempi sono indicativi: una missione contiene centinaia di capitoli.</p><p>Gli interessi qui sono la missione «Debito pubblico». In Debito pubblico e in In un grafico c’è la riga «Spese per interessi» dei saldi del rendiconto: due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive.</p></div>
+              <div class="card-details-body"><p>Le missioni sono i grandi capitoli in cui il rendiconto divide la spesa: ogni cifra somma la spesa corrente e quella in conto capitale della missione. I nomi sono riscritti dal portale; il nome ufficiale è nella riga aperta. Gli esempi sono indicativi: una missione contiene centinaia di capitoli.</p><p>Gli interessi qui sono la missione «Debito pubblico». La pagina Debito pubblico mostra gli interessi maturati di tutta la PA (Eurostat) e, separatamente, la riga «Spese per interessi» dei saldi del rendiconto dello Stato (BDAP). La missione e la riga dei saldi classificano le voci in modo diverso: entrambe sono previsioni definitive, non pagamenti.</p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="da-dove-arrivano">
           <p class="thread-question">Domanda 3 di 4</p>
-          <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">E da dove arrivano i 754,6?</h2>
+          <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">E da dove arrivano i 754,6 miliardi?</h2>
           <article class="analysis-card step-card" aria-labelledby="da-dove-arrivano-title">
             <div class="step-card-answer">
               <div class="playground-answer"><div><span data-lead="home-taxes-label">L’entrata più grande, 2025</span><b data-lead="home-taxes-value">244,8 mld €</b><small data-lead="home-taxes-note">IRPEF, l’imposta sul reddito delle persone</small></div></div>
@@ -149,7 +149,7 @@
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
             <div class="playground-answer"><div><span data-lead="home-history-label">Da finanziare, dal 2003 al 2025</span><b class="wordy" data-lead="home-history-answer">No. Fino al 2019 restavano da finanziare fra 18 e 78 mld € l’anno. Nel 2020 337,7, e da allora mai meno di 178.</b></div></div>
             <div class="stage-echart home-history-chart" id="home-history-chart" role="img" aria-label="Da finanziare, anno per anno"></div>
-            <p class="card-caption">Saldo netto da finanziare, previsioni definitive del rendiconto, in euro dell’anno. La frase in cima dice le cifre come pubblicate.</p>
+            <p class="card-caption" data-home-history-caption>Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico e frase in cima in euro dell’anno, come pubblicati.</p>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body">
@@ -168,7 +168,7 @@
         <h2 id="home-questions-title">Altre domande che puoi fare</h2>
         <div class="next-grid">
           <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3></a>
-          <a href="/in-un-grafico"><span>In un grafico</span><h3>Che cosa dicono i conti, in un grafico?</h3></a>
+
           <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a>
           <a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3></a>
           <a href="/regioni"><span>Regioni</span><h3>Quali territori versano più di quanto ricevono?</h3></a>
@@ -227,7 +227,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

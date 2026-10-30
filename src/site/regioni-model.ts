@@ -50,42 +50,6 @@ export function residual(region: TerritorialRegion, index: number): number {
   return must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`) - spendingWithoutInterest(region, index);
 }
 
-// --- Il residuo in milioni (la scheda di /in-un-grafico) -----------------------------------------------
-
-// Una riga della classifica in milioni: entrate pubblicate, spese senza interessi e la differenza.
-export interface ResidualRow {
-  readonly code: string;
-  readonly name: string;
-  readonly revenue: number;
-  readonly spending: number;
-  readonly residual: number;
-}
-
-// Classifica per residuo totale, dal più alto al più basso (in milioni). La usa /in-un-grafico.
-export function rankByResidual(accounts: TerritorialAccountsSnapshot, year: number): ResidualRow[] {
-  const index = accounts.years.indexOf(year);
-  if (index === -1) return [];
-  return accounts.regions
-    .map(region => ({
-      code: region.code,
-      name: region.name,
-      revenue: must(region.revenue.total[index], `entrate di ${region.code} all'indice ${index}`),
-      spending: spendingWithoutInterest(region, index),
-      residual: residual(region, index)
-    }))
-    .sort((a, b) => b.residual - a.residual || a.code.localeCompare(b.code));
-}
-
-// Il residuo in miliardi, con un decimale e il segno.
-export function residualLabel(millions: number, locale: string): string {
-  return numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(millions / 1000);
-}
-
-// Entrate e spese in miliardi con un decimale, senza segno.
-export function billionsLabel(millions: number, locale: string): string {
-  return numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(millions / 1000);
-}
-
 // --- Il residuo per abitante -------------------------------------------------------------------------
 
 // Un territorio in un anno: le cifre della fonte in milioni, gli abitanti, e le cifre per abitante già

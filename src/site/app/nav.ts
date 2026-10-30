@@ -58,13 +58,6 @@ export const NAV_GROUPS = [
 // confronta con il menu statico delle pagine HTML.
 export const NAV_LINKS = [
   {
-    href: "/in-un-grafico",
-    group: "stato",
-    label: t`In un grafico`,
-    question: t`Che cosa dicono i conti, in un grafico?`,
-    blurb: t`Sette fatti dei conti pubblici, uno per grafico, ognuno con la pagina che lo spiega per intero. Dati MEF, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.`
-  },
-  {
     href: "/#conti",
     group: "stato",
     label: t`I conti`,

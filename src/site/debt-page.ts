@@ -149,6 +149,8 @@ export function restoreDebtLocation(): void {
   if (!target) return;
   const details = target.closest("details");
   if (details instanceof HTMLDetailsElement) details.open = true;
-  if (url.search || url.hash.slice(1) !== id) window.history.replaceState(window.history.state, "", `${url.pathname}#${id}`);
+  for (const key of ["scene", "anno", "voce"]) url.searchParams.delete(key);
+  url.hash = id;
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   target.scrollIntoView({ block: "start" });
 }

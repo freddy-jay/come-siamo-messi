@@ -98,10 +98,6 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // europe-model.js (i nomi delle voci COFOG e l'elenco dei 27 paesi), come-va-model.js, chart-frame.js
   // e answer-bars.js, 11,1 KB (prima la pagina caricava europe.js ed europe-spending.js, tetti 14 e 10 KB).
   "/europe-page.js": 12 * KB,
-  // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
-  // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
-  // 15,2 KB.
-  "/in-un-grafico.js": 16 * KB,
   // /redditi sul modello A2 (29 ottobre 2026): income-page.js con income-model.js, income-counts.js,
   // income-classes.js, chart-frame.js e answer-bars.js, 8,1 KB (prima la pagina caricava redditi.js, tetto 5 KB).
   "/income-page.js": 9 * KB,

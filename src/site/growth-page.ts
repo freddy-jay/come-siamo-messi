@@ -26,8 +26,18 @@ import {
 } from "./chart-theme.ts";
 import { comeVaWords, quarterPeriod } from "./come-va-model.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
-import { growthClasses, growthTables, growthTexts, growthWidths, recoverySeries, type GrowthTable, type RecoverySeries } from "./growth-model.ts";
+import {
+  growthClasses,
+  growthCsvFiles,
+  growthTables,
+  growthTexts,
+  growthWidths,
+  recoverySeries,
+  type GrowthTable,
+  type RecoverySeries
+} from "./growth-model.ts";
 import { escapeHtml } from "./text.ts";
+import { csvDownloadMarkup } from "./csv.ts";
 import { siteTheme } from "./theme.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 
@@ -66,13 +76,15 @@ function tableMarkup(table: GrowthTable): string {
 
 function renderTables(data: ComeVaSnapshot): void {
   const tables = growthTables(t, LOCALE_TAG, data);
-  if (tables === null) return;
+  const files = growthCsvFiles(t, LOCALE_TAG, data);
+  if (tables === null || files === null) return;
   for (const node of document.querySelectorAll("[data-growth-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["growthTable"];
     const table = kind === "recovery" ? tables.recovery : kind === "countries" ? tables.countries : kind === "governments" ? tables.governments : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    const file = kind === "recovery" ? files.recovery : kind === "countries" ? files.countries : files.governments;
+    node.innerHTML = tableMarkup(table) + csvDownloadMarkup(file, t`Scarica tutti i valori della tabella (CSV)`);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /lavoro e /europa.
     const box = node.querySelector(".card-table");

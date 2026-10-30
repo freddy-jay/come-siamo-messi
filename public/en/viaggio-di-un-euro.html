@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/euro-journey.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -42,7 +42,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -77,7 +77,7 @@
         <article class="analysis-card thread-card" id="viaggio" aria-labelledby="viaggio-title">
           <p class="thread-question">Question 1 of 3</p>
           <div class="playground-answer"><div><span data-lead="journey-cart-label">Goods and services in the basket per €100 of labour cost, average wage, 2025</span><b data-lead="journey-cart-value">About €45</b><small data-lead="journey-cart-note">From €100 it falls to 76 after employer contributions, to 69 after employee contributions, to 53 after income tax and to 45 after VAT and excise.</small></div></div>
-          <p class="card-callout">Each outflow is rounded to whole euros on its own, and the goods in the basket are what is left: so each row is the previous one minus the figure written on it, and the total comes back to 100. It is a modelled case, not an observed payslip.</p>
+          <p class="card-callout">The portal rounds each outflow to the nearest euro and subtracts it from the previous row. The basket is what remains, so the total adds up to 100. This is a model, not an actual payslip.</p>
           <div class="chart-panel">
             <h3 data-lead="journey-steps-title">From €100 of labour cost to the goods in the basket, average wage, 2025, euros rounded by the portal</h3>
             <ol class="bar-rows answer-bars" aria-label="From €100 of labour cost to the goods in the basket: each row takes one outflow off what was left, on a scale from €0 to €100">
@@ -104,7 +104,7 @@
           <h2 id="stipendio-medio-title">What does “average pay” mean here?</h2>
           <article class="analysis-card step-card" aria-labelledby="stipendio-medio-title">
             <div class="playground-answer"><div><span data-lead="journey-pay-label">Annual gross pay in the “average wage” case, 2025</span><b data-lead="journey-pay-value">€40,056</b><small data-lead="journey-pay-note">The cost to the employer is €52,905.96 a year: gross pay plus the employer’s own contributions. These are annual amounts, not monthly ones.</small></div></div>
-            <p class="card-callout">“Average” means a <a class="term-link" href="/en/vocabolario#media">mean</a>: total pay divided by the number of workers considered. Average pay is not <a class="term-link" href="/en/vocabolario#mediana">median</a> pay, the pay of whoever stands in the middle of the line. And the average basket is a model assumption, not every household’s spending.</p>
+            <p class="card-callout">The <a class="term-link" href="/en/vocabolario#media">mean</a> wage is total pay divided by the number of workers. The <a class="term-link" href="/en/vocabolario#mediana">median</a> is the wage in the middle of the ranking: they are different measures. Average spending is also an assumption, not every household’s basket.</p>
             <table class="journey-case">
               <thead><tr><th scope="col">Choice</th><th scope="col">Case used</th></tr></thead>
               <tbody>
@@ -192,7 +192,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

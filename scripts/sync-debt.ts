@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { fetchEurostatCsv, parseEurostatCsv } from "./sync-households.ts";
 import type {
+  DebtCompositionTotalRow,
   DebtHoldersRow,
   DebtInstrumentsRow,
   DebtInterestRow,
@@ -69,6 +70,7 @@ export type DebtSeriesByMeasure = Readonly<Record<string, readonly EurostatObser
 export const SOURCE_DATASETS = [
   { id: "stockEuro", code: "gov_10dd_edpt1", key: "A.MIO_EUR.S13.GD.IT", label: "Debito pubblico, stock a fine anno" },
   { id: "stockGdpShare", code: "gov_10dd_edpt1", key: "A.PC_GDP.S13.GD.IT", label: "Debito pubblico, quota sul PIL" },
+  { id: "compositionTotal", code: "gov_10dd_ggd", key: "A.GD.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Totale del debito nella pubblicazione delle composizioni" },
   { id: "instrumentSecurities", code: "gov_10dd_ggd", key: "A.GD_F3.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in titoli (BTP, BOT, CCT e altri titoli)" },
   { id: "instrumentLoans", code: "gov_10dd_ggd", key: "A.GD_F4.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in prestiti" },
   { id: "instrumentCurrencyDeposits", code: "gov_10dd_ggd", key: "A.GD_F2.S1_S2.S13.TOTAL.MIO_EUR.IT", label: "Debito in valuta e depositi" },
@@ -228,7 +230,7 @@ function toHoldersRow(row: MergedYearRow): DebtHoldersRow | null {
   return row.flags ? { ...complete, flags: row.flags } : complete;
 }
 
-function toInterestRow(row: MergedYearRow): DebtInterestRow | null {
+function toEuroRow(row: MergedYearRow): DebtInterestRow | null {
   const euro = numberColumn(row, "euro");
   if (euro === null) return null;
   return row.flags ? { year: row.year, euro, flags: row.flags } : { year: row.year, euro };
@@ -245,6 +247,22 @@ function toMaturityRow(row: MergedYearRow): DebtMaturityRow | null {
   return row.flags ? { ...complete, flags: row.flags } : complete;
 }
 
+// La composizione si riconcilia con il totale della stessa pubblicazione, non con lo stock EDP
+// che Eurostat può avere già rivisto. Solo arrotondamenti alla fonte restano tollerati.
+function validateComposition(
+  totals: readonly DebtCompositionTotalRow[],
+  rows: readonly { readonly year: number; readonly value: number }[],
+  label: string
+): void {
+  for (const row of rows) {
+    const total = totals.find(item => item.year === row.year);
+    if (total === undefined) throw new SnapshotShapeError(DEFAULT_OUTPUT, `Totale della composizione mancante per ${row.year}.`);
+    if (Math.abs(total.euro - row.value) > Math.max(2_000_000, Math.abs(total.euro) * 1e-6)) {
+      throw new SnapshotShapeError(DEFAULT_OUTPUT, `La composizione ${label} non riconcilia con gov_10dd_ggd nel ${row.year}.`);
+    }
+  }
+}
+
 export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapshot {
   const stock = requireRows(
     keepComplete(
@@ -255,6 +273,10 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
       toStockRow
     ),
     "lo stock del debito"
+  );
+  const compositionTotals = requireRows(
+    keepComplete(mergeYearRows({ euro: seriesToRows(seriesFor(seriesByMeasure, "compositionTotal"), { scale: 1_000_000 }) }), toEuroRow),
+    "il totale della composizione"
   );
   const instruments = requireRows(
     keepComplete(
@@ -295,8 +317,26 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
     "la composizione per scadenza"
   );
   const interest = requireRows(
-    keepComplete(mergeYearRows({ euro: seriesToRows(seriesFor(seriesByMeasure, "interestPaid"), { scale: 1_000_000 }) }), toInterestRow),
+    keepComplete(mergeYearRows({ euro: seriesToRows(seriesFor(seriesByMeasure, "interestPaid"), { scale: 1_000_000 }) }), toEuroRow),
     "gli interessi passivi della PA"
+  );
+  validateComposition(
+    compositionTotals,
+    instruments.map(row => ({ year: row.year, value: row.securities + row.loans + row.currencyDeposits })),
+    "per strumento"
+  );
+  validateComposition(
+    compositionTotals,
+    holders.map(row => ({
+      year: row.year,
+      value: row.centralBank + row.otherBanks + row.otherFinancial + row.householdsOther + row.nonFinancialCorp + row.restOfWorld
+    })),
+    "per detentore"
+  );
+  validateComposition(
+    compositionTotals,
+    maturity.map(row => ({ year: row.year, value: row.upTo1 + row.y1to5 + row.y5to10 + row.y10to30 + row.over30 })),
+    "per durata originaria"
   );
   const stockYears = stock.map(row => row.year);
   const compositionYears = [...instruments, ...holders, ...maturity].map(row => row.year);
@@ -304,7 +344,7 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
   return {
     source: {
       label: "Eurostat · stock, composizione per strumento, detentore e scadenza del debito pubblico italiano, interessi passivi della PA",
-      note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione.",
+      note: "Serie esterna dichiarata: non proviene da BDAP. Eurostat raccoglie e pubblica, in formato armonizzato, i dati che l'Italia trasmette tramite ISTAT nell'ambito della procedura per i disavanzi eccessivi (EDP) e delle statistiche finanziarie delle amministrazioni pubbliche. Il conto dello Stato (BDAP) copre solo interessi, saldo primario e saldo netto: non contiene lo stock del debito né la sua composizione. Stock (gov_10dd_edpt1) e composizioni (gov_10dd_ggd) sono pubblicati separatamente: i totali possono differire dopo una revisione; ogni composizione è verificata sul totale della propria pubblicazione.",
       url: "https://ec.europa.eu/eurostat/databrowser/",
       retrievedAt: new Date().toISOString(),
       datasets: SOURCE_DATASETS.map((item): EurostatDatasetRef => ({ id: item.id, code: item.code, label: item.label, apiUrl: eurostatUrl(item) }))
@@ -317,6 +357,7 @@ export function buildSnapshot(seriesByMeasure: DebtSeriesByMeasure): DebtSnapsho
       compositionLatestYear: Math.max(...compositionYears)
     },
     stock,
+    compositionTotals,
     instruments,
     holders,
     maturity,

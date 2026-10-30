@@ -122,6 +122,11 @@ async function respond(request: IncomingMessage, response: ServerResponse): Prom
   // Come in produzione (Vercel, cleanUrls): chi arriva su "/ricchezza.html" viene
   // rimandato una volta per tutte su "/ricchezza", con la query intatta.
   const rawPath = beforeQuery(request.url ?? "/");
+  const retired = /^\/(en\/)?in-un-grafico(?:\.html)?\/?$/.exec(rawPath);
+  if (retired) {
+    response.writeHead(308, { Location: retired[1] ? "/en/catalogo" : "/catalogo", ...PLAIN_TEXT }).end("Indirizzo spostato");
+    return;
+  }
   if (/\.html$/i.test(rawPath)) {
     const query = (request.url ?? "").slice(rawPath.length);
     // Le barre in testa si riducono a una: "//evil.com/a.html" (o "/\evil.com/a.html", che i

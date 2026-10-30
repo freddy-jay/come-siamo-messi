@@ -13,6 +13,7 @@
 import { barWidths, halfWidths, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
 import { assertNever } from "./errors.ts";
+import type { CsvFile } from "./csv.ts";
 import { MINUS } from "./text.ts";
 import type { ComeVaSnapshot, Government, Translate } from "./types.ts";
 
@@ -411,7 +412,7 @@ export function growthTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "growth-lead": lead,
     "growth-pair-label": t`Italia, dal ${words.periodLabel(first)} al ${words.periodLabel(last)}`,
     "growth-pair-value": words.percentDelta(pair.italy),
-    "growth-pair-note": t`variazione cumulata del PIL reale: calcolo del portale`,
+    "growth-pair-note": t`crescita totale del PIL reale nel periodo: calcolo del portale`,
     "growth-pair-1-value": words.percentDelta(pair.italy),
     "growth-pair-2-value": words.percentDelta(pair.eu),
     ...recoveryPart,
@@ -550,5 +551,57 @@ export function recoverySeries(snapshot: ComeVaSnapshot): RecoverySeries | null 
     eu: rebased(seriesOf(snapshot, EU), figures.base),
     base: figures.base,
     back: figures.italy.kind === "recovered" ? figures.italy.index : -1
+  };
+}
+
+// Gli stessi elenchi completi delle tabelle: cifre non arrotondate, trimestri ISO e unità nelle colonne.
+// Un valore mancante resta una cella vuota, mai zero. Non si esporta la selezione di otto paesi.
+export interface GrowthCsvFiles {
+  readonly recovery: CsvFile;
+  readonly countries: CsvFile;
+  readonly governments: CsvFile;
+}
+
+export function growthCsvFiles(t: Translate, locale: string, snapshot: ComeVaSnapshot): GrowthCsvFiles | null {
+  const recovery = recoverySeries(snapshot);
+  const ranking = countryRanking(snapshot);
+  if (recovery === null || ranking === null) return null;
+  const from = snapshot.gdp.quarters[ranking.range.start];
+  const to = snapshot.gdp.quarters[ranking.range.end];
+  if (from === undefined || to === undefined) return null;
+  return {
+    recovery: {
+      filename: "crescita-recupero-2008.csv",
+      head: [t`Trimestre`, t`Italia, indice T1 2008 = 100`, t`UE-27, indice T1 2008 = 100`],
+      rows: snapshot.gdp.quarters.map((quarter, index) => [quarter, recovery.italy[index] ?? null, recovery.eu[index] ?? null]).reverse()
+    },
+    countries: {
+      filename: `crescita-paesi-${from}-${to}.csv`,
+      head: [t`Codice paese`, t`Paese`, t`Posizione`, t`Dal trimestre`, t`Al trimestre`, t`Variazione (%)`],
+      rows: ranking.rows.map((row, index) => [row.geo, countryName(t, locale, row.geo), index + 1, from, to, row.value])
+    },
+    governments: {
+      filename: "crescita-governi.csv",
+      head: [
+        t`Governo`,
+        t`Dal trimestre`,
+        t`Al trimestre`,
+        t`Durata (mesi)`,
+        t`In carica (1 = sì, 0 = no)`,
+        t`Italia (%)`,
+        t`UE-27 (%)`,
+        t`Italia meno UE-27 (punti percentuali)`
+      ],
+      rows: governmentChanges(snapshot).map(row => [
+        row.government.name,
+        snapshot.gdp.quarters[row.from] ?? null,
+        snapshot.gdp.quarters[row.to] ?? null,
+        row.months,
+        row.partial ? 1 : 0,
+        row.italy,
+        row.eu,
+        row.italy === null || row.eu === null ? null : row.italy - row.eu
+      ])
+    }
   };
 }

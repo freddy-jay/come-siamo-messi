@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Locator, Page, Request } from "playwright";
+import type { Locator, Page, Request, Route } from "playwright";
 import { revenueCollectionTotals } from "../../src/site/budget-totals.ts";
 import { must } from "../../src/site/errors.ts";
 import { locateIncome, parseIncomeInput } from "../../src/site/income-classes.ts";
@@ -17,7 +17,7 @@ import { EN } from "../../src/site/i18n/en.ts";
 import { BASKET_IDS, OUTFLOW_IDS, PAGE_CASE, basketComparison, earningsFor, findCase, journey, roundedJourney } from "../../src/site/euro-journey-model.ts";
 import { estimateIrpef } from "../../src/site/irpef.ts";
 import { placeTaxIncome, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
-import { STATE_THEMES, translator } from "../../src/site/leads.ts";
+import { translator } from "../../src/site/leads.ts";
 import {
   isCatalogSnapshot,
   isEuroJourneySnapshot,
@@ -44,6 +44,8 @@ import {
   type Theme
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
+import { sourceSnapshots } from "../../scripts/build-sources.ts";
+import { SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
 
 const run = await startE2E();
 
@@ -497,7 +499,10 @@ check(run, "RED-21", "i nomi ufficiali delle classi MEF restano visibili: nelle 
 check(run, "RED-28", "mai la vecchia tabella a calore, il confronto «dichiarano meno di te» o un percentile dentro la classe", async ({ open }) => {
   const page = await open(INCOME, { width: 390, height: 844 });
   assert.equal(await page.locator("#income-distribution, #income-age, .income-result-card, .income-rank").count(), 0);
-  assert.doesNotMatch(plain(await page.locator("main").innerText()), /dichiara(no)? meno di te|su 10 dei contribuenti/);
+  const text = plain(await page.locator("main").innerText());
+  assert.match(text, /non in che punto della classe ti trovi né quanti dichiarano meno di te/);
+  // Il limite dichiarato non è un percentile attribuito al lettore.
+  assert.doesNotMatch(text.replace("né quanti dichiarano meno di te", ""), /dichiara(no)? meno di te|su 10 dei contribuenti/);
 });
 
 // «69,7–81,3%» → [69.7, 81.3]; «1,1%» → [1.1]. Lo usano gli esempi del vocabolario.
@@ -507,7 +512,7 @@ function percentsIn(text: string): number[] {
 
 // ═══ /catalogo (CAT) ═════════════════════════════════════════════════════════════════════════
 
-const CATALOG = "/catalogo";
+const CATALOG = "/catalogo#catalogo";
 const catalogFamilies = catalog.families;
 // Le schede alla prima resa (D38): cinque; poi «Mostra altre» aggiunge 12 schede sotto i 1050 px, 24 da lì.
 const CATALOG_FIRST_PAGE = 5;
@@ -557,9 +562,9 @@ function filterCombos(count: number): readonly { readonly content: string; reado
   );
 }
 
-check(run, "CAT-01", "l'h1 è «Quali dati pubblica il MEF?»; la pagina non sta nei gruppi del menu e ci si arriva dal piè di pagina", async ({ open }) => {
+check(run, "CAT-01", "l'h1 è «Da dove vengono i numeri?»; la pagina non sta nei gruppi del menu e ci si arriva dal piè di pagina", async ({ open }) => {
   const page = await open(CATALOG, { width: 1280, height: 900 });
-  assert.equal((await firstScreen(page)).h1, "Quali dati pubblica il MEF?");
+  assert.equal((await firstScreen(page)).h1, "Da dove vengono i numeri?");
   const inGroups = await page.locator("#primary-nav .nav-group-links a").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
   assert.ok(inGroups.length >= 13, `${inGroups.length} pagine nei gruppi del menu`);
   assert.ok(!inGroups.includes("/catalogo"), "/catalogo non è in un gruppo del menu");
@@ -571,41 +576,30 @@ check(run, "CAT-01", "l'h1 è «Quali dati pubblica il MEF?»; la pagina non sta
   await other.waitForURL(url => url.pathname === "/catalogo");
 });
 
-check(run, "CAT-02", "sotto il titolo i conteggi dello snapshot e la frase che spiega la famiglia", async ({ open }) => {
-  const page = await open(CATALOG);
-  assert.equal(italianNumber(await textOf(page, "#dataset-count")), catalog.stats.totalDatasets);
-  assert.equal(italianNumber(await textOf(page, "#family-count")), catalog.stats.totalFamilies);
-  assert.equal(italianNumber(await textOf(page, "#theme-count")), catalog.stats.themes.length);
-  const proof = await textOf(page, ".hero-proof");
-  assert.match(proof, /pubblicazioni del Ministero dell’Economia e delle Finanze \(MEF\)/);
-  assert.match(proof, /famiglie di dati/);
-  assert.match(proof, /temi/);
-  const sentence = await textOf(page, ".catalog-section .section-heading > p");
-  // La frase apre con la risposta in cifre (AGENTS.md p.1, D33): la quota delle pubblicazioni sui
-  // conti dello Stato, ricalcolata qui dai temi dello snapshot come fa leads.ts.
-  const stateCount = catalog.stats.themes.filter(theme => STATE_THEMES.includes(theme.name)).reduce((sum, theme) => sum + theme.count, 0);
-  const stateShare = Math.round((stateCount / catalog.stats.totalDatasets) * 100);
-  const answer = await textOf(page, "#catalog-answer");
-  assert.ok(answer.includes(`${stateShare}%`), `la risposta dice il ${stateShare}%: ${answer}`);
-  assert.ok(sentence.startsWith(answer), "la risposta apre la frase");
-  assert.match(sentence, /\. Una famiglia raccoglie le pubblicazioni che il MEF ripete/);
-  assert.match(sentence, /le famiglie e le etichette di contenuto e di copertura le aggiunge il portale/);
-  const proofBox = await boxOf(page.locator(".hero-proof"));
-  const heading = await boxOf(page.locator("h1"));
-  assert.ok(proofBox.top >= heading.bottom - 1, "i conteggi stanno subito sotto il titolo");
+check(run, "CAT-02", "la risposta collega le fonti alle pagine e i dettagli ai dataset; nessun conteggio di file come prova di qualità", async ({ open }) => {
+  const page = await open("/catalogo");
+  assert.equal(await textOf(page, ".home-lead"), sourcesLead(translator({}), sourceRows(translator({}), sourceSnapshots())));
+  assert.equal(await page.locator("#dataset-count, #family-count, #theme-count, #catalog-answer").count(), 0);
+  assert.equal(await page.locator("#mappa .sources-map > div").count(), SOURCE_PAGES.length);
+  assert.equal(await page.locator("#catalogo").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
+  const fetched = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
+  assert.ok(!fetched.includes("/data/catalog-families.json"), "il catalogo BDAP resta da caricare finché il dettaglio è chiuso");
+  assert.ok(!fetched.includes("/data/catalog.json"), "le pubblicazioni non sono richieste per la mappa");
+  const details = page.locator("#mappa");
+  await toggleSummary(details);
+  assert.ok(await page.locator('#mappa a[href="/data/debt.json"]').first().isVisible());
+  assert.ok(await page.locator('#mappa a[href="/data/wealth.json"]').first().isVisible());
 });
 
-check(run, "CAT-03", "a 390×844 titolo, conteggi e frase prima della ricerca; i filtri sono chiusi", async ({ open }) => {
-  const page = await open(CATALOG, { width: 390, height: 844 });
+check(run, "CAT-03", "a 390×844 titolo e risposta sono nella prima schermata; ricerca e filtri restano nel dettaglio chiuso", async ({ open }) => {
+  const page = await open("/catalogo", { width: 390, height: 844 });
   await scrollToTop(page);
-  const search = await boxOf(page.locator("#search"));
-  for (const selector of ["h1", ".hero-proof", ".catalog-section .section-heading > p"]) {
-    const box = await boxOf(page.locator(selector));
-    assert.ok(box.bottom <= search.top + 1, `${selector} finisce a ${Math.round(box.bottom)} px, la ricerca parte a ${Math.round(search.top)} px`);
-    assert.ok(box.bottom <= 844, `${selector} sta nella prima schermata`);
-  }
-  assert.equal(await page.locator("details.catalog-filters").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
-  for (const selector of ["#theme-strip", "#content-filter", "#theme-filter", "#cadence-filter"])
+  const heading = await boxOf(page.locator("h1"));
+  const answer = await boxOf(page.locator(".home-lead"));
+  assert.ok(answer.top >= heading.bottom - 1, "la risposta segue il titolo");
+  assert.ok(answer.bottom <= 844, "la risposta sta nella prima schermata");
+  assert.equal(await page.locator("#catalogo").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
+  for (const selector of ["#search", "#theme-strip", "#content-filter", "#theme-filter", "#cadence-filter"])
     assert.ok(!(await isShown(page.locator(selector))), `${selector} è chiuso`);
 });
 
@@ -643,14 +637,14 @@ check(run, "CAT-05", "cercare una parola che non c'è dà «Nessuna pubblicazion
 
 // La scorciatoia è «/» (Apple HIG, Accessibility: Ctrl+K è la ricerca del browser su Windows e Linux,
 // e non si prende). Dentro un campo di testo la barra resta un carattere.
-toConfirm(run, "CAT-06", "«/» porta il fuoco nella ricerca, e dentro un campo resta un carattere", async ({ open, observe }) => {
+check(run, "CAT-06", "«/» porta il fuoco nella ricerca, e dentro un campo resta un carattere", async ({ open }) => {
   const page = await open(CATALOG, { width: 1280, height: 900 });
   assert.equal(normalizeText(await page.locator(".search-field kbd").innerText()), "/", "il suggerimento dice il tasto vero");
   for (const combo of ["Control+k", "Meta+k"]) {
     await page.locator("h1").click();
     await page.keyboard.press(combo);
     const focused = await page.evaluate(() => document.activeElement?.id ?? "");
-    observe(`fuoco dopo ${combo}`, focused);
+    assert.notEqual(focused, "search", `${combo} resta al browser`);
   }
   await page.locator("h1").click();
   await page.keyboard.press("/");
@@ -713,6 +707,28 @@ check(run, "CAT-09", "«Pubblicazioni» e «Famiglie» cambiano livello: contegg
   assert.equal(await families.getAttribute("aria-pressed"), "true");
   assert.equal(await resultTotal(page), catalog.stats.totalFamilies);
   assert.equal(await resultLabel(page), "famiglie");
+
+  // Una richiesta tardiva fallita non deve cancellare le famiglie già disponibili.
+  let release: ((route: Route) => void) | null = null;
+  const requested = new Promise<Route>(resolve => {
+    release = resolve;
+  });
+  const delayed = await open(CATALOG, {
+    prepare: async page => {
+      await page.route("**/data/catalog.json", route => {
+        must(release, "richiesta delle pubblicazioni")(route);
+      });
+    }
+  });
+  await delayed.locator('[data-mode="datasets"]').click();
+  const route = await requested;
+  await delayed.locator('[data-mode="families"]').click();
+  const failed = delayed.waitForEvent("requestfailed", request => request.url().endsWith("/data/catalog.json"));
+  await route.abort();
+  await failed;
+  await settle(delayed);
+  assert.equal(await resultTotal(delayed), catalog.stats.totalFamilies);
+  assert.ok((await shownCards(delayed)) > 0, "l’errore delle pubblicazioni non cancella le famiglie");
 });
 
 check(run, "CAT-10", "«Famiglie e pubblicazioni: cosa cambia» spiega i due livelli", async ({ open }) => {
@@ -725,37 +741,32 @@ check(run, "CAT-10", "«Famiglie e pubblicazioni: cosa cambia» spiega i due liv
   assert.ok(await isShown(details.locator("p")));
 });
 
-toConfirm(
-  run,
-  "CAT-11",
-  "la scheda di famiglia apre una finestra col dettaglio; una pubblicazione apre la sua scheda; × o Esc la chiudono",
-  async ({ open, observe }) => {
-    const page = await open(CATALOG, { width: 1280, height: 900 });
-    const dialog = page.locator("#dataset-dialog");
-    const isOpen = (): Promise<boolean> => dialog.evaluate(element => element instanceof HTMLDialogElement && element.open);
-    await page.locator("[data-family-id]").first().click();
-    assert.equal(await isOpen(), true, "la finestra si apre");
-    assert.ok((await dialog.locator("h2").innerText()).length > 0, "titolo del MEF");
-    assert.ok((await dialog.locator(".dialog-description").innerText()).length > 0, "descrizione del MEF");
-    // Le pubblicazioni della famiglia arrivano dopo, da catalog.json: la finestra intanto lo dice.
-    await dialog.locator("[data-dialog-dataset]").first().waitFor();
-    assert.ok((await dialog.locator("[data-dialog-dataset]").count()) >= 1, "le pubblicazioni della famiglia");
-    await dialog.locator("[data-dialog-dataset]").first().click();
-    await dialog.locator(".resource-list li").first().waitFor();
-    assert.ok((await dialog.locator(".resource-list li").count()) >= 1, "i file della pubblicazione");
-    await page.keyboard.press("Escape");
-    observe("aperta dopo Esc", await isOpen());
-    observe("fuoco dopo Esc", await page.evaluate(() => `${document.activeElement?.tagName}.${document.activeElement?.className}`));
-    assert.equal(await isOpen(), false, "Esc chiude la finestra");
-    await page.locator("[data-family-id]").first().click();
-    await dialog.locator(".dialog-close").click();
-    observe("aperta dopo la ×", await isOpen());
-    assert.equal(await isOpen(), false, "la × chiude la finestra");
-    await page.locator('[data-mode="datasets"]').click();
-    await page.locator("[data-dataset-id]").first().click();
-    assert.equal(await isOpen(), true, "«Apri la scheda ↗» apre la finestra");
-  }
-);
+check(run, "CAT-11", "la scheda di famiglia apre una finestra col dettaglio; una pubblicazione apre la sua scheda; × o Esc la chiudono", async ({ open }) => {
+  const page = await open(CATALOG, { width: 1280, height: 900 });
+  const dialog = page.locator("#dataset-dialog");
+  const isOpen = (): Promise<boolean> => dialog.evaluate(element => element instanceof HTMLDialogElement && element.open);
+  const launcher = page.locator("[data-family-id]").first();
+  await launcher.click();
+  assert.equal(await isOpen(), true, "la finestra si apre");
+  assert.ok((await dialog.locator("h2").innerText()).length > 0, "titolo del MEF");
+  assert.ok((await dialog.locator(".dialog-description").innerText()).length > 0, "descrizione del MEF");
+  // Le pubblicazioni della famiglia arrivano dopo, da catalog.json: la finestra intanto lo dice.
+  await dialog.locator("[data-dialog-dataset]").first().waitFor();
+  assert.ok((await dialog.locator("[data-dialog-dataset]").count()) >= 1, "le pubblicazioni della famiglia");
+  await dialog.locator("[data-dialog-dataset]").first().click();
+  await dialog.locator(".resource-list li").first().waitFor();
+  assert.ok((await dialog.locator(".resource-list li").count()) >= 1, "i file della pubblicazione");
+  await page.keyboard.press("Escape");
+  assert.equal(await isOpen(), false, "Esc chiude la finestra");
+  assert.ok(await launcher.evaluate(element => element === document.activeElement), "Esc riporta il fuoco alla scheda");
+  await launcher.click();
+  await dialog.locator(".dialog-close").click();
+  assert.equal(await isOpen(), false, "la × chiude la finestra");
+  assert.ok(await launcher.evaluate(element => element === document.activeElement), "la × riporta il fuoco alla scheda");
+  await page.locator('[data-mode="datasets"]').click();
+  await page.locator("[data-dataset-id]").first().click();
+  assert.equal(await isOpen(), true, "«Apri la scheda ↗» apre la finestra");
+});
 
 for (const width of [390, 1280]) {
   check(run, "CAT-12", `a ${width} px «Mostra altre …»: con una sola scheda rimasta il pulsante è al singolare`, async ({ open }) => {
@@ -780,7 +791,8 @@ for (const width of [390, 1280]) {
 
 check(run, "CAT-13", "/catalogo#atlante apre «Le schede dei dieci sistemi» e ci porta; il link del piè di pagina lo riapre", async ({ open }) => {
   const page = await open("/catalogo#atlante", { width: 390 });
-  const details = page.locator("details.page-detail");
+  const details = page.locator("#atlante");
+  await page.locator("#atlas-grid .atlas-card").first().waitFor();
   await settleScroll(page);
   assert.equal(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open), true, "il dettaglio si apre da solo");
   assert.ok((await page.locator("#atlas-grid .atlas-card").count()) >= 10, "le schede dell'atlante ci sono");
@@ -798,7 +810,7 @@ check(run, "CAT-14", "/catalogo#copertura porta alla sezione della copertura, an
   assert.ok((await scrollY(page)) > 500, "la pagina è scesa");
   const section = await boxOf(page.locator("#copertura"));
   assert.ok(section.top >= -2 && section.top < 300, `la sezione è in cima alla finestra (bordo superiore a ${Math.round(section.top)} px)`);
-  assert.match(await textOf(page, "#copertura h2"), /Quali domande reggono i dati\?/);
+  assert.match(await textOf(page, "#copertura h2"), /Che cosa misurano, e che cosa resta fuori\?/);
   const second = await open(CATALOG, { width: 390 });
   await second.locator('footer[data-footer] a[href="/catalogo#copertura"]').first().click();
   await settleScroll(second);
@@ -837,7 +849,7 @@ check(run, "CAT-15", "nessun contatore non concordato («1 pubblicazioni», «1 
 });
 
 check(run, "CAT-16", "i filtri non sono aperti nella prima schermata del telefono", async ({ open }) => {
-  const page = await open(CATALOG, { width: 390, height: 844 });
+  const page = await open("/catalogo", { width: 390, height: 844 });
   await scrollToTop(page);
   assert.equal(await page.locator("details.catalog-filters").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
   const hidden = await page
@@ -1327,13 +1339,12 @@ check(run, "VOC-16", "i collegamenti «Sul sito:» e «Fonte:» delle voci: ness
   }
 });
 
-// /pensioni e /ricchezza sul modello A2 (29 ottobre 2026) non rivalutano euro: il collegamento non serve più.
-toConfirm(run, "VOC-17", "da /debito-pubblico un collegamento al vocabolario per la rivalutazione", async ({ open, observe }) => {
+// Sul modello A2 solo la home rivaluta importi: il collegamento si verifica dove si usa.
+check(run, "VOC-17", "la home collega al vocabolario la rivalutazione che applica agli importi", async ({ open }) => {
   let missing = 0;
-  for (const path of ["/debito-pubblico"]) {
+  for (const path of ["/"]) {
     const page = await open(path);
     const hrefs = await page.locator('main a[href*="vocabolario#"]').evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
-    observe(`collegamenti al vocabolario su ${path}`, hrefs);
     if (!hrefs.includes("/vocabolario#rivalutato-a-oggi")) missing += 1;
   }
   assert.equal(missing, 0, `${missing} pagine su 1 senza il collegamento a #rivalutato-a-oggi`);
@@ -1674,9 +1685,11 @@ for (const theme of THEMES_BOTH) {
         "il carrello nel colore della risposta"
       );
       const callout = plain(await card.locator(":scope > .card-callout").innerText());
-      assert.match(callout, /arrotondata a euro interi/);
-      assert.match(callout, /quello che resta/);
-      assert.match(callout, /non la busta paga osservata/);
+      assert.match(callout, /arrotonda ogni uscita all[’']euro/);
+      assert.match(callout, /sottrae dalla riga prima/);
+      assert.match(callout, /carrello è ciò che resta/);
+      assert.match(callout, /totale torna a 100/);
+      assert.match(callout, /modello, non una busta paga reale/);
     }
   );
 }
@@ -1812,7 +1825,7 @@ for (const theme of THEMES_BOTH) {
     for (const lang of LANGS_BOTH) {
       const page = await open(JOURNEY, { lang, theme, width: 390, height: 844 });
       await openAllDetails(page);
-      assert.deepEqual(await horizontalOverflow(page), [], `${lang}: scorrimento orizzontale`);
+      assert.equal((await horizontalOverflow(page)).overflows, false, `${lang}: scorrimento orizzontale`);
       const clipped = await page
         .locator("main :is(.card-caption, .scroll-table-caption, .waterfall-left, .bar-row-name)")
         .evaluateAll(nodes => nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent.trim().slice(0, 60)));
@@ -1827,6 +1840,7 @@ toConfirm(
   "senza euro-journey.json frasi e barre restano quelle dell'HTML, le tabelle dicono che non sono disponibili",
   async ({ open, observe }) => {
     const page = await open(JOURNEY, { prepare: target => blockSnapshot(target, "euro-journey"), waitForData: false });
+    await openAllDetails(page);
     await page.locator('[data-journey-table="steps"]').filter({ hasText: "non è disponibile" }).waitFor();
     const message = plain(await page.locator('[data-journey-table="steps"]').innerText());
     observe("tabella", message);

@@ -1,7 +1,7 @@
 {
   "source": {
     "name": "BDAP Open Data · Ragioneria Generale dello Stato",
-    "retrievedAt": "2026-10-03T08:49:16.255Z",
+    "retrievedAt": "2026-10-29T22:01:16.343Z",
     "datasets": [
       {
         "role": "budget-execution",
@@ -500,6 +500,14 @@
         "updated": "2026-09-28T10:10:27.000000"
       },
       {
+        "role": "monthly-execution",
+        "code": "PBS_SPE_M09_MISS_001",
+        "title": "2026/09 - Pagamenti Bilancio dello Stato per Missione",
+        "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6999f8e0-1e57-4c1a-91cb-88e63f2091a3",
+        "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6999f8e0-1e57-4c1a-91cb-88e63f2091a3.csv",
+        "updated": "2026-10-26T10:24:29.000000"
+      },
+      {
         "role": "health-national",
         "code": "SSN_CCE_NAZ_VOCCN_001",
         "title": "2008-2011 - Modello di rilevazione del Conto Economico degli enti del SSN a livello Nazionale.",
@@ -993,7 +1001,7 @@
         "title": "Progetti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=32838eab-4cdf-4759-ad75-1a090ed0a02e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/32838eab-4cdf-4759-ad75-1a090ed0a02e.csv",
-        "updated": "2026-10-01T13:23:10.000000"
+        "updated": "2026-10-12T16:03:43.000000"
       },
       {
         "role": "works-costs",
@@ -13603,6 +13611,183 @@
                 "value": 12622685.58
               }
             ]
+          },
+          {
+            "year": 2026,
+            "month": 9,
+            "total": 852207336525.58,
+            "missions": [
+              {
+                "code": "034",
+                "label": "Debito pubblico",
+                "value": 302682045759.85
+              },
+              {
+                "code": "029",
+                "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+                "value": 87122700946.31
+              },
+              {
+                "code": "025",
+                "label": "Politiche previdenziali",
+                "value": 80948109858.09
+              },
+              {
+                "code": "003",
+                "label": "Relazioni finanziarie con le autonomie territoriali",
+                "value": 80861345284.32
+              },
+              {
+                "code": "011",
+                "label": "Competitivita' e sviluppo delle imprese",
+                "value": 65238592341.93
+              },
+              {
+                "code": "024",
+                "label": "Diritti sociali, politiche sociali e famiglia",
+                "value": 49998810580.46
+              },
+              {
+                "code": "022",
+                "label": "Istruzione scolastica",
+                "value": 45255982834.09
+              },
+              {
+                "code": "004",
+                "label": "L'Italia in Europa e nel mondo",
+                "value": 33898761258.04
+              },
+              {
+                "code": "005",
+                "label": "Difesa e sicurezza del territorio",
+                "value": 19375383826.43
+              },
+              {
+                "code": "013",
+                "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+                "value": 12278697135.32
+              },
+              {
+                "code": "028",
+                "label": "Sviluppo e riequilibrio territoriale",
+                "value": 11009715103.74
+              },
+              {
+                "code": "007",
+                "label": "Ordine pubblico e sicurezza",
+                "value": 9458118017.99
+              },
+              {
+                "code": "006",
+                "label": "Giustizia",
+                "value": 7566677007.42
+              },
+              {
+                "code": "026",
+                "label": "Politiche per il lavoro",
+                "value": 7495691091.65
+              },
+              {
+                "code": "033",
+                "label": "Fondi da ripartire",
+                "value": 5823190050
+              },
+              {
+                "code": "023",
+                "label": "Istruzione universitaria e formazione post-universitaria",
+                "value": 4626782768.78
+              },
+              {
+                "code": "014",
+                "label": "Infrastrutture pubbliche e logistica",
+                "value": 4581367349.75
+              },
+              {
+                "code": "008",
+                "label": "Soccorso civile",
+                "value": 3671531660.16
+              },
+              {
+                "code": "017",
+                "label": "Ricerca e innovazione",
+                "value": 3267011354.99
+              },
+              {
+                "code": "027",
+                "label": "Immigrazione, accoglienza e garanzia dei diritti",
+                "value": 2679120081.49
+              },
+              {
+                "code": "001",
+                "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+                "value": 2393160519.48
+              },
+              {
+                "code": "032",
+                "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+                "value": 2362334988.15
+              },
+              {
+                "code": "018",
+                "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+                "value": 1800653539.03
+              },
+              {
+                "code": "021",
+                "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+                "value": 1696686206.21
+              },
+              {
+                "code": "010",
+                "label": "Energia e diversificazione delle fonti energetiche",
+                "value": 1081276201.13
+              },
+              {
+                "code": "030",
+                "label": "Giovani e sport",
+                "value": 1046191575.38
+              },
+              {
+                "code": "020",
+                "label": "Tutela della salute",
+                "value": 956227664.87
+              },
+              {
+                "code": "019",
+                "label": "Casa e assetto urbanistico",
+                "value": 769847389.64
+              },
+              {
+                "code": "009",
+                "label": "Agricoltura, politiche agroalimentari e pesca",
+                "value": 716035829.72
+              },
+              {
+                "code": "002",
+                "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+                "value": 563128394.84
+              },
+              {
+                "code": "015",
+                "label": "Comunicazioni",
+                "value": 432884056.7
+              },
+              {
+                "code": "016",
+                "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+                "value": 343038152.22
+              },
+              {
+                "code": "031",
+                "label": "Turismo",
+                "value": 192718327.71
+              },
+              {
+                "code": "012",
+                "label": "Regolazione dei mercati",
+                "value": 13519369.69
+              }
+            ]
           }
         ]
       }
@@ -13635,7 +13820,7 @@
       "remaining": 42056572236.01022,
       "paid": 39413239412.38988,
       "completedCount": 25225,
-      "delayedCount": 8794,
+      "delayedCount": 8806,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13819,7 +14004,7 @@
       "remaining": 4118507764.369996,
       "paid": 6225161800.390003,
       "completedCount": 1674,
-      "delayedCount": 534,
+      "delayedCount": 537,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14003,7 +14188,7 @@
       "remaining": 40424408866.15011,
       "paid": 65846726139.920074,
       "completedCount": 38905,
-      "delayedCount": 13572,
+      "delayedCount": 13621,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14187,7 +14372,7 @@
       "remaining": 19205863205.439987,
       "paid": 17762396405.340168,
       "completedCount": 11400,
-      "delayedCount": 6064,
+      "delayedCount": 6072,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14371,7 +14556,7 @@
       "remaining": 32955735389.669895,
       "paid": 42722482902.1799,
       "completedCount": 23943,
-      "delayedCount": 6729,
+      "delayedCount": 6753,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14555,7 +14740,7 @@
       "remaining": 7682502121.120008,
       "paid": 10291663402.379995,
       "completedCount": 8264,
-      "delayedCount": 2296,
+      "delayedCount": 2303,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14739,7 +14924,7 @@
       "remaining": 28338243043.160015,
       "paid": 28921867310.49007,
       "completedCount": 10465,
-      "delayedCount": 2752,
+      "delayedCount": 2769,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14923,7 +15108,7 @@
       "remaining": 28159892561.340027,
       "paid": 43573590312.970146,
       "completedCount": 27941,
-      "delayedCount": 6666,
+      "delayedCount": 6703,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -15107,7 +15292,7 @@
       "remaining": 22128311640.449905,
       "paid": 26699565745.65012,
       "completedCount": 23111,
-      "delayedCount": 5028,
+      "delayedCount": 5068,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -15291,7 +15476,7 @@
       "remaining": 21248480649.060005,
       "paid": 19634873168.629982,
       "completedCount": 6417,
-      "delayedCount": 2330,
+      "delayedCount": 2342,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -15475,7 +15660,7 @@
       "remaining": 13998060587.670012,
       "paid": 12639016858.580004,
       "completedCount": 11255,
-      "delayedCount": 3243,
+      "delayedCount": 3251,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -15659,7 +15844,7 @@
       "remaining": 49668430273.37998,
       "paid": 39743916611.909874,
       "completedCount": 8619,
-      "delayedCount": 5615,
+      "delayedCount": 5629,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -15843,7 +16028,7 @@
       "remaining": 25788696415.45001,
       "paid": 13234670171.689983,
       "completedCount": 8260,
-      "delayedCount": 3035,
+      "delayedCount": 3050,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16027,7 +16212,7 @@
       "remaining": 8007852571.309993,
       "paid": 13213791892.279993,
       "completedCount": 4452,
-      "delayedCount": 1086,
+      "delayedCount": 1095,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16211,7 +16396,7 @@
       "remaining": 49394888240.48999,
       "paid": 42621391106.09006,
       "completedCount": 12348,
-      "delayedCount": 7120,
+      "delayedCount": 7143,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16395,7 +16580,7 @@
       "remaining": 23939022635.439915,
       "paid": 28884025097.25994,
       "completedCount": 14778,
-      "delayedCount": 9690,
+      "delayedCount": 9736,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16579,7 +16764,7 @@
       "remaining": 12129836296.939987,
       "paid": 16145031324.139978,
       "completedCount": 6500,
-      "delayedCount": 1654,
+      "delayedCount": 1671,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16763,7 +16948,7 @@
       "remaining": 51063738192.99009,
       "paid": 22389634388.920013,
       "completedCount": 11466,
-      "delayedCount": 5418,
+      "delayedCount": 5436,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -16947,7 +17132,7 @@
       "remaining": 44534273504.81007,
       "paid": 26959661194.899902,
       "completedCount": 13242,
-      "delayedCount": 4316,
+      "delayedCount": 4349,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -17131,7 +17316,7 @@
       "remaining": 15482011107.31999,
       "paid": 12560472422.539991,
       "completedCount": 11881,
-      "delayedCount": 4732,
+      "delayedCount": 4739,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",

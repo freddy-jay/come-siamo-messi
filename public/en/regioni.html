@@ -19,14 +19,14 @@
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
     <title>Fiscal residual per resident, territory by territory · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=296">
-    <link rel="stylesheet" href="/styles.css?v=296">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=299">
+    <link rel="stylesheet" href="/styles.css?v=299">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/territorial-accounts.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="cpt">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -74,7 +74,7 @@
         <article class="analysis-card thread-card" id="residuo" aria-labelledby="regioni-title">
           <p class="thread-question">Question 1 of 3</p>
           <div class="playground-answer"><div><span data-lead="regions-rank-label">Highest residual per resident, Lombardia, 2023</span><b data-lead="regions-rank-value">+€6,966</b><small data-lead="regions-rank-note">The lowest: Sardegna, −€4,213. In 9 territories the residual is negative: there, spending excluding interest exceeds attributed revenue.</small></div></div>
-          <p class="card-callout">The residual does not measure how much residents pay and receive, nor transfers between regions, nor the quality of services: it says where the CPT attribute a year’s public revenue and spending.</p>
+          <p class="card-callout">The CPT assign public revenue and spending to territories. The residual does not say how much residents pay and receive, how much moves between regions or how well services work.</p>
           <div class="chart-panel">
             <h3 data-lead="regions-rank-title">Residual per resident, all 21 territories, 2023, euros</h3>
             <p class="bar-reference-note">To the right of zero, the territories where attributed revenue exceeds spending excluding interest; to the left, those where spending exceeds revenue. Same scale for every row.</p>
@@ -146,17 +146,17 @@
                 <div class="card-details-body"></div>
               </details>
             </div>
-            <p class="card-caption">One line, in current euros per resident, not adjusted for inflation; it follows the selected territory. Only the years with CPT accounts and Eurostat population for the same year, from the same year for every territory: for 2000 Eurostat does not publish Emilia-Romagna and Marche within today’s borders. The chart describes the values, not their causes.</p>
+            <p class="card-caption">The selected territory, year by year, in euros per resident, not adjusted for inflation. The series starts in the same year for all territories: both CPT accounts and Eurostat population are needed. The chart does not explain why values change.</p>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>The same formula as the first question, year by year, for the selected territory. No year is estimated or interpolated: a year without population stays empty.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Download the territory’s values, year by year (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">CPT open catalogue: tables EN_PA_TS_CETOT, SP_PA_TS_CETOT and SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>The same formula as the first question, year by year, for the selected territory. No year is estimated or interpolated: a year without population stays empty. Eurostat does not publish Emilia-Romagna and Marche within today’s borders for 2000, so the series starts in 2001 for all territories.</p><div data-regions-table="history"></div><p><a data-regions-csv="territory" download="regioni-01.csv" href="#" hidden>Download the territory’s values, year by year (CSV)</a></p><p><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">CPT open catalogue: tables EN_PA_TS_CETOT, SP_PA_TS_CETOT and SP_PA_CE&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer">Eurostat, demo_r_d2jan&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
       </ol>
 
       <section class="analysis-section">
-        <p class="next-chapter"><a href="/en/le-mie-tasse">And the taxes you pay, where do they end up? Go to your receipt&nbsp;→</a></p>
+        <p class="next-chapter"><a href="/en/le-mie-tasse">Next: how much IRPEF is reported on declared income?&nbsp;→</a></p>
       </section>
     </main>
 
@@ -200,7 +200,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=296" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=299" }));
     </script>
     <!-- caricatore:fine -->
   </body>

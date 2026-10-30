@@ -8,7 +8,7 @@
 //
 // Una fonte sola, come-va.json, blocco labour: Eurostat lfsi_emp_q, tassi trimestrali destagionalizzati
 // per le persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP).
-// Occupati = EMP_LFS; forze di lavoro = ACT. Sulla stessa base, su 100 persone: in cerca di lavoro =
+// Occupati = EMP_LFS; forze di lavoro = ACT. Sulla stessa base, su 100 persone: disoccupate =
 // ACT − EMP_LFS, inattive = 100 − ACT (calcoli del portale, detti nella pagina). Non è il tasso di
 // disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
@@ -94,7 +94,7 @@ export interface LabourFigures {
   readonly composition: Readonly<Record<LabourGeo, Composition>>;
 }
 
-// Le tre quote su 100 persone della stessa età: occupate, in cerca di lavoro, inattive.
+// Le tre quote su 100 persone della stessa età: occupate, disoccupate, inattive.
 export interface Composition {
   readonly employed: number;
   readonly looking: number;
@@ -225,8 +225,8 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-history-value": change === 0 ? t`invariato` : signedPoints(t, words, change),
     "labour-history-note": `${historyMove} ${t`UE-27 meno Italia: ${gapPoints(t, words, gapFirst)} nel ${firstLabel}, ${gapPoints(t, words, gap)} nel ${lastLabel}.`}`,
     "labour-history-caption": breakLabel
-      ? t`Tassi destagionalizzati di Eurostat; variazioni e distanza in punti percentuali sono calcoli del portale. Nel ${breakLabel} la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.`
-      : t`Tassi destagionalizzati di Eurostat; variazioni e distanza in punti percentuali sono calcoli del portale.`,
+      ? t`Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale. Nel ${breakLabel} la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.`
+      : t`Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale.`,
     "labour-sex-label": t`Donne, ${lastLabel}: ${relation(t, figures.womenItaly, figures.womenEu)}`,
     "labour-sex-value": points(t, words, round1(figures.womenItaly - figures.womenEu)),
     "labour-sex-note": t`Uomini: ${relation(t, figures.menItaly, figures.menEu)} ${points(t, words, round1(figures.menItaly - figures.menEu))}. Ognuno è confrontato con il dato UE-27 dello stesso sesso.`,
@@ -236,7 +236,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-sex-men-eu-value": words.percent(figures.menEu),
     "labour-groups-label": t`Su 100 persone fra 15 e 64 anni in Italia, ${lastLabel}, non lavorano`,
     "labour-groups-value": words.one.format(notWorking),
-    "labour-groups-note": t`${words.one.format(italyMix.looking)} cercano lavoro e ${words.one.format(italyMix.inactive)} non lo cercano (inattive); le altre ${words.one.format(italyMix.employed)} lavorano.`,
+    "labour-groups-note": t`${words.one.format(italyMix.looking)} sono disoccupate e ${words.one.format(italyMix.inactive)} sono fuori dalle forze di lavoro (inattive); le altre ${words.one.format(italyMix.employed)} lavorano.`,
     "labour-groups-employed-value": words.one.format(italyMix.employed),
     "labour-groups-looking-value": words.one.format(italyMix.looking),
     "labour-groups-inactive-value": words.one.format(italyMix.inactive)
@@ -362,11 +362,11 @@ export function labourTables(t: Translate, locale: string, snapshot: ComeVaSnaps
       rows: quarters.map(({ key, index }) => [label(key), cell(ITALY, "F", index), cell(EU, "F", index), cell(ITALY, "M", index), cell(EU, "M", index)])
     },
     groups: {
-      caption: t`Su 100 persone fra 15 e 64 anni, ${words.periodLabel(last)}. Occupate: tasso di occupazione Eurostat; in cerca di lavoro e inattive: calcoli del portale sui tassi Eurostat.`,
+      caption: t`Su 100 persone fra 15 e 64 anni, ${words.periodLabel(last)}. Occupate: tasso di occupazione Eurostat; disoccupate e inattive: calcoli del portale sui tassi Eurostat.`,
       head: [t`Gruppo`, t`Italia`, t`UE-27`],
       rows: [
         [t`Occupate`, words.one.format(mix.IT.employed), words.one.format(mix.EU27_2020.employed)],
-        [t`In cerca di lavoro`, words.one.format(mix.IT.looking), words.one.format(mix.EU27_2020.looking)],
+        [t`Disoccupate`, words.one.format(mix.IT.looking), words.one.format(mix.EU27_2020.looking)],
         [t`Inattive`, words.one.format(mix.IT.inactive), words.one.format(mix.EU27_2020.inactive)],
         [t`Totale`, words.one.format(100), words.one.format(100)]
       ]

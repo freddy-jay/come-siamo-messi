@@ -70,17 +70,6 @@ import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-le
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
-import {
-  type Insight,
-  debtRankInsight,
-  growthInsight,
-  incomeInsight,
-  insightsLead,
-  interestInsight,
-  regionsInsight,
-  wealthInsight,
-  workersInsight
-} from "../src/site/insights-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
@@ -106,15 +95,6 @@ interface LeadContext {
 }
 
 type Lead = (context: LeadContext) => string | null;
-
-// Una scheda di /in-un-grafico: il fatto che fa da titolo e la riga di didascalia, dalle funzioni di
-// src/site/insights-model.ts che la pagina usa per disegnare la stessa scheda.
-function insightLeads(id: Insight["id"], insight: (context: LeadContext) => Insight | null): Readonly<Record<string, Lead>> {
-  return {
-    [`insight-${id}-title`]: context => insight(context)?.title ?? null,
-    [`insight-${id}-caption`]: context => insight(context)?.caption ?? null
-  };
-}
 
 // Le frasi, una per nome. Ognuna legge il suo snapshot e restituisce il testo semplice (null se
 // lo snapshot non basta: lo script si ferma invece di lasciare la pagina senza risposta).
@@ -283,16 +263,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   },
   // /disuguaglianza: la frase d'apertura, le risposte delle tre schede leggere e la didascalia della classifica.
   // /disuguaglianza sul modello A2, come /europa: frasi, cifre e righe da src/site/inequality-model.ts.
-  ...inequalityLeads(inequalityTexts),
-  // /in-un-grafico: la frase d'apertura e, per ognuna delle sette schede, il fatto e la didascalia.
-  insights: ({ t, locale }) => insightsLead(t, locale, snapshot("state-account.json", isStateAccountSnapshot)),
-  ...insightLeads("interest", ({ t, locale }) => interestInsight(t, locale, snapshot("state-account.json", isStateAccountSnapshot))),
-  ...insightLeads("growth", ({ t, locale }) => growthInsight(t, locale, snapshot("come-va.json", isComeVaSnapshot))),
-  ...insightLeads("debtRank", ({ t, locale }) => debtRankInsight(t, locale, snapshot("europe-debt.json", isEuropeDebtSnapshot))),
-  ...insightLeads("workers", ({ t, locale }) => workersInsight(t, locale, snapshot("pensions.json", isPensionsSnapshot))),
-  ...insightLeads("income", ({ t, locale }) => incomeInsight(t, locale, snapshot("income.json", isIncomeSnapshot))),
-  ...insightLeads("wealth", ({ t, locale }) => wealthInsight(t, locale, snapshot("wealth.json", isWealthSnapshot))),
-  ...insightLeads("regions", ({ t, locale }) => regionsInsight(t, locale, snapshot("territorial-accounts.json", isTerritorialAccountsSnapshot)))
+  ...inequalityLeads(inequalityTexts)
 };
 
 // Le larghezze scritte nello stile, una per nome: le barre del modello A2 di ogni pagina.

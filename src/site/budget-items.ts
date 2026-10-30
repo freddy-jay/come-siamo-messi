@@ -23,6 +23,12 @@ export function deepGroupItems(
   return deepDetails?.[group] ?? {};
 }
 
+// Una sottovoce mancante rende incompleta la somma per missione o imposta:
+// l'assenza non può diventare né zero né una quota calcolata sul solo pubblicato.
+export function hasUnavailableDeepDetails(row: StateAccountRow, groups: readonly (keyof AccountDeepDetails)[]): boolean {
+  return groups.some(group => Object.keys(row.deepDetailsUnavailable?.[group] ?? {}).length > 0);
+}
+
 export interface MissionTotal {
   readonly code: string;
   readonly label: string;
@@ -36,6 +42,7 @@ export interface MissionTotal {
 const MISSION_KEY_SEPARATOR = "|";
 
 export function stateMissions(row: StateAccountRow): MissionTotal[] {
+  if (hasUnavailableDeepDetails(row, SPENDING_GROUPS)) return [];
   const missions = new Map<string, MissionTotal>();
   for (const group of SPENDING_GROUPS) {
     for (const items of Object.values(deepGroupItems(row.deepDetails, group))) {
@@ -135,7 +142,7 @@ export function missionExamples(t: Translate) {
     "031": t`La promozione del turismo.`,
     "032": t`Il funzionamento quotidiano dei ministeri: personale amministrativo, sedi, acquisti.`,
     "033": t`Accantonamenti ancora da distribuire: per esempio i fondi messi da parte per i rinnovi dei contratti pubblici, in attesa di essere assegnati ai ministeri.`,
-    "034": t`Gli interessi pagati a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.`,
+    "034": t`Le somme autorizzate per gli interessi a chi ha prestato soldi allo Stato comprando BTP, BOT e altri titoli.`,
     others: t`Le voci più piccole del bilancio messe insieme. Dentro ci sono anche polizia e carabinieri, tribunali e università, che da sole non entrano nelle prime dodici righe. Le maggiori sono elencate sotto con il loro importo.`
   } as const;
 }
@@ -219,8 +226,9 @@ export interface TaxTotal {
 // ricostruite (inferred: la rettifica fra i file MEF). Le entrate tributarie restano quelle della
 // riga taxRevenue: qui c'è solo la loro scomposizione.
 export function stateTaxes(row: StateAccountRow): TaxTotal[] {
-  return Object.values(deepGroupItems(row.deepDetails, "taxRevenue"))
-    .flat()
+  return Object.entries(deepGroupItems(row.deepDetails, "taxRevenue"))
+    .filter(([parent]) => row.deepDetailsUnavailable?.taxRevenue?.[parent] === undefined)
+    .flatMap(([, items]) => items)
     .filter(item => item.inferred !== true && item.value > 0)
     .map(item => ({ code: item.code, label: item.label, value: item.value }))
     .sort((a, b) => b.value - a.value);

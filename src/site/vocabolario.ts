@@ -219,7 +219,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Pressione fiscale`,
       official: "pressione fiscale",
-      definition: t`Tutte le tasse e i contributi sociali incassati in un anno dalle amministrazioni pubbliche, divisi per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.`,
+      definition: t`Entrate da imposte e contributi sociali registrate in un anno dalle amministrazioni pubbliche, divise per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.`,
       pages: ["/pressione-fiscale"],
       source: { publisher: "eurostat", url: "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm" },
       example: null
@@ -228,7 +228,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "tasse",
       term: t`Residuo fiscale`,
       official: "residuo fiscale",
-      definition: t`Entrate pubbliche attribuite a un territorio meno spese pubbliche attribuite allo stesso territorio, nello stesso anno, sui Conti Pubblici Territoriali: la differenza la calcola il portale. Non dice quanto pagano e ricevono i residenti.`,
+      definition: t`Entrate pubbliche attribuite a un territorio meno spese dello stesso territorio e anno. In Regioni il portale usa i Conti Pubblici Territoriali, esclude gli interessi e divide per gli abitanti al 1° gennaio: non misura quanto pagano e ricevono i residenti.`,
       pages: ["/regioni"],
       source: {
         publisher: "cpt",
@@ -303,7 +303,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "famiglie",
       term: t`Mediana`,
       official: "mediana",
-      definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.`,
+      definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà arriva fino a quel valore, l’altra metà da lì in su. Più famiglie possono avere lo stesso valore.`,
       pages: ["/ricchezza", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
       source: eurostatSource("Median"),
       example: "median"
@@ -395,8 +395,8 @@ export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[])
   const examples = entries.filter(entry => entry.example !== null).length;
   const words =
     count === 1
-      ? t`In questa pagina c’è una parola spiegata in tre domande e, dopo, la ${count} parola dei conti pubblici che incontri sul sito, con le pagine dove la usiamo e la sua fonte ufficiale.`
-      : t`In questa pagina c’è una parola spiegata in tre domande e, dopo, tutte le ${count} parole dei conti pubblici che incontri sul sito, ognuna con le pagine dove la usiamo e la sua fonte ufficiale.`;
+      ? t`Prima una parola in tre domande, poi la ${count} parola del sito: definizione, pagine dove la usiamo e fonte ufficiale.`
+      : t`Prima una parola in tre domande, poi tutte le ${count} parole del sito: definizione, pagine dove le usiamo e fonte ufficiale.`;
   const withExamples =
     examples === 0
       ? ""

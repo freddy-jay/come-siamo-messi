@@ -132,12 +132,6 @@ export function publishedEuroNote(t: Translate): string {
   return t`euro come pubblicati dalla fonte, senza rivalutazione`;
 }
 
-// Il rapporto fra occupati e pensionati: due decimali, perché da un anno all'altro cambia di qualche
-// centesimo (1,43 e 1,39 con un decimale si leggerebbero uguali).
-export function workersRatioFormat(locale: string): NumberFormat {
-  return numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 // /debito-pubblico: la nota di un valore che Eurostat segna come provvisorio («p»).
 export function debtProvisionalNote(t: Translate, flags: Readonly<Record<string, string>> | undefined, keys: readonly string[]): string {
   return keys.some(key => flags?.[key] === "p") ? t` · dato provvisorio, Eurostat può ancora rivederlo` : "";

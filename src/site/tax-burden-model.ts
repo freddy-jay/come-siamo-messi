@@ -292,7 +292,7 @@ export function taxLead(t: Translate, locale: string, snapshot: ComeVaSnapshot):
   const level = levelFigures(snapshot);
   if (level === null) return null;
   const words = comeVaWords(t, locale);
-  return t`Nel ${level.year} imposte e contributi sociali erano ${words.thePercent(level.italy)} del prodotto interno lordo (PIL) in Italia e ${words.thePercent(level.eu)} nell’UE-27. È un rapporto aggregato, non l’aliquota pagata da una singola persona.`;
+  return t`Nel ${level.year} imposte e contributi sociali erano ${words.thePercent(level.italy)} del prodotto interno lordo (PIL) in Italia e ${words.thePercent(level.eu)} nell’UE-27. Il confronto riguarda il paese, non le tasse pagate da ciascuno.`;
 }
 
 function levelTexts(t: Translate, words: ComeVaWords, level: LevelFigures): Record<string, string> {
@@ -449,7 +449,7 @@ export function taxBurdenTexts(t: Translate, locale: string, snapshot: ComeVaSna
   if (lead === null || level === null || history === null || ranking === null || corporate === null || governments === null) return null;
   const scale = (limit: number): string => t`${words.tick.format(limit)}% del PIL`;
   return {
-    "tax-lead": lead,
+    "tax-burden-lead": lead,
     ...levelTexts(t, words, level),
     "tax-scale-high": scale(levelLimit(level, ranking)),
     ...historyTexts(t, words, snapshot, history),

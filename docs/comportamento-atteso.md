@@ -17,17 +17,18 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
   - `[richiesta]`: chiesto esplicitamente per questa suite;
   - `[pagina]`: la pagina stessa lo promette al lettore nel suo testo statico (per esempio «Scegli spesa o entrate, l'anno e la voce»); vale per che cosa fa un comando, non per i dettagli di come lo fa.
 - **`(selettore: …)`.** Un appiglio letto nel codice del ramo d'integrazione (per #30 e #33 nel ramo della PR). Serve al test per trovare l'elemento; non è un requisito.
-- **(da confermare).** Le fonti scritte non lo stabiliscono: l'ho visto solo nel codice, oppure non l'ho visto affatto. Il test lo segnala ma non deve bloccare finché il proprietario non conferma. L'elenco completo è in fondo.
+- **(da confermare).** Le fonti scritte non lo stabiliscono: l'ho visto solo nel codice, oppure non l'ho visto affatto. Il rapporto conserva le osservazioni per il proprietario; le asserzioni sul comportamento eseguito bloccano comunque in caso di errore, senza TODO di node:test. L'elenco completo è in fondo.
 - **(da confermare all'unione).** Due PR toccano la stessa cosa e dicono «chi entra per secondo risolve». Il controllo dice lo stato finale voluto.
 - **DIFETTO NOTO.** Un difetto dichiarato nel «Resta aperto» di una PR e non corretto. Il test va scritto come fallimento atteso (`test.fail`) finché qualcuno non lo corregge.
 - **ECCEZIONE DICHIARATA.** Una deroga consapevole a un controllo di `SITO`.
 
 ## Come si esegue
 
-- **Sul proprio computer, sempre.** `npm run e2e` esegue la suite intera (la prima volta serve `npx playwright install chromium`). Va eseguita prima di aprire o aggiornare una pull request che tocca pagine, grafici o moduli condivisi. Un file solo: `npm run build:site`, poi `node --test --test-concurrency=1 --test-global-setup=test/e2e/global-setup.ts test/e2e/<file>.e2e.ts`.
+- **Durante lo sviluppo.** `npm run e2e:smoke` verifica rapidamente apertura, console e navigazione fra italiano e inglese. Non sostituisce la suite intera. I controlli mirati si possono scegliere con `--test-name-pattern`.
+- **Sul proprio computer, sempre.** `npm run e2e` esegue la suite intera con al massimo due file in parallelo e contesti isolati (la prima volta serve `npx playwright install chromium`). Va eseguita prima di aprire o aggiornare una pull request che tocca pagine, grafici o moduli condivisi. Un file solo: `npm run build:site`, poi `node --test --test-concurrency=1 --test-global-setup=test/e2e/global-setup.ts test/e2e/<file>.e2e.ts`.
 - **In CI, una volta e su richiesta.** `.github/workflows/e2e.yml` non parte a ogni push. Gira subito prima del merge, a lavoro finito, in uno di due modi: con l'etichetta `e2e` sulla pull request (`gh pr edit <n> --add-label e2e`), oppure a mano da «Run workflow» (`gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`), dove si può scegliere la suite intera o un gruppo solo di file. Finché l'etichetta resta, ogni push riavvia la suite: si toglie prima di spingere altri commit.
 - **Che cosa non la avvia.** Una pull request che cambia solo documenti o snapshot (`public/data/`) non avvia la suite nemmeno con l'etichetta: per quei casi resta «Run workflow».
-- **Perché.** Il repository è privato e i minuti di GitHub Actions sono contati: una suite intera in CI ne costa circa 47. Non si rilancia un'esecuzione fallita per vedere se passa: il fallimento si riproduce sul proprio computer, con le schermate di `verifica/e2e/`. I numeri stanno in `CLAUDE.md`, «Minuti di GitHub Actions».
+- **Perché.** Il repository è privato e i minuti di GitHub Actions sono contati: la baseline precedente alla revisione del 29 ottobre era circa 47 minuti fatturati per una suite intera. Va rimisurata dopo la revisione: non è una previsione attuale. Non si rilancia un'esecuzione fallita per vedere se passa: il fallimento si riproduce sul proprio computer, con le schermate di `verifica/e2e/`. I numeri stanno in `CLAUDE.md`, «Minuti di GitHub Actions».
 
 ## Misure comuni
 
@@ -89,22 +90,22 @@ Descrive il comportamento, non il codice. Le attese vengono dalle intenzioni scr
 
 ### Piè di pagina e navigazione
 
-- **SITO-26.** In fondo a ogni pagina → il piè di pagina elenca tutte le pagine del menu per gruppo, con la loro domanda, e i link «Vocabolario», «Catalogo dei dati», «Atlante dei sistemi» (`/catalogo#atlante`), «Quali domande reggono i dati» (`/catalogo#copertura`) e la fonte della pagina ↗ [CLAUDE.md; #33; richiesta]. (selettore: `footer[data-footer]`, `.footer-pages`) Sul telefono l'elenco delle pagine sta piegato sotto «Tutte le pagine» (aperto da 768 px): le pagine restano nel documento.
+- **SITO-26.** In fondo a ogni pagina → il piè di pagina elenca tutte le pagine del menu per gruppo, con la loro domanda, e i link «Vocabolario», «Fonti dei dati», «Atlante dei sistemi» (`/catalogo#atlante`), «Che cosa misurano i dati» (`/catalogo#copertura`) e la fonte della pagina ↗ [CLAUDE.md; #33; richiesta]. (selettore: `footer[data-footer]`, `.footer-pages`) Sul telefono l'elenco delle pagine sta piegato sotto «Tutte le pagine» (aperto da 768 px): le pagine restano nel documento.
 - **SITO-27.** Seguire ogni link interno di intestazione e piè di pagina, in italiano e in inglese → nessun 404; i link delle pagine inglesi restano sotto `/en/` [CLAUDE.md; richiesta]. Lo stesso giro va fatto anche sulla cartella `dist/`, quella che Vercel serve: una pagina o un file che manca da `site-assets.json` lì risponde 404 [CLAUDE.md].
 - **SITO-28.** Aprire una pagina con JavaScript spento → intestazione e piè di pagina hanno le copie statiche dei link; si leggono l'`h1` e, dove c'è, la frase di riserva [CLAUDE.md; #40].
-- **SITO-29.** Arrivare in fondo a ogni pagina del menu, tranne la home → un blocco solo, «Dove andare adesso»: prima la prossima tappa (la striscia «Il bilancio in 4 domande» e il link al capitolo dopo, se la pagina li ha), poi «Altre domande · <gruppo>» con al più tre altre pagine dello stesso gruppo, nell'ordine del menu, senza quelle che la tappa nomina già [WWDC17 «Essential Design Principles»: una sola risposta a «where can I go?»; docs/storia-e-focus.md; sostituisce l'elenco completo, 28 ottobre 2026]. Su /catalogo e /vocabolario il blocco non c'è (da confermare). (selettore: `.related-questions`)
+- **SITO-29.** Arrivare in fondo a ogni pagina del menu, tranne la home → un blocco solo, «Dove andare adesso»: prima la prossima tappa (la striscia «Il bilancio in 4 domande» e il link al capitolo dopo, se la pagina li ha), poi «Altre domande · <gruppo>» con al più tre altre pagine dello stesso gruppo, nell'ordine del menu, senza quelle che la tappa nomina già [WWDC17 «Essential Design Principles»: una sola risposta a «where can I go?»; docs/storia-e-focus.md; sostituisce l'elenco completo, 28 ottobre 2026]. Catalogo e Vocabolario offrono anch’essi un solo blocco di domande utili, con collegamenti interni. (selettore: `.related-questions`)
 - **SITO-30.** Seguire un collegamento al vocabolario da qualunque pagina (`/vocabolario#<parola>`, in inglese `/en/vocabolario#<parola>`) → si arriva a una parola che esiste, nella lingua della pagina; nel testo di partenza la glossa fra parentesi resta [#33].
 
 ### Comandi, tastiera, bersagli
 
-- **SITO-31.** Misurare ogni comando visibile (pulsanti, pillole, cerchi ×, frecce e punti del carosello, anni, menu nella loro scatola, interruttori, IT/EN, hamburger) → almeno 44×44 px, alle tre larghezze [AGENTS.md p.5; README DS; brief; richiesta]. Per le caselle di spunta si misura l'etichetta che le contiene (da confermare).
+- **SITO-31.** Misurare ogni comando visibile (pulsanti, pillole, cerchi ×, frecce e punti del carosello, anni, menu nella loro scatola, interruttori, IT/EN, hamburger) → almeno 44×44 px, alle tre larghezze [AGENTS.md p.5; README DS; brief; richiesta]. Per le caselle di spunta si misura l’etichetta che le contiene.
 - **SITO-32.** Partire dall'inizio della pagina e premere Tab fino in fondo → si raggiunge ogni comando, nell'ordine in cui si vede; ogni comando col fuoco mostra lo stesso anello: contorno pieno di 2 px nel colore `--focus`, a 2 px di distanza (sulle celle dense della tabella di `/redditi` l'anello sta dentro il comando, `focus-offset-inset` del design system, a -2 px); sui pannelli scuri `--focus-inverse`; nei campi l'anello sta sulla scatola `.field-box`, non sul menu o sul campo che contiene [README DS; #31; richiesta]. Eccezione: sotto i 992 px l'hamburger prende il fuoco prima di IT/EN, che sulla barra gli sta a sinistra, perché a pannello aperto il fuoco passa dal pulsante ai gruppi.
-- **SITO-33.** Con una finestra, una tendina o un pannello aperto → Esc lo chiude e il fuoco torna sul comando che l'ha aperto [richiesta]. Vale per il menu (SITO-21, SITO-23); per l'elenco degli anni e la finestra del catalogo (da confermare).
+- **SITO-33.** Con una finestra, una tendina o un pannello aperto → Esc lo chiude e il fuoco torna sul comando che l'ha aperto [richiesta]. Vale per il menu (SITO-21, SITO-23); per la finestra del catalogo (CAT-11); per l’elenco degli anni resta da confermare.
 
 ### Numeri e parole
 
 - **SITO-34.** Leggere ogni cifra scritta dal portale in italiano → formato italiano: separatore delle migliaia sempre, da 1.000 in su («3.095,9 mld €», «7.100 €», «1.962 €»); virgola decimale; spazio indivisibile fra cifra e unità, quindi nessun a capo fra «324» e «mila»; meno vero U+2212 sui negativi («−3,6%»); «+» sulle variazioni. Gli anni restano senza separatore [#35 c.1; #31; #30; README DS; richiesta].
-- **SITO-35.** Stesse cifre in inglese → meno vero U+2212 [#31]; il resto del formato inglese (da confermare).
+- **SITO-35.** Stesse cifre in inglese → meno vero U+2212 [#31]; virgola delle migliaia e punto decimale. I nomi ufficiali delle classi MEF restano come nella fonte, anche in inglese.
 - **SITO-36.** Dove un dato manca → «n.d.» con il motivo, mai «0», «0 €» o una casella vuota [brief 4; AGENTS.md p.3; richiesta].
 - **SITO-37.** Dove una quota o una variazione ha una base negativa o che cambia segno → nessuna percentuale, oppure una frase che spiega perché manca [brief 4; AGENTS.md p.3; CLAUDE.md]. Dal 28 ottobre 2026 senza controllo automatico: la serie che lo esercitava, «Un dato, tanti anni» della home, è uscita con la home A2; va riportato su una pagina con una serie in euro che cambia segno.
 - **SITO-38.** Accanto a ogni numero elaborato dal portale (quote, pro capite, rapporti, stime, rivalutazioni, intervalli) → l'etichetta sul posto: «calcolo del portale», «stima del portale» o una frase equivalente [brief 4; AGENTS.md p.2; README DS].
@@ -134,7 +135,7 @@ Valgono per le serie storiche con la scelta dell'anno: oggi la linea della secon
 - **SITO-54.** Premere «Confronta due anni» (dentro «Dettagli, metodo e fonte») → compaiono i menu «Da» e «A» e il confronto parte; cambiare «Da» o «A» → il pannello del confronto si aggiorna; «Esci dal confronto» → il confronto sparisce [#35 c.3]. Il confronto parte dall'anno prima di quello scelto, e in «A» gli anni fino a «Da» sono disattivati (da confermare). (selettore: `[data-compare-from]`, `[data-compare-to]`, `[data-compare-exit]`)
 - **SITO-55.** Nell'apertura della pagina premere «Rivalutato a oggi» (il commutatore è uno per pagina, SITO-79) → la voce è scelta (`aria-pressed="true"`); tutte le schede in euro della pagina passano agli euro di oggi; la cifra grande dice «rivalutati a oggi» e la cifra come pubblicata sta nei dettagli («Come pubblicato: …»); gli anni che l'indice ISTAT non copre restano disegnati, tratteggiati, con una riga che lo dice; l'indirizzo prende `?euro=oggi`. Spegnerlo → tutto torna come pubblicato ed `euro` esce dall'indirizzo [#35 c.3; #39; D38]. (selettore: `#value-mode-switch`, `[data-value-mode]`) Dal modello A2 di /ricchezza (29 ottobre 2026) l'unica pagina con il commutatore è la home, che lo tiene nei dettagli della scheda scura «È sempre stato così?»: il controllo gira lì, sulla serie del grafico.
 - **SITO-56.** Ritirato con il modello A2 di /debito-pubblico (29 ottobre 2026): la scheda in quota con il commutatore era quella del debito, che ora è tutta come pubblicata. Era: con «Rivalutato a oggi» guardare una scheda in quota → la quota non cambia; nei dettagli la cifra in euro resta «come pubblicati dalla fonte» e il pannello del confronto dice che un rapporto non cambia con l'inflazione [#39; D38]. Ritirato con D38: la riga per scheda al posto dell'interruttore e quella delle schede che contano persone (tolti l'interruttore per scheda e «Quanti beneficiari»).
-- **SITO-57.** Aprire un indirizzo con `?euro=oggi`, su qualunque pagina, anche la home → la pagina si apre già in euro di oggi [#35]. Passando a un'altra pagina la scelta non si porta dietro: ogni pagina parte come pubblicata (da confermare).
+- **SITO-57.** La home, unica pagina A2 che rivaluta importi, con `?euro=oggi` si apre già in euro di oggi. La navigazione verso Pensioni e il ritorno alla home non trasportano questa scelta: la home riparte come pubblicata.
 - **SITO-58.** Ritirato con il modello A2 di /ricchezza (29 ottobre 2026): nessuna pagina pubblicata ha più «Condividi»; il confronto sta comunque nell'indirizzo che il grafico scrive (SITO-75). Era: Premere «Condividi» (dentro «Dettagli, metodo e fonte») di una scheda → sul computer l'indirizzo va negli appunti e il pulsante dice «Link copiato» per circa due secondi; sul telefono si apre la condivisione del sistema. In tutti e due i casi l'indirizzo porta la scheda e le scelte: `?scene=<scheda>`, anno, voce, misura, `euro=oggi` se acceso, confronto `da.<pagina>.<scheda>` e `a.<pagina>.<scheda>` [#35 c.3; #36; #39; richiesta]. (selettore: `.playground-share`)
 - **SITO-59.** Ritirato con SITO-58 (29 ottobre 2026). Era: Aprire in una pagina nuova l'indirizzo copiato → stessa scheda, stesso anno, stessa voce, stessa misura, stesso confronto evidenziato col suo pannello (il pannello sta nei dettagli, che l'indirizzo apre: SITO-75), stesso stato di «Rivalutato a oggi» [#35; #36; #39; richiesta; D38].
 - **SITO-60.** Aprire un indirizzo con `?scene=<scheda>` che non è la prima → la pagina scorre fino alla scheda (bordo superiore a circa 96 px dal bordo della finestra), apre il `details` chiuso che la contiene e scorre solo dopo che le schede sopra hanno preso la loro altezza. Con la prima scheda, o senza `?scene=`, la pagina resta in cima [#35 c.8; #39 c.3]. Ritirato con D38: `?scene=pensioners` su /pensioni (la scheda «Quanti beneficiari» è stata tolta); restano `funding` e `workers`. Le istanze con `?scene=` sono ritirate con il modello A2 di /ricchezza (29 ottobre 2026): nessuna pagina pubblicata ha più schede con `?scene=`; resta la seconda metà, senza `?scene=` la pagina resta in cima. I link vecchi di /ricchezza sono RIC-29.
@@ -155,8 +156,8 @@ Dal 2 ottobre 2026 (decisione D38 del design system, PR #47–#50) ogni scheda d
 - **SITO-77.** A 390 px, con i «Dettagli» chiusi → ogni scheda leggera è alta al massimo 675 px (0,8 della prima schermata); su /regioni, dove il lettore cerca la sua riga in una classifica, al massimo 844 px [D38].
 - **SITO-78.** Guardare i grafici delle schede leggere → nessuna legenda, né HTML né del grafico: le etichette stanno sul grafico, e se una chiave serve sta in parole colorate nella didascalia [D38].
 - **SITO-79.** Cercare «Come pubblicato / Rivalutato a oggi» → al massimo una volta per pagina, nell'apertura sotto la frase (sulla home nella sezione del conto), mai dentro una scheda; /pensioni, /debito-pubblico e /ricchezza sul modello A2 no, perché non rivalutano euro; la home lo tiene nei dettagli della scheda scura [D38]. (selettore: `main .section-heading #value-mode-switch`, `[data-value-mode]`)
-- **SITO-80.** Sulle schede con la serie nel tempo, scegliere un anno sul grafico (freccia ← col fuoco sul grafico) → l'anno scelto cambia e la cifra della risposta passa a quell'anno: la risposta dice l'anno scelto [D38; D31].
-- **SITO-81.** Nelle schede a elenco (una riga per voce: nome, barra, «% · €»), toccare una riga → la riga è scelta (`aria-pressed="true"`) e «Dettagli» parla di quella voce [D38]. (selettore: `button[data-stage-key="slice"]`)
+- **SITO-80.** Sulle schede con la serie nel tempo, scegliere un anno sul grafico (freccia ← col fuoco sul grafico) → l'anno scelto cambia e la cifra della risposta passa a quell'anno: la risposta dice l'anno scelto [D38; D31]. Nel Debito A2 cambia il valore selezionato sui grafici, mentre la frase della scheda continua a descrivere tutta la serie.
+- **SITO-81.** Negli elenchi A2 toccare una riga apre la sua spiegazione; toccarla di nuovo la chiude. Sul Debito i sei gruppi di detentori usano `details.bar-row-more`, verificati da DEB-12. Il vecchio selettore `button[data-stage-key="slice"]` è ritirato.
 
 ### Il bilancio in 4 domande
 
@@ -515,9 +516,9 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 
 ### All'apertura
 
-- **CAT-01.** Aprire la pagina → l'`h1` è «Quali dati pubblica il MEF?»; la pagina non sta nei gruppi del menu e ci si arriva dal piè di pagina e dal link «Catalogo dei dati» [#38 c.4; CLAUDE.md]. ECCEZIONE a SITO-01: non c'è una domanda del menu da confrontare.
-- **CAT-02.** Subito sotto il titolo → i conteggi dello snapshot, «<n> pubblicazioni del Ministero dell'Economia e delle Finanze (MEF) · <n> famiglie di dati · <n> temi» (con lo snapshot della #34: 3.660 pubblicazioni), poi una frase che apre con la risposta in cifre (la quota delle pubblicazioni sui conti dello Stato, dai temi dello snapshot; con lo snapshot della #34: 59%) e spiega che cos'è una famiglia e che cosa aggiunge il portale [#38 c.4; #34; D33]. (selettore: `#dataset-count`, `#family-count`, `#theme-count`, `#catalog-answer`)
-- **CAT-03.** Prima schermata a 390×844 → titolo, conteggi e frase prima della ricerca; temi, contenuto e copertura sono chiusi nel dettaglio «Filtra per tema, contenuto e copertura» [#38 c.4].
+- **CAT-01.** Aprire la pagina → l’`h1` è «Da dove vengono i numeri?»; la pagina non sta nei gruppi del menu e ci si arriva dal piè di pagina, con «Fonti dei dati» [consegna A2; PR #70]. ECCEZIONE a SITO-01: non c’è una domanda del menu da confrontare.
+- **CAT-02.** Subito sotto il titolo → la frase-risposta collega le pagine di dati alle fonti ufficiali, distinguendo BDAP per il bilancio dello Stato, Eurostat per il debito e Banca d’Italia per la ricchezza. Seguono fonte→pagine, perimetri e file JSON, con codici dataset, collegamenti ufficiali e date di lettura ricavati dagli snapshot. La mappa completa sta in un dettaglio; i conteggi dei file non sono usati come prova di qualità. Il catalogo BDAP resta chiuso e non chiede dati fino all’apertura [consegna A2; PR #70]. (selettori: `.home-lead`, `#fonti`, `#mappa`, `#copertura`, `#controllo`, `#catalogo`)
+- **CAT-03.** Prima schermata a 390×844 → titolo e frase-risposta leggibili; la ricerca BDAP e i suoi filtri restano nel dettaglio chiuso «Altre domande: che cosa pubblica il MEF su BDAP?». Arrivare con `#catalogo` lo apre; al suo interno tema, contenuto e copertura restano nel dettaglio «Filtra per tema, contenuto e copertura» [consegna A2; PR #70].
 
 ### Controlli
 
@@ -526,12 +527,12 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **CAT-06.** Premere «/» fuori da un campo → il fuoco va nella ricerca; dentro un campo «/» si scrive come un carattere qualsiasi. ⌘K e Ctrl+K restano al browser [HIG Accessibility: «Avoid overriding system-defined keyboard shortcuts»].
 - **CAT-07.** Aprire «Filtra per tema, contenuto e copertura» e toccare un tema o scegliere un contenuto, un tema MEF o una copertura → i risultati si filtrano [#38 c.4]. (selettore: `details.catalog-filters`, `#theme-strip`, `#content-filter`, `#theme-filter`, `#cadence-filter`)
 - **CAT-08.** Premere «Azzera filtri» → ricerca e filtri si svuotano e tornano tutti i risultati [#38]. (selettore: `#reset-filters`)
-- **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`)
+- **CAT-09.** Premere «Pubblicazioni» o «Famiglie» → il catalogo passa da un livello all'altro; conteggi ed etichette seguono; la pillola scelta ha `aria-pressed="true"` [pagina]. (selettore: `[data-mode]`) Se il lettore torna alle famiglie mentre arrivano le pubblicazioni, un eventuale errore tardivo non cancella le famiglie già disponibili [regressione PR #70].
 - **CAT-10.** Aprire «Famiglie e pubblicazioni: cosa cambia» → la spiegazione dei due livelli [pagina].
-- **CAT-11.** Premere una scheda di famiglia o «Apri la scheda ↗» → si apre una finestra con il dettaglio (titolo e descrizione del MEF, i file); dentro, una pubblicazione apre la sua scheda; la finestra si chiude con la × o con Esc (da confermare). (selettore: `#dataset-dialog`)
+- **CAT-11.** Premere una scheda di famiglia o «Apri la scheda ↗» → si apre una finestra con il dettaglio (titolo e descrizione del MEF, i file); dentro, una pubblicazione apre la sua scheda; la finestra si chiude con la × o con Esc e il fuoco torna alla scheda che l’ha aperta. (selettore: `#dataset-dialog`)
 - **CAT-12.** Premere «Mostra altre …» → arrivano altre schede (12 sotto i 1050 px, 24 da lì, dopo le cinque della prima resa); con una sola rimasta il pulsante lo dice al singolare [pagina; AGENTS.md p.4]. (selettore: `#load-more`)
-- **CAT-13.** Arrivare con `/catalogo#atlante`, anche dal piè di pagina della stessa pagina → il dettaglio «Le schede dei dieci sistemi» si apre da solo e la pagina ci arriva [#38 c.4].
-- **CAT-14.** Arrivare con `/catalogo#copertura` («Quali domande reggono i dati» nel piè di pagina) → la pagina arriva alla sezione della copertura [CLAUDE.md].
+- **CAT-13.** Arrivare con `/catalogo#atlante`, anche dal piè di pagina della stessa pagina → si aprono il catalogo BDAP e il dettaglio «Dentro i file: dieci sistemi di dati, campo per campo», e la pagina ci arriva [consegna A2; PR #70].
+- **CAT-14.** Arrivare con `/catalogo#copertura` («Che cosa misurano i dati» nel piè di pagina) → la pagina arriva a «Che cosa misurano, e che cosa resta fuori?» [consegna A2; PR #70].
 
 ### Da non vedere mai
 
@@ -569,7 +570,7 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **VOC-14.** Chiudere un esempio e riaprirlo → resta com'era, col cursore dove il lettore l'aveva lasciato (da confermare).
 - **VOC-15.** Bloccare lo snapshot di un esempio e aprirlo → l'esempio dice che i dati non sono arrivati, senza fermare la pagina (da confermare la frase).
 - **VOC-16.** Seguire i collegamenti «Sul sito:» e «Fonte:» delle voci → nessun 404; le pagine del sito nella lingua della pagina; una fonte per voce, su domini ufficiali (Ragioneria Generale dello Stato, Normattiva, Agenzia delle Entrate, Eurostat, ISTAT, Banca d'Italia, CPT) [#33; consegna, «Riferimenti»].
-- **VOC-17.** Da /pensioni, /debito-pubblico e /ricchezza → un collegamento al vocabolario per la rivalutazione c'era nella nota di «Rivalutato a oggi», che la #35 e la #39 hanno tolto: se e dove rimetterlo è da decidere (da confermare all'unione) [integrazione 3d7844e].
+- **VOC-17.** La home, unica pagina A2 con «Rivalutato a oggi», collega quella nota alla voce del vocabolario. Debito, Pensioni e Ricchezza non rivalutano importi e non richiedono quel collegamento.
 
 ### Da non vedere mai
 
@@ -635,51 +636,23 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [AGENTS.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; AGENTS.md p.3].
 
-## In un grafico (`/in-un-grafico`)
+## Pagina ritirata (`/in-un-grafico`)
 
-Sette fatti dei conti pubblici, uno per scheda leggera, ognuna con il rimando alla pagina che lo spiega per intero. Tre schede sono in vista; le altre quattro stanno dietro «Altri quattro fatti: pensionati, redditi, ricchezza e regioni», e i loro dati si scaricano solo quando il lettore lo apre. Il fatto è il titolo della scheda; il gruppo del menu è «Lo Stato».
-
-### All'apertura
-
-- **GRA-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Che cosa dicono i conti, in un grafico?» («What do the accounts say, in one chart?»), uguale alla domanda del menu, e sta già nell'HTML servito, prima di qualunque script [#55; NAV_LINKS].
-- **GRA-02.** Leggere la prima frase → in grassetto: «Per esempio che nel <anno> il bilancio dello Stato ha autorizzato più spesa per gli interessi sul debito (<a> mld €) che per scuola e università insieme (<b> mld €).», con le due cifre prese dal rendiconto (la riga «Spese per Interessi» e la somma delle missioni 022 e 023); la frase è già nell'HTML servito e dopo il caricamento resta la stessa, in italiano e in inglese [#55; D33; AGENTS.md p.1 e p.3].
-- **GRA-03.** Guardare le schede → sette, in quest'ordine: interessi (`insight-interest`), PIL (`insight-growth`), debito in classifica (`insight-debtRank`), e dietro «Altri quattro fatti» chiuso all'apertura: occupati per pensionato (`insight-workers`), redditi (`insight-income`), ricchezza (`insight-wealth`), regioni (`insight-regions`); la pagina inglese ha le stesse sette, con gli stessi `id` [#55; D38].
-- **GRA-04.** Leggere titolo e didascalia di ogni scheda → il titolo è il fatto con la sua cifra e il suo anno, preso dallo snapshot da cui viene (BDAP per gli interessi, Eurostat per PIL, debito e occupati, MEF Finanze per i redditi, Banca d'Italia per la ricchezza, CPT per le regioni); titolo e didascalia sono già nell'HTML servito, uguali a quelli di dopo il caricamento, in italiano e in inglese [#55; D33; D38].
-- **GRA-05.** Rifare a mano dagli snapshot la cifra di ogni titolo → coincide: interessi (`interestSpending` dell'ultimo anno), PIL (rapporto fra l'ultimo trimestre comune e il primo, e le etichette di fine linea 112,3 e 144,2 sono la stessa crescita più 100), posizione del debito (1 più gli Stati con un valore a un decimale più alto), occupati per pensionato, quota dei redditi sotto i 20.000 euro (la quota sotto più quella sopra fa 100), quota del 10% più ricco (`top10Share` pubblicata), territori con residuo positivo [#55; AGENTS.md p.2].
-
-### Controlli
-
-- **GRA-06.** Guardare il grafico di ogni scheda → mostra solo quel fatto: le barre hanno nome, cifra e larghezza proporzionale al valore (in primario la risposta, in grigio il contesto), i grafici a linee o a colonne sono disegnati con le serie del fatto, l'etichetta accessibile del grafico dice le cifre, e non c'è legenda [#55; D38].
-- **GRA-07.** Aprire «Dettagli, metodo e fonte» di una scheda → il metodo (un paragrafo per punto), la tabella dove c'è (la classifica intera del debito, le tappe del PIL, i valori della ricchezza, i territori), la riga «Fonte:» con il nome della fonte, i collegamenti ai dataset ufficiali (con il codice) e la data, e il pulsante «Condividi» [#55; D38; AGENTS.md p.2].
-- **GRA-08.** Leggere la didascalia delle schede con una cifra elaborata dal portale (interessi contro scuola e università, PIL, posizione del debito, occupati per pensionato, quota dei redditi, territori) → dice «calcolo del portale» o «sommate dal portale» («portal calculation», «added up by the portal»); la didascalia della ricchezza dice che la quota è «come la pubblica la Banca d'Italia» [#55; AGENTS.md p.2; SITO-38].
-- **GRA-09.** Premere «Apri la pagina» di ogni scheda → porta alla pagina che spiega il fatto, nella lingua della pagina: interessi a `/debito-pubblico#debt-interest`, PIL a `/crescita`, debito a `/europa`, occupati a `/pensioni`, redditi a `/redditi`, ricchezza a `/ricchezza`, regioni a `/regioni` (sotto `/en/` in inglese); ogni indirizzo risponde, e l'ancora esiste nella pagina d'arrivo [#55].
-- **GRA-10.** Aprire `/in-un-grafico#insight-<id>` per ognuna delle sette schede → la pagina porta alla scheda; se è una delle quattro dietro il dettaglio, «Altri quattro fatti» si apre da solo, i dati arrivano e la scheda è in vista; se è una delle prime tre il dettaglio resta chiuso; stessa cosa in inglese [#55].
-- **GRA-11.** Aprire la pagina senza toccare il dettaglio → `pensions.json`, `income.json`, `wealth.json` e `territorial-accounts.json` non vengono scaricati; premendo «Altri quattro fatti» arrivano e le quattro schede si riempiono [#55].
-- **GRA-12.** Premere «Condividi» nei «Dettagli» di una scheda → l'indirizzo copiato è quello della pagina con l'ancora della scheda; aprirlo porta a quella scheda [#55; D30].
-- **GRA-13.** Aprire la pagina con l'ancora di una scheda e premere EN (o IT) → la pagina dell'altra lingua tiene l'ancora e porta alla stessa scheda [#55; SITO-19].
-- **GRA-14.** A 390 px → ogni «Apri la pagina →» è alto almeno 44 px, e le barre non tagliano il nome né la cifra [AGENTS.md p.5; #55].
-- **GRA-15.** In fondo alla pagina → il rimando «Continua: da dove arrivano i soldi dello Stato e dove finiscono» porta alla home sull'ancora `#conti` (a `/en#conti` in inglese), e la pagina risponde [#55].
-
-### Da non vedere mai
-
-- **GRA-16.** Un titolo con una cifra che lo snapshot non ha, o una scheda che dice «ha speso» al posto di «spese autorizzate» per il rendiconto [CLAUDE.md; AGENTS.md p.3; #55].
-- **GRA-17.** Le quattro schede dietro il dettaglio già aperte o già scaricate all'arrivo [#55].
+- **GRA-01.** Aprire `/in-un-grafico` o la vecchia estensione `.html` → redirect permanente a `/catalogo`; la versione inglese rimanda a `/en/catalogo`. Il vecchio nome non compare più nel menu né nella sitemap. Il PIL resta in Crescita; il confronto omogeneo fra interessi e istruzione è nei dettagli del Debito pubblico.
+- **GRA-02.** Il confronto interessi/istruzione usa lo stesso anno del rendiconto e il solo bilancio dello Stato: interessi e altri oneri finanziari autorizzati contro la somma delle missioni 022 e 023; i nomi ufficiali e la somma del portale sono dichiarati in IT e EN.
 
 ## Riepilogo per la suite
 
 ### Da confermare
 
-Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o non visti). Il test li segnala senza bloccare.
+Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o non visti). Le osservazioni restano nel rapporto; le asserzioni sono bloccanti anche per questi comportamenti.
 
 - SITO-11: sotto i 992 px l'interruttore del tema sta nel pannello del menu, con l'etichetta scritta.
 - SITO-16: la home inglese: il link EN della home porta a `/en/` (barra finale), il documento dice `/en` (in produzione `trailingSlash: false` la riporta a `/en`) [CLAUDE.md].
 - SITO-20: le righe chiuse dei gruppi nel pannello dicono quante pagine contengono.
 - SITO-21: col pannello aperto la pagina sotto non scorre e non prende il fuoco.
 - SITO-22: allargando a 992 px il pannello aperto si chiude.
-- SITO-29: /catalogo e /vocabolario non hanno il blocco «Altre domande».
-- SITO-31: le caselle di spunta si misurano sull'etichetta che le contiene.
-- SITO-33: Esc e ritorno del fuoco per l'elenco degli anni e la finestra del catalogo.
-- SITO-35: il formato inglese dei numeri, oltre al meno vero.
+- SITO-33: Esc e ritorno del fuoco per l’elenco degli anni.
 - SITO-44: Home e Fine sul grafico.
 - SITO-45: un tocco senza trascinare toglie il confronto; dove va il fuoco dopo la × del pannello.
 - SITO-49: sulle serie in quota la differenza è in punti.
@@ -687,20 +660,15 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - SITO-52: la soglia di 768 px fra finestra dal basso e riquadro; il fuoco sull'anno scelto all'apertura di «Tutti gli anni» e di nuovo sul pulsante alla chiusura.
 - SITO-53: il nome accessibile «Tutti gli anni, scelto il <anno>».
 - SITO-54: il confronto parte dall'anno prima; in «A» gli anni fino a «Da» sono disattivati.
-- SITO-57: `?euro=oggi` non passa alle altre pagine.
 - RIC-32: il messaggio della ricerca e del grafico senza `wealth.json`.
-- CAT-06: «/» porta alla ricerca.
-- CAT-11: la finestra del catalogo si chiude con × o Esc.
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.
 - VIA-30: le tabelle senza `euro-journey.json`.
 - SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
-- SITO-38: che cosa conta come numero elaborato dal portale e come «frase equivalente» all'etichetta «calcolo del portale»: non misurabile in modo certo (visto: la scheda «Politiche previdenziali» di /pensioni dice una quota, una variazione e una rivalutazione senza l'etichetta) [#35; #39].
 - SITO-42: se, scegliendo un anno dopo aver scelto una voce, la voce deve restare: su /pensioni, scheda del finanziamento, la voce torna a «Contributi» e `voce` esce dall'indirizzo [#35].
 
 ### Da confermare all'unione
 
-- VOC-17: il collegamento al vocabolario per la rivalutazione su /debito-pubblico, rimasto senza posto (ramo d'integrazione, 3d7844e: da decidere); /pensioni e /ricchezza sul modello A2 non rivalutano euro e non ne hanno bisogno.
 
 ### Difetti noti (fallimenti attesi)
 
@@ -711,3 +679,10 @@ Nessuno. Gli ultimi (SITO-08, DEB-17, PEN-04, RIC-06, RIC-18, RIC-23, SITO-34) s
 - HOME-02: sulla home le frecce del carosello stanno sopra la prima scheda [main #22; #37].
 - CAT-01, VOC-01: /catalogo e /vocabolario non sono nel menu, quindi il loro `h1` non si confronta con una domanda del menu [#38; #33].
 - SITO-13: dopo un cambio di tema il riquadro europeo di /debito-pubblico torna alle scelte iniziali [#40].
+
+### Regressioni della consegna finale
+
+- **HOME-50.** Rivalutare il grafico storico della home → didascalia e valori in tabella indicano gli euro dell’anno base ISTAT; tornare a «Come pubblicato» ripristina i valori nominali. La frase storica resta esplicitamente nominale.
+- **DEB-14.** Aprire strumenti e durate → le componenti con flag Eurostat `p` dichiarano i dati provvisori, in entrambe le lingue; il confronto opzionale con l’istruzione dichiara il perimetro Stato e le autorizzazioni.
+- **SITO-75.** Aprire un confronto del debito con `da.*`, `a.*` e un’ancora, anche con ECharts lento → intervallo e URL restano ripristinabili dopo reload e cambio lingua; si eliminano solo i parametri obsoleti.
+- **PRF-LEAD.** Leggere la pagina della pressione fiscale senza JavaScript → la frase dice imposte e contributi in rapporto al PIL, non l’IRPEF delle dichiarazioni individuali.
