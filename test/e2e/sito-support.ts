@@ -5,6 +5,7 @@
 // autonoma (Playwright ne serializza il testo, quindi non può chiamare altro in questo modulo).
 import { test } from "node:test";
 import type { Page } from "playwright";
+import { isIncomeSnapshot, isIrpefSnapshot, isStateAccountSnapshot, type IncomeSnapshot, type StateAccountSnapshot } from "../../src/site/types.ts";
 import { openAllDetails, openPage, shot, type CheckId, type CheckScope, type E2ERun } from "./harness.ts";
 import { E2EError } from "./services.ts";
 
@@ -323,7 +324,7 @@ export async function wrappedFigures(page: Page): Promise<readonly WrappedFigure
 // il divieto: il codice deve comunque esistere nel documento.
 export function checkHealthyCell(run: E2ERun, id: CheckId, title: string, body: (scope: CheckScope) => Promise<void>): void {
   if (!run.oracle.ids.has(id)) throw new E2EError(`${id} non è in docs/comportamento-atteso.md`);
-  void test(`${id}: ${title}`, { timeout: 180_000 }, async t => {
+  void test(`${id}: ${title}`, { timeout: 10_000 }, async t => {
     const opened: { readonly page: Page; readonly label: string }[] = [];
     try {
       await body({
@@ -361,7 +362,8 @@ function isYear(value: number): boolean {
 
 // Cambia ogni numero di uno snapshot (anni e interi piccoli di struttura a parte) con un fattore
 // deterministico fra 0,6 e 1,6, diverso da numero a numero: così una frase che cita un valore, un
-// primato o un conteggio non può restare uguale per caso. Nessun numero diventa NaN.
+// primato o un conteggio non può restare uguale per caso. I limiti delle classi MEF restano
+// invariati: descrivono la classificazione, non una misura. Nessun numero diventa NaN.
 export function perturbNumbers(value: unknown, counter: { n: number } = { n: 0 }): unknown {
   if (typeof value === "number") {
     if (isYear(value)) return value;
@@ -371,19 +373,73 @@ export function perturbNumbers(value: unknown, counter: { n: number } = { n: 0 }
   }
   if (Array.isArray(value)) return value.map(item => perturbNumbers(item, counter));
   if (typeof value === "object" && value !== null) {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, perturbNumbers(item, counter)]));
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === "lower" || key === "upper" ? item : perturbNumbers(item, counter)]));
   }
   return value;
 }
 
-// Ogni snapshot della pagina esce con i numeri cambiati (perturbNumbers). Si chiama dentro prepare.
+// Una distribuzione mantiene classi, celle nascoste e totali coerenti. Cambiare ogni
+// conteggio indipendentemente può rendere impossibile trovare la mediana, e il test
+// finirebbe per provare dati corrotti invece della risposta aggiornata.
+function perturbIncome(data: IncomeSnapshot): IncomeSnapshot {
+  const groups = data.groups.map(group => {
+    const factor = (index: number): number => ((data.bands[index]?.upper ?? Infinity) <= 20_000 ? 1.25 : 0.75);
+    const counts = group.counts.map((count, index) => (count === null ? null : Math.round(count * factor(index))));
+    const before = group.counts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
+    const after = counts.reduce<number>((sum, count) => sum + (count ?? 0), 0);
+    return {
+      ...group,
+      counts,
+      total: group.total + after - before,
+      amounts: group.amounts.map((amount, index) => (amount === null ? null : amount * factor(index)))
+    };
+  });
+  return { ...data, groups, total: groups.reduce((sum, group) => sum + group.total, 0) };
+}
+
+// Totali, saldi e dettagli del conto dello Stato devono cambiare insieme: fattori
+// indipendenti possono far superare il totale alle missioni e invalidare la composizione.
+function perturbStateAccount(data: StateAccountSnapshot): unknown {
+  const scaleAmounts = (value: unknown): unknown => {
+    if (typeof value === "number") return value * 1.2;
+    if (Array.isArray(value)) return value.map(scaleAmounts);
+    if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, scaleAmounts(item)]));
+    return value;
+  };
+  return {
+    ...data,
+    series: data.series.map(row => ({
+      ...row,
+      actual: scaleAmounts(row.actual),
+      budget: scaleAmounts(row.budget),
+      details: scaleAmounts(row.details),
+      deepDetails: scaleAmounts(row.deepDetails)
+    }))
+  };
+}
+
+// Ogni snapshot della pagina cambia nelle misure, mantenendo la struttura necessaria al modello.
+
 export async function perturbAllSnapshots(page: Page): Promise<void> {
   await page.route(
     url => /^\/data\/[^/]+\.json$/.test(url.pathname) && !url.pathname.startsWith("/data/atlas"),
     async route => {
       const response = await route.fetch();
       const original: unknown = await response.json();
-      await route.fulfill({ response, json: perturbNumbers(original) });
+      const pathname = new URL(route.request().url()).pathname;
+      const changed =
+        pathname === "/data/state-account.json" && isStateAccountSnapshot(original)
+          ? perturbStateAccount(original)
+          : pathname === "/data/income.json" && isIncomeSnapshot(original)
+            ? perturbIncome(original)
+            : pathname === "/data/irpef.json" && isIrpefSnapshot(original)
+              ? {
+                  ...original,
+                  total: { ...original.total, netTax: original.total.netTax * 1.2 },
+                  classes: original.classes.map(row => ({ ...row, netTax: row.netTax * 1.2 }))
+                }
+              : perturbNumbers(original);
+      await route.fulfill({ response, json: changed });
     }
   );
 }

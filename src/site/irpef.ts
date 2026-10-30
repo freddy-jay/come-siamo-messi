@@ -1,6 +1,7 @@
-// Gli scaglioni dell'IRPEF usati dal portale, scritti una volta sola: li leggono la ricevuta
-// di /le-mie-tasse e l'esempio del vocabolario. È una foglia senza DOM, così vocabolario.ts
-// resta importabile dai test in Node.
+// Gli scaglioni dell'IRPEF usati dal portale, scritti una volta sola: li legge l'esempio del
+// vocabolario (la voce «Scaglione» e il calcolo a fette). È una foglia senza DOM, così
+// vocabolario.ts resta importabile dai test in Node. /le-mie-tasse non la usa: mostra l'IRPEF
+// osservata nelle dichiarazioni (taxes-model.ts), non una stima a scaglioni.
 //
 // Sono gli scaglioni in vigore dal 2026 (legge di bilancio 2026, legge n. 199/2025, che ha
 // portato la seconda aliquota dal 35 al 33%), come li pubblica l'Agenzia delle Entrate nella

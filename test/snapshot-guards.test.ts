@@ -96,7 +96,7 @@ const GUARD_CASES = [
     file: "pensions.json",
     guard: isPensionsSnapshot,
     recordKeys: ["source", "coverage"],
-    missingPaths: [["source", "note"], ["coverage", "cohortStartYear"], ["workersAndPensioners"]]
+    missingPaths: [["source", "note"], ["coverage", "latestYear"], ["gdpShare"], ["countries"], ["workersAndPensioners"]]
   },
   {
     file: "households.json",
@@ -110,12 +110,15 @@ const GUARD_CASES = [
   {
     file: "inequality.json",
     guard: isInequalitySnapshot,
-    recordKeys: ["source", "coverage", "gini", "poverty"],
+    recordKeys: ["source", "coverage", "ratio", "shares", "poverty", "threshold"],
     missingPaths: [
       ["source", "retrievedAt"],
-      ["coverage", "giniLatestYear"],
-      ["gini", "countries"],
-      ["poverty", "eu27"]
+      ["coverage", "latestYear"],
+      ["ratio", "countries"],
+      ["shares", "QU5"],
+      ["meanIncome"],
+      ["poverty", "eu27"],
+      ["threshold", "A1"]
     ]
   },
   {

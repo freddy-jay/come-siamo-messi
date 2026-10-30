@@ -1,35 +1,52 @@
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ComeVaSnapshot } from "../src/site/types.ts";
+import { CORPORATE_TAX_GEOS } from "../src/site/types.ts";
+import type {
+  ComeVaCorporateTaxes,
+  ComeVaLabour,
+  ComeVaRateSeries,
+  ComeVaRatesByGeo,
+  ComeVaSnapshot,
+  CorporateTaxGeo,
+  LabourGeo,
+  LabourSex
+} from "../src/site/types.ts";
 import { GOVERNMENTS, GOVERNMENT_SOURCES } from "./sync-analyses.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 import { officialEurostatUrl as officialEurostatApiUrl } from "./sync-europe.ts";
 import { COUNTRIES } from "../src/site/europe-model.ts";
 
-// "Come va l'Italia?": lavoro, crescita e pressione fiscale con i governi sullo sfondo.
+// "Come va l'Italia?": lavoro, crescita e pressione fiscale (con le imposte sui redditi delle società)
+// e la cronologia dei governi.
 // Fonte esterna a BDAP: Eurostat (API SDMX 2.1, CSV). Le fasce dei governi vengono dalla
 // stessa lista di sync-analyses.ts, così la cronologia è una sola in tutto il portale.
 const API = "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/";
 const OUTPUT = fileURLToPath(new URL("../public/data/come-va.json", import.meta.url));
 export const AGGREGATES = ["EU27_2020", "EA21"] as const;
 export const GEOS = [...COUNTRIES, ...AGGREGATES] as const;
-// geo: null vuol dire "tutti i paesi": è scritto in ogni scheda perché il filtro per paese
-// si legga dal punto in cui viene usato, senza chiavi che ci sono solo a volte.
+// I paesi di ogni serie stanno nella chiave della query: le serie del lavoro chiedono solo l'Italia e
+// l'UE-27, quelle del PIL e della pressione fiscale tutti i paesi (dimensione geo vuota).
 export const SOURCE_DATASETS = [
-  // Lavoro, solo Italia, trimestrale: occupati e disoccupati destagionalizzati, inattivi no
-  // (Eurostat non pubblica la serie destagionalizzata degli inattivi).
-  { id: "employed", code: "lfsi_emp_q", key: "Q.EMP_LFS.SA.T.Y15-64.THS_PER.IT", since: "2009", geo: "IT" },
-  { id: "unemployed", code: "une_rt_q", key: "Q.SA.Y15-74.THS_PER.T.IT", since: "2009", geo: "IT" },
-  { id: "inactive", code: "lfsq_igan", key: "Q.THS_PER.T.Y15-64.TOTAL.IT", since: "2009", geo: "IT" },
+  // Lavoro, trimestrale, Italia e UE-27, totale, donne e uomini: il tasso di occupazione (EMP_LFS) e
+  // quello di attività (ACT, occupati più chi cerca lavoro), destagionalizzati, 15-64 anni, in
+  // percentuale della popolazione della stessa età (PC_POP). Tassi pubblicati da Eurostat, non
+  // ricavati da conteggi: occupati, in cerca e inattivi su 100 persone stanno sulla stessa base.
+  { id: "employmentRate", code: "lfsi_emp_q", key: "Q.EMP_LFS.SA.T+F+M.Y15-64.PC_POP.IT+EU27_2020", since: "2009" },
+  { id: "activityRate", code: "lfsi_emp_q", key: "Q.ACT.SA.T+F+M.Y15-64.PC_POP.IT+EU27_2020", since: "2009" },
   // PIL a prezzi costanti, destagionalizzato, indice 2015 = 100: tutti i paesi.
-  { id: "gdp", code: "namq_10_gdp", key: "Q.CLV_I15.SCA.B1GQ.", since: "2000", geo: null },
+  { id: "gdp", code: "namq_10_gdp", key: "Q.CLV_I15.SCA.B1GQ.", since: "2000" },
   // Pressione fiscale: imposte e contributi sociali in % del PIL, tutti i paesi, annuale.
-  { id: "taxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D2_D5_D91_D61_M_D995.", since: "1995", geo: null }
+  { id: "taxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D2_D5_D91_D61_M_D995.", since: "1995" },
+  // Imposte sui redditi o profitti delle società (D51B_C2, plusvalenze comprese), amministrazioni
+  // pubbliche (S13), in % del PIL, annuale: i paesi che /pressione-fiscale confronta (Italia, Germania,
+  // Francia, Spagna) e l'UE-27. Chiave verificata sull'API SDMX-CSV il 29 ottobre 2026: freq, unit,
+  // sector, na_item, geo.
+  { id: "corporateTaxes", code: "gov_10a_taxag", key: "A.PC_GDP.S13.D51B_C2.IT+DE+FR+ES+EU27_2020", since: "1995" }
 ] as const;
 
 // La scheda di una serie Eurostat e il suo identificativo: l'elenco è chiuso, quindi le
-// chiavi delle tabelle intermedie sono quelle cinque e non altre.
+// chiavi delle tabelle intermedie sono quelle di SOURCE_DATASETS e non altre.
 export type SourceDataset = (typeof SOURCE_DATASETS)[number];
 export type DatasetId = SourceDataset["id"];
 
@@ -39,6 +56,8 @@ export type CsvByDataset = Readonly<Record<string, string>>;
 // Una osservazione del CSV: paese, periodo e valore già letto come numero.
 export interface SdmxObservation {
   readonly geo: string;
+  // Il sesso (T, F, M) quando il CSV ha la colonna, altrimenti "".
+  readonly sex: string;
   readonly period: string;
   readonly value: number;
   readonly flag: string;
@@ -49,13 +68,9 @@ export interface SdmxObservation {
 type Observations = readonly [SdmxObservation, ...SdmxObservation[]];
 type ParsedDatasets = Record<DatasetId, Observations>;
 
-// Un trimestre del lavoro con i tre valori già affiancati.
-interface LabourRow {
-  readonly period: string;
-  readonly employed: number;
-  readonly unemployed: number;
-  readonly inactive: number;
-}
+// I paesi e i sessi dei tassi del lavoro: le stesse chiavi del tipo dello snapshot.
+export const LABOUR_GEOS: readonly LabourGeo[] = ["IT", "EU27_2020"];
+export const LABOUR_SEXES: readonly LabourSex[] = ["T", "F", "M"];
 
 export interface SyncComeVaOptions {
   readonly output?: string;
@@ -88,6 +103,7 @@ interface SdmxColumns {
   readonly value: number;
   readonly updated: number;
   readonly flag: number;
+  readonly sex: number;
   readonly width: number;
 }
 
@@ -98,6 +114,7 @@ interface SdmxCells {
   readonly value: string;
   readonly updated: string;
   readonly flag: string;
+  readonly sex: string;
 }
 
 function readLine(line: string, columns: SdmxColumns): SdmxCells | null {
@@ -108,7 +125,14 @@ function readLine(line: string, columns: SdmxColumns): SdmxCells | null {
     value = cells[columns.value],
     updated = cells[columns.updated];
   if (geo === undefined || period === undefined || value === undefined || updated === undefined) return null;
-  return { geo, period, value, updated, flag: columns.flag < 0 ? "" : (cells[columns.flag] ?? "") };
+  return {
+    geo,
+    period,
+    value,
+    updated,
+    flag: columns.flag < 0 ? "" : (cells[columns.flag] ?? ""),
+    sex: columns.sex < 0 ? "" : (cells[columns.sex] ?? "")
+  };
 }
 
 // Il risultato della lettura: le osservazioni e quante righe sono state saltate perché
@@ -141,6 +165,7 @@ export function readSdmxCsv(text: string): ParsedSdmxCsv {
     value: column("OBS_VALUE"),
     updated: column("LAST UPDATE"),
     flag: header.indexOf("OBS_FLAG"),
+    sex: header.indexOf("sex"),
     width: header.length
   };
   const rows: SdmxObservation[] = [];
@@ -159,7 +184,7 @@ export function readSdmxCsv(text: string): ParsedSdmxCsv {
     // fuori senza finire nel conteggio, come prima.
     const number = cells.value === "" ? null : Number(cells.value);
     if (number === null || !Number.isFinite(number)) continue;
-    rows.push({ geo: cells.geo, period: cells.period, value: number, flag: cells.flag, updated: cells.updated });
+    rows.push({ geo: cells.geo, sex: cells.sex, period: cells.period, value: number, flag: cells.flag, updated: cells.updated });
   }
   return { rows, skipped };
 }
@@ -196,35 +221,72 @@ function datasetRows(spec: SourceDataset, csvByDataset: CsvByDataset): Observati
   // Le righe saltate non spariscono in silenzio: se il CSV cambia forma il conteggio lo dice
   // qui, senza fermare la sincronizzazione.
   if (parsed.skipped > 0) console.warn(`${spec.code}: ${parsed.skipped} righe incomplete saltate nel CSV Eurostat.`);
-  const rows = parsed.rows.filter(row => row.period >= spec.since && (!spec.geo || row.geo === spec.geo));
+  const rows = parsed.rows.filter(row => row.period >= spec.since);
   const [first, ...rest] = rows;
   if (first === undefined) throw new SnapshotShapeError(OUTPUT, `Nessuna osservazione per ${spec.code}`);
   return [first, ...rest];
 }
 
-const periodMap = (rows: Observations): Map<string, number> => new Map(rows.map((row): [string, number] => [row.period, row.value]));
+// Un indicatore del lavoro per paese e per sesso, allineato ai trimestri dati: null dove il trimestre
+// manca, e i flag della fonte solo dove ci sono. Il flag non toglie il valore: la rottura di serie del
+// T1 2018 italiano resta un'osservazione, e il grafico interrompe la linea lì.
+function rateTable(rows: Observations, quarters: readonly string[]): ComeVaRatesByGeo {
+  const series = (geo: LabourGeo, sex: LabourSex): ComeVaRateSeries => {
+    const mine = new Map(rows.filter(row => row.geo === geo && row.sex === sex).map((row): [string, SdmxObservation] => [row.period, row]));
+    const flags = Object.fromEntries(
+      quarters.flatMap((quarter): [string, string][] => {
+        const flag = mine.get(quarter)?.flag.trim() ?? "";
+        return flag ? [[quarter, flag]] : [];
+      })
+    );
+    const values = quarters.map(quarter => mine.get(quarter)?.value ?? null);
+    return Object.keys(flags).length ? { values, flags } : { values };
+  };
+  const bySex = (geo: LabourGeo): Readonly<Record<LabourSex, ComeVaRateSeries>> => ({ T: series(geo, "T"), F: series(geo, "F"), M: series(geo, "M") });
+  return { IT: bySex("IT"), EU27_2020: bySex("EU27_2020") };
+}
+
+// Le imposte societarie: gli anni in cui almeno uno dei paesi ha il dato, in ordine, una serie per
+// paese (null dove l'anno manca) e i flag della fonte solo dove ci sono (p = provvisorio).
+export function corporateTaxBlock(rows: readonly SdmxObservation[]): ComeVaCorporateTaxes {
+  const years = [...new Set(rows.filter(row => CORPORATE_TAX_GEOS.some(geo => geo === row.geo)).map(row => row.period))].filter(isYear).sort();
+  const of = (geo: CorporateTaxGeo): Map<string, SdmxObservation> =>
+    new Map(rows.filter(row => row.geo === geo).map((row): [string, SdmxObservation] => [row.period, row]));
+  const pick = <T>(read: (mine: Map<string, SdmxObservation>) => T): Record<CorporateTaxGeo, T> => ({
+    IT: read(of("IT")),
+    DE: read(of("DE")),
+    FR: read(of("FR")),
+    ES: read(of("ES")),
+    EU27_2020: read(of("EU27_2020"))
+  });
+  return {
+    years,
+    series: pick(mine => years.map(year => mine.get(year)?.value ?? null)),
+    flags: pick(mine =>
+      Object.fromEntries(
+        years.flatMap((year): [string, string][] => {
+          const flag = mine.get(year)?.flag.trim() ?? "";
+          return flag ? [[year, flag]] : [];
+        })
+      )
+    )
+  };
+}
+
+// I trimestri del blocco del lavoro: tutti quelli che compaiono in una delle due serie, in ordine.
+function labourBlock(employment: Observations, activity: Observations): ComeVaLabour {
+  const quarters = [...new Set([...employment, ...activity].map(row => row.period))].filter(isQuarter).sort();
+  return { quarters, employment: rateTable(employment, quarters), activity: rateTable(activity, quarters) };
+}
 
 export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = new Date().toISOString()): ComeVaSnapshot {
   const parsed: ParsedDatasets = {
-    employed: datasetRows(SOURCE_DATASETS[0], csvByDataset),
-    unemployed: datasetRows(SOURCE_DATASETS[1], csvByDataset),
-    inactive: datasetRows(SOURCE_DATASETS[2], csvByDataset),
-    gdp: datasetRows(SOURCE_DATASETS[3], csvByDataset),
-    taxes: datasetRows(SOURCE_DATASETS[4], csvByDataset)
+    employmentRate: datasetRows(SOURCE_DATASETS[0], csvByDataset),
+    activityRate: datasetRows(SOURCE_DATASETS[1], csvByDataset),
+    gdp: datasetRows(SOURCE_DATASETS[2], csvByDataset),
+    taxes: datasetRows(SOURCE_DATASETS[3], csvByDataset),
+    corporateTaxes: datasetRows(SOURCE_DATASETS[4], csvByDataset)
   };
-  // I tre indicatori del lavoro tengono solo i trimestri presenti in tutte e tre le serie,
-  // con i valori già affiancati: il grafico li allinea per indice.
-  const employed = periodMap(parsed.employed),
-    unemployed = periodMap(parsed.unemployed),
-    inactive = periodMap(parsed.inactive);
-  const labourRows = [...employed]
-    .flatMap(([period, employedValue]): LabourRow[] => {
-      const unemployedValue = unemployed.get(period);
-      const inactiveValue = inactive.get(period);
-      if (unemployedValue === undefined || inactiveValue === undefined || !isQuarter(period)) return [];
-      return [{ period, employed: employedValue, unemployed: unemployedValue, inactive: inactiveValue }];
-    })
-    .sort((left, right) => (left.period < right.period ? -1 : left.period > right.period ? 1 : 0));
   const gdpQuarters = [...new Set(parsed.gdp.filter(row => row.geo === "IT").map(row => row.period))].filter(isQuarter).sort();
   const taxYears = [...new Set(parsed.taxes.filter(row => row.geo === "IT").map(row => row.period))].filter(isYear).sort();
   const snapshot: ComeVaSnapshot = {
@@ -236,17 +298,61 @@ export function buildSnapshot(csvByDataset: CsvByDataset, retrievedAt: string = 
     },
     governments: GOVERNMENTS,
     geographies: GEOS,
-    labour: {
-      quarters: labourRows.map(row => row.period),
-      employed: labourRows.map(row => row.employed),
-      unemployed: labourRows.map(row => row.unemployed),
-      inactive: labourRows.map(row => row.inactive)
-    },
+    labour: labourBlock(parsed.employmentRate, parsed.activityRate),
     gdp: { quarters: gdpQuarters, series: table(parsed.gdp, GEOS, gdpQuarters) },
-    taxes: { years: taxYears, series: table(parsed.taxes, GEOS, taxYears) }
+    taxes: { years: taxYears, series: table(parsed.taxes, GEOS, taxYears) },
+    corporateTaxes: corporateTaxBlock(parsed.corporateTaxes)
   };
   validateSnapshot(snapshot);
   return snapshot;
+}
+
+// I tassi del lavoro: una serie per paese e per sesso, lunga quanto i trimestri, valori fra 0 e 100;
+// l'Italia senza buchi, l'UE-27 con al più due trimestri mancanti (può arrivare dopo). Gli occupati
+// non superano mai le forze di lavoro (ACT comprende gli occupati): se succede, la serie è cambiata.
+function validateLabour(labour: ComeVaLabour): void {
+  for (const [name, table] of [
+    ["employment", labour.employment],
+    ["activity", labour.activity]
+  ] as const) {
+    for (const geo of LABOUR_GEOS) {
+      for (const sex of LABOUR_SEXES) {
+        const series = table[geo][sex];
+        const values = series.values;
+        if (values.length !== labour.quarters.length || !values.every(value => value === null || (Number.isFinite(value) && value > 0 && value < 100)))
+          throw new SnapshotShapeError(OUTPUT, `Serie ${name} ${geo} ${sex} incompleta`);
+        const missing = values.filter(value => value === null).length;
+        if (geo === "IT" ? missing > 0 : missing > 2) throw new SnapshotShapeError(OUTPUT, `Serie ${name} ${geo} ${sex} con trimestri mancanti`);
+        for (const [quarter, flag] of Object.entries(series.flags ?? {}))
+          if (!labour.quarters.includes(quarter) || !/^[a-z]+$/.test(flag)) throw new SnapshotShapeError(OUTPUT, `Flag non valido in ${name} ${geo} ${sex}`);
+      }
+    }
+  }
+  for (const geo of LABOUR_GEOS)
+    for (const sex of LABOUR_SEXES)
+      labour.quarters.forEach((_quarter, index) => {
+        const employed = labour.employment[geo][sex].values[index];
+        const active = labour.activity[geo][sex].values[index];
+        if (employed != null && active != null && employed > active) throw new SnapshotShapeError(OUTPUT, `Occupati sopra le forze di lavoro: ${geo} ${sex}`);
+      });
+}
+
+// Le imposte societarie: anni in ordine dal 1995, una serie per paese lunga quanto gli anni, valori
+// positivi e sotto il 20% del PIL (la voce vale qualche punto: un valore fuori vuol dire un'altra
+// unità o un'altra voce), flag di sole lettere, e almeno un anno con il dato di tutti i paesi.
+export function validateCorporateTaxes(block: ComeVaCorporateTaxes): void {
+  const { years, series, flags } = block;
+  if (!years.length || years[0] !== "1995" || !years.every(isYear) || !years.every((year, index) => index === 0 || (years[index - 1] ?? "") < year))
+    throw new SnapshotShapeError(OUTPUT, "Anni delle imposte societarie non validi");
+  for (const geo of CORPORATE_TAX_GEOS) {
+    const values = series[geo];
+    if (values.length !== years.length || !values.every(value => value === null || (Number.isFinite(value) && value > 0 && value < 20)))
+      throw new SnapshotShapeError(OUTPUT, `Imposte societarie non valide per ${geo}`);
+    for (const [year, flag] of Object.entries(flags[geo]))
+      if (!years.includes(year) || !/^[a-z]+$/.test(flag)) throw new SnapshotShapeError(OUTPUT, `Flag non valido nelle imposte societarie di ${geo}`);
+  }
+  if (!years.some((_year, index) => CORPORATE_TAX_GEOS.every(geo => series[geo][index] != null)))
+    throw new SnapshotShapeError(OUTPUT, "Imposte societarie senza un anno comune a tutti i paesi");
 }
 
 export function validateSnapshot(snapshot: ComeVaSnapshot): void {
@@ -277,15 +383,13 @@ export function validateSnapshot(snapshot: ComeVaSnapshot): void {
   const { labour, gdp, taxes } = snapshot;
   if (!labour.quarters.length || !labour.quarters.every(isQuarter) || !ordered(labour.quarters))
     throw new SnapshotShapeError(OUTPUT, "Trimestri del lavoro non validi");
-  for (const key of ["employed", "unemployed", "inactive"] as const) {
-    if (labour[key].length !== labour.quarters.length || !labour[key].every(value => Number.isFinite(value) && value > 0))
-      throw new SnapshotShapeError(OUTPUT, `Serie ${key} incompleta`);
-  }
+  validateLabour(labour);
   if (labour.quarters.length < 60 || labour.quarters[0] !== "2009-Q1") throw new SnapshotShapeError(OUTPUT, "Copertura del lavoro cambiata");
   if (!gdp.quarters.every(isQuarter) || !ordered(gdp.quarters) || gdp.quarters.length < 100 || gdp.quarters[0] !== "2000-Q1")
     throw new SnapshotShapeError(OUTPUT, "Trimestri del PIL non validi");
   if (!taxes.years.every(isYear) || !ordered(taxes.years) || taxes.years.length < 25 || taxes.years[0] !== "1995")
     throw new SnapshotShapeError(OUTPUT, "Anni della pressione fiscale non validi");
+  validateCorporateTaxes(snapshot.corporateTaxes);
   if (JSON.stringify(snapshot.geographies) !== JSON.stringify(GEOS)) throw new SnapshotShapeError(OUTPUT, "Elenco dei paesi cambiato");
   const blocks: readonly (readonly [string, Readonly<Record<string, readonly (number | null)[]>>, readonly string[]])[] = [
     ["gdp", gdp.series, gdp.quarters],
@@ -331,7 +435,7 @@ export async function syncComeVa({ output = OUTPUT, fetchImpl = fetch }: SyncCom
     return period;
   };
   console.log(
-    `Come va l'Italia: lavoro ${lastPeriod(snapshot.labour.quarters)}, PIL ${lastPeriod(snapshot.gdp.quarters)}, pressione fiscale ${lastPeriod(snapshot.taxes.years)} → ${output}`
+    `Come va l'Italia: lavoro ${lastPeriod(snapshot.labour.quarters)}, PIL ${lastPeriod(snapshot.gdp.quarters)}, pressione fiscale ${lastPeriod(snapshot.taxes.years)}, imposte societarie ${lastPeriod(snapshot.corporateTaxes.years)} → ${output}`
   );
 }
 

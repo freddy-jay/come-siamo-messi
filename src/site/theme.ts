@@ -19,9 +19,9 @@ import type { AccountDetailId } from "./types.ts";
 // Se una variabile manca in :root, read() interrompe subito dicendo quale: meglio una pagina che
 // non parte con il nome del difetto in console che un grafico con i colori vuoti.
 //
-// A tempo di esecuzione questo file non importa nulla, di proposito: come-va.ts lo carica con un
-// import dinamico solo quando c'è il DOM, perché in Node lo stesso modulo serve solo per le
-// funzioni pure sui governi. L'unico import è un import type, che sparisce dal file emesso. Per
+// A tempo di esecuzione questo file non importa nulla, di proposito: un modulo che gira anche in
+// Node lo può caricare con un import dinamico solo quando c'è il DOM. L'unico import è un import
+// type, che sparisce dal file emesso. Per
 // la stessa ragione l'errore qui sotto resta un Error normale invece di una sottoclasse di
 // PortalError: portarsi dietro src/site/errors.ts renderebbe theme.ts non più isolato.
 
@@ -72,7 +72,7 @@ export interface ChartGeometry {
   readonly pointSelected: number;
   readonly pointFocus: number;
   readonly pointPeer: number;
-  // La UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
+  // L’UE-27 nel grafico a punti di /europa: fra l'Italia (pointSelected) e gli altri Stati.
   readonly pointAggregate: number;
   readonly ring: number;
   readonly bar: number;
@@ -92,29 +92,6 @@ export interface ChartGeometry {
   readonly labelBelow: number;
   readonly labelAbove: number;
   readonly labelGap: number;
-  // Il grafico a punti per voce (/europa): la riga delle intestazioni, una riga per voce, la riga dei
-  // numeri dell'asse, le due colonne dei valori, lo spazio fra loro e fra loro e il disegno.
-  readonly dot: ChartDotGeometry;
-}
-
-export interface ChartDotGeometry {
-  readonly head: number;
-  readonly row: number;
-  readonly foot: number;
-  readonly column: number;
-  readonly columnGap: number;
-  readonly gap: number;
-}
-
-// Le cinque destinazioni di un euro di costo del lavoro su /viaggio-di-un-euro: contributi del
-// datore, contributi del lavoratore, imposte sul reddito, IVA e accise, e quello che arriva nel
-// carrello. Le stesse cinque tinte colorano le monete (nel CSS) e i grafici (qui).
-export interface JourneyPalette {
-  readonly employer: string;
-  readonly employee: string;
-  readonly incomeTax: string;
-  readonly consumption: string;
-  readonly goods: string;
 }
 
 // La tavolozza del sito, in sola lettura: chi la riceve legge un colore, non lo cambia.
@@ -154,15 +131,11 @@ export interface Theme {
   readonly pointer: string;
   readonly zeroLine: string;
   readonly baseline: string;
-  readonly bandBoundary: string;
   readonly primaryArea: string;
   readonly primaryFill: string;
   readonly negativeFill: string;
   readonly compareBand: string;
   readonly compareBandDark: string;
-  readonly bandAlt: string;
-  readonly bandSelected: string;
-  readonly bandHalo: string;
   readonly forecastBand: string;
   readonly onDarkAccentArea: string;
   readonly onDarkAxis: string;
@@ -174,19 +147,15 @@ export interface Theme {
   readonly rowItaly: string;
   readonly aggregateGrey: string;
   readonly barGrey: string;
-  // Gli altri Stati come contesto: linee sottili e punti chiari, sotto l'Italia e la UE-27.
+  // Gli altri Stati come contesto: linee sottili e punti chiari, sotto l'Italia e l’UE-27.
   readonly contextMark: string;
   readonly countryPalette: CountryPalette;
   readonly countryColors: Readonly<Record<CountryCode, string>>;
-  readonly employed: string;
-  readonly unemployed: string;
-  readonly inactive: string;
   readonly pointerInverse: string;
   readonly elevationMedium: string;
   readonly fontSans: string;
   readonly sankey: SankeyTheme;
   readonly chart: ChartGeometry;
-  readonly journey: JourneyPalette;
 }
 
 // Le quattro tinte dei paesi: viola, mattone, ocra, verde smeraldo. Nessun blu e nessun azzurro,
@@ -268,7 +237,6 @@ function readTheme(): Theme {
     pointer: read("--pointer"),
     zeroLine: read("--zero-line"),
     baseline: read("--baseline"),
-    bandBoundary: read("--band-boundary"),
 
     // Aloni e riempimenti trasparenti.
     primaryArea: read("--primary-area"),
@@ -276,9 +244,6 @@ function readTheme(): Theme {
     negativeFill: read("--negative-fill"),
     compareBand: read("--compare-band"),
     compareBandDark: read("--compare-band-dark"),
-    bandAlt: read("--band-alt"),
-    bandSelected: read("--band-selected"),
-    bandHalo: read("--band-halo"),
     forecastBand: read("--forecast-band"),
     onDarkAccentArea: read("--on-dark-accent-area"),
 
@@ -302,9 +267,6 @@ function readTheme(): Theme {
     countryColors: Object.freeze({ DE: countryPalette[0], FR: countryPalette[1], ES: countryPalette[2], NL: countryPalette[3] }),
 
     // Serie di /lavoro.
-    employed: read("--employed"),
-    unemployed: read("--unemployed"),
-    inactive: read("--inactive"),
 
     // Sankey del conto dello Stato: il colore del nodo, i quattro gradini del drill-down e il
     // grigio del numero stampato sotto il nome.
@@ -368,23 +330,7 @@ function readTheme(): Theme {
       wide: readNumber("--chart-wide"),
       labelBelow: readNumber("--chart-label-below"),
       labelAbove: readNumber("--chart-label-above"),
-      labelGap: readNumber("--chart-label-gap"),
-      dot: Object.freeze({
-        head: readNumber("--chart-dot-head"),
-        row: readNumber("--chart-dot-row"),
-        foot: readNumber("--chart-dot-foot"),
-        column: readNumber("--chart-dot-column"),
-        columnGap: readNumber("--chart-dot-column-gap"),
-        gap: readNumber("--chart-dot-gap")
-      })
-    }),
-    // Il viaggio di un euro: le cinque destinazioni, nell'ordine del viaggio.
-    journey: Object.freeze({
-      employer: read("--journey-employer"),
-      employee: read("--journey-employee"),
-      incomeTax: read("--journey-income-tax"),
-      consumption: read("--journey-consumption"),
-      goods: read("--journey-goods")
+      labelGap: readNumber("--chart-label-gap")
     })
   });
 }

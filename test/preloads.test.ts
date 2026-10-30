@@ -56,27 +56,25 @@ void test("ogni pagina precarica tutti gli snapshot che chiede all'avvio e i mod
 // file, o il file intero quando la richiesta vive in un modulo a parte. Se una funzione cambia
 // nome il test si ferma qui e chiede di aggiornare questa riga, invece di passare senza guardare.
 const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: string; readonly fn: string | null }>> = {
-  income: { file: "src/site/redditi.ts", fn: null },
+  income: { file: "src/site/app.ts", fn: "initializeIncomePage" },
   pensions: { file: "src/site/app.ts", fn: "initializePensions" },
   debt: { file: "src/site/app.ts", fn: "initializeDebt" },
+  growth: { file: "src/site/app.ts", fn: "initializeGrowth" },
+  labour: { file: "src/site/app.ts", fn: "initializeLabour" },
+  taxBurden: { file: "src/site/app.ts", fn: "initializeTaxBurden" },
+  europe: { file: "src/site/app.ts", fn: "initializeEurope" },
   wealth: { file: "src/site/app.ts", fn: "initializeWealth" },
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },
+  regions: { file: "src/site/app.ts", fn: "initializeRegionsPage" },
   analysis: { file: "src/site/app.ts", fn: "initializeAnalysis" },
   taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },
   catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
   vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },
-  insights: { file: "src/site/app.ts", fn: "initializeInsights" },
-  ownModule: { file: "src/site/app.ts", fn: null },
+  journey: { file: "src/site/app.ts", fn: "initializeJourney" },
   static: { file: "src/site/app.ts", fn: null },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
-  europe: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
-  europeSpending: { file: "src/site/app.ts", fn: "initializeEuropeComparison" },
-  europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" },
-  regions: { file: "src/site/app.ts", fn: "initializeRegions" },
-  comeVa: { file: "src/site/app.ts", fn: "initializeComeVa" },
-  euroJourney: { file: "src/site/app.ts", fn: "initializeEuroJourney" },
-  carousel: { file: "src/site/app/questions.ts", fn: null }
+  europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" }
 };
 
 function requestedSnapshots(file: string, fn: string): Set<string> {

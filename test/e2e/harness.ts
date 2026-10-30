@@ -14,10 +14,10 @@
 // check() dà il nome «PEN-03: …» al test, salva in verifica/e2e/ una schermata di ogni pagina aperta
 // con open() se il test fallisce, e chiude le pagine alla fine. knownDefect() è per i DIFETTI NOTI
 // (passa finché il difetto c'è, fallisce quando sparisce: allora va tolto il segno); toConfirm() è
-// per i comportamenti «(da confermare)» (non blocca mai, l'esito va in verifica/e2e/da-confermare.json).
+// per le osservazioni del proprietario, con asserzioni bloccanti e rapporti separati per worker.
 // Il primo argomento è sempre run: lo stato della suite viaggia esplicito, come AppContext nel sito.
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { after, test, type TestContext } from "node:test";
 import { chromium, type Browser, type BrowserContext, type ConsoleMessage, type Locator, type Page } from "playwright";
 import { isRecord, isUnknownArray } from "../../scripts/guards.ts";
@@ -110,23 +110,22 @@ export interface SitePage {
 }
 
 export const SITE_PAGES = [
-  { path: "/", code: "HOME", inMenu: true, answer: "[data-account-answer]", ready: "#account-year option" },
-  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: "#execution-answer:not(:empty)" },
+  { path: "/", code: "HOME", inMenu: true, answer: ".home-lead", ready: "#home-history-chart svg" },
+  { path: "/previsto-e-speso", code: "PES", inMenu: true, answer: "#execution-answer", ready: '[data-execution-table="history"] table' },
   { path: "/debito-pubblico", code: "DEB", inMenu: true, answer: "#debito-intro-answer", ready: "#debito-intro-answer:not(:empty)" },
   { path: "/pensioni", code: "PEN", inMenu: true, answer: "#pensioni-intro-answer", ready: "#pensioni-intro-answer:not(:empty)" },
-  { path: "/lavoro", code: "LAV", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
-  { path: "/regioni", code: "REG", inMenu: true, answer: "[data-regions-lead]", ready: "[data-regions-lead]:not(:empty)" },
-  { path: "/europa", code: "EUR", inMenu: true, answer: "[data-europe-lead]", ready: "#europe-comparison [data-control]" },
-  { path: "/crescita", code: "CRE", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
-  { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "[data-come-va-lead]", ready: "#come-va:not([aria-busy])" },
-  { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tax-answer", ready: "#tax-answer:not(:empty)" },
-  { path: "/redditi", code: "RED", inMenu: true, answer: "[data-income-lead]", ready: "#income-distribution[aria-busy='false']" },
-  { path: "/ricchezza", code: "RIC", inMenu: true, answer: "[data-wealth-lead]", ready: "#wealth-playground:not([aria-busy])" },
-  { path: "/catalogo", code: "CAT", inMenu: false, answer: ".hero-proof", ready: "#dataset-grid[aria-busy='false']" },
+  { path: "/lavoro", code: "LAV", inMenu: true, answer: "#lavoro-intro-answer", ready: '[data-labour-table="history"] table' },
+  { path: "/regioni", code: "REG", inMenu: true, answer: "#regions-answer", ready: '[data-regions-table="history"] table' },
+  { path: "/europa", code: "EUR", inMenu: true, answer: "#europa-intro-answer", ready: '[data-europe-table="history"] table' },
+  { path: "/crescita", code: "CRE", inMenu: true, answer: "#crescita-intro-answer", ready: '[data-growth-table="recovery"] table' },
+  { path: "/pressione-fiscale", code: "PRF", inMenu: true, answer: "#pressione-fiscale-intro-answer", ready: '[data-tax-table="history"] table' },
+  { path: "/le-mie-tasse", code: "TAS", inMenu: true, answer: "#tasse-intro-answer", ready: '[data-irpef-table="classes"] table' },
+  { path: "/redditi", code: "RED", inMenu: true, answer: "#redditi-intro-answer", ready: '[data-income-table="bands"] table' },
+  { path: "/ricchezza", code: "RIC", inMenu: true, answer: "#ricchezza-intro-answer", ready: '[data-wealth-table="median"] table' },
+  { path: "/catalogo", code: "CAT", inMenu: false, answer: ".home-lead", ready: "#fonti .sources-case tbody tr" },
   { path: "/vocabolario", code: "VOC", inMenu: false, answer: "[data-vocabulary-lead]", ready: "#vocabolario-voci .vocabulary-entry" },
-  { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "[data-euro-lead]", ready: "#viaggio:not([aria-busy])" },
-  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#inequality-intro-answer", ready: "#inequality-gini:not([aria-busy='true'])" },
-  { path: "/in-un-grafico", code: "GRA", inMenu: true, answer: '[data-lead="insights"]', ready: "#insight-interest:not([aria-busy='true'])" }
+  { path: "/viaggio-di-un-euro", code: "VIA", inMenu: true, answer: "#viaggio-intro-answer", ready: '[data-journey-table="steps"] table' },
+  { path: "/disuguaglianza", code: "DIS", inMenu: true, answer: "#disuguaglianza-intro-answer", ready: '[data-inequality-table="ratio"] table' }
 ] as const satisfies readonly SitePage[];
 
 export type SitePath = (typeof SITE_PAGES)[number]["path"];
@@ -145,9 +144,12 @@ export const LANGS: readonly Lang[] = ["it", "en"];
 // La chiave che lo script in testa a ogni pagina legge per il tema (CLAUDE.md, «The dark theme»).
 export const THEME_STORAGE_KEY = "come-siamo-messi:tema";
 
-const DATA_TIMEOUT_MS = 20_000;
-const ACTION_TIMEOUT_MS = 15_000;
-const TEST_TIMEOUT_MS = 180_000;
+// Nessun controllo deve durare più di 10 secondi, nessuna attesa più di 5 (decisione del proprietario,
+// 28 ottobre 2026): un controllo bloccato fallisce subito invece di tenere ferma la suite per minuti.
+// Un controllo che ha bisogno di più tempo si divide (SITO-69 è un controllo per pagina).
+const DATA_TIMEOUT_MS = 5_000;
+const ACTION_TIMEOUT_MS = 5_000;
+const TEST_TIMEOUT_MS = 10_000;
 
 // ─── L'oracolo ───────────────────────────────────────────────────────────────────────────────
 
@@ -186,7 +188,7 @@ export function parseOracle(markdown: string): Oracle {
   const summaryStart = text.indexOf("\n## Riepilogo per la suite\n");
   if (summaryStart === -1) throw new OracleError("docs/comportamento-atteso.md: manca «## Riepilogo per la suite»");
   const summary = text.slice(summaryStart).split("\n");
-  const toConfirm = new Set([...listedIds(summary, "### Da confermare"), ...listedIds(summary, "### Da confermare all'unione")]);
+  const toConfirm = new Set([...listedIds(summary, "### Da confermare", true), ...listedIds(summary, "### Da confermare all'unione", true)]);
   const knownDefects = listedIds(summary, "### Difetti noti (fallimenti attesi)", true);
   for (const id of [...toConfirm, ...knownDefects]) {
     if (!ids.has(id)) throw new OracleError(`docs/comportamento-atteso.md: ${id} sta nel riepilogo ma non è definito`);
@@ -325,7 +327,7 @@ export async function openPage(run: E2ERun, path: string, options: OpenOptions =
     ...(options.colorScheme === undefined ? {} : { colorScheme: options.colorScheme }),
     ...(options.reducedMotion === undefined ? {} : { reducedMotion: options.reducedMotion })
   });
-  // 15 secondi per clic e attese di Playwright invece di 30: un selettore sbagliato fallisce prima.
+  // 5 secondi per clic e attese di Playwright invece di 30: un selettore sbagliato fallisce prima.
   context.setDefaultTimeout(ACTION_TIMEOUT_MS);
   try {
     if (theme !== "none") await context.addInitScript(seedTheme, { key: THEME_STORAGE_KEY, theme });
@@ -590,7 +592,7 @@ export type TapMeasure = "element" | "field-box" | "label" | "hit-area";
 // cioè la lista della regola `:where(.field-box, …):focus-within` di public/styles.css, dove
 // l'anello del fuoco sta sulla scatola e non sul menu (SITO-32). Se quella lista cambia, cambia qui.
 export const FIELD_BOX_SELECTOR =
-  ".field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .tax-inputs label, .search-field, .sankey-year";
+  ".field-box, .playground-controls label, .analysis-controls label, .history-copy label, .come-va-select, .catalog-tools label, .search-field, .sankey-year";
 
 export interface TapTarget {
   readonly control: string;
@@ -728,7 +730,6 @@ export async function openAllDetails(page: Page): Promise<void> {
   // L'evento toggle arriva in un compito successivo e i grafici che si ridisegnano al toggle
   // cambiano a loro volta l'altezza della pagina: due giri di attesa, non uno.
   for (let round = 0; round < 2; round += 1) {
-    await page.waitForTimeout(50);
     await settle(page);
   }
 }
@@ -927,7 +928,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
       const parent = node.parentElement;
-      if (node.textContent === null || parent?.closest("td, th") !== null) continue;
+      if (node.textContent === null || parent?.closest("td, th, [data-category-label]") !== null) continue;
       if (!visible(parent) || clippedAway(parent, card)) continue;
       const block = blockOf(parent, card);
       blocks.set(block, `${blocks.get(block) ?? ""}${node.textContent}`);
@@ -1087,7 +1088,7 @@ export async function blockSnapshot(page: Page, name: SnapshotName): Promise<voi
 export async function shot(page: Page, id: CheckId, variant?: string): Promise<string> {
   await mkdir(REPORT_DIR, { recursive: true });
   const suffix = variant === undefined || variant === "" ? "" : `-${variant.replace(/[^\w.-]+/g, "-")}`;
-  const file = join(REPORT_DIR, `${id}${suffix}.png`);
+  const file = join(REPORT_DIR, `${basename(testFile(), ".ts")}-${id}${suffix}.png`);
   await page.screenshot({ path: file, fullPage: true });
   return file;
 }
@@ -1099,7 +1100,7 @@ export interface Observation {
   readonly value: JsonValue;
 }
 
-// Una voce di verifica/e2e/da-confermare.json: quello che la pagina fa davvero, per il proprietario.
+// Una voce di verifica/e2e/osservazioni-<file>.json: quello che la pagina fa davvero, per il proprietario.
 export interface ToConfirmEntry {
   // Il nome del test senza «(da confermare)»: «SITO-11: …». Una voce per nome: rilanciare la sostituisce.
   readonly key: string;
@@ -1112,8 +1113,6 @@ export interface ToConfirmEntry {
   readonly file: string;
   readonly recordedAt: string;
 }
-
-const TO_CONFIRM_FILE = "da-confermare.json";
 
 async function previousEntries(file: string): Promise<readonly unknown[]> {
   let text: string;
@@ -1135,11 +1134,11 @@ function keyOf(entry: unknown): string {
   return typeof key === "string" ? key : "";
 }
 
-// Aggiunge o sostituisce una voce in verifica/e2e/da-confermare.json, con la scrittura atomica degli
-// snapshot (file temporaneo, poi rename). I file di test girano uno alla volta (--test-concurrency=1).
+// Ogni file di test scrive il proprio rapporto: due worker non possono sovrascriversi.
+// Le voci dello stesso worker restano ordinate e la scrittura è atomica (temporaneo, poi rename).
 export async function recordToConfirm(entry: ToConfirmEntry): Promise<void> {
   await mkdir(REPORT_DIR, { recursive: true });
-  const file = join(REPORT_DIR, TO_CONFIRM_FILE);
+  const file = join(REPORT_DIR, `osservazioni-${basename(entry.file, ".ts")}.json`);
   const kept = (await previousEntries(file)).filter(previous => keyOf(previous) !== entry.key);
   const entries = [...kept, entry].sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
   const report = {
@@ -1159,7 +1158,7 @@ export interface CheckScope {
 }
 
 export interface ToConfirmScope extends CheckScope {
-  // Annota un valore osservato; finisce nella voce di da-confermare.json.
+  // Annota un valore osservato; finisce nella rapporto del file.
   readonly observe: (label: string, value: JsonValue) => void;
 }
 
@@ -1208,14 +1207,15 @@ function testFile(): string {
 }
 
 // Un controllo fermo: il test si chiama «<ID>: <title>» e fallisce se il comportamento non c'è.
-export function check(run: E2ERun, id: CheckId, title: string, body: (scope: CheckScope) => Promise<void>): void {
-  assertInOracle(run.oracle, id, "check");
-  void test(`${id}: ${title}`, { timeout: TEST_TIMEOUT_MS }, async t => {
+export function check(run: E2ERun, id: CheckId | readonly [CheckId, ...CheckId[]], title: string, body: (scope: CheckScope) => Promise<void>): void {
+  const ids = typeof id === "string" ? ([id] as const) : id;
+  for (const entry of ids) assertInOracle(run.oracle, entry, "check");
+  void test(`${ids.join(" + ")}: ${title}`, { timeout: TEST_TIMEOUT_MS }, async t => {
     const opened: OpenedPage[] = [];
     try {
       await body(scopeFor(run, opened));
     } catch (error) {
-      await saveShots(t, id, opened);
+      await saveShots(t, ids[0], opened);
       throw error;
     } finally {
       await closeAll(opened);
@@ -1245,44 +1245,39 @@ export function knownDefect(run: E2ERun, id: CheckId, title: string, body: (scop
   });
 }
 
-// Un comportamento «(da confermare)»: body lo descrive come il documento lo immagina e annota con
-// observe() quello che vede. Non blocca mai: il test è un todo di node:test («# TODO» nel rapporto)
-// e l'esito, con le osservazioni e l'eventuale errore, va in verifica/e2e/da-confermare.json.
+// Le osservazioni documentano i comportamenti da rivedere col proprietario. Le asserzioni
+// sono sempre bloccanti: nessun errore reale viene nascosto da un TODO di node:test.
 export function toConfirm(run: E2ERun, id: CheckId, title: string, body: (scope: ToConfirmScope) => Promise<void>): void {
   assertInOracle(run.oracle, id, "toConfirm");
   const key = `${id}: ${title}`;
-  void test(
-    `${key} (da confermare)`,
-    { timeout: TEST_TIMEOUT_MS, todo: "da confermare col proprietario: l'esito è in verifica/e2e/da-confermare.json" },
-    async t => {
-      const opened: OpenedPage[] = [];
-      const observed: Observation[] = [];
-      const scope: ToConfirmScope = {
-        ...scopeFor(run, opened),
-        observe: (label, value) => {
-          observed.push({ label, value });
-        }
-      };
-      let outcome: { readonly asDescribed: true } | { readonly asDescribed: false; readonly error: unknown } = { asDescribed: true };
-      try {
-        await body(scope);
-      } catch (error) {
-        outcome = { asDescribed: false, error };
-        await saveShots(t, id, opened);
-      } finally {
-        await closeAll(opened);
+  void test(key, { timeout: TEST_TIMEOUT_MS }, async t => {
+    const opened: OpenedPage[] = [];
+    const observed: Observation[] = [];
+    const scope: ToConfirmScope = {
+      ...scopeFor(run, opened),
+      observe: (label, value) => {
+        observed.push({ label, value });
       }
-      await recordToConfirm({
-        key,
-        id,
-        title,
-        asDescribed: outcome.asDescribed,
-        error: outcome.asDescribed ? null : messageOf(outcome.error),
-        observed,
-        file: testFile(),
-        recordedAt: new Date().toISOString()
-      });
-      if (!outcome.asDescribed) throw outcome.error;
+    };
+    let outcome: { readonly asDescribed: true } | { readonly asDescribed: false; readonly error: unknown } = { asDescribed: true };
+    try {
+      await body(scope);
+    } catch (error) {
+      outcome = { asDescribed: false, error };
+      await saveShots(t, id, opened);
+    } finally {
+      await closeAll(opened);
     }
-  );
+    await recordToConfirm({
+      key,
+      id,
+      title,
+      asDescribed: outcome.asDescribed,
+      error: outcome.asDescribed ? null : messageOf(outcome.error),
+      observed,
+      file: testFile(),
+      recordedAt: new Date().toISOString()
+    });
+    if (!outcome.asDescribed) throw outcome.error;
+  });
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="How unequal Italy is: the income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries, with Eurostat data from the EU-SILC survey.">
+    <meta name="description" content="How far apart high and low incomes are in Italy: the income ratio between the richest and poorest fifths against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/disuguaglianza">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/disuguaglianza">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/disuguaglianza">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Income inequality in Italy: Gini index and risk of poverty · Come siamo messi?">
-    <meta property="og:description" content="How unequal Italy is: the income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries, with Eurostat data from the EU-SILC survey.">
+    <meta property="og:title" content="How far apart are high and low incomes? Inequality and risk of poverty · Come siamo messi?">
+    <meta property="og:description" content="How far apart high and low incomes are in Italy: the income ratio between the richest and poorest fifths against the EU-27 and the 27 countries, how €100 of income is divided among the five fifths and how many people are at risk of poverty. Eurostat data, EU-SILC survey.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/disuguaglianza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Income inequality in Italy: Gini index and risk of poverty · Come siamo messi?</title>
+    <title>How far apart are high and low incomes? Inequality and risk of poverty · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
+    <link rel="stylesheet" href="/styles.css?v=303">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
     <header class="site-header" data-source="eurostat">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -61,112 +61,177 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section" id="disuguaglianza">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Eurostat EU-SILC · Italy and the EU</p>
-            <h1 id="disuguaglianza-title">How unequal is Italy?</h1>
-          </div>
-          <p><b id="inequality-intro-answer" data-lead="inequality">In 2025 (2024 incomes) Italy’s Gini index is 31.0: higher than the EU-27 figure (29.2).</b> The Gini index runs from 0, if everyone has the same income, to 100, if one person has all the income. The data come from the European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT.</p>
+      <!-- /disuguaglianza on the A2 template: the question, the answer in one sentence, then four questions
+           that follow each other. Sentences, figures and bar widths are written by scripts/build-leads.ts from
+           src/site/inequality-model.ts; the line charts and the detail tables are drawn by
+           src/site/inequality-page.ts. -->
+      <section class="home-hero" id="disuguaglianza">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Eurostat · EU-SILC survey, Italy and EU-27</p>
+          <h1 id="disuguaglianza-title">How far apart are high and low incomes?</h1>
+          <p class="home-lead"><b id="disuguaglianza-intro-answer" data-lead="ineq-lead">On 2024 incomes (2025 survey), the richest 20% of people in Italy received in total 5.13 times the income of the poorest 20%; the EU-27 ratio is 4.62.</b></p>
+          <p class="home-source">Eurostat, European survey on income and living conditions (EU-SILC), carried out in Italy by ISTAT. Income here is equivalised disposable income: what the household has left after taxes and transfers, adjusted for how many people live in it and their ages. Each survey measures the previous year’s income.</p>
         </div>
-
-        <article class="analysis-playground playground-split playground-light" id="inequality-gini" data-skeleton aria-labelledby="inequality-gini-title" aria-busy="true">
-          <p class="visually-hidden loading-note">Loading data…</p>
-          <header class="playground-head">
-            <div><h2 id="inequality-gini-title">How is income inequality changing?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-gini-card-label">2014 to 2025, income Gini index in Italy</span><b data-lead="inequality-gini-card-value">−1.4 points</b></div></div></div>
-            <div class="playground-controls" id="inequality-gini-controls"></div>
-          </header>
-          <div class="playground-stage" id="inequality-gini-stage"></div>
-          <p class="card-caption" id="inequality-gini-boundary">Gini index of disposable income: 0 if everyone has the same income, 100 if one person has it all. Dashed grey: the EU-27. Pick a year on the chart.</p>
-          <details class="card-details" id="inequality-gini-details">
+        <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
+          <p class="thread-question">Question 1 of 4</p>
+          <div class="playground-answer"><div><span data-lead="ineq-ratio-label">Income of the richest fifth relative to the poorest fifth in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-ratio-value">5.13 times</b><small data-lead="ineq-ratio-note">In the EU-27 the ratio is 4.62. Italy ranks 6th of 27 EU countries, from the highest ratio: a ranking calculated by the portal.</small></div></div>
+          <p class="card-callout">The ratio divides the total income of the richest 20% by that of the poorest 20%. It compares two groups of people, not two people picked at a point in the ranking.</p>
+          <div class="chart-panel">
+            <h3 data-lead="ineq-ratio-title">Income of the richest fifth relative to the poorest fifth, 2025 survey (2024 incomes)</h3>
+            <ol class="bar-rows answer-bars" aria-label="income ratio between the richest and poorest fifths of Italy and the EU-27 in the same survey, on a scale that starts at zero">
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="ineq-ratio-it-value">5.13</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-ratio-it" style="width:64.1%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="ineq-ratio-eu-value">4.62</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="ineq-ratio-eu" style="width:57.8%"></span></span></li>
+            </ol>
+            <div class="chart-scale"><p class="chart-axis-title">Income ratio between the two groups (times)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-ratio-scale-high">8</span></p></div>
+          </div>
+          <p class="card-caption">The bars start at zero, on the same scale for both rows; the scale also holds the highest ratio among the 27 countries. The striped EU-27 is an aggregate of the 27 countries. Ratios published by Eurostat; Italy’s ranking is a portal calculation: first means highest ratio, not worst.</p>
+          <details class="card-details">
             <summary>Details, method and source</summary>
-            <div class="card-details-body">
-              <div class="playground-readout" id="inequality-gini-readout"></div>
-              <footer class="playground-foot"><div class="card-method-text" id="inequality-gini-method"></div><p id="inequality-gini-source"></p></footer>
-            </div>
+            <div class="card-details-body"><p>Eurostat, ilc_di11: ratio of the total equivalised disposable income of the 20% of people with the highest incomes to that of the 20% with the lowest incomes (age TOTAL, sex T). Eurostat computes it on unrounded values and publishes it with two decimals. The portal takes the latest survey available for all 27 countries and the EU-27 and ranks them from the highest ratio; equal values share a rank. The EU-27 is the European value published by Eurostat, not the average of the countries. Equivalised disposable income is neither the income declared to the tax office nor take-home pay.</p><div data-inequality-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm" target="_blank" rel="noreferrer">Official indicator definition&nbsp;↗</a></p></div>
           </details>
         </article>
+      </section>
 
-        <article class="analysis-playground playground-split playground-light" id="inequality-poverty" data-skeleton aria-labelledby="inequality-poverty-title" aria-busy="true">
-          <p class="visually-hidden loading-note">Loading data…</p>
-          <header class="playground-head">
-            <div><h2 id="inequality-poverty-title">How many people are at risk of poverty?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-poverty-card-label">2025, people at risk of poverty in Italy</span><b data-lead="inequality-poverty-card-value">18.6%</b></div></div></div>
-            <div class="playground-controls" id="inequality-poverty-controls"></div>
-          </header>
-          <div class="playground-stage" id="inequality-poverty-stage"></div>
-          <p class="card-caption" id="inequality-poverty-boundary">Share of people with an income below 60% of the national median (the income of the person in the middle). Dashed grey: the EU-27.</p>
-          <details class="card-details" id="inequality-poverty-details">
-            <summary>Details, method and source</summary>
-            <div class="card-details-body">
-              <div class="playground-readout" id="inequality-poverty-readout"></div>
-              <footer class="playground-foot"><div class="card-method-text" id="inequality-poverty-method"></div><p id="inequality-poverty-source"></p></footer>
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 2 of 4</p>
+          <h2 id="storia-title">Is this gap getting smaller?</h2>
+          <article class="analysis-card step-card" aria-labelledby="storia-title">
+            <div class="playground-answer"><div><span data-lead="ineq-history-label">Estimated mean of the poorest fifth, current euros, 2013 and 2024 incomes</span><b data-lead="ineq-history-value">€6,091 → €9,379</b><small data-lead="ineq-history-note">From the 2014 survey to the 2025 survey, the ratio between the two fifths fell from 5.78 to 5.13. Over the same period the estimated mean of the poorest fifth rose by 54%; that of the richest rose by 37%, from €35,201 to €48,396. In the first EU-SILC survey, in 2004, the ratio was 5.62.</small></div></div>
+            <p class="card-callout" data-lead="ineq-history-callout">The means are portal estimates based on rounded Eurostat shares, so they are approximate. They are current euros, not adjusted for inflation: an increase does not always mean being able to buy more. Formula and data are in the details.</p>
+            <div class="chart-panels">
+              <div class="chart-panel" aria-busy="true">
+                <h3>income ratio between the richest and poorest fifths, by survey year</h3>
+                <div class="stage-echart chart-panel-chart" id="inequality-ratio-chart" role="img" aria-label="income ratio between the richest and poorest fifths of Italy from 2004 and of the EU-27 from 2010, by survey year. The values are in the table below the chart."></div>
+                <details class="card-details">
+                  <summary>The values, year by year</summary>
+                  <div class="card-details-body" data-inequality-table="ratio"></div>
+                </details>
+              </div>
+              <div class="chart-panel" aria-busy="true">
+                <h3>Estimated mean by fifth, current euros, by income year</h3>
+                <div class="stage-echart chart-panel-chart" id="inequality-estimates-chart" role="img" aria-label="Portal estimate of the mean equivalised disposable income of the poorest and the richest fifth in Italy, in current euros, by income year. The values are in the table below the chart."></div>
+                <details class="card-details">
+                  <summary>The values, year by year</summary>
+                  <div class="card-details-body" data-inequality-table="estimates"></div>
+                </details>
+              </div>
             </div>
-          </details>
-        </article>
+            <p class="card-caption">Two charts, two scales: one shows the ratio published by Eurostat, the other the means estimated by the portal. Where a value is missing there is no line, because a missing value is not a zero. The charts describe the values, not their causes.</p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, ilc_di11 (S80/S20 ratio), ilc_di03 (Italy’s mean equivalised disposable income, age TOTAL, sex T, MEAN_EI, in euros) and ilc_di01 (share of income of the poorest fifth, QU1, and of the richest, QU5, SHARE). The portal estimates a fifth’s mean as national mean × 5 × share ÷ 100: shares are published with one decimal, so the estimates are approximate and are nobody’s lowest or highest income. The answer compares the latest survey with the one eleven years earlier; the charts show the whole EU-SILC series, from the first survey in 2004. Each survey measures the previous year’s income: that is why the second chart runs by income year. Current euros, not revalued.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di03&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="quinti">
+          <p class="thread-question">Question 3 of 4</p>
+          <h2 id="quinti-title">How is €100 of income divided?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="quinti-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">To the richest fifth, out of every €100 of income, 2025 survey (2024 incomes)</span><b data-lead="ineq-shares-value">€38.7</b><small data-lead="ineq-shares-note">To the poorest fifth €7.5. Each fifth is a fifth of the people, sorted by income; the five published shares add up to 100.0.</small></div></div>
+            <p class="card-callout">Imagine the country’s total income as €100. Each row shows how much goes to a group containing 20% of people. It is not €100 per person or a wage.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="ineq-shares-title">Out of €100 of equivalised disposable income, 2025 survey (2024 incomes)</h3>
+              <ol class="bar-rows answer-bars composition-bars" aria-label="Share of equivalised disposable income of each of the five fifths of Italy’s population, in euros out of 100, on a scale that starts at zero">
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Total equivalised disposable income</span><span class="bar-row-figure">100&nbsp;€</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-total" style="width:100%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Poorest fifth</span><span class="bar-row-figure" data-lead="ineq-share-1-value">€7.5</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-1-offset" style="width:92.5%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-1" style="width:7.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Second fifth</span><span class="bar-row-figure" data-lead="ineq-share-2-value">€13.2</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-2-offset" style="width:79.3%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-2" style="width:13.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Third fifth</span><span class="bar-row-figure" data-lead="ineq-share-3-value">€17.7</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-3-offset" style="width:61.6%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-3" style="width:17.7%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Fourth fifth</span><span class="bar-row-figure" data-lead="ineq-share-4-value">€22.9</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-4-offset" style="width:38.7%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-4" style="width:22.9%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Richest fifth</span><span class="bar-row-figure" data-lead="ineq-share-5-value">€38.7</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-5-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="ineq-share-5" style="width:38.7%"></span></span></li>
+              </ol>
+              <div class="chart-scale"><p class="chart-axis-title">Euros per 100 of equivalised income</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-shares-scale-high">€100</span></p></div>
+            </div>
+            <p class="card-caption">Shares published by Eurostat, one per fifth, with one decimal. The income ratio between the richest and poorest fifths of the first question is computed on unrounded values: dividing the richest fifth’s share by the poorest fifth’s does not reproduce it exactly. The total remains 100 euros; the five parts retain the published shares, even when rounding makes their sum differ from 100.</p></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, ilc_di01: share of total equivalised disposable income (SHARE) of each of the five fifths (QU1…QU5), Italy. Eurostat sorts people by equivalised disposable income and divides them into five groups of the same size: the poorest fifth is the 20% with the lowest incomes. The shares add up to 100 except for rounding.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="poverta">
+          <p class="thread-question">Question 4 of 4</p>
+          <h2 id="poverta-title">How many people are at risk of poverty?</h2>
+          <article class="analysis-card step-card" aria-labelledby="poverta-title">
+            <div class="playground-answer"><div><span data-lead="ineq-poverty-label">People at risk of poverty in Italy, 2025 survey (2024 incomes)</span><b data-lead="ineq-poverty-value">18.6%</b><small data-lead="ineq-poverty-note">Their income is below their country’s threshold. The EU comparison uses the same survey.</small></div></div>
+            <p class="card-callout">Each country has its own threshold: 60% of <a class="term-link" href="/en/vocabolario#mediana">median</a> income, that of the person in the middle of the ranking. It measures low income compared with others, not absolute poverty or all living conditions.</p>
+            <div class="chart-panel"><h3 data-lead="ineq-poverty-title">How many people are below the threshold? 2025 survey (2024 incomes)</h3><ol class="bar-rows answer-bars"><li class="bar-row bar-row-static"><span class="bar-row-name">Italy</span><span class="bar-row-figure" data-lead="ineq-poverty-it-value">18.6%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-poverty-it" style="width:93%"></span></span></li><li class="bar-row bar-row-static"><span class="bar-row-name">EU-27</span><span class="bar-row-figure" data-lead="ineq-poverty-eu-value">16.3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-poverty-eu" style="width:81.5%"></span></span></li></ol><div class="chart-scale"><p class="chart-axis-title">People below the threshold (% of population)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-poverty-scale-high">20.0%</span></p></div></div>
+            <div class="chart-panel"><h3>What does “below the threshold” mean?</h3><p data-lead="ineq-threshold-year">Italian thresholds for 2024 incomes, 2025 survey</p><p data-lead="ineq-threshold-example">For a person living alone: €13,237 a year.</p><p data-lead="ineq-threshold-family">For two adults with two children under 14: €27,798 a year for the whole household.</p><p class="card-caption">This is household disposable income: after taxes and including cash benefits. The threshold depends on the number and ages of family members.</p></div>
+            <details class="card-details" id="poverty-history"><summary>How have they changed over time?</summary><div class="card-details-body">            <div class="chart-panels">
+              <div class="chart-panel" aria-busy="true">
+                <h3>How the share of people at risk of poverty changes</h3>
+                <div class="stage-echart chart-panel-chart" id="inequality-poverty-chart" role="img" aria-label="Share of people at risk of poverty in Italy from 2004 and in the EU-27 from 2013, by survey year. The values are in the table below the chart."></div>
+                <details class="card-details">
+                  <summary>The values, year by year</summary>
+                  <div class="card-details-body" data-inequality-table="poverty"></div>
+                </details>
+              </div>
+              <div class="chart-panel" aria-busy="true">
+                <h3>How the income threshold for a person living alone changes</h3>
+                <div class="stage-echart chart-panel-chart" id="inequality-threshold-chart" role="img" aria-label="At-risk-of-poverty threshold for a single adult in Italy, in euros a year, by survey year. The values, also for two adults with two children, are in the table below the chart."></div>
+                <details class="card-details">
+                  <summary>The values, year by year</summary>
+                  <div class="card-details-body" data-inequality-table="threshold"></div>
+                </details>
+              </div>
+            </div>
+<p class="card-caption">The threshold is in current euros, without adjusting for inflation. A rise does not mean that more people are at risk of poverty.</p></div></details>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Eurostat, ilc_li02: share of people whose equivalised disposable income is below 60% of the national median, after social transfers (B_60, age TOTAL, sex T). It is a share, not a headcount, and the threshold differs in every country. Eurostat, ilc_li01: the same threshold in euros a year, for a single adult (A1) and for two adults with two children under 14 (A2_CH2_LT14). Italy has the EU-SILC series from 2004, the EU-27 from 2013. The threshold follows the survey year and the previous year’s income.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li02/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li02&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li01&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
 
-        <article class="analysis-playground playground-split playground-light" id="inequality-europe" data-skeleton="list" data-skeleton-bars="6" aria-labelledby="inequality-europe-title" aria-busy="true">
-          <p class="visually-hidden loading-note">Loading data…</p>
-          <header class="playground-head">
-            <div><h2 id="inequality-europe-title">Where does Italy stand among the 27 EU countries?</h2><div class="playground-answer" data-playground-answer><div><span data-lead="inequality-europe-card-label">2025, Italy’s position by Gini index</span><b data-lead="inequality-europe-card-value">6th of 27</b></div></div></div>
-            <div class="playground-controls" id="inequality-europe-controls"></div>
-          </header>
-          <div class="playground-stage" id="inequality-europe-stage"></div>
-          <p class="card-caption" id="inequality-europe-boundary" data-lead="inequality-europe-caption">Gini index 2025: first is the country with the most unequal incomes, not the worst. Positions: a portal calculation.</p>
-          <details class="card-details" id="inequality-europe-details">
-            <summary>Details, method and source</summary>
-            <div class="card-details-body">
-              <div class="playground-readout" id="inequality-europe-readout"></div>
-              <footer class="playground-foot"><div class="card-method-text" id="inequality-europe-method"></div><p id="inequality-europe-source"></p></footer>
-            </div>
-          </details>
-        </article>
-        <p class="next-chapter"><a href="/en/ricchezza">Next: how wealthy Italian households are, and how wealth is shared&nbsp;→</a></p>
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/en/ricchezza">Next: how much an Italian household owns, and how much the richest 10% hold&nbsp;→</a></p>
       </section>
     </main>
 
     <footer data-footer>
-      <p>The Gini index and the at-risk-of-poverty rate come from Eurostat, EU-SILC survey on income and living conditions, carried out in Italy by ISTAT.</p>
+      <p>income ratio between the richest and poorest fifths, quintile shares, mean income, risk of poverty and threshold: Eurostat, EU-SILC survey on income and living conditions, carried out in Italy by ISTAT. Rankings, changes and the estimated quintile means are declared portal calculations.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
-        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
-        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+        <a href="/en/catalogo#copertura">What the data measure</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the inequality data. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
         "/app/format.js",
         "/app/i18n.js",
-        "/app/inequality.js",
         "/app/inflation-note.js",
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
+        "/come-va-model.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/europe-model.js",
         "/i18n/en.js",
-        "/income-model.js",
         "/inequality-model.js",
-        "/irpef.js",
+        "/inequality-page.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
     </script>
     <!-- caricatore:fine -->
   </body>

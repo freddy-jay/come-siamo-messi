@@ -1,12 +1,11 @@
 // La cornice dei grafici che più pagine condividono, scritta una volta sola: il riquadro che si
 // rimisura quando cambia larghezza e la tabella che scorre sotto il grafico con la sua
 // didascalia. Prima vivevano in due copie, in come-va.ts (/lavoro, /crescita, /pressione-fiscale)
-// e in euro-journey.ts (/viaggio-di-un-euro). L'aspetto dei grafici (tooltip compreso) sta in
+// e nel modulo di prima di /viaggio-di-un-euro. L'aspetto dei grafici (tooltip compreso) sta in
 // chart-theme.ts; qui c'è solo la loro cornice.
 //
-// Il modulo non tocca il DOM quando viene importato: come-va.ts lo importa staticamente e arriva
-// anche in Node, dove i test prendono le sue funzioni pure sui governi. ResizeObserver, setTimeout
-// ed echartsLibrary() compaiono solo dentro le funzioni.
+// Il modulo non tocca il DOM quando viene importato: ResizeObserver, setTimeout ed echartsLibrary()
+// compaiono solo dentro le funzioni.
 import { echartsLibrary } from "./echarts.ts";
 import type { EChartsInstance } from "./echarts.ts";
 import { escapeHtml } from "./text.ts";
@@ -28,7 +27,7 @@ export function initChart<Datum = never>(node: HTMLElement): EChartsInstance<Dat
 // grafico si rimisura quando il riquadro cambia (ResizeObserver) e una volta a coda vuota
 // (setTimeout): le notifiche dell'osservatore viaggiano col disegno della pagina, e in una scheda
 // che non sta disegnando non arrivano. redraw serve a chi piazza elementi in pixel che resize() non
-// ricalcola, come i nomi dei governi di come-va.ts. Quando il nodo esce dalla pagina (al cambio di
+// ricalcola, come le tacche degli anni dei grafici di /lavoro. Quando il nodo esce dalla pagina (al cambio di
 // tema il markup viene riscritto) l'osservatore smette di guardarlo.
 export function keepChartFitted<Datum>(chart: EChartsInstance<Datum>, node: HTMLElement, redraw: () => void = () => undefined): void {
   const fit = (): void => {
@@ -46,6 +45,23 @@ export function keepChartFitted<Datum>(chart: EChartsInstance<Datum>, node: HTML
   setTimeout(() => {
     if (node.isConnected) fit();
   }, 0);
+}
+
+// Il grafico che una pagina ridisegna nello stesso nodo (a ogni arrivo di ECharts, a ogni cambio di
+// tema) senza riscriverne il markup: se nel nodo c'è già un grafico si riusa, e setOption con notMerge
+// lo ridisegna; altrimenti se ne crea uno che si rimisura da solo (keepChartFitted, una volta sola).
+// initChart qui sopra chiuderebbe il grafico vecchio, ma l'osservatore del riquadro, legato al nodo che
+// resta nella pagina, continuerebbe a rimisurare il grafico chiuso: «Cannot read properties of null
+// (reading 'getWidth')» a ogni ridimensionamento dopo un cambio di tema. null se la libreria non è
+// arrivata.
+export function fittedChart<Datum = never>(node: HTMLElement, redraw: () => void = () => undefined): EChartsInstance<Datum> | null {
+  const library = echartsLibrary();
+  if (library === null) return null;
+  const existing = library.getInstanceByDom<Datum>(node);
+  if (existing) return existing;
+  const chart = library.init<Datum>(node, null, { renderer: "svg" });
+  keepChartFitted(chart, node, redraw);
+  return chart;
 }
 
 // Una tabella più larga del telefono scorre nel suo riquadro. Il markup della scheda scrive una
@@ -69,8 +85,8 @@ export function fillScrollTable(caption: HTMLElement, box: HTMLElement, text: st
 // data-more accende la sfumatura sul bordo destro finché la tabella ha altro da mostrare di lato,
 // come su /europa e /lavoro (D32): a 390px le tabelle di /viaggio-di-un-euro scorrevano di 92-136px
 // senza un segno che lo dicesse. Un riquadro si lega una volta sola (data-edge-bound): il suo
-// contenuto si riscrive, il nodo resta.
-function bindScrollEdge(box: HTMLElement): void {
+// contenuto si riscrive, il nodo resta. Lo usano anche le tabelle dei dettagli di /crescita (.card-table).
+export function bindScrollEdge(box: HTMLElement): void {
   const edge = (): void => {
     box.toggleAttribute("data-more", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
   };
@@ -80,4 +96,34 @@ function bindScrollEdge(box: HTMLElement): void {
     new ResizeObserver(edge).observe(box);
   }
   edge();
+}
+
+// I nomi delle linee quando non c'è posto in fondo alle linee: a 390px «Autorizzato» prendeva 91px a
+// destra e il disegno restava largo metà della tela. La legenda sta sopra il grafico, in HTML (le
+// legende del sito non si disegnano mai nella tela), con il tratto di ogni linea: pieno per la serie,
+// tratteggiato grigio per il contesto. Nasce alla prima tela stretta e si nasconde sulle tele larghe.
+export interface LineKeyItem {
+  readonly name: string;
+  readonly reference: boolean;
+}
+
+export function lineKey(container: HTMLElement, names: readonly LineKeyItem[], dark = false): void {
+  // Cercata nel palco e non come fratello precedente: la riga sul tratteggio può nascere dopo, fra la
+  // legenda e la tela.
+  const found = container.parentElement?.querySelector(":scope > .line-key");
+  const existing = found instanceof HTMLUListElement ? found : null;
+  if (!names.length) {
+    if (existing) existing.hidden = true;
+    return;
+  }
+  const key = existing ?? document.createElement("ul");
+  if (!existing) {
+    key.className = "line-key";
+    key.setAttribute("aria-hidden", "true");
+    container.before(key);
+  }
+  key.classList.toggle("is-dark", dark);
+  key.hidden = false;
+  const markup = names.map(item => `<li><span class="line-key-mark${item.reference ? " is-reference" : ""}"></span>${escapeHtml(item.name)}</li>`).join("");
+  if (key.innerHTML !== markup) key.innerHTML = markup;
 }

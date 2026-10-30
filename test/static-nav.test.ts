@@ -23,8 +23,7 @@ const PAGES = [
   "viaggio-di-un-euro",
   "catalogo",
   "vocabolario",
-  "disuguaglianza",
-  "in-un-grafico"
+  "disuguaglianza"
 ] as const;
 
 function navTargets(): string[] {
@@ -33,6 +32,44 @@ function navTargets(): string[] {
   const list = must(block[1], "NAV_LINKS non trovato nei moduli del sito");
   return [...list.matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
 }
+
+function discoveryLinks(): readonly { readonly href: string; readonly label: string; readonly question: string; readonly blurb: string }[] {
+  const block = must(/export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1], "NAV_LINKS nel sorgente");
+  return [...block.matchAll(/href: "([^"]+)",\s*group: "[^"]+",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
+    href: must(match[1], "destinazione"),
+    label: must(match[2], "etichetta"),
+    question: must(match[3], "domanda"),
+    blurb: must(match[4], "presentazione").replaceAll("\\u00a0", "\u00a0")
+  }));
+}
+
+function decodedText(text: string): string {
+  return text.replaceAll("&nbsp;", "\u00a0").replaceAll("&#39;", "'").replaceAll("&amp;", "&");
+}
+
+void test("le schede statiche di home e 404 promettono la domanda e la misura correnti del registro", async () => {
+  const links = discoveryLinks();
+  assert.equal(links.length, navTargets().length, "tutte le voci del registro hanno domanda e presentazione");
+  for (const lang of ["it", "en"] as const) {
+    for (const page of ["index", "404"]) {
+      const path = `../public/${lang === "en" ? "en/" : ""}${page}.html`;
+      const html = await readFile(new URL(path, import.meta.url), "utf8");
+      const cards = [...html.matchAll(/<a href="([^"]+)"><span>([^<]*)<\/span><h3>([^<]*)<\/h3>(?:<p>([^<]*)<\/p>)?<\/a>/g)];
+      const expected = links.filter(link => page === "404" || !link.href.startsWith("/#"));
+      for (const link of expected) {
+        const href = lang === "it" ? link.href : link.href.startsWith("/#") ? `/en${link.href.slice(1)}` : `/en${link.href}`;
+        const card = must(
+          cards.find(match => match[1] === href),
+          `${path}: scheda ${href}`
+        );
+        const translated = (source: string): string => (lang === "it" ? source : must(EN[source], `traduzione: ${source}`));
+        assert.equal(decodedText(must(card[2], "etichetta")), translated(link.label), `${path}: etichetta ${href}`);
+        assert.equal(decodedText(must(card[3], "domanda")), translated(link.question), `${path}: domanda ${href}`);
+        if (page === "404") assert.equal(decodedText(must(card[4], "presentazione")), translated(link.blurb), `${path}: misura ${href}`);
+      }
+    }
+  }
+});
 
 // I link comuni che renderSiteFooter aggiunge in fondo al piè di pagina (catalogo, atlante, …),
 // letti dal sorgente: la copia statica di ogni pagina li deve contenere tutti. Prima il test
@@ -78,26 +115,34 @@ void test("ogni pagina pubblicata contiene il menu statico con le stesse mete di
   }
 });
 
-// Ogni pagina del registro sta nella sitemap in entrambe le lingue. Dalla home la raggiungono il
-// menu statico (controllato qui sopra, anche per index.html) e, con JavaScript, l'elenco
-// completo del piè di pagina. La home non ha più la griglia «Le altre domande»: era una terza
-// lista delle stesse pagine, dopo il carosello e prima del piè di pagina che le elenca tutte.
-void test("ogni pagina del registro sta nella sitemap, in entrambe le lingue, e la home non ripete l'elenco delle pagine", async () => {
+// Ogni pagina del registro sta nella sitemap in entrambe le lingue. La home A2 finisce con «Altre
+// domande che puoi fare» (decisione del proprietario, 28 ottobre 2026): le domande del menu, tranne
+// «I conti» che è la home stessa, «Previsto e speso» per prima perché è la domanda che segue.
+void test("ogni pagina del registro sta nella sitemap, in entrambe le lingue, e la home finisce con le altre domande", async () => {
   const pages = navTargets().filter(target => !target.startsWith("/#"));
   const sitemap = await readFile(new URL("../public/sitemap.xml", import.meta.url), "utf8");
   for (const page of pages) {
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it${page}</loc>`), `sitemap.xml: manca ${page}`);
     assert.ok(sitemap.includes(`<loc>https://www.comesiamomessi.it/en${page}</loc>`), `sitemap.xml: manca /en${page}`);
   }
-  for (const file of ["../public/index.html", "../public/en/index.html"]) {
+  const expected = ["/previsto-e-speso", ...pages.filter(page => page !== "/previsto-e-speso")];
+  for (const [file, prefix] of [
+    ["../public/index.html", ""],
+    ["../public/en/index.html", "/en"]
+  ] as const) {
     const home = await readFile(new URL(file, import.meta.url), "utf8");
-    assert.doesNotMatch(home, /class="next-grid"/, `${file}: le pagine le elencano il menu e il piè di pagina, non una griglia in più`);
+    const grid = must(/<section class="home-questions"[\s\S]*?<\/section>/.exec(home)?.[0], `${file}: «Altre domande che puoi fare»`);
+    const hrefs = [...grid.matchAll(/<a href="([^"]+)">/g)].map(match => match[1]);
+    assert.deepEqual(
+      hrefs,
+      expected.map(page => `${prefix}${page}`),
+      `${file}: le altre domande sono quelle del menu, «Previsto e speso» per prima`
+    );
   }
 });
 
-// Il conto dello Stato in home si apre con la domanda di «I conti» nel menu, parola per parola:
-// chi tocca «I conti» arriva su #conti e ritrova la domanda che ha scelto. In inglese la sua
-// traduzione.
+// «I conti» nel menu porta su #conti, dove la prima domanda della home è la sua, parola per parola. In
+// inglese la sua traduzione.
 void test("il conto della home si apre con la domanda del menu, in italiano e in inglese", async () => {
   const source = siteSource();
   const question = must(/href: "\/#conti",[\s\S]{0,120}?question: t`([^`]+)`/.exec(source)?.[1], "domanda di /#conti in NAV_LINKS");
@@ -106,21 +151,16 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
     ["../public/en/index.html", must(EN[question], `traduzione di «${question}»`)]
   ] as const) {
     const html = await readFile(new URL(file, import.meta.url), "utf8");
-    const head = must(/<div class="account-head">([\s\S]*?)<\/div>/.exec(html)?.[1], `${file}: .account-head nel conto`);
-    assert.equal(/<h2>([^<]*)<\/h2>/.exec(head)?.[1], expected, `${file}: il titolo del conto è la domanda del menu`);
-    assert.match(
-      head,
-      /<p class="playground-answer account-answer" data-account-answer><span data-lead="account-card-label">[^<]*\d[^<]*<\/span><b data-lead="account-card-value">[^<]*\d/,
-      `${file}: sotto la domanda la risposta con la cifra (scripts/build-leads.ts), che app.js riscrive`
-    );
-    assert.ok(html.indexOf('class="account-head"') < html.indexOf('id="account-year"'), `${file}: la risposta viene prima dell'anno e della rivalutazione`);
+    const section = must(/<section class="home-hero" id="conti">([\s\S]*?)<\/section>/.exec(html)?.[1], `${file}: la sezione #conti`);
+    assert.equal(/<h2 id="da-finanziare-title">([^<]*)<\/h2>/.exec(section)?.[1], expected, `${file}: la prima domanda della home è quella del menu`);
+    assert.match(section, /<b data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
   }
 });
 
 // Il titolo della pagina è la domanda del menu, parola per parola, in tutte e due le lingue: chi
 // arriva dal menu ritrova la domanda che ha scelto. Vale per le pagine passate alle schede con
 // l'anatomia condivisa; le altre entrano nell'elenco quando passano anche loro.
-const QUESTION_TITLES = ["/pensioni", "/debito-pubblico", "/ricchezza", "/disuguaglianza", "/in-un-grafico"] as const;
+const QUESTION_TITLES = ["/pensioni", "/debito-pubblico", "/ricchezza", "/disuguaglianza"] as const;
 
 void test("il titolo delle pagine con le schede nuove è la domanda del menu, in italiano e in inglese", async () => {
   const block = /(?:export )?const NAV_LINKS = \[([\s\S]*?)\];/.exec(siteSource());

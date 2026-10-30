@@ -32,22 +32,15 @@
 !/public/app/chart-controls.js
 !/public/app/chart-state.js
 !/public/app/charts.js
-!/public/app/debt.js
-!/public/app/execution.js
 !/public/app/format.js
 !/public/app/home.js
 !/public/app/i18n.js
 !/public/app/inflation-note.js
 !/public/app/inflation.js
 !/public/app/nav.js
-!/public/app/pensions-workers.js
-!/public/app/pensions.js
 !/public/app/playground.js
-!/public/app/questions.js
 !/public/app/state.js
-!/public/app/tax-receipt.js
 !/public/app/theme-switch.js
-!/public/app/wealth.js
 !/public/app.js
 !/public/budget-path.js
 !/public/budget-totals.js
@@ -56,10 +49,26 @@
 !/public/context.js
 !/public/errors.js
 !/public/page-start.js
+!/public/home-page.js
+!/public/budget-items.js
+!/public/debt-model.js
+!/public/debt-page.js
+!/public/growth-model.js
+!/public/growth-page.js
+!/public/labour-model.js
+!/public/labour-page.js
+!/public/tax-burden-model.js
+!/public/tax-burden-page.js
+!/public/taxes-model.js
+!/public/taxes-page.js
+!/public/home-model.js
+!/public/answer-bars.js
+!/public/series-break.js
 !/public/leads.js
 !/public/types.js
 !/public/breakdown.js
 !/public/wealth-model.js
+!/public/wealth-page.js
 !/public/catalogo.html
 !/public/data/analyses.json
 !/public/data/atlas.en.json
@@ -72,6 +81,7 @@
 !/public/data/execution.json
 !/public/data/households.json
 !/public/data/income.json
+!/public/data/irpef.json
 !/public/data/inflation.json
 !/public/data/pensions.json
 !/public/data/state-account.json
@@ -90,10 +100,12 @@
 !/public/europa.html
 !/public/europe-lead.js
 !/public/europe-model.js
-!/public/europe-spending-model.js
-!/public/europe-spending.js
+!/public/europe-page-model.js
+!/public/europe-page.js
 !/public/europe-wire.js
 !/public/europe.js
+!/public/execution-model.js
+!/public/execution-page.js
 !/public/echarts.js
 !/public/apple-touch-icon.png
 !/public/favicon.png
@@ -112,7 +124,10 @@
 !/public/fonts/titillium-web-latin-ext-600.woff2
 !/public/fonts/titillium-web-latin-ext-700.woff2
 !/public/i18n/en.js
+!/public/income-classes.js
+!/public/income-counts.js
 !/public/income-model.js
+!/public/income-page.js
 !/public/index.html
 !/public/le-mie-tasse.html
 !/public/llms.txt
@@ -120,9 +135,9 @@
 !/public/og-image.png
 !/public/pensioni.html
 !/public/pensions-model.js
+!/public/pensions-page.js
 !/public/previsto-e-speso.html
 !/public/redditi.html
-!/public/redditi.js
 !/public/ricchezza.html
 !/public/robots.txt
 !/public/sitemap.xml
@@ -133,14 +148,13 @@
 !/public/vendor/tokens-italia.css
 !/public/regioni.html
 !/public/en/regioni.html
-!/public/regioni.js
+!/public/regioni-page.js
 !/public/regioni-model.js
 !/public/data/territorial-accounts.json
 !/public/data/state-spending-regions.json
 
 !/public/chart-frame.js
 !/public/come-va-model.js
-!/public/come-va.js
 !/public/crescita.html
 !/public/data/come-va.json
 !/public/en/crescita.html
@@ -152,7 +166,7 @@
 !/public/data/euro-journey.json
 !/public/en/viaggio-di-un-euro.html
 !/public/euro-journey-model.js
-!/public/euro-journey.js
+!/public/euro-journey-page.js
 !/public/viaggio-di-un-euro.html
 
 # Il vocabolario (/vocabolario) e le tre foglie che condivide con le altre pagine.
@@ -164,13 +178,11 @@
 !/public/vocabolario.js
 
 # La disuguaglianza (/disuguaglianza): pagine, modulo, modello e snapshot EU-SILC.
-!/public/app/inequality.js
 !/public/data/inequality.json
 !/public/disuguaglianza.html
 !/public/en/disuguaglianza.html
 !/public/inequality-model.js
-# «Che cosa dicono i conti, in un grafico?» (/in-un-grafico): la pagina, il suo modulo e il modello.
-!/public/en/in-un-grafico.html
-!/public/in-un-grafico.html
-!/public/in-un-grafico.js
-!/public/insights-model.js
+!/public/inequality-page.js
+
+# File CSV derivati dalle stesse righe dei grafici e delle tabelle.
+!/public/csv.js

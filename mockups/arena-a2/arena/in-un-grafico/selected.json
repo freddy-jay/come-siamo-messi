@@ -1,0 +1,47 @@
+{
+  "page": "in-un-grafico",
+  "questions": [
+    {
+      "key": "comparison",
+      "question": {
+        "it": "Quanto vale la spesa per debito pubblico e scuola?",
+        "en": "How much is spent on public debt and schools?"
+      },
+      "bridge": {
+        "it": "Con i due importi del 2025, possiamo confrontare le voci.",
+        "en": "With both 2025 amounts, we can compare the items."
+      }
+    },
+    {
+      "key": "difference",
+      "question": {
+        "it": "Di quanto la spesa per debito pubblico supera quella per la scuola?",
+        "en": "By how much does spending on public debt exceed spending on schools?"
+      },
+      "bridge": {
+        "it": "Dopo il confronto nel 2025, guardiamo agli importi delle due missioni negli anni precedenti.",
+        "en": "After comparing them in 2025, let’s look at the amounts for both missions in earlier years."
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come sono cambiati nel tempo gli importi delle due missioni?",
+        "en": "How have the amounts for the two missions changed over time?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "Il confronto dei due importi apre alla loro differenza nel 2025; da lì, la sequenza passa agli importi di ciascuna missione negli anni precedenti, senza attribuire cause.",
+    "en": "Comparing the two amounts leads to their difference in 2025; from there, the sequence turns to each mission’s amounts in earlier years, without assigning causes."
+  },
+  "winner": "a001",
+  "reason": "Both remove the unsupported ranking and deliver three linked sections, but a001’s bridges avoid pre-asking the next question and avoid implying a historical gap series; a002 still does both.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

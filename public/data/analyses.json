@@ -1,7 +1,7 @@
 {
   "source": {
     "name": "BDAP Open Data · Ragioneria Generale dello Stato",
-    "retrievedAt": "2026-10-03T08:49:16.255Z",
+    "retrievedAt": "2026-10-29T22:01:16.343Z",
     "datasets": [
       {
         "role": "budget-execution",
@@ -500,6 +500,14 @@
         "updated": "2026-09-28T10:10:27.000000"
       },
       {
+        "role": "monthly-execution",
+        "code": "PBS_SPE_M09_MISS_001",
+        "title": "2026/09 - Pagamenti Bilancio dello Stato per Missione",
+        "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6999f8e0-1e57-4c1a-91cb-88e63f2091a3",
+        "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6999f8e0-1e57-4c1a-91cb-88e63f2091a3.csv",
+        "updated": "2026-10-26T10:24:29.000000"
+      },
+      {
         "role": "health-national",
         "code": "SSN_CCE_NAZ_VOCCN_001",
         "title": "2008-2011 - Modello di rilevazione del Conto Economico degli enti del SSN a livello Nazionale.",
@@ -993,7 +1001,7 @@
         "title": "Progetti Opere Pubbliche MOP - Valle d'Aosta",
         "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=32838eab-4cdf-4759-ad75-1a090ed0a02e",
         "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/32838eab-4cdf-4759-ad75-1a090ed0a02e.csv",
-        "updated": "2026-10-01T13:23:10.000000"
+        "updated": "2026-10-12T16:03:43.000000"
       },
       {
         "role": "works-costs",
@@ -4548,7 +4556,189 @@
           "collected": 3235621147.6199994
         }
       ],
-      "collected": 680879270038.6699
+      "collected": 680879270038.6699,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sui redditi",
+          "articles": 24,
+          "initial": 181658500000,
+          "definitive": 179345900000,
+          "paidToTreasury": 158329458247.41998,
+          "awaitingTransfer": 7987269895.71,
+          "collected": 166316728143.12997
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 8,
+          "initial": 130850000000,
+          "definitive": 134187705000,
+          "paidToTreasury": 113316477066.43001,
+          "awaitingTransfer": 4664182018.95,
+          "collected": 117980659085.38
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 6,
+          "initial": 40103000000,
+          "definitive": 43808200000,
+          "paidToTreasury": 36717484461.25,
+          "awaitingTransfer": 1157738991.69,
+          "collected": 37875223452.94
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 9,
+          "initial": 21381000000,
+          "definitive": 21596047000,
+          "paidToTreasury": 20790489539.760002,
+          "awaitingTransfer": 382234580.52000004,
+          "collected": 21172724120.280003
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 57,
+          "initial": 10882000000,
+          "definitive": 12236300000,
+          "paidToTreasury": 8865164446.010002,
+          "awaitingTransfer": 293683172.61999995,
+          "collected": 9158847618.630003
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 13,
+          "initial": 11865600000,
+          "definitive": 12101700000,
+          "paidToTreasury": 9938414119.11,
+          "awaitingTransfer": 958294418.41,
+          "collected": 10896708537.52
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 60,
+          "initial": 11937400000,
+          "definitive": 11664151000,
+          "paidToTreasury": 9790097021.43,
+          "awaitingTransfer": 894237233.0199999,
+          "collected": 10684334254.45
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 3,
+          "initial": 10883000000,
+          "definitive": 10883000000,
+          "paidToTreasury": 10400436454.48,
+          "awaitingTransfer": 541027912.01,
+          "collected": 10941464366.49
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 7258000000,
+          "definitive": 7116000000,
+          "paidToTreasury": 7192845757.72,
+          "awaitingTransfer": 174866778.06,
+          "collected": 7367712535.780001
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 5413000000,
+          "definitive": 6000000000,
+          "paidToTreasury": 5424936592.059999,
+          "awaitingTransfer": 1385333104.03,
+          "collected": 6810269696.089999
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 3982000000,
+          "definitive": 3957000000,
+          "paidToTreasury": 4099329457.04,
+          "awaitingTransfer": 1761255.2699999998,
+          "collected": 4101090712.31
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 68,
+          "initial": 3800000000,
+          "definitive": 3423000000,
+          "paidToTreasury": 3186416416.2500005,
+          "awaitingTransfer": 61792630.67,
+          "collected": 3248209046.9200006
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 3130000000,
+          "definitive": 2861000000,
+          "paidToTreasury": 2148017888.7000003,
+          "awaitingTransfer": 225450342.40000004,
+          "collected": 2373468231.1000004
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 10,
+          "initial": 629000000,
+          "definitive": 1776163000,
+          "paidToTreasury": 1700038992.28,
+          "awaitingTransfer": 53463247.64000001,
+          "collected": 1753502239.92
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 33,
+          "initial": 868000000,
+          "definitive": 1068000000,
+          "paidToTreasury": 5521094856.149998,
+          "awaitingTransfer": 72452628.14,
+          "collected": 5593547484.289998
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 186000000,
+          "definitive": 233000000,
+          "paidToTreasury": 494389481.47999996,
+          "awaitingTransfer": 4578408.67,
+          "collected": 498967890.15
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 34,
+          "initial": 0,
+          "definitive": 3550000,
+          "paidToTreasury": 3681275.44,
+          "awaitingTransfer": 6148.75,
+          "collected": 3687424.19
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 4000000,
+          "definitive": 0,
+          "paidToTreasury": 2094009.4400000004,
+          "awaitingTransfer": 360949.02999999997,
+          "collected": 2454958.47
+        }
+      ]
     },
     {
       "year": 2012,
@@ -4609,7 +4799,189 @@
           "collected": 7888954942.400001
         }
       ],
-      "collected": 712203630024.9604
+      "collected": 712203630024.9604,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sui redditi",
+          "articles": 26,
+          "initial": 191973030000,
+          "definitive": 188772930000,
+          "paidToTreasury": 158178489184.44998,
+          "awaitingTransfer": 9820378177.869999,
+          "collected": 167998867362.31998
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 10,
+          "initial": 142163140000,
+          "definitive": 137849440000,
+          "paidToTreasury": 110695234104.76001,
+          "awaitingTransfer": 5368477308.219999,
+          "collected": 116063711412.98001
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 47571950000,
+          "definitive": 43902050000,
+          "paidToTreasury": 37200011234.33,
+          "awaitingTransfer": 1433966096.06,
+          "collected": 38633977330.39
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 22583500000,
+          "definitive": 26451400000,
+          "paidToTreasury": 24763464135.85,
+          "awaitingTransfer": 932706313.6,
+          "collected": 25696170449.449997
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12626000000,
+          "definitive": 14223250000,
+          "paidToTreasury": 9628530797.12,
+          "awaitingTransfer": 1012949825.7900001,
+          "collected": 10641480622.910002
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 73,
+          "initial": 7986000000,
+          "definitive": 12466150000,
+          "paidToTreasury": 11264652220.72,
+          "awaitingTransfer": 137799953.58,
+          "collected": 11402452174.3
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 65,
+          "initial": 12586000000,
+          "definitive": 11984817000,
+          "paidToTreasury": 9448766205.650002,
+          "awaitingTransfer": 938089513.7599998,
+          "collected": 10386855719.410002
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 4,
+          "initial": 10883000000,
+          "definitive": 10955200000,
+          "paidToTreasury": 10467339230.779999,
+          "awaitingTransfer": 552204499.83,
+          "collected": 11019543730.609999
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 61,
+          "initial": 12858000000,
+          "definitive": 10718840000,
+          "paidToTreasury": 12729218189.570002,
+          "awaitingTransfer": 476908865.8200002,
+          "collected": 13206127055.390001
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8533000000,
+          "definitive": 8909400000,
+          "paidToTreasury": 7532769873.77,
+          "awaitingTransfer": 556857445.6099999,
+          "collected": 8089627319.38
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 6000000000,
+          "definitive": 6000000000,
+          "paidToTreasury": 3777990037.56,
+          "awaitingTransfer": 2443426987.8399997,
+          "collected": 6221417025.4
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 4068000000,
+          "definitive": 4066400000,
+          "paidToTreasury": 4094378954.88,
+          "awaitingTransfer": 1964270.38,
+          "collected": 4096343225.26
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 3192000000,
+          "definitive": 3277000000,
+          "paidToTreasury": 2056659083.3400002,
+          "awaitingTransfer": 190399497.92000002,
+          "collected": 2247058581.26
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 34,
+          "initial": 420000000,
+          "definitive": 1891000000,
+          "paidToTreasury": 1433581123.95,
+          "awaitingTransfer": 80012833,
+          "collected": 1513593956.95
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 10,
+          "initial": 481000000,
+          "definitive": 468000000,
+          "paidToTreasury": 513381144.66999984,
+          "awaitingTransfer": 66602812.13,
+          "collected": 579983956.7999998
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 35,
+          "initial": 0,
+          "definitive": 274000000,
+          "paidToTreasury": 263499443.04999998,
+          "awaitingTransfer": 46763.83,
+          "collected": 263546206.88
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 229000000,
+          "definitive": 249000000,
+          "paidToTreasury": 172769728.92999998,
+          "awaitingTransfer": 7311853.62,
+          "collected": 180081582.54999998
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 0,
+          "definitive": 0,
+          "paidToTreasury": 2716479.0699999994,
+          "awaitingTransfer": 196062.85,
+          "collected": 2912541.9199999995
+        }
+      ]
     },
     {
       "year": 2013,
@@ -4670,7 +5042,189 @@
           "collected": 3354465342.1099997
         }
       ],
-      "collected": 746694697060.2996
+      "collected": 746694697060.2996,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sui redditi",
+          "articles": 26,
+          "initial": 182158300000,
+          "definitive": 185023200000,
+          "paidToTreasury": 156802916086.28003,
+          "awaitingTransfer": 9599947699.460001,
+          "collected": 166402863785.74002
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 10,
+          "initial": 137643000000,
+          "definitive": 127127355000,
+          "paidToTreasury": 107754093983.09999,
+          "awaitingTransfer": 5427744273.71,
+          "collected": 113181838256.81
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 46699000000,
+          "definitive": 49528500000,
+          "paidToTreasury": 40164977439.74,
+          "awaitingTransfer": 1958425375.48,
+          "collected": 42123402815.22
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 30186500000,
+          "definitive": 26008000000,
+          "paidToTreasury": 24386050222.679993,
+          "awaitingTransfer": 530255832.78000003,
+          "collected": 24916306055.45999
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 17404400000,
+          "definitive": 14785100000,
+          "paidToTreasury": 10864742786.12,
+          "awaitingTransfer": 1127538752.7299998,
+          "collected": 11992281538.85
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 61,
+          "initial": 11523000000,
+          "definitive": 13860700000,
+          "paidToTreasury": 16175104726.61,
+          "awaitingTransfer": 616601491.7699999,
+          "collected": 16791706218.380001
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 68,
+          "initial": 12909400000,
+          "definitive": 11039312000,
+          "paidToTreasury": 9374676268.539999,
+          "awaitingTransfer": 911292078.9400002,
+          "collected": 10285968347.48
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 4,
+          "initial": 10949000000,
+          "definitive": 10925000000,
+          "paidToTreasury": 9852894870.06,
+          "awaitingTransfer": 520586428.79,
+          "collected": 10373481298.85
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8867000000,
+          "definitive": 8168650000,
+          "paidToTreasury": 7062017849.31,
+          "awaitingTransfer": 536705712.96000004,
+          "collected": 7598723562.27
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 6200000000,
+          "definitive": 6330994000,
+          "paidToTreasury": 5162536716.15,
+          "awaitingTransfer": 77207.36,
+          "collected": 5162613923.509999
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 36,
+          "initial": 5001600000,
+          "definitive": 4926000000,
+          "paidToTreasury": 3970899990.22,
+          "awaitingTransfer": 7731205.54,
+          "collected": 3978631195.7599998
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 73,
+          "initial": 4251500000,
+          "definitive": 4526600000,
+          "paidToTreasury": 4530289207.25,
+          "awaitingTransfer": 68318407.49000001,
+          "collected": 4598607614.74
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 4115000000,
+          "definitive": 4117000000,
+          "paidToTreasury": 4336232957.6,
+          "awaitingTransfer": 4149230.7499999995,
+          "collected": 4340382188.35
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 476000000,
+          "definitive": 1560000000,
+          "paidToTreasury": 1118134438.55,
+          "awaitingTransfer": 107045684.33999999,
+          "collected": 1225180122.8899999
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 1667000000,
+          "definitive": 1379000000,
+          "paidToTreasury": 3084235580.230001,
+          "awaitingTransfer": 32836973.830000002,
+          "collected": 3117072554.060001
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 938000000,
+          "definitive": 595000000,
+          "paidToTreasury": 490168760.87999994,
+          "awaitingTransfer": 607920.1900000001,
+          "collected": 490776681.06999993
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 250000000,
+          "definitive": 124000000,
+          "paidToTreasury": 205790462.40999997,
+          "awaitingTransfer": 12028658.610000001,
+          "collected": 217819121.01999998
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 0,
+          "definitive": 1000000,
+          "paidToTreasury": 7356560.680000001,
+          "awaitingTransfer": 540218.9400000001,
+          "collected": 7896779.620000001
+        }
+      ]
     },
     {
       "year": 2014,
@@ -4731,7 +5285,189 @@
           "collected": 5424781729.19
         }
       ],
-      "collected": 768519638551.49
+      "collected": 768519638551.49,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 26,
+          "initial": 185108100000,
+          "definitive": 185449860000,
+          "paidToTreasury": 155639527050.70996,
+          "awaitingTransfer": 10932197566.179998,
+          "collected": 166571724616.88995
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 10,
+          "initial": 130583600000,
+          "definitive": 128291860000,
+          "paidToTreasury": 109744424363.05,
+          "awaitingTransfer": 5073558569.12,
+          "collected": 114817982932.17
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 53294900000,
+          "definitive": 50450650000,
+          "paidToTreasury": 33006505548.93,
+          "awaitingTransfer": 1495605102.28,
+          "collected": 34502110651.21
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 27092800000,
+          "definitive": 27373000000,
+          "paidToTreasury": 25041352807.58,
+          "awaitingTransfer": 522215112.9100001,
+          "collected": 25563567920.49
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 62,
+          "initial": 14683000000,
+          "definitive": 18033570000,
+          "paidToTreasury": 16036966128.84,
+          "awaitingTransfer": 643102397.7200001,
+          "collected": 16680068526.56
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 14717600000,
+          "definitive": 14627970000,
+          "paidToTreasury": 11177428503.59,
+          "awaitingTransfer": 1189424022.22,
+          "collected": 12366852525.81
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 5,
+          "initial": 11174000000,
+          "definitive": 10734000000,
+          "paidToTreasury": 9835452239.03,
+          "awaitingTransfer": 533222378.33,
+          "collected": 10368674617.36
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 69,
+          "initial": 11278000000,
+          "definitive": 10654346500,
+          "paidToTreasury": 8763742218.29,
+          "awaitingTransfer": 829189235.5399996,
+          "collected": 9592931453.83
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8612000000,
+          "definitive": 8631000000,
+          "paidToTreasury": 7845024129.269999,
+          "awaitingTransfer": 530216051.76000005,
+          "collected": 8375240181.029999
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 6331000000,
+          "definitive": 6331000000,
+          "paidToTreasury": 5361265122.74,
+          "awaitingTransfer": 1000692456.1099999,
+          "collected": 6361957578.849999
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 36,
+          "initial": 4929000000,
+          "definitive": 4740279936,
+          "paidToTreasury": 4022108957.92,
+          "awaitingTransfer": 4106210.9600000004,
+          "collected": 4026215168.88
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 4490000000,
+          "definitive": 4249000000,
+          "paidToTreasury": 4447062468.74,
+          "awaitingTransfer": 4287844.58,
+          "collected": 4451350313.32
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 74,
+          "initial": 3971000000,
+          "definitive": 4042000000,
+          "paidToTreasury": 4164178936.7300005,
+          "awaitingTransfer": 70336364.50000003,
+          "collected": 4234515301.2300005
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 1652800000,
+          "definitive": 3725600000,
+          "paidToTreasury": 3399408204.12,
+          "awaitingTransfer": 121978919.09000002,
+          "collected": 3521387123.21
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 570000000,
+          "definitive": 623000000,
+          "paidToTreasury": 550665670.64,
+          "awaitingTransfer": 72574562.96,
+          "collected": 623240233.6
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 608000000,
+          "definitive": 480000000,
+          "paidToTreasury": 430882118.24,
+          "awaitingTransfer": 70278.27,
+          "collected": 430952396.51
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 126000000,
+          "definitive": 101000000,
+          "paidToTreasury": 244888721.62,
+          "awaitingTransfer": 16989121.63,
+          "collected": 261877843.25
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 2000000,
+          "definitive": 0,
+          "paidToTreasury": 8720255.260000002,
+          "awaitingTransfer": 768113.6999999998,
+          "collected": 9488368.96
+        }
+      ]
     },
     {
       "year": 2015,
@@ -4792,7 +5528,189 @@
           "collected": 8751369816.53
         }
       ],
-      "collected": 761499806980.3308
+      "collected": 761499806980.3308,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 26,
+          "initial": 179474110000,
+          "definitive": 187109860000,
+          "paidToTreasury": 167422340399.53003,
+          "awaitingTransfer": 11734779423.680002,
+          "collected": 179157119823.21002
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 11,
+          "initial": 138927400000,
+          "definitive": 136465700000,
+          "paidToTreasury": 113460267655.2,
+          "awaitingTransfer": 7451422408.179998,
+          "collected": 120911690063.37999
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 42885200000,
+          "definitive": 40492400000,
+          "paidToTreasury": 33672413035.729996,
+          "awaitingTransfer": 1526221706.52,
+          "collected": 35198634742.24999
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 28191100000,
+          "definitive": 26318000000,
+          "paidToTreasury": 25528510467.039993,
+          "awaitingTransfer": 519429131.88,
+          "collected": 26047939598.919994
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 62,
+          "initial": 19169000000,
+          "definitive": 20131000000,
+          "paidToTreasury": 19591454212.429996,
+          "awaitingTransfer": 760937958.7899997,
+          "collected": 20352392171.219997
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12302000000,
+          "definitive": 13000000000,
+          "paidToTreasury": 10733352330.519999,
+          "awaitingTransfer": 1044542242.74,
+          "collected": 11777894573.259998
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 5,
+          "initial": 10814000000,
+          "definitive": 10580000000,
+          "paidToTreasury": 10168684768.42,
+          "awaitingTransfer": 546876382.4999999,
+          "collected": 10715561150.92
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 69,
+          "initial": 10772000000,
+          "definitive": 10521446060,
+          "paidToTreasury": 8727110816.939999,
+          "awaitingTransfer": 783245626.8000001,
+          "collected": 9510356443.739998
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 75,
+          "initial": 9540000000,
+          "definitive": 9377500000,
+          "paidToTreasury": 8120433210.179999,
+          "awaitingTransfer": 105070123.35999998,
+          "collected": 8225503333.539999
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8054000000,
+          "definitive": 8272000000,
+          "paidToTreasury": 6571913461.72,
+          "awaitingTransfer": 490410318.87,
+          "collected": 7062323780.59
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 6600000000,
+          "definitive": 7200000000,
+          "paidToTreasury": 5813060203.050001,
+          "awaitingTransfer": 977208637.62,
+          "collected": 6790268840.670001
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 4776000000,
+          "definitive": 5007000000,
+          "paidToTreasury": 4326579352.32,
+          "awaitingTransfer": 1899249.06,
+          "collected": 4328478601.38
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 37,
+          "initial": 523000000,
+          "definitive": 1203100000,
+          "paidToTreasury": 479367159.21000004,
+          "awaitingTransfer": 9091641.25,
+          "collected": 488458800.46000004
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 1333000000,
+          "definitive": 1075000000,
+          "paidToTreasury": 824689751.7299999,
+          "awaitingTransfer": 36234143.18999999,
+          "collected": 860923894.9199998
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 619000000,
+          "definitive": 591000000,
+          "paidToTreasury": 608043051.9300001,
+          "awaitingTransfer": 86027398.75,
+          "collected": 694070450.6800001
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 480000000,
+          "definitive": 503000000,
+          "paidToTreasury": 370688285.71999997,
+          "awaitingTransfer": 272309.79,
+          "collected": 370960595.51
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 244000000,
+          "definitive": 256000000,
+          "paidToTreasury": 369063153.00999993,
+          "awaitingTransfer": 18289027.409999996,
+          "collected": 387352180.41999996
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 33000000,
+          "definitive": 35000000,
+          "paidToTreasury": 9086331.18,
+          "awaitingTransfer": 720099.38,
+          "collected": 9806430.56
+        }
+      ]
     },
     {
       "year": 2016,
@@ -4853,7 +5771,189 @@
           "collected": 3756610437.23
         }
       ],
-      "collected": 783368216668.9312
+      "collected": 783368216668.9312,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 26,
+          "initial": 189355840000,
+          "definitive": 189254240000,
+          "paidToTreasury": 170491038901.19003,
+          "awaitingTransfer": 11744032999.550001,
+          "collected": 182235071900.74002
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 11,
+          "initial": 141241000000,
+          "definitive": 141146020000,
+          "paidToTreasury": 118202091532.28,
+          "awaitingTransfer": 7662917381.679999,
+          "collected": 125865008913.95999
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 44190500000,
+          "definitive": 43775300000,
+          "paidToTreasury": 35401696382.48,
+          "awaitingTransfer": 1496136162.68,
+          "collected": 36897832545.16
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 26529000000,
+          "definitive": 26671000000,
+          "paidToTreasury": 25525489523.850006,
+          "awaitingTransfer": 502738226.46000004,
+          "collected": 26028227750.310005
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 62,
+          "initial": 22055400000,
+          "definitive": 19201580000,
+          "paidToTreasury": 14908569988.889994,
+          "awaitingTransfer": 554266809.96,
+          "collected": 15462836798.849995
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12945400000,
+          "definitive": 12145400000,
+          "paidToTreasury": 10816630760.59,
+          "awaitingTransfer": 1107741880.28,
+          "collected": 11924372640.87
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 5,
+          "initial": 10893000000,
+          "definitive": 10960000000,
+          "paidToTreasury": 10252100822.67,
+          "awaitingTransfer": 552003683.23,
+          "collected": 10804104505.9
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 69,
+          "initial": 10391000000,
+          "definitive": 9858204898,
+          "paidToTreasury": 8946273344.08,
+          "awaitingTransfer": 869416344.5499997,
+          "collected": 9815689688.63
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7200000000,
+          "definitive": 8000000000,
+          "paidToTreasury": 6697504132.490001,
+          "awaitingTransfer": 1095631528.03,
+          "collected": 7793135660.52
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 75,
+          "initial": 7919250000,
+          "definitive": 7944950000,
+          "paidToTreasury": 8628290882.390001,
+          "awaitingTransfer": 87806603.56,
+          "collected": 8716097485.95
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8565000000,
+          "definitive": 7258000000,
+          "paidToTreasury": 7409743796.28,
+          "awaitingTransfer": 527139208.7900001,
+          "collected": 7936883005.07
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 18,
+          "initial": 5863000000,
+          "definitive": 5674000000,
+          "paidToTreasury": 5762014663.43,
+          "awaitingTransfer": 2467218.0199999996,
+          "collected": 5764481881.450001
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 38,
+          "initial": 2305800000,
+          "definitive": 3689800000,
+          "paidToTreasury": 4339710282.22,
+          "awaitingTransfer": 38858447.28,
+          "collected": 4378568729.5
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 803620000,
+          "definitive": 770450000,
+          "paidToTreasury": 1340009131.9100003,
+          "awaitingTransfer": 61300627.370000005,
+          "collected": 1401309759.2800002
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 693000000,
+          "definitive": 678000000,
+          "paidToTreasury": 664345505.23,
+          "awaitingTransfer": 76603076.83000001,
+          "collected": 740948582.0600001
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 508000000,
+          "definitive": 371000000,
+          "paidToTreasury": 311449504.25,
+          "awaitingTransfer": 274985.8,
+          "collected": 311724490.05
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 256000000,
+          "definitive": 341000000,
+          "paidToTreasury": 429626128.87,
+          "awaitingTransfer": 18229284.13,
+          "collected": 447855413
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 35000000,
+          "definitive": 36000000,
+          "paidToTreasury": 7208569.27,
+          "awaitingTransfer": 452333.3300000001,
+          "collected": 7660902.6
+        }
+      ]
     },
     {
       "year": 2017,
@@ -4914,7 +6014,189 @@
           "collected": 2423573502.189999
         }
       ],
-      "collected": 804666466837.8605
+      "collected": 804666466837.8605,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 26,
+          "initial": 193075500000,
+          "definitive": 195163000000,
+          "paidToTreasury": 171662033180.61,
+          "awaitingTransfer": 13354416471.37,
+          "collected": 185016449651.97998
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 11,
+          "initial": 146127600000,
+          "definitive": 150155200000,
+          "paidToTreasury": 125456957251.59001,
+          "awaitingTransfer": 6426601255.87,
+          "collected": 131883558507.46
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 41688500000,
+          "definitive": 41748600000,
+          "paidToTreasury": 35321653248.31,
+          "awaitingTransfer": 1404183528.44,
+          "collected": 36725836776.75
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 26858000000,
+          "definitive": 26705000000,
+          "paidToTreasury": 25860194445.33,
+          "awaitingTransfer": 576028602.6300001,
+          "collected": 26436223047.960003
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 63,
+          "initial": 17389100000,
+          "definitive": 15766300000,
+          "paidToTreasury": 15602006504.830006,
+          "awaitingTransfer": 643555265.72,
+          "collected": 16245561770.550005
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12192400000,
+          "definitive": 12107300000,
+          "paidToTreasury": 10547442410.94,
+          "awaitingTransfer": 1026562179.0999999,
+          "collected": 11574004590.04
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 5,
+          "initial": 11055000000,
+          "definitive": 10136000000,
+          "paidToTreasury": 10022023134.26,
+          "awaitingTransfer": 542143064.26,
+          "collected": 10564166198.52
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 70,
+          "initial": 9249000000,
+          "definitive": 9703120000,
+          "paidToTreasury": 8944114415.150002,
+          "awaitingTransfer": 795852680.4700001,
+          "collected": 9739967095.62
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 80,
+          "initial": 8707000000,
+          "definitive": 8752360000,
+          "paidToTreasury": 8959926456.97,
+          "awaitingTransfer": 150305098.83999997,
+          "collected": 9110231555.81
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7951000000,
+          "definitive": 8000000000,
+          "paidToTreasury": 6106890343.27,
+          "awaitingTransfer": 1044307820.82,
+          "collected": 7151198164.09
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 7998800000,
+          "definitive": 7904000000,
+          "paidToTreasury": 7205193954.190001,
+          "awaitingTransfer": 485035972.27,
+          "collected": 7690229926.460001
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 19,
+          "initial": 5935000000,
+          "definitive": 6373968000,
+          "paidToTreasury": 6023963118.61,
+          "awaitingTransfer": 5991797.569999999,
+          "collected": 6029954916.179999
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 39,
+          "initial": 2715000000,
+          "definitive": 1445000000,
+          "paidToTreasury": 1376963804.8700001,
+          "awaitingTransfer": 7808490.390000001,
+          "collected": 1384772295.2600002
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 745100000,
+          "definitive": 1004100000,
+          "paidToTreasury": 1298828805.0399997,
+          "awaitingTransfer": 55680613.68000001,
+          "collected": 1354509418.7199998
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 33,
+          "initial": 369000000,
+          "definitive": 951000000,
+          "paidToTreasury": 678060169.95,
+          "awaitingTransfer": 48333652.46000001,
+          "collected": 726393822.4100001
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 736000000,
+          "definitive": 730950000,
+          "paidToTreasury": 755051460.9199998,
+          "awaitingTransfer": 39924213.94,
+          "collected": 794975674.8599999
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 284000000,
+          "definitive": 315912000,
+          "paidToTreasury": 302506302.65999997,
+          "awaitingTransfer": 161139.16,
+          "collected": 302667441.82
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 40000000,
+          "definitive": 40000000,
+          "paidToTreasury": 4864481.82,
+          "awaitingTransfer": 322691.05,
+          "collected": 5187172.87
+        }
+      ]
     },
     {
       "year": 2018,
@@ -4975,7 +6257,189 @@
           "collected": 2115242032.5900002
         }
       ],
-      "collected": 780924109703.6196
+      "collected": 780924109703.6196,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 26,
+          "initial": 196044270500,
+          "definitive": 198732748815,
+          "paidToTreasury": 176692626762.62994,
+          "awaitingTransfer": 13058516122.47,
+          "collected": 189751142885.09995
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 11,
+          "initial": 160849300000,
+          "definitive": 154335300000,
+          "paidToTreasury": 130302377019.62,
+          "awaitingTransfer": 6560370624.709999,
+          "collected": 136862747644.32999
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 7,
+          "initial": 41405900000,
+          "definitive": 40254200000,
+          "paidToTreasury": 32932863131.21,
+          "awaitingTransfer": 1300738449.7,
+          "collected": 34233601580.91
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 27307000000,
+          "definitive": 27021000000,
+          "paidToTreasury": 25572826334.629993,
+          "awaitingTransfer": 520901903.5100001,
+          "collected": 26093728238.13999
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 64,
+          "initial": 14934900000,
+          "definitive": 15941840000,
+          "paidToTreasury": 15590120193.63,
+          "awaitingTransfer": 626143181.75,
+          "collected": 16216263375.38
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 11828528500,
+          "definitive": 11997428500,
+          "paidToTreasury": 11339727080.360003,
+          "awaitingTransfer": 1043962063.5700002,
+          "collected": 12383689143.930002
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 6,
+          "initial": 10775800000,
+          "definitive": 10851800000,
+          "paidToTreasury": 10042048349.86,
+          "awaitingTransfer": 546480997.8000001,
+          "collected": 10588529347.66
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 71,
+          "initial": 10506380000,
+          "definitive": 10518080000,
+          "paidToTreasury": 9532402917.44,
+          "awaitingTransfer": 859253996.61,
+          "collected": 10391656914.050001
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 80,
+          "initial": 10275320000,
+          "definitive": 10371120000,
+          "paidToTreasury": 9413064774.42,
+          "awaitingTransfer": 128051317.22,
+          "collected": 9541116091.64
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 7693000000,
+          "definitive": 7886000000,
+          "paidToTreasury": 7315165598.460001,
+          "awaitingTransfer": 533222382.9700001,
+          "collected": 7848387981.430001
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7547000000,
+          "definitive": 7650000000,
+          "paidToTreasury": 6436613284.610001,
+          "awaitingTransfer": 1128619283.1499999,
+          "collected": 7565232567.76
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 19,
+          "initial": 6377000000,
+          "definitive": 6293500000,
+          "paidToTreasury": 6131812440.84,
+          "awaitingTransfer": 1173331.4300000002,
+          "collected": 6132985772.27
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 35,
+          "initial": 1109000000,
+          "definitive": 1107000000,
+          "paidToTreasury": 1573263834.93,
+          "awaitingTransfer": 59890894.53,
+          "collected": 1633154729.46
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 700000000,
+          "definitive": 801000000,
+          "paidToTreasury": 765949335.68,
+          "awaitingTransfer": 44465961.12,
+          "collected": 810415296.8
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 32,
+          "initial": 446000000,
+          "definitive": 402000000,
+          "paidToTreasury": 340457409.28000003,
+          "awaitingTransfer": 18240542.210000005,
+          "collected": 358697951.49
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 8,
+          "initial": 335000000,
+          "definitive": 315000000,
+          "paidToTreasury": 317801558.54999995,
+          "awaitingTransfer": 209792.53,
+          "collected": 318011351.0799999
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 20,
+          "initial": 48000000,
+          "definitive": 48000000,
+          "paidToTreasury": 4712335.059999999,
+          "awaitingTransfer": 392410.13000000006,
+          "collected": 5104745.189999999
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 39,
+          "initial": 130000000,
+          "definitive": 0,
+          "paidToTreasury": 268849278.35,
+          "awaitingTransfer": 4823694.03,
+          "collected": 273672972.38
+        }
+      ]
     },
     {
       "year": 2019,
@@ -5036,7 +6500,189 @@
           "collected": 2100455917.33
         }
       ],
-      "collected": 804584223866.059
+      "collected": 804584223866.059,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 199779160000,
+          "definitive": 197578471767,
+          "paidToTreasury": 181376048581.68,
+          "awaitingTransfer": 13148196254.789999,
+          "collected": 194524244836.47
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 155963960000,
+          "definitive": 155141300000,
+          "paidToTreasury": 133680879005.62001,
+          "awaitingTransfer": 6804286596.889999,
+          "collected": 140485165602.51
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 8,
+          "initial": 40976900000,
+          "definitive": 39786180000,
+          "paidToTreasury": 34592661943.58,
+          "awaitingTransfer": 1432225459.52,
+          "collected": 36024887403.1
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 27204300000,
+          "definitive": 26648000000,
+          "paidToTreasury": 25508337487.040005,
+          "awaitingTransfer": 561845143.5799999,
+          "collected": 26070182630.620003
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 66,
+          "initial": 16847200000,
+          "definitive": 14901000000,
+          "paidToTreasury": 14223805027.099997,
+          "awaitingTransfer": 745649867.49,
+          "collected": 14969454894.589996
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12938200000,
+          "definitive": 12571320000,
+          "paidToTreasury": 10625860421.65,
+          "awaitingTransfer": 1146248842.33,
+          "collected": 11772109263.98
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 77,
+          "initial": 11305955000,
+          "definitive": 11056050000,
+          "paidToTreasury": 9926586052.349998,
+          "awaitingTransfer": 140367530.67,
+          "collected": 10066953583.019999
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 72,
+          "initial": 11165805000,
+          "definitive": 10892079179,
+          "paidToTreasury": 9787251016.460001,
+          "awaitingTransfer": 533835839.1499999,
+          "collected": 10321086855.61
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 6,
+          "initial": 11071600000,
+          "definitive": 10789000000,
+          "paidToTreasury": 10016427826.619999,
+          "awaitingTransfer": 542329848.12,
+          "collected": 10558757674.74
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7575000000,
+          "definitive": 8050000000,
+          "paidToTreasury": 6969893447.56,
+          "awaitingTransfer": 653594891.37,
+          "collected": 7623488338.93
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 32,
+          "initial": 8218000000,
+          "definitive": 7847000000,
+          "paidToTreasury": 7533136985.2,
+          "awaitingTransfer": 503150441.48,
+          "collected": 8036287426.68
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 20,
+          "initial": 7182700000,
+          "definitive": 6832000000,
+          "paidToTreasury": 6909367504.349999,
+          "awaitingTransfer": 9401338.35,
+          "collected": 6918768842.7
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 34,
+          "initial": 1184000000,
+          "definitive": 1440000000,
+          "paidToTreasury": 2090053330.4299998,
+          "awaitingTransfer": 79146012.70000003,
+          "collected": 2169199343.1299996
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 27,
+          "initial": 430000000,
+          "definitive": 831900000,
+          "paidToTreasury": 171174490.94,
+          "awaitingTransfer": 5441147.12,
+          "collected": 176615638.06
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 970000000,
+          "definitive": 806000000,
+          "paidToTreasury": 722741375.78,
+          "awaitingTransfer": 49079680.14000001,
+          "collected": 771821055.92
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 4,
+          "initial": 351000000,
+          "definitive": 313000000,
+          "paidToTreasury": 357061101.92,
+          "awaitingTransfer": 281456.5,
+          "collected": 357342558.42
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 19,
+          "initial": 48700000,
+          "definitive": 48700000,
+          "paidToTreasury": 5417776.25,
+          "awaitingTransfer": 512806.12,
+          "collected": 5930582.37
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 37,
+          "initial": 0,
+          "definitive": 0,
+          "paidToTreasury": 42747465.660000004,
+          "awaitingTransfer": 217104.58000000002,
+          "collected": 42964570.24
+        }
+      ]
     },
     {
       "year": 2020,
@@ -5097,7 +6743,189 @@
           "collected": 3742334169.25
         }
       ],
-      "collected": 890183423559.5496
+      "collected": 890183423559.5496,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 201299204780,
+          "definitive": 188347284900,
+          "paidToTreasury": 176493784862.06006,
+          "awaitingTransfer": 12801584069.539999,
+          "collected": 189295368931.60007
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 156395032070,
+          "definitive": 135094004200,
+          "paidToTreasury": 118552814207.15001,
+          "awaitingTransfer": 8144894502.72,
+          "collected": 126697708709.87001
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 8,
+          "initial": 39932047210,
+          "definitive": 31805328900,
+          "paidToTreasury": 33202696387.96,
+          "awaitingTransfer": 1477433645.6599998,
+          "collected": 34680130033.619995
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 26918000000,
+          "definitive": 24314995000,
+          "paidToTreasury": 21321890803.190006,
+          "awaitingTransfer": 468102253.3999999,
+          "collected": 21789993056.590008
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 67,
+          "initial": 17791807370,
+          "definitive": 18414169134,
+          "paidToTreasury": 18537247461.93,
+          "awaitingTransfer": 976968438.9399998,
+          "collected": 19514215900.87
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 12100735450,
+          "definitive": 11147753000,
+          "paidToTreasury": 9997777083.44,
+          "awaitingTransfer": 1006132726.91,
+          "collected": 11003909810.35
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 7,
+          "initial": 10774029000,
+          "definitive": 10715000000,
+          "paidToTreasury": 10116870589.05,
+          "awaitingTransfer": 509217701.23999995,
+          "collected": 10626088290.289999
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 78,
+          "initial": 10471677280,
+          "definitive": 9805709000,
+          "paidToTreasury": 9906343806.719997,
+          "awaitingTransfer": 160984251.74,
+          "collected": 10067328058.459997
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 72,
+          "initial": 9610887680,
+          "definitive": 9214996217,
+          "paidToTreasury": 9098319955.959995,
+          "awaitingTransfer": 517218138.7700001,
+          "collected": 9615538094.729996
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8547640000,
+          "definitive": 7518953000,
+          "paidToTreasury": 6871036435.39,
+          "awaitingTransfer": 468715180.5200001,
+          "collected": 7339751615.910001
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7896000000,
+          "definitive": 6500000000,
+          "paidToTreasury": 5279911279.15,
+          "awaitingTransfer": 664778148.44,
+          "collected": 5944689427.59
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 20,
+          "initial": 8146150000,
+          "definitive": 6284000000,
+          "paidToTreasury": 3562536713.91,
+          "awaitingTransfer": 4826202.87,
+          "collected": 3567362916.7799997
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 34,
+          "initial": 2005490370,
+          "definitive": 2193541000,
+          "paidToTreasury": 1957913326.64,
+          "awaitingTransfer": 132185482,
+          "collected": 2090098808.64
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 759252130,
+          "definitive": 736003000,
+          "paidToTreasury": 397723132.64000005,
+          "awaitingTransfer": 32730221.81,
+          "collected": 430453354.45000005
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 27,
+          "initial": 544487450,
+          "definitive": 494564000,
+          "paidToTreasury": 150740882.35,
+          "awaitingTransfer": 5101034.459999999,
+          "collected": 155841916.81
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 4,
+          "initial": 313920000,
+          "definitive": 247000000,
+          "paidToTreasury": 258196128.57000002,
+          "awaitingTransfer": 94995.92,
+          "collected": 258291124.49
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 19,
+          "initial": 94668840,
+          "definitive": 91364000,
+          "paidToTreasury": 2897345.77,
+          "awaitingTransfer": 243172.27000000002,
+          "collected": 3140518.04
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 37,
+          "initial": 286300,
+          "definitive": 245000,
+          "paidToTreasury": 4152635.63,
+          "awaitingTransfer": 103163.32999999999,
+          "collected": 4255798.96
+        }
+      ]
     },
     {
       "year": 2021,
@@ -5158,7 +6986,189 @@
           "collected": 7133988789.650001
         }
       ],
-      "collected": 953395922947.5009
+      "collected": 953395922947.5009,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 205086622772,
+          "definitive": 202673601655,
+          "paidToTreasury": 186162049143.05002,
+          "awaitingTransfer": 13930980477.939999,
+          "collected": 200093029620.99002
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 155563432044,
+          "definitive": 153726921414,
+          "paidToTreasury": 142284385138.61002,
+          "awaitingTransfer": 7268044168.929999,
+          "collected": 149552429307.54
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 8,
+          "initial": 33733947752,
+          "definitive": 37825067038,
+          "paidToTreasury": 31209277945.54,
+          "awaitingTransfer": 1501538783.23,
+          "collected": 32710816728.77
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 25153800000,
+          "definitive": 23442000000,
+          "paidToTreasury": 23890979974.73,
+          "awaitingTransfer": 519357854.13000005,
+          "collected": 24410337828.86
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 70,
+          "initial": 16839646597,
+          "definitive": 18484677232,
+          "paidToTreasury": 21358299398.980003,
+          "awaitingTransfer": 973764571.9499997,
+          "collected": 22332063970.930004
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 11740527014,
+          "definitive": 11865017014,
+          "paidToTreasury": 11323250728.2,
+          "awaitingTransfer": 1163952500.1499999,
+          "collected": 12487203228.35
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 78,
+          "initial": 11373139227,
+          "definitive": 10887543866,
+          "paidToTreasury": 11152773504.25,
+          "awaitingTransfer": 218826232.82,
+          "collected": 11371599737.07
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 7,
+          "initial": 10802800000,
+          "definitive": 10741062500,
+          "paidToTreasury": 10319619866.550001,
+          "awaitingTransfer": 528807306.48999995,
+          "collected": 10848427173.04
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 72,
+          "initial": 9955848528,
+          "definitive": 10206188528,
+          "paidToTreasury": 10094944398.859999,
+          "awaitingTransfer": 585132098.9700001,
+          "collected": 10680076497.829998
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 7896000000,
+          "definitive": 8000000000,
+          "paidToTreasury": 7181012862.779999,
+          "awaitingTransfer": 539142132.11,
+          "collected": 7720154994.889998
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 8184200000,
+          "definitive": 7991300000,
+          "paidToTreasury": 6936566833,
+          "awaitingTransfer": 485806538.8400001,
+          "collected": 7422373371.84
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 20,
+          "initial": 7750000000,
+          "definitive": 4900000000,
+          "paidToTreasury": 3491111952.95,
+          "awaitingTransfer": 2835924.92,
+          "collected": 3493947877.87
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 34,
+          "initial": 1940376141,
+          "definitive": 3119776141,
+          "paidToTreasury": 5919578059.28,
+          "awaitingTransfer": 252686382.92999998,
+          "collected": 6172264442.21
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 780217673,
+          "definitive": 787017673,
+          "paidToTreasury": 765107449.7300001,
+          "awaitingTransfer": 62091152.25000001,
+          "collected": 827198601.9800001
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 4,
+          "initial": 352000000,
+          "definitive": 280000000,
+          "paidToTreasury": 330068924.09000003,
+          "awaitingTransfer": 93873.66,
+          "collected": 330162797.75000006
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 27,
+          "initial": 331007688,
+          "definitive": 227091157,
+          "paidToTreasury": 155938085.11,
+          "awaitingTransfer": 7827939.399999999,
+          "collected": 163766024.51000002
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 19,
+          "initial": 67503023,
+          "definitive": 55497890,
+          "paidToTreasury": 2384826.89,
+          "awaitingTransfer": 193008.86999999997,
+          "collected": 2577835.7600000002
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 37,
+          "initial": 15292658,
+          "definitive": 15292658,
+          "paidToTreasury": 6891929.379999999,
+          "awaitingTransfer": 129503.48,
+          "collected": 7021432.859999999
+        }
+      ]
     },
     {
       "year": 2022,
@@ -5219,7 +7229,189 @@
           "collected": 4982158212.500001
         }
       ],
-      "collected": 964601899717.7196
+      "collected": 964601899717.7196,
+      "taxTypes": [
+        {
+          "code": "1",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 204445233106,
+          "definitive": 217975528106,
+          "paidToTreasury": 195969444539.25,
+          "awaitingTransfer": 12570851340.45,
+          "collected": 208540295879.7
+        },
+        {
+          "code": "5",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 174891328454,
+          "definitive": 189813558950,
+          "paidToTreasury": 162958327937.43002,
+          "awaitingTransfer": 10659177472.48,
+          "collected": 173617505409.91003
+        },
+        {
+          "code": "2",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 8,
+          "initial": 36925294432,
+          "definitive": 48820659432,
+          "paidToTreasury": 45708779922.55,
+          "awaitingTransfer": 1985113290.06,
+          "collected": 47693893212.61
+        },
+        {
+          "code": "3",
+          "label": "Sostitutive",
+          "articles": 70,
+          "initial": 19490300000,
+          "definitive": 25712000000,
+          "paidToTreasury": 22837135976.21,
+          "awaitingTransfer": 1105095223.75,
+          "collected": 23942231199.96
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte dirette",
+          "articles": 80,
+          "initial": 11904733457,
+          "definitive": 22226613457,
+          "paidToTreasury": 15587339945.800001,
+          "awaitingTransfer": 364686928.55,
+          "collected": 15952026874.35
+        },
+        {
+          "code": "7",
+          "label": "Accisa e imposta erariale sugli oli minerali",
+          "articles": 11,
+          "initial": 25869000000,
+          "definitive": 19391450000,
+          "paidToTreasury": 18173258107.53,
+          "awaitingTransfer": 385811334.81000006,
+          "collected": 18559069442.34
+        },
+        {
+          "code": "6",
+          "label": "Registro, bollo e sostitutiva",
+          "articles": 15,
+          "initial": 13461549629,
+          "definitive": 14345148629,
+          "paidToTreasury": 12305444300.789997,
+          "awaitingTransfer": 1215536317.6000001,
+          "collected": 13520980618.389997
+        },
+        {
+          "code": "9",
+          "label": "Imposte sui generi di Monopolio",
+          "articles": 8,
+          "initial": 10762000000,
+          "definitive": 10932000000,
+          "paidToTreasury": 10444569149.82,
+          "awaitingTransfer": 527362247.37,
+          "collected": 10971931397.19
+        },
+        {
+          "code": "13",
+          "label": "Altre imposte indirette",
+          "articles": 72,
+          "initial": 10963170000,
+          "definitive": 10730000000,
+          "paidToTreasury": 10297527446.520006,
+          "awaitingTransfer": 587282027.5100002,
+          "collected": 10884809474.030006
+        },
+        {
+          "code": "8",
+          "label": "Accisa e imposta erariale su altri prodotti",
+          "articles": 35,
+          "initial": 7526150000,
+          "definitive": 8329000000,
+          "paidToTreasury": 7867519959.77,
+          "awaitingTransfer": 530223110.19,
+          "collected": 8397743069.96
+        },
+        {
+          "code": "10",
+          "label": "Lotto",
+          "articles": 3,
+          "initial": 8102000000,
+          "definitive": 6860000000,
+          "paidToTreasury": 6500263151.86,
+          "awaitingTransfer": 581627344.3899999,
+          "collected": 7081890496.25
+        },
+        {
+          "code": "1",
+          "label": "Sostitutive",
+          "articles": 34,
+          "initial": 4177000000,
+          "definitive": 6777000000,
+          "paidToTreasury": 4731166004.34,
+          "awaitingTransfer": 260194324.21000004,
+          "collected": 4991360328.55
+        },
+        {
+          "code": "11",
+          "label": "Imposte gravanti sui giochi",
+          "articles": 20,
+          "initial": 5140000000,
+          "definitive": 6204000000,
+          "paidToTreasury": 6161381494.79,
+          "awaitingTransfer": 326716.04,
+          "collected": 6161708210.83
+        },
+        {
+          "code": "4",
+          "label": "Altre imposte indirette",
+          "articles": 11,
+          "initial": 799000000,
+          "definitive": 855000000,
+          "paidToTreasury": 984594327.5999999,
+          "awaitingTransfer": 63755825.95999999,
+          "collected": 1048350153.56
+        },
+        {
+          "code": "12",
+          "label": "Lotterie ed altri giochi",
+          "articles": 4,
+          "initial": 382000000,
+          "definitive": 319000000,
+          "paidToTreasury": 427941782.61,
+          "awaitingTransfer": 10181.98,
+          "collected": 427951964.59000003
+        },
+        {
+          "code": "3",
+          "label": "Condoni dirette",
+          "articles": 27,
+          "initial": 342671098,
+          "definitive": 237671098,
+          "paidToTreasury": 164092576.57999998,
+          "awaitingTransfer": 17859320.639999997,
+          "collected": 181951897.21999997
+        },
+        {
+          "code": "5",
+          "label": "Condoni indirette",
+          "articles": 19,
+          "initial": 39587658,
+          "definitive": 24587658,
+          "paidToTreasury": 3472212.4800000004,
+          "awaitingTransfer": 303812.77999999997,
+          "collected": 3776025.2600000002
+        },
+        {
+          "code": "2",
+          "label": "Altre imposte dirette",
+          "articles": 37,
+          "initial": 0,
+          "definitive": 0,
+          "paidToTreasury": 3701900.9300000006,
+          "awaitingTransfer": 214634.97999999998,
+          "collected": 3916535.9100000006
+        }
+      ]
     },
     {
       "year": 2023,
@@ -5280,7 +7472,129 @@
           "collected": 3452024883.3800006
         }
       ],
-      "collected": 1041428714946.9684
+      "collected": 1041428714946.9684,
+      "taxTypes": [
+        {
+          "code": "11",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 221169626435,
+          "definitive": 222030201435,
+          "paidToTreasury": 211420236426.15994,
+          "awaitingTransfer": 13783303444.85,
+          "collected": 225203539871.00995
+        },
+        {
+          "code": "21",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 199808081431,
+          "definitive": 196286616431,
+          "paidToTreasury": 169813660607.33,
+          "awaitingTransfer": 7804868245.159999,
+          "collected": 177618528852.49
+        },
+        {
+          "code": "12",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 10,
+          "initial": 42416790290,
+          "definitive": 44855144290,
+          "paidToTreasury": 50982660332.259995,
+          "awaitingTransfer": 2312147984.6400003,
+          "collected": 53294808316.899994
+        },
+        {
+          "code": "31",
+          "label": "Accise sui prodotti energetici, sull'energia elettrica e sul gas naturale",
+          "articles": 11,
+          "initial": 32454000000,
+          "definitive": 32619000000,
+          "paidToTreasury": 29847679754.59,
+          "awaitingTransfer": 873935471.5300001,
+          "collected": 30721615226.12
+        },
+        {
+          "code": "13",
+          "label": "Imposte sostitutive di imposte sui redditi",
+          "articles": 107,
+          "initial": 33298157793,
+          "definitive": 29950529910,
+          "paidToTreasury": 30897608334.920017,
+          "awaitingTransfer": 1531485654.5200002,
+          "collected": 32429093989.440018
+        },
+        {
+          "code": "22",
+          "label": "Registro e bollo",
+          "articles": 15,
+          "initial": 14118785689,
+          "definitive": 14060235689,
+          "paidToTreasury": 11549135497.550001,
+          "awaitingTransfer": 1139002815.35,
+          "collected": 12688138312.900002
+        },
+        {
+          "code": "14",
+          "label": "Altre tasse e imposte sul patrimonio e sul reddito",
+          "articles": 107,
+          "initial": 12842224546,
+          "definitive": 13351643546,
+          "paidToTreasury": 12260891677.1,
+          "awaitingTransfer": 194839240.16000003,
+          "collected": 12455730917.26
+        },
+        {
+          "code": "23",
+          "label": "Altre tasse e imposte sugli affari",
+          "articles": 92,
+          "initial": 11723492173,
+          "definitive": 11959029173,
+          "paidToTreasury": 11255788409.640005,
+          "awaitingTransfer": 722436268.2699999,
+          "collected": 11978224677.910006
+        },
+        {
+          "code": "41",
+          "label": "Entrate da vendita di generi di monopolio",
+          "articles": 9,
+          "initial": 11077860000,
+          "definitive": 11170860000,
+          "paidToTreasury": 10585392191.300001,
+          "awaitingTransfer": 538839784.44,
+          "collected": 11124231975.740002
+        },
+        {
+          "code": "51",
+          "label": "Tasse e imposte da attività di gioco",
+          "articles": 26,
+          "initial": 6755000000,
+          "definitive": 6700000000,
+          "paidToTreasury": 6875192547.16,
+          "awaitingTransfer": 12163215.77,
+          "collected": 6887355762.93
+        },
+        {
+          "code": "32",
+          "label": "Altre tasse e imposte sulla produzione e sui consumi",
+          "articles": 48,
+          "initial": 2591000000,
+          "definitive": 2420940000,
+          "paidToTreasury": 2460088960.56,
+          "awaitingTransfer": 92342961.66000006,
+          "collected": 2552431922.22
+        },
+        {
+          "code": "15",
+          "label": "Entrate da condoni e sanatorie per tasse e imposte sul patrimonio e sul reddito",
+          "articles": 39,
+          "initial": 391366970,
+          "definitive": 404907970,
+          "paidToTreasury": 155909281.15,
+          "awaitingTransfer": 21828257.55,
+          "collected": 177737538.70000002
+        }
+      ]
     },
     {
       "year": 2024,
@@ -5341,7 +7655,129 @@
           "collected": 5722773874.699999
         }
       ],
-      "collected": 1119096097361.32
+      "collected": 1119096097361.32,
+      "taxTypes": [
+        {
+          "code": "11",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 238719559142,
+          "definitive": 242786197380.15,
+          "paidToTreasury": 225366484603.49002,
+          "awaitingTransfer": 13642222873.670002,
+          "collected": 239008707477.16003
+        },
+        {
+          "code": "21",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 203115912189,
+          "definitive": 200020481531,
+          "paidToTreasury": 175822225579.81,
+          "awaitingTransfer": 8220086333.699999,
+          "collected": 184042311913.51
+        },
+        {
+          "code": "12",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 10,
+          "initial": 49589772436,
+          "definitive": 56052000642,
+          "paidToTreasury": 56643826672.939995,
+          "awaitingTransfer": 2481355783.46,
+          "collected": 59125182456.399994
+        },
+        {
+          "code": "13",
+          "label": "Imposte sostitutive di imposte sui redditi",
+          "articles": 115,
+          "initial": 30821653530,
+          "definitive": 35231395010,
+          "paidToTreasury": 40161229059.610016,
+          "awaitingTransfer": 2147885282.93,
+          "collected": 42309114342.540016
+        },
+        {
+          "code": "31",
+          "label": "Accise sui prodotti energetici, sull'energia elettrica e sul gas naturale",
+          "articles": 11,
+          "initial": 30958000000,
+          "definitive": 30911000000,
+          "paidToTreasury": 29475930079.149998,
+          "awaitingTransfer": 845030186.72,
+          "collected": 30320960265.87
+        },
+        {
+          "code": "22",
+          "label": "Registro e bollo",
+          "articles": 15,
+          "initial": 12839381458,
+          "definitive": 12999331458,
+          "paidToTreasury": 13665121107.789999,
+          "awaitingTransfer": 1254656544.8099997,
+          "collected": 14919777652.599998
+        },
+        {
+          "code": "23",
+          "label": "Altre tasse e imposte sugli affari",
+          "articles": 92,
+          "initial": 11806940835,
+          "definitive": 11707012772,
+          "paidToTreasury": 11724422935.259993,
+          "awaitingTransfer": 686787310.6800001,
+          "collected": 12411210245.939993
+        },
+        {
+          "code": "41",
+          "label": "Entrate da vendita di generi di monopolio",
+          "articles": 9,
+          "initial": 11245200000,
+          "definitive": 11303200000,
+          "paidToTreasury": 10902931651.32,
+          "awaitingTransfer": 557443255.12,
+          "collected": 11460374906.44
+        },
+        {
+          "code": "14",
+          "label": "Altre tasse e imposte sul patrimonio e sul reddito",
+          "articles": 109,
+          "initial": 9861134567,
+          "definitive": 9781750626,
+          "paidToTreasury": 9905696758.650002,
+          "awaitingTransfer": 180106070.36,
+          "collected": 10085802829.010002
+        },
+        {
+          "code": "51",
+          "label": "Tasse e imposte da attività di gioco",
+          "articles": 26,
+          "initial": 7029000000,
+          "definitive": 6774000000,
+          "paidToTreasury": 6556066443.46,
+          "awaitingTransfer": 9843902.9,
+          "collected": 6565910346.36
+        },
+        {
+          "code": "32",
+          "label": "Altre tasse e imposte sulla produzione e sui consumi",
+          "articles": 48,
+          "initial": 2793900000,
+          "definitive": 2566000000,
+          "paidToTreasury": 2290624206.4999995,
+          "awaitingTransfer": 96600495.83000004,
+          "collected": 2387224702.3299994
+        },
+        {
+          "code": "15",
+          "label": "Entrate da condoni e sanatorie per tasse e imposte sul patrimonio e sul reddito",
+          "articles": 39,
+          "initial": 151421033,
+          "definitive": 95833119,
+          "paidToTreasury": 136040977.32,
+          "awaitingTransfer": 8959886.780000001,
+          "collected": 145000864.1
+        }
+      ]
     },
     {
       "year": 2025,
@@ -5402,7 +7838,139 @@
           "collected": 2186177546.0099998
         }
       ],
-      "collected": 1133388940151.9775
+      "collected": 1133388940151.9775,
+      "taxTypes": [
+        {
+          "code": "11",
+          "label": "Imposta sul reddito delle persone fisiche",
+          "articles": 27,
+          "initial": 243328075000,
+          "definitive": 244831815000,
+          "paidToTreasury": 221059400629.37006,
+          "awaitingTransfer": 13409432951.669998,
+          "collected": 234468833581.04004
+        },
+        {
+          "code": "21",
+          "label": "Imposta sul valore aggiunto",
+          "articles": 12,
+          "initial": 207529758000,
+          "definitive": 206481251000,
+          "paidToTreasury": 181248819783.23007,
+          "awaitingTransfer": 8776313100.919998,
+          "collected": 190025132884.1501
+        },
+        {
+          "code": "12",
+          "label": "Imposta sul reddito delle societa'",
+          "articles": 10,
+          "initial": 63603989000,
+          "definitive": 64044780000,
+          "paidToTreasury": 59693074019.79,
+          "awaitingTransfer": 2607351258.96,
+          "collected": 62300425278.75
+        },
+        {
+          "code": "13",
+          "label": "Imposte sostitutive di imposte sui redditi",
+          "articles": 115,
+          "initial": 38770733000,
+          "definitive": 44941897442,
+          "paidToTreasury": 47878978145.83999,
+          "awaitingTransfer": 2334759453.9000006,
+          "collected": 50213737599.73999
+        },
+        {
+          "code": "31",
+          "label": "Accise sui prodotti energetici, sull'energia elettrica e sul gas naturale",
+          "articles": 11,
+          "initial": 31112463000,
+          "definitive": 31586763000,
+          "paidToTreasury": 30648955394.14,
+          "awaitingTransfer": 988120880.33,
+          "collected": 31637076274.47
+        },
+        {
+          "code": "22",
+          "label": "Registro e bollo",
+          "articles": 15,
+          "initial": 15699090000,
+          "definitive": 15483190000,
+          "paidToTreasury": 16181472501.050001,
+          "awaitingTransfer": 1337230595.5500002,
+          "collected": 17518703096.600002
+        },
+        {
+          "code": "23",
+          "label": "Altre tasse e imposte sugli affari",
+          "articles": 73,
+          "initial": 12564890453,
+          "definitive": 12963590453,
+          "paidToTreasury": 12996964850.630005,
+          "awaitingTransfer": 724800934.4699997,
+          "collected": 13721765785.100004
+        },
+        {
+          "code": "41",
+          "label": "Entrate da vendita di generi di monopolio",
+          "articles": 11,
+          "initial": 11428000000,
+          "definitive": 11535000000,
+          "paidToTreasury": 11093153952.670002,
+          "awaitingTransfer": 564681192.14,
+          "collected": 11657835144.810001
+        },
+        {
+          "code": "14",
+          "label": "Altre tasse e imposte sul patrimonio e sul reddito",
+          "articles": 109,
+          "initial": 10290804000,
+          "definitive": 10640704000,
+          "paidToTreasury": 10410439496.68,
+          "awaitingTransfer": 238405743.43,
+          "collected": 10648845240.11
+        },
+        {
+          "code": "51",
+          "label": "Tasse e imposte da attività di gioco",
+          "articles": 26,
+          "initial": 6979316162,
+          "definitive": 6782316162,
+          "paidToTreasury": 6564120285.41,
+          "awaitingTransfer": 18809372.500000004,
+          "collected": 6582929657.91
+        },
+        {
+          "code": "32",
+          "label": "Altre tasse e imposte sulla produzione e sui consumi",
+          "articles": 48,
+          "initial": 2555576000,
+          "definitive": 2416576000,
+          "paidToTreasury": 2296478736.0399995,
+          "awaitingTransfer": 97050363.91000003,
+          "collected": 2393529099.9499993
+        },
+        {
+          "code": "15",
+          "label": "Entrate da condoni e sanatorie per tasse e imposte sul patrimonio e sul reddito",
+          "articles": 39,
+          "initial": 89807000,
+          "definitive": 266127000,
+          "paidToTreasury": 315083109.11,
+          "awaitingTransfer": 13396001.479999999,
+          "collected": 328479110.59000003
+        },
+        {
+          "code": "24",
+          "label": "Entrate da condoni e sanatorie per tasse e imposte sugli affari",
+          "articles": 19,
+          "initial": 3868000,
+          "definitive": 1230000,
+          "paidToTreasury": 1481943.2499999998,
+          "awaitingTransfer": 56612.9,
+          "collected": 1538556.1499999997
+        }
+      ]
     }
   ],
   "monthly": {
@@ -11043,6 +13611,183 @@
                 "value": 12622685.58
               }
             ]
+          },
+          {
+            "year": 2026,
+            "month": 9,
+            "total": 852207336525.58,
+            "missions": [
+              {
+                "code": "034",
+                "label": "Debito pubblico",
+                "value": 302682045759.85
+              },
+              {
+                "code": "029",
+                "label": "Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica",
+                "value": 87122700946.31
+              },
+              {
+                "code": "025",
+                "label": "Politiche previdenziali",
+                "value": 80948109858.09
+              },
+              {
+                "code": "003",
+                "label": "Relazioni finanziarie con le autonomie territoriali",
+                "value": 80861345284.32
+              },
+              {
+                "code": "011",
+                "label": "Competitivita' e sviluppo delle imprese",
+                "value": 65238592341.93
+              },
+              {
+                "code": "024",
+                "label": "Diritti sociali, politiche sociali e famiglia",
+                "value": 49998810580.46
+              },
+              {
+                "code": "022",
+                "label": "Istruzione scolastica",
+                "value": 45255982834.09
+              },
+              {
+                "code": "004",
+                "label": "L'Italia in Europa e nel mondo",
+                "value": 33898761258.04
+              },
+              {
+                "code": "005",
+                "label": "Difesa e sicurezza del territorio",
+                "value": 19375383826.43
+              },
+              {
+                "code": "013",
+                "label": "Diritto alla mobilita' e sviluppo dei sistemi di trasporto",
+                "value": 12278697135.32
+              },
+              {
+                "code": "028",
+                "label": "Sviluppo e riequilibrio territoriale",
+                "value": 11009715103.74
+              },
+              {
+                "code": "007",
+                "label": "Ordine pubblico e sicurezza",
+                "value": 9458118017.99
+              },
+              {
+                "code": "006",
+                "label": "Giustizia",
+                "value": 7566677007.42
+              },
+              {
+                "code": "026",
+                "label": "Politiche per il lavoro",
+                "value": 7495691091.65
+              },
+              {
+                "code": "033",
+                "label": "Fondi da ripartire",
+                "value": 5823190050
+              },
+              {
+                "code": "023",
+                "label": "Istruzione universitaria e formazione post-universitaria",
+                "value": 4626782768.78
+              },
+              {
+                "code": "014",
+                "label": "Infrastrutture pubbliche e logistica",
+                "value": 4581367349.75
+              },
+              {
+                "code": "008",
+                "label": "Soccorso civile",
+                "value": 3671531660.16
+              },
+              {
+                "code": "017",
+                "label": "Ricerca e innovazione",
+                "value": 3267011354.99
+              },
+              {
+                "code": "027",
+                "label": "Immigrazione, accoglienza e garanzia dei diritti",
+                "value": 2679120081.49
+              },
+              {
+                "code": "001",
+                "label": "Organi costituzionali, a rilevanza costituzionale e Presidenza del Consiglio dei ministri",
+                "value": 2393160519.48
+              },
+              {
+                "code": "032",
+                "label": "Servizi istituzionali e generali delle amministrazioni pubbliche",
+                "value": 2362334988.15
+              },
+              {
+                "code": "018",
+                "label": "Sviluppo sostenibile e tutela del territorio e dell'ambiente",
+                "value": 1800653539.03
+              },
+              {
+                "code": "021",
+                "label": "Tutela e valorizzazione dei beni e attivita' culturali e paesaggistici",
+                "value": 1696686206.21
+              },
+              {
+                "code": "010",
+                "label": "Energia e diversificazione delle fonti energetiche",
+                "value": 1081276201.13
+              },
+              {
+                "code": "030",
+                "label": "Giovani e sport",
+                "value": 1046191575.38
+              },
+              {
+                "code": "020",
+                "label": "Tutela della salute",
+                "value": 956227664.87
+              },
+              {
+                "code": "019",
+                "label": "Casa e assetto urbanistico",
+                "value": 769847389.64
+              },
+              {
+                "code": "009",
+                "label": "Agricoltura, politiche agroalimentari e pesca",
+                "value": 716035829.72
+              },
+              {
+                "code": "002",
+                "label": "Amministrazione generale e supporto alla rappresentanza generale di Governo e dello Stato sul territorio",
+                "value": 563128394.84
+              },
+              {
+                "code": "015",
+                "label": "Comunicazioni",
+                "value": 432884056.7
+              },
+              {
+                "code": "016",
+                "label": "Commercio internazionale ed internazionalizzazione del sistema produttivo",
+                "value": 343038152.22
+              },
+              {
+                "code": "031",
+                "label": "Turismo",
+                "value": 192718327.71
+              },
+              {
+                "code": "012",
+                "label": "Regolazione dei mercati",
+                "value": 13519369.69
+              }
+            ]
           }
         ]
       }
@@ -11075,7 +13820,7 @@
       "remaining": 42056572236.01022,
       "paid": 39413239412.38988,
       "completedCount": 25225,
-      "delayedCount": 8794,
+      "delayedCount": 8806,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -11259,7 +14004,7 @@
       "remaining": 4118507764.369996,
       "paid": 6225161800.390003,
       "completedCount": 1674,
-      "delayedCount": 534,
+      "delayedCount": 537,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -11443,7 +14188,7 @@
       "remaining": 40424408866.15011,
       "paid": 65846726139.920074,
       "completedCount": 38905,
-      "delayedCount": 13572,
+      "delayedCount": 13621,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -11627,7 +14372,7 @@
       "remaining": 19205863205.439987,
       "paid": 17762396405.340168,
       "completedCount": 11400,
-      "delayedCount": 6064,
+      "delayedCount": 6072,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -11811,7 +14556,7 @@
       "remaining": 32955735389.669895,
       "paid": 42722482902.1799,
       "completedCount": 23943,
-      "delayedCount": 6729,
+      "delayedCount": 6753,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -11995,7 +14740,7 @@
       "remaining": 7682502121.120008,
       "paid": 10291663402.379995,
       "completedCount": 8264,
-      "delayedCount": 2296,
+      "delayedCount": 2303,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12179,7 +14924,7 @@
       "remaining": 28338243043.160015,
       "paid": 28921867310.49007,
       "completedCount": 10465,
-      "delayedCount": 2752,
+      "delayedCount": 2769,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12363,7 +15108,7 @@
       "remaining": 28159892561.340027,
       "paid": 43573590312.970146,
       "completedCount": 27941,
-      "delayedCount": 6666,
+      "delayedCount": 6703,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12547,7 +15292,7 @@
       "remaining": 22128311640.449905,
       "paid": 26699565745.65012,
       "completedCount": 23111,
-      "delayedCount": 5028,
+      "delayedCount": 5068,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12731,7 +15476,7 @@
       "remaining": 21248480649.060005,
       "paid": 19634873168.629982,
       "completedCount": 6417,
-      "delayedCount": 2330,
+      "delayedCount": 2342,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -12915,7 +15660,7 @@
       "remaining": 13998060587.670012,
       "paid": 12639016858.580004,
       "completedCount": 11255,
-      "delayedCount": 3243,
+      "delayedCount": 3251,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13099,7 +15844,7 @@
       "remaining": 49668430273.37998,
       "paid": 39743916611.909874,
       "completedCount": 8619,
-      "delayedCount": 5615,
+      "delayedCount": 5629,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13283,7 +16028,7 @@
       "remaining": 25788696415.45001,
       "paid": 13234670171.689983,
       "completedCount": 8260,
-      "delayedCount": 3035,
+      "delayedCount": 3050,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13467,7 +16212,7 @@
       "remaining": 8007852571.309993,
       "paid": 13213791892.279993,
       "completedCount": 4452,
-      "delayedCount": 1086,
+      "delayedCount": 1095,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13651,7 +16396,7 @@
       "remaining": 49394888240.48999,
       "paid": 42621391106.09006,
       "completedCount": 12348,
-      "delayedCount": 7120,
+      "delayedCount": 7143,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -13835,7 +16580,7 @@
       "remaining": 23939022635.439915,
       "paid": 28884025097.25994,
       "completedCount": 14778,
-      "delayedCount": 9690,
+      "delayedCount": 9736,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14019,7 +16764,7 @@
       "remaining": 12129836296.939987,
       "paid": 16145031324.139978,
       "completedCount": 6500,
-      "delayedCount": 1654,
+      "delayedCount": 1671,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14203,7 +16948,7 @@
       "remaining": 51063738192.99009,
       "paid": 22389634388.920013,
       "completedCount": 11466,
-      "delayedCount": 5418,
+      "delayedCount": 5436,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14387,7 +17132,7 @@
       "remaining": 44534273504.81007,
       "paid": 26959661194.899902,
       "completedCount": 13242,
-      "delayedCount": 4316,
+      "delayedCount": 4349,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",
@@ -14571,7 +17316,7 @@
       "remaining": 15482011107.31999,
       "paid": 12560472422.539991,
       "completedCount": 11881,
-      "delayedCount": 4732,
+      "delayedCount": 4739,
       "topSectors": [
         {
           "label": "INFRASTRUTTURE DI TRASPORTO",

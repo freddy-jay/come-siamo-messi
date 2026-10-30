@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
+    <link rel="stylesheet" href="/styles.css?v=303">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -53,21 +53,21 @@
           </div>
           <p>The address you opened does not lead to any page of the site: it may be mistyped, or the page may have been renamed. <a href="/en">Go back to the home page</a>, or pick a question below: they are the same as in the menu at the top.</p>
         </div>
-        <div class="next-grid"><a href="/en/in-un-grafico"><span>In one chart</span><h3>What do the accounts say, in one chart?</h3><p>Seven facts about the public accounts, one per chart, each with the page that explains it in full. Data from the MEF, Eurostat, Banca d’Italia and the Conti Pubblici Territoriali.</p></a>
-          <a href="/en#conti"><span>The accounts</span><h3>Where does the money come from, and where does it go?</h3><p>Expected revenue and authorised spending of the State budget, item by item, with MEF data.</p></a>
-          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much was planned, and how much actually went out?</h3><p>Budget law, authorised spending and payments side by side, year by year.</p></a>
+        <div class="next-grid">
+          <a href="/en#conti"><span>The accounts</span><h3>Does revenue cover spending?</h3><p>Expected revenue and authorised spending of the State budget, item by item, with MEF data.</p></a>
+          <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much of the authorised amount was paid?</h3><p>Initial budget, authorised spending and payments, then forecast and collected revenue, tax by tax.</p></a>
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3><p>How much, in what form, who holds it and what it costs in interest, with Eurostat data.</p></a>
-          <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions cost, and who pays?</h3><p>Pension spending, funding and beneficiaries, with Eurostat data transmitted by ISTAT.</p></a>
-          <a href="/en/regioni"><span>Regions</span><h3>Which regions pay in more than they receive?</h3><p>Fiscal residual region by region since 2000, from the Territorial Public Accounts of the Prime Minister’s Office.</p></a>
-          <a href="/en/europa"><span>Europe</span><h3>And compared with the French? The Germans?</h3><p>Debt, health, education: compare all 27 EU countries, with rankings and amounts per person.</p></a>
-          <a href="/en/lavoro"><span>Jobs</span><h3>How are jobs changing in Italy?</h3><p>Employed, unemployed and inactive people quarter by quarter since 2009, with the governments in office in the background. Eurostat data.</p></a>
-          <a href="/en/crescita"><span>Growth</span><h3>Are we growing as much as other countries?</h3><p>Italian GDP against the European average and the other countries since 2000, government by government. Eurostat data.</p></a>
-          <a href="/en/pressione-fiscale"><span>Tax burden</span><h3>How much do taxes and contributions weigh on GDP?</h3><p>Taxes and social contributions as a share of GDP since 1995, Italy and Europe, with the governments in office in the background. Eurostat data.</p></a>
-          <a href="/en/le-mie-tasse"><span>My taxes</span><h3>Where do my taxes go?</h3><p>Estimate your IRPEF and see how it splits across the spending items of the State budget.</p></a>
-          <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>Your employer spends 100 euros on you. How many end up as shopping in your cart?</h3><p>From what your employer spends on you to the shopping cart, by way of gross and net pay: contributions, taxes, VAT and excise, from 2002 to today. Eurostat and European Commission data.</p></a>
-          <a href="/en/redditi"><span>Income</span><h3>How much do Italians declare, and where do you stand?</h3><p>Income bands by age group from the tax returns collected by the MEF, with your own comparison.</p></a>
-          <a href="/en/ricchezza"><span>Wealth</span><h3>How wealthy are Italian households?</h3><p>Wealth by decile and where you stand, with Banca d’Italia’s distributional accounts.</p></a>
-          <a href="/en/disuguaglianza"><span>Inequality</span><h3>How unequal is Italy?</h3><p>Income Gini index and people at risk of poverty, Italy against the European Union and its 27 countries. Eurostat data (EU-SILC).</p></a>
+          <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions weigh?</h3><p>Pension spending as % of GDP against the EU-27, the pensions that make up the total and beneficiaries per 100 employed people in four countries. Eurostat data.</p></a>
+          <a href="/en/regioni"><span>Regions</span><h3>Which territories contribute more than they receive?</h3><p>Fiscal residual per resident in the 21 territories since 2001, from the Territorial Public Accounts of the Prime Minister’s Office and Eurostat population.</p></a>
+          <a href="/en/europa"><span>Europe</span><h3>Is Italian public spending higher than in other EU countries?</h3><p>Public spending as a share of GDP since 2000, Italy alongside the EU-27 and the other countries, and the functions that account for the difference. Eurostat data.</p></a>
+          <a href="/en/lavoro"><span>Jobs</span><h3>How many people are employed in Italy?</h3><p>The employment rate since 2009, Italy next to the EU-27, women and men, and who is not employed out of 100 people. Eurostat data.</p></a>
+          <a href="/en/crescita"><span>Growth</span><h3>Are we growing as much as other countries?</h3><p>Italian GDP compared with the EU-27 aggregate and other countries since 2000, across government periods. Eurostat data.</p></a>
+          <a href="/en/pressione-fiscale"><span>Tax burden</span><h3>How much do taxes and contributions weigh on GDP?</h3><p>Taxes and social contributions as a share of GDP since 1995, Italy next to the EU-27 and the other countries, during governments’ terms, and taxes on companies. Eurostat data.</p></a>
+          <a href="/en/le-mie-tasse"><span>My taxes</span><h3>How much IRPEF is reported relative to declared income?</h3><p>Net IRPEF reported per €100 of income, in five bands and in the class of a given income. MEF Dipartimento delle Finanze data.</p></a>
+          <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>How much of €100 in labour cost ends up in the basket?</h3><p>From €100 of labour cost to the goods in the basket, in Eurostat’s average-wage case: contributions, income tax, VAT and excise, and five baskets compared. Eurostat and European Commission data.</p></a>
+          <a href="/en/redditi"><span>Income</span><h3>How is reported income distributed?</h3><p>Five bands of reported total income, the classes by age with the mean where it can be calculated, and the official class of an income. MEF Dipartimento delle Finanze data.</p></a>
+          <a href="/en/ricchezza"><span>Wealth</span><h3>How much does an Italian household own?</h3><p>Median and mean net wealth, the median since 2010, the share of the richest 10% and between which thresholds your household falls. Banca d’Italia data.</p></a>
+          <a href="/en/disuguaglianza"><span>Inequality</span><h3>How far apart are high and low incomes?</h3><p>The S80/S20 ratio against the EU-27 and the 27 countries, how €100 of income is divided and how many people are at risk of poverty. Eurostat data (EU-SILC).</p></a>
           <a href="/en/vocabolario"><span>Glossary</span><h3>What does it mean?</h3><p>The public-finance words you meet on this site, each explained the way an official source uses it.</p></a>
         </div>
       </section>
@@ -76,14 +76,15 @@
     <footer data-footer>
       <p>An exploratory project built on public data from the Ragioneria Generale dello Stato (the State General Accounting Department).</p>
       <nav class="footer-links" data-static-links>
-        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
-        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+        <a href="/en/catalogo#copertura">What the data measure</a>
       </nav>
     </footer>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -93,25 +94,22 @@
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
         "/i18n/en.js",
-        "/income-model.js",
-        "/irpef.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
     </script>
     <!-- caricatore:fine -->
   </body>

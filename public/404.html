@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
+    <link rel="stylesheet" href="/styles.css?v=303">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -28,7 +28,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Navigazione principale">
-        <a href="/in-un-grafico">In un grafico</a>
+
         <a href="/#conti">I conti</a>
         <a href="/previsto-e-speso">Previsto e speso</a>
         <a href="/le-mie-tasse">Le mie tasse</a>
@@ -53,21 +53,21 @@
           </div>
           <p>L’indirizzo che hai aperto non porta a nessuna pagina del sito: forse è scritto male, o la pagina ha cambiato nome. <a href="/">Torna alla pagina iniziale</a>, oppure scegli una domanda qui sotto: sono le stesse del menu in alto.<br><span lang="en">Page not found. <a href="/en" hreflang="en">Go to the English home page</a>.</span></p>
         </div>
-        <div class="next-grid"><a href="/in-un-grafico"><span>In un grafico</span><h3>Che cosa dicono i conti, in un grafico?</h3><p>Sette fatti dei conti pubblici, uno per grafico, ognuno con la pagina che lo spiega per intero. Dati MEF, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.</p></a>
-          <a href="/#conti"><span>I conti</span><h3>Da dove arrivano i soldi e dove finiscono?</h3><p>Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto era previsto e quanto è uscito davvero?</h3><p>Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.</p></a>
+        <div class="next-grid">
+          <a href="/#conti"><span>I conti</span><h3>Le entrate bastano per le spese?</h3><p>Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.</p></a>
+          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3><p>Bilancio iniziale, spese autorizzate e pagamenti, poi entrate previste e riscosse, imposta per imposta.</p></a>
           <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h3>Quanto costano le pensioni e chi le paga?</h3><p>Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.</p></a>
-          <a href="/regioni"><span>Regioni</span><h3>Quali regioni versano più di quanto ricevono?</h3><p>Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.</p></a>
-          <a href="/europa"><span>Europa</span><h3>E rispetto ai francesi? Ai tedeschi?</h3><p>Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h3>Come cambia il lavoro in Italia?</h3><p>Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3><p>Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Dove vanno le mie tasse?</h3><p>Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.</p></a>
-          <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?</h3><p>Da quello che l’azienda spende per te al carrello, passando per lordo e netto: contributi, imposte, IVA e accise, dal 2002 a oggi. Dati Eurostat e Commissione europea.</p></a>
-          <a href="/redditi"><span>Redditi</span><h3>Quanto dichiarano gli italiani, e tu dove ti collochi?</h3><p>Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto sono ricche le famiglie italiane?</h3><p>Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.</p></a>
-          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto è diseguale l’Italia?</h3><p>Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).</p></a>
+          <a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3><p>La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.</p></a>
+          <a href="/regioni"><span>Regioni</span><h3>Quali territori versano più di quanto ricevono?</h3><p>Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.</p></a>
+          <a href="/europa"><span>Europa</span><h3>La spesa pubblica italiana è più alta che negli altri paesi UE?</h3><p>La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.</p></a>
+          <a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3><p>Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.</p></a>
+          <a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3><p>Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.</p></a>
+          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.</p></a>
+          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Quanto pesa l’IRPEF sui redditi dichiarati?</h3><p>L’IRPEF netta dichiarata ogni 100&nbsp;euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.</p></a>
+          <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>Quanto resta nel carrello da 100 euro di costo del lavoro?</h3><p>Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.</p></a>
+          <a href="/redditi"><span>Redditi</span><h3>Come si distribuiscono i redditi dichiarati?</h3><p>Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.</p></a>
+          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto possiede una famiglia italiana?</h3><p>Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.</p></a>
+          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto distano i redditi alti da quelli bassi?</h3><p>Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).</p></a>
           <a href="/vocabolario"><span>Vocabolario</span><h3>Che cosa vuol dire?</h3><p>Le parole dei conti pubblici che incontri sul sito, ognuna spiegata secondo una fonte ufficiale.</p></a>
         </div>
       </section>
@@ -76,14 +76,15 @@
     <footer data-footer>
       <p>Un progetto esplorativo costruito sui dati pubblici della Ragioneria Generale dello Stato.</p>
       <nav class="footer-links" data-static-links>
-        <a href="/catalogo">Catalogo dei dati</a>
+        <a href="/catalogo">Fonti dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
-        <a href="/catalogo#copertura">Quali domande reggono i dati</a>
+        <a href="/catalogo#copertura">Che cosa misurano i dati</a>
       </nav>
     </footer>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
@@ -93,24 +94,21 @@
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
-        "/income-model.js",
-        "/irpef.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
     </script>
     <!-- caricatore:fine -->
   </body>

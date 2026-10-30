@@ -1,4 +1,4 @@
-// I controlli di docs/comportamento-atteso.md per la home (HOME-01…42), /previsto-e-speso (PES-01…15)
+// I controlli di docs/comportamento-atteso.md per la home (HOME-01…42), /previsto-e-speso (PES-01…24)
 // e /debito-pubblico (DEB-01…25). Ogni test porta il codice del suo controllo. I numeri attesi si
 // leggono da public/data/*.json, mai da una cifra scritta qui: la #34 e ogni sincronizzazione futura
 // li cambiano (docs/comportamento-atteso.md, «Cifre»).
@@ -11,6 +11,8 @@
 // scrollLeft sulla fila, perché Playwright non fa un gesto di scorrimento con inerzia e aggancio:
 // la cosa provata è che contatore e punti seguono la scheda in testa.
 import assert from "node:assert/strict";
+import { stateTaxes } from "../../src/site/budget-items.ts";
+import { assertComposition } from "./composition-geometry.ts";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
@@ -20,29 +22,22 @@ import {
   check,
   firstScreen,
   normalizeText,
-  scrollToTop,
   settle,
-  sharedUrls,
   startE2E,
-  toConfirm,
   waitForData,
-  type OpenOptions,
   toggleEuroSwitch,
   euroSwitchChecked,
-  startCompare,
-  valueSwitch
+  valueSwitch,
+  delayRequests
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
-import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import {
-  isEuropeWireSnapshot,
   isAnalysesSnapshot,
   isDebtSnapshot,
   isInflationSnapshot,
   isStateAccountSnapshot,
   type AnalysesSnapshot,
   type DebtSnapshot,
-  type InflationSnapshot,
   type StateAccountSnapshot
 } from "../../src/site/types.ts";
 
@@ -58,9 +53,8 @@ async function readSnapshot<T>(name: string, guard: (value: unknown) => value is
 
 const analyses: AnalysesSnapshot = await readSnapshot("analyses", isAnalysesSnapshot);
 const debt: DebtSnapshot = await readSnapshot("debt", isDebtSnapshot);
-const inflation: InflationSnapshot = await readSnapshot("inflation", isInflationSnapshot);
 const stateAccount: StateAccountSnapshot = await readSnapshot("state-account", isStateAccountSnapshot);
-const europe = decodeEuropeSnapshot(await readSnapshot("europe", isEuropeWireSnapshot));
+const inflation = await readSnapshot("inflation", isInflationSnapshot);
 
 // ─── Come si scrivono i numeri (SITO-34, SITO-35) ────────────────────────────────────────────
 
@@ -111,38 +105,6 @@ async function bottomOf(locator: Locator): Promise<number> {
   return locator.evaluate(element => Math.round(element.getBoundingClientRect().bottom));
 }
 
-// ─── /previsto-e-speso ───────────────────────────────────────────────────────────────────────
-
-const SPENDING_EXCLUDED = "61";
-const REVENUE_EXCLUDED = "4";
-
-const latestExecution = must(analyses.budgetExecution.at(-1), "analyses.budgetExecution");
-const latestRevenue = must(analyses.revenueCollection.find(row => row.year === latestExecution.year) ?? analyses.revenueCollection.at(-1), "revenueCollection");
-
-function sumSpending(year: number, field: "initial" | "definitive" | "paidCompetence" | "paidResiduals", code: string | null): number {
-  const row = must(
-    analyses.budgetExecution.find(item => item.year === year),
-    `budgetExecution ${year}`
-  );
-  return row.categories.filter(item => (code === null ? item.code !== SPENDING_EXCLUDED : item.code === code)).reduce((sum, item) => sum + item[field], 0);
-}
-
-const AUTHORISED = sumSpending(latestExecution.year, "definitive", null);
-const PAID = sumSpending(latestExecution.year, "paidCompetence", null);
-
-const PES_HEIGHT = FIRST_SCREEN.height;
-
-// La scheda delle spese (scheda leggera, D38): la risposta è il rimasto sulla carta, il percorso ha due
-// tappe (Autorizzato, Pagato nell'anno); le cifre di contorno (legge di bilancio, «Su 100 euro
-// autorizzati», arretrati) stanno nell'unico «Dettagli, metodo e fonte».
-function spendingCard(page: Page): Locator {
-  return page.locator("#execution-summary #spese-finali");
-}
-
-function spendingAnswerFigure(page: Page): Locator {
-  return spendingCard(page).locator(".playground-answer b").first();
-}
-
 // Apre l'unico «Dettagli, metodo e fonte» di una scheda leggera (D38), se non è già aperto.
 async function openCardDetails(page: Page, card: Locator): Promise<void> {
   const details = card.locator("details.card-details").first();
@@ -152,335 +114,294 @@ async function openCardDetails(page: Page, card: Locator): Promise<void> {
   }
 }
 
-// Una tappa del percorso di una scheda leggera: la cifra sotto l'etichetta data.
-function flowStep(card: Locator, label: string): Locator {
-  return card.locator(".flow-step", { has: card.page().locator("span", { hasText: new RegExp(`^${label}$`) }) }).locator("b");
+// ─── /previsto-e-speso ───────────────────────────────────────────────────────────────────────
+// Sul modello A2 (CLAUDE.md, «Il modello A2»): l'apertura con la risposta, poi cinque domande che si
+// seguono e la striscia «Il bilancio in 4 domande». Frasi, cifre e barre sono già nell'HTML
+// (scripts/build-leads.ts da src/site/execution-model.ts); il grafico della seconda domanda e le tabelle
+// li scrive src/site/execution-page.ts. Le cifre attese si ricalcolano qui dallo snapshot, non dal modello.
+
+const PES_PATH = "/previsto-e-speso";
+const SPENDING_EXCLUDED = "61";
+const REVENUE_EXCLUDED = "4";
+
+const latestExecution = must(analyses.budgetExecution.at(-1), "analyses.budgetExecution");
+const latestRevenue = must(
+  analyses.revenueCollection.find(row => row.year === latestExecution.year),
+  "revenueCollection dell'ultimo anno"
+);
+const spendingCategories = latestExecution.categories.filter(item => item.code !== SPENDING_EXCLUDED);
+const sumOf = (field: "initial" | "definitive" | "paidCompetence" | "paidResiduals"): number => spendingCategories.reduce((sum, item) => sum + item[field], 0);
+const INITIAL = sumOf("initial");
+const AUTHORISED = sumOf("definitive");
+const PAID = sumOf("paidCompetence");
+const PES_HEIGHT = FIRST_SCREEN.height;
+
+// «941,6» come lo scrive il sito, senza unità (le righe delle barre e la frase d'apertura).
+function bn(euro: number, lang: "it" | "en" = "it"): string {
+  return num(euro / 1e9, 1, lang);
 }
 
-check(run, "PES-01", "l'h1 è «Quanto era previsto e quanto è uscito davvero?»", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  assert.equal((await firstScreen(page)).h1, "Quanto era previsto e quanto è uscito davvero?");
+// «+8,0», «−31,2»: una differenza in miliardi con il segno, come le righe dei grafici degli scarti.
+function signedBn(euro: number): string {
+  const shown = bn(Math.abs(euro));
+  if (shown === "0,0") return shown;
+  return `${euro < 0 ? MINUS : "+"}${shown}`;
+}
+
+// Le otto differenze più grandi in valore assoluto, a parità con il codice.
+function largestEight(rows: readonly { readonly code: string; readonly gap: number }[]): readonly string[] {
+  return [...rows]
+    .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap) || b.gap - a.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+    .slice(0, 8)
+    .map(row => row.code);
+}
+
+check(run, "PES-01", "l'h1 è «Quanto è stato pagato dell’autorizzato?», la domanda del menu", async ({ open }) => {
+  const page = await open(PES_PATH);
+  assert.equal((await firstScreen(page)).h1, "Quanto è stato pagato dell’autorizzato?");
 });
 
-check(run, "PES-02", "la frase in grassetto dà autorizzato, pagato e rimasto sulla carta dell'ultimo anno, dai valori dello snapshot", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
+check(run, "PES-16", "la frase in grassetto dà autorizzato e pagato in conto competenza, con i pagamenti per impegni precedenti esclusi", async ({ open }) => {
+  const page = await open(PES_PATH);
   const answer = page.locator("#execution-answer");
   assert.equal(await answer.evaluate(element => element.tagName), "B", "la frase è in grassetto");
-  const parts = new RegExp(
-    `^Nel (\\d{4}) lo Stato aveva autorizzato ([\\d.,]+)${NBSP}mld${NBSP}€ di spese e nell’anno ne ha pagati ([\\d.,]+)${NBSP}mld${NBSP}€: ([\\d.,]+)${NBSP}mld${NBSP}€ sono rimasti sulla carta\\.$`
-  ).exec(await textOf(answer));
-  assert.notEqual(parts, null, `forma della frase: ${await textOf(answer)}`);
-  const [, year, authorised, paid, unspent] = must(parts, "frase");
-  assert.equal(Number(year), latestExecution.year, "l'anno è l'ultimo del rendiconto");
-  assert.equal(`${authorised}${NBSP}mld${NBSP}€`, billions(AUTHORISED), "autorizzato = previsione definitiva delle spese finali");
-  assert.equal(`${paid}${NBSP}mld${NBSP}€`, billions(PAID), "pagato = pagato di competenza delle spese finali");
-  const expected = (AUTHORISED - PAID) / 1e9;
-  assert.ok(
-    Math.abs(figureOf(must(unspent, "rimasto")) - expected) <= 0.1 + 1e-9,
-    `rimasto sulla carta ${String(unspent)} vs ${expected.toFixed(2)} (scarto ammesso 0,1)`
+  assert.equal(
+    await textOf(answer),
+    `Nel ${String(latestExecution.year)}, su ${bn(AUTHORISED)}${NBSP}miliardi di euro autorizzati in via definitiva per le spese di quell’anno, lo Stato ne ha pagati ${bn(PAID)} nello stesso anno. Il confronto esclude ${bn(sumOf("paidResiduals"))}${NBSP}miliardi pagati per impegni degli anni precedenti.`
   );
 });
 
-check(
-  run,
-  "PES-03",
-  "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, somme e differenza dette calcoli del portale",
-  async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const paragraph = page.locator("#execution-answer").locator("xpath=..");
-    const after = (await textOf(paragraph)).replace(await textOf(page.locator("#execution-answer")), "").trim();
-    assert.match(after, /^Autorizzato vuol dire previsione definitiva/);
-    assert.match(after, /Somme e differenza sono calcoli del portale\.$/);
-  }
-);
+check(run, "PES-03", "subito dopo la frase: «autorizzato» spiegato come previsione definitiva, con il collegamento al vocabolario", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const source = page.locator("#previsto .home-source");
+  assert.match(await textOf(source), /«Autorizzato» vuol dire previsione definitiva/);
+  assert.equal(await source.locator('a[href="/vocabolario#previsione-definitiva"]').count(), 1);
+});
 
 for (const lang of ["it", "en"] as const) {
-  check(run, "PES-04", `a 390×844 (${lang}) si vedono titolo, frase e la prima cifra delle tessere, e nessun comando`, async ({ open }) => {
-    const page = await open("/previsto-e-speso", { lang });
+  check(run, "PES-04", `a 390×844 (${lang}) si vedono titolo, frase e la cifra della prima domanda, e nessun comando`, async ({ open }) => {
+    const page = await open(PES_PATH, { lang });
     const screen = await firstScreen(page);
     assert.ok(screen.h1InFirstScreen, "titolo nella prima schermata");
     assert.ok(screen.answerInFirstScreen, "frase nella prima schermata");
-    const firstFigure = spendingAnswerFigure(page);
-    assert.ok((await bottomOf(firstFigure)) <= PES_HEIGHT, "la prima cifra delle tessere sta nella prima schermata");
-    const reachable = await page.locator("main").evaluate((main, height) => {
-      return [...main.querySelectorAll('button, select, input:not([type="hidden"]), summary, [role="slider"]')]
-        .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-        .filter(element => element.getBoundingClientRect().top < height)
-        .map(element => element.tagName.toLowerCase());
-    }, PES_HEIGHT);
-    assert.deepEqual(reachable, [], "nessun comando nella prima schermata");
+    assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
+    const figure = page.locator('#pagato [data-lead="exec-paid-value"]');
+    const bottom = await bottomOf(figure);
+    assert.ok(bottom <= PES_HEIGHT, `la cifra della prima domanda finisce a ${String(bottom)} px`);
   });
 }
 
-// D38: la scheda delle spese ha un percorso di due tappe (Autorizzato, Pagato nell'anno) e l'anno sta
-// nell'etichetta della risposta («Spese, <anno>: …»), non più in ogni tessera.
-check(run, "PES-05", "«autorizzato» e «pagato» della frase sono le due tappe del percorso della scheda delle spese, dello stesso anno", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const card = spendingCard(page);
-  const year = String(latestExecution.year);
-  assert.ok((await textOf(card.locator(".playground-answer span").first())).startsWith(`Spese, ${year}:`), "la risposta della scheda è dell'anno della frase");
-  const sentence = await textOf(page.locator("#execution-answer"));
-  assert.ok(sentence.includes(`autorizzato ${await textOf(flowStep(card, "Autorizzato"))} di spese`), "autorizzato della frase = tappa «Autorizzato»");
-  assert.ok(sentence.includes(`ne ha pagati ${await textOf(flowStep(card, "Pagato nell’anno"))}:`), "pagato della frase = tappa «Pagato nell’anno»");
-});
-
-// D38: la risposta della scheda è il rimasto sulla carta senza nota; la proporzione è una cifra di
-// contorno dentro «Dettagli, metodo e fonte».
 check(
   run,
-  "PES-06",
-  "nei dettagli della scheda delle spese la proporzione («Su 100 euro autorizzati») è un calcolo del portale e non ripete l'importo rimasto sulla carta",
+  "PES-17",
+  "cinque domande nell'ordine della consegna, poi la striscia del bilancio; nessuna scheda scura né «Rivalutato a oggi»",
   async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const card = spendingCard(page);
-    await openCardDetails(page, card);
-    const year = String(latestExecution.year);
-    const cell = card.locator(".playground-readout > div", { has: page.locator("span", { hasText: new RegExp(`^Su 100 euro autorizzati · ${year}$`) }) });
-    const share = (100 * (AUTHORISED - PAID)) / AUTHORISED;
-    assert.equal(await textOf(cell.locator("b")), `${num(share, 1)} non pagati`);
-    assert.match(await textOf(cell.locator("small")), /calcolo del portale/);
-    const text = await textOf(cell);
-    assert.ok(!text.includes("mld"), `la proporzione non ripete l'importo: ${text}`);
+    const page = await open(PES_PATH);
+    assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), [
+      "Domanda 1 di 5",
+      "Domanda 2 di 5",
+      "Domanda 3 di 5",
+      "Domanda 4 di 5",
+      "Domanda 5 di 5"
+    ]);
+    assert.deepEqual(await page.locator("main .question-thread h2").allInnerTexts(), [
+      "E negli altri anni?",
+      "Dove i pagamenti superano o restano sotto il bilancio iniziale?",
+      "E delle entrate previste, quanto è stato riscosso?",
+      "Da quali imposte viene lo scarto rispetto alle previsioni?"
+    ]);
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 0);
+    assert.equal(await page.locator("main [data-value-mode], main .euro-switch").count(), 0);
+    assert.equal(await page.locator("nav.budget-path").count(), 1);
   }
 );
 
-// I tre menu della terza scheda stanno dietro «Scegli una voce» (D38): si apre prima il sommario.
-async function chooseControl(page: Page, control: "mode" | "year" | "category", value: string): Promise<void> {
-  const chooser = page.locator("#analysis-playground details.card-choose");
-  if (!(await chooser.evaluate(element => element instanceof HTMLDetailsElement && element.open))) {
-    await chooser.locator("> summary").click();
-  }
-  await page.locator(`#playground-controls [data-control="${control}"]`).selectOption(value);
+check(run, "PES-18", "domanda 1: iniziale, definitivo e pagato delle spese finali sulla stessa scala da zero, il pagato in primario", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const card = page.locator("#pagato");
+  assert.equal(await textOf(card.locator('[data-lead="exec-paid-value"]')), billions(PAID));
+  assert.deepEqual(await card.locator(".bar-row-figure").allInnerTexts(), [bn(INITIAL), bn(AUTHORISED), bn(PAID)]);
+  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
+  assert.match(await textOf(card.locator(".card-callout")), /non è automaticamente un risparmio/);
+});
+
+check(run, "PES-19", "domanda 2: due linee, pagato e autorizzato, e nella tabella tutti gli anni dello snapshot", async ({ open }) => {
+  const page = await open(PES_PATH);
+  await waitForData(page);
+  const panel = page.locator("#storia .chart-panel");
+  await panel.locator("details.card-details > summary").click();
   await settle(page);
-}
-
-function voiceCard(page: Page): Locator {
-  return page.locator("#analysis-playground");
-}
-
-// Integrazione aaf06e26: il percorso della spesa è «Previsione iniziale + Variazioni» (quanto il piano votato
-// è cambiato in corso d'anno); previsione definitiva e pagato, già detti dalle altre schede, stanno nei dettagli.
-check(
-  run,
-  "PES-07",
-  "scegliere spesa o entrate cambia il percorso: dal piano votato e dalle variazioni ai soldi davvero mossi per quell'ambito",
-  async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const stage = page.locator("#playground-stage");
-    const initial = billions(sumSpending(latestExecution.year, "initial", null));
-    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/);
-    assert.ok((await textOf(stage)).includes(initial), `la previsione iniziale (${initial}) è nel percorso della spesa`);
-    await chooseControl(page, "mode", "entrate");
-    const revenue = await textOf(stage);
-    assert.match(revenue, /Previsione definitiva.*Accertato.*Riscosso.*Versato/);
-    const row = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED);
-    const collected = row.reduce((sum, item) => sum + item.collected, 0);
-    assert.ok(revenue.includes(billions(collected)), `il riscosso (${billions(collected)}) è nel percorso delle entrate`);
-    await chooseControl(page, "mode", "spesa");
-    assert.match(await textOf(stage), /Previsione iniziale.*Variazioni/, "tornando a «Spesa» il percorso torna quello della spesa");
-  }
-);
-
-check(run, "PES-08", "cambiare l'anno porta percorso e cifre a quell'anno", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const earlier = must(analyses.budgetExecution.at(-2), "analyses.budgetExecution").year;
-  await chooseControl(page, "year", String(earlier));
-  const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(earlier, "initial", null))), "la previsione iniziale del percorso è quella dell'anno scelto");
-  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
-  await openCardDetails(page, voiceCard(page));
-  const readout = await textOf(page.locator("#playground-readout"));
-  assert.ok(readout.includes(billions(sumSpending(earlier, "definitive", null))), "la previsione definitiva è quella dell'anno scelto");
-  assert.ok(readout.includes(billions(sumSpending(earlier, "paidCompetence", null))), "il pagato è quello dell'anno scelto");
-  assert.ok(readout.includes(`· ${String(earlier)}`), "le cifre dei dettagli dicono l'anno scelto");
-  assert.ok((await textOf(page.locator("[data-playground-answer]"))).includes(String(earlier)));
+  const rows = await panel.locator(".card-table tbody tr").count();
+  assert.equal(rows, analyses.budgetExecution.length);
+  const share = (PAID / AUTHORISED) * 100;
+  assert.equal(await textOf(page.locator('[data-lead="exec-history-value"]')), `${num(share, 1)}%`);
+  assert.match(await textOf(page.locator('[data-lead="exec-history-note"]')), /calcolo del portale/);
 });
 
-check(run, "PES-09", "cambiare la voce porta percorso e cifre a quella voce; la voce di partenza è il totale", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  const category = page.locator('#playground-controls [data-control="category"]');
-  assert.equal(await category.inputValue(), "total", "la voce di partenza è il totale");
-  await chooseControl(page, "category", "9");
-  const stage = await textOf(page.locator("#playground-stage"));
-  assert.ok(stage.includes(billions(sumSpending(latestExecution.year, "initial", "9"))), "la previsione iniziale è quella degli interessi");
-  assert.ok(!stage.includes(billions(sumSpending(latestExecution.year, "initial", null))), "non è più il totale");
-  // Previsione definitiva e pagato stanno nei dettagli della scheda (aaf06e26).
-  await openCardDetails(page, voiceCard(page));
-  const readout = await textOf(page.locator("#playground-readout"));
-  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "definitive", "9"))), "la previsione definitiva è quella degli interessi");
-  assert.ok(readout.includes(billions(sumSpending(latestExecution.year, "paidCompetence", "9"))), "il pagato è quello degli interessi");
-  assert.ok(!readout.includes(billions(AUTHORISED)), "non è più il totale");
+check(run, "PES-20", "domanda 3: le otto differenze più grandi, pagato meno bilancio iniziale, nei due versi; la tabella le ha tutte", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const rows = spendingCategories.map(item => ({ code: item.code, gap: item.paidCompetence - item.initial }));
+  const shown = largestEight(rows);
+  const expected = rows
+    .filter(row => shown.includes(row.code))
+    .sort((a, b) => b.gap - a.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+    .map(row => signedBn(row.gap));
+  const card = page.locator("#categorie");
+  assert.deepEqual(await card.locator(".gap-row-figure").allInnerTexts(), expected);
+  const over = spendingCategories.filter(item => item.paidCompetence > item.definitive).length;
+  const callout = await textOf(card.locator(".card-callout"));
+  assert.match(callout, /bilancio iniziale/);
+  if (over === 0) assert.match(callout, /nessuna delle \d+ categorie ha pagato più della sua autorizzazione definitiva/);
+  await openCardDetails(page, card);
+  await waitForData(page);
+  assert.equal(await card.locator('[data-execution-table="categories"] tbody tr').count(), spendingCategories.length);
+});
+
+check(run, "PES-21", "domanda 4: i titoli I, II e III, senza i prestiti, con riscosso meno previsione definitiva; l'accertato a parte", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const titles = latestRevenue.categories.filter(item => item.code !== REVENUE_EXCLUDED).sort((a, b) => a.code.localeCompare(b.code, "en", { numeric: true }));
+  const card = page.locator("#entrate");
+  const collected = titles.reduce((sum, item) => sum + item.collected, 0);
+  const forecast = titles.reduce((sum, item) => sum + item.definitive, 0);
+  assert.deepEqual(
+    (await card.locator(".bar-row-figure").allInnerTexts()).map(value => value.replace(/\s+/g, " ").trim()),
+    [forecast, collected].map(value => billions(value).replace(/\s+/g, " ").trim())
+  );
+  assert.deepEqual(
+    await card.locator(".gap-row-figure").allInnerTexts(),
+    titles.map(item => signedBn(item.collected - item.definitive))
+  );
+  for (const [index, item] of titles.entries()) {
+    const row = card.locator(".gap-row").nth(index);
+    const zeroSide = item.collected < item.definitive ? "positive" : "negative";
+    assert.equal(
+      await row
+        .locator(`[data-lead-width="exec-rev-${String(index + 1)}-${zeroSide}"]`)
+        .evaluate(node => (node instanceof HTMLElement ? node.style.width : null)),
+      "0%"
+    );
+  }
+  assert.equal(await textOf(card.locator('[data-lead="exec-rev-value"]')), billions(collected));
+  await openCardDetails(page, card);
+  assert.match(await textOf(card.locator('[data-lead="exec-rev-assessed"]')), /^Accertato nel \d{4}: /);
 });
 
 check(
   run,
-  "PES-10",
-  "ogni quota o differenza della scheda voce per voce porta «calcolo del portale»; dove la base è zero la quota è «n.d.»",
+  "PES-22",
+  "domanda 5: IVA e IRPEF sotto la previsione definitiva, otto tipologie nel grafico, tutte nella tabella, che tornano al Titolo I",
   async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    // Le cifre di contorno e la fonte stanno in «Dettagli, metodo e fonte» (D38).
-    await openCardDetails(page, voiceCard(page));
-    const foot = async (): Promise<string> =>
-      `${await textOf(page.locator("#playground-readout"))} ${await textOf(page.locator("[data-playground-answer]"))} ${await textOf(page.locator("#playground-source"))}`;
-    assert.match(await textOf(page.locator("[data-playground-answer]")), /calcolo del portale/);
-    assert.match(await textOf(page.locator("#playground-readout")), /calcolo del portale/);
-    assert.ok((await textOf(page.locator("#playground-source"))).includes("calcol"), "la fonte dice che quota e rimasto sono calcoli del portale");
-    // Una voce e un anno con previsione definitiva a zero: la quota non può essere un numero.
-    const zero = analyses.budgetExecution
-      .flatMap(row => row.categories.map(item => ({ year: row.year, code: item.code, definitive: item.definitive })))
-      .find(item => item.definitive === 0);
-    if (zero === undefined) {
-      // Nessuna base a zero nello snapshot di oggi: si prova solo che non esce mai NaN o Infinity.
-      await chooseControl(page, "category", "13");
-      assert.doesNotMatch(await foot(), BROKEN_WORDS);
-      return;
-    }
-    await chooseControl(page, "year", String(zero.year));
-    await chooseControl(page, "category", zero.code);
-    assert.match(await textOf(page.locator("[data-playground-answer]")), /n\.d\./);
+    const page = await open(PES_PATH);
+    const types = latestRevenue.taxTypes.map(item => ({ code: item.code, label: item.label, gap: item.collected - item.definitive }));
+    const gapOf = (label: string): number =>
+      must(
+        types.find(item => item.label === label),
+        label
+      ).gap;
+    assert.ok(gapOf("Imposta sul valore aggiunto") < 0 && gapOf("Imposta sul reddito delle persone fisiche") < 0);
+    const card = page.locator("#imposte");
+    assert.equal(await card.locator(".gap-row").count(), Math.min(8, types.length));
+    const shown = largestEight(types);
+    const expected = types
+      .filter(item => shown.includes(item.code))
+      .sort((a, b) => a.gap - b.gap || a.code.localeCompare(b.code, "en", { numeric: true }))
+      .map(item => signedBn(item.gap));
+    assert.deepEqual(await card.locator(".gap-row-figure").allInnerTexts(), expected);
+    await openCardDetails(page, card);
+    await waitForData(page);
+    assert.equal(await card.locator('[data-execution-table="taxTypes"] tbody tr').count(), types.length);
+    const title = must(
+      latestRevenue.categories.find(item => item.code === "1"),
+      "Titolo I"
+    );
+    const reconcile = await textOf(card.locator('[data-lead="exec-tax-reconcile"]'));
+    assert.ok(reconcile.includes(Math.round(title.definitive).toLocaleString("it-IT", GROUPED)), reconcile);
   }
 );
 
-check(run, "PES-11", "i collegamenti «apri la pubblicazione» si aprono in una scheda nuova sulla pubblicazione BDAP", async ({ open }) => {
-  const page = await open("/previsto-e-speso");
-  // Le fonti stanno nell'unico «Dettagli, metodo e fonte» di ogni scheda (D38): si aprono prima.
-  for (const card of [spendingCard(page), page.locator("#entrate-finali"), voiceCard(page)]) await openCardDetails(page, card);
-  const links = page.locator("#execution-summary a[data-source-link]");
-  assert.deepEqual(await links.allInnerTexts(), ["apri la pubblicazione sulle spese ↗", "apri la pubblicazione sulle entrate ↗"]);
+check(run, "PES-11", "i CSV originali delle domande si aprono in una scheda nuova sulla pubblicazione BDAP dell'anno letto", async ({ open }) => {
+  const page = await open(PES_PATH);
+  await waitForData(page);
+  const links = page.locator("main a[data-execution-source]");
+  assert.equal(await links.count(), 5);
   for (const link of await links.all()) {
     assert.equal(await link.getAttribute("target"), "_blank");
     assert.match(must(await link.getAttribute("href"), "href"), /^https:\/\/bdap-opendata\.rgs\.mef\.gov\.it\//);
   }
-  const playground = page.locator("#playground-source a");
-  assert.equal(await playground.getAttribute("target"), "_blank");
 });
 
-toConfirm(run, "PES-12", "«previsione definitiva», «impegni», «accertato» portano al vocabolario, e la parola esiste", async ({ open, observe }) => {
-  const page = await open("/previsto-e-speso");
-  const hrefs = await page.locator("#execution-summary a.term-link").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-  observe("collegamenti", hrefs);
-  for (const word of ["previsione-definitiva", "impegno", "accertato"]) {
-    assert.ok(hrefs.includes(`/vocabolario#${word}`), `manca il collegamento a #${word}`);
+check(
+  run,
+  "PES-12",
+  "«previsione definitiva», «impegno», «pagato», «accertato», «riscosso» e «versato» portano al vocabolario, e la parola esiste",
+  async ({ open }) => {
+    const page = await open(PES_PATH);
+    const hrefs = await page.locator("main a.term-link").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
+    const words = ["previsione-definitiva", "impegno", "pagato", "accertato", "riscosso", "versato"];
+    for (const word of words) assert.ok(hrefs.includes(`/vocabolario#${word}`), `manca il collegamento a #${word}`);
+    const glossary = await open("/vocabolario");
+    for (const word of words) assert.equal(await glossary.locator(`[id="${word}"]`).count(), 1, `nel vocabolario non c'è #${word}`);
   }
-  const glossary = await open("/vocabolario");
-  for (const word of ["previsione-definitiva", "impegno", "accertato"]) {
-    assert.equal(await glossary.locator(`[id="${word}"]`).count(), 1, `nel vocabolario non c'è #${word}`);
+);
+
+check(run, "PES-23", "un link della pagina di prima porta alla domanda giusta e l'indirizzo si riscrive", async ({ open }) => {
+  for (const [path, id] of [
+    [`${PES_PATH}#spese-finali`, "pagato"],
+    [`${PES_PATH}#entrate-finali`, "entrate"],
+    [`${PES_PATH}?ambito=entrate&anno=2024`, "entrate"],
+    [`${PES_PATH}?voce=9`, "categorie"]
+  ] as const) {
+    const page = await open(path, { width: 1280, height: HEIGHTS[1280] });
+    await settle(page);
+    const url = new URL(page.url());
+    assert.equal(url.search, "", `${path}: i parametri di prima si tolgono`);
+    assert.equal(url.hash, `#${id}`, path);
   }
 });
 
 check(run, "PES-13", "mai «ha speso» o «ha incassato» detti dell'autorizzato o del previsto", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
-    const page = await open("/previsto-e-speso", { lang });
+    const page = await open(PES_PATH, { lang });
     const text = await pageText(page);
-    assert.doesNotMatch(text, /\bha speso\b|\bha incassato\b|\bhas spent\b|\bhas collected\b|\bspent\b/i, `testo ${lang}`);
-    assert.doesNotMatch(await textOf(page.locator("#execution-answer")), /ha speso/);
+    // «Not money spent» è la distinzione richiesta, non un'affermazione di spesa effettiva.
+    if (lang === "en") assert.match(await textOf(page.locator(".home-source")), /not money spent/);
+    const claims = text.replace(/\bnot money spent\b/g, "");
+    assert.doesNotMatch(claims, /\bha speso\b|\bha incassato\b|\bhas spent\b|\bhas collected\b|\bspent\b/i, `testo ${lang}`);
+    assert.doesNotMatch(text, BROKEN_WORDS, `testo ${lang}`);
   }
 });
 
-// D38: la risposta della scheda delle spese è proprio il rimasto sulla carta; il divieto resta che
-// l'importo non si ripeta dentro la scheda (nota, cifre di contorno, metodo): compare una volta sola.
-check(
-  run,
-  "PES-14",
-  "il rimasto sulla carta compare una volta sola nella scheda delle spese, nella risposta, e non si ripete nei dettagli",
-  async ({ open }) => {
-    const page = await open("/previsto-e-speso");
-    const answer = await textOf(page.locator("#execution-answer"));
-    const unspent = must(must(/: ([\d.,]+)\smld\s€ sono rimasti/.exec(answer), "rimasto sulla carta")[1], "importo");
-    const card = spendingCard(page);
-    await openCardDetails(page, card);
-    assert.ok((await textOf(spendingAnswerFigure(page))).startsWith(unspent), "la risposta della scheda è il rimasto sulla carta");
-    const times = (await textOf(card)).split(unspent).length - 1;
-    assert.equal(times, 1, `${unspent} compare ${times} volte nella scheda delle spese`);
-  }
-);
+check(run, "PES-14", "il non pagato della prima domanda compare una volta sola nella sua scheda", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const card = page.locator("#pagato");
+  await card.locator(":scope > details.card-details > summary").click();
+  const note = await textOf(card.locator('[data-lead="exec-paid-note"]'));
+  const unspent = must(must(/, ([\d.,]+)\smiliardi non risultano pagati/.exec(note), "non pagato")[1], "importo");
+  const times = (await textOf(card)).split(`${unspent}${NBSP}miliardi`).length - 1;
+  assert.equal(times, 1, `${unspent} compare ${String(times)} volte nella scheda`);
+});
 
-// D38: la cifra della scheda delle spese è il rimasto sulla carta («€97.7bn left on paper»).
-check(run, "PES-15", "in inglese a 390 px la cifra della scheda delle spese sta sopra la piega", async ({ open }) => {
-  const page = await open("/previsto-e-speso", { lang: "en" });
-  await scrollToTop(page);
-  const figure = spendingAnswerFigure(page);
-  assert.ok((await figure.count()) > 0, "la cifra della scheda c'è");
-  assert.match(
-    await textOf(spendingCard(page).locator(".playground-answer span").first()),
-    /^Spending, \d{4}:/,
-    "la risposta della scheda è quella delle spese"
-  );
-  assert.match(await textOf(figure), /left on paper$/, "la cifra è il rimasto sulla carta");
-  assert.ok((await bottomOf(figure)) <= PES_HEIGHT, `la cifra della scheda finisce a ${String(await bottomOf(figure))} px, sotto i ${String(PES_HEIGHT)}`);
+check(run, "PES-24", "scarti mai chiamati risparmio, spreco o evasione se non per dire che non lo sono", async ({ open }) => {
+  const page = await open(PES_PATH);
+  const sentences = (await pageText(page)).split(/(?<=[.:;])\s+/).filter(sentence => /risparmi|spreco|evasion/i.test(sentence));
+  for (const sentence of sentences) assert.match(sentence, /\bnon\b/, sentence);
 });
 
 // ─── /debito-pubblico ────────────────────────────────────────────────────────────────────────
+// Sul modello A2 (CLAUDE.md, «Il modello A2»): l'apertura con la risposta, poi quattro domande che si
+// seguono, forma e durata dentro «Altre domande sul debito», il confronto europeo. Frasi, cifre e
+// barre sono già nell'HTML (scripts/build-leads.ts da src/site/debt-model.ts).
 
 const DEB_PATH = "/debito-pubblico";
-const LATEST_INFLATION_YEAR = inflation.latestYear;
-
-function debtRow(year: number): DebtSnapshot["stock"][number] {
-  return must(
-    debt.stock.find(row => row.year === year),
-    `debt.stock ${year}`
-  );
-}
-
-// Quanto vale un euro di quell'anno in euro di oggi (indice ISTAT); null dove l'indice non arriva.
-function revaluation(year: number): number | null {
-  const base = inflation.index[String(LATEST_INFLATION_YEAR)];
-  const at = inflation.index[String(year)];
-  return base === undefined || at === undefined ? null : base / at;
-}
-
-function stockCard(page: Page): Locator {
-  return page.locator("#debt-playground");
-}
+const FIRST_DEBT = must(debt.stock[0], "primo anno dello stock");
+const LATEST_INTEREST = must(debt.interest.at(-1), "ultimo anno degli interessi");
+const LATEST_STATE_INTEREST = must(stateAccount.series.filter(row => row.actual.interestSpending > 0).at(-1), "ultimo anno degli interessi autorizzati");
+const HOLDER_KEYS = ["centralBank", "otherBanks", "otherFinancial", "householdsOther", "nonFinancialCorp", "restOfWorld"] as const;
+const LATEST_HOLDERS = must(debt.holders.at(-1), "ultimo anno dei detentori");
 
 // «137,1%» come lo scrive il sito.
 function percent(value: number): string {
   return `${num(value, 1)}%`;
-}
-
-// Sceglie un anno da «Tutti gli anni ▾»: con D38 la fila degli anni non c'è più e l'unico comando
-// dell'anno sta dentro «Dettagli, metodo e fonte», che si apre se serve.
-async function pickYear(page: Page, card: Locator, year: number): Promise<void> {
-  const all = card.locator("[data-all-years]").first();
-  if (!(await all.isVisible())) await openCardDetails(page, card);
-  await all.click();
-  await card.locator(`.year-picker:visible .year-chip[data-year="${year}"]`).click();
-  await settle(page);
-}
-
-// La cifra grande della scheda dello stock, come la scrive il sito: dal primo anno del grafico all'anno
-// scelto, la variazione della quota sul PIL in punti; scelto il primo anno, la quota di quell'anno.
-function stockFigure(year: number): readonly string[] {
-  const first = must(
-    debt.stock.find(row => Number.isFinite(row.gdpShare)),
-    "primo anno del debito"
-  );
-  if (year === first.year) return [`${year}, debito in % del PIL`, percent(debtRow(year).gdpShare)];
-  const delta = Number((debtRow(year).gdpShare - first.gdpShare).toFixed(1));
-  const sign = delta > 0 ? "+" : delta < 0 ? MINUS : "";
-  return [`Dal ${first.year} al ${year}, debito in % del PIL`, `${sign}${num(Math.abs(delta), 1)}\u00a0punti`];
-}
-
-// Le cifre di contorno di una scheda, dentro «Dettagli, metodo e fonte» (lo apre se serve).
-async function readoutOf(page: Page, card: Locator): Promise<string> {
-  await openCardDetails(page, card);
-  return textOf(card.locator(".playground-readout").first());
-}
-
-// La cifra grande di una scheda: il testo di .playground-answer (anno, cifra, nota), a righe.
-async function bigFigure(card: Locator): Promise<readonly string[]> {
-  const raw = await card.locator("[data-playground-answer]").first().innerText();
-  return raw
-    .split("\n")
-    .map(line => line.trim())
-    .filter(line => line !== "");
-}
-
-async function clickChart(page: Page, chart: Locator, fractionX: number, fractionY = 0.5): Promise<void> {
-  await chart.scrollIntoViewIfNeeded();
-  const box = must(await chart.boundingBox(), "il riquadro del grafico");
-  await page.mouse.click(box.x + box.width * fractionX, box.y + box.height * fractionY);
-  await settle(page);
 }
 
 async function dragChart(page: Page, chart: Locator, fromX: number, toX: number): Promise<void> {
@@ -495,454 +416,219 @@ async function dragChart(page: Page, chart: Locator, fromX: number, toX: number)
   await settle(page);
 }
 
+// I nomi delle righe di un elenco di barre, nell'ordine della pagina.
+async function rowNames(list: Locator): Promise<readonly string[]> {
+  return list.locator(".bar-row-name").evaluateAll(names => names.map(name => name.textContent.trim()));
+}
+
 check(run, "DEB-01", "l'h1 è «Quanto debito abbiamo e chi lo possiede?»", async ({ open }) => {
   const page = await open(DEB_PATH);
   assert.equal((await firstScreen(page)).h1, "Quanto debito abbiamo e chi lo possiede?");
 });
 
-check(
-  run,
-  "DEB-02",
-  "la prima frase dà l'importo e poi la quota sul PIL dell'ultimo anno, come pubblicata anche con «In euro di oggi» acceso",
-  async ({ open }) => {
-    const expected = `A fine ${LATEST_DEBT.year} il debito pubblico italiano vale ${billions(LATEST_DEBT.euro)}, il ${percent(LATEST_DEBT.gdpShare)} del PIL.`;
-    const plain = await open(DEB_PATH);
-    assert.equal(await textOf(plain.locator("#debito-intro-answer")), expected);
-    const revalued = await open(`${DEB_PATH}?euro=oggi`);
-    // D38: il commutatore è uno per pagina, nell'apertura (#value-mode-switch).
-    assert.equal(await euroSwitchChecked(valueSwitch(revalued)), "true", "la pagina si apre in euro di oggi");
-    assert.equal(await textOf(revalued.locator("#debito-intro-answer")), expected, "la frase resta come pubblicata");
-  }
-);
+check(run, "DEB-02", "la prima frase dice l'importo e la quota sul PIL dell'ultimo anno, come pubblicati", async ({ open }) => {
+  const page = await open(DEB_PATH);
+  const expected = `A fine ${LATEST_DEBT.year} il debito pubblico italiano vale ${billions(LATEST_DEBT.euro)}, il ${percent(LATEST_DEBT.gdpShare)} del PIL.`;
+  assert.equal(await textOf(page.locator("#debito-intro-answer")), expected);
+});
 
 check(run, "DEB-03", "subito dopo la frase il PIL è spiegato fra parentesi («prodotto interno lordo»)", async ({ open }) => {
   const page = await open(DEB_PATH);
-  const paragraph = page.locator("#debito-intro-answer").locator("xpath=..");
-  const text = await textOf(paragraph);
-  const after = text.slice(text.indexOf("del PIL.") + "del PIL.".length).trim();
-  assert.match(after, /^Il PIL \(prodotto interno lordo\)/);
+  assert.match(await textOf(page.locator("#debito .home-source")), /PIL \(prodotto interno lordo\)/);
 });
 
-// La prima schermata secondo il design system (03-page-anatomy): titolo, frase e l'inizio della risposta
-// sopra la piega; del grafico basta l'inizio. Con D38 l'anno si sceglie sul grafico: fra la cifra e il
-// grafico non c'è più la fila degli anni, e «Tutti gli anni ▾» sta dentro «Dettagli, metodo e fonte».
-check(
-  run,
-  "DEB-04",
-  "a 390×844 si vedono h1, frase, cifra della prima scheda e l'inizio del grafico; fra la cifra e il grafico nessun comando dell'anno, e prima della frase nessun comando",
-  async ({ open }) => {
-    const page = await open(DEB_PATH);
-    const screen = await firstScreen(page);
-    assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "titolo e frase nella prima schermata");
-    assert.deepEqual(screen.controlsBeforeAnswer, [], "nessun comando prima della frase");
-    const figure = must(await page.locator("#debt-playground [data-playground-answer] b").first().boundingBox(), "la cifra della prima scheda");
-    assert.ok(figure.y + figure.height <= FIRST_SCREEN.height, `la cifra della prima scheda finisce a ${Math.round(figure.y + figure.height)} px`);
-    const chart = must(await page.locator("#debt-playground-stage .stage-echart").boundingBox(), "il grafico");
-    assert.ok(chart.y < FIRST_SCREEN.height, `il grafico parte a ${Math.round(chart.y)} px, fuori dalla prima schermata`);
-    const loose = await page
-      .locator("#debt-playground :is([data-all-years], .year-chip, [data-compare-start])")
-      .evaluateAll(list => list.filter(element => element.closest("details.card-details") === null).length);
-    assert.equal(loose, 0, "i comandi dell'anno stanno dentro «Dettagli, metodo e fonte»");
-  }
-);
+check(run, "DEB-04", "a 390 px il primo schermo ha h1 e frase, e prima della frase nessun comando", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 390, height: HEIGHTS[390] });
+  const screen = await firstScreen(page);
+  assert.equal(screen.h1, "Quanto debito abbiamo e chi lo possiede?");
+  const sentence = must(await page.locator("#debito-intro-answer").boundingBox(), "la frase");
+  assert.ok(sentence.y + sentence.height <= FIRST_SCREEN.height, "la frase sta nel primo schermo");
+  const controlsBefore = await page.evaluate(() => {
+    const sentenceNode = document.getElementById("debito-intro-answer");
+    if (!sentenceNode) return -1;
+    return [...document.querySelectorAll("main button, main select, main input")].filter(
+      control => control.compareDocumentPosition(sentenceNode) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).length;
+  });
+  assert.equal(controlsBefore, 0, "nessun comando prima della frase");
+});
 
-// D38: tre schede in vista; forma e durata del debito stanno insieme dietro un solo «Altre domande sul
-// debito», chiuso.
 check(
   run,
   "DEB-05",
-  "in ordine: stock, interessi, detentori, «Altre domande sul debito» chiuso, confronto europeo, poi «Continua» e le altre domande",
+  "in ordine: le quattro domande, «Altre domande sul debito» chiuso, il confronto europeo, poi le altre domande del gruppo",
   async ({ open }) => {
-    const page = await open(DEB_PATH);
-    // «Continua» sta dentro il blocco «Dove andare adesso» (.related-questions), dopo il suo inizio.
-    const order = ["#debt-playground", "#debt-interest", "#debt-holders", "#debt-more", "#confronto-europeo", ".related-questions", ".next-chapter"];
-    const absolute = await page.evaluate(
-      selectors => selectors.map(selector => ([...document.querySelectorAll(selector)].at(-1)?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY),
-      order
+    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const order = [
+      "#quanto-debito",
+      "#sempre-cosi",
+      "#chi-lo-detiene",
+      "#interessi",
+      "#debt-more",
+      "#confronto-europeo",
+      ".related-questions",
+      ".next-chapter"
+    ];
+    const tops = await Promise.all(order.map(async selector => must(await page.locator(selector).first().boundingBox(), selector).y));
+    assert.deepEqual(
+      tops,
+      [...tops].sort((left, right) => left - right),
+      `in ordine: ${order.join(", ")}`
     );
-    for (let index = 1; index < absolute.length; index += 1) {
-      assert.ok(
-        must(absolute[index], "posizione") > must(absolute[index - 1], "posizione"),
-        `${must(order[index], "selettore")} deve venire dopo ${must(order[index - 1], "selettore")}`
-      );
-    }
+    const questions = await page.locator("main :is(#quanto-debito, .thread-step) > h2").evaluateAll(list => list.map(node => node.textContent.trim()));
+    assert.deepEqual(questions, ["Quanto debito abbiamo?", "È sempre stato così?", "Chi detiene il debito?", "Quanto costano gli interessi?"]);
+    const steps = await page.locator("main .thread-question").evaluateAll(list => list.map(node => node.textContent.trim()));
+    assert.deepEqual(steps, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
     const more = page.locator("#debt-more");
     assert.equal(await more.evaluate(details => details instanceof HTMLDetailsElement && details.open), false, "«Altre domande sul debito» parte chiuso");
     assert.equal(await textOf(more.locator("> summary")), "Altre domande sul debito");
-    assert.deepEqual(
-      (await more.locator("article h2").allTextContents()).map(normalizeText),
-      ["In che forma è il debito?", "Con quale durata è emesso il debito?"],
-      "dentro, le due domande su forma e durata"
-    );
-    // Il capitolo europeo non ha più un'apertura propria (integrazione aaf06e26): la sua sola domanda è quella della scheda.
-    assert.equal(await textOf(page.locator("#confronto-europeo h2").first()), "Dove si colloca l’Italia?");
-    assert.equal(await textOf(page.locator("#debt-playground h2")), "Quanto è grande il debito?");
-    assert.equal(await textOf(page.locator("#debt-interest h2")), "Quanto ci costano gli interessi?");
-    assert.equal(await textOf(page.locator("#debt-holders h2")), "Chi possiede il debito?");
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 1, "una scheda scura sola");
   }
 );
 
-// D38: la scheda dello stock disegna una linea sola, la quota sul PIL; l'interruttore «In euro / In %
-// del PIL» non c'è più e il debito in euro dello stesso anno è una cifra di contorno nei dettagli.
-check(
-  run,
-  "DEB-06",
-  "la scheda dello stock disegna solo la quota sul PIL; nei dettagli c'è il debito in euro dello stesso anno, che segue l'anno scelto",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const card = stockCard(page);
-    const chart = card.locator(".stage-echart");
-    assert.equal(await card.locator("[data-stage-value]").count(), 0, "nessun interruttore della misura");
-    assert.equal(await chart.getAttribute("aria-valuetext"), `${LATEST_DEBT.year}: ${percent(LATEST_DEBT.gdpShare)}`);
-    assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(LATEST_DEBT.year));
-    assert.ok(
-      (await readoutOf(page, card)).includes(`In euro, ${LATEST_DEBT.year} ${billions(LATEST_DEBT.euro)}`),
-      "nei dettagli c'è il debito in euro dello stesso anno"
-    );
-    await pickYear(page, card, 2000);
-    assert.equal(await chart.getAttribute("aria-valuetext"), `2000: ${percent(debtRow(2000).gdpShare)}`, "il grafico segue l'anno scelto");
-    assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000));
-    assert.ok((await readoutOf(page, card)).includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli seguono l'anno scelto");
-  }
-);
-
-check(run, "DEB-07", "scegliere un anno da «Tutti gli anni», dal grafico o dalla tastiera porta la cifra grande a quell'anno", async ({ open }) => {
+check(run, "DEB-06", "domanda 1: lo stock in euro, poi Italia e UE-27 in % del PIL sulla stessa scala, dello stesso anno", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = stockCard(page);
-  const chart = card.locator(".stage-echart");
-  await pickYear(page, card, 2023);
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2023), "«Tutti gli anni»");
-  assert.equal(await card.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2023");
-  await pickYear(page, card, 2000);
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000), "un anno lontano dall'elenco di tutti gli anni");
-  assert.equal(await card.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2000");
-  await clickChart(page, chart, 0.5);
-  const clicked = Number(must(must(/^(\d{4}): /.exec(must(await chart.getAttribute("aria-valuetext"), "aria-valuetext")), "anno")[1], "anno"));
-  assert.notEqual(clicked, 2000, "il clic sul grafico sceglie un altro anno");
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(clicked), "clic sul grafico");
-  await chart.focus();
-  await page.keyboard.press("ArrowLeft");
-  await settle(page);
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(clicked - 1), "freccia sinistra: un anno prima");
-  await page.keyboard.press("ArrowRight");
-  await settle(page);
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(clicked), "freccia destra: un anno dopo");
+  const card = page.locator("#quanto-debito");
+  assert.equal(await textOf(card.locator('[data-lead="debt-stock-value"]')), billions(LATEST_DEBT.euro));
+  assert.equal(await textOf(card.locator('[data-lead="debt-stock-label"]')), `Debito pubblico a fine ${LATEST_DEBT.year}`);
+  assert.deepEqual(await rowNames(card.locator(".answer-bars")), ["Italia", "UE-27"]);
+  assert.equal(await textOf(card.locator('[data-lead="debt-ratio-1-value"]')), percent(LATEST_DEBT.gdpShare));
+  assert.match(await textOf(card.locator('[data-lead="debt-ratio-title"]')), new RegExp(`${LATEST_DEBT.year}$`), "il confronto è dell'anno dello stock");
+  const widths = await card.locator(".bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
+  const track = must(await card.locator(".bar-row-track").first().boundingBox(), "la riga").width;
+  assert.ok(Math.abs(Math.max(...widths) - track) <= 1, "la barra più lunga riempie la riga: la stessa scala per le due");
 });
 
-check(
-  run,
-  "DEB-07",
-  "trascinare da un anno a un altro apre il confronto, Maiusc+frecce lo allargano, Esc lo chiude; «Confronta due anni» ha i menu Da e A",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const card = stockCard(page);
-    const chart = card.locator(".stage-echart");
-    const panel = card.locator(".timeline-compare");
-    await dragChart(page, chart, 0.2, 0.7);
-    assert.equal(await panel.isVisible(), true, "il pannello del confronto compare");
-    const text = await textOf(panel);
-    const range = must(/^(\d{4}) → (\d{4})/.exec(text), `«anno → anno» in «${text}»`);
-    const from = Number(range[1]);
-    const to = Number(range[2]);
-    const points = (to === from ? 0 : debtRow(to).gdpShare - debtRow(from).gdpShare).toFixed(1).replace(".", ",").replace("-", MINUS);
-    assert.ok(
-      text.includes(`${Number(points.replace(MINUS, "-").replace(",", ".")) > 0 ? "+" : ""}${points}`) || text.includes(points),
-      `la differenza in punti (${points}) è nel pannello: ${text}`
-    );
-    await chart.focus();
-    await page.keyboard.press("Shift+ArrowRight");
-    await settle(page);
-    assert.notEqual(await textOf(panel), text, "Maiusc+freccia cambia l'intervallo");
-    await page.keyboard.press("Escape");
-    await settle(page);
-    assert.equal(await panel.isVisible(), false, "Esc chiude il confronto");
-    await startCompare(card);
-    await settle(page);
-    assert.equal(await card.locator("[data-compare-from]").isVisible(), true, "compare il menu Da");
-    assert.equal(await card.locator("[data-compare-to]").isVisible(), true, "compare il menu A");
-    assert.equal(await panel.isVisible(), true, "il confronto parte");
-    await card.locator("[data-compare-exit]").click();
-    await settle(page);
-    assert.equal(await panel.isVisible(), false, "«Esci dal confronto» lo toglie");
-  }
-);
+check(run, "DEB-07", "domanda 2: la scheda scura dice primo e ultimo anno e il salto più grande della quota, e disegna due grafici", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+  const card = page.locator("#sempre-cosi .analysis-card-dark");
+  const sentence = await textOf(card.locator('[data-lead="debt-history-answer"]'));
+  assert.ok(sentence.includes(billions(FIRST_DEBT.euro)) && sentence.includes(billions(LATEST_DEBT.euro)), sentence);
+  assert.ok(sentence.includes(percent(FIRST_DEBT.gdpShare)) && sentence.includes(percent(LATEST_DEBT.gdpShare)), sentence);
+  const steps = debt.stock.slice(1).map((row, at) => ({ year: row.year, change: row.gdpShare - must(debt.stock[at], "anno prima").gdpShare }));
+  const largest = steps.reduce((best, step) => (Math.abs(step.change) > Math.abs(best.change) ? step : best));
+  assert.ok(sentence.includes(`nel ${largest.year}:`), `il salto più grande è del ${largest.year}: ${sentence}`);
+  for (const id of ["#debt-history-euro", "#debt-history-ratio"]) assert.ok((await card.locator(`${id} :is(svg, canvas)`).count()) > 0, `${id} disegnato`);
+});
 
-check(run, "DEB-07", "a 390 px la finestra «Tutti gli anni» sceglie un anno e gli euro dei dettagli seguono", async ({ open }) => {
+check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti gli anni dello snapshot, con gli stessi valori", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+  const panel = page.locator("#debt-history-ratio").locator("xpath=..");
+  await panel.locator("> details > summary").click();
+  await settle(page);
+  const rows = await panel.locator("table tbody tr").evaluateAll(list => list.map(row => row.textContent.replace(/\s+/g, " ").trim()));
+  assert.equal(rows.length, debt.stock.length, "un anno per riga");
+  for (const row of debt.stock)
+    assert.ok(
+      rows.some(line => line.includes(String(row.year)) && line.includes(num(row.gdpShare, 1))),
+      `${row.year} con ${num(row.gdpShare, 1)}`
+    );
+});
+
+check(run, "DEB-12", "domanda 3: sei gruppi dal più grande, quota e importo per riga; una riga aperta dice chi ci sta dentro", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+  const card = page.locator("#chi-lo-detiene");
+  const total = must(
+    debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
+    "totale ufficiale dei detentori"
+  ).euro;
+  const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
+  const top = must(sorted[0], "gruppo più grande");
+  assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), billions(LATEST_HOLDERS[top]));
+  const figures = await card.locator(".bar-row-figure").evaluateAll(list => list.map(node => node.textContent.trim()));
+  assert.equal(figures.length, 7);
+  assert.equal(figures[0], billions(total));
+  await assertComposition(
+    card.locator(".bar-rows"),
+    total,
+    sorted.map(key => LATEST_HOLDERS[key])
+  );
+  sorted.forEach((key, at) => {
+    assert.equal(figures[at + 1], `${percent((LATEST_HOLDERS[key] / total) * 100)} · ${billions(LATEST_HOLDERS[key])}`, key);
+  });
+  const row = card.locator("details.bar-row-more").first();
+  await row.locator("> summary").click();
+  assert.equal(await row.evaluate(details => details instanceof HTMLDetailsElement && details.open), true, "la riga si apre");
+  assert.ok((await textOf(row.locator(".bar-row-official"))).length > 20, "la riga aperta dice chi ci sta dentro");
+});
+
+check(run, "DEB-13", "domanda 4: gli interessi di tutta la PA (Eurostat) e, separati, quelli autorizzati dallo Stato, mai sottratti", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+  const card = page.locator("#interessi");
+  assert.equal(await textOf(card.locator('[data-lead="debt-interest-value"]')), billions(LATEST_INTEREST.euro));
+  const note = await textOf(card.locator('[data-lead="debt-interest-state"]'));
+  assert.ok(note.includes(billions(LATEST_STATE_INTEREST.actual.interestSpending)), note);
+  assert.match(note, /non un pagamento/);
+  assert.match(note, /non si sottraggono/);
+  for (const id of ["#debt-interest-pa", "#debt-interest-state"]) assert.ok((await card.locator(`${id} :is(svg, canvas)`).count()) > 0, `${id} disegnato`);
+  const difference = billions(LATEST_STATE_INTEREST.actual.interestSpending - LATEST_INTEREST.euro);
+  assert.ok(!(await pageText(page)).includes(difference), `nessuna differenza fra le due cifre (${difference})`);
+});
+
+check(run, "DEB-14", "aperto «Altre domande sul debito»: la forma dalla più grande, la durata in ordine di durata", async ({ open }) => {
+  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+  await page.locator("#debt-more > summary").click();
+  await settle(page);
+  assert.match(await textOf(page.locator("#debt-instruments h3")), /^In che forma è il debito\?/);
+  assert.match(await textOf(page.locator("#debt-maturity h3")), /^Con quale durata è emesso il debito\?/);
+  assert.equal(await page.locator("#debt-instruments .bar-row").count(), 4);
+  const instruments = must(debt.instruments.at(-1), "strumenti");
+  const maturity = must(debt.maturity.at(-1), "durate");
+  const totalFor = (year: number): number =>
+    must(
+      debt.compositionTotals.find(row => row.year === year),
+      "totale composizione"
+    ).euro;
+  await assertComposition(
+    page.locator("#debt-instruments .bar-rows"),
+    totalFor(instruments.year),
+    [instruments.securities, instruments.loans, instruments.currencyDeposits].sort((a, b) => b - a)
+  );
+  await assertComposition(page.locator("#debt-maturity .bar-rows"), totalFor(maturity.year), [
+    maturity.upTo1,
+    maturity.y1to5,
+    maturity.y5to10,
+    maturity.y10to30,
+    maturity.over30
+  ]);
+  assert.deepEqual(await rowNames(page.locator("#debt-maturity")), [
+    "Totale per durata all’emissione",
+    "Fino a 1 anno",
+    "1-5 anni",
+    "5-10 anni",
+    "10-30 anni",
+    "Oltre 30 anni"
+  ]);
+});
+
+check(run, "DEB-15", "tutte le cifre sono come pubblicate: nessun «Come pubblicato / Rivalutato a oggi» sulla pagina", async ({ open }) => {
   const page = await open(DEB_PATH);
-  const card = stockCard(page);
-  await pickYear(page, card, 2000);
-  assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000));
-  assert.equal(await card.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2000");
-  assert.ok((await readoutOf(page, card)).includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), "gli euro dei dettagli sono dell'anno scelto");
+  assert.equal(await page.locator("main #value-mode-switch, main [data-value-mode]").count(), 0);
 });
 
-// Con D38 il commutatore «Come pubblicato / Rivalutato a oggi» è uno per pagina, nell'apertura.
-async function openRealStock(open: (path: string, options?: OpenOptions) => Promise<Page>): Promise<{ page: Page; card: Locator }> {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  await toggleEuroSwitch(valueSwitch(page));
+check(run, "DEB-17", "un link della pagina di prima (?scene=holders&anno=2021&voce=…) porta alla domanda dei detentori", async ({ open }) => {
+  const page = await open(`${DEB_PATH}?scene=holders&anno=2021&voce=householdsOther`, { width: 1280, height: HEIGHTS[1280] });
   await settle(page);
-  assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", "«Rivalutato a oggi» scelto");
-  return { page, card: stockCard(page) };
-}
+  const url = new URL(page.url());
+  assert.equal(url.search, "", "i parametri di prima si tolgono");
+  assert.equal(url.hash, "#chi-lo-detiene");
+  const top = await page.locator("#chi-lo-detiene").evaluate(element => element.getBoundingClientRect().top);
+  assert.ok(top >= 0 && top < 200, `la domanda è in cima allo schermo (${String(top)} px)`);
+});
 
-check(
-  run,
-  "DEB-10",
-  "con «Rivalutato a oggi» scelto la quota del 2000 resta uguale e il debito in euro del 2000 resta come pubblicato, e lo dice",
-  async ({ open }) => {
-    const { page, card } = await openRealStock(open);
-    await pickYear(page, card, 2000);
-    assert.deepEqual((await bigFigure(card)).slice(0, 2), stockFigure(2000), "la quota non cambia con la rivalutazione");
-    const readout = await readoutOf(page, card);
-    assert.ok(readout.includes(`In euro, 2000 ${billions(debtRow(2000).euro)}`), `la cifra è quella pubblicata: ${readout}`);
-    assert.match(readout, /euro come pubblicati dalla fonte/);
-  }
-);
-
-check(
-  run,
-  "DEB-12",
-  "nella scheda degli interessi: «Tutti gli anni», e con «Rivalutato a oggi» scelto la cifra grande rivalutata e quella pubblicata nei dettagli",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const card = page.locator("#debt-interest");
-    await toggleEuroSwitch(valueSwitch(page));
-    await settle(page);
-    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true");
-    await pickYear(page, card, 2023);
-    const row = must(
-      stateAccount.series.find(item => item.year === 2023),
-      "state-account 2023"
-    );
-    const nominal = row.actual.interestSpending;
-    const factor = must(revaluation(2023), "fattore 2023");
-    const big = await bigFigure(card);
-    assert.deepEqual(
-      big.slice(0, 2),
-      ["2023, spesa per interessi nel bilancio dello Stato", billions(nominal * factor)],
-      `la cifra rivalutata ${billions(nominal * factor)} è la cifra grande`
-    );
-    assert.match(must(big[2], "la nota della cifra"), /rivalutati a oggi/, "la nota dice che è rivalutata");
-    assert.ok((await readoutOf(page, card)).includes(`Come pubblicato: ${billions(nominal)}`), "la cifra come pubblicata sta nei dettagli");
-    await dragChart(page, card.locator(".stage-echart"), 0.3, 0.8);
-    assert.equal(await card.locator(".timeline-compare").isVisible(), true, "il trascinamento apre il confronto");
-  }
-);
-
-// D38: la scheda degli interessi non ha più l'interruttore «In euro / In % delle spese finali» né la
-// riga del saldo primario; la quota sulle spese finali è una cifra di contorno nei dettagli.
-check(
-  run,
-  "DEB-13",
-  "la quota degli interessi sulle spese finali sta nei dettagli, detta calcolo del portale; nessun interruttore della misura",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const card = page.locator("#debt-interest");
-    const latest = must(stateAccount.series.at(-1), "state-account");
-    const share = (100 * latest.actual.interestSpending) / latest.actual.finalSpending;
-    assert.equal(await card.locator('[data-stage-key="unit"]').count(), 0, "nessun interruttore della misura");
-    assert.deepEqual((await bigFigure(card)).slice(0, 2), [
-      `${latest.year}, spesa per interessi nel bilancio dello Stato`,
-      billions(latest.actual.interestSpending)
-    ]);
-    const cell = card.locator(".playground-readout > div", { has: page.locator("span", { hasText: `Sulle spese finali, ${latest.year}` }) });
-    await openCardDetails(page, card);
-    assert.equal(await textOf(cell.locator("b")), percent(share), "la quota sulle spese finali");
-    assert.match(await textOf(cell.locator("small")), /calcolo del portale/);
-  }
-);
-
-// D38: le scomposizioni sono un elenco solo; ogni riga è un pulsante con nome, barra e «% · €» sulla
-// stessa riga. Toccare una riga ne mette il dettaglio in testa a «Dettagli, metodo e fonte».
-async function rowEntry(card: Locator, key: string): Promise<{ label: string; button: Locator }> {
-  const button = card.locator(`button.bar-row[data-stage-key="slice"][data-stage-value="${key}"]`);
-  return { label: normalizeText(must(await button.locator(".bar-row-name").textContent(), `etichetta di ${key}`)), button };
-}
-
-// Il dettaglio della riga scelta: la prima cifra dei dettagli.
-function rowDetail(card: Locator): Locator {
-  return card.locator(".playground-readout > div").first();
-}
-
-async function detailsOpen(card: Locator): Promise<boolean> {
-  return card
-    .locator("details.card-details")
-    .first()
-    .evaluate(details => details instanceof HTMLDetailsElement && details.open);
-}
-
-const HOLDERS_LATEST = must(debt.holders.at(-1), "debt.holders");
-const HOLDER_KEYS = ["restOfWorld", "otherBanks", "centralBank", "householdsOther", "otherFinancial", "nonFinancialCorp"] as const;
-
-check(
-  run,
-  "DEB-14",
-  "toccare una riga dei detentori (nome o barra) la sceglie e mette nei dettagli la voce con la sua quota e i suoi euro",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-    const card = page.locator("#debt-holders");
-    const total = debtRow(HOLDERS_LATEST.year).euro;
-    for (const key of HOLDER_KEYS) {
-      const { label, button } = await rowEntry(card, key);
-      const value = HOLDERS_LATEST[key];
-      const share = percent((100 * value) / total);
-      assert.equal(await textOf(button.locator(".bar-row-figure")), `${share} · ${billions(value)}`, `${key}: «% · €» sulla stessa riga`);
-      await button.click();
-      await settle(page);
-      assert.equal(await button.getAttribute("aria-pressed"), "true");
-      assert.equal(await detailsOpen(card), true, `${key}: i dettagli si aprono`);
-      assert.equal(await textOf(rowDetail(card).locator("span")), `${label}, ${HOLDERS_LATEST.year}`, key);
-      assert.equal(await textOf(rowDetail(card).locator("b")), share, `${key}: quota`);
-      const note = await textOf(rowDetail(card).locator("small"));
-      assert.ok(note.startsWith(billions(value)), `${key}: «${note}» deve cominciare con «${billions(value)}»`);
-    }
-    // La barra della riga, non il suo nome.
-    const { label, button } = await rowEntry(card, "otherBanks");
-    await button.locator(".bar-row-track").click();
-    await settle(page);
-    assert.equal(await button.getAttribute("aria-pressed"), "true", "toccare la barra sceglie la sua voce");
-    assert.equal(await textOf(rowDetail(card).locator("span")), `${label}, ${HOLDERS_LATEST.year}`, "il dettaglio è la voce toccata");
-  }
-);
-
-check(run, "DEB-15", "con una voce scelta, cambiare anno lascia la voce quella scelta", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#debt-holders");
-  const { label, button } = await rowEntry(card, "householdsOther");
-  await button.click();
+check(run, "DEB-17", "?scene=maturity apre «Altre domande sul debito» e porta alla durata", async ({ open }) => {
+  const page = await open(`${DEB_PATH}?scene=maturity`, { width: 1280, height: HEIGHTS[1280] });
   await settle(page);
-  await pickYear(page, card, 2023);
-  assert.equal(await button.getAttribute("aria-pressed"), "true", "la voce resta scelta");
-  assert.equal(await textOf(rowDetail(card).locator("span")), `${label}, 2023`);
   assert.equal(
-    await textOf(rowDetail(card).locator("b")),
-    percent(
-      (100 *
-        must(
-          debt.holders.find(row => row.year === 2023),
-          "holders 2023"
-        ).householdsOther) /
-        debtRow(2023).euro
-    )
+    await page.locator("#debt-more").evaluate(details => details instanceof HTMLDetailsElement && details.open),
+    true,
+    "«Altre domande sul debito» si apre"
   );
+  // scrollY è arrotondato al pixel dal browser: un bordo a 4204,65625 arriva a −0,34375.
+  // Confrontiamo coordinate alla stessa precisione, senza cambiare la posizione attesa.
+  const top = await page.locator("#debt-maturity").evaluate(element => Math.round(element.getBoundingClientRect().top));
+  assert.ok(top >= 0 && top < 200, `la durata è in cima allo schermo (${String(top)} px)`);
 });
-
-// D38: forma e durata del debito stanno dietro «Altre domande sul debito» (#debt-more), chiuso.
-for (const scene of ["instruments", "maturity"] as const) {
-  check(
-    run,
-    "DEB-16",
-    `aperto «Altre domande sul debito», la scheda «${scene}» si disegna alla larghezza giusta e funziona come i detentori`,
-    async ({ open }) => {
-      const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-      await page.locator("#debt-more > summary").click();
-      await settle(page);
-      const card = page.locator(`#debt-${scene}`);
-      assert.equal(await card.isVisible(), true, "la scheda si vede");
-      const rows = card.locator('button.bar-row[data-stage-key="slice"]');
-      assert.ok((await rows.count()) >= 3, "ci sono le voci");
-      const widths = await rows.locator(".bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
-      assert.ok(
-        widths.some(width => width > 20),
-        `le barre non sono a larghezza zero (${widths.map(width => Math.round(width)).join(", ")})`
-      );
-      const second = rows.nth(1);
-      const label = normalizeText(must(await second.locator(".bar-row-name").textContent(), "etichetta"));
-      await second.click();
-      await settle(page);
-      assert.equal(await second.getAttribute("aria-pressed"), "true");
-      assert.ok((await textOf(rowDetail(card).locator("span"))).startsWith(label), "il dettaglio è la voce scelta");
-      await pickYear(page, card, 2023);
-      assert.equal(await second.getAttribute("aria-pressed"), "true", "la voce resta dopo il cambio di anno");
-      assert.ok((await textOf(rowDetail(card).locator("span"))).endsWith("2023"), "il dettaglio è dell'anno scelto");
-    }
-  );
-}
-
-// Lo scorrimento verso la scheda è morbido (html { scroll-behavior: smooth }) e dura più di un'attesa
-// fissa: si aspetta che scrollY resti fermo per dieci fotogrammi di fila (al più 5 s).
-async function waitForScrollEnd(page: Page): Promise<void> {
-  await page.evaluate(
-    async () =>
-      new Promise<void>(resolve => {
-        const started = performance.now();
-        let last = window.scrollY;
-        let still = 0;
-        const tick = (): void => {
-          still = window.scrollY === last ? still + 1 : 0;
-          last = window.scrollY;
-          if (still >= 10 || performance.now() - started > 5000) resolve();
-          else requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      })
-  );
-}
-
-// DEB-17 (era un DIFETTO NOTO, corretto con la #45): la scheda deve essere al suo posto a ogni apertura,
-// non solo di solito; il controllo apre l'indirizzo quattro volte.
-const DEB_DEEP_LINK_TRIES = 4;
-
-// Il testo di un elemento anche dentro un «Dettagli» chiuso (innerText lì è vuoto).
-async function contentOf(locator: Locator): Promise<string> {
-  return normalizeText(must(await locator.textContent(), "testo"));
-}
-
-check(run, "DEB-17", "?scene=holders&anno=2021&voce=householdsOther scorre ai detentori con quell'anno e quella voce, a ogni apertura", async ({ open }) => {
-  for (let attempt = 1; attempt <= DEB_DEEP_LINK_TRIES; attempt += 1) {
-    const page = await open(`${DEB_PATH}?scene=holders&anno=2021&voce=householdsOther`, { width: 1280, height: HEIGHTS[1280] });
-    const card = page.locator("#debt-holders");
-    await page.waitForTimeout(300);
-    await waitForScrollEnd(page);
-    const top = await card.evaluate(element => element.getBoundingClientRect().top);
-    assert.ok(Math.abs(top - 96) <= 24, `apertura ${attempt}: il bordo superiore della scheda sta a circa 96 px (è a ${Math.round(top)})`);
-    const { label, button } = await rowEntry(card, "householdsOther");
-    assert.equal(await button.getAttribute("aria-pressed"), "true", "la voce è scelta");
-    // D38: il dettaglio della voce scelta sta in testa ai dettagli, l'anno in «Tutti gli anni».
-    assert.equal(await contentOf(rowDetail(card).locator("span")), `${label}, 2021`);
-    assert.equal(await card.locator("[data-all-years]").getAttribute("aria-label"), "Tutti gli anni, scelto il 2021");
-    await page.context().close();
-  }
-});
-
-check(run, "DEB-17", "?scene=maturity apre «Altre domande sul debito» e la pagina scorre alla scheda della durata, a ogni apertura", async ({ open }) => {
-  for (let attempt = 1; attempt <= DEB_DEEP_LINK_TRIES; attempt += 1) {
-    const page = await open(`${DEB_PATH}?scene=maturity&anno=2022&voce=y10to30`, { width: 1280, height: HEIGHTS[1280] });
-    await page.waitForTimeout(300);
-    await waitForScrollEnd(page);
-    assert.equal(
-      await page.locator("#debt-more").evaluate(details => details instanceof HTMLDetailsElement && details.open),
-      true,
-      "«Altre domande sul debito» si apre"
-    );
-    const top = await page.locator("#debt-maturity").evaluate(element => element.getBoundingClientRect().top);
-    assert.ok(Math.abs(top - 96) <= 24, `apertura ${attempt}: il bordo superiore della scheda sta a circa 96 px (è a ${Math.round(top)})`);
-    assert.equal(await page.locator('#debt-maturity [data-stage-key="slice"][data-stage-value="y10to30"]').getAttribute("aria-pressed"), "true");
-    await page.context().close();
-  }
-});
-
-check(
-  run,
-  "DEB-18",
-  "«Condividi» su una scheda porta l'indirizzo con lo stato, e aperto in una pagina nuova rifà la stessa vista; la scheda degli interessi ha «Condividi»",
-  async ({ open }) => {
-    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280], share: "clipboard" });
-    const card = stockCard(page);
-    await pickYear(page, card, 2020);
-    // «Condividi» sta in «Dettagli, metodo e fonte» (D38), già aperto da pickYear.
-    await card.locator(".playground-share").click();
-    await page.waitForTimeout(300);
-    const [shared] = await sharedUrls(page);
-    assert.ok(shared !== undefined, "l'indirizzo è stato copiato");
-    const url = new URL(shared);
-    assert.equal(url.searchParams.get("scene"), "stock");
-    assert.equal(url.searchParams.get("anno"), "2020");
-    const reopened = await open(`${url.pathname}${url.search}`, { width: 1280, height: HEIGHTS[1280] });
-    assert.deepEqual((await bigFigure(stockCard(reopened))).slice(0, 2), stockFigure(2020));
-    assert.ok((await page.locator("#debt-interest .playground-share").count()) > 0, "la scheda degli interessi ha «Condividi»");
-  }
-);
 
 check(run, "DEB-19", "su una pagina appena aperta premere EN non porta parametri e lascia la pagina inglese in cima", async ({ open }) => {
   const page = await open(DEB_PATH);
@@ -951,7 +637,6 @@ check(run, "DEB-19", "su una pagina appena aperta premere EN non porta parametri
   await waitForData(page);
   const url = new URL(page.url());
   assert.equal(url.search, "", "nessun parametro nell'indirizzo");
-  assert.ok(!url.search.includes("scene=stock") && !url.search.includes("misura=gdpShare"));
   assert.equal(await page.evaluate(() => window.scrollY), 0, "la pagina inglese è in cima");
 });
 
@@ -1001,27 +686,6 @@ check(run, "DEB-21", "nel riquadro europeo la pillola «% della spesa» non c'è
   assert.equal(await europe.locator('[data-europe-unit="gdp"]').isVisible(), true);
 });
 
-// D38: «Come pubblicato / Rivalutato a oggi» compare una volta per pagina, nell'apertura sotto la frase,
-// mai dentro una scheda.
-check(
-  run,
-  "DEB-22",
-  "«Come pubblicato / Rivalutato a oggi» una volta sola, nell'apertura e in nessuna scheda; niente mazzo di schede, niente «Una domanda alla volta»",
-  async ({ open }) => {
-    const page = await open(DEB_PATH);
-    assert.equal(await page.locator("main #value-mode-switch").count(), 1, "un solo commutatore");
-    assert.equal(await page.locator("#debito > .section-heading #value-mode-switch").count(), 1, "sta nell'apertura");
-    assert.equal(await page.locator("main .euro-switch, main .analysis-playground [data-value-mode]").count(), 0, "nessun commutatore nelle schede");
-    const text = await pageText(page);
-    assert.doesNotMatch(text, /Una domanda alla volta/);
-    assert.equal(
-      await page.locator("main .analysis-deck, main [data-scene-deck], main .scene-tabs, main [role='tablist']").count(),
-      0,
-      "nessun mazzo di schede"
-    );
-  }
-);
-
 check(run, "DEB-23", "la prima frase apre con l'importo e la quota sul PIL, mai con un rapporto o una differenza", async ({ open }) => {
   const page = await open(DEB_PATH);
   const sentence = await textOf(page.locator("#debito-intro-answer"));
@@ -1029,249 +693,37 @@ check(run, "DEB-23", "la prima frase apre con l'importo e la quota sul PIL, mai 
   assert.doesNotMatch(sentence, /punti|sotto il|\+\d/);
 });
 
-check(run, "DEB-24", "con «Rivalutato a oggi» scelto gli anni pubblicati restano tutti nel grafico dello stock", async ({ open }) => {
-  const { card } = await openRealStock(open);
-  const years = debt.stock.map(row => row.year);
-  // data-years porta il prefisso «menu:» quando gli anni si scelgono da «Tutti gli anni».
-  const listed = must(await card.locator(".timeline-controls").getAttribute("data-years"), "data-years").replace(/^menu:/, "");
-  assert.equal(listed, years.join(","), "«Tutti gli anni» ha tutti gli anni");
-  const options = await card.locator("[data-compare-from] option").evaluateAll(list => list.map(option => option.getAttribute("value") ?? ""));
-  assert.deepEqual(options.map(Number), years, "il confronto offre tutti gli anni pubblicati");
-  assert.match(
-    must(await card.locator(".stage-echart").getAttribute("aria-label"), "aria-label"),
-    new RegExp(`dal ${String(years[0])} al ${String(years.at(-1))}`)
-  );
-});
-
-check(run, "DEB-25", "toccando una barra dei detentori né la cifra grande né il dettaglio restano sul totale dell'anno", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#debt-holders");
-  const total = billions(debtRow(HOLDERS_LATEST.year).euro);
-  await card.locator('button.bar-row[data-stage-value="centralBank"] .bar-row-track').click();
-  await settle(page);
-  const big = await bigFigure(card);
-  assert.ok(!big.includes("100%") && !big.includes(total), `la cifra grande non è il totale dell'anno: ${big.join(" / ")}`);
-  assert.notEqual(await textOf(rowDetail(card).locator("b")), "100%");
-  assert.ok(!(await textOf(rowDetail(card))).includes(total), "il dettaglio non è il totale dell'anno");
-  assert.ok((await textOf(rowDetail(card).locator("span"))).includes(","), "il dettaglio porta il nome della voce toccata");
-});
-
 // ─── Home (/) ────────────────────────────────────────────────────────────────────────────────
+// La home sul modello A2 (28 ottobre 2026): la domanda del sito, la risposta in una frase, poi quattro
+// domande che si seguono. Le cifre attese si calcolano qui dallo snapshot, a mano.
 
-const LATEST_ACCOUNT = must(
-  stateAccount.series.find(row => row.year === stateAccount.coverage.latestActualYear),
-  "state-account: l'ultimo anno del rendiconto"
-);
-
-function accountRow(year: number): StateAccountSnapshot["series"][number] {
-  return must(
-    stateAccount.series.find(row => row.year === year),
-    `state-account ${year}`
-  );
-}
-
-// La risposta del conto (D38), come la legge chi guarda: etichetta, cifra grande e una riga sotto.
-// Le entrate previste sono uscite dalla riga (7d754339: stanno nel conto dei dettagli). Sotto la cifra,
-// sull'ultimo anno e «Come pubblicato», la spesa per abitante (b9dfd24d, HOME-43); con «Rivalutato a
-// oggi» «importi rivalutati a euro <anno>»; con un altro anno «Come pubblicato» niente.
-function accountSentence(year: number, factor = 1, revalued = false): string {
-  const actual = accountRow(year).actual;
-  const head = `${year}, spese autorizzate dal bilancio dello Stato ${billions(actual.finalSpending * factor)}`;
-  if (revalued) return `${head} importi rivalutati a euro ${LATEST_INFLATION_YEAR}`;
-  if (year !== stateAccount.series.at(-1)?.year) return head;
-  const cell = europe.series.populationJanuary?.NR?.["IT"]?.[String(year)];
-  const population = cell?.value;
-  if (typeof population !== "number" || cell?.flag !== "") return head;
-  const perResident = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 }).format(Math.round(actual.finalSpending / population / 10) * 10);
-  return `${head} circa ${perResident}${NBSP}€ di spese autorizzate per abitante · calcolo del portale`;
-}
-
-const CAROUSEL_PAGES = ["/debito-pubblico", "/pensioni", "/lavoro", "/ricchezza", "/redditi"] as const;
+const HOME_ROW = must(stateAccount.series.at(-1), "state-account: l'ultimo anno");
+const HOME_SPENDING = HOME_ROW.actual.finalSpending;
+const HOME_REVENUE = HOME_ROW.actual.finalRevenue;
+const HOME_GAP = HOME_SPENDING - HOME_REVENUE;
 const HOME_PHONE = { width: 390, height: HEIGHTS[390] } as const;
 const HOME_DESKTOP = { width: 1280, height: HEIGHTS[1280] } as const;
 
-// D38 (#49, c56e8426): anno, «Come pubblicato / Rivalutato a oggi», l'elenco completo con le due colonne
-// e la nota sugli interessi stanno nell'unico «Dettagli, metodo e fonte» della scheda del conto
-// (#account-details); «Un dato, tanti anni» sta dietro «Di più: la serie storica» (#history-more).
-async function openDisclosure(page: Page, selector: string): Promise<void> {
-  const details = page.locator(selector);
-  if (!(await details.evaluate(element => element instanceof HTMLDetailsElement && element.open))) {
-    await details.locator("> summary").click();
-    await settle(page);
-  }
-}
+// Le missioni dell'anno, sommando spesa corrente e in conto capitale, dalla più grande.
+const HOME_MISSIONS = ((): readonly number[] => {
+  const totals = new Map<string, number>();
+  for (const group of ["currentSpending", "capitalSpending"] as const)
+    for (const items of Object.values(HOME_ROW.deepDetails[group])) for (const item of items) totals.set(item.code, (totals.get(item.code) ?? 0) + item.value);
+  return [...totals.values()].filter(value => value > 0).sort((a, b) => b - a);
+})();
 
-async function openAccountDetails(page: Page): Promise<void> {
-  await openDisclosure(page, "#account-details");
-}
+const HOME_LEAD = `Nel ${HOME_ROW.year} lo Stato ha autorizzato ${billions(HOME_SPENDING)} di spese e prevede ${billions(HOME_REVENUE)} di entrate: ${billions(HOME_GAP)} restano da finanziare.`;
 
-async function openHistory(page: Page): Promise<void> {
-  await openDisclosure(page, "#history-more");
-}
-
-async function chooseAccountYear(page: Page, year: number): Promise<void> {
-  await openAccountDetails(page);
-  await page.locator("#account-year").selectOption(String(year));
-  await settle(page);
-}
-
-async function chooseValueMode(page: Page, mode: "nominal" | "real"): Promise<void> {
-  await openAccountDetails(page);
-  await page.locator(`#value-mode-switch [data-value-mode="${mode}"]`).click();
-  await settle(page);
-}
-
-// Il numero di voci di spesa di un anno: spesa corrente più conto capitale.
-function spendingItems(year: number): number {
-  const row = accountRow(year);
-  return row.details.currentSpending.length + row.details.capitalSpending.length;
-}
-
-async function counterText(page: Page): Promise<string> {
-  return textOf(page.locator("[data-question-counter]"));
-}
-
-async function waitForCounter(page: Page, index: number): Promise<void> {
-  await page.waitForFunction(
-    expected => document.querySelector("[data-question-counter]")?.textContent.trim() === expected,
-    `Domanda ${index} di ${CAROUSEL_PAGES.length}`,
-    { timeout: 5000 }
-  );
-}
-
-// Il comando che il browser ha in vista al momento (dentro la finestra, non nascosto).
-interface ControlInView {
-  readonly kind: string;
-  readonly name: string;
-}
-
-async function controlsInFirstScreen(page: Page): Promise<readonly ControlInView[]> {
-  return page.locator("main").evaluate(main => {
-    return [...main.querySelectorAll('button, select, input:not([type="hidden"]), summary, [role="slider"]')]
-      .filter(element => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-      .filter(element => {
-        const rect = element.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
-      })
-      .map(element => ({
-        kind: element.classList[0] ?? element.tagName.toLowerCase(),
-        name: element.getAttribute("aria-label") ?? element.textContent.trim()
-      }));
-  });
-}
-
-// D34: la home dice che cos'è il sito, con un h1 visibile e una riga sulle fonti sopra il carosello.
-check(run, "HOME-01", "l'h1 «Come siamo messi?» si vede, e sotto una riga nomina le fonti ufficiali, sopra il carosello", async ({ open }) => {
-  const page = await open("/");
+check(run, "HOME-01", "l'h1 «Come siamo messi?» si vede, sotto la frase con le tre cifre e la riga della fonte", async ({ open }) => {
+  const page = await open("/", HOME_PHONE);
   const h1 = page.locator("main h1");
-  assert.equal(await h1.count(), 1, "un solo h1");
   assert.equal(await textOf(h1), "Come siamo messi?");
-  const screen = await firstScreen(page);
-  assert.equal(screen.h1Visible, true, "l'h1 si vede a schermo");
-  assert.ok(screen.h1InFirstScreen, "l'h1 sta nella prima schermata");
-  const lead = await textOf(page.locator(".hero .hero-lead"));
-  for (const source of ["Ragioneria generale dello Stato", "ISTAT", "Eurostat", "Banca d’Italia"]) {
-    assert.ok(lead.includes(source), `la riga delle fonti nomina ${source}: ${lead}`);
-  }
-  const order = await page.evaluate(() =>
-    ["main h1", ".hero .hero-lead", "[data-question-carousel]"].map(selector => document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN)
-  );
-  assert.ok(must(order[0], "h1") < must(order[1], "fonti") && must(order[1], "fonti") < must(order[2], "carosello"), `ordine: ${order.join(" < ")}`);
+  assert.equal(await h1.isVisible(), true);
+  assert.equal(await textOf(page.locator(".home-lead")), normalizeText(HOME_LEAD));
+  assert.match(await textOf(page.locator(".home-source")), /^Ragioneria generale dello Stato \(MEF\), rendiconto \d{4}\. Sono previsioni definitive/);
 });
 
-check(
-  run,
-  "HOME-02",
-  "a 390×844 sotto titolo e fonti c'è il carosello: «Domanda 1 di 5», la prima scheda con la sua cifra, cinque punti; i comandi sono frecce e punti",
-  async ({ open }) => {
-    const page = await open("/", HOME_PHONE);
-    await scrollToTop(page);
-    assert.equal(await counterText(page), "Domanda 1 di 5");
-    const slide = page.locator('.question-slide[data-slide="0"]');
-    // I titoli delle schede sono h2, sotto l'h1 visibile della home (D34).
-    assert.equal(await textOf(slide.locator("h2")), "Quanto debito abbiamo e chi lo possiede?");
-    assert.equal(await textOf(slide.locator("[data-slide-value]")), billions(LATEST_DEBT.euro));
-    assert.equal(
-      await textOf(slide.locator("[data-slide-lead]")),
-      `a fine ${LATEST_DEBT.year}: il ${Math.round(LATEST_DEBT.gdpShare)}% di quello che l’Italia produce in un anno.`
-    );
-    assert.ok((await bottomOf(slide.locator("[data-slide-lead]"))) <= FIRST_SCREEN.height, "la cifra e la sua frase stanno nella prima schermata");
-    assert.equal(await page.locator("[data-question-dots] .question-dot").count(), 5, "cinque punti");
-    const arrows = await page.locator(".question-steps").boundingBox();
-    const slideBox = must(await slide.boundingBox(), "la prima scheda");
-    assert.ok(must(arrows, "le frecce").y + must(arrows, "le frecce").height <= slideBox.y + 1, "le frecce stanno sopra la prima scheda");
-    const controls = await controlsInFirstScreen(page);
-    assert.deepEqual(
-      controls.map(control => control.kind).sort(),
-      ["question-dot", "question-dot", "question-dot", "question-dot", "question-dot", "question-step", "question-step"],
-      `i comandi della prima schermata: ${controls.map(control => control.name).join(", ")}`
-    );
-  }
-);
-
-check(
-  run,
-  "HOME-03",
-  "sotto il carosello la sezione del conto apre con la domanda del menu e la frase, prima dell'anno e della rivalutazione",
-  async ({ open }) => {
-    const page = await open("/", HOME_PHONE);
-    const heading = page.locator("#conti .account-head h2");
-    assert.equal(await heading.evaluate(element => element.tagName), "H2");
-    assert.equal(await textOf(heading), "Da dove arrivano i soldi e dove finiscono?");
-    assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(LATEST_ACCOUNT.year));
-    // Anno e commutatore stanno nei dettagli della scheda (D38): chiusi non hanno posizione, quindi si apre prima.
-    await openAccountDetails(page);
-    const order = await page.evaluate(() => {
-      const top = (selector: string): number => (document.querySelector(selector)?.getBoundingClientRect().top ?? Number.NaN) + window.scrollY;
-      return [top("#conti .account-head h2"), top("[data-account-answer]"), top("#account-year"), top("#value-mode-switch")];
-    });
-    assert.ok(
-      must(order[0], "h2") < must(order[1], "frase") &&
-        must(order[1], "frase") < must(order[2], "anno") &&
-        must(order[2], "anno") <= must(order[3], "rivalutazione"),
-      `ordine sullo schermo: ${order.join(" < ")}`
-    );
-    const sentenceBeforeControls = await page.evaluate(() => {
-      const sentence = document.querySelector("[data-account-answer]");
-      const year = document.querySelector("#account-year");
-      return sentence !== null && year !== null && Boolean(sentence.compareDocumentPosition(year) & Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-    assert.equal(sentenceBeforeControls, true, "frase prima del menu «Anno» nell'ordine del documento");
-    // Aperta dal menu («I conti» porta a /#conti): la domanda sta nella prima schermata, la frase tocca al più la piega.
-    const anchored = await open("/#conti", HOME_PHONE);
-    await anchored.waitForTimeout(500);
-    const box = must(await anchored.locator("#conti .account-head h2").boundingBox(), "il titolo del conto");
-    assert.ok(
-      box.y >= 0 && box.y + box.height <= FIRST_SCREEN.height,
-      `a 390 px la domanda del conto sta nella prima schermata (da ${Math.round(box.y)} a ${Math.round(box.y + box.height)} px)`
-    );
-  }
-);
-
-check(
-  run,
-  "HOME-04",
-  "a 820 e 1280 px la stessa frase c'è, scritta dal codice; nell'HTML resta il testo di riserva con i numeri dello snapshot",
-  async ({ open }) => {
-    for (const width of [820, 1280] as const) {
-      const page = await open("/", { width, height: HEIGHTS[width] });
-      assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(LATEST_ACCOUNT.year), `a ${width} px`);
-    }
-    const html = await (await run.browser.newContext()).request.get(`${run.origin}/`);
-    const body = await html.text();
-    // La risposta ha tre parti (etichetta, cifra, nota), ognuna con il suo data-lead: si leggono in ordine.
-    const paragraph = must(/<p [^>]*data-account-answer[^>]*>(.*?)<\/p>/s.exec(body), "il testo di riserva nell'HTML")[1];
-    // La nota del valore (<small data-account-value-note hidden>) è vuota nell'HTML: restano etichetta,
-    // cifra e la riga per abitante (b9dfd24d).
-    const parts = [...must(paragraph, "risposta").matchAll(/<(?:span|b|small)[^>]*>([^<]*)<\/(?:span|b|small)>/g)]
-      .map(match => must(match[1], "parte"))
-      .filter(part => part.trim() !== "");
-    assert.equal(parts.length, 3, "etichetta, cifra e riga per abitante");
-    assert.equal(parts.join(" ").replaceAll("&nbsp;", NBSP), accountSentence(LATEST_ACCOUNT.year), "il testo di riserva è quello dello snapshot");
-  }
-);
-
-check(run, "HOME-05", "all'apertura la home chiede solo gli snapshot delle cinque schede, state-account e inflation, mai analyses", async ({ open }) => {
+check(run, "HOME-05", "all'apertura la home chiede solo state-account e inflation", async ({ open }) => {
   const requested: string[] = [];
   await open("/", {
     ...HOME_PHONE,
@@ -1283,764 +735,326 @@ check(run, "HOME-05", "all'apertura la home chiede solo gli snapshot delle cinqu
       await Promise.resolve();
     }
   });
-  assert.deepEqual([...new Set(requested)].sort(), [
-    "/data/come-va.json",
-    "/data/debt.json",
-    "/data/income.json",
-    "/data/inflation.json",
-    "/data/pensions.json",
-    "/data/state-account.json",
-    "/data/wealth.json"
-  ]);
-  assert.equal(requested.includes("/data/analyses.json"), false);
+  assert.deepEqual([...new Set(requested)].sort(), ["/data/inflation.json", "/data/state-account.json"]);
 });
-
-toConfirm(run, "HOME-06", "cinque schede, una per pagina, nell'ordine debito, pensioni, lavoro, ricchezza, redditi", async ({ open, observe }) => {
-  const page = await open("/", HOME_PHONE);
-  const hrefs = await page.locator(".question-slide .question-slide-open").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-  observe("pagine delle schede", hrefs);
-  assert.equal(await page.locator(".question-slide[data-slide]").count(), 5);
-  assert.deepEqual(hrefs, [...CAROUSEL_PAGES]);
-});
-
-check(run, "HOME-07", "ogni scheda ha fonte, domanda in h2, cifra, frase, piccolo grafico e «Apri la pagina», senza ↗", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  const slides = page.locator(".question-slide");
-  assert.equal(await slides.count(), 5);
-  for (let index = 0; index < 5; index += 1) {
-    const slide = slides.nth(index);
-    const where = `scheda ${index + 1}`;
-    assert.match(await textOf(slide.locator(".question-slide-source")), /\S · \S/, `${where}: la fonte`);
-    assert.match(await textOf(slide.locator("h2")), /\?$/, `${where}: la domanda`);
-    assert.match(await textOf(slide.locator("[data-slide-value]")), /\d/, `${where}: la cifra`);
-    assert.notEqual(await textOf(slide.locator("[data-slide-lead]")), "", `${where}: la frase`);
-    assert.ok((await slide.locator("[data-slide-spark] svg path").count()) > 0, `${where}: il piccolo grafico ha segni disegnati`);
-    assert.equal(await textOf(slide.locator(".question-slide-open")), "Apri la pagina", `${where}: «Apri la pagina»`);
-    // ↗ solo per i collegamenti che escono dalla pagina (D36): la scheda non ha più il cerchio di condivisione.
-    assert.equal(await slide.locator("[data-slide-share], .question-slide-share").count(), 0, `${where}: niente ↗ di condivisione`);
-  }
-});
-
-check(run, "HOME-08", "› passa alla scheda dopo: «Domanda 2 di 5» e il secondo punto attivo", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  await page.locator('[data-question-step="1"]').click();
-  await waitForCounter(page, 2);
-  assert.equal(await page.locator('.question-dot[data-dot="1"]').getAttribute("aria-current"), "true");
-  assert.equal(await page.locator('.question-dot[data-dot="0"]').getAttribute("aria-current"), "false");
-});
-
-check(run, "HOME-09", "‹ torna alla scheda prima, contatore e punti seguono", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  await page.locator('[data-question-step="1"]').click();
-  await waitForCounter(page, 2);
-  await page.locator('[data-question-step="-1"]').click();
-  await waitForCounter(page, 1);
-  assert.equal(await page.locator('.question-dot[data-dot="0"]').getAttribute("aria-current"), "true");
-});
-
-toConfirm(run, "HOME-10", "sulla prima scheda ‹ e sull'ultima › non portano oltre e risultano disattivati", async ({ open, observe }) => {
-  const page = await open("/", HOME_PHONE);
-  const previous = page.locator('[data-question-step="-1"]');
-  const next = page.locator('[data-question-step="1"]');
-  observe("sulla prima: ‹ disattivato", await previous.isDisabled());
-  assert.equal(await previous.isDisabled(), true, "‹ disattivato sulla prima scheda");
-  assert.equal(await next.isDisabled(), false);
-  await page.locator('.question-dot[data-dot="4"]').click();
-  await waitForCounter(page, 5);
-  await page.waitForTimeout(300);
-  observe("sull'ultima: › disattivato", await next.isDisabled());
-  assert.equal(await next.isDisabled(), true, "› disattivato sull'ultima scheda");
-  assert.equal(await previous.isDisabled(), false);
-});
-
-check(run, "HOME-11", "il punto N («Vai alla domanda N») porta alla scheda N", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  for (const index of [3, 1, 4, 0]) {
-    await page.locator(`.question-dot[data-dot="${index}"]`).click();
-    await waitForCounter(page, index + 1);
-    assert.equal(await page.locator(`.question-dot[data-dot="${index}"]`).getAttribute("aria-label"), `Vai alla domanda ${index + 1}`);
-  }
-});
-
-toConfirm(run, "HOME-12", "con il fuoco sulla fila ← e → muovono il carosello; fuori dalla fila le stesse frecce non lo muovono", async ({ open, observe }) => {
-  const page = await open("/", HOME_PHONE);
-  await page.locator("[data-question-track]").focus();
-  await page.keyboard.press("ArrowRight");
-  await waitForCounter(page, 2);
-  await page.keyboard.press("ArrowLeft");
-  await waitForCounter(page, 1);
-  await page.locator("[data-question-track]").evaluate(element => {
-    element.blur();
-  });
-  await page.keyboard.press("ArrowRight");
-  await page.waitForTimeout(500);
-  observe("dopo → fuori dalla fila", await counterText(page));
-  assert.equal(await counterText(page), "Domanda 1 di 5", "→ fuori dalla fila non muove il carosello");
-});
-
-check(run, "HOME-13", "scorrere la fila porta contatore e punti sulla scheda in testa", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  for (const index of [2, 4, 1]) {
-    await page.locator("[data-question-track]").evaluate((track, target) => {
-      const slide = track.querySelector(`[data-slide="${target}"]`);
-      if (!(slide instanceof HTMLElement) || !(track instanceof HTMLElement)) throw new Error("scheda mancante");
-      track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: "instant" });
-    }, index);
-    await waitForCounter(page, index + 1);
-    assert.equal(await page.locator(`.question-dot[data-dot="${index}"]`).getAttribute("aria-current"), "true");
-  }
-});
-
-for (const lang of ["it", "en"] as const) {
-  check(run, "HOME-14", `«Apri la pagina» apre la pagina della scheda, nella lingua della home (${lang})`, async ({ open }) => {
-    const page = await open("/", { ...HOME_PHONE, lang });
-    const link = page.locator('.question-slide[data-slide="0"] .question-slide-open');
-    assert.equal(await link.getAttribute("href"), lang === "it" ? "/debito-pubblico" : "/en/debito-pubblico");
-    await link.click();
-    await page.waitForURL(url => url.pathname === (lang === "it" ? "/debito-pubblico" : "/en/debito-pubblico"));
-    await waitForData(page);
-  });
-}
-
-for (const lang of ["it", "en"] as const) {
-  // Il cerchio ↗ «Condividi questa domanda» è stato tolto dalle schede (D36: ↗ solo per i collegamenti
-  // che lasciano la pagina, e la condivisione si chiama «Condividi»). Resta da provare che nessun ↗
-  // sia rimasto nel carosello e che l'unico collegamento di ogni scheda porti alla sua pagina, senza stato.
-  check(run, "HOME-15", `nel carosello nessun ↗ di condivisione; ogni scheda porta alla sua pagina senza stato (${lang})`, async ({ open }) => {
-    const page = await open("/", { ...HOME_PHONE, lang });
-    const carousel = page.locator("[data-question-carousel]");
-    assert.equal(await carousel.locator("[data-slide-share], .question-slide-share").count(), 0, "niente pulsante di condivisione");
-    assert.doesNotMatch(await textOf(carousel), /↗/, "niente ↗ nel carosello");
-    const hrefs = await carousel.locator(".question-slide a").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""));
-    assert.deepEqual(
-      hrefs,
-      CAROUSEL_PAGES.map(path => `${lang === "it" ? "" : "/en"}${path}`),
-      "un collegamento per scheda, alla pagina e senza parametri"
-    );
-  });
-}
-
-toConfirm(
-  run,
-  "HOME-16",
-  "con lo snapshot di una scheda bloccato quella scheda resta con domanda e fonte e senza cifra; le altre rispondono",
-  async ({ open, observe }) => {
-    const page = await open("/", {
-      ...HOME_PHONE,
-      waitForData: false,
-      prepare: async blocked => {
-        await blocked.route(
-          url => url.pathname === "/data/pensions.json",
-          route => route.abort("failed")
-        );
-      }
-    });
-    // Le cifre sono già scritte nell'HTML (D33): la scheda bloccata si svuota solo quando la sua
-    // richiesta fallisce, quindi si aspetta quel momento e non solo le quattro cifre delle altre.
-    await page
-      .waitForFunction(
-        () =>
-          document.querySelectorAll("[data-slide-value]:not(:empty)").length >= 4 &&
-          document.querySelector('.question-slide[data-slide="1"] [data-slide-value]:empty') !== null,
-        undefined,
-        { timeout: 5000 }
-      )
-      .catch(() => undefined);
-    const blockedSlide = page.locator('.question-slide[data-slide="1"]');
-    observe("scheda bloccata: domanda", await textOf(blockedSlide.locator("h2")));
-    observe("scheda bloccata: cifra", await textOf(blockedSlide.locator("[data-slide-value]")));
-    assert.notEqual(await textOf(blockedSlide.locator("h2")), "");
-    assert.notEqual(await textOf(blockedSlide.locator(".question-slide-source")), "");
-    assert.equal(await textOf(blockedSlide.locator("[data-slide-value]")), "", "nessuna cifra");
-    for (const index of [0, 2, 3, 4]) {
-      assert.notEqual(await textOf(page.locator(`.question-slide[data-slide="${index}"] [data-slide-value]`)), "", `la scheda ${index + 1} risponde`);
-    }
-    assert.equal(await page.locator("[data-question-carousel]").count(), 1, "la home non si rompe");
-    assert.equal(await page.locator("#conti [data-account-answer]").isVisible(), true, "il conto sotto si legge");
-  }
-);
 
 check(
   run,
-  "HOME-18",
-  "cambiare «Anno» nei dettagli porta frase, elenco o diagramma e «Un dato, tanti anni» all'anno scelto; all'apertura è l'ultimo del rendiconto",
+  "HOME-46",
+  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra da finanziare; le due barre stanno sulla stessa scala",
   async ({ open }) => {
-    const page = await open("/", HOME_DESKTOP);
-    const select = page.locator("#account-year");
-    assert.equal(await select.inputValue(), String(LATEST_ACCOUNT.year), "all'apertura l'anno è l'ultimo del rendiconto");
-    // La serie storica si apre prima: un grafico dentro un «Dettagli» chiuso non ha larghezza.
-    await openHistory(page);
-    await chooseAccountYear(page, 2023);
-    assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(2023));
-    assert.equal(await textOf(page.locator("#account-edition")), "Rendiconto 2023");
-    const actual = accountRow(2023).actual;
-    const sankeyLabels = await page.locator("#account-sankey svg text").allTextContents();
-    assert.ok(sankeyLabels.includes(billions(actual.finalSpending)), "il diagramma mostra le spese del 2023");
-    assert.equal(await page.locator("#history-chart").getAttribute("aria-valuenow"), "2023", "«Un dato, tanti anni» segue l'anno");
-    assert.ok((await textOf(page.locator("#history-comparison"))).startsWith("2023,"), "la cifra sotto il grafico è del 2023");
-    const phone = await open("/", HOME_PHONE);
-    await chooseAccountYear(phone, 2023);
-    const totals = await phone.locator("[data-account-ledger-full] .account-ledger-group h3 strong").allTextContents();
+    const page = await open("/", HOME_PHONE);
+    const screen = await firstScreen(page);
+    assert.ok(screen.h1InFirstScreen && screen.answerInFirstScreen, "titolo e frase nella prima schermata");
+    const card = page.locator("#da-finanziare");
+    assert.equal(await textOf(card.locator(".thread-question")), "Domanda 1 di 4");
+    const value = card.locator('[data-lead="home-gap-value"]');
+    const figure = must(await value.boundingBox(), "la cifra da finanziare");
+    assert.ok(figure.y + figure.height <= HOME_PHONE.height, `la cifra finisce a ${Math.round(figure.y + figure.height)} px`);
+    assert.equal(await textOf(value), normalizeText(billions(HOME_GAP)));
+    const [spending, revenue] = await card.locator(".answer-bars .bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
+    const track = await card
+      .locator(".answer-bars .bar-row-track")
+      .first()
+      .evaluate(node => node.getBoundingClientRect().width);
+    assert.ok(Math.abs(must(spending, "barra delle spese") - track) <= 1, "le spese sono la barra intera");
+    assert.ok(Math.abs(must(revenue, "barra delle entrate") - track * (HOME_REVENUE / HOME_SPENDING)) <= 1.5, "le entrate stanno sulla stessa scala");
+    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
+  }
+);
+
+check(run, "HOME-47", "le domande 2, 3 e 4 seguono nell'ordine, e la 2 e la 3 riprendono la cifra della risposta prima", async ({ open }) => {
+  const page = await open("/", HOME_DESKTOP);
+  const counters = (await page.locator("main .thread-question").allTextContents()).map(normalizeText);
+  assert.deepEqual(counters, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
+  assert.equal(await textOf(page.locator("#dove-vanno-title")), `E dove vanno i ${num(HOME_SPENDING / 1e9, 1)}${NBSP}miliardi?`);
+  assert.equal(await textOf(page.locator("#da-dove-arrivano-title")), `E da dove arrivano i ${num(HOME_REVENUE / 1e9, 1)}${NBSP}miliardi?`);
+  assert.equal(await textOf(page.locator("#sempre-cosi-title")), "È sempre stato così?");
+});
+
+check(
+  run,
+  "HOME-48",
+  "«E dove vanno»: otto missioni dalla più grande, la prima sola in primario; una riga si apre col nome del rendiconto, anche da tastiera",
+  async ({ open }) => {
+    const page = await open("/", HOME_PHONE);
+    const card = page.locator("#dove-vanno");
+    const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
     assert.deepEqual(
-      totals.map(total => total.trim()),
-      [billions(actual.finalRevenue), billions(actual.finalSpending)],
-      "l'elenco completo del telefono segue l'anno"
-    );
-    const shown = await phone.locator("[data-account-ledger] > button[data-ledger-row] b").allTextContents();
-    assert.ok(
-      // La riga porta «% · €» (D38): l'importo è in coda.
-      shown.some(text =>
-        text.endsWith(
-          billions(
-            must(
-              accountRow(2023).details.currentSpending.find(item => item.code === "7"),
-              "voce 7 nel 2023"
-            ).value
-          )
-        )
+      figures,
+      [HOME_SPENDING, ...HOME_MISSIONS.slice(0, 8), HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)].map(value =>
+        Number((value / 1e9).toFixed(1))
       ),
-      "l'elenco in vista segue l'anno"
+      "totale, otto missioni più grandi nell'ordine e resto"
     );
-  }
-);
-
-check(
-  run,
-  "HOME-19",
-  "«Rivalutato a oggi»: importi in euro di oggi, la frase aggiunge la nota, si apre il pannello con i suoi due passaggi",
-  async ({ open }) => {
-    const page = await open("/", HOME_DESKTOP);
-    await chooseAccountYear(page, 2023);
-    await chooseValueMode(page, "real");
-    const factor = must(revaluation(2023), "fattore 2023");
-    assert.equal(await textOf(page.locator("[data-account-answer]")), accountSentence(2023, factor, true));
-    assert.equal(await page.locator('#value-mode-switch [data-value-mode="real"]').getAttribute("aria-pressed"), "true");
-    const panel = page.locator("#inflation-panel");
-    assert.equal(await panel.isVisible(), true, "il pannello si apre");
-    assert.equal(await textOf(panel.locator("h2")), "100 euro di ieri non sono 100 euro di oggi.");
-    const steps = panel.locator("#inflation-example .flow-step");
-    assert.equal(await steps.count(), 2, "l'esempio disegna i suoi due passaggi");
-    const start = inflation.startYear;
-    const expected = (100 * must(inflation.index[String(LATEST_INFLATION_YEAR)], "indice")) / must(inflation.index[String(start)], "indice");
-    // Dalla #45 cifra e unità sono legate dallo spazio indivisibile (SITO-34).
-    assert.equal(await textOf(steps.nth(0)), `${start} 100${NBSP}€ prezzo di riferimento`);
-    assert.ok((await textOf(steps.nth(1))).replaceAll(NBSP, " ").startsWith(`${LATEST_INFLATION_YEAR} ≈ ${num(expected, 1)} €`), await textOf(steps.nth(1)));
-  }
-);
-
-check(
-  run,
-  "HOME-20",
-  "la × chiude il pannello; «Rivalutato a oggi» scrive ?euro=oggi; «Come pubblicato» riporta gli importi, toglie la nota ed euro dall'indirizzo",
-  async ({ open }) => {
-    const page = await open("/", HOME_DESKTOP);
-    assert.equal(new URL(page.url()).searchParams.get("euro"), null, "una pagina non toccata non scrive l'indirizzo");
-    await chooseValueMode(page, "real");
-    assert.equal(await page.locator("#inflation-panel").isVisible(), true);
-    assert.equal(new URL(page.url()).searchParams.get("euro"), "oggi", "la scelta esplicita diventa condivisibile");
-    await page.locator("#inflation-panel-close").click();
-    await settle(page);
-    assert.equal(await page.locator("#inflation-panel").isVisible(), false, "la × chiude il pannello");
-    assert.ok(
-      (await textOf(page.locator("[data-account-answer]"))).endsWith(`importi rivalutati a euro ${LATEST_INFLATION_YEAR}`),
-      "chiuso il pannello la rivalutazione resta"
-    );
-    await chooseValueMode(page, "nominal");
-    assert.equal(
-      await textOf(page.locator("[data-account-answer]")),
-      accountSentence(LATEST_ACCOUNT.year),
-      "come pubblicato: gli importi tornano e la nota sparisce"
-    );
-    assert.equal(new URL(page.url()).searchParams.get("euro"), null, "«Come pubblicato» toglie euro dall'indirizzo");
-  }
-);
-
-check(run, "HOME-21", "a 820 px la riga dell'anno e della rivalutazione va a capo intera e nessuna parola si spezza dentro una pillola", async ({ open }) => {
-  const page = await open("/", { width: 820, height: HEIGHTS[820] });
-  // La riga sta nei dettagli della scheda del conto (D38): si misura aperta, come la vede chi legge.
-  await openAccountDetails(page);
-  const lines = await page.locator("#value-mode-switch [data-value-mode]").evaluateAll(buttons =>
-    buttons.map(button => {
-      const range = document.createRange();
-      range.selectNodeContents(button);
-      const rows = new Set([...range.getClientRects()].map(rect => Math.round(rect.top)));
-      return {
-        label: button.textContent.trim(),
-        lines: rows.size,
-        width: Math.round(button.getBoundingClientRect().width),
-        scroll: button.scrollWidth - button.clientWidth
-      };
-    })
-  );
-  for (const pill of lines) {
-    assert.equal(pill.lines, 1, `«${pill.label}» sta su una riga (è su ${pill.lines})`);
-    assert.ok(pill.scroll <= 1, `«${pill.label}» non esce dalla pillola`);
-  }
-  const toolbar = await page.locator(".sankey-toolbar").evaluate(element => {
-    const bounds = element.getBoundingClientRect();
-    return [...element.querySelectorAll(".sankey-year, #value-mode-switch")].map(child => {
-      const rect = child.getBoundingClientRect();
-      return { name: child.id === "" ? child.className : child.id, left: Math.round(rect.left - bounds.left), right: Math.round(bounds.right - rect.right) };
-    });
-  });
-  for (const item of toolbar) assert.ok(item.left >= -1 && item.right >= -1, `${item.name} resta dentro la barra (${item.left}, ${item.right})`);
-});
-
-// D38 (#49, c56e8426): sul telefono in vista restano le quattro voci di spesa più grandi e una riga per
-// entrate e «da finanziare»; l'elenco completo con le due colonne sta nei dettagli. Il sommario «Tutte le
-// N voci di spesa» non c'è più.
-check(
-  run,
-  "HOME-22",
-  "sotto i 768 px al posto del diagramma c'è l'elenco: le quattro voci di spesa più grandi in vista, entrate previste e spese autorizzate con tutte le voci nei dettagli",
-  async ({ open }) => {
-    const page = await open("/", HOME_PHONE);
-    assert.equal(await page.locator("[data-account-ledger]").isVisible(), true, "l'elenco c'è");
-    assert.equal(await page.locator("#account-flow-visual").isVisible(), false, "il diagramma no");
-    const shown = await page
-      .locator("[data-account-ledger] > button[data-ledger-row]")
-      .evaluateAll(rows => rows.map(row => row.querySelector("span")?.firstChild?.textContent?.trim()));
-    assert.deepEqual(
-      shown,
-      ["Interventi e trasferimenti", "Investimenti", "Funzionamento dello Stato", "Interessi e oneri sul debito"],
-      "le quattro più grandi, con i nomi riscritti"
-    );
-    assert.match(
-      await textOf(page.locator("[data-account-ledger] .account-ledger-cover")),
-      /entrate previste.*da finanziare/i,
-      "una riga per entrate e «da finanziare»"
-    );
-    await openAccountDetails(page);
-    const groups = page.locator("[data-account-ledger-full] .account-ledger-group");
-    assert.deepEqual(await groups.locator("h3").evaluateAll(headings => headings.map(heading => heading.firstChild?.textContent?.trim())), [
-      "Entrate previste",
-      "Spese autorizzate"
+    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [
+      ...HOME_MISSIONS.slice(0, 8),
+      HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)
     ]);
-    assert.equal(await groups.nth(1).locator("> button[data-ledger-row]").count(), spendingItems(LATEST_ACCOUNT.year), "nei dettagli tutte le voci di spesa");
-  }
-);
-
-check(run, "HOME-23", "scegliendo un anno con un numero diverso di voci l'elenco completo lo segue", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  const years = stateAccount.series.map(row => ({ year: row.year, count: spendingItems(row.year) }));
-  const other = must(
-    years.find(item => item.count !== must(years.at(-1), "anno").count),
-    "un anno con un numero di voci diverso"
-  );
-  await chooseAccountYear(page, other.year);
-  assert.equal(
-    await page.locator("[data-account-ledger-full] .account-ledger-group").nth(1).locator("> button[data-ledger-row]").count(),
-    other.count,
-    `nel ${other.year}`
-  );
-  const doc = years.find(item => item.year === 2005);
-  assert.equal(doc?.count, 8, "nel 2005 le voci sono 8, come dice il documento");
-});
-
-check(run, "HOME-24", "aperti i dettagli del conto, cambiare anno li lascia aperti con l'elenco completo", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  await chooseAccountYear(page, 2023);
-  assert.equal(
-    await page.locator("#account-details").evaluate(details => details instanceof HTMLDetailsElement && details.open),
-    true,
-    "i dettagli restano aperti"
-  );
-  assert.equal(await page.locator("[data-account-ledger-full] .account-ledger-group").first().isVisible(), true, "l'elenco completo si vede");
-});
-
-check(
-  run,
-  "HOME-25",
-  "toccare «Interessi e oneri sul debito» apre il dettaglio col nome riscritto, «Nel rendiconto: …» col nome ufficiale e il suo importo, uguale a quello della riga",
-  async ({ open }) => {
-    const page = await open("/", HOME_PHONE);
-    const row = page.locator('[data-account-ledger] button[data-ledger-row][data-child-code="7"]');
-    const official = must(
-      accountRow(LATEST_ACCOUNT.year).details.currentSpending.find(item => item.code === "7"),
-      "voce 7 del conto"
-    );
-    // D38: la riga in vista porta «% · €» sulla stessa riga (nome, barra, quota sulle spese autorizzate, importo).
-    const share = percent((100 * official.value) / LATEST_ACCOUNT.actual.finalSpending);
-    assert.equal(await textOf(row.locator("b")), `${share} · ${billions(official.value)}`);
-    await row.click();
+    assert.equal(await card.locator(".answer-bars .bar-row-bar.is-answer").count(), 1, "una sola barra in primario");
+    assert.equal(await textOf(card.locator('[data-lead="home-missions-value"]')), normalizeText(billions(must(HOME_MISSIONS[0], "prima missione"))));
+    const second = card.locator(".bar-row-more").nth(1);
+    await second.locator("> summary").click();
     await settle(page);
-    const detail = page.locator("#sankey-detail");
-    assert.equal(await detail.isVisible(), true, "il dettaglio si apre");
-    const copy = await textOf(page.locator("#detail-copy"));
-    assert.ok(copy.includes(`Nel rendiconto: “${official.label}”`), `il nome ufficiale è raggiungibile sotto il titolo: ${copy}`);
-    assert.ok(copy.includes(billions(official.value)), `l'importo ${billions(official.value)} è nel dettaglio: ${copy}`);
-    assert.equal(await textOf(page.locator("#detail-copy h3")), "Interessi e oneri sul debito", "il titolo è il nome riscritto");
+    assert.equal(await second.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "il tocco apre la riga");
+    assert.match(await textOf(second.locator(".bar-row-official")), /^Nel rendiconto: «[^»]+»\./);
+    await second.locator("> summary").focus();
+    await page.keyboard.press("Enter");
+    await settle(page);
+    assert.equal(await second.evaluate(node => node instanceof HTMLDetailsElement && node.open), false, "Invio la richiude");
   }
 );
 
-check(run, "HOME-26", "toccare «Entrate tributarie» apre il dettaglio e la × lo chiude", async ({ open }) => {
-  // Su schermo largo, dove il diagramma si disegna: è un cursore da tastiera con la sua posizione già
-  // prima del primo tasto (un role="slider" senza aria-valuenow non dice dove si trova).
-  const wide = await open("/", { width: 1280, height: 900 });
-  await wide.locator("#account-sankey svg").first().waitFor({ state: "attached" });
-  assert.equal(await wide.locator("#account-sankey").getAttribute("role"), "slider");
-  assert.equal(await wide.locator("#account-sankey").getAttribute("aria-valuenow"), "1");
-  assert.ok(Number(await wide.locator("#account-sankey").getAttribute("aria-valuemax")) > 1);
+check(run, "HOME-49", "«E da dove arrivano»: totale, cinque imposte, altre imposte e altre entrate, sui totali ufficiali", async ({ open }) => {
   const page = await open("/", HOME_PHONE);
-  // Le righe delle entrate stanno nell'elenco completo dei dettagli (D38).
-  await openAccountDetails(page);
-  await page.locator('button[data-ledger-row][data-account-id="taxRevenue"]').click();
-  await settle(page);
-  assert.equal(await page.locator("#sankey-detail").isVisible(), true);
-  assert.equal(new URL(page.url()).searchParams.get("detail"), "taxRevenue");
-  await page.locator("#detail-close").click();
-  await settle(page);
-  assert.equal(await page.locator("#sankey-detail").isVisible(), false);
-  assert.equal(new URL(page.url()).searchParams.get("detail"), null);
+  const card = page.locator("#da-dove-arrivano");
+  assert.equal(await card.locator(".answer-bars > li").count(), 8);
+  assert.match(await textOf(card.locator(".bar-row-name").nth(1)), /^IRPEF/);
+  const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
+  const selectedCodes = ["irpef", "iva", "ires", "sostitutive-redditi", "accise-energia"];
+  const taxes = stateTaxes(HOME_ROW)
+    .filter(row => selectedCodes.includes(row.code))
+    .map(row => row.value)
+    .sort((a, b) => b - a);
+  const otherTaxes = HOME_ROW.actual.taxRevenue - taxes.reduce((sum, value) => sum + value, 0);
+  const otherRevenue = HOME_REVENUE - HOME_ROW.actual.taxRevenue;
+  assert.deepEqual(
+    figures,
+    [HOME_REVENUE, ...taxes, otherTaxes, otherRevenue].map(value => Number((value / 1e9).toFixed(1)))
+  );
+  await assertComposition(card.locator(".answer-bars"), HOME_REVENUE, [...taxes, otherTaxes, otherRevenue]);
+  const rest = await textOf(card.locator('[data-lead="home-taxes-rest"]'));
+  assert.match(rest, /^Le altre imposte insieme: .+\. Le altre entrate \(multe, dividendi, rimborsi\): /);
+  assert.ok(rest.includes(normalizeText(billions(HOME_REVENUE - HOME_ROW.actual.taxRevenue))), rest);
 });
 
-for (const theme of ["light", "dark"] as const) {
-  check(
-    run,
-    "HOME-27",
-    `nel 2023 le righe di variazione sono tutte e due in --muted, la entrata col meno vero e la parola; «Da finanziare» resta nell'inchiostro, il rosso sta nella barra (tema ${theme})`,
-    async ({ open }) => {
-      const page = await open("/", { ...HOME_PHONE, theme });
-      // Le righe di variazione stanno nell'elenco completo dei dettagli (D38).
-      await chooseAccountYear(page, 2023);
-      const a = accountRow(2023).actual;
-      const b = accountRow(2022).actual;
-      const change = (now: number, before: number): string => {
-        const value = 100 * (now / before - 1);
-        return `${value > 0 ? "+" : value < 0 ? MINUS : ""}${num(Math.abs(value), 1)}% rispetto al 2022`;
-      };
-      const groups = page.locator("[data-account-ledger-full] .account-ledger-group");
-      const revenue = groups.nth(0).locator(".account-ledger-change");
-      const spending = groups.nth(1).locator(".account-ledger-change");
-      assert.equal(await textOf(revenue), change(a.finalRevenue, b.finalRevenue));
-      assert.equal(await textOf(spending), change(a.finalSpending, b.finalSpending));
-      assert.ok((await textOf(revenue)).startsWith(MINUS), "col meno vero");
-      const colors = await page.evaluate(() => {
-        const probe = (name: string): string => {
-          const element = document.createElement("span");
-          element.style.color = `var(${name})`;
-          document.body.append(element);
-          const color = getComputedStyle(element).color;
-          element.remove();
-          return color;
-        };
-        const colorOf = (selector: string): string => getComputedStyle(document.querySelector(selector) ?? document.body).color;
-        return {
-          negativeInk: probe("--negative-ink"),
-          muted: probe("--muted"),
-          revenueChange: colorOf(".account-ledger-group:nth-of-type(1) .account-ledger-change"),
-          spendingChange: colorOf(".account-ledger-group:nth-of-type(2) .account-ledger-change"),
-          gap: colorOf('button[data-account-id="financingGap"] b'),
-          taxes: colorOf('button[data-account-id="taxRevenue"] b'),
-          gapBar: getComputedStyle(document.querySelector('button[data-account-id="financingGap"] .account-ledger-bar i') ?? document.body).backgroundColor,
-          negative: probe("--negative")
-        };
-      });
-      assert.equal(colors.revenueChange, colors.muted, "entrate: --muted, come ogni variazione ordinaria");
-      assert.equal(colors.spendingChange, colors.muted, "spese: --muted");
-      assert.notEqual(colors.revenueChange, colors.negativeInk, "entrate: non in --negative-ink");
-      assert.equal(colors.gap, colors.taxes, "«Da finanziare» nell'inchiostro delle altre voci");
-      assert.notEqual(colors.gap, colors.negativeInk, "l'importo non è rosso");
-      assert.equal(colors.gapBar, colors.negative, "il rosso sta nella barra");
-    }
-  );
-}
-
-// HOME-28 è ritirato con D38 (#49): sul telefono il pulsante «Apri il flusso completo» non c'è più, il
-// conto è il solo elenco (il diagramma ridivideva lo stesso totale in un secondo disegno).
-
-for (const width of [820, 1280] as const) {
-  check(
-    run,
-    "HOME-29",
-    `a ${width} px il diagramma si vede subito, sotto c'è la frase su «Da finanziare» e nessuna tessera ripete le cifre`,
-    async ({ open }) => {
-      const page = await open("/", { width, height: HEIGHTS[width] });
-      assert.equal(await page.locator("#account-flow-visual").isVisible(), true, "il diagramma si vede subito");
-      assert.equal(await page.locator("[data-account-ledger]").isVisible(), false, "l'elenco del telefono non c'è");
-      assert.equal(await page.locator("[data-flow-toggle]").isVisible(), false, "nessun pulsante «Apri il flusso completo»");
-      const note = page.locator("[data-account-flow-note]");
-      assert.equal(await note.isVisible(), true);
-      assert.match(await textOf(note), /^“Da finanziare” è la differenza tra spese autorizzate ed entrate previste/);
-      const sentence = await textOf(page.locator("[data-account-answer]"));
-      const figures = sentence.match(/[\d.]+,\d\smld\s€/g) ?? [];
-      const visibleFigures = await page.locator("#conti").evaluate((section, wanted) => {
-        const hidden = (element: Element): boolean => !element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-        let found = 0;
-        const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-          const parent = node.parentElement;
-          if (parent === null || hidden(parent) || parent.closest("svg, .visually-hidden, [data-account-answer]") !== null) continue;
-          for (const figure of wanted) if ((node.textContent ?? "").includes(figure)) found += 1;
-        }
-        return found;
-      }, figures);
-      assert.equal(visibleFigures, 0, "le cifre della frase non si ripetono in tessere sotto il diagramma");
-    }
-  );
-}
-
-// Il centro del nodo di un diagramma: i nodi sono i tratti pieni larghi 18 px.
-async function clickSankeyNode(page: Page, index: number): Promise<void> {
-  const target = await page.locator("#account-sankey svg").evaluate((svg, wanted) => {
-    const nodes = [...svg.querySelectorAll("path")]
-      .map(path => ({ path, rect: path.getBoundingClientRect(), fill: path.getAttribute("fill") }))
-      .filter(item => item.fill !== null && item.fill !== "none" && Math.round(item.rect.width) <= 20 && item.rect.height > 10)
-      .sort((a, b) => a.rect.left - b.rect.left || a.rect.top - b.rect.top);
-    const chosen = nodes[wanted];
-    return chosen === undefined ? null : { x: chosen.rect.left + chosen.rect.width / 2, y: chosen.rect.top + chosen.rect.height / 2 };
-  }, index);
-  const point = must(target, `il nodo ${index} del diagramma`);
-  await page.mouse.click(point.x, point.y);
-  await settle(page);
-}
+// La frase della scheda scura, rifatta qui: il passo più grande fra due anni, il campo prima e il minimo dopo.
+const HOME_HISTORY = ((): string => {
+  const points = stateAccount.series.map(row => ({ year: row.year, value: row.actual.finalSpending - row.actual.finalRevenue }));
+  const step = (at: number): number => Math.abs(must(points[at], "punto").value - must(points[at - 1], "punto").value);
+  let index = 1;
+  for (let at = 2; at < points.length; at += 1) if (step(at) > step(index)) index = at;
+  const before = points.slice(0, index).map(point => point.value);
+  const after = points.slice(index + 1).map(point => point.value);
+  const pivot = must(points[index], "passo");
+  const whole = (value: number): string => num(Math.round(value / 1e9), 0);
+  const head = `Fino al ${must(points[index - 1], "anno prima").year} restavano da finanziare fra ${whole(Math.min(...before))} e ${whole(Math.max(...before))}${NBSP}mld${NBSP}€ l’anno.`;
+  const tail = after.length
+    ? `Nel ${pivot.year} ${num(pivot.value / 1e9, 1)}, e da allora mai meno di ${whole(Math.min(...after))}.`
+    : `Nel ${pivot.year} ${num(pivot.value / 1e9, 1)}.`;
+  return after.length && Math.min(...after) > Math.max(...before) ? `No. ${head} ${tail}` : `${head} ${tail}`;
+})();
 
 check(
   run,
-  "HOME-30",
-  "toccare un nodo del diagramma apre il dettaglio con grafico e scomposizione, ?detail=…; «← Indietro» risale, la × chiude",
+  "HOME-50",
+  "la scheda scura dice il campo prima del passo più grande, il passo e il minimo dopo, calcolati dallo snapshot; «Rivalutato a oggi» cambia il grafico, non la frase",
   async ({ open }) => {
     const page = await open("/", HOME_DESKTOP);
-    await page.locator("#account-sankey").scrollIntoViewIfNeeded();
-    await clickSankeyNode(page, 0);
-    const detail = page.locator("#sankey-detail");
-    assert.equal(await detail.isVisible(), true, "il dettaglio si apre");
-    const id = must(new URL(page.url()).searchParams.get("detail"), "?detail= nell'indirizzo");
-    assert.match(id, /^[A-Za-z]+$/);
-    assert.ok((await page.locator("#detail-chart svg path").count()) > 0, "il grafico nel tempo");
-    assert.ok((await page.locator("#detail-breakdown li, #detail-breakdown button").count()) > 0, "la scomposizione");
-    const items = page.locator("#detail-breakdown button, #detail-breakdown [data-child-code], #detail-breakdown [data-leaf]");
-    if ((await items.count()) > 0) {
-      await items.first().click();
-      await settle(page);
-      assert.ok(new URL(page.url()).searchParams.has("child"), "il secondo livello scrive ?child=");
-      assert.equal(await page.locator("#sankey-back").isVisible(), true, "«← Indietro» compare");
-      await page.locator("#sankey-back").click();
-      await settle(page);
-      assert.equal(new URL(page.url()).searchParams.get("child"), null, "«← Indietro» risale di un livello");
-      assert.equal(await detail.isVisible(), true, "e il primo livello resta aperto");
-    }
-    await page.locator("#detail-close").click();
-    await settle(page);
-    assert.equal(await detail.isVisible(), false, "la × chiude");
-    assert.equal(new URL(page.url()).searchParams.get("detail"), null);
-  }
-);
-
-check(run, "HOME-31", "un indirizzo con ?detail=<voce> apre la home col dettaglio già aperto", async ({ open }) => {
-  const page = await open("/?detail=taxRevenue", HOME_DESKTOP);
-  await settle(page);
-  assert.equal(await page.locator("#sankey-detail").isVisible(), true, "il dettaglio è aperto");
-  assert.ok((await textOf(page.locator("#detail-copy"))).includes(billions(LATEST_ACCOUNT.actual.taxRevenue)), "è quello delle entrate tributarie");
-});
-
-for (const target of [
-  { id: "history-chart", name: "«Un dato, tanti anni»" },
-  { id: "detail-chart", name: "il grafico del dettaglio" }
-] as const) {
-  check(run, "HOME-32", `su ${target.name} valgono i gesti di SITO-42…50: anno con un clic, frecce, trascinamento, Esc`, async ({ open }) => {
-    const page = await open(target.id === "detail-chart" ? "/?detail=taxRevenue" : "/", HOME_DESKTOP);
-    if (target.id === "history-chart") await openHistory(page);
-    const chart = page.locator(`#${target.id}`);
+    const card = page.locator("#sempre-cosi");
+    assert.equal(await card.locator(".analysis-card-dark").count(), 1, "una scheda scura");
+    assert.equal(await page.locator("main .analysis-card-dark").count(), 1, "una sola per pagina");
+    const answer = card.locator('[data-lead="home-history-answer"]');
+    const caption = card.locator("[data-home-history-caption]");
+    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
+    assert.equal(await textOf(answer), normalizeText(HOME_HISTORY));
+    assert.doesNotMatch(await textOf(card), /covid|pandemia|crisi|guerra|crollo|perché|a causa/i, "cifre senza cause");
+    const chart = card.locator("#home-history-chart");
     await chart.scrollIntoViewIfNeeded();
+    await chart.locator("svg").first().waitFor({ state: "attached" });
+    const label = await chart.getAttribute("aria-label");
+    await card.locator(".card-details > summary").click();
     await settle(page);
-    const start = Number(await chart.getAttribute("aria-valuenow"));
-    await clickChart(page, chart, 0.5);
-    const clicked = Number(await chart.getAttribute("aria-valuenow"));
-    assert.notEqual(clicked, start, "un clic sceglie un altro anno");
-    await chart.focus();
-    await page.keyboard.press("ArrowLeft");
+    await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
-    assert.equal(Number(await chart.getAttribute("aria-valuenow")), clicked - 1, "freccia sinistra");
-    const panel = chart.locator("xpath=following::div[contains(@class,'timeline-compare')][1]");
-    await dragChart(page, chart, 0.3, 0.8);
-    assert.equal(await panel.isVisible(), true, "il trascinamento apre il confronto");
-    assert.match(await textOf(panel), /^\d{4} → \d{4}/);
-    await chart.focus();
-    await page.keyboard.press("Escape");
+    assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", "«Rivalutato a oggi» scelto");
+    assert.equal(await textOf(answer), normalizeText(HOME_HISTORY), "la frase resta quella come pubblicata");
+    assert.notEqual(await chart.getAttribute("aria-label"), label, "il grafico è ridisegnato");
+    assert.match(await textOf(caption), /Grafico in euro del \d{4}, rivalutazione del portale con l’indice ISTAT/);
+    assert.match(await textOf(caption), /La frase in cima resta in euro dell’anno/);
+    await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
-    assert.equal(await panel.isVisible(), false, "Esc chiude il confronto");
-  });
-}
-
-check(run, "HOME-33", "«Scegli il dato» porta grafico e spiegazione di «Un dato, tanti anni» al dato scelto", async ({ open }) => {
-  const page = await open("/", HOME_DESKTOP);
-  await openHistory(page);
-  const select = page.locator("#history-measure");
-  const before = { explanation: await textOf(page.locator("#history-explanation")), label: await page.locator("#history-chart").getAttribute("aria-label") };
-  const options = await select
-    .locator("option")
-    .evaluateAll(list => list.map(option => ({ value: option.getAttribute("value") ?? "", label: option.textContent.trim() })));
-  const other = must(
-    options.find(option => option.value !== "" && option.value !== (page.url() && "")),
-    "un altro dato"
-  );
-  const chosen = must(options.at(-1), "ultimo dato");
-  await select.selectOption(chosen.value);
-  await settle(page);
-  assert.ok(must(await page.locator("#history-chart").getAttribute("aria-label"), "aria-label").startsWith(chosen.label), `il grafico è «${chosen.label}»`);
-  assert.notEqual(await textOf(page.locator("#history-explanation")), before.explanation, "la spiegazione cambia");
-  assert.notEqual(await page.locator("#history-chart").getAttribute("aria-label"), before.label);
-  assert.ok(other.label.length > 0);
-});
-
-check(run, "HOME-34", "sotto il grafico di «Un dato, tanti anni» la cifra dell'anno scelto è detta come previsione definitiva", async ({ open }) => {
-  const page = await open("/", HOME_DESKTOP);
-  await openHistory(page);
-  const text = await textOf(page.locator("#history-comparison"));
-  const spending = LATEST_ACCOUNT.actual.finalSpending;
-  assert.match(text, new RegExp(`^${LATEST_ACCOUNT.year}, previsione definitiva:? ${billions(spending)}`), text);
-});
-
-toConfirm(
-  run,
-  "HOME-35",
-  "sotto il conto: la nota su previsioni definitive e il collegamento a Previsto e speso; le glosse portano al vocabolario",
-  async ({ open, observe }) => {
-    const page = await open("/", HOME_DESKTOP);
-    // La nota di fonte sta nei dettagli della scheda del conto (D38): chiusa, il suo testo non si legge.
-    await openAccountDetails(page);
-    const note = page.locator(".account-source-note");
-    const text = await textOf(note.locator("p").first());
-    assert.match(
-      text,
-      /^Le cifre sono previsioni definitive: le spese autorizzate e le entrate previste a fine anno, non quello che lo Stato ha davvero pagato o incassato/
-    );
-    assert.equal(await note.locator('a[href="/previsto-e-speso"]').count(), 1);
-    assert.equal(
-      (await textOf(note.locator('a[href="/previsto-e-speso"]'))).replaceAll(NBSP, " "),
-      "Il confronto con quanto è stato pagato e incassato è in Previsto e speso →"
-    );
-    const terms = await page
-      .locator("#conti a.term-link")
-      .evaluateAll(links => links.map(link => `${link.textContent.trim()} → ${link.getAttribute("href") ?? ""}`));
-    observe("glosse", terms);
-    assert.ok(terms.includes("previsioni definitive → /vocabolario#previsione-definitiva"));
-    assert.ok(
-      terms.some(term => term.startsWith("Da finanziare →")),
-      "«Da finanziare» porta al vocabolario"
-    );
-    assert.ok(
-      terms.some(term => term.startsWith("spese autorizzate →")),
-      "«spese autorizzate» porta al vocabolario"
-    );
+    assert.equal(await chart.getAttribute("aria-label"), label, "il grafico torna ai valori pubblicati");
+    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
   }
 );
 
-check(run, "HOME-36", "il carosello ha cinque schede: niente sesta, niente «Dove vanno le mie tasse?», niente «Domanda N di 6»", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  assert.equal(await page.locator(".question-slide").count(), 5);
-  const text = await pageText(page);
-  assert.doesNotMatch(text, /Dove vanno le mie tasse\?/);
-  assert.doesNotMatch(await counterText(page), /di 6/);
-  assert.doesNotMatch(text, /Domanda \d di 6/);
-});
-
-check(run, "HOME-37", "sopra il carosello non ci sono le pastiglie dei temi", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  const buttons = await page.locator(".hero button").evaluateAll(list => list.map(button => button.textContent.trim()));
-  for (const label of ["Tutte", "Lo Stato", "Dove ti collochi?", "E rispetto agli altri?"]) {
-    assert.ok(!buttons.includes(label), `la pastiglia «${label}» non c'è`);
-  }
-  assert.equal(await page.locator(".hero [role='tablist'], .hero .topic-pills, .hero .question-filters").count(), 0);
-});
-
-check(run, "HOME-38", "niente «Quali movimenti meritano attenzione?» né bolle delle anomalie", async ({ open }) => {
-  for (const width of [390, 1280] as const) {
-    const page = await open("/", { width, height: HEIGHTS[width] });
-    assert.doesNotMatch(await pageText(page), /Quali movimenti meritano attenzione\?|anomali/i);
-    assert.equal(await page.locator("[data-anomaly], #anomaly-chart, .anomaly-bubbles").count(), 0);
-  }
-});
-
-check(run, "HOME-39", "niente griglia «Le altre domande» né blocco «Altre domande» sulla home, nemmeno con la scheda del viaggio", async ({ open }) => {
-  for (const width of [390, 1280] as const) {
-    const page = await open("/", { width, height: HEIGHTS[width] });
-    assert.equal(await page.locator(".related-questions, [data-related-questions], .other-questions").count(), 0);
-    const text = await pageText(page);
-    assert.doesNotMatch(text, /Le altre domande|Altre domande/);
-    assert.equal(await page.locator('main a[href="/viaggio-di-un-euro"]').count(), 0, "nessuna scheda del viaggio di un euro nel corpo della home");
-  }
-});
-
-check(
-  run,
-  "HOME-40",
-  "nel conto niente tessere che ripetono la frase, niente nota di nove righe, una sola definizione di «Da finanziare», anche con i dettagli aperti",
-  async ({ open }) => {
-    for (const width of [390, 820, 1280] as const) {
-      const page = await open("/", { width, height: HEIGHTS[width] });
-      // D38: sul telefono il diagramma non c'è più e la definizione sta sotto l'elenco completo, nei
-      // dettagli; da 768 px resta la frase sotto il diagramma. Con i dettagli aperti deve restare una sola.
-      await openAccountDetails(page);
-      const note = page.locator("#conti :is([data-account-flow-note], .account-ledger-balance p)").filter({ visible: true });
-      assert.equal(await note.count(), 1, `una sola nota su «Da finanziare» in vista a ${width} px`);
-      const lines = await note.evaluate(element =>
-        Math.round(element.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(element).lineHeight))
+for (const lang of ["it", "en"] as const) {
+  check(
+    run,
+    "DEB-14",
+    `debito (${lang}): forma e durata dichiarano i dati provvisori; il confronto con l’istruzione usa solo il rendiconto dello Stato`,
+    async ({ open }) => {
+      const page = await open(DEB_PATH, { width: 390, lang });
+      await page.locator("#debt-more > summary").click();
+      for (const [field, id] of [
+        ["instruments", "debt-instruments"],
+        ["maturity", "debt-maturity"]
+      ] as const) {
+        const row = must(debt[field].at(-1), field);
+        const caption = await textOf(page.locator(`[data-lead="${id}-caption"]`));
+        assert.ok(caption.includes(String(row.year)));
+        if (Object.values(row.flags ?? {}).includes("p")) assert.match(caption, lang === "it" ? /provvisori/ : /Provisional/);
+      }
+      const row = must(stateAccount.series.at(-1), "rendiconto");
+      const items = Object.values(row.deepDetails.currentSpending).flat().concat(Object.values(row.deepDetails.capitalSpending).flat());
+      const sum = (code: string): number => items.filter(item => item.code === code).reduce((total, item) => total + item.value, 0);
+      const comparison = page.locator("#debt-education");
+      const answer = await textOf(comparison.locator('[data-lead="debt-education-answer"]'));
+      for (const amount of [row.actual.interestSpending, sum("022") + sum("023"), sum("022"), sum("023")])
+        assert.ok(answer.includes(normalizeText(billions(amount, lang))), answer);
+      assert.ok(answer.includes(String(row.year)));
+      assert.match(answer, /Istruzione scolastica.*022.*Istruzione universitaria e formazione post-universitaria.*023/);
+      assert.match(
+        await textOf(comparison.locator(".card-caption")),
+        lang === "it" ? /Sono somme autorizzate, non pagamenti/ : /authorised amounts, not payments/
       );
-      assert.ok(Number.isFinite(lines) && lines >= 1 && lines < 9, `la nota è di ${lines} righe a ${width} px`);
-      const definitions = await page.locator("#conti").evaluate(section => {
-        let found = 0;
-        const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-          const parent = node.parentElement;
-          if (!parent?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-          if ((node.textContent ?? "").includes("è la differenza tra")) found += 1;
-        }
-        return found;
-      });
-      assert.equal(definitions, 1, `una sola definizione di «Da finanziare» a ${width} px`);
-      assert.equal(await page.locator("#conti .account-stats, #conti .stat-tiles, #conti .account-tiles, #conti .sankey-tiles").count(), 0, "nessuna tessera");
+      assert.equal(await comparison.locator("a[download]").getAttribute("href"), "/data/state-account.json");
     }
-  }
-);
+  );
 
-for (const theme of ["light", "dark"] as const) {
-  check(run, "HOME-41", `l'importo «Da finanziare» non è scritto in rosso, né nell'elenco né nel diagramma (tema ${theme})`, async ({ open }) => {
-    const phone = await open("/", { ...HOME_PHONE, theme });
-    const colors = await phone.evaluate(() => {
-      const probe = document.createElement("span");
-      probe.style.color = "var(--negative-ink)";
-      document.body.append(probe);
-      const negativeInk = getComputedStyle(probe).color;
-      probe.style.color = "var(--negative)";
-      const negative = getComputedStyle(probe).color;
-      probe.remove();
-      const amount = document.querySelector('button[data-account-id="financingGap"] b');
-      return { negativeInk, negative, amount: amount === null ? "" : getComputedStyle(amount).color };
-    });
-    assert.notEqual(colors.amount, colors.negativeInk);
-    assert.notEqual(colors.amount, colors.negative);
-    const desktop = await open("/", { ...HOME_DESKTOP, theme });
-    const fills = await desktop
-      .locator("#account-sankey svg text")
-      .evaluateAll(texts => texts.map(text => ({ text: text.textContent, fill: text.getAttribute("fill") ?? getComputedStyle(text).fill })));
-    const negativeFills = await desktop.evaluate(() => {
-      const probe = document.createElement("span");
-      const read = (name: string): string => {
-        probe.style.color = `var(${name})`;
-        document.body.append(probe);
-        const color = getComputedStyle(probe).color;
-        probe.remove();
-        return color;
-      };
-      return [read("--negative-ink"), read("--negative"), read("--sankey-gap")];
-    });
-    const gapAmount = must(
-      fills.find(item => item.text === billions(LATEST_ACCOUNT.actual.netBalance * -1)),
-      `l'importo di «Da finanziare» nel diagramma (${billions(LATEST_ACCOUNT.actual.netBalance * -1)})`
+  check(run, "HOME-50", `home (${lang}): la didascalia segue le cifre della tabella in euro nominali e rivalutati`, async ({ open }) => {
+    const page = await open("/", { width: 1280, lang });
+    const card = page.locator("#sempre-cosi");
+    const answer = await textOf(card.locator('[data-lead="home-history-answer"]'));
+    const intro = await textOf(page.locator(".home-lead"));
+    await card.locator(".card-details > summary").click();
+    const row = must(
+      stateAccount.series.find(item => item.year === 2019),
+      "conto 2019"
     );
-    const rgb = (value: string | null): string => (value ?? "").replace(/\s+/g, "").toLowerCase();
-    assert.ok(!negativeFills.map(rgb).includes(rgb(gapAmount.fill)), `l'importo nel diagramma ha fill ${gapAmount.fill}, che è un rosso`);
+    const gap = row.actual.finalSpending - row.actual.finalRevenue;
+    const value = card
+      .locator(".card-table tbody tr")
+      .filter({ has: page.getByRole("rowheader", { name: "2019", exact: true }) })
+      .locator("td");
+    const caption = card.locator("[data-home-history-caption]");
+    assert.equal(await textOf(value), normalizeText(billions(gap, lang)));
+    const publishedCaption = await textOf(caption);
+    await toggleEuroSwitch(valueSwitch(page));
+    await settle(page);
+    const factor = must(inflation.index[String(inflation.latestYear)], "indice base") / must(inflation.index["2019"], "indice 2019");
+    assert.equal(await textOf(value), normalizeText(billions(gap * factor, lang)), "la tabella mostra l'importo rivalutato");
+    assert.match(await textOf(caption), new RegExp(String(inflation.latestYear)));
+    assert.match(await textOf(caption), lang === "it" ? /rivalutazione del portale con l’indice ISTAT/ : /revalued by the portal with the ISTAT price index/);
+    assert.equal(await textOf(card.locator('[data-lead="home-history-answer"]')), answer);
+    assert.equal(await textOf(page.locator(".home-lead")), intro);
+    await toggleEuroSwitch(valueSwitch(page));
+    await settle(page);
+    assert.equal(await textOf(value), normalizeText(billions(gap, lang)));
+    assert.equal(await textOf(caption), publishedCaption);
   });
+
+  check(
+    run,
+    "SITO-75",
+    `debito (${lang}): confronto condiviso con ancora e libreria ritardata, poi ricarica; solo i parametri legacy vengono rimossi`,
+    async ({ open }) => {
+      const path = "/debito-pubblico?da.debt-history-euro=2019&a.debt-history-euro=2025#sempre-cosi";
+      const page = await open(path, {
+        width: 1280,
+        lang,
+        prepare: target => delayRequests(target, url => url.pathname.endsWith("/echarts.min.js"), 1200)
+      });
+      const chart = page.locator("#debt-history-euro");
+      await chart.scrollIntoViewIfNeeded();
+      await chart.locator("svg").first().waitFor({ state: "attached" });
+      const panel = page.locator("#sempre-cosi .chart-panel").first().locator(".timeline-compare");
+      for (const reload of [false, true]) {
+        if (reload) {
+          await page.reload();
+          await chart.scrollIntoViewIfNeeded();
+          await chart.locator("svg").first().waitFor({ state: "attached" });
+        }
+        await panel.waitFor({ state: "visible" });
+        assert.match(await textOf(panel), /^2019 → 2025/);
+        assert.equal(new URL(page.url()).searchParams.get("da.debt-history-euro"), "2019");
+        assert.equal(new URL(page.url()).searchParams.get("a.debt-history-euro"), "2025");
+      }
+      const legacy = await open("/debito-pubblico?scene=stock&anno=2019&voce=loans&da.debt-history-euro=2019&a.debt-history-euro=2025&keep=1", {
+        width: 1280,
+        lang
+      });
+      await legacy.waitForFunction(() => window.location.hash === "#quanto-debito");
+      const url = new URL(legacy.url());
+      assert.equal(url.searchParams.get("keep"), "1");
+      assert.equal(url.searchParams.get("da.debt-history-euro"), "2019");
+      assert.equal(url.searchParams.get("a.debt-history-euro"), "2025");
+      for (const key of ["scene", "anno", "voce"]) assert.equal(url.searchParams.has(key), false);
+    }
+  );
 }
 
-// D38 (#49): sul telefono il diagramma non c'è più; la larghezza più stretta in cui si disegna è 820 px.
-check(run, "HOME-42", "alla larghezza più stretta col diagramma (820 px) il diagramma non taglia i nomi", async ({ open }) => {
-  const page = await open("/", { width: 820, height: HEIGHTS[820] });
-  assert.equal(await page.locator("#account-flow-visual").isVisible(), true, "a 820 px il diagramma c'è");
-  const labels = await page.locator("#account-sankey svg text").allTextContents();
-  assert.ok(labels.length > 0, "il diagramma ha i suoi nomi");
-  const cut = labels.filter(label => label.includes("…") || label.includes("..."));
-  assert.deepEqual(cut, [], "nomi tagliati nel diagramma");
+check(run, "HOME-32", "sul grafico della scheda scura trascinare da un anno a un altro apre il confronto, Esc lo chiude", async ({ open }) => {
+  const page = await open("/", HOME_DESKTOP);
+  const chart = page.locator("#home-history-chart");
+  await chart.scrollIntoViewIfNeeded();
+  await chart.locator("svg").first().waitFor({ state: "attached" });
+  await settle(page);
+  const panel = chart.locator("xpath=following::div[contains(@class,'timeline-compare')][1]");
+  await dragChart(page, chart, 0.3, 0.8);
+  assert.equal(await panel.isVisible(), true, "il trascinamento apre il confronto");
+  assert.match(await textOf(panel), /^\d{4} → \d{4}/);
+  await chart.focus();
+  await page.keyboard.press("Escape");
+  await settle(page);
+  assert.equal(await panel.isVisible(), false, "Esc chiude il confronto");
 });
+
+check(run, "HOME-51", "senza JavaScript frase, cifre e larghezze delle barre sono già nell'HTML", async ({ open }) => {
+  const page = await open("/", { javaScript: false });
+  assert.equal(await textOf(page.locator(".home-lead")), normalizeText(HOME_LEAD));
+  const labels = await page.locator(".answer-bars .bar-row-name:visible, .answer-bars .bar-row-figure:visible").allInnerTexts();
+  assert.doesNotMatch(labels.join(" "), /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/);
+  assert.equal(await textOf(page.locator('[data-lead="home-gap-value"]')), normalizeText(billions(HOME_GAP)));
+  const widths = await page.locator(".answer-bars [data-lead-width]").evaluateAll(bars => bars.map(bar => bar.getAttribute("style") ?? ""));
+  assert.equal(widths.length, 5 + 19 + 15, "tre composizioni: totale, parti e spazi iniziali delle parti");
+  await assertComposition(page.locator("#da-finanziare .answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
+  assert.ok(
+    widths.every(style => /^width:\d+(?:\.\d)?%$/.test(style)),
+    `larghezze scritte: ${widths.join(", ")}`
+  );
+  assert.ok(
+    widths.some(style => style !== "width:0%"),
+    "le larghezze non sono a zero"
+  );
+});
+
+check(run, "HOME-52", "con «riduci movimento» le barre non si animano", async ({ open }) => {
+  const page = await open("/", { ...HOME_PHONE, prepare: async target => target.emulateMedia({ reducedMotion: "reduce" }) });
+  const animations = await page.locator(".answer-bars .bar-row-bar").evaluateAll(bars => bars.map(bar => getComputedStyle(bar).animationName));
+  assert.ok(animations.length > 0);
+  assert.deepEqual([...new Set(animations)], ["none"]);
+});
+
+check(run, "HOME-53", "niente carosello, diagramma di flusso, striscia del percorso né menu «Anno»", async ({ open }) => {
+  const page = await open("/", HOME_DESKTOP);
+  for (const selector of ["[data-question-carousel]", "#account-sankey", ".budget-path", ".budget-path-entry", "#account-year"])
+    assert.equal(await page.locator(selector).count(), 0, `${selector} non c'è`);
+});
+
+for (const lang of ["it", "en"] as const) {
+  check(
+    run,
+    "HOME-39",
+    `in fondo «Altre domande che puoi fare»: le domande del menu tranne «I conti», «Previsto e speso» per prima (${lang})`,
+    async ({ open }) => {
+      const page = await open("/", { lang, ...HOME_DESKTOP });
+      const section = page.locator(".home-questions");
+      assert.equal(await textOf(section.locator("h2")), lang === "en" ? "More questions you can ask" : "Altre domande che puoi fare");
+      const hrefs = await section.locator("a").evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      assert.equal(hrefs[0], lang === "en" ? "/en/previsto-e-speso" : "/previsto-e-speso");
+      assert.equal(
+        hrefs.some(href => href.includes("#conti")),
+        false,
+        "«I conti» è la home stessa"
+      );
+      assert.ok(hrefs.length >= 10, `${hrefs.length} domande`);
+      if (lang === "en")
+        assert.ok(
+          hrefs.every(href => href.startsWith("/en/")),
+          "i link inglesi restano sotto /en/"
+        );
+    }
+  );
+}

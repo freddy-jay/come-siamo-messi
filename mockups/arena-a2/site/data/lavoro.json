@@ -1,0 +1,2305 @@
+{
+  "id": "lavoro",
+  "label": {
+    "it": "Lavoro",
+    "en": "Work"
+  },
+  "group": {
+    "it": "Economia",
+    "en": "Economy"
+  },
+  "lead": {
+    "it": "Nel secondo trimestre 2026, lavorava il 63.2% delle persone tra 15 e 64 anni in Italia, contro il 71.2% nell’UE-27.",
+    "en": "In the second quarter of 2026, 63.2% of people aged 15–64 were employed in Italy, compared with 71.2% in the EU-27."
+  },
+  "related": [
+    "crescita",
+    "pressione-fiscale",
+    "vocabolario"
+  ],
+  "sections": [
+    {
+      "key": "level",
+      "question": {
+        "it": "Quante persone lavorano in Italia?",
+        "en": "How many people are employed in Italy?"
+      },
+      "answer": {
+        "it": "Nel T2 2026, lavorava il 63.2% delle persone tra 15 e 64 anni in Italia. Nell’UE-27 la quota era 71.2%. La distanza è di 8.0 punti percentuali.",
+        "en": "In Q2 2026, 63.2% of people aged 15–64 were employed in Italy. The EU-27 share was 71.2%, a gap of 8.0 percentage points."
+      },
+      "figure": {
+        "it": "63.2",
+        "en": "63.2"
+      },
+      "unit": {
+        "it": "tasso di occupazione · T2 2026",
+        "en": "employment rate · Q2 2026"
+      },
+      "bridge": {
+        "it": "Il confronto usa lo stesso trimestre e la stessa fascia d’età. La serie storica mostra come sono cambiate entrambe le quote.",
+        "en": "The comparison uses the same quarter and age range. The historical series shows how both shares have changed."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/page/lfsi_emp_q",
+      "sourcePath": "evidence/lavoro-rate-total.csv",
+      "method": {
+        "it": "Eurostat, dataset LFSI_EMP_Q. Frequenza trimestrale, indicatore EMP_LFS, destagionalizzato, totale, 15–64 anni, unità PC_POP. Confronto sul T2 2026; differenza in punti percentuali calcolata dal portale. Serie completa disponibile nella prova CSV.",
+        "en": "Eurostat dataset LFSI_EMP_Q. Quarterly frequency, EMP_LFS indicator, seasonally adjusted, total, ages 15–64, unit PC_POP. Comparison is for Q2 2026; the percentage-point difference is calculated by the portal. The complete series is in the CSV evidence."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Tasso di occupazione, T2 2026",
+          "en": "Employment rate, Q2 2026"
+        },
+        "unit": {
+          "it": "%",
+          "en": "%"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 63.2
+          },
+          {
+            "label": {
+              "it": "UE-27",
+              "en": "EU-27"
+            },
+            "value": 71.2
+          }
+        ]
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "È sempre stato così?",
+        "en": "Has it always been this way?"
+      },
+      "answer": {
+        "it": "Dal 2009 al secondo trimestre 2026, il tasso di occupazione in Italia è salito dal 57,4% al 63,2%: 5,8 punti percentuali in più. Nel secondo trimestre 2026 il divario rispetto all’UE-27 era di 8,0 punti.",
+        "en": "From 2009 to the second quarter of 2026, Italy’s employment rate rose from 57.4% to 63.2%, an increase of 5.8 percentage points. In the second quarter of 2026, the gap with the EU-27 was 8.0 points."
+      },
+      "figure": {
+        "it": "+5,8 p.p.",
+        "en": "+5.8 pp"
+      },
+      "unit": {
+        "it": "variazione del tasso di occupazione · punti percentuali · 2009–T2 2026",
+        "en": "change in employment rate · percentage points · 2009–Q2 2026"
+      },
+      "bridge": {
+        "it": "I livelli restano percentuali della popolazione tra 15 e 64 anni; la differenza tra due livelli si esprime in punti percentuali.",
+        "en": "The levels remain percentages of the population aged 15–64; the difference between two levels is expressed in percentage points."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/page/lfsi_emp_q",
+      "sourcePath": "evidence/lavoro-rate-total.csv",
+      "method": {
+        "it": "Eurostat, dataset LFSI_EMP_Q. Frequenza trimestrale, indicatore EMP_LFS, destagionalizzato, totale, 15–64 anni, unità PC_POP. Confronto sul T2 2026; differenza in punti percentuali calcolata dal portale. Serie completa disponibile nella prova CSV. Le differenze tra le quote sono calcoli del portale. L’osservazione italiana 2018-Q1 è marcata b (rottura di serie): il grafico interrompe la linea in quel punto; il valore segnalato resta nel CSV. La variazione 63,2 − 57,4 = 5,8 è un calcolo del portale in punti percentuali, non una crescita percentuale del tasso.",
+        "en": "Eurostat dataset LFSI_EMP_Q. Quarterly frequency, EMP_LFS indicator, seasonally adjusted, total, ages 15–64, unit PC_POP. Comparison is for Q2 2026; the percentage-point difference is calculated by the portal. The complete series is in the CSV evidence. Differences between the rates are portal calculations. Eurostat flags the Italian 2018-Q1 observation with b (break in time series): the chart breaks the line there; the flagged value remains in the CSV. The 63.2 − 57.4 = 5.8 change is a portal calculation in percentage points, not a percentage growth rate."
+      },
+      "chart": {
+        "kind": "panels",
+        "panels": [
+          {
+            "kind": "line",
+            "title": {
+              "it": "Tasso di occupazione",
+              "en": "Employment rate"
+            },
+            "unit": {
+              "it": "%",
+              "en": "%"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 57.4
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 56.8
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 56.4
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 56.4
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 56.3
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 56
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 56.3
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 56.6
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 56.4
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 56.2
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 56.2
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 56.2
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 56.2
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 56.1
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 55.8
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 55.2
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 54.8
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 54.9
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 55.1
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 55.1
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 55.1
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 55.4
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 55.6
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 55.7
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 55.7
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 56.3
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 56.4
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 56.6
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 57.6
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 57.7
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 58
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 58.1
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 58.2,
+                    "flag": "b"
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 58.7
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 58.6
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 58.5
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 58.8
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 59.1
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 59.1
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 59.2
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 58.9
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 56.3
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 57.5
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 56.7
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 57.9
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 58.9
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 59.4
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 59.7
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 60.2
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 60.1
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 60.7
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 61.1
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 61.3
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 61.4
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 62.1
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 62
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 62
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 62.3
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 62.5
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 63.2
+                  }
+                ],
+                "breaks": [
+                  "2018-Q1"
+                ]
+              },
+              {
+                "name": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 63.3
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 62.8
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 62.7
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 62.7
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 62.6
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 62.3
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 62.5
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 62.7
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 63.1
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 63.4
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 63.5
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 63.7
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 63.9
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 64.3
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 64.5
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 64.8
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 65.1
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 65.3
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 65.6
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 65.9
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 66.3
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 66.5
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 67
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 67.3
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 67.5
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 67.9
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 68.2
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 68.1
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 68.3
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 68
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 66.1
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 66.9
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 67.2
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 67.3
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 68
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 68.9
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 69.2
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 69.6
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 69.8
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 69.8
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 70
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 70.3
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 70.4
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 70.4
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 70.5
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 70.7
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 70.8
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 70.8
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 70.8
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 70.9
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 71
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 71
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 71
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 71.1
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 71.2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "line",
+            "title": {
+              "it": "Distanza UE-27 meno Italia",
+              "en": "EU-27 minus Italy gap"
+            },
+            "unit": {
+              "it": "punti percentuali",
+              "en": "percentage points"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Distanza",
+                  "en": "Gap"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 5.9
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 5.8
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 5.8
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 6
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 6.2
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 6.3
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 6.6
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 6.3
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 6.2
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 6.5
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 6.5
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 6.5
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 6.4
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 6.4
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 6.5
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 6.6
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 7.1
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 7.6
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 7.6
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 7.6
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 7.8
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 8
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 8
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 7.9
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 8
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 8.2
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 8
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 8.1
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 8.2
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 7.9
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 8.1
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 8.4
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 8.3
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 8.6
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 8.5
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 8.7
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 8.8,
+                    "flag": "b"
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 8.6
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 8.9
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 9
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 9.8
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 9.8
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 9.7
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 10.6
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 10.1
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 10
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 9.8
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 9.9
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 9.6
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 9.7
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 9.3
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 9.2
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 9.1
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 9
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 8.4
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 8.7
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 8.8
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 8.4
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 8.5
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 8
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 8.6
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 8.6
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 8.5
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 8.2
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 8
+                  }
+                ],
+                "breaks": [
+                  "2018-Q1"
+                ]
+              }
+            ]
+          }
+        ],
+        "breaks": [
+          "2018-Q1"
+        ]
+      }
+    },
+    {
+      "key": "sex",
+      "question": {
+        "it": "Dove si concentra la distanza?",
+        "en": "Where is the gap concentrated?"
+      },
+      "answer": {
+        "it": "Nel T2 2026, il tasso di occupazione femminile era 54.5% in Italia e 67.0% nell’UE-27: 12.5 punti di distanza. Tra gli uomini era 71.7% in Italia e 75.4% nell’UE-27: 3.7 punti. Il divario Italia–UE era quindi più ampio tra le donne.",
+        "en": "In Q2 2026, the female employment rate was 54.5% in Italy and 67.0% in the EU-27, a gap of 12.5 points. Among men, it was 71.7% in Italy and 75.4% in the EU-27, a gap of 3.7 points. The Italy–EU gap was therefore wider among women."
+      },
+      "figure": {
+        "it": "12.5 / 3.7",
+        "en": "12.5 / 3.7"
+      },
+      "unit": {
+        "it": "punti percentuali · donne / uomini · T2 2026",
+        "en": "percentage points · women / men · Q2 2026"
+      },
+      "bridge": {
+        "it": "Ogni pannello confronta Italia e UE-27 nello stesso trimestre e nella stessa fascia d’età.",
+        "en": "Each panel compares Italy and the EU-27 in the same quarter and age range."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/page/lfsi_emp_q",
+      "sourcePath": "evidence/lavoro-rate-female.csv; evidence/lavoro-rate-male.csv; evidence/lavoro-rate-eu-female.json; evidence/lavoro-rate-eu-male.json",
+      "method": {
+        "it": "Eurostat, dataset LFSI_EMP_Q; indicatore EMP_LFS, destagionalizzato, 15–64 anni, unità PC_POP. T2 2026; scarti UE-27 meno Italia calcolati dal portale. Le serie italiane sono nei CSV; le serie complete UE-27 e Italia sono nei JSON scaricati dall’API Eurostat. L’osservazione italiana 2018-Q1 è marcata b (rottura di serie): il grafico interrompe la linea in quel punto; il valore resta disponibile nei dati di prova.",
+        "en": "Eurostat dataset LFSI_EMP_Q; EMP_LFS indicator, seasonally adjusted, ages 15–64, unit PC_POP. Q2 2026; EU-27 minus Italy gaps are calculated by the portal. The Italian series are in the CSV files; the complete EU-27 and Italy series are in JSON downloaded from Eurostat’s API. Eurostat flags the Italian 2018-Q1 observation with b (break in time series): the chart breaks the line there; the value remains available in the evidence."
+      },
+      "chart": {
+        "kind": "panels",
+        "panels": [
+          {
+            "kind": "line",
+            "title": {
+              "it": "Tasso di occupazione femminile",
+              "en": "Female employment rate"
+            },
+            "unit": {
+              "it": "%",
+              "en": "%"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 46.4
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 46.3
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 46.1
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 45.8
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 45.6
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 45.9
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 45.9
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 46.2
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 46.4
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 46.1
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 46.1
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 46.4
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 46.7
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 46.8
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 46.8
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 46.7
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 46.3
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 46.1
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 46.2
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 46.4
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 46.5
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 46.4
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 46.8
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 46.9
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 47
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 46.9
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 47
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 47.2
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 47.6
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 48.1
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 48.3
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 48.2
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 48.6
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 48.7
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 49.1
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 49.2
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 49.3,
+                    "flag": "b"
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 49.8
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 49.5
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 49.5
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 50.1
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 50.3
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 50.2
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 50
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 50
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 47.2
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 48
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 48.5
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 47.9
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 49
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 49.9
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 50.8
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 50.6
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 51.1
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 51
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 51.8
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 52.3
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 52.3
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 52.4
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 53.2
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 53
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 53.2
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 53.7
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 53.2
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 54
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 53.6
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 53.7
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 53.8
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 54.3
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 54.5
+                  }
+                ],
+                "breaks": [
+                  "2018-Q1"
+                ]
+              },
+              {
+                "name": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 56.8
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 56.7
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 56.5
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 56.5
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 56.7
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 56.7
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 56.8
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 56.8
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 57
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 57.1
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 57.2
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 57.4
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 57.5
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 57.9
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 58
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 58.3
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 58.5
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 58.7
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 58.9
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 59.2
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 59.4
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 59.7
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 60
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 60.3
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 60.5
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 60.8
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 61.2
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 61.3
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 61.6
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 61.8
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 62.2
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 62.3
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 62.4
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 62.7
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 63
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 63
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 63.1
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 62.9
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 61.1
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 61.8
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 62.2
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 62.1
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 63
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 63.9
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 64.4
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 64.7
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 64.9
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 64.9
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 65.2
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 65.5
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 65.7
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 65.7
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 65.9
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 66
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 66.5
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 67
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "kind": "line",
+            "title": {
+              "it": "Tasso di occupazione maschile",
+              "en": "Male employment rate"
+            },
+            "unit": {
+              "it": "%",
+              "en": "%"
+            },
+            "series": [
+              {
+                "name": {
+                  "it": "Italia",
+                  "en": "Italy"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 68.5
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 68
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 67.1
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 67.3
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 66.4
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 66.9
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 66.5
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 66.1
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 65.9
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 65.7
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 65.5
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 65.1
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 64.2
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 63.6
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 63.6
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 63.9
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 63.8
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 63.9
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 64.1
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 64.4
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 64.4
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 64.7
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 65.6
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 65.6
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 65.8
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 66.4
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 66.4
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 66.7
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 67
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 67.1
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 67.2,
+                    "flag": "b"
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 67.8
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 67.5
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 67.9
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 68.1
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 68.4
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 67.9
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 65.5
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 66.2
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 66.5
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 65.5
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 66.8
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 67.9
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 68.1
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 68.8
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 69.3
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 69.2
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 69.5
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 70
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 70.4
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 70.4
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 70.9
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 70.9
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 70.8
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 71.1
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 71.4
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 71.7
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 71.1
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 71
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 71
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 71.5
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 71.7
+                  }
+                ],
+                "breaks": [
+                  "2018-Q1"
+                ]
+              },
+              {
+                "name": {
+                  "it": "UE-27",
+                  "en": "EU-27"
+                },
+                "points": [
+                  {
+                    "x": "2009-Q1",
+                    "y": 69.7
+                  },
+                  {
+                    "x": "2009-Q2",
+                    "y": 69.1
+                  },
+                  {
+                    "x": "2009-Q3",
+                    "y": 68.6
+                  },
+                  {
+                    "x": "2009-Q4",
+                    "y": 68.3
+                  },
+                  {
+                    "x": "2010-Q1",
+                    "y": 68.5
+                  },
+                  {
+                    "x": "2010-Q2",
+                    "y": 68.5
+                  },
+                  {
+                    "x": "2010-Q3",
+                    "y": 68.4
+                  },
+                  {
+                    "x": "2010-Q4",
+                    "y": 68.4
+                  },
+                  {
+                    "x": "2011-Q1",
+                    "y": 68.6
+                  },
+                  {
+                    "x": "2011-Q2",
+                    "y": 68.6
+                  },
+                  {
+                    "x": "2011-Q3",
+                    "y": 68.4
+                  },
+                  {
+                    "x": "2011-Q4",
+                    "y": 68.2
+                  },
+                  {
+                    "x": "2012-Q1",
+                    "y": 68.1
+                  },
+                  {
+                    "x": "2012-Q2",
+                    "y": 68
+                  },
+                  {
+                    "x": "2012-Q3",
+                    "y": 67.9
+                  },
+                  {
+                    "x": "2012-Q4",
+                    "y": 67.7
+                  },
+                  {
+                    "x": "2013-Q1",
+                    "y": 67.5
+                  },
+                  {
+                    "x": "2013-Q2",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2013-Q3",
+                    "y": 67.6
+                  },
+                  {
+                    "x": "2013-Q4",
+                    "y": 67.8
+                  },
+                  {
+                    "x": "2014-Q1",
+                    "y": 68
+                  },
+                  {
+                    "x": "2014-Q2",
+                    "y": 68.2
+                  },
+                  {
+                    "x": "2014-Q3",
+                    "y": 68.5
+                  },
+                  {
+                    "x": "2014-Q4",
+                    "y": 68.6
+                  },
+                  {
+                    "x": "2015-Q1",
+                    "y": 68.8
+                  },
+                  {
+                    "x": "2015-Q2",
+                    "y": 69
+                  },
+                  {
+                    "x": "2015-Q3",
+                    "y": 69.4
+                  },
+                  {
+                    "x": "2015-Q4",
+                    "y": 69.6
+                  },
+                  {
+                    "x": "2016-Q1",
+                    "y": 69.9
+                  },
+                  {
+                    "x": "2016-Q2",
+                    "y": 70.2
+                  },
+                  {
+                    "x": "2016-Q3",
+                    "y": 70.4
+                  },
+                  {
+                    "x": "2016-Q4",
+                    "y": 70.6
+                  },
+                  {
+                    "x": "2017-Q1",
+                    "y": 71
+                  },
+                  {
+                    "x": "2017-Q2",
+                    "y": 71.4
+                  },
+                  {
+                    "x": "2017-Q3",
+                    "y": 71.7
+                  },
+                  {
+                    "x": "2017-Q4",
+                    "y": 71.9
+                  },
+                  {
+                    "x": "2018-Q1",
+                    "y": 72.2
+                  },
+                  {
+                    "x": "2018-Q2",
+                    "y": 72.5
+                  },
+                  {
+                    "x": "2018-Q3",
+                    "y": 72.7
+                  },
+                  {
+                    "x": "2018-Q4",
+                    "y": 72.8
+                  },
+                  {
+                    "x": "2019-Q1",
+                    "y": 73
+                  },
+                  {
+                    "x": "2019-Q2",
+                    "y": 73.3
+                  },
+                  {
+                    "x": "2019-Q3",
+                    "y": 73.2
+                  },
+                  {
+                    "x": "2019-Q4",
+                    "y": 73.4
+                  },
+                  {
+                    "x": "2020-Q1",
+                    "y": 73.1
+                  },
+                  {
+                    "x": "2020-Q2",
+                    "y": 71.2
+                  },
+                  {
+                    "x": "2020-Q3",
+                    "y": 71.9
+                  },
+                  {
+                    "x": "2020-Q4",
+                    "y": 72.2
+                  },
+                  {
+                    "x": "2021-Q1",
+                    "y": 72.4
+                  },
+                  {
+                    "x": "2021-Q2",
+                    "y": 73.1
+                  },
+                  {
+                    "x": "2021-Q3",
+                    "y": 73.7
+                  },
+                  {
+                    "x": "2021-Q4",
+                    "y": 74
+                  },
+                  {
+                    "x": "2022-Q1",
+                    "y": 74.5
+                  },
+                  {
+                    "x": "2022-Q2",
+                    "y": 74.8
+                  },
+                  {
+                    "x": "2022-Q3",
+                    "y": 74.7
+                  },
+                  {
+                    "x": "2022-Q4",
+                    "y": 74.7
+                  },
+                  {
+                    "x": "2023-Q1",
+                    "y": 75
+                  },
+                  {
+                    "x": "2023-Q2",
+                    "y": 75.1
+                  },
+                  {
+                    "x": "2023-Q3",
+                    "y": 75.1
+                  },
+                  {
+                    "x": "2023-Q4",
+                    "y": 75.1
+                  },
+                  {
+                    "x": "2024-Q1",
+                    "y": 75.2
+                  },
+                  {
+                    "x": "2024-Q2",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2024-Q3",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2024-Q4",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2025-Q1",
+                    "y": 75.4
+                  },
+                  {
+                    "x": "2025-Q2",
+                    "y": 75.4
+                  },
+                  {
+                    "x": "2025-Q3",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2025-Q4",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2026-Q1",
+                    "y": 75.3
+                  },
+                  {
+                    "x": "2026-Q2",
+                    "y": 75.4
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "breaks": [
+          "2018-Q1"
+        ]
+      }
+    },
+    {
+      "key": "groups",
+      "question": {
+        "it": "E chi non lavora?",
+        "en": "And who is not employed?"
+      },
+      "answer": {
+        "it": "Su 100 persone tra 15 e 64 anni in Italia nel T2 2026, 63.2 erano occupate, 3.9 cercavano lavoro e 32.9 erano inattive. Le tre quote sommano a 100, per arrotondamento.",
+        "en": "Among 100 people aged 15–64 in Italy in Q2 2026, 63.2 were employed, 3.9 were looking for work, and 32.9 were inactive. The three shares add to 100, subject to rounding."
+      },
+      "figure": {
+        "it": "63.2 su 100",
+        "en": "63.2 out of 100"
+      },
+      "unit": {
+        "it": "quote della popolazione · 15–64 anni · T2 2026",
+        "en": "shares of population · ages 15–64 · Q2 2026"
+      },
+      "bridge": {
+        "it": "La quota in cerca di lavoro è la popolazione attiva meno quella occupata. Non è il tasso di disoccupazione, che usa come base la sola forza lavoro.",
+        "en": "The share looking for work is the labour force minus employed people. It is not the unemployment rate, whose denominator is the labour force alone."
+      },
+      "source": "Eurostat",
+      "sourceUrl": "https://ec.europa.eu/eurostat/databrowser/product/page/lfsi_emp_q",
+      "sourcePath": "evidence/lavoro-rate-total.csv; evidence/lavoro-activity-rate-2026-Q2.json",
+      "method": {
+        "it": "LFSI_EMP_Q, 15–64 anni, unità PC_POP per entrambe le quote destagionalizzate. Occupati = EMP_LFS; popolazione attiva = ACT. In cerca di lavoro = ACT − EMP_LFS; inattivi = 100 − ACT. Risposta T2 2026, ultimo valore disponibile; differenze e arrotondamento sono calcoli del portale.",
+        "en": "LFSI_EMP_Q, ages 15–64, unit PC_POP for both seasonally adjusted rates. Employed = EMP_LFS; labour force = ACT. Looking for work = ACT − EMP_LFS; inactive = 100 − ACT. Q2 2026 is the latest available value; differences and rounding are portal calculations."
+      },
+      "chart": {
+        "kind": "stack",
+        "title": {
+          "it": "100 persone tra 15 e 64 anni, Italia · T2 2026",
+          "en": "100 people aged 15–64, Italy · Q2 2026"
+        },
+        "unit": {
+          "it": "persone su 100",
+          "en": "people out of 100"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Occupate",
+              "en": "Employed"
+            },
+            "value": 63.2
+          },
+          {
+            "label": {
+              "it": "In cerca di lavoro",
+              "en": "Looking for work"
+            },
+            "value": 3.9
+          },
+          {
+            "label": {
+              "it": "Inattive",
+              "en": "Inactive"
+            },
+            "value": 32.9
+          }
+        ],
+        "total": 100
+      }
+    }
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
+}

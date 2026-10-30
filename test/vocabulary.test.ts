@@ -8,8 +8,8 @@ import { GLOSSARY_IDS, glossaryHref } from "../src/site/glossary.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { estimateIrpef } from "../src/site/irpef.ts";
 import { numberFormat } from "../src/site/text.ts";
-import { isAnalysesSnapshot, isInflationSnapshot, isWealthSnapshot } from "../src/site/types.ts";
-import type { AnalysesSnapshot, InflationSnapshot, Translate, WealthSnapshot } from "../src/site/types.ts";
+import { isExecutionSnapshot, isInflationSnapshot, isWealthSnapshot } from "../src/site/types.ts";
+import type { ExecutionSnapshot, InflationSnapshot, Translate, WealthSnapshot } from "../src/site/types.ts";
 
 // Il vocabolario è il secondo livello delle glosse: ogni parola ha due righe, una fonte
 // ufficiale e le pagine dove la si incontra, e ogni glossa in linea che porta qui deve trovare
@@ -20,7 +20,7 @@ import type { AnalysesSnapshot, InflationSnapshot, Translate, WealthSnapshot } f
 // il modulo si carica dopo un document finto con la lingua della pagina italiana, come fa
 // income-page.test.ts. Un file di test gira in un processo suo, quindi il finto non esce da qui.
 Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
-const { collectionExample, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyLead } =
+const { collectionExample, glossaryDefinition, glossaryEntries, glossaryGroups, inflationExample, irpefExample, medianExample, vocabularyCount } =
   await import("../src/site/vocabolario.ts");
 
 const root = new URL("../", import.meta.url);
@@ -145,13 +145,9 @@ void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche,
 void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
   const modules: readonly (readonly [string, string])[] = [
     ["app/home.ts", "previsione-definitiva"],
-    ["app/home.ts", "saldo-netto-da-finanziare"],
-    ["app/execution.ts", "previsione-definitiva"],
-    ["app/execution.ts", "accertato"],
-    ["app/wealth.ts", "mediana"],
+    ["app/home.ts", "saldo-netto-da-finanziare"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
-    ["app/tax-receipt.ts", "scaglione"]
   ];
   for (const [file, id] of modules) {
     assert.ok(readSiteModule(file).includes(`glossaryLink("${id}"`), `src/site/${file}: manca il collegamento a #${id}`);
@@ -165,11 +161,26 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
     // l'interruttore «In euro di oggi»). Sulle tre pagine non resta un testo che nomini la
     // rivalutazione: la glossa va ridata nell'anatomia delle schede, o la promessa va tolta.
     ["regioni.html", "residuo-fiscale"],
-    // Con la scheda leggera (D38) la glossa della pressione fiscale non la scrive più come-va.ts
-    // sotto il titolo della scheda: sta, in una riga, nell'apertura della pagina, con il PIL. Su
+    // /ricchezza sul modello A2: patrimonio netto, mediana e media sono glossati nell'apertura e nella
+    // prima domanda, nell'HTML.
+    ["ricchezza.html", "ricchezza-netta"],
+    ["ricchezza.html", "mediana"],
+    ["ricchezza.html", "media"],
+    // La glossa della pressione fiscale sta, in una riga, nell'apertura della pagina, con il PIL
+    // (/pressione-fiscale sul modello A2 dal 29 ottobre 2026). Su
     // /crescita il PIL è glossato fra parentesi nella frase d'apertura, alla prima volta.
     ["pressione-fiscale.html", "pressione-fiscale"],
-    ["pressione-fiscale.html", "pil"]
+    ["pressione-fiscale.html", "pil"],
+    // /le-mie-tasse sul modello A2: le classi MEF non sono gli scaglioni di legge, e la parola porta
+    // alla sua voce.
+    ["le-mie-tasse.html", "scaglione"],
+    // /previsto-e-speso sul modello A2: le glosse stanno nell'apertura e nei dettagli delle domande.
+    ["previsto-e-speso.html", "previsione-definitiva"],
+    ["previsto-e-speso.html", "impegno"],
+    ["previsto-e-speso.html", "pagato"],
+    ["previsto-e-speso.html", "accertato"],
+    ["previsto-e-speso.html", "riscosso"],
+    ["previsto-e-speso.html", "versato"]
   ];
   for (const [page, id] of pages) {
     assert.ok((await readText(`public/${page}`)).includes(`href="/vocabolario#${id}"`), `public/${page}: manca il collegamento a #${id}`);
@@ -177,15 +188,60 @@ void test("le glosse delle pagine principali portano alla loro parola, in italia
   }
 });
 
-void test("la prima frase della pagina conta le parole del registro, e la copia statica dice lo stesso", async () => {
-  const entries = glossaryEntries(it, "it-IT");
-  const lead = vocabularyLead(it, entries);
-  assert.ok(lead.includes(`le ${entries.length} parole`), lead);
-  const html = await readText("public/vocabolario.html");
-  assert.ok(html.includes(`<p data-vocabulary-lead>${lead}</p>`), "public/vocabolario.html: la frase di riserva non coincide con quella scritta dal registro");
-  const english = vocabularyLead(en, glossaryEntries(en, "en-GB"));
-  const htmlEn = await readText("public/en/vocabolario.html");
-  assert.ok(htmlEn.includes(`<p data-vocabulary-lead>${english}</p>`), `public/en/vocabolario.html: la frase di riserva dovrebbe essere "${english}"`);
+// Il modello A2 (consegna «Vocabolario»): la risposta d'apertura è una parola, «accertato», spiegata in
+// tre domande; la frase sotto conta le parole e gli esempi del registro, e la prima domanda ripete la
+// definizione della voce, scritta dalla stessa funzione.
+void test("l'apertura: la frase su «accertato», i conteggi del registro, la definizione della voce e tre domande", async () => {
+  for (const [lang, t, locale, page] of [
+    ["it", it, "it-IT", "public/vocabolario.html"],
+    ["en", en, "en-GB", "public/en/vocabolario.html"]
+  ] as const) {
+    const html = await readText(page);
+    const entries = glossaryEntries(t, locale);
+    const count = vocabularyCount(t, entries);
+    assert.ok(html.includes(`<p class="home-source" data-vocabulary-count>${count}</p>`), `${lang}: la frase con i conteggi non è quella del registro`);
+    assert.match(count, lang === "it" ? /tutte le 23 parole/ : /all 23 public-accounts words/);
+    assert.match(count, lang === "it" ? /Per 4 c’è anche un esempio/ : /For 4 of them/);
+    assert.ok(
+      html.includes(`<small data-vocabulary-definition="accertato">${glossaryDefinition(t, locale, "accertato")}</small>`),
+      `${lang}: la prima domanda ripete la definizione della voce «accertato»`
+    );
+    assert.match(html, /<b data-vocabulary-lead>[^<]*(Accertato|Accertato”)/, `${lang}: la risposta d'apertura parla di «accertato»`);
+    const questions = [...html.matchAll(/<p class="thread-question">([^<]+)<\/p>/g)].map(match => match[1]);
+    assert.deepEqual(
+      questions,
+      lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]
+    );
+    assert.equal((html.match(/<h1[ >]/g) ?? []).length, 1, `${lang}: un h1 solo`);
+    assert.equal((html.match(/class="analysis-card-dark/g) ?? []).length, 0, `${lang}: nessuna scheda scura, non c'è una serie da spezzare`);
+    // L'indice sta chiuso nell'apertura: 23 pillole, una per voce, e il primo schermo resta la risposta.
+    const index = must(
+      /<details class="page-detail"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
+      `${lang}: indice`
+    )[0];
+    assert.deepEqual(
+      [...index.matchAll(/href="#([\w-]+)"/g)].map(match => match[1]),
+      [...GLOSSARY_IDS]
+    );
+  }
+});
+
+// «Sul sito:» dice dove si incontra la parola: ogni pagina pubblicata che porta a una voce con un link
+// deve essere fra le pagine della voce (la home è /#conti; /analisi non è pubblicata).
+void test("ogni pagina che porta a una parola compare fra le pagine «Sul sito» di quella parola", async () => {
+  const entries = new Map<string, readonly string[]>(glossaryEntries(it, "it-IT").map(entry => [entry.id, entry.pages]));
+  let checked = 0;
+  for (const page of await htmlPages()) {
+    if (page.startsWith("en/") || page === "analisi.html" || page === "vocabolario.html") continue;
+    const path = page === "index.html" ? "/#conti" : `/${page.replace(/\.html$/, "")}`;
+    for (const match of (await readText(`public/${page}`)).matchAll(/href="\/vocabolario#([\w-]+)"/g)) {
+      const id = must(match[1], "ancora");
+      const pages = must(entries.get(id), `voce ${id}`);
+      assert.ok(pages.includes(path), `public/${page} porta a #${id}, ma la voce non elenca ${path} fra le pagine «Sul sito»`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 15, `solo ${checked} collegamenti controllati`);
 });
 
 void test("l'esempio sull'inflazione fa lo stesso calcolo di «Rivalutato a oggi» sull'indice ISTAT", async () => {
@@ -206,13 +262,13 @@ void test("l'esempio sull'inflazione fa lo stesso calcolo di «Rivalutato a oggi
   );
 });
 
-void test("l'esempio sull'IRPEF usa gli scaglioni di /le-mie-tasse e distingue aliquota marginale e media", () => {
+void test("l'esempio sull'IRPEF usa gli scaglioni di irpef.ts e distingue aliquota marginale e media", () => {
   const view = irpefExample(it, "it-IT");
   assert.ok(view.range.max < 200_000, "sopra i 200.000 € gli scaglioni da soli non bastano più");
   const html = view.output(30_000).html;
   // La cifra come la scrive il sito (numberFormat: il punto delle migliaia anche a quattro cifre).
   const tax = numberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(estimateIrpef(30_000));
-  assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stessa stima di /le-mie-tasse`);
+  assert.ok(html.includes(tax), `su 30.000 € l'esempio deve scrivere ${tax}, la stima a scaglioni di irpef.ts`);
   assert.ok(html.includes("Aliquota marginale 33%"), "a 30.000 € l'ultimo euro cade nello scaglione del 33%");
   assert.ok(html.includes("Aliquota media 23,7%"), "7.100 € su 30.000 € fanno il 23,7%");
   assert.match(view.note, /Stima del portale/);
@@ -228,6 +284,10 @@ void test("l'esempio su media e mediana scrive i numeri della Banca d'Italia e u
   const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   const html = view.output(row.year).html;
   assert.ok(html.includes(euro.format(must(row.medianWealth, "mediana"))), "manca la mediana pubblicata");
+  // L'ultimo anno si ferma a un trimestre: lo stesso periodo che /ricchezza scrive nella risposta.
+  if (data.coverage.latestQuarter !== null && data.coverage.latestQuarter < 4 && row.year === data.coverage.latestYear) {
+    assert.ok(html.includes(`è la mediana del ${data.coverage.latestQuarter}° trimestre ${row.year}`), html);
+  }
   assert.ok(html.includes(euro.format(must(row.meanWealth, "media"))), "manca la media pubblicata");
   const thresholds = must(
     data.thresholds.find(item => item.year === row.year),
@@ -252,12 +312,14 @@ void test("l'esempio su media e mediana scrive i numeri della Banca d'Italia e u
 });
 
 void test("l'esempio su accertato, riscosso e versato usa le stesse somme di /previsto-e-speso", async () => {
-  const data: AnalysesSnapshot = await snapshot("analyses.json", isAnalysesSnapshot);
+  // Lo stesso snapshot della pagina (execution.json, 150 KB), non più analyses.json (7 MB).
+  const data: ExecutionSnapshot = await snapshot("execution.json", isExecutionSnapshot);
   const view = must(collectionExample(it, "it-IT", data), "esempio su accertato, riscosso e versato");
   const row = must(
     data.revenueCollection.find(item => item.year === view.range.value),
     "anno dell'esempio"
   );
+  assert.equal(view.range.value, data.budgetExecution.at(-1)?.year, "il cursore parte dall'anno che /previsto-e-speso mostra");
   const totals = revenueCollectionTotals(row);
   const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const html = view.output(row.year).html;
@@ -267,14 +329,14 @@ void test("l'esempio su accertato, riscosso e versato usa le stesse somme di /pr
 });
 
 void test("gli scaglioni IRPEF sono scritti una volta sola, in irpef.ts: le frasi li leggono da lì", () => {
-  for (const file of ["app/tax-receipt.ts", "vocabolario.ts"]) {
+  for (const file of ["vocabolario.ts"]) {
     assert.doesNotMatch(
       readSiteModule(file),
       /\b(?:28|50)[._]000\b/,
       `src/site/${file}: una soglia IRPEF scritta a mano resterebbe indietro alla prossima legge di bilancio`
     );
   }
-  assert.ok(readSiteModule("app/tax-receipt.ts").includes("irpefBracketList("), "la nota di /le-mie-tasse deve scrivere gli scaglioni da irpef.ts");
+  assert.ok(readSiteModule("vocabolario.ts").includes("irpefBracketList("), "la voce «Scaglione» deve scrivere gli scaglioni da irpef.ts");
 });
 
 void test("sotto il titolo compare il nome delle fonti quando è diverso, in italiano come in inglese", () => {
@@ -298,6 +360,13 @@ void test("le voci scritte nelle due pagine statiche sono quelle del registro, i
       `${lang}: voci statiche non allineate al registro, esegui node scripts/build-vocabulary.ts`
     );
     assert.equal((html.match(/class="vocabulary-entry"/g) ?? []).length, GLOSSARY_IDS.length, `${lang}: ogni parola ha la sua voce nell'HTML`);
+    // Consegna, «Riferimenti»: fonte e pagina per ogni voce, scritte sotto la definizione.
+    assert.equal((html.match(/class="vocabulary-where"/g) ?? []).length, GLOSSARY_IDS.length, `${lang}: ogni voce dice dove la incontri`);
+    assert.equal(
+      (html.match(/class="vocabulary-source"><span>[^<]+<\/span> <a href="https:/g) ?? []).length,
+      GLOSSARY_IDS.length,
+      `${lang}: ogni voce ha la sua fonte`
+    );
     assert.match(
       html,
       /<section class="related-questions"[^>]*>[\s\S]*?<div class="next-grid"><a href=/,

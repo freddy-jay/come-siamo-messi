@@ -26,7 +26,7 @@ const valuesOf = (rules: readonly { selector: string; body: string }[], selector
 // .analysis-card-value non c'è più: dopo #30, #37 e #39 nessuna scheda la usava (integrazione).
 // .europe-result-main > strong non c'è più: con la scheda leggera (D38) la classifica europea non ripete
 // la risposta, che sta nella frase d'apertura di /europa.
-const ANSWERS = [".playground-answer b", ".question-slide-value"] as const;
+const ANSWERS = [".playground-answer b"] as const;
 
 void test("la risposta è una sola ed è primaria", async () => {
   const rules = cssRules(await stylesheet());
@@ -38,10 +38,20 @@ void test("la risposta è una sola ed è primaria", async () => {
   );
 });
 
-const DATA_PICKS = [".stack-legend button.selected", '.bar-list-legend button[aria-pressed="true"]'] as const;
+const DATA_PICKS = ['.bar-list-legend button[aria-pressed="true"]'] as const;
 
 void test("una scelta fra i dati prende --selected, con la scritta in --on-selected", async () => {
   const rules = cssRules(await stylesheet());
+  assert.deepEqual(
+    valuesOf(rules, '.bar-row[aria-pressed="true"] .bar-row-bar', "background"),
+    ["var(--selected)"],
+    "la barra selezionata usa il colore della scelta"
+  );
+  assert.deepEqual(
+    valuesOf(rules, '.bar-row[aria-pressed="true"] .bar-row-name', "text-decoration"),
+    ["underline"],
+    "la scelta è riconoscibile anche senza colore"
+  );
   for (const selector of DATA_PICKS) {
     assert.deepEqual(valuesOf(rules, selector, "background"), ["var(--selected)"], `${selector}: il fondo della scelta`);
     assert.deepEqual(valuesOf(rules, selector, "color"), ["var(--on-selected)"], `${selector}: la scritta sopra la scelta`);

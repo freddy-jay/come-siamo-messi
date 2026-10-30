@@ -1,0 +1,47 @@
+{
+  "page": "pressione-fiscale",
+  "questions": [
+    {
+      "key": "level",
+      "question": {
+        "it": "La pressione fiscale italiana è più alta della media UE?",
+        "en": "Is Italy’s tax-to-GDP ratio higher than the EU average?"
+      },
+      "bridge": {
+        "it": "Nel 2024 il rapporto italiano supera quello UE-27 di 2,2 punti: com’è cambiato questo divario nel tempo?",
+        "en": "In 2024, Italy’s ratio is 2.2 percentage points above the EU-27’s: how has this gap changed over time?"
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiata la pressione fiscale in Italia nel tempo?",
+        "en": "How has Italy’s tax-to-GDP ratio changed over time?"
+      },
+      "bridge": {
+        "it": "Dal 1995 al 2025 il valore italiano è passato dal 40,0% al 42,9%; per allargare il confronto, come si colloca l’Italia rispetto ad alcuni paesi europei?",
+        "en": "From 1995 to 2025, Italy’s figure went from 40.0% to 42.9%; to broaden the comparison, how does Italy compare with selected European countries?"
+      }
+    },
+    {
+      "key": "countries",
+      "question": {
+        "it": "Come si confronta l’Italia con alcuni paesi europei?",
+        "en": "How does Italy compare with selected European countries?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "Il divario del 2024 porta a chiedersi come sia cambiato nel tempo; la serie italiana poi apre un confronto con alcuni paesi, usando l’anno comune disponibile. Le domande sono sostenute dai rispettivi grafici.",
+    "en": "The 2024 gap prompts the question of how it has changed over time; Italy’s series then opens a comparison with selected countries using the available shared year. Each question is supported by its chart."
+  },
+  "winner": "a001",
+  "reason": "a001 makes the transition from the Italy–EU gap to the historical series explicit, while a002’s first bridge still does not naturally lead to its history question and its bridges remain more abstract.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

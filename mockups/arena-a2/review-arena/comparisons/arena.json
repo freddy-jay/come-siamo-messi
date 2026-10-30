@@ -1,0 +1,92 @@
+{
+ "version": 1,
+ "created": "2026-10-29 10:01:02",
+ "seed": 29,
+ "agents_n": 2,
+ "cards_available": 2160,
+ "wave": 1,
+ "dir": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons",
+ "has_baseline": false,
+ "agents": {
+  "a001": {
+   "card": {
+    "reasoning": {
+     "id": "contrarian",
+     "name": "Contrarian",
+     "how": "Write down the obvious default answer, then argue seriously against it. Keep only what survives the argument, even if that takes you the unpopular way."
+    },
+    "workflow": {
+     "id": "three-drafts",
+     "name": "Three drafts, pick one",
+     "how": "Write three short, genuinely different approaches. Pick the strongest on the task's own terms and develop only that one fully."
+    },
+    "strategy": {
+     "id": "fewest-moving-parts",
+     "name": "Fewest moving parts",
+     "how": "Remove things until it breaks, then put the last one back. Fewer steps, fewer dependencies, fewer words."
+    }
+   },
+   "solution": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\r1\\r1-m01.a001.solution.md",
+   "alive": true,
+   "eliminated_in": null,
+   "eliminated_by": null,
+   "byes": 0
+  },
+  "a002": {
+   "card": {
+    "reasoning": {
+     "id": "probabilistic",
+     "name": "Probabilistic",
+     "how": "Treat every claim and choice as uncertain. Weigh what is likely, prefer what holds up across most scenarios, and state your confidence where it changes the decision."
+    },
+    "workflow": {
+     "id": "build-then-break",
+     "name": "Build, then break",
+     "how": "Build the answer. Then throw five hostile inputs or scenarios at it, write down what breaks, and patch every break."
+    },
+    "strategy": {
+     "id": "concrete-specifics",
+     "name": "Concrete specifics",
+     "how": "Exact numbers, names, commands, file paths and steps. Zero generic advice."
+    }
+   },
+   "solution": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-comparisons\\r1\\r1-m01.a002.solution.md",
+   "alive": false,
+   "eliminated_in": 1,
+   "eliminated_by": "a001",
+   "byes": 0
+  }
+ },
+ "rounds": [
+  {
+   "n": 1,
+   "alive": [
+    "a001",
+    "a002"
+   ],
+   "matches": [
+    {
+     "id": "r1-m01",
+     "a": "a001",
+     "b": "a002",
+     "winner": "a001",
+     "loser": "a002",
+     "reason": "a001 rende visivamente esplicito anche il confronto mediana/media senza simulare dati assenti e tratta con pi\u00f9 precisione unit\u00e0, nomi completi e valori; a002 lascia invece ambigua la definizione del saldo regionale e non risolve la leggibilit\u00e0 del distacco fiscale con un\u2019etichetta numerica dedicata.",
+     "survived": [
+      "a001: scala fiscale con richiamo numerico al distacco Italia-UE; colonna valore separata; etichette territoriali complete; mediana con parit\u00e0 esplicitata",
+      "a002: dominio Europa simmetrico; riferimento UE collocato sulla scala e senza duplicazione; schema visivo concettuale per la mediana"
+     ],
+     "scores": {
+      "a001": 89.0,
+      "a002": 80.0
+     },
+     "source": "judge"
+    }
+   ],
+   "bye": null,
+   "closed": true
+  }
+ ],
+ "champion": "a001",
+ "final": null
+}

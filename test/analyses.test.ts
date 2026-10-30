@@ -121,10 +121,9 @@ void test("l’interfaccia presenta una sola scena interattiva per tutte le doma
 });
 
 // /previsto-e-speso apre con la domanda del menu, parola per parola, e con la frase-risposta
-// scritta dal codice (autorizzato, pagato nell'anno, rimasto sulla carta) prima delle tessere:
-// prima il titolo era «Previsto, autorizzato, pagato.» e la risposta stava in fondo alla scheda.
-void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle tessere", async () => {
-  const question = "Quanto era previsto e quanto è uscito davvero?";
+// scritta dal codice (autorizzato e pagato nell'anno) prima della prima domanda (modello A2).
+void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle domande", async () => {
+  const question = "Quanto è stato pagato dell’autorizzato?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   assert.match(
     nav,
@@ -137,21 +136,15 @@ void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta 
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     assert.equal(/<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1], title, `${page}: il titolo è la domanda del menu`);
-    // La frase sta già nell'HTML (scripts/build-leads.ts, data-lead="execution"): test/leads.test.ts
+    // La frase sta già nell'HTML (scripts/build-leads.ts, data-lead="exec-lead"): test/leads.test.ts
     // controlla che sia quella che si ricava dallo snapshot.
-    const answer = html.indexOf('<b id="execution-answer" data-lead="execution">');
+    const answer = html.indexOf('<b id="execution-answer" data-lead="exec-lead">');
     assert.ok(answer > 0, `${page}: la frase-risposta è nell'HTML, scritta dai dati`);
-    assert.ok(answer < html.indexOf('id="execution-summary"'), `${page}: la risposta viene prima delle tessere`);
+    assert.ok(answer < html.indexOf('id="pagato"'), `${page}: la risposta viene prima della prima domanda`);
   }
-  // Le cifre della frase sono quelle di executionAnswerFigures (provate qui sotto sullo snapshot):
-  // il pagato di sola competenza, come la scheda delle spese, e la differenza fatta sulle cifre stampate.
-  const leads = await readFile(new URL("../src/site/leads.ts", import.meta.url), "utf8");
-  assert.match(
-    leads,
-    /aveva autorizzato \$\{authorised\} di spese e nell’anno ne ha pagati \$\{paid\}: \$\{compactMoney\(t, formatters, figures\.unspent\)\} sono rimasti sulla carta\./
-  );
-  const execution = await readFile(new URL("../src/site/app/execution.ts", import.meta.url), "utf8");
-  for (const source of [leads, execution]) assert.doesNotMatch(source, /ha speso/, "le spese autorizzate non sono spese fatte");
+  // Le spese autorizzate non sono spese fatte: il modello della pagina non dice mai «ha speso».
+  const model = await readFile(new URL("../src/site/execution-model.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(model, /ha speso|ha incassato/, "le spese autorizzate non sono spese fatte");
 });
 
 // La sottrazione che il lettore fa a mente sulla frase di /previsto-e-speso deve tornare, in ogni
@@ -176,8 +169,8 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
         `${row.year}: ${formatBillions(figures.authorised)} − ${formatBillions(figures.paid)} = ${formatBillions(figures.unspent)}`
       );
     }
-    // Il pannello «Voce per voce» fa la stessa sottrazione sulle cifre delle sue tappe, per il
-    // totale e per ogni voce: «rimasto sulla carta» non dice 97,6 sotto una frase che dice 97,7.
+    // La scena del rendiconto di /analisi fa la stessa sottrazione sulle cifre delle sue tappe, per il
+    // totale e per ogni voce: «rimasto sulla carta» non dice 97,6 dove la pagina dice 97,7.
     const { asShownCompact } = await import("../src/site/budget-totals.ts");
     const { formatCompactMoney } = await import("../src/site/app/format.ts");
     const shownNumber = (text: string): number =>

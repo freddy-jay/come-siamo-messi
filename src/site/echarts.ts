@@ -9,13 +9,12 @@
 // schermo. Da qui in poi la descrizione è una sola.
 //
 // Questo modulo è una foglia senza dipendenze, e deve restare tale: non importa nulla e
-// tocca window e document solo dentro il corpo delle sue funzioni. Serve perché come-va.ts viene
-// caricato anche in Node (test/come-va.test.ts prende da lì le funzioni pure sui governi) e
-// non può tirarsi dietro theme.ts, che senza DOM non si carica.
+// tocca window e document solo dentro il corpo delle sue funzioni, così un modulo che gira anche in
+// Node lo può importare senza tirarsi dietro theme.ts, che senza DOM non si carica.
 //
 // Dove passa il confine con i tipi delle pagine: qui stanno le forme della libreria, tutte
 // con i campi opzionali (l'unione di quello che le sei copie usavano). Una pagina tiene un
-// tipo suo quando rilegge un campo che qui è opzionale (il nome di una fascia in come-va.ts),
+// tipo suo quando rilegge un campo che qui è opzionale (il nome di una fascia),
 // quando lo modifica (l'etichetta della fascia, che cambia a ogni ridisegno) o quando ci
 // appende un dato del portale (_meta sui nodi del sankey in app/home.ts). Quei tipi restano
 // accanto al grafico che li usa e arrivano qui per compatibilità di forma.
@@ -232,7 +231,7 @@ export interface EChartsGraphicStyle {
 export interface EChartsGraphicText {
   readonly type: string;
   // Con l'id un secondo setOption aggiunge l'elemento invece di sostituire quello allo stesso
-  // indice: le etichette di fine linea di come-va convivono così con i nomi dei governi.
+  // indice: le etichette di fine linea convivono così con gli altri elementi disegnati.
   readonly id?: string | undefined;
   readonly style: EChartsGraphicStyle;
   readonly silent?: boolean | undefined;

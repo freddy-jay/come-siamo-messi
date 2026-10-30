@@ -20,7 +20,8 @@ export interface MoneyFormatOptions {
 
 export const numberFormatter = numberFormat(LOCALE_TAG);
 
-const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "2-digit", month: "short", year: "numeric" });
+// Il giorno senza lo zero davanti («3 ago 2026», non «03 ago 2026»), come le date scritte per esteso.
+const dateFormatter = new Intl.DateTimeFormat(LOCALE_TAG, { day: "numeric", month: "short", year: "numeric" });
 
 export const decimalFormatter = numberFormat(LOCALE_TAG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 

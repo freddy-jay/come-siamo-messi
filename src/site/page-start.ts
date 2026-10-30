@@ -9,30 +9,31 @@
 // Foglia senza dipendenze e senza DOM: la caricano anche Node e i test.
 
 // La pagina principale: una sola per documento, riconosciuta nell'ordine di MAIN_PAGES (il primo
-// selettore presente vince, come nella catena di if che c'era in app.ts). "ownModule" sono le
-// pagine che montano un modulo proprio (europa, regioni, lavoro, crescita, pressione fiscale,
-// il viaggio di un euro):
-// la parte principale lì lega solo il menu. "static" sono le pagine senza dati (la 404): menu e
-// piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
+// selettore presente vince, come nella catena di if che c'era in app.ts). "static" sono le pagine
+// senza dati (la 404): menu e piè di pagina, nient'altro. "home" è il ripiego, senza selettore.
 export type MainPageId =
   | "income"
   | "pensions"
   | "debt"
+  | "growth"
+  | "labour"
+  | "taxBurden"
+  | "europe"
   | "wealth"
   | "inequality"
   | "execution"
+  | "regions"
   | "analysis"
   | "taxes"
   | "catalog"
   | "vocabulary"
-  | "insights"
-  | "ownModule"
+  | "journey"
   | "static"
   | "home";
 
 // Le parti che si montano da sole, accanto alla pagina principale: il confronto europeo vive
-// anche dentro /debito-pubblico, il carosello delle domande solo in home.
-export type SideFeatureId = "europe" | "europeSpending" | "europeDebt" | "regions" | "comeVa" | "euroJourney" | "carousel";
+// anche dentro /debito-pubblico.
+export type SideFeatureId = "europeDebt";
 
 // Un indirizzo che cambia con la lingua: l'atlante del catalogo ha la copia tradotta.
 export interface LocalizedPath {
@@ -54,56 +55,50 @@ export interface StartEntry {
   // precarica la libreria (a priorità bassa, dopo i dati) invece di chiederla solo al primo
   // grafico. Misurato il 3 ottobre 2026 aprendo ogni pagina a 390 e 1280 px senza toccarla: la
   // chiedono la home, pensioni, debito, ricchezza, disuguaglianza, in un grafico, europa, regioni,
-  // lavoro, crescita, pressione fiscale e il viaggio di un euro; non la chiedono redditi, previsto
-  // e speso, le mie tasse, catalogo, vocabolario, analisi e la 404.
+  // lavoro, crescita, pressione fiscale e previsto e speso; non la chiedono redditi, le mie tasse, il
+  // viaggio di un euro, catalogo, vocabolario, analisi e la 404.
   readonly charts: boolean;
   // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
   readonly modules: readonly string[];
 }
 
 export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
-  ["income", { selector: "#income-form", data: ["/data/income.json"], later: [], charts: false, modules: ["/redditi.js"] }],
-  [
-    "pensions",
-    {
-      selector: "#pensions-playground",
-      data: ["/data/inflation.json", "/data/pensions.json"],
-      // Il conto dello Stato serve solo dietro un dettaglio (initializePensions lo chiede quando un
-      // dettaglio della pagina si apre): non si precarica.
-      later: ["/data/state-account.json"],
-      charts: true,
-      // La scheda degli occupati per pensionato e, perché la importa, app/pensions.js con tutte le
-      // schede della pagina: solo qui, non nel grafo di app.js.
-      modules: ["/app/pensions-workers.js"]
-    }
-  ],
+  // /redditi sul modello A2, come /pensioni: il modulo scrive le tabelle e accende la ricerca della
+  // classe; nessun grafico ECharts (le barre e gli intervalli per età sono HTML).
+  ["income", { selector: "#income-search", data: ["/data/income.json"], later: [], charts: false, modules: ["/income-page.js"] }],
+  // /pensioni sul modello A2, come /disuguaglianza: il modulo disegna il grafico della quota sul PIL e
+  // le tabelle; niente indice dei prezzi (la pagina non rivaluta euro) e niente conto dello Stato.
+  ["pensions", { selector: "#pensions-history-chart", data: ["/data/pensions.json"], later: [], charts: true, modules: ["/pensions-page.js"] }],
   [
     "debt",
     {
-      selector: "#debt-playground",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/debt.json"],
+      selector: "#quanto-debito",
+      data: ["/data/state-account.json", "/data/debt.json", "/data/europe-debt.json"],
       later: [],
       charts: true,
-      modules: ["/app/debt.js"]
+      modules: ["/debt-page.js"]
     }
   ],
-  [
-    "wealth",
-    {
-      selector: "#wealth-playground",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/wealth.json", "/data/households.json"],
-      later: [],
-      charts: true,
-      modules: ["/app/wealth.js"]
-    }
-  ],
-  // /disuguaglianza: lo snapshot EU-SILC e il modulo delle tre schede, solo qui.
-  ["inequality", { selector: "#inequality-gini", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/app/inequality.js"] }],
-  [
-    // execution.json: il ritaglio di analyses.json che legge /previsto-e-speso (sync-analyses.ts).
-    "execution",
-    { selector: "#execution-summary", data: ["/data/execution.json"], later: [], charts: false, modules: ["/app/execution.js", "/app/analyses.js"] }
-  ],
+  // /crescita sul modello A2: frasi e barre sono nell'HTML; il modulo disegna il grafico del ritorno al
+  // livello del 2008 e scrive le tabelle dei dettagli.
+  ["growth", { selector: "#italia-ue", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/growth-page.js"] }],
+  // /lavoro sul modello A2, come /crescita: il modulo disegna i quattro grafici a linee e le tabelle.
+  ["labour", { selector: "#tasso-occupazione", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/labour-page.js"] }],
+  // /pressione-fiscale sul modello A2, come /crescita: il modulo disegna il grafico della storia e le tabelle.
+  ["taxBurden", { selector: "#livello", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/tax-burden-page.js"] }],
+  // /europa sul modello A2, come /pressione-fiscale: il modulo disegna il grafico della storia e le tabelle.
+  ["europe", { selector: "#spesa-ue", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-page.js"] }],
+  // /ricchezza sul modello A2, come /regioni: il modulo disegna la mediana dal 2010, scrive le tabelle e
+  // accende la ricerca dell'intervallo; niente indice dei prezzi (la pagina non rivaluta euro).
+  ["wealth", { selector: "#wealth-history-chart", data: ["/data/wealth.json", "/data/inflation.json"], later: [], charts: true, modules: ["/wealth-page.js"] }],
+  // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
+  ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
+  // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda
+  // domanda e scrive le tabelle. execution.json è il ritaglio di analyses.json che scrive sync-analyses.ts.
+  ["execution", { selector: "#execution-history-chart", data: ["/data/execution.json"], later: [], charts: true, modules: ["/execution-page.js"] }],
+  // /regioni sul modello A2, come /previsto-e-speso: il modulo riscrive frasi e barre per il territorio
+  // scelto, disegna la storia e scrive tabelle e file. Una sola fonte: i CPT con gli abitanti Eurostat.
+  ["regions", { selector: "#regions-history-chart", data: ["/data/territorial-accounts.json"], later: [], charts: true, modules: ["/regioni-page.js"] }],
   [
     "analysis",
     {
@@ -114,70 +109,36 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/app/analyses.js", "/app/home.js"]
     }
   ],
-  ["taxes", { selector: "#tax-form", data: ["/data/state-account.json"], later: [], charts: false, modules: ["/app/tax-receipt.js"] }],
-  // Il primo disegno legge catalog-families.json (le famiglie, senza le pubblicazioni); catalog.json
-  // arriva solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts): non è un dato
-  // d'avvio, quindi non sta né in data né in later.
+  // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
+  // classe; nessun grafico ECharts (le barre sono HTML).
+  ["taxes", { selector: "#tax-search", data: ["/data/irpef.json"], later: [], charts: false, modules: ["/taxes-page.js"] }],
+  // /catalogo, «Da dove vengono i numeri?»: la mappa delle fonti è HTML statico (scripts/build-sources.ts).
+  // Il catalogo BDAP in fondo sta chiuso: catalog-families.json e l'atlante arrivano quando lo si apre (later,
+  // non precaricati), catalog.json solo se il lettore chiede le pubblicazioni (loadFullCatalog in app.ts).
   [
     "catalog",
     {
       selector: "#dataset-grid",
-      data: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
-      later: [],
+      data: [],
+      later: ["/data/catalog-families.json", { it: "/data/atlas.json", en: "/data/atlas.en.json" }],
       charts: false,
       modules: ["/app/catalog.js"]
     }
   ],
   // Il vocabolario chiede i suoi snapshot solo quando il lettore apre un esempio: all'avvio nessuno.
   ["vocabulary", { selector: "[data-vocabulary]", data: [], later: [], charts: false, modules: ["/vocabolario.js"] }],
-  // /in-un-grafico: i tre snapshot delle schede in vista. Le quattro schede dietro «Altri quattro
-  // fatti» chiedono i loro (pensioni, redditi, ricchezza, regioni) solo quando il lettore lo apre,
-  // come gli esempi del vocabolario: non sono dati d'avvio.
-  [
-    "insights",
-    {
-      selector: "[data-insights]",
-      data: ["/data/state-account.json", "/data/come-va.json", "/data/europe-debt.json"],
-      later: [],
-      charts: true,
-      modules: ["/in-un-grafico.js"]
-    }
-  ],
-  ["ownModule", { selector: "[data-europe], [data-regions], [data-come-va], [data-euro-journey]", data: [], later: [], charts: false, modules: [] }],
+  // /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: il modulo riscrive frasi e barre e scrive le
+  // tabelle; nessun grafico ECharts (waterfall e panieri sono barre HTML).
+  ["journey", { selector: "[data-journey-table]", data: ["/data/euro-journey.json"], later: [], charts: false, modules: ["/euro-journey-page.js"] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
-  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/app/home.js"] }]
+  ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]
 ];
 
 export const SIDE_FEATURES: readonly (readonly [SideFeatureId, StartEntry])[] = [
-  // /europa legge tutto il confronto; dentro /debito-pubblico il confronto è fermo sul debito e
-  // legge la sua fetta di europe.json (scripts/sync-europe.ts, debtSlice).
-  ["europe", { selector: "[data-europe-full]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe.js"] }],
-  // La scheda della spesa per funzione, prima scheda di /europa: stesso europe.json, modulo suo.
-  ["europeSpending", { selector: "[data-europe-spending]", data: ["/data/europe.json"], later: [], charts: true, modules: ["/europe-spending.js"] }],
-  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }],
-  [
-    "regions",
-    {
-      selector: "[data-regions]",
-      data: ["/data/territorial-accounts.json", "/data/state-spending-regions.json", "/data/inflation.json"],
-      later: [],
-      charts: true,
-      modules: ["/regioni.js"]
-    }
-  ],
-  ["comeVa", { selector: "[data-come-va]", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/come-va.js"] }],
-  ["euroJourney", { selector: "[data-euro-journey]", data: ["/data/euro-journey.json"], later: [], charts: true, modules: ["/euro-journey.js"] }],
-  [
-    "carousel",
-    {
-      selector: "[data-question-carousel]",
-      data: ["/data/debt.json", "/data/pensions.json", "/data/come-va.json", "/data/wealth.json", "/data/income.json"],
-      later: [],
-      charts: false,
-      modules: []
-    }
-  ]
+  // Il confronto europeo dentro /debito-pubblico, fermo sul debito: legge la sua fetta di europe.json
+  // (scripts/sync-europe.ts, debtSlice). /europa è una pagina principale (MAIN_PAGES).
+  ["europeDebt", { selector: "[data-europe-debt]", data: ["/data/europe-debt.json"], later: [], charts: true, modules: ["/europe.js"] }]
 ];
 
 // La pagina principale del documento: has dice se un selettore c'è (nel browser querySelector,
@@ -187,8 +148,9 @@ export function mainPage(has: (selector: string) => boolean): MainPageId {
   return "home";
 }
 
-export function sideFeatures(has: (selector: string) => boolean): readonly SideFeatureId[] {
-  return SIDE_FEATURES.filter(([, entry]) => entry.selector !== null && has(entry.selector)).map(([id]) => id);
+// Le parti accanto alla pagina principale presenti nel documento, con quello che chiedono all'avvio.
+export function sideFeatureEntries(has: (selector: string) => boolean): readonly StartEntry[] {
+  return SIDE_FEATURES.flatMap(([, entry]) => (entry.selector !== null && has(entry.selector) ? [entry] : []));
 }
 
 export function startPath(path: StartPath, lang: "it" | "en"): string {

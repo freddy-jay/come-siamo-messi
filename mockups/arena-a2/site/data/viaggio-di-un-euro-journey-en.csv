@@ -1,0 +1,7 @@
+﻿Stage,Start,End,Change
+Labour cost,0,100,100
+Employer contributions,100,76,-24
+Employee contributions,76,69,-7
+Income tax,69,53,-16
+VAT and excise in the basket,53,45,-8
+Goods and services in the basket,0,45,45

@@ -1,0 +1,58 @@
+{
+  "page": "redditi",
+  "questions": [
+    {
+      "key": "fasce",
+      "question": {
+        "it": "Quale quota dichiara fino a 20.000 euro?",
+        "en": "What share report up to €20,000?"
+      },
+      "bridge": {
+        "it": "Quasi la metà dichiara fino a 20.000 euro, distribuita in più fasce; quanto è diffuso superare le soglie più alte?",
+        "en": "Almost half report up to €20,000, across several bands; how common is it to exceed the higher thresholds?"
+      }
+    },
+    {
+      "key": "soglie",
+      "question": {
+        "it": "Quanto è diffuso dichiarare redditi sopra le soglie più alte?",
+        "en": "How common is it to report income above the higher thresholds?"
+      },
+      "bridge": {
+        "it": "La quota oltre 50.000 euro è contenuta; per la fascia mediana, come variano gli intervalli con l’età?",
+        "en": "The share above €50,000 is small; for the median band, how do the intervals vary by age?"
+      }
+    },
+    {
+      "key": "eta",
+      "question": {
+        "it": "Qual è la fascia mediana pubblicata per ciascuna età?",
+        "en": "What is the published median band for each age group?"
+      },
+      "bridge": {
+        "it": "Queste fasce descrivono gruppi d’età; se vuoi confrontare un reddito annuo dichiarato, quale fascia ufficiale lo contiene?",
+        "en": "These bands describe age groups; if you want to compare declared annual income, which official band contains it?"
+      }
+    },
+    {
+      "key": "posizione",
+      "question": {
+        "it": "Vuoi confrontare un reddito dichiarato con una fascia MEF?",
+        "en": "Would you like to compare declared income with an MEF band?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "La sequenza parte dalla quota nelle fasce fino a 20.000 euro, poi guarda alle soglie alte e alla mediana per età. Chi desidera può infine confrontare un reddito dichiarato con la relativa fascia ufficiale.",
+    "en": "The sequence starts with the share in bands up to €20,000, then looks at higher thresholds and the median by age. Readers who wish can finally compare declared income with its official band."
+  },
+  "winner": "a002",
+  "reason": "a002 avoids putting a new number in a question and includes the optional income comparison, while a001 omits that section and asks about €50,000 before that threshold appears in an answer.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

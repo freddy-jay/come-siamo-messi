@@ -42,7 +42,7 @@ export interface NavSource {
 // Il registro delle pagine: ogni pagina pubblicata è una voce qui, con il gruppo del
 // menu, la domanda a cui risponde e una riga di presentazione. Da questo elenco nascono
 // il menu a gruppi dell'header, l'elenco delle pagine nel piè di pagina, le schede del
-// carosello in home e i controlli dei test (menu statico, sitemap, manifest di
+// griglie di domande e i controlli dei test (menu statico, sitemap, manifest di
 // pubblicazione). Aggiungere una pagina = aggiungere una voce qui, poi allineare i file
 // elencati in AGENTS.md.
 // Le pagine contengono solo <header class="site-header" data-source="…"> con il menu
@@ -58,25 +58,18 @@ export const NAV_GROUPS = [
 // confronta con il menu statico delle pagine HTML.
 export const NAV_LINKS = [
   {
-    href: "/in-un-grafico",
-    group: "stato",
-    label: t`In un grafico`,
-    question: t`Che cosa dicono i conti, in un grafico?`,
-    blurb: t`Sette fatti dei conti pubblici, uno per grafico, ognuno con la pagina che lo spiega per intero. Dati MEF, Eurostat, Banca d’Italia e Conti Pubblici Territoriali.`
-  },
-  {
     href: "/#conti",
     group: "stato",
     label: t`I conti`,
-    question: t`Da dove arrivano i soldi e dove finiscono?`,
+    question: t`Le entrate bastano per le spese?`,
     blurb: t`Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.`
   },
   {
     href: "/previsto-e-speso",
     group: "stato",
     label: t`Previsto e speso`,
-    question: t`Quanto era previsto e quanto è uscito davvero?`,
-    blurb: t`Legge di bilancio, spese autorizzate e pagamenti a confronto, anno per anno.`
+    question: t`Quanto è stato pagato dell’autorizzato?`,
+    blurb: t`Bilancio iniziale, spese autorizzate e pagamenti, poi entrate previste e riscosse, imposta per imposta.`
   },
   {
     href: "/debito-pubblico",
@@ -89,80 +82,80 @@ export const NAV_LINKS = [
     href: "/pensioni",
     group: "stato",
     label: t`Pensioni`,
-    question: t`Quanto costano le pensioni e chi le paga?`,
-    blurb: t`Spesa pensionistica, finanziamento e beneficiari, con i dati Eurostat trasmessi da ISTAT.`
+    question: t`Quanto pesano le pensioni?`,
+    blurb: t`La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.`
   },
   {
     href: "/regioni",
     group: "confronti",
     label: t`Regioni`,
-    question: t`Quali regioni versano più di quanto ricevono?`,
-    blurb: t`Residuo fiscale regione per regione dal 2000, con i Conti Pubblici Territoriali della Presidenza del Consiglio.`
+    question: t`Quali territori versano più di quanto ricevono?`,
+    blurb: t`Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.`
   },
   {
     href: "/europa",
     group: "confronti",
     label: t`Europa`,
-    question: t`E rispetto ai francesi? Ai tedeschi?`,
-    blurb: t`Debito, sanità, scuola: confronta tutti i 27 Stati UE, con classifica e valori per abitante.`
+    question: t`La spesa pubblica italiana è più alta che negli altri paesi UE?`,
+    blurb: t`La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.`
   },
   {
     href: "/lavoro",
     group: "stato",
     label: t`Lavoro`,
-    question: t`Come cambia il lavoro in Italia?`,
-    blurb: t`Occupati, disoccupati e inattivi trimestre per trimestre dal 2009, con i governi in carica sullo sfondo. Dati Eurostat.`
+    question: t`Quante persone lavorano in Italia?`,
+    blurb: t`Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.`
   },
   {
     href: "/crescita",
     group: "confronti",
     label: t`Crescita`,
     question: t`Cresciamo quanto gli altri?`,
-    blurb: t`Il PIL italiano contro la media europea e gli altri paesi dal 2000, governo per governo. Dati Eurostat.`
+    blurb: t`Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.`
   },
   {
     href: "/pressione-fiscale",
     group: "confronti",
     label: t`Pressione fiscale`,
     question: t`Quanto pesano tasse e contributi sul PIL?`,
-    blurb: t`Tasse e contributi in rapporto al PIL dal 1995, Italia ed Europa, con i governi in carica sullo sfondo. Dati Eurostat.`
+    blurb: t`Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.`
   },
   {
     href: "/le-mie-tasse",
     group: "tu",
     label: t`Le mie tasse`,
-    question: t`Dove vanno le mie tasse?`,
-    blurb: t`Stima la tua IRPEF e vedi come si divide tra le voci di spesa del bilancio dello Stato.`
+    question: t`Quanto pesa l’IRPEF sui redditi dichiarati?`,
+    blurb: t`L’IRPEF netta dichiarata ogni 100\u00a0euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/viaggio-di-un-euro",
     group: "tu",
     label: t`Il viaggio di un euro`,
-    question: t`La tua azienda spende 100 euro per te. Quanti diventano spesa nel carrello?`,
-    blurb: t`Da quello che l’azienda spende per te al carrello, passando per lordo e netto: contributi, imposte, IVA e accise, dal 2002 a oggi. Dati Eurostat e Commissione europea.`
+    question: t`Quanto resta nel carrello da 100 euro di costo del lavoro?`,
+    blurb: t`Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.`
   },
   {
     href: "/redditi",
     group: "tu",
     label: t`Redditi`,
-    question: t`Quanto dichiarano gli italiani, e tu dove ti collochi?`,
-    blurb: t`Le classi di reddito per fascia d’età nelle dichiarazioni raccolte dal MEF, con il tuo confronto.`
+    question: t`Come si distribuiscono i redditi dichiarati?`,
+    blurb: t`Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.`
   },
   {
     href: "/ricchezza",
     group: "tu",
     label: t`Ricchezza`,
-    question: t`Quanto sono ricche le famiglie italiane?`,
-    blurb: t`Patrimonio per decili e dove ti collochi, con i conti distributivi della Banca d’Italia.`
+    question: t`Quanto possiede una famiglia italiana?`,
+    blurb: t`Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.`
   },
   {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
-    // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sull'Italia.
+    // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sulla distanza in Italia.
     href: "/disuguaglianza",
     group: "tu",
     label: t`Disuguaglianza`,
-    question: t`Quanto è diseguale l’Italia?`,
-    blurb: t`Indice di Gini del reddito e persone a rischio di povertà, Italia contro l’Unione europea e i 27 Stati. Dati Eurostat (EU-SILC).`
+    question: t`Quanto distano i redditi alti da quelli bassi?`,
+    blurb: t`Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).`
   }
 ] as const satisfies readonly NavLink[];
 
@@ -233,7 +226,7 @@ export function renderSiteHeader(): void {
       ${groups}
       <div class="nav-panel-tools">
         ${renderThemeSwitch("panel")}
-        <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Catalogo dei dati`}</a>
+        <a class="nav-panel-link nav-panel-catalog" href="${localHref("/catalogo")}"${path === "/catalogo" ? ' aria-current="page"' : ""}>${t`Fonti dei dati`}</a>
       </div>
     </nav>
     <div class="header-tools">
@@ -396,9 +389,9 @@ export function renderSiteFooter(): void {
     "beforeend",
     `
       <a href="${localHref("/vocabolario")}">${t`Vocabolario`}</a>
-      <a href="${localHref("/catalogo")}">${t`Catalogo dei dati`}</a>
+      <a href="${localHref("/catalogo")}">${t`Fonti dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
-      <a href="${localHref("/catalogo#copertura")}">${t`Quali domande reggono i dati`}</a>
+      <a href="${localHref("/catalogo#copertura")}">${t`Che cosa misurano i dati`}</a>
       ${sourceLink}`
   );
 }

@@ -1,0 +1,58 @@
+{
+  "page": "ricchezza",
+  "questions": [
+    {
+      "key": "mediana",
+      "question": {
+        "it": "Qual è la mediana del patrimonio netto?",
+        "en": "What is the median net wealth?"
+      },
+      "bridge": {
+        "it": "La mediana divide le famiglie in due metà uguali; guardando le quote, si vede quanto patrimonio detengono i due gruppi considerati.",
+        "en": "The median splits households into two equal halves; the shares show how much wealth the two groups considered hold."
+      }
+    },
+    {
+      "key": "concentrazione",
+      "question": {
+        "it": "Quali quote detengono il 10% più ricco e la metà meno ricca?",
+        "en": "What shares do the richest 10% and the less wealthy half hold?"
+      },
+      "bridge": {
+        "it": "Le quote mostrano la distanza tra questi gruppi; una soglia indica da quale patrimonio si entra nel decimo più ricco.",
+        "en": "The shares show the gap between these groups; a threshold indicates what level of wealth puts a household in the richest tenth."
+      }
+    },
+    {
+      "key": "soglie",
+      "question": {
+        "it": "Da quale patrimonio si entra nel decimo più ricco?",
+        "en": "What level of wealth puts a household in the richest tenth?"
+      },
+      "bridge": {
+        "it": "La soglia colloca il decimo più ricco nel presente; i valori osservati mostrano come è cambiata nel tempo la mediana del patrimonio netto.",
+        "en": "The threshold locates the richest tenth today; observed values show how the median net wealth has changed over time."
+      }
+    },
+    {
+      "key": "storia",
+      "question": {
+        "it": "Come è cambiata nel tempo la mediana del patrimonio netto?",
+        "en": "How has median net wealth changed over time?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "La mediana chiarisce il punto centrale senza confonderlo con la media; le quote dei due gruppi portano alla soglia d’ingresso nel decimo più ricco, poi la serie mostra l’andamento osservato della mediana.",
+    "en": "The median clarifies the midpoint without confusing it with the mean; the two groups’ shares lead to the threshold for entering the richest tenth, then the series shows the observed movement in the median."
+  },
+  "winner": "a002",
+  "reason": "Both deliver a coherent four-section sequence and fix the concentration overclaim, while a002 states the median directly and bridges from the two-group comparison to the threshold more clearly.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

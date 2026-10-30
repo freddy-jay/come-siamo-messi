@@ -21,7 +21,7 @@ const RING = "var(--focus-width) solid var(--focus)";
 const ALLOWED: Readonly<Record<string, readonly string[]>> = {
   outline: [RING, "0"],
   "outline-color": ["var(--focus)", "var(--focus-inverse)"],
-  "outline-offset": ["var(--focus-offset)", "var(--focus-offset-inset)"]
+  "outline-offset": ["var(--focus-offset)"]
 };
 
 void test("il fuoco ha un anello solo, fatto con i gettoni del design system", async () => {
@@ -94,31 +94,17 @@ void test("nessun modulo del sito disegna o toglie l'anello da sé", () => {
 const ROUND_BUTTONS = [
   ".nav-toggle",
   ".theme-switch",
-  ".question-step",
   ".detail-close",
   ".inflation-panel-close",
   ".timeline-compare button",
   ".dialog-close",
-  ".income-row-close",
   ".year-picker-close"
 ] as const;
 
 // Bottoni, scelte e chip con una parola: pillole. Le schede e i bottoni che contengono più righe
 // (le voci sotto le barre, i link a scheda) restano a 4px, come tutto ciò che contiene qualcosa.
 // I gruppi del menu non stanno qui: sul telefono diventano righe del pannello, senza bordo né fondo.
-const PILLS = [
-  ".button",
-  ".source-link",
-  ".question-slide-open",
-  ".come-va-added button",
-  ".stack-legend button",
-  ".sankey-toolbar-actions button",
-  ".sankey-back",
-  ".tax-average",
-  ".year-chip",
-  ".timeline-action",
-  ".playground-share"
-] as const;
+const PILLS = [".button", ".source-link", ".sankey-back", ".year-chip", ".timeline-action", ".playground-share"] as const;
 
 // Le regole che nominano esattamente quel selettore (non una sua variante) e dichiarano la proprietà.
 const rulesFor = (rules: readonly { selector: string; body: string }[], selector: string, property: string): Map<string, string>[] =>
@@ -209,7 +195,6 @@ void test("/europa e /redditi usano il campo del sito", async () => {
       /<label for="income-amount" class="field-box"><span>[^<]+<\/span><div class="field-number"><input id="income-amount"/,
       `${page}: l'importo`
     );
-    assert.match(html, /<label for="income-age" class="field-box"><span>[^<]+<\/span><select id="income-age"/, `${page}: la fascia d'età`);
   }
 });
 
@@ -324,9 +309,10 @@ void test("sul telefono ogni campo è scritto ad almeno 16px, e la regola che lo
     [],
     `a ${PHONE_WIDTH}px queste regole scrivono un campo sotto i ${MIN_CONTROL_TEXT}px e pesano più della regola finale:\n${winners.join("\n")}`
   );
-  // Il test vede davvero le regole che la regola finale corregge.
+  // Il test vede davvero le regole che la regola finale corregge (quattro dal 28 ottobre 2026: il menu
+  // «Anno» del conto della home è andato via con la home A2).
   const corrected = rules.filter(({ selector, body }) => selectorList(selector).some(targetsControl) && (pixels(body) ?? MIN_CONTROL_TEXT) < MIN_CONTROL_TEXT);
-  assert.ok(corrected.length >= 5, `regole di campi sotto i 16px trovate: ${corrected.length}`);
+  assert.ok(corrected.length >= 4, `regole di campi sotto i 16px trovate: ${corrected.length}`);
 });
 
 void test("il controllo dentro una scatola non ha un bordo suo", async () => {

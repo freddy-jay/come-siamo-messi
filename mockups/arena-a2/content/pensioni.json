@@ -1,0 +1,461 @@
+{
+  "id": "pensioni",
+  "label": {
+    "it": "Pensioni",
+    "en": "Pensions"
+  },
+  "group": {
+    "it": "Le persone",
+    "en": "People"
+  },
+  "lead": {
+    "it": "Nel 2024 le pensioni assorbono il 15,91% del PIL italiano, contro il 12,62% nell’UE-27 (dato provvisorio). In Italia sono 350,4 miliardi di euro.",
+    "en": "In 2024 pensions account for 15.91% of Italian GDP, compared with 12.62% in the EU-27 (provisional). Italian expenditure is €350.4 billion."
+  },
+  "related": [
+    "ricchezza",
+    "redditi",
+    "le-mie-tasse",
+    "disuguaglianza"
+  ],
+  "sections": [
+    {
+      "key": "peso",
+      "question": {
+        "it": "Quanto pesano le pensioni?",
+        "en": "How much do pensions weigh?"
+      },
+      "answer": {
+        "it": "Nel 2024 le pensioni assorbono il 15,91% del PIL italiano, contro il 12,62% nell’UE-27 (dato provvisorio). In Italia sono 350,4 miliardi di euro.",
+        "en": "In 2024 pensions account for 15.91% of Italian GDP, compared with 12.62% in the EU-27 (provisional). Italian expenditure is €350.4 billion."
+      },
+      "figure": {
+        "it": "15,91% del PIL",
+        "en": "15.91% of GDP"
+      },
+      "unit": {
+        "it": "pensioni ESSPROS · 2024",
+        "en": "ESSPROS pensions · 2024"
+      },
+      "bridge": {
+        "it": "Il peso sul PIL cambia anche quando cambia il PIL. Guardiamo l’intera serie.",
+        "en": "The share also changes when GDP changes. Here is the full series."
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_pens?lang=EN&freq=A&spdepb=TOTAL&spdepm=TOTAL&unit=PC_GDP&sinceTimePeriod=2000",
+      "sourcePath": "public/data/europe.json#/series/pensions/PC_GDP",
+      "method": {
+        "it": "Eurostat spr_exp_pens, spdepb=TOTAL e spdepm=TOTAL: stessa definizione ESSPROS per Italia e UE-27. La quota UE 2024 è provvisoria. Non sono le sole pensioni pagate dal bilancio dello Stato. Il totale italiano in euro coincide nei due snapshot.",
+        "en": "Eurostat spr_exp_pens, spdepb=TOTAL and spdepm=TOTAL: the same ESSPROS definition for Italy and EU-27. The EU 2024 share is provisional. These are not only pensions paid from the State budget. The Italian euro total matches in both snapshots."
+      },
+      "chart": {
+        "kind": "dots",
+        "digits": 2,
+        "title": {
+          "it": "Pensioni: stessa definizione, stesso anno",
+          "en": "Pensions: same definition, same year"
+        },
+        "unit": {
+          "it": "% del PIL · 2024",
+          "en": "% of GDP · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 15.91
+          },
+          {
+            "label": {
+              "it": "UE-27 · provvisorio",
+              "en": "EU-27 · provisional"
+            },
+            "value": 12.62
+          }
+        ]
+      }
+    },
+    {
+      "key": "storia",
+      "question": {
+        "it": "Come è cambiato questo peso?",
+        "en": "How has this share changed?"
+      },
+      "answer": {
+        "it": "In Italia il peso passa dal 13,76% del PIL nel 2000 al 15,91% nel 2024. Nel 2020 raggiunge il 17,53%: una quota più alta può dipendere anche da un PIL più basso.",
+        "en": "In Italy the share rises from 13.76% of GDP in 2000 to 15.91% in 2024. It reaches 17.53% in 2020: a higher share can also reflect lower GDP."
+      },
+      "figure": {
+        "it": "13,76 → 15,91%",
+        "en": "13.76 → 15.91%"
+      },
+      "unit": {
+        "it": "del PIL · 2000–2024",
+        "en": "of GDP · 2000–2024"
+      },
+      "bridge": {
+        "it": "Il totale cresce, ma quali prestazioni sono coperte nelle categorie ufficiali?",
+        "en": "The total grows, but which benefits appear in the covered official categories?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/spr_exp_pens?lang=EN&freq=A&spdepb=TOTAL&spdepm=TOTAL&unit=PC_GDP&sinceTimePeriod=2000",
+      "sourcePath": "public/data/europe.json#/series/pensions/PC_GDP",
+      "method": {
+        "it": "Punti annuali osservati, non interpolati. Italia dal 2000, UE-27 dal 2008. Le quote UE sono stimate nel 2008–2019 e nel 2022–2023, provvisorie nel 2020–2021 e 2024. Il rapporto non separa le variazioni delle pensioni da quelle del PIL.",
+        "en": "Observed annual points, without interpolation. Italy starts in 2000, EU-27 in 2008. EU shares are estimated in 2008–2019 and 2022–2023, provisional in 2020–2021 and 2024. The ratio does not separate changes in pensions from changes in GDP."
+      },
+      "chart": {
+        "kind": "line",
+        "title": {
+          "it": "Spesa pensionistica in rapporto al PIL",
+          "en": "Pension expenditure relative to GDP"
+        },
+        "unit": {
+          "it": "% del PIL",
+          "en": "% of GDP"
+        },
+        "series": [
+          {
+            "name": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "points": [
+              {
+                "x": "2000",
+                "y": 13.76
+              },
+              {
+                "x": "2001",
+                "y": 13.67
+              },
+              {
+                "x": "2002",
+                "y": 13.92
+              },
+              {
+                "x": "2003",
+                "y": 13.99
+              },
+              {
+                "x": "2004",
+                "y": 13.95
+              },
+              {
+                "x": "2005",
+                "y": 14.01
+              },
+              {
+                "x": "2006",
+                "y": 13.92
+              },
+              {
+                "x": "2007",
+                "y": 13.88
+              },
+              {
+                "x": "2008",
+                "y": 14.23
+              },
+              {
+                "x": "2009",
+                "y": 15.34
+              },
+              {
+                "x": "2010",
+                "y": 15.36
+              },
+              {
+                "x": "2011",
+                "y": 15.35
+              },
+              {
+                "x": "2012",
+                "y": 15.93
+              },
+              {
+                "x": "2013",
+                "y": 16.39
+              },
+              {
+                "x": "2014",
+                "y": 16.36
+              },
+              {
+                "x": "2015",
+                "y": 16.35
+              },
+              {
+                "x": "2016",
+                "y": 15.92
+              },
+              {
+                "x": "2017",
+                "y": 15.72
+              },
+              {
+                "x": "2018",
+                "y": 15.71
+              },
+              {
+                "x": "2019",
+                "y": 15.83
+              },
+              {
+                "x": "2020",
+                "y": 17.53
+              },
+              {
+                "x": "2021",
+                "y": 16.19
+              },
+              {
+                "x": "2022",
+                "y": 15.48
+              },
+              {
+                "x": "2023",
+                "y": 15.49
+              },
+              {
+                "x": "2024",
+                "y": 15.91
+              }
+            ]
+          },
+          {
+            "name": "UE-27",
+            "points": [
+              {
+                "x": "2008",
+                "y": 11.81
+              },
+              {
+                "x": "2009",
+                "y": 12.76
+              },
+              {
+                "x": "2010",
+                "y": 12.72
+              },
+              {
+                "x": "2011",
+                "y": 12.67
+              },
+              {
+                "x": "2012",
+                "y": 12.93
+              },
+              {
+                "x": "2013",
+                "y": 13.15
+              },
+              {
+                "x": "2014",
+                "y": 13.12
+              },
+              {
+                "x": "2015",
+                "y": 12.97
+              },
+              {
+                "x": "2016",
+                "y": 12.88
+              },
+              {
+                "x": "2017",
+                "y": 12.68
+              },
+              {
+                "x": "2018",
+                "y": 12.6
+              },
+              {
+                "x": "2019",
+                "y": 12.59
+              },
+              {
+                "x": "2020",
+                "y": 13.53
+              },
+              {
+                "x": "2021",
+                "y": 12.78
+              },
+              {
+                "x": "2022",
+                "y": 12.22
+              },
+              {
+                "x": "2023",
+                "y": 12.31
+              },
+              {
+                "x": "2024",
+                "y": 12.62
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "composizione",
+      "question": {
+        "it": "Quali pensioni formano il totale?",
+        "en": "Which pensions make up the total?"
+      },
+      "answer": {
+        "it": "Nel 2024 le tre categorie coperte sommano 311,394 miliardi; il residuo rispetto al totale è 38,973 miliardi.",
+        "en": "In 2024, the three covered categories total €311.394 billion; the remainder against the total is €38.973 billion."
+      },
+      "figure": {
+        "it": "311,394 mld €",
+        "en": "€311.394bn"
+      },
+      "unit": {
+        "it": "miliardi nelle categorie coperte · 2024",
+        "en": "billion in covered categories · 2024"
+      },
+      "bridge": {
+        "it": "I conteggi di persone sono un’altra misura: come si confrontano?",
+        "en": "People counts are a different measure: how do they compare?"
+      },
+      "source": "Eurostat · ESSPROS",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_exp_pens/A.TOTAL.TOTAL.MIO_NAC.IT?format=SDMX-CSV",
+      "sourcePath": "public/data/pensions.json#/expenditure/34",
+      "method": {
+        "it": "Vecchiaia, superstiti e invalidità sono le etichette ufficiali presenti nello snapshot. La loro somma, 311,394 miliardi, e il residuo di 38,973 miliardi rispetto al totale sono calcoli del portale; il residuo non viene rinominato né attribuito a una categoria.",
+        "en": "Old age, survivors and disability are the official labels in the snapshot. Their sum, €311.394 billion, and the €38.973 billion remainder against the total are portal calculations; the remainder is not renamed or assigned to a category."
+      },
+      "chart": {
+        "kind": "bars",
+        "title": {
+          "it": "Categorie ESSPROS coperte",
+          "en": "Covered ESSPROS categories"
+        },
+        "unit": {
+          "it": "miliardi di euro · 2024",
+          "en": "billion euros · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Vecchiaia",
+              "en": "Old age"
+            },
+            "value": 246.052
+          },
+          {
+            "label": {
+              "it": "Superstiti",
+              "en": "Survivors"
+            },
+            "value": 51.839
+          },
+          {
+            "label": {
+              "it": "Invalidità",
+              "en": "Disability"
+            },
+            "value": 13.503
+          }
+        ]
+      }
+    },
+    {
+      "key": "persone",
+      "question": {
+        "it": "Quanti pensionati e quanti occupati?",
+        "en": "How many pensioners and employed people?"
+      },
+      "answer": {
+        "it": "Nel 2024 in Italia risultano 68,3 beneficiari di pensione registrati per 100 occupati di 15–64 anni. Il rapporto è 73,3 in Francia, 57,7 in Germania e 48,7 in Spagna. Sono gruppi con età e criteri di rilevazione diversi: il rapporto non misura chi finanzia le pensioni.",
+        "en": "In 2024 Italy records 68.3 registered pension beneficiaries per 100 employed people aged 15–64. The ratio is 73.3 in France, 57.7 in Germany and 48.7 in Spain. The groups differ in ages and measurement criteria: this ratio does not measure who funds pensions."
+      },
+      "figure": {
+        "it": "68,3 su 100",
+        "en": "68.3 per 100"
+      },
+      "unit": {
+        "it": "beneficiari in Italia per 100 occupati di 15–64 anni · 2024",
+        "en": "Italian beneficiaries per 100 employed people aged 15–64 · 2024"
+      },
+      "bridge": {
+        "it": "Sono conteggi di popolazioni diverse, non un rapporto di finanziamento.",
+        "en": "These are counts of different populations, not a funding ratio."
+      },
+      "source": "Eurostat · ESSPROS e indagine sulle forze di lavoro",
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/spr_pns_ben",
+      "sourcePath": "evidence/social/spr_pns_ben-2023.csv; evidence/social/lfsi_emp_a-2023.csv",
+      "method": {
+        "it": "Calcolo del portale: beneficiari di pensione (spr_pns_ben, spdepm=TOTAL, spscheme=TOTAL, spdepb=TOTAL, sex=T, unit=PER) divisi per occupati (lfsi_emp_a, indic_em=EMP_LFS, sex=T, age=Y15-64, unit=THS_PER), per 100. Anno 2024 per entrambe le serie. Il totale UE è provvisorio (flag p); per Francia e Spagna il dato occupati è contrassegnato come definizione nazionale (flag d). Prima del rapporto, gli occupati in migliaia sono convertiti in persone moltiplicando per 1.000. Sono usate le osservazioni 2024 contenute nei due CSV.",
+        "en": "Portal calculation: pension beneficiaries (spr_pns_ben, spdepm=TOTAL, spscheme=TOTAL, spdepb=TOTAL, sex=T, unit=PER) divided by employed people (lfsi_emp_a, indic_em=EMP_LFS, sex=T, age=Y15-64, unit=THS_PER), per 100. Both series refer to 2024. The EU total is provisional (flag p); employed data for France and Spain carry a national-definition flag (d). Before computing the ratio, employment in thousands is converted to people by multiplying by 1,000. The 2024 observations in both CSVs are used."
+      },
+      "chart": {
+        "kind": "dots",
+        "title": {
+          "it": "Beneficiari di pensione per 100 occupati",
+          "en": "Pension beneficiaries per 100 employed people"
+        },
+        "unit": {
+          "it": "beneficiari a fine anno / occupati medi annui · per 100 · 2024",
+          "en": "year-end beneficiaries / annual-average employment · per 100 · 2024"
+        },
+        "rows": [
+          {
+            "label": {
+              "it": "Francia",
+              "en": "France"
+            },
+            "value": 73.28599929627023
+          },
+          {
+            "label": {
+              "it": "Italia",
+              "en": "Italy"
+            },
+            "value": 68.30743412526998
+          },
+          {
+            "label": {
+              "it": "Germania",
+              "en": "Germany"
+            },
+            "value": 57.696713879631446
+          },
+          {
+            "label": {
+              "it": "Spagna",
+              "en": "Spain"
+            },
+            "value": 48.73496244131456
+          }
+        ]
+      },
+      "sourceLinks": [
+        {
+          "label": {
+            "it": "Beneficiari: spr_pns_ben",
+            "en": "Beneficiaries: spr_pns_ben"
+          },
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table"
+        },
+        {
+          "label": {
+            "it": "Occupati: lfsi_emp_a",
+            "en": "Employment: lfsi_emp_a"
+          },
+          "url": "https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table"
+        }
+      ],
+      "note": {
+        "it": "I beneficiari sono registrati al 31 dicembre e possono risiedere all’estero; gli occupati di 15–64 anni sono una media annua. Le persone con più pensioni sono contate una volta nel totale nazionale. Francia e Spagna hanno contrassegni di definizione nazionale per gli occupati; i beneficiari tedeschi sono stimati. Il totale UE non è usato come riferimento: somma i dati nazionali senza eliminare eventuali duplicati transfrontalieri.",
+        "en": "Beneficiaries are registered at 31 December and may live abroad; employed people aged 15–64 are an annual average. People receiving several pensions are counted once in each national total. France and Spain carry national-definition flags for employment; German beneficiaries are estimated. The EU total is not used as a benchmark: it sums national figures without removing possible cross-border duplicates."
+      }
+    }
+  ],
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
+}

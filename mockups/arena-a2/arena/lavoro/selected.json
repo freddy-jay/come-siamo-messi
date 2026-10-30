@@ -1,0 +1,47 @@
+{
+  "page": "lavoro",
+  "questions": [
+    {
+      "key": "level",
+      "question": {
+        "it": "Quanti occupati ci sono in Italia?",
+        "en": "How many people are employed in Italy?"
+      },
+      "bridge": {
+        "it": "È un conteggio degli occupati tra 15 e 64 anni. Gli altri conteggi riguardano gruppi distinti e fasce d’età diverse: quante persone sono disoccupate o inattive?",
+        "en": "This counts employed people aged 15–64. The other counts concern distinct groups and different age ranges: how many people are unemployed or inactive?"
+      }
+    },
+    {
+      "key": "groups",
+      "question": {
+        "it": "Quante persone sono disoccupate o inattive?",
+        "en": "How many people are unemployed or inactive?"
+      },
+      "bridge": {
+        "it": "Dopo aver distinto questi gruppi, guardiamo a come è cambiato nel tempo il numero degli occupati.",
+        "en": "Having distinguished these groups, let’s look at how the number of employed people has changed over time."
+      }
+    },
+    {
+      "key": "history",
+      "question": {
+        "it": "Come è cambiato nel tempo il numero degli occupati?",
+        "en": "How has the number of employed people changed over time?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "Si parte dal conteggio degli occupati, poi si chiarisce la distinzione tra disoccupati e inattivi; la serie storica torna agli occupati e ne mostra l’andamento senza attribuirne le cause.",
+    "en": "The sequence starts with the count of employed people, clarifies the distinction between unemployed and inactive people, then returns to employment and shows its history without assigning causes."
+  },
+  "winner": "a001",
+  "reason": "a001 keeps the opening question aligned with the employed-person count, while a002 retains the less precise “lavorano” wording.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

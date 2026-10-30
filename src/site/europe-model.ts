@@ -153,8 +153,9 @@ export function historyExtremes(
   return highest && lowest ? { highest: highest.geo, lowest: lowest.geo } : null;
 }
 
-// I paesi della domanda della pagina («E rispetto ai francesi? Ai tedeschi?»): l'Italia, la
-// Francia e la Germania stanno sempre nella classifica breve e nella serie storica di partenza.
+// I paesi della domanda di prima di /europa («E rispetto ai francesi? Ai tedeschi?»), che il confronto
+// dentro /debito-pubblico tiene: l'Italia, la Francia e la Germania stanno sempre nella classifica
+// breve e nella serie storica di partenza.
 export const FEATURED_ANCHORS: readonly string[] = ["IT", "FR", "DE"];
 
 // Cinque righe della classifica, nell'ordine vero: i tre paesi della domanda (quelli con un dato) e,

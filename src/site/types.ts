@@ -53,22 +53,14 @@ export type AccountDetailId = "taxRevenue" | "otherRevenue" | "financingGap" | "
 // Il catalogo si guarda per famiglie o per singole pubblicazioni.
 export type CatalogMode = "families" | "datasets";
 
-export type PensionSceneId = "spend" | "funding" | "workers" | "retirement";
-
-export type DebtSceneId = "stock" | "interest" | "instruments" | "holders" | "maturity";
-
-export type WealthSceneId = "quanto" | "composizione" | "distribuzione" | "distanza" | "scenario" | "gradino" | "conti";
-
-// Le tre schede di /disuguaglianza: l'indice di Gini nel tempo, il rischio di povertà, la classifica UE.
-export type InequalitySceneId = "gini" | "poverty" | "europe";
-
 export type ExplorerId = "budget" | "taxes" | "rigidity" | "governments" | "households" | "works" | "territories" | "health";
 
 // Le scene che salvano le loro scelte in explorerSelections: quelle del mazzo di Analisi.
 export type ExplorerSelectionId = ExplorerId;
 
 // «accounts» è il conto dello Stato della home, «drivers» il pannello dei movimenti di /analisi.
-export type PlaygroundId = "accounts" | "drivers" | "analysis" | "pensions" | "debt" | "wealth" | "wealthLocator" | "inequality";
+export type PlaygroundId =
+  "accounts" | "drivers" | "analysis" | "execution" | "regions" | "pensions" | "debt" | "growth" | "labour" | "taxBurden" | "europe" | "wealth" | "inequality";
 
 // Le scelte di una scena: le chiavi sono i data-control del suo markup, i valori
 // arrivano dai controlli (stringhe) o dai valori di partenza (numeri, oppure null
@@ -130,10 +122,6 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 
 function hasRecords(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
   return keys.every(key => isRecord(value[key]));
-}
-
-function hasArrays(value: Readonly<Record<string, unknown>>, keys: readonly string[]): boolean {
-  return keys.every(key => Array.isArray(value[key]));
 }
 
 // Il valore sotto una chiave, se è un oggetto: così una guardia scende di un livello
@@ -286,6 +274,10 @@ export interface AccountDeepDetails {
   readonly capitalSpending: Readonly<Record<string, readonly AccountDetailItem[]>>;
 }
 
+// Per ogni gruppo/padre omesso, il motivo: almeno una CP del secondo livello non è pubblicata.
+// Il totale del primo livello resta valido; nessun importo parziale viene presentato come completo.
+export type AccountDeepDetailsUnavailable = Readonly<Partial<Record<keyof AccountDetails, Readonly<Record<string, "missing-source-values">>>>>;
+
 // budget è nullo negli anni in cui la Legge di Bilancio non ha una riga per l'anno del
 // rendiconto: il confronto fra previsione e consuntivo semplicemente non esiste, e uno
 // zero al suo posto sarebbe un dato inventato.
@@ -295,6 +287,7 @@ export interface StateAccountRow {
   readonly budget: AccountAmounts | null;
   readonly details: AccountDetails;
   readonly deepDetails: AccountDeepDetails;
+  readonly deepDetailsUnavailable?: AccountDeepDetailsUnavailable;
 }
 
 export interface StateAccountSnapshot {
@@ -509,6 +502,24 @@ export interface RevenueCollectionCategory {
   readonly collected: number;
 }
 
+// Una tipologia di imposta del Titolo I «Entrate tributarie» (IVA, IRPEF, registro e bollo…): la
+// somma degli articoli del rendiconto delle entrate con lo stesso «Codice Tipologia» e la stessa
+// «Tipologia». Si aggrega sulla coppia, non sul solo codice: fino al 2023 la classificazione ripeteva
+// gli stessi codici con nomi diversi («1 Imposta sui redditi» e «1 Sostitutive»). Riscosso = Versato CP
+// + Rimasto da Versare CP, come per i titoli; sync-analyses.ts controlla che le tipologie tornino ai
+// totali del Titolo I dello stesso anno.
+export interface RevenueTaxType {
+  readonly code: string;
+  readonly label: string;
+  // Quanti articoli del rendiconto (righe del CSV) ha la tipologia.
+  readonly articles: number;
+  readonly initial: number;
+  readonly definitive: number;
+  readonly paidToTreasury: number;
+  readonly awaitingTransfer: number;
+  readonly collected: number;
+}
+
 export interface RevenueCollectionYear {
   readonly year: number;
   readonly initial: number;
@@ -520,6 +531,8 @@ export interface RevenueCollectionYear {
   readonly awaitingCollection: number;
   readonly categories: readonly RevenueCollectionCategory[];
   readonly collected: number;
+  // Il Titolo I per tipologia di imposta, dalla previsione definitiva più alta.
+  readonly taxTypes: readonly RevenueTaxType[];
 }
 
 export interface MissionAmount {
@@ -730,10 +743,9 @@ export interface AnalysesSnapshot {
 }
 
 // public/data/execution.json: la parte di analyses.json che legge /previsto-e-speso (rendiconto
-// voce per voce, spese ed entrate, e le due pubblicazioni BDAP da citare). Lo scrive
-// sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava 4,4 MB
-// per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi, quindi le scene che
-// leggono il rendiconto accettano l'uno o l'altro (executionData in app/analyses.ts).
+// voce per voce, spese ed entrate con le tipologie di imposta, e le due pubblicazioni BDAP da citare).
+// Lo scrive sync-analyses.ts insieme ad analyses.json (buildExecutionSnapshot): la pagina scaricava
+// 4,4 MB per usarne 160 KB. AnalysesSnapshot ha la stessa forma per questi campi.
 export interface ExecutionSource {
   readonly name: string;
   readonly retrievedAt: string;
@@ -746,14 +758,33 @@ export interface ExecutionSnapshot {
   readonly revenueCollection: readonly RevenueCollectionYear[];
 }
 
+// Le tipologie di imposta di ogni anno delle entrate: le legge la quinta domanda di /previsto-e-speso.
+function hasTaxTypes(value: Readonly<Record<string, unknown>>): boolean {
+  const rows = value["revenueCollection"];
+  return (
+    Array.isArray(rows) &&
+    rows.every(
+      row =>
+        isRecord(row) &&
+        Array.isArray(row["taxTypes"]) &&
+        row["taxTypes"].every(
+          (item: unknown) =>
+            isRecord(item) &&
+            hasStrings(item, ["code", "label"]) &&
+            hasNumbers(item, ["articles", "initial", "definitive", "paidToTreasury", "awaitingTransfer", "collected"])
+        )
+    )
+  );
+}
+
 export function isExecutionSnapshot(value: unknown): value is ExecutionSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"])) return false;
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection"]) || !hasTaxTypes(value)) return false;
   const source = recordAt(value, "source");
   return source !== undefined && hasStrings(source, ["name", "retrievedAt"]) && hasRecordArrays(source, ["datasets"]);
 }
 
 export function isAnalysesSnapshot(value: unknown): value is AnalysesSnapshot {
-  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"])) return false;
+  if (!isRecord(value) || !hasRecordArrays(value, ["budgetExecution", "revenueCollection", "works", "governments"]) || !hasTaxTypes(value)) return false;
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["name", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
   if (!hasStringArrays(source, ["governments"])) return false;
@@ -807,6 +838,14 @@ export interface DebtStockRow {
   readonly flags?: EurostatFlags;
 }
 
+// Totale del debito pubblicato insieme alle composizioni (gov_10dd_ggd, GD, S1_S2, TOTAL).
+// Può precedere una revisione dello stock EDP: non va sostituito con la serie gov_10dd_edpt1.
+export interface DebtCompositionTotalRow {
+  readonly year: number;
+  readonly euro: number;
+  readonly flags?: EurostatFlags;
+}
+
 export interface DebtInstrumentsRow {
   readonly year: number;
   readonly securities: number;
@@ -836,18 +875,28 @@ export interface DebtMaturityRow {
   readonly flags?: EurostatFlags;
 }
 
+// Gli interessi passivi di tutta la PA in un anno (Eurostat gov_10a_main, D41PAY, S.13), in euro:
+// competenza economica, consolidati. Non sono la voce interessi del bilancio dello Stato (BDAP).
+export interface DebtInterestRow {
+  readonly year: number;
+  readonly euro: number;
+  readonly flags?: EurostatFlags;
+}
+
 export interface DebtSnapshot {
   readonly source: DebtSource;
   readonly coverage: DebtCoverage;
   readonly stock: readonly DebtStockRow[];
+  readonly compositionTotals: readonly DebtCompositionTotalRow[];
   readonly instruments: readonly DebtInstrumentsRow[];
   readonly holders: readonly DebtHoldersRow[];
   readonly maturity: readonly DebtMaturityRow[];
+  readonly interest: readonly DebtInterestRow[];
 }
 
 export function isDebtSnapshot(value: unknown): value is DebtSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["stock", "instruments", "holders", "maturity"])) return false;
+  if (!hasRecordArrays(value, ["stock", "compositionTotals", "instruments", "holders", "maturity", "interest"])) return false;
   const coverage = recordAt(value, "coverage");
   return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "compositionStartYear", "compositionLatestYear"]);
 }
@@ -863,17 +912,21 @@ export interface PensionsSource {
 export interface PensionsCoverage {
   readonly startYear: number;
   readonly latestYear: number;
-  readonly cohortStartYear: number;
-  readonly cohortLatestObservedYear: number;
-  readonly cohortLatestProjectedYear: number;
 }
 
+// Le sette categorie ESSPROS sono componenti della spesa, non conteggi di beneficiari.
+// null significa valore non pubblicato: PART manca dal 2021, mentre prima era zero.
 export interface PensionExpenditureRow {
   readonly year: number;
   readonly total: number;
-  readonly oldAge: number;
-  readonly survivors: number;
-  readonly disability: number;
+  readonly oldAge: number | null;
+  readonly survivors: number | null;
+  readonly disability: number | null;
+  readonly anticipatedOldAge: number | null;
+  readonly partial: number | null;
+  readonly earlyReducedCapacity: number | null;
+  readonly earlyLabourMarket: number | null;
+  readonly flags?: EurostatFlags;
 }
 
 export interface PensionReceiptsRow {
@@ -884,27 +937,35 @@ export interface PensionReceiptsRow {
   readonly other: number;
 }
 
-export interface PensionBeneficiariesRow {
+// La spesa pensionistica in % del PIL (ESSPROS, spr_exp_pens, spdepb=TOTAL, spdepm=TOTAL, PC_GDP),
+// dell'Italia e dell'UE-27, con la stessa definizione: la serie di /pensioni, «Quanto pesano le
+// pensioni?». null vuol dire che quell'anno Eurostat non pubblica il valore (l'UE-27 parte dopo
+// l'Italia), mai uno zero. I flag ("p" provvisorio, "e" stimato, "b" interruzione) stanno per colonna,
+// solo dove ce n'è uno.
+export interface PensionGdpShareRow {
   readonly year: number;
-  readonly oldAge: number;
-  readonly survivors: number;
-  readonly disability: number;
-  // I flag di Eurostat delle tre colonne, solo quando ce n'è uno ("b" = interruzione di serie,
-  // "p" = provvisorio…): la pagina segna l'interruzione sul grafico. Un anno senza flag non ha
-  // la chiave, come nelle righe del debito.
+  readonly italy: number | null;
+  readonly eu27: number | null;
   readonly flags?: EurostatFlags;
 }
 
-// projected distingue gli anni osservati dalla proiezione EUROPOP.
-export interface PensionCohortRow {
+// I quattro paesi del confronto fra beneficiari di pensione e occupati.
+export type PensionCountry = "IT" | "FR" | "DE" | "ES";
+
+// Un paese in un anno: i beneficiari di almeno una pensione al 31 dicembre, contati una volta sola
+// (ESSPROS, spr_pns_ben, totale, persone, compresi i residenti all'estero) e gli occupati da 15 a 64
+// anni, media dell'anno (lfsi_emp_a, già portati da migliaia a persone). Il rapporto non sta qui: è un
+// calcolo del portale, e la pagina lo dichiara. null quando una serie quell'anno non c'è; i flag di
+// Eurostat per colonna ("beneficiaries", "employed"), solo dove ce n'è uno.
+export interface PensionCountryRow {
+  readonly geo: PensionCountry;
   readonly year: number;
-  readonly projected: boolean;
-  readonly age65: number;
-  readonly age66: number;
-  readonly age67: number;
+  readonly beneficiaries: number | null;
+  readonly employed: number | null;
+  readonly flags?: EurostatFlags;
 }
 
-// Occupati e pensionati nello stesso anno: le due serie da cui la pagina calcola quanti occupati
+// Occupati e pensionati nello stesso anno: le due serie che permettono di confrontare quanti occupati
 // ci sono per ogni pensionato. Il rapporto non sta qui, perché non è un dato pubblicato: lo calcola
 // la pagina dove lo stampa, e lì lo dichiara. Gli anni sono quelli di tutte e due le serie; null
 // vuol dire che quell'anno una delle due non è pubblicata, mai uno zero.
@@ -917,7 +978,7 @@ export interface PensionWorkersRow {
   // ricevono più d'una (ESSPROS, spr_pns_ben, totale).
   readonly pensioners: number | null;
   // I flag di Eurostat delle due colonne, solo quando ce n'è uno ("b" = interruzione di serie):
-  // un anno senza flag non ha la chiave, come nelle righe dei beneficiari.
+  // un anno senza flag non ha la chiave.
   readonly flags?: EurostatFlags;
 }
 
@@ -926,18 +987,16 @@ export interface PensionsSnapshot {
   readonly coverage: PensionsCoverage;
   readonly expenditure: readonly PensionExpenditureRow[];
   readonly receipts: readonly PensionReceiptsRow[];
-  readonly beneficiaries: readonly PensionBeneficiariesRow[];
-  readonly cohorts: readonly PensionCohortRow[];
+  readonly gdpShare: readonly PensionGdpShareRow[];
+  readonly countries: readonly PensionCountryRow[];
   readonly workersAndPensioners: readonly PensionWorkersRow[];
 }
 
 export function isPensionsSnapshot(value: unknown): value is PensionsSnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
-  if (!hasRecordArrays(value, ["expenditure", "receipts", "beneficiaries", "cohorts", "workersAndPensioners"])) return false;
+  if (!hasRecordArrays(value, ["expenditure", "receipts", "gdpShare", "countries", "workersAndPensioners"])) return false;
   const coverage = recordAt(value, "coverage");
-  return (
-    coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear", "cohortStartYear", "cohortLatestObservedYear", "cohortLatestProjectedYear"])
-  );
+  return coverage !== undefined && hasNumbers(coverage, ["startYear", "latestYear"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1012,19 +1071,28 @@ export function isHouseholdsSnapshot(value: unknown): value is HouseholdsSnapsho
 // ---------------------------------------------------------------------------
 
 // Un anno di una serie EU-SILC come la pubblica Eurostat. flag è la nota della fonte (b
-// interruzione di serie, p provvisorio), stringa vuota quando non c'è: un anno che Eurostat non
-// pubblica non ha una riga, non uno zero.
+// interruzione di serie, p provvisorio, e stimato), stringa vuota quando non c'è: un anno che
+// Eurostat non pubblica non ha una riga, non uno zero. year è l'anno dell'indagine: i redditi che
+// l'indagine misura sono quelli dell'anno prima.
 export interface InequalityPoint {
   readonly year: number;
   readonly value: number;
   readonly flag: string;
 }
 
-// La serie dell'indice di Gini di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
+// La serie del rapporto S80/S20 di uno dei 27 Stati UE (geo è il codice Eurostat, EL per la Grecia).
 export interface InequalityCountrySeries {
   readonly geo: string;
   readonly points: readonly InequalityPoint[];
 }
+
+// I cinque quinti della popolazione ordinata per reddito disponibile equivalente, nei codici di
+// Eurostat (ilc_di01, quant_inc): QU1 il quinto più povero, QU5 il più ricco.
+export type InequalityQuintile = "QU1" | "QU2" | "QU3" | "QU4" | "QU5";
+
+// Le due famiglie di cui il portale legge la soglia di rischio di povertà (ilc_li01, hhcomp): una
+// persona sola e due adulti con due figli sotto i 14 anni.
+export type InequalityHousehold = "A1" | "A2_CH2_LT14";
 
 // Un dataset letto, con il giorno dell'ultimo aggiornamento dichiarato da Eurostat nel CSV.
 export interface InequalityDataset extends EurostatDatasetRef {
@@ -1039,41 +1107,53 @@ export interface InequalitySource {
   readonly datasets: readonly InequalityDataset[];
 }
 
+// Il primo e l'ultimo anno d'indagine delle serie italiane, tutte dalla prima indagine EU-SILC.
 export interface InequalityCoverage {
-  readonly giniStartYear: number;
-  readonly giniLatestYear: number;
-  readonly povertyStartYear: number;
-  readonly povertyLatestYear: number;
+  readonly startYear: number;
+  readonly latestYear: number;
 }
 
 export interface InequalitySnapshot {
   readonly source: InequalitySource;
   readonly coverage: InequalityCoverage;
-  // L'indice di Gini del reddito disponibile equivalente (ilc_di12): Italia, UE-27 e i 27 Stati.
-  readonly gini: {
+  // Il rapporto S80/S20 del reddito disponibile equivalente (ilc_di11): Italia, UE-27 e i 27 Stati.
+  readonly ratio: {
     readonly italy: readonly InequalityPoint[];
     readonly eu27: readonly InequalityPoint[];
     readonly countries: readonly InequalityCountrySeries[];
   };
+  // La quota del reddito disponibile equivalente di ogni quinto, in percentuale (ilc_di01), Italia.
+  readonly shares: Readonly<Record<InequalityQuintile, readonly InequalityPoint[]>>;
+  // Il reddito disponibile equivalente medio, in euro correnti (ilc_di03), Italia.
+  readonly meanIncome: readonly InequalityPoint[];
   // Il tasso di rischio di povertà, soglia al 60% della mediana nazionale (ilc_li02): Italia e UE-27.
   readonly poverty: {
     readonly italy: readonly InequalityPoint[];
     readonly eu27: readonly InequalityPoint[];
   };
+  // La soglia di rischio di povertà in euro l'anno, per tipo di famiglia (ilc_li01), Italia.
+  readonly threshold: Readonly<Record<InequalityHousehold, readonly InequalityPoint[]>>;
 }
 
 export function isInequalitySnapshot(value: unknown): value is InequalitySnapshot {
   if (!isRecord(value) || !isExternalSource(value, "source")) return false;
   const coverage = recordAt(value, "coverage");
-  const gini = recordAt(value, "gini");
+  const ratio = recordAt(value, "ratio");
+  const shares = recordAt(value, "shares");
   const poverty = recordAt(value, "poverty");
+  const threshold = recordAt(value, "threshold");
   return (
     coverage !== undefined &&
-    hasNumbers(coverage, ["giniStartYear", "giniLatestYear", "povertyStartYear", "povertyLatestYear"]) &&
-    gini !== undefined &&
-    hasRecordArrays(gini, ["italy", "eu27", "countries"]) &&
+    hasNumbers(coverage, ["startYear", "latestYear"]) &&
+    ratio !== undefined &&
+    hasRecordArrays(ratio, ["italy", "eu27", "countries"]) &&
+    shares !== undefined &&
+    hasRecordArrays(shares, ["QU1", "QU2", "QU3", "QU4", "QU5"]) &&
+    hasRecordArrays(value, ["meanIncome"]) &&
     poverty !== undefined &&
-    hasRecordArrays(poverty, ["italy", "eu27"])
+    hasRecordArrays(poverty, ["italy", "eu27"]) &&
+    threshold !== undefined &&
+    hasRecordArrays(threshold, ["A1", "A2_CH2_LT14"])
   );
 }
 
@@ -1223,11 +1303,16 @@ export interface IncomeBand {
   readonly upper: number | null;
 }
 
-// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero.
+// counts porta null dove la fonte non pubblica il conteggio, che non è uno zero. amounts è la colonna
+// ufficiale «Reddito complessivo - Ammontare in euro» della stessa cella, in euro (non in migliaia,
+// come invece il CSV dell'IRPEF), anch'essa null dove la fonte non la pubblica: la fonte nasconde
+// conteggio e ammontare insieme. Un gruppo è completo quando non ha celle null; solo allora la media
+// del gruppo (ammontari / contribuenti) si può calcolare.
 export interface IncomeGroup {
   readonly key: string;
   readonly total: number;
   readonly counts: readonly (number | null)[];
+  readonly amounts: readonly (number | null)[];
 }
 
 export interface IncomeSnapshot {
@@ -1252,6 +1337,76 @@ export function isIncomeSnapshot(value: unknown): value is IncomeSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// public/data/irpef.json — il calcolo dell'IRPEF per classe di reddito complessivo, MEF
+// Dipartimento delle Finanze (dichiarazioni 2025, anno d'imposta 2024)
+// ---------------------------------------------------------------------------
+
+// classes è il CSV, table la stessa tabella da leggere nel sito del MEF, methodology le definizioni.
+export interface IrpefSources {
+  readonly classes: string;
+  readonly table: string;
+  readonly methodology: string;
+}
+
+// Le colonne del CSV che legge /le-mie-tasse, per una classe o per la riga ufficiale TOTALE. Gli
+// ammontari sono in MIGLIAIA di euro, come li pubblica il MEF (a differenza del CSV dei redditi per
+// età, in euro): «Reddito complessivo - Ammontare», «Reddito complessivo al netto della cedolare secca -
+// Ammontare» e «Imposta netta - Ammontare». Le frequenze sono numeri di contribuenti: quanti hanno un
+// reddito complessivo diverso da zero e quanti un'imposta netta.
+export interface IrpefFigures {
+  readonly taxpayers: number;
+  readonly incomeCount: number;
+  readonly income: number;
+  readonly incomeNetOfFlatTaxCount: number;
+  readonly incomeNetOfFlatTax: number;
+  readonly netTaxCount: number;
+  readonly netTax: number;
+}
+
+// Una classe ufficiale del reddito complessivo: l'etichetta della fonte e i suoi limiti (nulli agli
+// estremi, come in IncomeBand). Le classi sono le stesse 34 di income.json.
+export interface IrpefClass extends IrpefFigures {
+  readonly label: string;
+  readonly lower: number | null;
+  readonly upper: number | null;
+}
+
+export interface IrpefSnapshot {
+  readonly taxYear: number;
+  readonly declarationYear: number;
+  readonly sourceUpdatedAt: string;
+  readonly fetchedAt: string;
+  readonly source: string;
+  readonly sources: IrpefSources;
+  // L'unità degli ammontari, scritta nel CSV sotto la tabella e controllata dalla sync.
+  readonly amountUnit: "migliaia di euro";
+  readonly measure: string;
+  readonly classes: readonly IrpefClass[];
+  // La riga ufficiale TOTALE: non la somma delle classi, che per l'arrotondamento alle migliaia può
+  // differire di qualche migliaio di euro.
+  readonly total: IrpefFigures;
+}
+
+const IRPEF_FIGURES = ["taxpayers", "incomeCount", "income", "incomeNetOfFlatTaxCount", "incomeNetOfFlatTax", "netTaxCount", "netTax"] as const;
+
+// Le cifre e i limiti delle classi li controlla uno per uno validateIrpefSnapshot in
+// scripts/sync-irpef.ts; qui basta che la pagina trovi i campi che legge.
+export function isIrpefSnapshot(value: unknown): value is IrpefSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["taxYear", "declarationYear"]) || !hasRecordArrays(value, ["classes"])) return false;
+  const total = recordAt(value, "total");
+  const classes = value["classes"];
+  return (
+    value["amountUnit"] === "migliaia di euro" &&
+    hasStrings(value, ["sourceUpdatedAt", "fetchedAt", "source", "measure"]) &&
+    hasRecords(value, ["sources"]) &&
+    total !== undefined &&
+    hasNumbers(total, IRPEF_FIGURES) &&
+    Array.isArray(classes) &&
+    classes.every(item => isRecord(item) && typeof item["label"] === "string" && hasNumbers(item, IRPEF_FIGURES))
+  );
+}
+
+// ---------------------------------------------------------------------------
 // public/data/come-va.json — lavoro, crescita e pressione fiscale (Eurostat)
 // ---------------------------------------------------------------------------
 
@@ -1269,11 +1424,27 @@ export interface ComeVaSource {
   readonly governments: readonly string[];
 }
 
+// /lavoro: i tassi trimestrali di Eurostat lfsi_emp_q, destagionalizzati (SA), 15-64 anni, in
+// percentuale della popolazione della stessa età (PC_POP), per l'Italia e l'UE-27 e per sesso. Due
+// indicatori sulla stessa base: occupati (EMP_LFS) e forze di lavoro, cioè occupati più chi cerca
+// lavoro (ACT). Sono tassi pubblicati, non ricavati da conteggi.
+export type LabourGeo = "IT" | "EU27_2020";
+export type LabourSex = "T" | "F" | "M";
+
+// Una serie allineata ai trimestri del blocco: null dove Eurostat non pubblica il trimestre. I flag
+// della fonte (b = rottura di serie) stanno solo dove ci sono, per trimestre.
+export interface ComeVaRateSeries {
+  readonly values: readonly (number | null)[];
+  readonly flags?: Readonly<Record<string, string>>;
+}
+
+export type ComeVaRatesBySex = Readonly<Record<LabourSex, ComeVaRateSeries>>;
+export type ComeVaRatesByGeo = Readonly<Record<LabourGeo, ComeVaRatesBySex>>;
+
 export interface ComeVaLabour {
   readonly quarters: readonly string[];
-  readonly employed: readonly number[];
-  readonly unemployed: readonly number[];
-  readonly inactive: readonly number[];
+  readonly employment: ComeVaRatesByGeo;
+  readonly activity: ComeVaRatesByGeo;
 }
 
 // Le serie per paese hanno un buco (null) dove Eurostat non pubblica il trimestre.
@@ -1287,6 +1458,19 @@ export interface ComeVaTaxes {
   readonly series: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
+// /pressione-fiscale, «Quanto pesano le imposte sui redditi delle società?»: Eurostat gov_10a_taxag,
+// voce D51B_C2 (imposte sui redditi o profitti delle società, plusvalenze comprese), settore S13
+// (amministrazioni pubbliche), in % del PIL (PC_GDP), annuale, per i paesi che la pagina confronta.
+// Una sola voce del prelievo, non tutte le imposte pagate dalle imprese. I flag della fonte (p =
+// provvisorio) stanno solo dove ci sono, per paese e per anno.
+export type CorporateTaxGeo = "IT" | "DE" | "FR" | "ES" | "EU27_2020";
+
+export interface ComeVaCorporateTaxes {
+  readonly years: readonly string[];
+  readonly series: Readonly<Record<CorporateTaxGeo, readonly (number | null)[]>>;
+  readonly flags: Readonly<Record<CorporateTaxGeo, Readonly<Record<string, string>>>>;
+}
+
 export interface ComeVaSnapshot {
   readonly source: ComeVaSource;
   readonly governments: readonly Government[];
@@ -1294,6 +1478,45 @@ export interface ComeVaSnapshot {
   readonly labour: ComeVaLabour;
   readonly gdp: ComeVaGdp;
   readonly taxes: ComeVaTaxes;
+  readonly corporateTaxes: ComeVaCorporateTaxes;
+}
+
+export const CORPORATE_TAX_GEOS: readonly CorporateTaxGeo[] = ["IT", "DE", "FR", "ES", "EU27_2020"];
+
+// Le imposte societarie: per ogni paese una serie di numeri o null lunga quanto gli anni, e i flag come testi.
+function isCorporateTaxes(value: unknown): boolean {
+  if (!isRecord(value) || !hasStringArrays(value, ["years"])) return false;
+  const years = value["years"];
+  const series = value["series"];
+  const flags = value["flags"];
+  if (!Array.isArray(years) || !isRecord(series) || !isRecord(flags)) return false;
+  return CORPORATE_TAX_GEOS.every(geo => {
+    const values = series[geo];
+    const marks = flags[geo];
+    return (
+      Array.isArray(values) &&
+      values.length === years.length &&
+      values.every(item => item === null || typeof item === "number") &&
+      isRecord(marks) &&
+      Object.values(marks).every(flag => typeof flag === "string")
+    );
+  });
+}
+
+// Un tasso del lavoro per paese e per sesso: valori numerici o null, e i flag (se ci sono) come testi.
+function isRateSeries(value: unknown): boolean {
+  if (!isRecord(value) || !Array.isArray(value["values"])) return false;
+  if (!value["values"].every(item => item === null || typeof item === "number")) return false;
+  const flags = value["flags"];
+  return flags === undefined || (isRecord(flags) && Object.values(flags).every(flag => typeof flag === "string"));
+}
+
+function isRatesByGeo(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  return (["IT", "EU27_2020"] as const).every(geo => {
+    const bySex = value[geo];
+    return isRecord(bySex) && (["T", "F", "M"] as const).every(sex => isRateSeries(bySex[sex]));
+  });
 }
 
 export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
@@ -1302,11 +1525,11 @@ export function isComeVaSnapshot(value: unknown): value is ComeVaSnapshot {
   if (source === undefined || !hasStrings(source, ["label", "retrievedAt"]) || !hasRecordArrays(source, ["datasets"])) return false;
   if (!hasStringArrays(source, ["governments"])) return false;
   const labour = recordAt(value, "labour");
-  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !hasArrays(labour, ["employed", "unemployed", "inactive"])) return false;
+  if (labour === undefined || !hasStringArrays(labour, ["quarters"]) || !isRatesByGeo(labour["employment"]) || !isRatesByGeo(labour["activity"])) return false;
   const gdp = recordAt(value, "gdp");
   if (gdp === undefined || !hasStringArrays(gdp, ["quarters"]) || !hasRecords(gdp, ["series"])) return false;
   const taxes = recordAt(value, "taxes");
-  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]);
+  return taxes !== undefined && hasStringArrays(taxes, ["years"]) && hasRecords(taxes, ["series"]) && isCorporateTaxes(value["corporateTaxes"]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1720,6 +1943,16 @@ export interface TerritorialLicense {
   readonly termsUrl: string;
 }
 
+// Gli abitanti di ogni territorio vengono da Eurostat (popolazione al 1° gennaio per regione NUTS 2,
+// dove Bolzano e Trento sono due regioni come nei CPT): servono solo per i valori per abitante, che
+// sono un calcolo del portale.
+export interface TerritorialPopulationSource {
+  readonly label: string;
+  readonly code: string;
+  readonly url: string;
+  readonly note: string;
+}
+
 export interface TerritorialSource {
   readonly label: string;
   readonly note: string;
@@ -1730,6 +1963,7 @@ export interface TerritorialSource {
   readonly unit: string;
   readonly retrievedAt: string;
   readonly datasets: readonly TerritorialDataset[];
+  readonly population: TerritorialPopulationSource;
 }
 
 export type TerritorialLevel = "central" | "regional" | "local";
@@ -1750,6 +1984,13 @@ export interface TerritorialRegion {
   readonly macro: TerritorialMacro;
   readonly revenue: TerritorialSeries;
   readonly spending: TerritorialSeries;
+  // Gli interessi sul debito contati nella spesa del territorio (categoria «S - 364 - Interessi e
+  // altri oneri finanziari» della tavola SP_PA_CE), in milioni come la spesa: i CPT li attribuiscono
+  // alla regione di chi detiene i titoli, e il residuo della pagina li toglie (guida CPT, 5.3).
+  readonly interest: readonly number[];
+  // Abitanti al 1° gennaio di ogni anno di years (Eurostat); null dove Eurostat non pubblica la
+  // regione con i confini di oggi (Emilia-Romagna e Marche nel 2000).
+  readonly population: readonly (number | null)[];
 }
 
 export interface TerritorialAccountsSnapshot {
@@ -1764,6 +2005,8 @@ export function isTerritorialAccountsSnapshot(value: unknown): value is Territor
   const source = recordAt(value, "source");
   if (source === undefined || !hasStrings(source, ["label", "note", "catalogUrl", "methodUrl", "universe", "unit", "retrievedAt"])) return false;
   if (!hasRecordArrays(source, ["datasets"])) return false;
+  const population = recordAt(source, "population");
+  if (population === undefined || !hasStrings(population, ["label", "code", "url", "note"])) return false;
   const license = recordAt(source, "license");
   return license !== undefined && hasStrings(license, ["name", "url", "termsUrl"]);
 }
@@ -1797,10 +2040,7 @@ export interface AppState {
   atlas: AtlasSnapshot | null;
   accounts: StateAccountSnapshot | null;
   analyses: AnalysesSnapshot | null;
-  // Solo su /previsto-e-speso: il rendiconto voce per voce, senza il resto di analyses.json.
-  execution: ExecutionSnapshot | null;
   households: HouseholdsSnapshot | null;
-  pensions: PensionsSnapshot | null;
   debt: DebtSnapshot | null;
   inflation: InflationSnapshot | null;
   inflationIndex: Readonly<Record<string, number>> | null;
@@ -1814,23 +2054,6 @@ export interface AppState {
   driverMeasure: DriverMeasure;
   explorerId: ExplorerId;
   explorerSelections: Partial<Record<ExplorerSelectionId, SceneSelection>>;
-  pensionSceneId: PensionSceneId;
-  pensionSelections: Partial<Record<PensionSceneId, SceneSelection>>;
-  pensionCardYear: number | null;
-  taxFocus: string | null;
-  // Le righe dello scontrino oltre la quinta: aperte o chiuse come le ha lasciate il lettore; null
-  // finché non le ha toccate, e allora decide la larghezza (aperte dove il modulo sta accanto).
-  taxReceiptExpanded: boolean | null;
-  debtSceneId: DebtSceneId;
-  debtSelections: Partial<Record<DebtSceneId, SceneSelection>>;
-  wealth: WealthSnapshot | null;
-  wealthSceneId: WealthSceneId;
-  wealthSelections: Partial<Record<WealthSceneId, SceneSelection>>;
-  wealthAmountTouched: boolean;
-  // Solo su /disuguaglianza: lo snapshot EU-SILC, la scheda che l'URL racconta e le scelte delle tre schede.
-  inequality: InequalitySnapshot | null;
-  inequalitySceneId: InequalitySceneId;
-  inequalitySelections: Partial<Record<InequalitySceneId, SceneSelection>>;
   historyMeasure: AccountMeasure;
   accountDetail: AccountDetailId | null;
   accountChild: AccountChild | null;
@@ -1845,9 +2068,6 @@ export interface AppState {
 export interface PageElements {
   readonly navToggle: HTMLButtonElement | null;
   readonly primaryNav: HTMLElement | null;
-  readonly datasetCount: HTMLElement | null;
-  readonly familyCount: HTMLElement | null;
-  readonly themeCount: HTMLElement | null;
   readonly themeStrip: HTMLElement | null;
   readonly form: HTMLFormElement | null;
   readonly search: HTMLInputElement | null;
@@ -1862,8 +2082,6 @@ export interface PageElements {
   readonly reset: HTMLButtonElement | null;
   readonly dialog: HTMLDialogElement | null;
   readonly dialogContent: HTMLElement | null;
-  readonly retrievedAt: HTMLElement | null;
-  readonly license: HTMLElement | null;
   readonly atlasGrid: HTMLElement | null;
   readonly atlasMethod: HTMLElement | null;
   readonly accountYear: HTMLSelectElement | null;
@@ -1890,14 +2108,6 @@ export interface PageElements {
   readonly driverExplanation: HTMLElement | null;
   readonly driverSummary: HTMLElement | null;
   readonly driverList: HTMLElement | null;
-  readonly pensionValue: HTMLElement | null;
-  readonly pensionReadout: HTMLElement | null;
-  readonly pensionUnits: HTMLElement | null;
-  readonly pensionEuro: HTMLElement | null;
-  readonly pensionChart: HTMLElement | null;
-  readonly pensionSummary: HTMLElement | null;
-  readonly pensionStory: HTMLElement | null;
-  readonly pensionSource: HTMLElement | null;
   readonly analysisProvenance: HTMLElement | null;
   readonly inflationExample: HTMLElement | null;
   readonly inflationSource: HTMLElement | null;
@@ -1905,8 +2115,6 @@ export interface PageElements {
   readonly inflationPanelClose: HTMLButtonElement | null;
   readonly analysisDeck: HTMLElement | null;
   readonly analysisPlayground: HTMLElement | null;
-  readonly executionSummary: HTMLElement | null;
-  readonly executionAnswer: HTMLElement | null;
   readonly playgroundNumber: HTMLElement | null;
   readonly playgroundTitle: HTMLElement | null;
   readonly playgroundLead: HTMLElement | null;
@@ -1915,32 +2123,5 @@ export interface PageElements {
   readonly playgroundReadout: HTMLElement | null;
   readonly playgroundBoundary: HTMLElement | null;
   readonly playgroundSource: HTMLElement | null;
-  readonly taxAnswer: HTMLElement | null;
-  readonly taxForm: HTMLFormElement | null;
-  readonly taxIncome: HTMLInputElement | null;
-  readonly taxAmount: HTMLInputElement | null;
-  readonly taxNote: HTMLElement | null;
-  readonly taxReceipt: HTMLElement | null;
-  readonly taxBorrowed: HTMLElement | null;
-  readonly taxLive: HTMLElement | null;
-  readonly taxAverage: HTMLButtonElement | null;
-  readonly taxFacts: HTMLElement | null;
-  readonly taxContrib: HTMLElement | null;
-  readonly taxBoundary: HTMLElement | null;
-  readonly debtIntroAnswer: HTMLElement | null;
-  readonly debtPlayground: HTMLElement | null;
-  readonly pensionsPlayground: HTMLElement | null;
-  readonly pensionsIntroAnswer: HTMLElement | null;
-  readonly wealthPlayground: HTMLElement | null;
-  readonly wealthForm: HTMLFormElement | null;
-  readonly wealthAmount: HTMLInputElement | null;
-  readonly wealthMedian: HTMLButtonElement | null;
-  readonly wealthPlacement: HTMLElement | null;
-  readonly wealthPlacementHeadline: HTMLElement | null;
-  readonly wealthPlacementGroup: HTMLElement | null;
-  readonly wealthIntroAnswer: HTMLElement | null;
-  readonly wealthIntroContext: HTMLElement | null;
-  readonly wealthEstimateMethod: HTMLElement | null;
-  readonly wealthLocatorBoundary: HTMLElement | null;
   readonly error: HTMLElement | null;
 }

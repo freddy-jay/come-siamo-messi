@@ -32,7 +32,7 @@ export function unavailableScene(message: string, source: string): SceneView {
   return {
     controls: "",
     stage: `<p class="playground-empty">${escapeHtml(message)}</p>`,
-    readout: metric(t`Dati`, t`n.d.`, t`serie non disponibile`),
+    readout: metric(t`Dati`, t`Dati non disponibili`, t`serie non disponibile`),
     boundary: "",
     source
   };
@@ -600,10 +600,8 @@ export function mountUnitSwitch(ctx: AppContext, container: HTMLElement | null, 
 }
 
 export function metric(label: string, value: string | null, note = ""): string {
-  // value è nullo quando la fonte quella cifra non la pubblica: si scrive "n.d.", come fa
-  // unavailableScene. Passare il nullo a escapeLabel stamperebbe la parola "null" al posto
-  // del numero, cioè un'assenza travestita da dato.
-  const text = value ?? t`n.d.`;
+  // Una cifra assente si spiega in parole: non è uno zero né la stringa "null".
+  const text = value ?? t`Dati non disponibili`;
   // Alcune metriche riportano una frase e non una cifra (il nome di un'opera, una
   // definizione): col corpo da numerone finirebbero su tre righe, più grandi del titolo.
   const wordy = text.length > 18 ? ' class="wordy"' : "";
@@ -658,17 +656,17 @@ export function explorerSelection(ctx: AppContext, id: ExplorerSelectionId, defa
   return selection;
 }
 
-// Il rendiconto voce per voce: execution.json su /previsto-e-speso, che scarica solo quello;
-// analyses.json sulle pagine che leggono anche le altre analisi. Stessa forma per questi campi.
+// Il rendiconto voce per voce della scena «budget» di /analisi (non pubblicata), da analyses.json.
+// /previsto-e-speso legge execution.json con un modulo suo (src/site/execution-page.ts).
 export function executionData(ctx: AppContext): ExecutionSnapshot | null {
-  return ctx.state.execution ?? ctx.state.analyses;
+  return ctx.state.analyses;
 }
 
 // Senza snapshot non c'è nessuna pubblicazione da citare: si restituisce undefined e
 // sourceMarkup scrive la fonte senza il link, invece di far saltare la scheda. Le pubblicazioni
-// delle altre analisi stanno solo in analyses.json; quelle del rendiconto anche in execution.json.
+// delle analisi stanno in analyses.json.
 export function analysisSource(ctx: AppContext, role: string): AnalysesDataset | undefined {
-  return (ctx.state.analyses ?? ctx.state.execution)?.source.datasets.filter(item => item.role === role).at(-1);
+  return ctx.state.analyses?.source.datasets.filter(item => item.role === role).at(-1);
 }
 
 export interface SourceMarkupOptions {

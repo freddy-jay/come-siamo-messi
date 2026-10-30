@@ -24,6 +24,7 @@ import {
   isHouseholdsSnapshot,
   isInequalitySnapshot,
   isIncomeSnapshot,
+  isIrpefSnapshot,
   isInflationSnapshot,
   isPensionsSnapshot,
   isStateAccountSnapshot,
@@ -54,6 +55,7 @@ export const SNAPSHOT_FILES = [
   "europe.json",
   "europe-debt.json",
   "income.json",
+  "irpef.json",
   "come-va.json",
   "euro-journey.json",
   "territorial-accounts.json",
@@ -193,6 +195,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         period: `anno d'imposta ${value.taxYear}, dichiarazioni ${value.declarationYear}, aggiornato dalla fonte il ${value.sourceUpdatedAt}`
       };
     }
+    case "irpef.json": {
+      if (!isIrpefSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.fetchedAt,
+        period: `anno d'imposta ${value.taxYear}, dichiarazioni ${value.declarationYear}, aggiornato dalla fonte il ${value.sourceUpdatedAt}`
+      };
+    }
     case "come-va.json": {
       if (!isComeVaSnapshot(value)) throw shapeError(file);
       const parts = [
@@ -223,7 +233,7 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
       return {
         file,
         acquiredAt: value.source.retrievedAt,
-        period: `Gini ${value.coverage.giniStartYear}-${value.coverage.giniLatestYear}, rischio di povertà ${value.coverage.povertyStartYear}-${value.coverage.povertyLatestYear}`
+        period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
       };
     }
     default:
@@ -261,9 +271,21 @@ export function changedSnapshots(before: ReadonlyMap<SnapshotFile, unknown>, aft
     const newer = after.get(file);
     const older = before.get(file);
     if (before.has(file) && sameValues(older, newer)) continue;
-    changes.push({ file, before: before.has(file) ? summarizeSnapshot(file, older) : null, after: summarizeSnapshot(file, newer) });
+    changes.push({ file, before: before.has(file) ? olderSummary(file, older) : null, after: summarizeSnapshot(file, newer) });
   }
   return changes;
+}
+
+// Il riassunto della versione di prima. Uno snapshot che fra i due commit ha cambiato forma (come-va.json
+// il 29 ottobre 2026: i tassi del lavoro al posto dei conteggi in migliaia) non si riassume con il tipo
+// di oggi: conta come cambiato e la riga dice solo il periodo nuovo, invece di fermare il comando.
+function olderSummary(file: SnapshotFile, value: unknown): SnapshotSummary | null {
+  try {
+    return summarizeSnapshot(file, value);
+  } catch (error) {
+    if (error instanceof SnapshotShapeError) return null;
+    throw error;
+  }
 }
 
 const day = (timestamp: string | null): string => (timestamp === null ? "a mano" : timestamp.slice(0, 10));

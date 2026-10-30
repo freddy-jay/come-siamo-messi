@@ -12,8 +12,8 @@
 // una dimensione di carattere, un peso, uno spessore, una misura di punto o un raggio.
 //
 // Il modulo è puro: riceve la tavolozza come argomento e a tempo di esecuzione importa solo
-// errors.ts. Serve perché come-va.ts lo importa staticamente e arriva anche in Node (i test
-// prendono da lì le funzioni sui governi), dove theme.ts, che legge il DOM, non si carica.
+// errors.ts. Serve perché un modulo che arriva anche in Node lo può importare staticamente, mentre
+// theme.ts, che legge il DOM, lì non si carica.
 
 import { assertNever, must } from "./errors.ts";
 import type { Theme } from "./theme.ts";
@@ -176,10 +176,9 @@ export interface ChartStroke {
   readonly lineStyle: EChartsLineStyle;
 }
 
-// Nessuna linea d'asse e nessuna tacca: l'asse è fatto dai soli numeri. Il colore resta, per chi
-// riaccende la linea su un asse di categorie che ne ha bisogno.
+// La linea collega le tacche alla scala: i numeri non restano sospesi sotto il grafico.
 export function axisLine(theme: Theme, dark = false): ChartStroke {
-  return { show: false, lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
+  return { show: true, lineStyle: { color: dark ? theme.onDarkAxisLine : theme.axisLine } };
 }
 
 // Le righe della griglia: 1px nel colore --grid, chiaro. Il loro numero lo decide valueScale (3 o 4).
@@ -359,7 +358,7 @@ export interface ValueAxisFormat {
 }
 
 // L'asse dei valori di una serie nel tempo, intero: scala, numeri nudi con l'unità in cima, 3 o 4
-// righe chiare, nessuna linea d'asse, nessuna tacca. Chi lo usa passa solo la scala, l'unità e come
+// righe chiare, linea d’asse e tacche. Chi lo usa passa solo la scala, l’unità e come
 // scrivere un numero.
 export interface ValueAxisOptions {
   readonly unit: string;
@@ -375,7 +374,7 @@ export function valueAxis(theme: Theme, scale: AxisScale, { unit, tick, dark = f
     max: scale.max,
     interval: scale.interval,
     axisLine: axisLine(theme, dark),
-    axisTick: { show: false },
+    axisTick: { show: true },
     axisLabel: { ...axisTicks(theme, dark), margin: theme.chart.labelGap, showMaxLabel: scale.maxIsTick, formatter: label.formatter, rich: label.rich },
     splitLine: gridLines(theme, dark, scale.maxIsTick)
   };
@@ -390,6 +389,21 @@ export function valueAxis(theme: Theme, scale: AxisScale, { unit, tick, dark = f
 export interface YearCandidate {
   readonly year: number;
   readonly at: number;
+}
+
+// I nomi in fondo alle linee («Pagato», «Autorizzato») e lo spazio che prendono a destra della tela:
+// circa 7px per carattere a 12px più lo stacco dalla linea. Su una tela più stretta di --chart-narrow
+// non ci stanno: a 390px «Autorizzato» prendeva 91px dei 260 della tela e il disegno restava largo
+// metà. Lì i nomi vanno nella legenda HTML sopra il grafico (inKey) e lo spazio a destra è zero.
+export interface EndNames {
+  readonly inKey: boolean;
+  readonly room: number;
+}
+
+export function endNames(theme: Theme, names: readonly string[], width: number): EndNames {
+  if (!names.length) return { inKey: false, room: 0 };
+  if (width < theme.chart.narrow) return { inKey: true, room: 0 };
+  return { inKey: false, room: Math.max(...names.map(name => name.length)) * 7 + 14 };
 }
 
 export function yearLabels(theme: Theme, candidates: readonly YearCandidate[], width: number): ReadonlySet<number> {
@@ -751,7 +765,7 @@ export function zeroLine(theme: Theme, axis: ValueAxis): EChartsMarkLine {
   return { silent: true, symbol: "none", label: { show: false }, data: [zeroLineItem(theme, axis)] };
 }
 
-// Il riferimento (la UE-27 in classifica, il valore Italia fra le regioni): grigio perché è un
+// Il riferimento (l’UE-27 in classifica, il valore Italia fra le regioni): grigio perché è un
 // aggregato e non un paese, tratteggiato perché non è un dato come gli altri, sopra le barre su un
 // alone del fondo, con il nome su una pastiglia. position è dove sta il nome sulla linea.
 export function referenceLine(theme: Theme, axis: ValueAxis, value: number, name: string, position: string): EChartsMarkLine {
@@ -776,4 +790,18 @@ export function referenceLine(theme: Theme, axis: ValueAxis, value: number, name
 // scelta. halo è il colore del filo che lo stacca dalle linee; senza, il nome sta sul fondo.
 export function bandLabel(theme: Theme, strong: boolean, color: string, halo?: string): EChartsLabel {
   return { ...chartName(theme, strong, color), ...(halo === undefined ? {} : textHalo(theme, halo)) };
+}
+
+// Il tempo resta nominato anche quando le cifre delle date sono molto rade sul telefono.
+export function timeAxisName(theme: Theme, name: string, dark = false): EChartsAxis {
+  return {
+    name,
+    nameLocation: "middle",
+    nameGap: theme.chart.fontSize + 2 * theme.chart.labelGap,
+    nameTextStyle: chartName(theme, false, dark ? theme.onDarkLabel : theme.muted)
+  };
+}
+
+export function timeChartGrid(theme: Theme, override: EChartsGrid = {}): EChartsGrid {
+  return chartGrid(theme, { bottom: theme.chart.inset.bottom + theme.chart.fontSize + 2 * theme.chart.labelGap, ...override });
 }

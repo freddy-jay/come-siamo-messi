@@ -37,21 +37,6 @@ void test("ogni variabile dichiarata la legge qualcuno", async () => {
 const BUILT: ReadonlyMap<string, string> = new Map([
   ["theme-switch-header", "src/site/app/theme-switch.ts: theme-switch-${place}"],
   ["theme-switch-panel", "src/site/app/theme-switch.ts: theme-switch-${place}"],
-  // Il viaggio di un euro: le righe dello scontrino, le quattro parti del litro e la sua legenda,
-  // le quattro linee del risparmio nella legenda in HTML.
-  ["is-total", "src/site/euro-journey.ts: is-${kind}"],
-  ["is-sum", "src/site/euro-journey.ts: is-${kind}"],
-  ["journey-litre-product", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-excise", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-vat", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-vat-excise", "src/site/euro-journey.ts: journey-litre-${id}"],
-  ["journey-litre-key-product", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-excise", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-vat", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["journey-litre-key-vat-excise", "src/site/euro-journey.ts: journey-litre-key-${id}"],
-  ["is-needed", "src/site/euro-journey.ts: is-${key}"],
-  ["is-bondGross", "src/site/euro-journey.ts: is-${key}"],
-  ["is-bondNet", "src/site/euro-journey.ts: is-${key}"],
   // Il vocabolario: i tre scaglioni IRPEF dell'esempio.
   ["slice-1", "src/site/vocabolario.ts: slice-${index + 1}"],
   ["slice-2", "src/site/vocabolario.ts: slice-${index + 1}"],
@@ -112,11 +97,10 @@ const CHROME = [
   '.nav-group-toggle[aria-expanded="true"] .nav-group-caret',
   '.nav-toggle[aria-expanded="true"] span:nth-child(1)',
   '.nav-toggle[aria-expanded="true"] span:nth-child(3)',
-  ".income-axis-y",
   "from",
   // Lo stato premuto dei comandi compatti (HIG Buttons, «Always include a press state»): sono
   // bottoni, non dati, e si stringono appena per il tempo del tocco.
-  ":where(.button, .view-switch button, .year-chip, .timeline-action, .question-step, .question-dot, .tax-average, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .income-row-close, .question-slide-open, .theme-pill, .vocabulary-example-toggle):not(:disabled):active"
+  ":where(.button, .view-switch button, .year-chip, .timeline-action, .playground-share, .theme-switch, .nav-toggle, .dialog-close, .year-picker-close, .inflation-panel-close, .theme-pill, .vocabulary-example-toggle):not(:disabled):active"
 ] as const;
 
 void test("si inclinano e si ingrandiscono solo le cose della cornice, mai i dati", async () => {

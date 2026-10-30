@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="The catalogue of open data on Italy’s public budget published by the MEF on BDAP: every publication with theme, period and link to the source, plus the atlas of the data systems.">
+    <meta name="description" content="Where the site’s numbers come from: the official sources page by page (MEF, Eurostat, Banca d’Italia, Dipartimento delle Finanze, Conti Pubblici Territoriali, European Commission, ISTAT), what they measure and the files to check; plus the catalogue of the MEF’s open data on BDAP.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/catalogo">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/catalogo">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/catalogo">
@@ -13,23 +13,21 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Italian public budget open data (BDAP): the catalogue · Come siamo messi?">
-    <meta property="og:description" content="The catalogue of open data on Italy’s public budget published by the MEF on BDAP: every publication with theme, period and link to the source, plus the atlas of the data systems.">
+    <meta property="og:title" content="Where do the numbers come from? Sources, scope and files · Come siamo messi?">
+    <meta property="og:description" content="Where the site’s numbers come from: the official sources page by page (MEF, Eurostat, Banca d’Italia, Dipartimento delle Finanze, Conti Pubblici Territoriali, European Commission, ISTAT), what they measure and the files to check; plus the catalogue of the MEF’s open data on BDAP.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/catalogo">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Italian public budget open data (BDAP): the catalogue · Come siamo messi?</title>
+    <title>Where do the numbers come from? Sources, scope and files · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
+    <link rel="stylesheet" href="/styles.css?v=303">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
-    <link rel="preload" href="/data/catalog-families.json" as="fetch" crossorigin>
-    <link rel="preload" href="/data/atlas.en.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -44,7 +42,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -61,177 +59,153 @@
     </header>
 
     <main id="contenuto">
-      <section class="catalog-section" id="catalogo">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> MEF · BDAP open data</p>
-            <h1>What data does the MEF publish?</h1>
-            <div class="hero-proof" aria-label="Coverage of the indexed data">
-              <span><b id="dataset-count" data-lead="catalog-datasets">3,660</b> publications by the Ministry of Economy and Finance (MEF)</span>
-              <span><b id="family-count" data-lead="catalog-families">207</b> data families</span>
-              <span><b id="theme-count" data-lead="catalog-themes">10</b> themes</span>
-            </div>
-          </div>
-          <p><b id="catalog-answer" data-lead="catalog">Mostly the State’s accounts: 59% of the publications are about its spending and its budget.</b> A family groups the publications that the MEF repeats every month, every year or for every region. Titles, descriptions and files come from the MEF; the families and the content and coverage labels are added by the portal.</p>
+      <!-- /catalogo sul modello A2 (CLAUDE.md, «Il modello A2»; consegna in docs/design/developer-handoff,
+           «Da dove vengono i numeri?»): la domanda, la risposta in una frase, poi tre domande che si seguono
+           (da dove vengono, che cosa misurano, come si controllano); sotto, dentro un dettaglio, il catalogo
+           completo dei dati aperti del MEF su BDAP. La frase, la cifra e le tabelle fra i segnaposto «fonti:»
+           le scrive scripts/build-sources.ts da src/site/sources-model.ts e dagli snapshot; il resto è testo
+           statico. Nessuno snapshot si chiede all'avvio: il catalogo BDAP arriva quando si apre. -->
+      <section class="home-hero" id="numeri">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Sources and methods · where the numbers come from</p>
+          <h1 id="catalogo-title">Where do the numbers come from?</h1>
+          <p class="home-lead"><b><!-- fonti:lead:inizio (scritto da scripts/build-sources.ts) -->The site’s 14 data pages use 7 official sources: the State budget comes from the MEF (BDAP), public debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.<!-- fonti:lead:fine --></b></p>
+          <p class="home-source">The numbers used on the site are collected in portal files, called snapshots. Here you can check where they come from, what they measure and when we read them.</p>
         </div>
-
-        <!-- Prima la ricerca, poi i filtri a un tocco: temi, contenuto e copertura stanno nel
-             dettaglio qui sotto invece di occupare il primo schermo del telefono. -->
-        <form class="catalog-tools" id="catalog-form" role="search">
-          <label class="search-field">
-            <span class="visually-hidden">Search the catalogue</span>
-            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-            <input id="search" type="search" placeholder="Search in Italian: rendiconto, sanità…" autocomplete="off">
-            <kbd>/</kbd>
-          </label>
-          <details class="catalog-filters">
-            <summary>Filter by theme, content and coverage</summary>
-            <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
-            <div class="catalog-filter-grid">
-              <label>
-                <span>Content</span>
-                <select id="content-filter"><option value="">All</option></select>
-              </label>
-              <label>
-                <span>MEF theme</span>
-                <select id="theme-filter"><option value="">All</option></select>
-              </label>
-              <label>
-                <span>Coverage</span>
-                <select id="cadence-filter">
-                  <option value="">All</option>
-                  <option value="Serie storica">Time series</option>
-                  <option value="Mensile">Monthly</option>
-                  <option value="Annuale">Annual</option>
-                  <option value="Fotografia">Snapshot</option>
-                  <option value="Non dichiarata">Not stated</option>
-                </select>
-              </label>
-            </div>
+        <article class="analysis-card thread-card" id="fonti" aria-labelledby="fonti-title">
+          <p class="thread-question">Question 1 of 3</p>
+          <h2 id="fonti-title">Where do the site’s numbers come from?</h2>
+          <div class="playground-answer"><div><span>Official data sources → pages of the site</span><b class="wordy"><!-- fonti:figure:inizio (scritto da scripts/build-sources.ts) -->7 sources → 14 pages<!-- fonti:figure:fine --></b><small>The table links each source to the pages that use its data.</small></div></div>
+          <table class="sources-case" aria-label="The official sources and the pages that use them">
+            <thead><tr><th scope="col">Official source</th><th scope="col">Pages</th></tr></thead>
+            <tbody><!-- fonti:families:inizio (scritto da scripts/build-sources.ts) --><tr><th scope="row"><a href="https://bdap-opendata.rgs.mef.gov.it/" target="_blank" rel="noreferrer">MEF · Ragioneria Generale dello Stato (BDAP)&nbsp;<span aria-hidden="true">↗</span></a><small>The State budget: final forecasts, payments and collections</small></th><td><a href="/en#conti">The accounts</a> · <a href="/en/previsto-e-speso">Planned vs spent</a> · <a href="/en/debito-pubblico">Public debt</a></td></tr><tr><th scope="row"><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Debt, growth, jobs, taxes, pensions, inequality and spending of EU countries; wages, consumption and residents</small></th><td><a href="/en/debito-pubblico">Public debt</a> · <a href="/en/pensioni">Pensions</a> · <a href="/en/regioni">Regions</a> · <a href="/en/europa">Europe</a> · <a href="/en/lavoro">Jobs</a> · <a href="/en/crescita">Growth</a> · <a href="/en/pressione-fiscale">Tax burden</a> · <a href="/en/viaggio-di-un-euro">The journey of a euro</a> · <a href="/en/disuguaglianza">Inequality</a></td></tr><tr><th scope="row"><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia&nbsp;<span aria-hidden="true">↗</span></a><small>Household wealth</small></th><td><a href="/en/ricchezza">Wealth</a></td></tr><tr><th scope="row"><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes" target="_blank" rel="noreferrer">MEF · Dipartimento delle Finanze&nbsp;<span aria-hidden="true">↗</span></a><small>Declared income and IRPEF</small></th><td><a href="/en/le-mie-tasse">My taxes</a> · <a href="/en/redditi">Income</a></td></tr><tr><th scope="row"><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali · Presidenza del Consiglio&nbsp;<span aria-hidden="true">↗</span></a><small>Public revenue and spending attributed to the regions</small></th><td><a href="/en/regioni">Regions</a></td></tr><tr><th scope="row"><a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noreferrer">Commissione europea · Bollettino petrolifero settimanale&nbsp;<span aria-hidden="true">↗</span></a><small>The price of petrol, with and without taxes</small></th><td><a href="/en/viaggio-di-un-euro">The journey of a euro</a></td></tr><tr><th scope="row"><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT&nbsp;<span aria-hidden="true">↗</span></a><small>Consumer prices, for “In today’s euros”</small></th><td><a href="/en#conti">The accounts</a> · <a href="/en/ricchezza">Wealth</a></td></tr><tr><th scope="row"><a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html" target="_blank" rel="noreferrer">Presidenza del Consiglio · the governments&nbsp;<span aria-hidden="true">↗</span></a><small>Start and end of governments</small></th><td><a href="/en/crescita">Growth</a> · <a href="/en/pressione-fiscale">Tax burden</a></td></tr><tr><th scope="row"><a href="https://www.normattiva.it/" target="_blank" rel="noreferrer">Normattiva and EUR-Lex · the laws&nbsp;<span aria-hidden="true">↗</span></a><small>The rules on VAT and excise duties</small></th><td><a href="/en/viaggio-di-un-euro">The journey of a euro</a></td></tr><!-- fonti:families:fine --></tbody>
+          </table>
+          <p class="card-caption">The last two rows are references: government dates and laws. They are not included in the count of data sources.</p>
+          <details class="card-details" id="mappa">
+            <summary>Page by page: data used, what it measures and files</summary>
+            <div class="card-details-body"><dl class="sources-map"><!-- fonti:map:inizio (scritto da scripts/build-sources.ts) --><div><dt><a href="/en#conti">The accounts</a><span>Does revenue cover spending?</span></dt><dd><ul><li><p>Expected revenue and authorised spending in the State budget (final forecasts), year by year</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=07f10fda-ff7b-4020-9c1a-ae1d4a763c27" target="_blank" rel="noreferrer"><code>RND_SAL_CRU_ESERC_001</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/state-account.json">state-account.json</a></p></li><li><p>Authorised spending by mission</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e0fe1332-4471-4631-8b77-30eb19d2bcc6" target="_blank" rel="noreferrer"><code>RND_SPE_CRU_MPMAC_001</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/state-account.json">state-account.json</a></p></li><li><p>Expected revenue by tax</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=27d25591-57d0-4411-8b4c-591f6d8021b0" target="_blank" rel="noreferrer"><code>RND_ENT_CRU_TNTPR_001</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/state-account.json">state-account.json</a></p></li><li><p>Price index for “In today’s euros”: the revaluation is a portal calculation</p><p class="sources-map-meta">ISTAT: <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">indice NIC dei prezzi al consumo per l&#39;intera collettività&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inflation.json">inflation.json</a></p></li></ul></dd></div><div><dt><a href="/en/previsto-e-speso">Planned vs spent</a><span>How much of the authorised amount was paid?</span></dt><dd><ul><li><p>State spending chapter by chapter: authorised, committed and paid</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=a7625ae5-79f7-41c5-b7ca-2e45dc40ea21" target="_blank" rel="noreferrer"><code>RND_SPE_ELB_CAP_001</code>&nbsp;<span aria-hidden="true">↗</span></a>, 2011-2025 · file <a href="/data/execution.json">execution.json</a></p></li><li><p>State revenue article by article: forecast, assessed, collected and paid in, also by type of tax</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6f21b600-3cf9-4b05-90d0-16ceda2974ec" target="_blank" rel="noreferrer"><code>RND_ENT_ELB_CAPAR_001</code>&nbsp;<span aria-hidden="true">↗</span></a>, 2011-2025 · file <a href="/data/execution.json">execution.json</a></p></li></ul></dd></div><div><dt><a href="/en/debito-pubblico">Public debt</a><span>How much debt do we have, and who holds it?</span></dt><dd><ul><li><p>Debt of all general government at year end, in euros and as % of GDP</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer"><code>gov_10dd_edpt1</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/debt.json">debt.json</a></p></li><li><p>Who holds the debt: Banca d’Italia, banks, other intermediaries, households and firms, abroad</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer"><code>gov_10dd_ggd</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/debt.json">debt.json</a></p></li><li><p>What form the debt takes: securities, loans, currency and deposits</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer"><code>gov_10dd_ggd</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/debt.json">debt.json</a></p></li><li><p>Debt by the maturity set when it was issued</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer"><code>gov_10dd_ggd</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/debt.json">debt.json</a></p></li><li><p>Interest accrued in a year by all general government (accrual accounting)</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table" target="_blank" rel="noreferrer"><code>gov_10a_main</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/debt.json">debt.json</a></p></li><li><p>Interest spending of the State budget alone (final forecast), next to the Eurostat figure</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=07f10fda-ff7b-4020-9c1a-ae1d4a763c27" target="_blank" rel="noreferrer"><code>RND_SAL_CRU_ESERC_001</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/state-account.json">state-account.json</a></p></li><li><p>State budget spending authorised for the missions “Istruzione scolastica” (022) and “Istruzione universitaria e formazione post-universitaria” (023), compared with interest for the same year</p><p class="sources-map-meta">MEF · Ragioneria Generale dello Stato (BDAP): <a href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=e0fe1332-4471-4631-8b77-30eb19d2bcc6" target="_blank" rel="noreferrer"><code>RND_SPE_CRU_MPMAC_001</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/state-account.json">state-account.json</a></p></li><li><p>The debt of the 27 EU countries, as % of GDP and in euros</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer"><code>gov_10dd_edpt1</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/europe-debt.json">europe-debt.json</a></p></li><li><p>Residents on 1 January, for the debt per resident calculated by the portal</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_pjan/default/table" target="_blank" rel="noreferrer"><code>demo_pjan</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/europe-debt.json">europe-debt.json</a></p></li></ul></dd></div><div><dt><a href="/en/pensioni">Pensions</a><span>How much do pensions weigh?</span></dt><dd><ul><li><p>Pension spending as % of GDP, Italy and EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer"><code>spr_exp_pens</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/pensions.json">pensions.json</a></p></li><li><p>Pension spending in euros: old age, survivors, disability</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer"><code>spr_exp_pens</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/pensions.json">pensions.json</a></p></li><li><p>Receipts of all social protection, not of pensions alone</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/spr_rec_sumt/default/table" target="_blank" rel="noreferrer"><code>spr_rec_sumt</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/pensions.json">pensions.json</a></p></li><li><p>People with at least one pension on 31 December: Italy, France, Germany, Spain</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table" target="_blank" rel="noreferrer"><code>spr_pns_ben</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/pensions.json">pensions.json</a></p></li><li><p>Employed people aged 15 to 64, annual average, in the same four countries</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table" target="_blank" rel="noreferrer"><code>lfsi_emp_a</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/pensions.json">pensions.json</a></p></li></ul></dd></div><div><dt><a href="/en/regioni">Regions</a><span>Which territories contribute more than they receive?</span></dt><dd><ul><li><p>Revenue of all general government attributed to each region</p><p class="sources-map-meta">Conti Pubblici Territoriali · Presidenza del Consiglio: <a href="https://politichecoesione.governo.it/media/qmdjfuxf/en_pa_ts_cetot.csv" target="_blank" rel="noreferrer"><code>EN_PA_TS_CETOT</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/territorial-accounts.json">territorial-accounts.json</a></p></li><li><p>Spending of all general government attributed to each region</p><p class="sources-map-meta">Conti Pubblici Territoriali · Presidenza del Consiglio: <a href="https://politichecoesione.governo.it/media/iw1jis2a/sp_pa_ts_cetot.csv" target="_blank" rel="noreferrer"><code>SP_PA_TS_CETOT</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/territorial-accounts.json">territorial-accounts.json</a></p></li><li><p>Interest on the debt, taken out of spending in the balance calculated by the portal</p><p class="sources-map-meta">Conti Pubblici Territoriali · Presidenza del Consiglio: <a href="https://politichecoesione.governo.it/media/tahjvwzn/sp_pa_ce.csv" target="_blank" rel="noreferrer"><code>SP_PA_CE</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/territorial-accounts.json">territorial-accounts.json</a></p></li><li><p>Residents of each region on 1 January, for the per-resident values calculated by the portal</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/demo_r_d2jan/default/table" target="_blank" rel="noreferrer"><code>demo_r_d2jan</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/territorial-accounts.json">territorial-accounts.json</a></p></li></ul></dd></div><div><dt><a href="/en/europa">Europe</a><span>Is Italian public spending higher than in other EU countries?</span></dt><dd><ul><li><p>General government spending as % of GDP, in total and by function, in the 27 countries and the EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table" target="_blank" rel="noreferrer"><code>gov_10a_exp</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/europe.json">europe.json</a></p></li></ul></dd></div><div><dt><a href="/en/lavoro">Jobs</a><span>How many people are employed in Italy?</span></dt><dd><ul><li><p>Employment rate aged 15 to 64, by quarter, Italy and EU-27, women and men</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer"><code>lfsi_emp_q</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li><li><p>Activity rate aged 15 to 64 (people working, or looking for work and available), to distinguish unemployed and inactive people</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer"><code>lfsi_emp_q</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li></ul></dd></div><div><dt><a href="/en/crescita">Growth</a><span>Are we growing as much as other countries?</span></dt><dd><ul><li><p>GDP in volume, index 2015 = 100, by quarter, in the 27 countries and the EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table" target="_blank" rel="noreferrer"><code>namq_10_gdp</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li><li><p>Start and end of each government, for the government periods</p><p class="sources-map-meta">Presidenza del Consiglio · the governments: <a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html" target="_blank" rel="noreferrer">Past and current governments&nbsp;<span aria-hidden="true">↗</span></a>, <a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/OrganiIndirizzoPolitico/index.html" target="_blank" rel="noreferrer">Past and current governments&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li></ul></dd></div><div><dt><a href="/en/pressione-fiscale">Tax burden</a><span>How much do taxes and contributions weigh on GDP?</span></dt><dd><ul><li><p>Taxes and social contributions as % of GDP, in the 27 countries and the EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer"><code>gov_10a_taxag</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li><li><p>Taxes on corporate income as % of GDP: Italy, Germany, France, Spain, EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer"><code>gov_10a_taxag</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li><li><p>Start and end of each government, for the government periods</p><p class="sources-map-meta">Presidenza del Consiglio · the governments: <a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html" target="_blank" rel="noreferrer">Past and current governments&nbsp;<span aria-hidden="true">↗</span></a>, <a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/OrganiIndirizzoPolitico/index.html" target="_blank" rel="noreferrer">Past and current governments&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/come-va.json">come-va.json</a></p></li></ul></dd></div><div><dt><a href="/en/le-mie-tasse">My taxes</a><span>How much IRPEF is reported relative to declared income?</span></dt><dd><ul><li><p>Declared IRPEF by income class: taxpayers, income and net tax</p><p class="sources-map-meta">MEF · Dipartimento delle Finanze: <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">2025 tax returns, tax year 2024&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/irpef.json">irpef.json</a></p></li></ul></dd></div><div><dt><a href="/en/viaggio-di-un-euro">The journey of a euro</a><span>How much of €100 in labour cost ends up in the basket?</span></dt><dd><ul><li><p>From labour cost to take-home pay for the single worker on the average wage: contributions and income tax</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table" target="_blank" rel="noreferrer"><code>earn_nt_net</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>Annual VAT and excise revenue in the national accounts, for the share of taxes in the basket estimated by the portal</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table" target="_blank" rel="noreferrer"><code>gov_10a_taxag</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>Household consumption spending, the other half of the same estimate</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table" target="_blank" rel="noreferrer"><code>nama_10_gdp</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>Price of petrol in Italy with and without taxes, week by week</p><p class="sources-map-meta">Commissione europea · Bollettino petrolifero settimanale: <a href="https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx" target="_blank" rel="noreferrer">Weekly Oil Bulletin, price history&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>Standard, reduced and super-reduced VAT rates</p><p class="sources-map-meta">Normattiva and EUR-Lex · the laws: <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2011-07-06;98~art40!vig=2025-12-31" target="_blank" rel="noreferrer">D.L. 6 luglio 2011, n. 98, art. 40, comma 1-ter, come modificato dalla L. 24 dicembre 2012, n. 228, art. 1, comma 480, e dal D.L. 28 giugno 2013, n. 76, art. 11, comma 1, lettera a)&nbsp;<span aria-hidden="true">↗</span></a>, <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art16!vig=2025-12-31" target="_blank" rel="noreferrer">DPR 26 ottobre 1972, n. 633, art. 16, secondo comma, e tabella A, parte III, n. 121 (somministrazioni di alimenti e bevande); già al 10% nel 1997: D.L. 29 settembre 1997, n. 328, art. 1, comma 6&nbsp;<span aria-hidden="true">↗</span></a>, <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art16!vig=2025-12-31" target="_blank" rel="noreferrer">DPR 26 ottobre 1972, n. 633, art. 16, secondo comma, e tabella A, parte II, n. 3 (latte fresco) e n. 15 (pane); già al 4% nel 1997: D.L. 29 settembre 1997, n. 328, art. 1, comma 6&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>Petrol pays the standard VAT rate</p><p class="sources-map-meta">Normattiva and EUR-Lex · the laws: <a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-10-26;633~art16!vig=2025-12-31" target="_blank" rel="noreferrer">DPR 26 ottobre 1972, n. 633, art. 16, primo comma, e tabella A&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li><li><p>VAT is charged on a price that includes excise duty</p><p class="sources-map-meta">Normattiva and EUR-Lex · the laws: <a href="https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32006L0112" target="_blank" rel="noreferrer">Direttiva 2006/112/CE, art. 78, primo comma, lettera a)&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/euro-journey.json">euro-journey.json</a></p></li></ul></dd></div><div><dt><a href="/en/redditi">Income</a><span>How is reported income distributed?</span></dt><dd><ul><li><p>Taxpayers by class of declared total income</p><p class="sources-map-meta">MEF · Dipartimento delle Finanze: <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/cla_anno_calcolo_irpef_2025.csv?d=1615465800" target="_blank" rel="noreferrer">2025 tax returns, tax year 2024&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/income.json">income.json</a></p></li><li><p>Taxpayers and total income by age group</p><p class="sources-map-meta">MEF · Dipartimento delle Finanze: <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?aggiornato=1615465800&amp;export=3&amp;tree=2025AAPFTOT0104" target="_blank" rel="noreferrer">2025 tax returns, tax year 2024&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/income.json">income.json</a></p></li></ul></dd></div><div><dt><a href="/en/ricchezza">Wealth</a><span>How much does an Italian household own?</span></dt><dd><ul><li><p>Household net wealth, its distribution and thresholds by quarter; experimental statistics</p><p class="sources-map-meta">Banca d’Italia: <a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/Conti-Distributivi-della-Ricchezza-2010q4-2026q1.xlsx" target="_blank" rel="noreferrer">Conti distributivi sulla ricchezza delle famiglie italiane (DWA)&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/wealth.json">wealth.json</a></p></li><li><p>Price index for an inflation-adjusted wealth comparison: portal calculation</p><p class="sources-map-meta">ISTAT: <a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">indice NIC dei prezzi al consumo per l&#39;intera collettività&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inflation.json">inflation.json</a></p></li></ul></dd></div><div><dt><a href="/en/disuguaglianza">Inequality</a><span>How far apart are high and low incomes?</span></dt><dd><ul><li><p>S80/S20 ratio of disposable income, in the 27 countries and the EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer"><code>ilc_di11</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inequality.json">inequality.json</a></p></li><li><p>Share of income of each fifth of the population, Italy</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer"><code>ilc_di01</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inequality.json">inequality.json</a></p></li><li><p>Mean disposable income, Italy, for the quintile means estimated by the portal</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table" target="_blank" rel="noreferrer"><code>ilc_di03</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inequality.json">inequality.json</a></p></li><li><p>People at risk of poverty (below 60% of median income), Italy and EU-27</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li02/default/table" target="_blank" rel="noreferrer"><code>ilc_li02</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inequality.json">inequality.json</a></p></li><li><p>At-risk-of-poverty threshold in euros a year, by household type</p><p class="sources-map-meta">Eurostat: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table" target="_blank" rel="noreferrer"><code>ilc_li01</code>&nbsp;<span aria-hidden="true">↗</span></a> · file <a href="/data/inequality.json">inequality.json</a></p></li></ul></dd></div><!-- fonti:map:fine --></dl><p>Map written by the portal from the snapshots’ metadata: dataset codes, official addresses, years and reading dates come from the files; the line saying what each dataset measures is the portal’s. The code leads to the dataset’s official page, the file name to the portal’s snapshot.</p></div>
           </details>
-        </form>
-
-        <!-- Il titolo che mancava fra l'h1 e gli h3 delle schede; l'area viva annuncia solo il
-             conteggio, non i bottoni accanto. -->
-        <h2 class="visually-hidden">The catalogue cards</h2>
-        <div class="results-line">
-          <p aria-live="polite"><strong id="result-count">…</strong> <span id="result-label">families</span></p>
-          <div class="result-actions">
-            <div class="view-switch" role="group" aria-label="Catalogue level">
-              <button class="active" type="button" data-mode="families" aria-pressed="true">Families</button>
-              <button type="button" data-mode="datasets" aria-pressed="false">Publications</button>
-            </div>
-            <button class="reset-button" id="reset-filters" type="button" hidden>Clear filters</button>
-          </div>
-        </div>
-        <details class="supporting-details view-switch-note"><summary>Families and publications: what changes</summary><p>Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p></details>
-        <p class="catalog-grid-note" id="family-note">In families, each card’s description is that of a single publication in the group, not of all of them.</p>
-        <!-- Grey waiting cards: without them, before catalog.json arrives all you see is empty
-             space under the dotted counters. renderCatalog replaces them by rewriting the grid. -->
-        <div class="dataset-grid" id="dataset-grid" aria-busy="true">
-          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
-          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
-          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
-          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
-          <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
-        </div>
-        <div class="empty-state" id="empty-state" hidden>
-          <span>∅</span>
-          <h3>No publication found</h3>
-          <p>Try a more general word, or remove one of the filters.</p>
-        </div>
-        <button class="button load-more" id="load-more" type="button" hidden>Show more publications</button>
+        </article>
       </section>
 
-      <section class="atlas-section" id="atlante">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> Inside the files</p>
-            <h2>Ten systems,<br>field by field.</h2>
+      <ol class="question-thread">
+        <li class="thread-step" id="copertura">
+          <p class="thread-question">Question 2 of 3</p>
+          <h2 id="copertura-title">What do they measure, and what is left out?</h2>
+          <article class="analysis-card step-card" aria-labelledby="copertura-title">
+            <div class="playground-answer"><div><span>Before comparing two numbers</span><b class="wordy">Who, what, when</b><small>Check who is counted, what is measured and the year. Each source has different limits.</small></div></div>
+            <table class="sources-case" aria-label="What each source measures and what is left out">
+              <thead><tr><th scope="col">Scope</th><th scope="col">What is left out</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">State budget<small>MEF · BDAP</small></th><td>Final forecasts, payments and collections are different moments: authorised spending is not spending paid. It is the State budget, not that of all general government: Regions, municipalities and social security funds are left out.</td></tr>
+                <tr><th scope="row">General government in EU countries<small>Eurostat</small></th><td>Debt of the State, local authorities and social security funds. Comparisons use the same definitions and the latest common year. The pages flag revised data and changes in method.</td></tr>
+                <tr><th scope="row">Household wealth<small>Banca d’Italia</small></th><td>Homes, savings and other assets, minus debts. This is net wealth, not the year’s income. Euros of each year, without inflation adjustment; experimental statistics from Banca d’Italia.</td></tr>
+                <tr><th scope="row">Tax returns<small>MEF · Dipartimento delle Finanze</small></th><td>Taxpayers, not all residents. Total declared income, not take-home pay; the flat-rate and advantage regimes (form LM) are excluded.</td></tr>
+                <tr><th scope="row">Territories<small>Conti Pubblici Territoriali</small></th><td>Revenue and spending of all general government attributed to the regions. Their difference and the per-resident values are portal calculations. They do not measure the quality of services.</td></tr>
+                <tr><th scope="row">The journey of a euro<small>Eurostat and European Commission</small></th><td>A standard case: a single person on the average wage (the total divided by the workers), with average consumer spending. It is not a real person’s payslip.</td></tr>
+                <tr><th scope="row">Prices<small>ISTAT</small></th><td>“In today’s euros” uses the consumer price index: the revaluation is a portal calculation, and the “as published” figure stays the source’s.</td></tr>
+              </tbody>
+            </table>
+            <p class="card-callout">A rate is not a count, a GDP index is not GDP per head, and two series moving together do not show that one causes the other.</p>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>These explanations are written by the portal. Each page gives the limits of its data and links to the sources, with their official names.</p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="controllo">
+          <p class="thread-question">Question 3 of 3</p>
+          <h2 id="controllo-title">How can I check them?</h2>
+          <article class="analysis-card step-card" aria-labelledby="controllo-title">
+            <div class="playground-answer"><div><span>From the source to the portal file</span><b class="wordy">Open the file</b><small>These JSON files are extracts prepared by the portal. They contain the values used on the site, source codes and links, and the date we read them. Each page also offers a table of its numbers.</small></div></div>
+            <table class="sources-case" aria-label="The portal’s files, their source and the pages that use them">
+              <thead><tr><th scope="col">File</th><th scope="col">Source, reading date and pages</th></tr></thead>
+              <tbody><!-- fonti:files:inizio (scritto da scripts/build-sources.ts) --><tr><th scope="row"><a href="/data/state-account.json">state-account.json</a></th><td><a href="https://bdap-opendata.rgs.mef.gov.it/" target="_blank" rel="noreferrer">MEF · Ragioneria Generale dello Stato (BDAP)&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Some breakdowns are unavailable because the MEF file has missing amounts. Published totals remain available; gaps are marked in the portal’s file and are not zero. Pages: <a href="/en#conti">The accounts</a> · <a href="/en/debito-pubblico">Public debt</a></small></td></tr><tr><th scope="row"><a href="/data/inflation.json">inflation.json</a></th><td><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT&nbsp;<span aria-hidden="true">↗</span></a><small>Series kept by hand by the portal from ISTAT data, up to 2025. Pages: <a href="/en#conti">The accounts</a> · <a href="/en/ricchezza">Wealth</a></small></td></tr><tr><th scope="row"><a href="/data/execution.json">execution.json</a></th><td><a href="https://bdap-opendata.rgs.mef.gov.it/" target="_blank" rel="noreferrer">MEF · Ragioneria Generale dello Stato (BDAP)&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/previsto-e-speso">Planned vs spent</a></small></td></tr><tr><th scope="row"><a href="/data/debt.json">debt.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/debito-pubblico">Public debt</a></small></td></tr><tr><th scope="row"><a href="/data/europe-debt.json">europe-debt.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/debito-pubblico">Public debt</a></small></td></tr><tr><th scope="row"><a href="/data/pensions.json">pensions.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 30 October 2026. Pages: <a href="/en/pensioni">Pensions</a></small></td></tr><tr><th scope="row"><a href="/data/territorial-accounts.json">territorial-accounts.json</a></th><td><a href="https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/" target="_blank" rel="noreferrer">Conti Pubblici Territoriali · Presidenza del Consiglio&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/regioni">Regions</a></small></td></tr><tr><th scope="row"><a href="/data/europe.json">europe.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/europa">Europe</a></small></td></tr><tr><th scope="row"><a href="/data/come-va.json">come-va.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html" target="_blank" rel="noreferrer">Presidenza del Consiglio · the governments&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/lavoro">Jobs</a> · <a href="/en/crescita">Growth</a> · <a href="/en/pressione-fiscale">Tax burden</a></small></td></tr><tr><th scope="row"><a href="/data/irpef.json">irpef.json</a></th><td><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes" target="_blank" rel="noreferrer">MEF · Dipartimento delle Finanze&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026; published by the source on 23 April 2026. Pages: <a href="/en/le-mie-tasse">My taxes</a></small></td></tr><tr><th scope="row"><a href="/data/euro-journey.json">euro-journey.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noreferrer">Commissione europea · Bollettino petrolifero settimanale&nbsp;<span aria-hidden="true">↗</span></a> · <a href="https://www.normattiva.it/" target="_blank" rel="noreferrer">Normattiva and EUR-Lex · the laws&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/viaggio-di-un-euro">The journey of a euro</a></small></td></tr><tr><th scope="row"><a href="/data/income.json">income.json</a></th><td><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes" target="_blank" rel="noreferrer">MEF · Dipartimento delle Finanze&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026; published by the source on 23 April 2026. Pages: <a href="/en/redditi">Income</a></small></td></tr><tr><th scope="row"><a href="/data/wealth.json">wealth.json</a></th><td><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/ricchezza">Wealth</a></small></td></tr><tr><th scope="row"><a href="/data/inequality.json">inequality.json</a></th><td><a href="https://ec.europa.eu/eurostat/databrowser/" target="_blank" rel="noreferrer">Eurostat&nbsp;<span aria-hidden="true">↗</span></a><small>Read on 29 October 2026. Pages: <a href="/en/disuguaglianza">Inequality</a></small></td></tr><!-- fonti:files:fine --></tbody>
+            </table>
+            <p class="card-callout">Shares, differences, per-resident values and inflation adjustments are portal calculations. Each page distinguishes them from the numbers published by the sources.</p>
+            <p class="card-caption">Technical words, from “final forecast” to “median”, are explained in the <a href="/en/vocabolario">glossary</a>.</p>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <!-- Il catalogo dei dati aperti del MEF: la pagina nacque così, e resta per chi vuole cercare oltre i
+             dati che il sito usa. Sta chiuso: i dati (catalog-families.json, l'atlante) e le schede arrivano
+             quando lo si apre, o quando si arriva con #catalogo o #atlante (app/catalog.ts). -->
+        <details class="page-detail" id="catalogo">
+          <summary>More questions: what does the MEF publish on BDAP?</summary>
+          <p class="card-caption">This catalogue also includes BDAP data the site does not use. Titles, descriptions and files come from the MEF. The portal groups publications into families and adds labels. File counts and years do not tell you whether the data is complete or comparable.</p>
+          <form class="catalog-tools" id="catalog-form" role="search">
+            <label class="search-field">
+              <span class="visually-hidden">Search the catalogue</span>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+              <input id="search" type="search" placeholder="Search in Italian: rendiconto, sanità…" autocomplete="off">
+              <kbd>/</kbd>
+            </label>
+            <details class="catalog-filters">
+              <summary>Filter by theme, content and coverage</summary>
+              <div class="theme-strip" id="theme-strip" aria-label="Main themes in the catalogue"></div>
+              <div class="catalog-filter-grid">
+                <label>
+                  <span>Content</span>
+                  <select id="content-filter"><option value="">All</option></select>
+                </label>
+                <label>
+                  <span>MEF theme</span>
+                  <select id="theme-filter"><option value="">All</option></select>
+                </label>
+                <label>
+                  <span>Coverage</span>
+                  <select id="cadence-filter">
+                    <option value="">All</option>
+                    <option value="Serie storica">Time series</option>
+                    <option value="Mensile">Monthly</option>
+                    <option value="Annuale">Annual</option>
+                    <option value="Fotografia">Snapshot</option>
+                    <option value="Non dichiarata">Not stated</option>
+                  </select>
+                </label>
+              </div>
+            </details>
+          </form>
+
+          <!-- Il titolo fra l'h1 e gli h3 delle schede; l'area viva annuncia solo il conteggio, non i bottoni accanto. -->
+          <h2 class="visually-hidden">The catalogue cards</h2>
+          <div class="results-line">
+            <p aria-live="polite"><strong id="result-count">…</strong> <span id="result-label">families</span></p>
+            <div class="result-actions">
+              <div class="view-switch" role="group" aria-label="Catalogue level">
+                <button class="active" type="button" data-mode="families" aria-pressed="true">Families</button>
+                <button type="button" data-mode="datasets" aria-pressed="false">Publications</button>
+              </div>
+              <button class="reset-button" id="reset-filters" type="button" hidden>Clear filters</button>
+            </div>
           </div>
-          <p id="atlas-method">For the ten main data systems, we explain what’s really in the files: which columns they contain, what they measure, and what their limits are.</p>
-        </div>
-        <!-- Le dieci schede sono lunghe (sul telefono una decina di schermate): stanno in un
-             dettaglio, che si apre da solo quando si arriva con #atlante (catalog.ts). -->
-        <details class="page-detail">
-          <summary>The cards of the ten systems</summary>
-          <div class="atlas-grid" id="atlas-grid"></div>
+          <details class="supporting-details view-switch-note"><summary>Families and publications: what changes</summary><p>Families: the publications the MEF repeats every month or for every region, grouped by the portal. Publications: every single file, exactly as the MEF publishes it.</p></details>
+          <p class="catalog-grid-note" id="family-note">In families, each card’s description is that of a single publication in the group, not of all of them.</p>
+          <!-- Schede grigie di attesa finché catalog-families.json non arriva: renderCatalog le sostituisce. -->
+          <div class="dataset-grid" id="dataset-grid" aria-busy="true">
+            <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+            <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+            <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+            <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+            <article class="dataset-card dataset-card-skeleton" aria-hidden="true"></article>
+          </div>
+          <div class="empty-state" id="empty-state" hidden>
+            <span>∅</span>
+            <h3>No publication found</h3>
+            <p>Try a more general word or remove one of the filters.</p>
+          </div>
+          <button class="button load-more" id="load-more" type="button" hidden>Show more publications</button>
+
+          <!-- Le dieci schede dell'atlante sono lunghe (sul telefono una decina di schermate): un altro
+               dettaglio, che si apre da solo quando si arriva con #atlante (app/catalog.ts). -->
+          <details class="page-detail" id="atlante">
+            <summary>Inside the files: ten data systems, field by field</summary>
+            <p class="card-caption" id="atlas-method">For the ten main data systems we explain what the files really contain: which columns they hold, what they measure and what their limits are.</p>
+            <div class="atlas-grid" id="atlas-grid"></div>
+          </details>
         </details>
-      </section>
-
-      <details class="catalog-more" id="catalog-more">
-        <summary>More: possible cross-checks and which questions the data can answer</summary>
-        <section class="connections-section" id="collegamenti">
-          <div class="section-heading light">
-            <div>
-              <p class="eyebrow"><span></span> Possible connections</p>
-              <h2>One publication states a fact.<br>Several publications tell a story.</h2>
-            </div>
-            <p>Some questions can only be answered by cross-referencing several publications. These are the first leads the data allows us to follow: working ideas, not conclusions.</p>
-          </div>
-          <div class="connection-board">
-            <article class="connection-card featured">
-              <p class="card-kicker">State account</p>
-              <h3>Forecast → amendments → final accounts</h3>
-              <p>Linking the Budget Law, amendment notes and the final accounts (the Rendiconto) to measure the gap between what was planned and what was actually delivered.</p>
-              <div class="connection-tags"><span>Budget</span><b>+</b><span>Final accounts</span><b>+</b><span>Payments</span></div>
-            </article>
-            <article class="connection-card">
-              <p class="card-kicker">Anomalies</p>
-              <h3>Spending over time, at the same level of detail</h3>
-              <p>Comparing mission, programme and economic classification across consistent years to find sudden jumps, values that never change, and changes in classification.</p>
-            </article>
-            <article class="connection-card">
-              <p class="card-kicker">Territories</p>
-              <h3>Public bodies, cash, debt and public works</h3>
-              <p>Using registries and territorial codes as a bridge between local budgets, cash flows, debt and the progress of public works.</p>
-            </article>
-            <article class="connection-card">
-              <p class="card-kicker">Public workforce</p>
-              <h3>People, turnover and composition</h3>
-              <p>Reading staffing levels, hires and departures together, by contract, sex and type of employment.</p>
-            </article>
-            <article class="connection-card">
-              <p class="card-kicker">New topic</p>
-              <h3>Capacity to deliver investment</h3>
-              <p>Comparing appropriations, payments and the status of works, to distinguish announced spending from what’s actually delivered.</p>
-            </article>
-          </div>
-        </section>
-  
-        <section class="coverage-section" id="copertura">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow"><span></span> Boundaries of the analysis</p>
-              <h2>Which questions the data can answer?</h2>
-            </div>
-            <p>We always start from the official BDAP data: if an answer isn’t in the data, we don’t promise it. When an external source is needed (ISTAT, the national statistics institute, or Eurostat) we always say so. This table shows which questions we can answer, and how.</p>
-          </div>
-          <div class="coverage-table" role="table" aria-label="Coverage of the project’s questions">
-            <div class="coverage-row coverage-head" role="row"><span role="columnheader">Question</span><span role="columnheader">Coverage</span><span role="columnheader">How</span></div>
-            <div class="coverage-row" role="row"><strong role="cell">What’s the state of the State account?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status direct">Direct</span></span><p role="cell">Revenue, spending, balances, forecasts and final accounts.</p></div>
-            <div class="coverage-row" role="row"><strong role="cell">What’s changed over the years?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status direct">Direct</span></span><p role="cell">Historical series and comparisons using consistent classifications.</p></div>
-            <div class="coverage-row" role="row"><strong role="cell">How are Italian households doing?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Partial</span></span><p role="cell">Income, employment, unemployment and poverty risk from Eurostat, using data Italy transmits via ISTAT, updated to 2025. The definition of poverty risk changed in 2021, and we flag this on the card. There’s no detailed household budget data.</p></div>
-            <div class="coverage-row" role="row"><strong role="cell">Which spending could be cut?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Not prescriptive</span></span><p role="cell">The data shows rigidity and scenarios, but doesn’t decide what’s necessary.</p></div>
-            <div class="coverage-row" role="row"><strong role="cell">Employment, salaries and wealth?</strong><span class="coverage-cell" role="cell" data-label="Coverage"><span class="status limited">Partial</span></span><p role="cell">Good coverage of employment, unemployment and the public workforce; not individual salaries or private wealth.</p></div>
-          </div>
-        </section>
-  
-      </details>
-
-      <section class="method-section" id="metodo">
-        <p class="eyebrow"><span></span> Method and provenance</p>
-        <div class="method-grid">
-          <h2>One primary source.<br>Every exception declared.</h2>
-          <div class="method-copy">
-            <p>The catalogue is a faithful, verifiable copy of what the MEF (Italy’s Ministry of Economy and Finance) publishes on BDAP. Titles, descriptions, dates and links come from the MEF; the “content” and “coverage” labels are added by the portal, and they always stay identifiable. Some cards use ISTAT and Eurostat data that isn’t in BDAP: we always cite it separately, never silently.</p>
-            <dl>
-              <div><dt>Last local update</dt><dd id="retrieved-at">…</dd></div>
-              <div><dt>Declared licence</dt><dd id="license">…</dd></div>
-            </dl>
-          </div>
-        </div>
-        <p class="next-chapter"><a href="/en#conti">Continue: where does the State’s money come from, and where does it go?&nbsp;→</a></p>
       </section>
     </main>
 
@@ -239,9 +213,9 @@
       <p>An exploratory project built on public data from the Ragioneria Generale dello Stato (the State General Accounting Department).</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
-        <a href="/en/catalogo">Data catalogue</a>
+        <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
-        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
+        <a href="/en/catalogo#copertura">What the data measure</a>
       </nav>
     </footer>
 
@@ -253,6 +227,7 @@
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
+        "/answer-bars.js",
         "/app/catalog.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
@@ -263,25 +238,22 @@
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
-        "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
         "/i18n/en.js",
-        "/income-model.js",
-        "/irpef.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
     </script>
     <!-- caricatore:fine -->
   </body>

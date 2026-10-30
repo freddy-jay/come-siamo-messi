@@ -1,0 +1,146 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "jobs": 1,
+  "agents": 2,
+  "seed": 29,
+  "started": "2026-10-29T09:58:11+0100",
+  "calls": 7,
+  "completed": 7,
+  "failed": 0,
+  "job_results": [
+    {
+      "job": "a001.spawn",
+      "kind": "competitor",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 35.83,
+      "usage": {
+        "input_tokens": 17362,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2636,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\a001.spawn.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\a001.spawn.last.txt"
+    },
+    {
+      "job": "a002.spawn",
+      "kind": "competitor",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 25.59,
+      "usage": {
+        "input_tokens": 15159,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2429,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\a002.spawn.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\a002.spawn.last.txt"
+    },
+    {
+      "job": "r1-m01.a001.attack",
+      "kind": "attacker",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 9.83,
+      "usage": {
+        "input_tokens": 22768,
+        "cached_input_tokens": 7296,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 504,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a001.attack.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a001.attack.last.txt"
+    },
+    {
+      "job": "r1-m01.a002.attack",
+      "kind": "attacker",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 11.0,
+      "usage": {
+        "input_tokens": 22764,
+        "cached_input_tokens": 11776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a002.attack.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a002.attack.last.txt"
+    },
+    {
+      "job": "r1-m01.a001.defend",
+      "kind": "defender",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 25.22,
+      "usage": {
+        "input_tokens": 18711,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2206,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a001.defend.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a001.defend.last.txt"
+    },
+    {
+      "job": "r1-m01.a002.defend",
+      "kind": "defender",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 29.24,
+      "usage": {
+        "input_tokens": 20763,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2925,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a002.defend.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.a002.defend.last.txt"
+    },
+    {
+      "job": "r1-m01.judge",
+      "kind": "judge",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "attempts": 1,
+      "status": "complete",
+      "seconds": 6.8,
+      "usage": {
+        "input_tokens": 25935,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 0
+      },
+      "log": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.judge.jsonl",
+      "last_message": "C:\\Users\\feder\\.codex\\visualizations\\2026\\10\\28\\01a183a6-2efd-7cc1-8a6e-3c988ae01ee9\\comment-review-2026-10-29\\arena-governments\\logs\\r1-m01.judge.last.txt"
+    }
+  ],
+  "usage": {
+    "input_tokens": 143462,
+    "cached_input_tokens": 42624,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 11295,
+    "reasoning_output_tokens": 0
+  }
+}

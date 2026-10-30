@@ -1,0 +1,202 @@
+{
+  "year": 2025,
+  "scope": {
+    "titleCode": "1",
+    "titleLabel": "TITOLO I - ENTRATE TRIBUTARIE",
+    "aggregation": "Codice Tipologia + Tipologia",
+    "rows": 13,
+    "sourceRows": 2068
+  },
+  "unit": "EUR",
+  "formula": {
+    "collected": "Versato CP + Rimasto da Versare CP",
+    "gap": "Previsioni Definitive CP - collected",
+    "interpretation": "gap > 0 means collected amount is below definitive forecast; gap < 0 means collected exceeds definitive forecast"
+  },
+  "source": {
+    "publisher": "BDAP Open Data · Ragioneria Generale dello Stato",
+    "datasetCode": "2025_RND_ENT_ELB_CAPAR_001",
+    "title": "2025 - Rendiconto Pubblicato Elaborabile Entrate Articolo",
+    "apiUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/action/package_show?id=6f21b600-3cf9-4b05-90d0-16ceda2974ec",
+    "resourceUrl": "https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6f21b600-3cf9-4b05-90d0-16ceda2974ec.csv",
+    "retrievedAt": "2026-10-29"
+  },
+  "totals": {
+    "definitive": 651975240057,
+    "collected": 631498831309.37,
+    "gap": 20476408747.63,
+    "executionSnapshotMatch": true
+  },
+  "rows": [
+    {
+      "code": "21",
+      "label": "Imposta sul valore aggiunto",
+      "definitive": 206481251000,
+      "collected": 190025132884.15,
+      "gap": 16456118115.85,
+      "articleRecords": 12
+    },
+    {
+      "code": "11",
+      "label": "Imposta sul reddito delle persone fisiche",
+      "definitive": 244831815000,
+      "collected": 234468833581.04,
+      "gap": 10362981418.96,
+      "articleRecords": 27
+    },
+    {
+      "code": "12",
+      "label": "Imposta sul reddito delle societa'",
+      "definitive": 64044780000,
+      "collected": 62300425278.75,
+      "gap": 1744354721.25,
+      "articleRecords": 10
+    },
+    {
+      "code": "51",
+      "label": "Tasse e imposte da attività di gioco",
+      "definitive": 6782316162,
+      "collected": 6582929657.91,
+      "gap": 199386504.09,
+      "articleRecords": 26
+    },
+    {
+      "code": "32",
+      "label": "Altre tasse e imposte sulla produzione e sui consumi",
+      "definitive": 2416576000,
+      "collected": 2393529099.95,
+      "gap": 23046900.05,
+      "articleRecords": 48
+    },
+    {
+      "code": "24",
+      "label": "Entrate da condoni e sanatorie per tasse e imposte sugli affari",
+      "definitive": 1230000,
+      "collected": 1538556.15,
+      "gap": -308556.15,
+      "articleRecords": 19
+    },
+    {
+      "code": "14",
+      "label": "Altre tasse e imposte sul patrimonio e sul reddito",
+      "definitive": 10640704000,
+      "collected": 10648845240.11,
+      "gap": -8141240.11,
+      "articleRecords": 109
+    },
+    {
+      "code": "31",
+      "label": "Accise sui prodotti energetici, sull'energia elettrica e sul gas naturale",
+      "definitive": 31586763000,
+      "collected": 31637076274.47,
+      "gap": -50313274.47,
+      "articleRecords": 11
+    },
+    {
+      "code": "15",
+      "label": "Entrate da condoni e sanatorie per tasse e imposte sul patrimonio e sul reddito",
+      "definitive": 266127000,
+      "collected": 328479110.59,
+      "gap": -62352110.59,
+      "articleRecords": 39
+    },
+    {
+      "code": "41",
+      "label": "Entrate da vendita di generi di monopolio",
+      "definitive": 11535000000,
+      "collected": 11657835144.81,
+      "gap": -122835144.81,
+      "articleRecords": 11
+    },
+    {
+      "code": "23",
+      "label": "Altre tasse e imposte sugli affari",
+      "definitive": 12963590453,
+      "collected": 13721765785.1,
+      "gap": -758175332.1,
+      "articleRecords": 73
+    },
+    {
+      "code": "22",
+      "label": "Registro e bollo",
+      "definitive": 15483190000,
+      "collected": 17518703096.6,
+      "gap": -2035513096.6,
+      "articleRecords": 15
+    },
+    {
+      "code": "13",
+      "label": "Imposte sostitutive di imposte sui redditi",
+      "definitive": 44941897442,
+      "collected": 50213737599.74,
+      "gap": -5271840157.74,
+      "articleRecords": 115
+    }
+  ],
+  "largestAbsoluteGaps": [
+    {
+      "code": "21",
+      "label": "Imposta sul valore aggiunto",
+      "definitive": 206481251000,
+      "collected": 190025132884.15,
+      "gap": 16456118115.85,
+      "articleRecords": 12
+    },
+    {
+      "code": "11",
+      "label": "Imposta sul reddito delle persone fisiche",
+      "definitive": 244831815000,
+      "collected": 234468833581.04,
+      "gap": 10362981418.96,
+      "articleRecords": 27
+    },
+    {
+      "code": "13",
+      "label": "Imposte sostitutive di imposte sui redditi",
+      "definitive": 44941897442,
+      "collected": 50213737599.74,
+      "gap": -5271840157.74,
+      "articleRecords": 115
+    },
+    {
+      "code": "22",
+      "label": "Registro e bollo",
+      "definitive": 15483190000,
+      "collected": 17518703096.6,
+      "gap": -2035513096.6,
+      "articleRecords": 15
+    },
+    {
+      "code": "12",
+      "label": "Imposta sul reddito delle societa'",
+      "definitive": 64044780000,
+      "collected": 62300425278.75,
+      "gap": 1744354721.25,
+      "articleRecords": 10
+    },
+    {
+      "code": "23",
+      "label": "Altre tasse e imposte sugli affari",
+      "definitive": 12963590453,
+      "collected": 13721765785.1,
+      "gap": -758175332.1,
+      "articleRecords": 73
+    },
+    {
+      "code": "51",
+      "label": "Tasse e imposte da attività di gioco",
+      "definitive": 6782316162,
+      "collected": 6582929657.91,
+      "gap": 199386504.09,
+      "articleRecords": 26
+    },
+    {
+      "code": "41",
+      "label": "Entrate da vendita di generi di monopolio",
+      "definitive": 11535000000,
+      "collected": 11657835144.81,
+      "gap": -122835144.81,
+      "articleRecords": 11
+    }
+  ]
+}

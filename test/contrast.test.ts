@@ -39,14 +39,13 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--on-dark-muted", background: "--surface-dark", minimum: 4.5, why: "il terzo livello e gli assi dei grafici scuri" },
   { foreground: "--on-dark-accent", background: "--surface-dark", minimum: 4.5, why: "i numeri in evidenza sui pannelli scuri" },
   { foreground: "--on-dark-accent-ink", background: "--on-dark-accent", minimum: 4.5, why: "il titolo sopra la pastiglia azzurra dei pannelli scuri" },
-  { foreground: "--on-dark-accent-ink-soft", background: "--on-dark-accent", minimum: 4.5, why: "il testo sotto quel titolo" },
   { foreground: "--surface-dark", background: "--on-dark-accent", minimum: 4.5, why: "la sigla dentro il bollo della fonte" },
   { foreground: "--negative-ink", background: "--card", minimum: 4.5, why: "il negativo scritto a parole" },
   { foreground: "--negative-ink", background: "--paper", minimum: 4.5, why: "il negativo scritto a parole fuori da una scheda" },
-  { foreground: "--on-dark-negative", background: "--surface-dark", minimum: 4.5, why: "un valore sotto zero sui pannelli scuri («Un dato, tanti anni»)" },
   { foreground: "--success-ink", background: "--success-bg", minimum: 4.5, why: "la pastiglia «fonte diretta»" },
   { foreground: "--warning-ink", background: "--warning-bg", minimum: 4.5, why: "la pastiglia «derivata»" },
-  { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "i messaggi del modulo di /redditi" },
+  { foreground: "--error-ink", background: "--error-bg", minimum: 4.5, why: "la pastiglia «copertura limitata»" },
+  { foreground: "--error-ink", background: "--card", minimum: 4.5, why: "la richiesta della ricerca di /redditi quando il testo non è un importo" },
   { foreground: "--ink", background: "--row-italy", minimum: 4.5, why: "la riga dell'Italia nelle tabelle di confronto" },
   { foreground: "--aggregate-grey", background: "--card", minimum: 4.5, why: "l'etichetta «UE-27» sulla linea di riferimento" },
   { foreground: "--aggregate-grey", background: "--paper", minimum: 4.5, why: "la stessa etichetta fuori da una scheda" },
@@ -55,7 +54,6 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--stack-1-text", background: "--stack-1", minimum: 4.5, why: "il numero dentro il primo tassello" },
   { foreground: "--stack-2-text", background: "--stack-2", minimum: 4.5, why: "il numero dentro il secondo tassello" },
   { foreground: "--stack-3-text", background: "--stack-3", minimum: 4.5, why: "il numero dentro il terzo tassello" },
-  { foreground: "--ink", background: "--heat-top", minimum: 4.5, why: "la cella piu' calda della mappa dei redditi" },
   { foreground: "--forecast-label", background: "--card", minimum: 4.5, why: "la scritta «Previsione»" },
   { foreground: "--line-strong", background: "--card", minimum: 3, why: "il contorno di bottoni, campi e select (WCAG 1.4.11)" },
   { foreground: "--line-strong", background: "--paper", minimum: 3, why: "lo stesso contorno fuori da una scheda" },
@@ -73,12 +71,7 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--sankey-current", background: "--card", minimum: 3, why: "la corsia della spesa corrente" },
   { foreground: "--sankey-capital", background: "--card", minimum: 3, why: "la corsia della spesa in conto capitale" },
   { foreground: "--sankey-gap", background: "--card", minimum: 3, why: "il nodo «Da finanziare»" },
-  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" },
-  { foreground: "--journey-employer", background: "--card", minimum: 3, why: "le monete dei contributi del datore" },
-  { foreground: "--journey-employee", background: "--card", minimum: 3, why: "le monete dei contributi del lavoratore" },
-  { foreground: "--journey-income-tax", background: "--card", minimum: 3, why: "le monete delle imposte sul reddito" },
-  { foreground: "--journey-consumption", background: "--card", minimum: 3, why: "le monete di IVA e accise" },
-  { foreground: "--journey-goods", background: "--card", minimum: 3, why: "le monete che arrivano nel carrello" }
+  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" }
 ];
 
 const THEMES: readonly ThemeName[] = ["light", "dark"];
@@ -145,28 +138,6 @@ void test("le tinte di serie del tema scuro si separano almeno quanto quelle del
     `nel tema scuro due serie si somigliano piu' che nel chiaro: distanza minima ${dark.toFixed(1)} contro ${light.toFixed(1)}. Rilanciare "node scripts/contrast.ts dark --separazione ${SERIES.join(" ")}" per vedere quale coppia.`
   );
 });
-
-// Le cinque destinazioni del viaggio di un euro stanno una accanto all'altra nella griglia delle
-// monete e nella legenda: ogni coppia deve restare distinguibile anche per chi non vede certi
-// colori, con le stesse soglie con cui e' stata scelta la tavolozza dei paesi (10 in visione
-// normale, 8 nelle tre anomale), e in tutti e due i temi.
-const JOURNEY = ["--journey-employer", "--journey-employee", "--journey-income-tax", "--journey-consumption", "--journey-goods"] as const;
-
-for (const theme of THEMES) {
-  void test(`tema ${theme}: le cinque destinazioni del viaggio di un euro si distinguono anche in visione anomala`, async () => {
-    const declarations = await readThemeDeclarations(theme);
-    const vicine: string[] = [];
-    for (const [index, first] of JOURNEY.entries()) {
-      for (const second of JOURNEY.slice(index + 1)) {
-        for (const vision of VISIONS) {
-          const distance = colorDistance(resolveColor(first, declarations), resolveColor(second, declarations), vision);
-          if (distance < (vision === "normale" ? 10 : 8)) vicine.push(`${first} / ${second} in ${vision}: ${distance.toFixed(1)}`);
-        }
-      }
-    }
-    assert.deepEqual(vicine, [], `nel tema ${theme} queste coppie si confondono:\n  ${vicine.join("\n  ")}`);
-  });
-}
 
 // La chiave della preferenza di tema esiste in due posti che non possono importarsi a vicenda: lo
 // script in linea nel <head> di ogni pagina (che deve girare prima del foglio di stile, quindi non
@@ -289,25 +260,5 @@ for (const theme of THEMES) {
       }
     }
     assert.deepEqual(sotto, [], `nel tema ${theme} queste regole scrivono un testo che non si legge sul proprio fondo:\n  ${sotto.join("\n  ")}`);
-  });
-}
-
-// Le tre serie di /lavoro: occupati, disoccupati, inattivi, tre misure dello stesso paese sullo
-// stesso grafico. La coppia debole cambia da un tema all'altro, quindi va misurata in tutti e due.
-const LABOUR = ["--employed", "--unemployed", "--inactive"] as const;
-
-for (const theme of THEMES) {
-  void test(`tema ${theme}: le tre serie di /lavoro restano tre colori distinti`, async () => {
-    const declarations = await readThemeDeclarations(theme);
-    const vicine = [];
-    for (const [index, first] of LABOUR.entries()) {
-      for (const second of LABOUR.slice(index + 1)) {
-        for (const vision of VISIONS) {
-          const distance = colorDistance(resolveColor(first, declarations), resolveColor(second, declarations), vision);
-          if (distance < 10) vicine.push(`${first} e ${second} in ${vision}: ${distance.toFixed(1)}`);
-        }
-      }
-    }
-    assert.deepEqual(vicine, [], `queste due serie si confondono:\n  ${vicine.join("\n  ")}`);
   });
 }

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "defense": {
+      "type": "string"
+    },
+    "solution": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "defense",
+    "solution"
+  ]
+}

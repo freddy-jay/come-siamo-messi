@@ -19,7 +19,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ECHARTS_SRC } from "../src/site/echarts.ts";
-import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
+import { MAIN_PAGES, mainPage, sideFeatureEntries, startPath } from "../src/site/page-start.ts";
 import { ScriptError } from "./errors.ts";
 
 export const PRELOADS_START = "<!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->";
@@ -103,12 +103,7 @@ export function pagePreloads(html: string, lang: PageLanguage): PagePreloads {
   const has = (selector: string): boolean => htmlHas(html, selector);
   const main = MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1];
   if (main === undefined) throw new ScriptError("pagina principale senza voce in MAIN_PAGES");
-  const sides = sideFeatures(has).map(id => {
-    const entry = SIDE_FEATURES.find(([side]) => side === id)?.[1];
-    if (entry === undefined) throw new ScriptError(`parte ${id} senza voce in SIDE_FEATURES`);
-    return entry;
-  });
-  const entries = [main, ...sides];
+  const entries = [main, ...sideFeatureEntries(has)];
   const data = [...new Set(entries.flatMap(entry => entry.data.map(path => startPath(path, lang))))];
   const roots = ["/app.js", ...(lang === "en" ? ["/i18n/en.js"] : []), ...entries.flatMap(entry => entry.modules)];
   // app.js lo inserisce il caricatore, con il suo ?v=: si precarica il resto.

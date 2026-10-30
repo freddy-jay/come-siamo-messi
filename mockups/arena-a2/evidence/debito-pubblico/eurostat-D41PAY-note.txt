@@ -1,0 +1,7 @@
+Fonte: Eurostat, dataset gov_10a_main, tabella “Government revenue, expenditure and main aggregates”.
+Codice: D41PAY (Interest, expenditure / interest payable), frequenza A, unità MIO_EUR, settore S.13, geo IT.
+Richiesta API: https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/gov_10a_main/A.MIO_EUR.S13.D41PAY.IT?format=SDMX-CSV&compressed=false&startPeriod=1995
+File CSV conservato accanto a questa nota. Download effettuato il 29 ottobre 2026. Il dominio prima del download e quello finale dopo i redirect sono stati controllati come ec.europa.eu.
+Il CSV riporta osservazioni 1995–2025; la serie del grafico converte MIO_EUR in miliardi dividendo per 1.000.
+Perimetro S.13: amministrazioni pubbliche complessive. La serie BDAP separata misura il bilancio dello Stato centrale e non è sommata a questa.
+Metadati Eurostat: https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { brotliCompressSync } from "node:zlib";
-import { MAIN_PAGES, SIDE_FEATURES, mainPage, sideFeatures, startPath } from "../src/site/page-start.ts";
+import { MAIN_PAGES, mainPage, sideFeatureEntries, startPath } from "../src/site/page-start.ts";
 import { ECHARTS_SRC, ECHARTS_VERSION } from "../src/site/echarts.ts";
 import { htmlHas, loaderModules, pageLanguage, pagePreloads, sitePages } from "../scripts/build-preloads.ts";
 
@@ -39,7 +39,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // colori anche nei sorgenti, dove i commenti restano.
 // Le misure dell'integrazione di tutte le pull request aperte (30 settembre 2026): grafo di app.js
 // 78,5 KB, en.js 57,2 KB; ogni modulo proprio porta con sé quelli che importa solo lui (europe.js il
-// modello, il formato compatto e la frase; regioni.js il suo modello; come-va.js come-va-model.js).
+// modello, il formato compatto e la frase; regioni-page.js il suo modello; come-va.js come-va-model.js).
 // Il 2 ottobre 2026 (scheda leggera, D38) app/pensions.ts è uscito dal grafo di app.js: arriva con
 // import() solo su /pensioni, insieme a pensions-workers.js che lo importa. Grafo di app.js 73,5 KB,
 // pensions-workers.js con pensions.js 10,4 KB. Sempre il 2 ottobre, chart-notes.js (le note sui salti, 1,2 KB)
@@ -56,32 +56,62 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 const SHARED_JS_CEILING = 57 * KB;
 const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   "/app/catalog.js": 5 * KB,
-  // Debito: 11,4 KB con budget.js e chart-notes.js.
-  "/app/debt.js": 12 * KB,
-  "/app/execution.js": 3 * KB,
-  // «Voce per voce» di /previsto-e-speso e le schede di /analisi: 13,5 KB con budget.js.
+  // /debito-pubblico sul modello A2 (29 ottobre 2026): debt-page.js con debt-model.js, chart-notes.js e
+  // answer-bars.js, 5,6 KB (le cinque schede di prima, app/debt.js, erano 11,4 KB).
+  "/debt-page.js": 6 * KB,
+  // /crescita sul modello A2 (29 ottobre 2026): growth-page.js con growth-model.js, come-va-model.js,
+  // chart-frame.js e answer-bars.js, 10,9 KB (prima la pagina caricava come-va.js, tetto 18 KB).
+  "/growth-page.js": 11 * KB,
+  // /lavoro sul modello A2 (29 ottobre 2026): labour-page.js con labour-model.js, come-va-model.js,
+  // chart-frame.js e answer-bars.js, 8,7 KB (prima la pagina caricava come-va.js, tetto 18 KB).
+  "/labour-page.js": 9 * KB,
+  // /pressione-fiscale sul modello A2 (29 ottobre 2026): tax-burden-page.js con tax-burden-model.js,
+  // come-va-model.js, chart-frame.js e answer-bars.js, 8,8 KB (prima la pagina caricava come-va.js,
+  // tetto 18 KB).
+  "/tax-burden-page.js": 9 * KB,
+  // /previsto-e-speso sul modello A2 (29 ottobre 2026): execution-page.js con execution-model.js,
+  // budget-items.js, budget-totals.js, chart-frame.js e answer-bars.js, 10,9 KB (prima app/execution.js e
+  // app/analyses.js, tetti 3 e 14 KB).
+  "/execution-page.js": 11 * KB,
+  // Le schede di /analisi: 13,5 KB con budget.js.
   "/app/analyses.js": 14 * KB,
   // La home: il conto dello Stato, con analyses.js, budget.js, budget-path.js e glossary.js, 26,6 KB.
   // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
   // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
   "/app/home.js": 28 * KB,
-  // /disuguaglianza: app/inequality.js con inequality-model.js, 6,7 KB.
-  "/app/inequality.js": 7 * KB,
-  // /pensioni: 15,3 KB con pensions.js, pensions-model.js, budget.js e chart-notes.js.
-  "/app/pensions-workers.js": 16 * KB,
-  "/app/tax-receipt.js": 10 * KB,
-  "/app/wealth.js": 16 * KB,
-  "/come-va.js": 18 * KB,
-  "/euro-journey.js": 14 * KB,
+  // La home A2 (28 ottobre 2026): home-page.js con home-model.js, budget-items.js, answer-bars.js e
+  // series-break.js, 6,1 KB; il conto dello Stato di prima (app/home.js) resta solo su /analisi.
+  "/home-page.js": 7 * KB,
+  // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
+  // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB
+  // (prima app/inequality.js con inequality-model.js, tetto 7 KB).
+  "/inequality-page.js": 11 * KB,
+  // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
+  // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
+  "/pensions-page.js": 9 * KB,
+  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026): euro-journey-page.js con euro-journey-model.js,
+  // answer-bars.js e chart-frame.js, 7,7 KB (prima euro-journey.js con il modello e i grafici dei dettagli,
+  // tetto 14 KB).
+  "/euro-journey-page.js": 8 * KB,
   "/europe.js": 14 * KB,
-  // La scheda della spesa per funzione di /europa con il suo modello: 8,9 KB.
-  "/europe-spending.js": 10 * KB,
-  // /in-un-grafico: il modulo della pagina con il modello delle sette schede e i modelli che riusa
-  // (classifica europea, residuo delle regioni, occupati per pensionato, cornice dei grafici):
-  // 15,2 KB.
-  "/in-un-grafico.js": 16 * KB,
-  "/redditi.js": 5 * KB,
-  "/regioni.js": 11 * KB,
+  // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e
+  // europe-model.js (i nomi delle voci COFOG e l'elenco dei 27 paesi), come-va-model.js, chart-frame.js
+  // e answer-bars.js, 11,1 KB (prima la pagina caricava europe.js ed europe-spending.js, tetti 14 e 10 KB).
+  "/europe-page.js": 12 * KB,
+  // /redditi sul modello A2 (29 ottobre 2026): income-page.js con income-model.js, income-counts.js,
+  // income-classes.js, chart-frame.js e answer-bars.js, 8,1 KB (prima la pagina caricava redditi.js, tetto 5 KB).
+  "/income-page.js": 9 * KB,
+  // /le-mie-tasse sul modello A2 (29 ottobre 2026): taxes-page.js con taxes-model.js, income-classes.js
+  // (le classi MEF, condivise con /redditi), chart-frame.js e answer-bars.js, 7,7 KB (prima la pagina
+  // caricava app/tax-receipt.js, tetto 10 KB).
+  "/taxes-page.js": 8 * KB,
+  // /regioni sul modello A2 (29 ottobre 2026): regioni-page.js con regioni-model.js, chart-frame.js e
+  // answer-bars.js, 6,2 KB (prima la pagina caricava regioni.js, tetto 11 KB).
+  "/regioni-page.js": 7 * KB,
+  // /ricchezza sul modello A2 (29 ottobre 2026): wealth-page.js con wealth-model.js, income-classes.js
+  // (la lettura dell'importo scritto), chart-frame.js e answer-bars.js, 7,8 KB (prima la pagina caricava
+  // app/wealth.js, tetto 16 KB).
+  "/wealth-page.js": 8 * KB,
   "/vocabolario.js": 10 * KB
 };
 const EN_TABLE_ALLOWANCE = 63 * KB;
@@ -90,7 +120,7 @@ function startJson(page: string): readonly string[] {
   const html = readPage(page);
   const lang = pageLanguage(page);
   const has = (selector: string): boolean => htmlHas(html, selector);
-  const entries = [MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1], ...sideFeatures(has).map(id => SIDE_FEATURES.find(([side]) => side === id)?.[1])];
+  const entries = [MAIN_PAGES.find(([id]) => id === mainPage(has))?.[1], ...sideFeatureEntries(has)];
   // Contano anche gli snapshot chiesti dopo il primo disegno: sono byte che la pagina scarica.
   return [...new Set(entries.flatMap(entry => (entry ? [...entry.data, ...entry.later].map(path => startPath(path, lang)) : [])))];
 }

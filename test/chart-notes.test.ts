@@ -1,21 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import {
-  chartNoteCaption,
-  debtShareNote,
-  denseYears,
-  growthFallNote,
-  labourEmployedNote,
-  largestStep,
-  pensionsSpendNote,
-  quarterlyFall
-} from "../src/site/chart-notes.ts";
+import { chartNoteCaption, debtShareNote, denseYears, largestStep } from "../src/site/chart-notes.ts";
 import { moneyFormatters, perResidentLine, perResidentMethod, spendingPerResident, translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
-import { comeVaWords, quarterPeriod } from "../src/site/come-va-model.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { type SnapshotGuard, isComeVaSnapshot, isDebtSnapshot, isEuropeWireSnapshot, isPensionsSnapshot, isStateAccountSnapshot } from "../src/site/types.ts";
+import { type SnapshotGuard, isDebtSnapshot, isEuropeWireSnapshot, isStateAccountSnapshot } from "../src/site/types.ts";
 
 // Le note sui salti (src/site/chart-notes.ts) e la spesa per abitante della home (leads.ts): ogni cifra
 // si ricalcola qui dallo snapshot, per un'altra strada (un ciclo sulle righe, non la funzione del
@@ -61,25 +51,6 @@ void test("largestStep sceglie la variazione più ampia e salta i passi che tocc
   );
 });
 
-void test("quarterlyFall trova il calo percentuale più forte e niente se la serie non scende", () => {
-  assert.deepEqual(quarterlyFall([100, 90, 99, 98]), { index: 1, change: -10 });
-  assert.equal(quarterlyFall([100, 101, 102]), null);
-});
-
-void test("la nota della spesa pensionistica è la variazione più ampia fra due anni, in euro come pubblicati", () => {
-  const data = snapshot("pensions.json", isPensionsSnapshot);
-  const expected = widestYearStep(data.expenditure.filter(row => Number.isFinite(row.total)).map(row => ({ year: row.year, value: row.total })));
-  const note = pensionsSpendNote(IT, money, data);
-  assert.ok(note !== null);
-  assert.equal(note.year, expected.year);
-  const billions = (Math.abs(expected.change) / 1e9).toFixed(1).replace(".", ",");
-  assert.equal(note.text, `${expected.year}: ${expected.change > 0 ? "+" : "−"}${billions}\u00a0mld\u00a0€ in un anno`);
-  assert.match(note.aria, /calcolo del portale/);
-  assert.match(note.aria, new RegExp(`dal ${expected.year - 1} al ${expected.year}`));
-  // Nessuna causa: la nota dice solo che cosa fa il dato.
-  assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi|riforma/i);
-});
-
 void test("la nota del debito è la variazione più ampia della quota sul PIL, dalle due quote pubblicate", () => {
   const data = snapshot("debt.json", isDebtSnapshot);
   const expected = widestYearStep(data.stock.filter(row => Number.isFinite(row.gdpShare)).map(row => ({ year: row.year, value: row.gdpShare })));
@@ -103,51 +74,7 @@ void test("la nota del debito non c'è quando la variazione più ampia, arrotond
   assert.equal(debtShareNote(IT, money, tiny), null);
 });
 
-void test("la nota degli occupati è la variazione più ampia fra due trimestri", () => {
-  const data = snapshot("come-va.json", isComeVaSnapshot);
-  const values = data.labour.employed;
-  let best = { index: -1, change: 0 };
-  values.forEach((value, index) => {
-    const before = values[index - 1];
-    if (index === 0 || before === undefined) return;
-    if (Math.abs(value - before) > Math.abs(best.change)) best = { index, change: value - before };
-  });
-  const note = labourEmployedNote(IT, { words: comeVaWords(IT, "it-IT"), period: quarterPeriod }, data);
-  assert.ok(note !== null);
-  assert.equal(note.key, data.labour.quarters[best.index]);
-  const [year, quarter] = note.key.split("-Q");
-  // Migliaia di persone: sopra il milione, in milioni con un decimale.
-  const amount =
-    Math.abs(best.change) >= 1000
-      ? `${(Math.abs(best.change) / 1000).toFixed(1).replace(".", ",")}\u00a0mln`
-      : `${Math.round(Math.abs(best.change))}\u00a0mila`;
-  assert.equal(note.text, `T${quarter} ${year}: ${best.change > 0 ? "+" : "−"}${amount} in un trimestre`);
-  assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
-});
-
-void test("la nota del PIL è il calo percentuale più forte fra due trimestri dell'Italia", () => {
-  const data = snapshot("come-va.json", isComeVaSnapshot);
-  const series = data.gdp.series["IT"] ?? [];
-  let best = { index: -1, change: 0 };
-  series.forEach((value, index) => {
-    const before = series[index - 1];
-    if (index === 0 || value == null || before == null) return;
-    const change = (value / before - 1) * 100;
-    if (change < best.change) best = { index, change };
-  });
-  const note = growthFallNote(IT, { words: comeVaWords(IT, "it-IT"), period: quarterPeriod }, data);
-  assert.ok(note !== null);
-  assert.equal(note.key, data.gdp.quarters[best.index]);
-  assert.ok(note.text.endsWith(`: −${Math.abs(best.change).toFixed(1).replace(".", ",")}%`), note.text);
-  assert.match(note.aria, /fra due trimestri/);
-  assert.doesNotMatch(note.aria, /perché|a causa|pandemi|crisi/i);
-});
-
-void test("le note hanno la traduzione inglese con le stesse cifre", () => {
-  const data = snapshot("come-va.json", isComeVaSnapshot);
-  const english = labourEmployedNote(ENGLISH, { words: comeVaWords(ENGLISH, "en-GB"), period: quarterPeriod }, data);
-  assert.ok(english !== null);
-  assert.match(english.text, /in one quarter$/);
+void test("la didascalia delle note ha la traduzione inglese", () => {
   assert.equal(chartNoteCaption(ENGLISH), "Note on the chart: a portal calculation.");
 });
 

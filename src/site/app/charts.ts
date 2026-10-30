@@ -3,6 +3,7 @@
 // scomposizioni. I moduli delle pagine descrivono i dati, il disegno sta qui.
 
 import type { AppContext } from "../context.ts";
+import { halfWidths, symmetricLimit, waterfallRows, widthStyle } from "../answer-bars.ts";
 import type { SceneAmounts } from "../types.ts";
 import { mustBe } from "../errors.ts";
 import { breakdownShare, breakdownTotal } from "../breakdown.ts";
@@ -13,10 +14,12 @@ import {
   bandLabel,
   barRadius,
   barThickness,
-  chartGrid,
+  timeChartGrid,
+  timeAxisName,
   chartLine,
   chartName,
   chartTooltip,
+  endNames,
   firstValueLabel,
   labelAlign,
   noteAlign,
@@ -29,10 +32,7 @@ import {
   selectedPoint,
   seriesBreak,
   tickTextWidth,
-  tileFill,
-  tileSeam,
   textHalo,
-  tileRadius,
   unitBox,
   valueAxis,
   type ValueAxisFormat,
@@ -45,13 +45,13 @@ import {
 import { t } from "./i18n.ts";
 import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.ts";
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
+import { bindScrollEdge, lineKey } from "../chart-frame.ts";
 import { appendYearControls, createYearControls, detailsTools, mountYearControls } from "./chart-controls.ts";
 import { readChartCompare, writeChartCompare } from "./chart-state.ts";
 import type { ChartNote } from "../chart-notes.ts";
 import type {
   EChartsAxisTooltipParams,
   EChartsInstance,
-  EChartsItemTooltipParams,
   EChartsLabelParams,
   EChartsLike,
   EChartsMarkArea,
@@ -117,7 +117,8 @@ export interface TimeLineOptions {
   // l'UE-27 accanto all'Italia su /disuguaglianza: tratteggiata in grigio e sottile, con il nome in
   // fondo alla linea, nel tooltip e in una colonna della tabella dei dettagli. Non si sceglie e non
   // entra nel confronto fra due anni. seriesName è il nome della serie principale in fondo alla sua
-  // linea: con due linee sulla tela ognuna dice chi è, senza una legenda.
+  // linea: con due linee sulla tela ognuna dice chi è, senza una legenda. Su una tela più stretta di
+  // --chart-narrow i nomi passano in una legenda HTML sopra il grafico (lineKey).
   readonly reference?: TimeLineReference | undefined;
   readonly seriesName?: string | undefined;
   // Un indice (il Gini, da 0 a 100): fra due anni la differenza si dice in punti, come per le
@@ -171,6 +172,10 @@ export interface TimeLineState {
   // La tabella dei valori nei dettagli della scheda leggera, l'ultima scritta: si riscrive solo
   // quando cambia (il grafico si ridisegna a ogni movimento del puntatore).
   table: string;
+  // Se i nomi delle linee stanno nella legenda sopra la tela (tela stretta) o in fondo alle linee, e
+  // il disegno da rifare quando un ridimensionamento passa la soglia (un telefono girato).
+  namesInKey: boolean;
+  redraw: () => void;
 }
 
 export interface StackState {
@@ -438,9 +443,16 @@ export function renderEchartsTimeLine(
     const value = reference?.points.find(point => point.year === year)?.value;
     return isFiniteValue(value) ? value : null;
   };
-  // Lo spazio a destra della tela per i nomi in fondo alle linee: c'è solo quando ci sono i nomi.
-  const endNames = [seriesName, reference?.name].filter((name): name is string => typeof name === "string" && name !== "");
-  const endRoom = endNames.length ? Math.max(...endNames.map(name => name.length)) * 7 + 14 : 0;
+  // Lo spazio a destra della tela per i nomi in fondo alle linee: c'è solo quando ci sono i nomi, e
+  // solo su una tela larga almeno --chart-narrow (endNames). Sotto, i nomi vanno nella legenda sopra il
+  // grafico (lineKey) e il disegno prende tutta la larghezza.
+  const keyNames = [...(seriesName ? [{ name: seriesName, reference: false }] : []), ...(reference?.name ? [{ name: reference.name, reference: true }] : [])];
+  const { inKey: namesInKey, room: endRoom } = endNames(
+    theme,
+    keyNames.map(item => item.name),
+    container.clientWidth
+  );
+  lineKey(container, namesInKey ? keyNames : [], dark);
   // La chiave del confronto nell'URL: quella che la scheda dichiara sul palco
   // (data-chart-state-key), altrimenti l'id del grafico o del suo palco, più la scena.
   const stageNode = container.parentElement;
@@ -463,9 +475,15 @@ export function renderEchartsTimeLine(
     dragging: false,
     bound: false,
     renderCompare: () => undefined,
-    table: ""
+    table: "",
+    namesInKey,
+    redraw: () => undefined
   };
   if (!existing) ctx.chartTimeLines.set(container, chartState);
+  chartState.namesInKey = namesInKey;
+  chartState.redraw = () => {
+    renderEchartsTimeLine(ctx, container, points, selectedYear, options);
+  };
   if (chartState.signature !== signature || chartState.key !== key) {
     chartState.signature = signature;
     chartState.key = key;
@@ -640,7 +658,7 @@ export function renderEchartsTimeLine(
   };
   chart.setOption({
     animation: false,
-    grid: endRoom ? chartGrid(theme, { right: endRoom }) : chartGrid(theme),
+    grid: endRoom ? timeChartGrid(theme, { right: endRoom }) : timeChartGrid(theme),
     tooltip: {
       ...chartTooltip(theme, "axis", dark),
       formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
@@ -659,6 +677,7 @@ export function renderEchartsTimeLine(
       }
     },
     xAxis: {
+      ...timeAxisName(theme, t`Anno`, dark),
       type: "category",
       data: years,
       boundaryGap: false,
@@ -684,8 +703,15 @@ export function renderEchartsTimeLine(
         areaStyle: zeroBased ? { color: palette.area } : undefined,
         // Le interruzioni di serie e il filo della nota (che porta il suo stile sul primo estremo).
         z: 3,
-        endLabel: seriesName ? { show: true, distance: 6, formatter: seriesName, ...chartName(theme, true), ...textHalo(theme) } : undefined,
-        labelLayout: seriesName ? { moveOverlap: "shiftY" } : undefined,
+        // Spento esplicitamente quando il nome passa nella legenda: setOption fonde, e un endLabel
+        // lasciato undefined resterebbe quello del disegno largo di prima.
+        endLabel:
+          seriesName && !namesInKey
+            ? { show: true, distance: 6, formatter: seriesName, ...chartName(theme, true), ...textHalo(theme) }
+            : seriesName
+              ? { show: false }
+              : undefined,
+        labelLayout: seriesName && !namesInKey ? { moveOverlap: "shiftY" } : undefined,
         markLine: markLines.length
           ? {
               silent: true,
@@ -728,10 +754,13 @@ export function renderEchartsTimeLine(
         z: 2,
         data: reference ? years.map(year => referenceValue(year)) : [],
         lineStyle: chartLine(theme, theme.aggregateGrey, "peer", "dashed"),
-        endLabel: reference
-          ? { show: true, distance: 6, formatter: reference.name, ...chartName(theme, false, theme.aggregateGrey), ...textHalo(theme) }
-          : undefined,
-        labelLayout: reference ? { moveOverlap: "shiftY" } : undefined
+        endLabel:
+          reference && !namesInKey
+            ? { show: true, distance: 6, formatter: reference.name, ...chartName(theme, false, theme.aggregateGrey), ...textHalo(theme) }
+            : reference
+              ? { show: false }
+              : undefined,
+        labelLayout: reference && !namesInKey ? { moveOverlap: "shiftY" } : undefined
       }
     ]
   });
@@ -762,6 +791,9 @@ export function renderEchartsTimeLine(
       const host = tools.querySelector(":scope > .card-table") ?? tools.appendChild(document.createElement("div"));
       host.className = "card-table";
       host.innerHTML = table;
+      // Sul telefono un titolo di colonna lungo («Autorizzati dallo Stato») fa scorrere la tabella di
+      // lato: il bordo destro sfuma finché c'è altro da vedere, come nelle tabelle delle pagine.
+      if (host instanceof HTMLElement) bindScrollEdge(host);
     }
   }
   if (dark) panel.classList.add("dark");
@@ -929,6 +961,11 @@ export function renderEchartsTimeLine(
     }
     new ResizeObserver(() => {
       chart.resize();
+      // Passata la soglia di --chart-narrow (un telefono girato, una finestra allargata) i nomi
+      // delle linee cambiano posto: si rifà il disegno, con lo spazio a destra giusto.
+      const state = ctx.chartTimeLines.get(container);
+      const names = [options.seriesName ?? "", options.reference?.name ?? ""].filter(name => name !== "");
+      if (state && state.namesInKey !== endNames(siteTheme(), names, container.clientWidth).inKey) state.redraw();
     }).observe(container);
   }
   const currentPoint = points.find(item => item.year === selectedYear);
@@ -949,118 +986,6 @@ export function renderEchartsTimeLine(
     container.setAttribute("aria-valuemax", String(lastYear));
     container.setAttribute("aria-valuenow", String(selectedYear));
   }
-}
-
-// Il grafico piccolo che sta dentro una scheda: le barre di una serie, l'ultima piena. Due
-// usi, una sola implementazione. Nella riga del libro mastro (48px) è muto: gli anni e la
-// variazione li scrive la riga in HTML, perché dentro la tela un'etichetta non entra. Nella
-// scheda del carosello (72px) invece porta le etichette dei due estremi e il tooltip, così è
-// un grafico che si interroga e non un fregio.
-export interface MiniBar {
-  readonly label: string;
-  readonly value: number | null;
-  // Che cosa scrivere sotto la barra quando è uno dei due estremi dell'asse. Serve dove il
-  // nome vero è lungo (le classi di reddito del MEF): sull'asse va la versione corta, il
-  // nome ufficiale resta nel tooltip, che è il posto dove il lettore lo cerca.
-  readonly axisLabel?: string | undefined;
-}
-
-export interface MiniBarOptions {
-  readonly ariaTitle: string;
-  readonly formatValue: (value: number) => string;
-  readonly axis?: boolean | undefined;
-  // "bars" per una distribuzione (le classi di reddito, le voci di un anno): la lunghezza
-  // della barra è la cifra, quindi l'asse parte da zero o la barra mente. "line" per una
-  // serie storica: lì conta la forma, e con l'asse a zero un debito che cresce del 20% in
-  // sette anni diventa un blocco piatto che sembra un fregio invece di un grafico. Una
-  // linea non promette lo zero come lo promette una barra, quindi l'asse può adattarsi.
-  readonly shape?: "bars" | "line" | undefined;
-  // Quale barra è piena. Su una serie storica è l'ultima (l'anno più recente); su una
-  // distribuzione l'ultima è la coda, e mettere in evidenza la coda direbbe il contrario
-  // di quello che il grafico mostra.
-  readonly highlight?: number | undefined;
-}
-
-export function renderEchartsSparkline(container: HTMLElement | null, bars: readonly MiniBar[], options: MiniBarOptions): void {
-  if (!container || !bars.length) return;
-  const library = echartsLibrary();
-  if (!library) {
-    drawWhenEchartsArrives(container, () => {
-      renderEchartsSparkline(container, bars, options);
-    });
-    return;
-  }
-  const { ariaTitle, formatValue, axis = false, highlight, shape = "bars" } = options;
-  const chart = chartFor(library, container);
-  const theme = siteTheme();
-  container.setAttribute("aria-label", ariaTitle);
-  const last = bars.length - 1;
-  const filled = highlight ?? last;
-  // Il punto da guardare della linea è largo --chart-point-selected: quando cade sul valore più
-  // alto (o sul più basso) gli serve mezzo punto di margine, o la libreria lo taglia sul bordo.
-  const edge = shape === "line" ? Math.ceil(pointSize(theme, "selected") / 2) : 2;
-  chart.setOption({
-    animation: false,
-    grid: { left: 0, right: 0, top: edge, bottom: axis ? 18 : edge },
-    tooltip: axis
-      ? {
-          ...chartTooltip(theme, "axis"),
-          formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
-            const head = params[0];
-            if (!head) return "";
-            const bar = bars[head.dataIndex];
-            if (!bar) return "";
-            return isFiniteValue(bar.value) ? `${bar.label}: ${formatValue(bar.value)}` : t`${bar.label}: dato non pubblicato`;
-          }
-        }
-      : undefined,
-    xAxis: {
-      type: "category",
-      data: bars.map(bar => bar.axisLabel ?? bar.label),
-      show: axis,
-      axisLine: { show: false },
-      axisTick: { show: false },
-      // Solo il primo e l'ultimo, allineati ai bordi: in mezzo, a 326px, le etichette si accavallerebbero.
-      axisLabel: { ...yearAxisLabel(theme), interval: (index: number): boolean => index === 0 || index === last }
-    },
-    yAxis: {
-      type: "value",
-      min: shape === "bars" ? 0 : undefined,
-      scale: shape === "line",
-      show: true,
-      axisLabel: { show: false },
-      splitLine: { show: false }
-    },
-    series: [
-      shape === "line"
-        ? {
-            type: "line",
-            symbol: "circle",
-            lineStyle: chartLine(theme, theme.primary),
-            // Niente area sotto la linea: l'asse si adatta ai dati (scale) e non parte da zero,
-            // quindi il riempimento fino al bordo del grafico faceva sembrare enorme una crescita
-            // di pochi punti. La linea da sola dice la forma senza dire una quantità falsa.
-            // Si disegna solo il punto da guardare, l'ultimo anno o quello indicato: gli altri
-            // punti hanno misura zero, la linea basta a dire la forma.
-            data: bars.map((bar, index) => ({
-              value: isFiniteValue(bar.value) ? bar.value : null,
-              symbolSize: index === filled ? pointSize(theme, "selected") : 0,
-              itemStyle: { color: theme.primary }
-            }))
-          }
-        : {
-            type: "bar",
-            barCategoryGap: "22%",
-            data: bars.map((bar, index) => ({
-              value: isFiniteValue(bar.value) ? bar.value : null,
-              itemStyle: { color: index === filled ? theme.primary : theme.primaryFill, borderRadius: barRadius(theme, bar.value ?? 0, "vertical") }
-            }))
-          }
-    ]
-  });
-  new ResizeObserver(() => {
-    chart.resize();
-  }).observe(container);
 }
 
 // Stage dei playground basato su ECharts: il markup resta stabile tra i render della stessa
@@ -1091,15 +1016,8 @@ export function mountStageTimeLine(
   renderEchartsTimeLine(ctx, container === null ? null : mustBe(container, HTMLElement, ".stage-echart"), points, selectedYear, options);
 }
 
-// Barra unica a tasselli in ECharts (imposte, blocchi di spesa, costi sanità): ogni
-// tassello è cliccabile con tooltip; la legenda sotto resta in HTML e continua a passare
-// dal click del factory (data-stage-key), così tutte le voci hanno un bersaglio comodo.
-// I tre gradini della barra, letti al momento del disegno e non all'import: una costante di
-// modulo resterebbe ferma al tema di allora. Sono tre e restano tre, perche' il testo che ci va
-// sopra e' dichiarato gradino per gradino in --stack-1/2/3-text.
-const STACK_STEPS = 3;
-const stackColors = (): readonly string[] => [siteTheme().stack1, siteTheme().stack2, siteTheme().stack3];
-
+// Composizioni interattive: il totale ufficiale precede le componenti, ognuna su una riga.
+// I pulsanti usano la delega data-stage-key del playground: niente istanza ECharts o legenda doppia.
 // Una voce della barra a tasselli e delle barre orizzontali: short è il nome corto per il
 // grafico, label la spiegazione per esteso nel riquadro sotto.
 export interface StackItem {
@@ -1116,111 +1034,59 @@ export interface CategoryBarItem {
   readonly value: number;
 }
 
-export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus"): string {
-  return `<div class="stack-board"><div class="stack-total"><b>${escapeHtml(formatCompactMoney(total))}</b><span>${t`scegli un colore per aprirlo`}</span></div><div class="stage-echart stack-echart" role="img" aria-label="${t`Composizione per voce`}"></div><div class="stack-legend">${items.map(item => `<button type="button" class="${item.key === selected ? "selected" : ""}" aria-pressed="${item.key === selected}" data-stage-key="${key}" data-stage-value="${escapeHtml(item.key)}">${escapeLabel(item.short ?? item.label)}</button>`).join("")}</div></div>`;
+interface CompositionEntry extends StackItem {
+  readonly selectable: boolean;
 }
 
-export function mountStackedBar(
-  ctx: AppContext,
-  stage: HTMLElement,
-  items: readonly StackItem[],
-  selectedKey: string | undefined,
-  onSelectKey: (key: string) => void
-): void {
-  const node = stage.querySelector(".stack-echart");
-  if (node === null) return;
-  const library = echartsLibrary();
-  if (!library) {
-    drawWhenEchartsArrives(node, () => {
-      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
-    });
-    return;
-  }
-  const container = mustBe(node, HTMLElement, ".stack-echart");
-  const chart = chartFor(library, container);
-  const theme = siteTheme();
-  const total = items.reduce((sum, item) => sum + item.value, 0) || 1;
-  // Sui contenitori stretti i nomi non stanno dentro i tasselli e si accavallano:
-  // lì restano solo colori e tooltip, i nomi sono già tutti nella legenda sotto.
-  const narrow = container.clientWidth > 0 && container.clientWidth < theme.chart.stackNames;
-  chart.setOption({
-    animation: false,
-    grid: { left: 0, right: 0, top: 4, bottom: 4 },
-    xAxis: { type: "value", show: false, max: total },
-    yAxis: { type: "category", show: false, data: [""] },
-    tooltip: {
-      ...chartTooltip(theme, "item"),
-      formatter: (params: EChartsItemTooltipParams): string => {
-        // Tassello chiesto ma non presente: nessun tooltip, non un tooltip inventato.
-        const item = items[params.seriesIndex];
-        if (!item) return "";
-        return `${escapeLabel(item.short ?? item.label)}: ${formatCompactMoney(item.value)} · ${decimalFormatter.format((item.value / total) * 100)}%`;
-      }
-    },
-    series: items.map((item, index) => {
-      const share = item.value / total;
-      // L'indice è già ridotto con il modulo su una tupla non vuota, quindi il colore c'è
-      // sempre: il ?? serve solo perché il tipo dell'accesso a indice non lo sa.
-      const fill = tileFill(
-        theme,
-        { color: stackColors()[index % STACK_STEPS] ?? theme.primary, text: theme.stackText[index % STACK_STEPS] ?? theme.ink },
-        item.key === selectedKey
-      );
-      return {
-        name: item.short ?? item.label,
-        type: "bar",
-        stack: "totale",
-        barWidth: theme.chart.stack,
-        cursor: "pointer",
-        data: [item.value],
-        itemStyle: {
-          color: fill.color,
-          ...tileSeam(theme),
-          borderRadius: tileRadius(theme, index, items.length)
-        },
-        label: {
-          show: !narrow && share >= 0.16,
-          // Il colore del testo dentro un tassello sta nel foglio di stile, un valore per gradino:
-          // nel tema chiaro i primi due sono bianchi e il terzo scuro, nel tema scuro sono tutti e tre
-          // scuri, perche' li' i tasselli sono azzurri chiari; sul tassello scelto è --on-selected.
-          // Scritto qui sarebbe una scelta di colore presa in TypeScript, che il secondo tema rende
-          // sbagliata in silenzio.
-          ...chartName(theme, true, fill.text),
-          overflow: "truncate",
-          width: 150,
-          formatter: () => item.short ?? item.label
-        }
-      };
+// Floating point sui valori in euro può lasciare pochi centesimi dopo la somma; questo margine
+// copre solo l'aritmetica binaria, non differenze sostanziali da nascondere al lettore.
+function compositionTolerance(total: number): number {
+  return Math.max(0.005, Math.abs(total) * Number.EPSILON * 16);
+}
+
+export function stackedBarStage(items: readonly StackItem[], total: number, selected: string | undefined, key = "focus", totalLabel = t`Totale`): string {
+  const sum = items.reduce((value, item) => value + item.value, 0);
+  const difference = total - sum;
+  const tolerance = compositionTolerance(total);
+  const composition = total > 0 && Number.isFinite(total) && items.every(item => Number.isFinite(item.value) && item.value >= 0) && difference >= -tolerance;
+  const entries: readonly CompositionEntry[] = [
+    { key: "total", label: totalLabel, value: total, selectable: false },
+    ...items.map(item => ({ ...item, selectable: true })),
+    ...(composition && difference > tolerance
+      ? [{ key: "difference", label: t`Differenza dal totale (calcolo del portale)`, value: difference, selectable: false }]
+      : [])
+  ];
+  const geometry = composition
+    ? waterfallRows(
+        total,
+        entries.slice(1).map(item => item.value),
+        total
+      )
+    : [];
+  const limit = symmetricLimit(entries.map(item => item.value));
+  const rows = entries
+    .map((item, index) => {
+      const figure = composition
+        ? `${escapeHtml(formatCompactMoney(item.value))} <small>· ${decimalFormatter.format((item.value / total) * 100)}%</small>`
+        : escapeHtml(formatCompactMoney(item.value));
+      const row = geometry[index];
+      const signed = halfWidths(item.value, limit);
+      const track = composition
+        ? `<span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" style="width:${widthStyle(row?.offset ?? 0)}"></span><span class="bar-row-bar ${index === 0 ? "is-answer" : "is-context"}" style="width:${widthStyle(row?.width ?? 0)}"></span></span>`
+        : `<span class="bar-row-track gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" style="width:${widthStyle(signed.negative)}"></span></span><span class="gap-row-half"><span class="gap-row-bar" style="width:${widthStyle(signed.positive)}"></span></span></span>`;
+      const content = `<span class="bar-row-name">${escapeLabel(item.short ?? item.label)}</span><span class="bar-row-figure">${figure}</span>${track}`;
+      return item.selectable
+        ? `<li><button type="button" class="bar-row" data-stage-key="${escapeHtml(key)}" data-stage-value="${escapeHtml(item.key)}" aria-pressed="${item.key === selected}">${content}</button></li>`
+        : `<li class="bar-row bar-row-static">${content}</li>`;
     })
-  });
-  const stackBound = ctx.chartStacks.has(container);
-  ctx.chartStacks.set(container, {
-    items,
-    onSelectKey,
-    narrow,
-    remount: () => {
-      mountStackedBar(ctx, stage, items, selectedKey, onSelectKey);
-    }
-  });
-  if (!stackBound) {
-    chart.on("click", params => {
-      // Il grafico può sopravvivere allo stato (contenitore rimosso e rimesso): senza stato
-      // il click non fa nulla, invece di far cadere la pagina.
-      const meta = ctx.chartStacks.get(container);
-      if (!meta) return;
-      const item = meta.items[params.seriesIndex];
-      if (item) meta.onSelectKey(item.key);
-    });
-    new ResizeObserver(() => {
-      // Stessa guardia dei grafici a barre: l'ultima osservazione di un contenitore
-      // rimosso dal DOM non deve rimontare la scena vecchia su quella nuova.
-      if (!container.isConnected) return;
-      chart.resize();
-      const isNarrow = container.clientWidth > 0 && container.clientWidth < siteTheme().chart.stackNames;
-      const meta = ctx.chartStacks.get(container);
-      if (isNarrow !== meta?.narrow) meta?.remount();
-    }).observe(container);
-  }
+    .join("");
+  const axis = composition
+    ? `<div class="chart-scale"><p class="chart-axis-title">${t`Quota del totale (%)`}</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></p></div>`
+    : `<div class="chart-scale"><p class="chart-axis-title">${t`Importo (euro)`}</p><p class="bar-scale" aria-hidden="true"><span>${escapeHtml(formatCompactMoney(-limit))}</span><span>0</span><span>${escapeHtml(formatCompactMoney(limit))}</span></p></div>`;
+  const note = composition
+    ? t`Quote e differenza dal totale sono calcoli del portale. Gli importi mostrati sono arrotondati. Tocca una voce per leggerne il dettaglio.`
+    : t`Le voci sono mostrate come confronto: non formano una composizione positiva del totale. Gli importi mostrati sono arrotondati.`;
+  return `<div class="stack-board"><ul class="bar-rows answer-bars" aria-label="${composition ? t`Totale e componenti` : t`Totale e confronto per voce`}">${rows}</ul>${axis}<p class="bar-list-note">${note}</p></div>`;
 }
 
 // Chi ha fatto le quote sulle barre: il portale (il caso comune) o la fonte stessa.

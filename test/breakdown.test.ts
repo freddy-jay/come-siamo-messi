@@ -1,9 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { GROUPS } from "../scripts/sync-wealth.ts";
 import { breakdownShare, breakdownTotal, pickBreakdown } from "../src/site/breakdown.ts";
-import { WEALTH_GROUP_KEYS, hasCompleteWealthGroups, parseTypedAmount } from "../src/site/wealth-model.ts";
 import { numberFormat } from "../src/site/text.ts";
 import { isDebtSnapshot, isWealthSnapshot, type DebtHoldersRow, type DebtSnapshot, type WealthSnapshot } from "../src/site/types.ts";
 import { must } from "../src/site/errors.ts";
@@ -62,7 +60,7 @@ void test("il cento per cento delle barre è la somma delle voci, o il totale ch
 // totale nazionale come base: è il conto che si prova qui.
 void test("le barre delle fasce si misurano sul patrimonio di tutte le famiglie: barra e risposta dicono la stessa quota", async () => {
   const { base, year, bars } = await latestWealthBars();
-  assert.ok(hasCompleteWealthGroups(bars), `nel ${year} ci sono tutte le fasce`);
+  assert.equal(bars.length, 6, `nel ${year} ci sono tutte e sei le fasce`);
   const total = breakdownTotal(
     bars.map(bar => bar.value),
     base
@@ -90,47 +88,9 @@ void test("le barre delle fasce si misurano sul patrimonio di tutte le famiglie:
   }
 });
 
-// Una fascia che manca, o contata due volte, non fa una ripartizione: le altre non si riportano a
-// cento.
-void test("la ripartizione per fasce è completa solo con tutte e sei le fasce, una volta ciascuna", async () => {
-  assert.deepEqual(
-    [...WEALTH_GROUP_KEYS],
-    GROUPS.map(group => group.key),
-    "le fasce sono quelle che scrive sync-wealth.ts"
-  );
-  const all = WEALTH_GROUP_KEYS.map(key => ({ key }));
-  assert.equal(hasCompleteWealthGroups(all), true);
-  assert.equal(hasCompleteWealthGroups(all.filter(item => item.key !== "d7")), false, "manca il settimo decile");
-  assert.equal(hasCompleteWealthGroups([...all.filter(item => item.key !== "d7"), { key: "d8" }]), false, "una fascia doppia al posto di una mancante");
-  assert.equal(hasCompleteWealthGroups([...all, { key: "d10" }]), false, "sette voci per sei fasce");
-  assert.equal(hasCompleteWealthGroups([]), false);
-  const data = await wealthSnapshot();
-  for (const row of data.series) {
-    const items = data.groups.flatMap(group => (group.years.find(item => item.year === row.year)?.shareOfNetWealth == null ? [] : [{ key: group.key }]));
-    assert.ok(hasCompleteWealthGroups(items), `nel ${row.year} lo snapshot ha tutte le fasce`);
-  }
-});
-
-// «Dove ti collochi?» mostra il patrimonio con i separatori delle migliaia («178.112»), e legge
-// quello che il lettore scrive con o senza: punto, virgola, apostrofo, spazio, «€», il meno
-// tipografico, i decimali. Un testo che non è un numero non diventa un patrimonio.
-void test("il campo del patrimonio legge i numeri come li scrive una persona", () => {
-  assert.equal(parseTypedAmount("178112"), 178112);
-  assert.equal(parseTypedAmount("178.112"), 178112);
-  assert.equal(parseTypedAmount("178,112"), 178112, "la virgola delle migliaia in inglese");
-  assert.equal(parseTypedAmount("1.250.000 €"), 1250000);
-  assert.equal(parseTypedAmount("1 250 000"), 1250000);
-  assert.equal(parseTypedAmount("1'250'000"), 1250000);
-  assert.equal(parseTypedAmount("178.112,50"), 178112.5);
-  assert.equal(parseTypedAmount("−15.000"), -15000, "un patrimonio netto negativo, con il meno tipografico");
-  assert.equal(parseTypedAmount(""), null);
-  assert.equal(parseTypedAmount("abc"), null);
-  assert.equal(parseTypedAmount("12.34.5"), null, "gruppi che non sono migliaia");
-});
-
-// /debito-pubblico: nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno.
-// debtSliceAnswer (app/debt.ts) stampa quello che pickBreakdown sceglie: la voce, il totale delle
-// barre e la quota. La voce di partenza (la prima barra) non sta nella scelta del lettore: la si
+// Nelle scomposizioni la cifra grande è la voce scelta, non il totale dell'anno: la risposta stampa
+// quello che pickBreakdown sceglie, la voce, il totale delle barre e la quota (qui sui detentori del
+// debito, una scomposizione vera). La voce di partenza (la prima barra) non sta nella scelta del lettore: la si
 // prende con un ripiego, e una chiave che non c'è ricade lì.
 void test("la risposta di una scomposizione del debito è la voce scelta, con la stessa quota della barra", async () => {
   const data = await debtSnapshot();
@@ -169,8 +129,6 @@ void test("il grafico a voci e le risposte delle schede usano lo stesso cento pe
     3,
     "categoryBarStage, mountCategoryBars e categoryListStage (l'elenco della scheda leggera) misurano le barre con breakdownTotal"
   );
-  assert.match(await read("../src/site/app/debt.ts"), /pickBreakdown\(/, "le scomposizioni del debito scelgono la voce con pickBreakdown");
-  assert.match(await read("../src/site/app/wealth.ts"), /pickBreakdown\(/, "la composizione della ricchezza sceglie la voce con pickBreakdown");
 });
 
 // Installare i globali con un'assegnazione non tipizza: document e window sono le interfacce vere

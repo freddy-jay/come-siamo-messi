@@ -1,9 +1,8 @@
-// Le somme dei capitoli del rendiconto, scritte una volta sola: le usano la scena «Voce per voce»
-// (app/analyses.ts), le schede della stessa pagina (app/execution.ts), la frase-risposta di
-// /previsto-e-speso scritta nell'HTML (leads.ts, scripts/build-leads.ts) e l'esempio di accertato,
-// riscosso e versato del vocabolario. Stanno in una foglia senza DOM perché quella frase la calcola
-// anche Node e vocabolario.ts deve restare importabile dai test: devono essere le stesse somme del
-// browser, non una seconda somma che prima o poi diverge.
+// Le somme dei capitoli del rendiconto, scritte una volta sola: le usano /previsto-e-speso
+// (execution-model.ts, che scripts/build-leads.ts scrive nell'HTML), la scena del rendiconto di /analisi
+// (app/analyses.ts) e l'esempio di accertato, riscosso e versato del vocabolario. Stanno in una foglia
+// senza DOM perché le frasi le calcola anche Node e vocabolario.ts deve restare importabile dai test:
+// devono essere le stesse somme del browser, non una seconda somma che prima o poi diverge.
 
 import type { BudgetExecutionYear, RevenueCollectionYear } from "./types.ts";
 
@@ -32,7 +31,7 @@ export interface RevenueCollectionTotals {
   collected: number;
 }
 
-// Le tre cifre della frase-risposta di /previsto-e-speso, al decimo di miliardo come le stampa
+// Le tre cifre della prima domanda di /previsto-e-speso, al decimo di miliardo come le stampa
 // formatBillions. La differenza si fa sulle cifre già arrotondate, così la sottrazione che il
 // lettore fa a mente torna: 941,6 − 843,9 = 97,7, mentre sui valori pieni veniva 97,6.
 export interface ExecutionAnswerFigures {
@@ -50,7 +49,7 @@ export function executionAnswerFigures(totals: SpendingExecutionTotals): Executi
 
 // Un importo come lo stampa formatCompactMoney: al decimo di miliardo, al decimo di milione o
 // all'euro. Le differenze fra cifre stampate nella stessa scheda si fanno su questi valori, così
-// «rimasto sulla carta» nel pannello «Voce per voce» dice 97,7 come la frase in cima alla pagina.
+// «rimasto sulla carta» nella scena del rendiconto di /analisi dice 97,7 come /previsto-e-speso.
 export function asShownCompact(value: number): number {
   const size = Math.abs(value);
   const step = size >= 1_000_000_000 ? 100_000_000 : size >= 1_000_000 ? 100_000 : 1;

@@ -1,0 +1,795 @@
+{
+  "territories": [
+    {
+      "lang": "it",
+      "code": "10",
+      "figure": "938 €",
+      "last": 938,
+      "barWidths": [
+        44.21,
+        41.865
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "11",
+      "figure": "1089 €",
+      "last": 1089,
+      "barWidths": [
+        44.6475,
+        41.9225
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "12",
+      "figure": "301 €",
+      "last": 301,
+      "barWidths": [
+        53.355,
+        52.6025
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "13",
+      "figure": "-578 €",
+      "last": -578,
+      "barWidths": [
+        39.2625,
+        40.7075
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "14",
+      "figure": "-288 €",
+      "last": -288,
+      "barWidths": [
+        40.35,
+        41.07
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "15",
+      "figure": "-1084 €",
+      "last": -1084,
+      "barWidths": [
+        30.655,
+        33.365
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "16",
+      "figure": "-1702 €",
+      "last": -1702,
+      "barWidths": [
+        31.2475,
+        35.505
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "17",
+      "figure": "-1399 €",
+      "last": -1399,
+      "barWidths": [
+        35.5225,
+        39.0225
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "18",
+      "figure": "-2537 €",
+      "last": -2537,
+      "barWidths": [
+        29.4775,
+        35.8175
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "19",
+      "figure": "-3273 €",
+      "last": -3273,
+      "barWidths": [
+        29.595,
+        37.7775
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "20",
+      "figure": "-4213 €",
+      "last": -4213,
+      "barWidths": [
+        34.7075,
+        45.24
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "21",
+      "figure": "6 €",
+      "last": 6,
+      "barWidths": [
+        58.2975,
+        58.285
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "22",
+      "figure": "2097 €",
+      "last": 2097,
+      "barWidths": [
+        70.55,
+        65.3075
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "01",
+      "figure": "1168 €",
+      "last": 1168,
+      "barWidths": [
+        50.925,
+        48.005
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "02",
+      "figure": "5574 €",
+      "last": 5574,
+      "barWidths": [
+        76.185,
+        62.25
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "03",
+      "figure": "6966 €",
+      "last": 6966,
+      "barWidths": [
+        62.4975,
+        45.0825
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "05",
+      "figure": "3541 €",
+      "last": 3541,
+      "barWidths": [
+        50.57,
+        41.7175
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "06",
+      "figure": "-614 €",
+      "last": -614,
+      "barWidths": [
+        54.1075,
+        55.6425
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "07",
+      "figure": "1433 €",
+      "last": 1433,
+      "barWidths": [
+        52.4575,
+        48.875
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "08",
+      "figure": "4206 €",
+      "last": 4206,
+      "barWidths": [
+        57.375,
+        46.86
+      ]
+    },
+    {
+      "lang": "it",
+      "code": "09",
+      "figure": "2478 €",
+      "last": 2478,
+      "barWidths": [
+        49.1325,
+        42.9375
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "10",
+      "figure": "€938",
+      "last": 938,
+      "barWidths": [
+        44.21,
+        41.865
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "11",
+      "figure": "€1,089",
+      "last": 1089,
+      "barWidths": [
+        44.6475,
+        41.9225
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "12",
+      "figure": "€301",
+      "last": 301,
+      "barWidths": [
+        53.355,
+        52.6025
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "13",
+      "figure": "-€578",
+      "last": -578,
+      "barWidths": [
+        39.2625,
+        40.7075
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "14",
+      "figure": "-€288",
+      "last": -288,
+      "barWidths": [
+        40.35,
+        41.07
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "15",
+      "figure": "-€1,084",
+      "last": -1084,
+      "barWidths": [
+        30.655,
+        33.365
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "16",
+      "figure": "-€1,702",
+      "last": -1702,
+      "barWidths": [
+        31.2475,
+        35.505
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "17",
+      "figure": "-€1,399",
+      "last": -1399,
+      "barWidths": [
+        35.5225,
+        39.0225
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "18",
+      "figure": "-€2,537",
+      "last": -2537,
+      "barWidths": [
+        29.4775,
+        35.8175
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "19",
+      "figure": "-€3,273",
+      "last": -3273,
+      "barWidths": [
+        29.595,
+        37.7775
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "20",
+      "figure": "-€4,213",
+      "last": -4213,
+      "barWidths": [
+        34.7075,
+        45.24
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "21",
+      "figure": "€6",
+      "last": 6,
+      "barWidths": [
+        58.2975,
+        58.285
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "22",
+      "figure": "€2,097",
+      "last": 2097,
+      "barWidths": [
+        70.55,
+        65.3075
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "01",
+      "figure": "€1,168",
+      "last": 1168,
+      "barWidths": [
+        50.925,
+        48.005
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "02",
+      "figure": "€5,574",
+      "last": 5574,
+      "barWidths": [
+        76.185,
+        62.25
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "03",
+      "figure": "€6,966",
+      "last": 6966,
+      "barWidths": [
+        62.4975,
+        45.0825
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "05",
+      "figure": "€3,541",
+      "last": 3541,
+      "barWidths": [
+        50.57,
+        41.7175
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "06",
+      "figure": "-€614",
+      "last": -614,
+      "barWidths": [
+        54.1075,
+        55.6425
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "07",
+      "figure": "€1,433",
+      "last": 1433,
+      "barWidths": [
+        52.4575,
+        48.875
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "08",
+      "figure": "€4,206",
+      "last": 4206,
+      "barWidths": [
+        57.375,
+        46.86
+      ]
+    },
+    {
+      "lang": "en",
+      "code": "09",
+      "figure": "€2,478",
+      "last": 2478,
+      "barWidths": [
+        49.1325,
+        42.9375
+      ]
+    }
+  ],
+  "taxLookups": [
+    {
+      "lang": "it",
+      "income": -2000,
+      "class": "minore di -1.000",
+      "average": 0,
+      "output": "Classe ufficiale MEF: Meno di −1000 €. IRPEF netta media osservata: 0 € per contribuente, su 1779 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": -1000,
+      "class": "da -1.000 a 0",
+      "average": 0,
+      "output": "Classe ufficiale MEF: Da −1000 a 0 €. IRPEF netta media osservata: 0 € per contribuente, su 740 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": -1,
+      "class": "da -1.000 a 0",
+      "average": 0,
+      "output": "Classe ufficiale MEF: Da −1000 a 0 €. IRPEF netta media osservata: 0 € per contribuente, su 740 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 0,
+      "class": "zero",
+      "average": 0,
+      "output": "Classe ufficiale MEF: 0 €. IRPEF netta media osservata: 0 € per contribuente, su 1.146.178 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 1,
+      "class": "da 0 a 1.000",
+      "average": 15.49,
+      "output": "Classe ufficiale MEF: Da 0 a 1000 €. IRPEF netta media osservata: 15,5 € per contribuente, su 2.211.066 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 1000,
+      "class": "da 0 a 1.000",
+      "average": 15.49,
+      "output": "Classe ufficiale MEF: Da 0 a 1000 €. IRPEF netta media osservata: 15,5 € per contribuente, su 2.211.066 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 20000,
+      "class": "da 15.000 a 20.000",
+      "average": 1478.92,
+      "output": "Classe ufficiale MEF: Da 15.000 a 20.000 €. IRPEF netta media osservata: 1478,9 € per contribuente, su 4.793.797 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 29000,
+      "class": "da 26.000 a 29.000",
+      "average": 3847.4,
+      "output": "Classe ufficiale MEF: Da 26.000 a 29.000 €. IRPEF netta media osservata: 3847,4 € per contribuente, su 3.053.842 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 30000,
+      "class": "da 29.000 a 35.000",
+      "average": 5340.79,
+      "output": "Classe ufficiale MEF: Da 29.000 a 35.000 €. IRPEF netta media osservata: 5340,8 € per contribuente, su 4.899.564 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 35000,
+      "class": "da 29.000 a 35.000",
+      "average": 5340.79,
+      "output": "Classe ufficiale MEF: Da 29.000 a 35.000 €. IRPEF netta media osservata: 5340,8 € per contribuente, su 4.899.564 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 35001,
+      "class": "da 35.000 a 40.000",
+      "average": 7329.52,
+      "output": "Classe ufficiale MEF: Da 35.000 a 40.000 €. IRPEF netta media osservata: 7329,5 € per contribuente, su 2.477.448 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 100000,
+      "class": "da 90.000 a 100.000",
+      "average": 27165.32,
+      "output": "Classe ufficiale MEF: Da 90.000 a 100.000 €. IRPEF netta media osservata: 27.165,3 € per contribuente, su 206.961 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "it",
+      "income": 1000000,
+      "class": "oltre 300.000",
+      "average": 221765.37,
+      "output": "Classe ufficiale MEF: Oltre 300.000 €. IRPEF netta media osservata: 221.765,4 € per contribuente, su 58.939 contribuenti della classe. È la media della classe, non il calcolo della tua imposta personale."
+    },
+    {
+      "lang": "en",
+      "income": -2000,
+      "class": "minore di -1.000",
+      "average": 0,
+      "output": "Official MEF class: Below €−1,000. Observed average net IRPEF: €0 per taxpayer, across 1,779 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": -1000,
+      "class": "da -1.000 a 0",
+      "average": 0,
+      "output": "Official MEF class: €−1,000 to €0. Observed average net IRPEF: €0 per taxpayer, across 740 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": -1,
+      "class": "da -1.000 a 0",
+      "average": 0,
+      "output": "Official MEF class: €−1,000 to €0. Observed average net IRPEF: €0 per taxpayer, across 740 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 0,
+      "class": "zero",
+      "average": 0,
+      "output": "Official MEF class: 0 €. Observed average net IRPEF: €0 per taxpayer, across 1,146,178 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 1,
+      "class": "da 0 a 1.000",
+      "average": 15.49,
+      "output": "Official MEF class: €0 to €1,000. Observed average net IRPEF: €15.5 per taxpayer, across 2,211,066 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 1000,
+      "class": "da 0 a 1.000",
+      "average": 15.49,
+      "output": "Official MEF class: €0 to €1,000. Observed average net IRPEF: €15.5 per taxpayer, across 2,211,066 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 20000,
+      "class": "da 15.000 a 20.000",
+      "average": 1478.92,
+      "output": "Official MEF class: €15,000 to €20,000. Observed average net IRPEF: €1,478.9 per taxpayer, across 4,793,797 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 29000,
+      "class": "da 26.000 a 29.000",
+      "average": 3847.4,
+      "output": "Official MEF class: €26,000 to €29,000. Observed average net IRPEF: €3,847.4 per taxpayer, across 3,053,842 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 30000,
+      "class": "da 29.000 a 35.000",
+      "average": 5340.79,
+      "output": "Official MEF class: €29,000 to €35,000. Observed average net IRPEF: €5,340.8 per taxpayer, across 4,899,564 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 35000,
+      "class": "da 29.000 a 35.000",
+      "average": 5340.79,
+      "output": "Official MEF class: €29,000 to €35,000. Observed average net IRPEF: €5,340.8 per taxpayer, across 4,899,564 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 35001,
+      "class": "da 35.000 a 40.000",
+      "average": 7329.52,
+      "output": "Official MEF class: €35,000 to €40,000. Observed average net IRPEF: €7,329.5 per taxpayer, across 2,477,448 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 100000,
+      "class": "da 90.000 a 100.000",
+      "average": 27165.32,
+      "output": "Official MEF class: €90,000 to €100,000. Observed average net IRPEF: €27,165.3 per taxpayer, across 206,961 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    },
+    {
+      "lang": "en",
+      "income": 1000000,
+      "class": "oltre 300.000",
+      "average": 221765.37,
+      "output": "Official MEF class: Over €300,000. Observed average net IRPEF: €221,765.4 per taxpayer, across 58,939 taxpayers in this class. This is the class average, not a calculation of your personal tax bill."
+    }
+  ],
+  "glossaryAnchors": [
+    {
+      "lang": "it",
+      "href": "#term-previsione-definitiva"
+    },
+    {
+      "lang": "it",
+      "href": "#term-saldo-netto-da-finanziare"
+    },
+    {
+      "lang": "it",
+      "href": "#term-missione"
+    },
+    {
+      "lang": "it",
+      "href": "#term-impegno"
+    },
+    {
+      "lang": "it",
+      "href": "#term-pagato"
+    },
+    {
+      "lang": "it",
+      "href": "#term-accertato"
+    },
+    {
+      "lang": "it",
+      "href": "#term-riscosso"
+    },
+    {
+      "lang": "it",
+      "href": "#term-versato"
+    },
+    {
+      "lang": "it",
+      "href": "#term-irpef"
+    },
+    {
+      "lang": "it",
+      "href": "#term-scaglione"
+    },
+    {
+      "lang": "it",
+      "href": "#term-contributi-sociali"
+    },
+    {
+      "lang": "it",
+      "href": "#term-pressione-fiscale"
+    },
+    {
+      "lang": "it",
+      "href": "#term-residuo-fiscale"
+    },
+    {
+      "lang": "it",
+      "href": "#term-debito-pubblico"
+    },
+    {
+      "lang": "it",
+      "href": "#term-interessi"
+    },
+    {
+      "lang": "it",
+      "href": "#term-pil"
+    },
+    {
+      "lang": "it",
+      "href": "#term-inflazione"
+    },
+    {
+      "lang": "it",
+      "href": "#term-rivalutato-a-oggi"
+    },
+    {
+      "lang": "it",
+      "href": "#term-occupati"
+    },
+    {
+      "lang": "it",
+      "href": "#term-media"
+    },
+    {
+      "lang": "it",
+      "href": "#term-mediana"
+    },
+    {
+      "lang": "it",
+      "href": "#term-decile"
+    },
+    {
+      "lang": "it",
+      "href": "#term-ricchezza-netta"
+    },
+    {
+      "lang": "en",
+      "href": "#term-previsione-definitiva"
+    },
+    {
+      "lang": "en",
+      "href": "#term-saldo-netto-da-finanziare"
+    },
+    {
+      "lang": "en",
+      "href": "#term-missione"
+    },
+    {
+      "lang": "en",
+      "href": "#term-impegno"
+    },
+    {
+      "lang": "en",
+      "href": "#term-pagato"
+    },
+    {
+      "lang": "en",
+      "href": "#term-accertato"
+    },
+    {
+      "lang": "en",
+      "href": "#term-riscosso"
+    },
+    {
+      "lang": "en",
+      "href": "#term-versato"
+    },
+    {
+      "lang": "en",
+      "href": "#term-irpef"
+    },
+    {
+      "lang": "en",
+      "href": "#term-scaglione"
+    },
+    {
+      "lang": "en",
+      "href": "#term-contributi-sociali"
+    },
+    {
+      "lang": "en",
+      "href": "#term-pressione-fiscale"
+    },
+    {
+      "lang": "en",
+      "href": "#term-residuo-fiscale"
+    },
+    {
+      "lang": "en",
+      "href": "#term-debito-pubblico"
+    },
+    {
+      "lang": "en",
+      "href": "#term-interessi"
+    },
+    {
+      "lang": "en",
+      "href": "#term-pil"
+    },
+    {
+      "lang": "en",
+      "href": "#term-inflazione"
+    },
+    {
+      "lang": "en",
+      "href": "#term-rivalutato-a-oggi"
+    },
+    {
+      "lang": "en",
+      "href": "#term-occupati"
+    },
+    {
+      "lang": "en",
+      "href": "#term-media"
+    },
+    {
+      "lang": "en",
+      "href": "#term-mediana"
+    },
+    {
+      "lang": "en",
+      "href": "#term-decile"
+    },
+    {
+      "lang": "en",
+      "href": "#term-ricchezza-netta"
+    }
+  ],
+  "errors": []
+}

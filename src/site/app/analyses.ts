@@ -2,6 +2,7 @@
 // pubbliche, territori, sanità e famiglie. Le prime cinque stanno nel mazzo "Tocca a te";
 // opere, territori e sanità sono approfondimenti raggiungibili solo da collegamento.
 
+import { hasUnavailableDeepDetails } from "../budget-items.ts";
 import { type AppContext, playground } from "../context.ts";
 import { must } from "../errors.ts";
 import type {
@@ -29,7 +30,7 @@ import {
 import type { BudgetCategoryLike } from "./budget.ts";
 import { budgetCategoryLabel } from "./budget.ts";
 import type { SceneUrlValues } from "./chart-state.ts";
-import { echartsStage, mountStackedBar, mountStageTimeLine, stackedBarStage } from "./charts.ts";
+import { echartsStage, mountStageTimeLine, stackedBarStage } from "./charts.ts";
 import { changePercent, decimalFormatter, escapeHtml, formatCompactMoney, formatPercent, numberFormatter, plainAxis } from "./format.ts";
 import { localized, ordinal, t } from "./i18n.ts";
 import { valueModeNote } from "./inflation.ts";
@@ -46,7 +47,7 @@ export const explorerQuestions = [
     id: "taxes",
     short: t`Quali imposte?`,
     title: t`Quali imposte sostengono le entrate?`,
-    lead: t`Ogni blocco è un’imposta: toccalo per vedere quanto porta allo Stato e come sta cambiando.`
+    lead: t`Il totale viene prima delle imposte che lo compongono. Tocca una voce per vedere quanto porta allo Stato e come sta cambiando.`
   },
   {
     id: "rigidity",
@@ -87,7 +88,7 @@ export const deepDiveQuestions = [
     id: "health",
     short: t`Costi della sanità`,
     title: t`Come sono composti i costi della sanità?`,
-    lead: t`Una barra unica mostra quanto pesa ogni voce di costo della sanità regionale.`
+    lead: t`Il totale dei costi della sanità regionale, seguito dalle voci che lo compongono.`
   }
 ] as const satisfies readonly PlaygroundScene<ExplorerId>[];
 
@@ -168,16 +169,16 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
       ? spendingExecutionTotals(row)
       : (categories.find(item => item.code === selection["category"]) ?? spendingExecutionTotals(row));
   const scopeLabel = budgetScopeLabel(categories, selection["category"], true);
-  const realization = data.definitive ? (data.paidCompetence / data.definitive) * 100 : null;
+  const realization = data.definitive > 0 ? (data.paidCompetence / data.definitive) * 100 : null;
   // La differenza fra le due cifre come le stampa la tappa del percorso, così la sottrazione torna.
   const unspent = asShownCompact(data.definitive) - asShownCompact(data.paidCompetence);
-  const changeShare = data.initial ? (data.variations / data.initial) * 100 : null;
+  const changeShare = data.initial > 0 ? (data.variations / data.initial) * 100 : null;
   return {
     title: t`Lo Stato ha speso quanto aveva previsto?`,
     lead: t`Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.`,
     controls: budgetControls({ rows, year: row.year, categories, isSpesa: true, selection }),
     caption: t`Legge di bilancio e variazioni in corso d’anno, dal rendiconto MEF; la percentuale è un calcolo del portale.`,
-    // «Le previsioni erano corrette?»: quanto il piano votato a inizio anno è cambiato strada facendo
+    // «Quanto sono cambiate le previsioni durante l’anno?»: quanto il piano votato a inizio anno è cambiato strada facendo
     // (D38, una cifra e un grafico). Previsione definitiva e pagato, che la frase d'apertura e la
     // prima scheda dicono già, stanno nei dettagli: la pagina non li stampa una terza volta.
     stage: flowMarkup(
@@ -195,7 +196,9 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
     readout:
       metric(
         t`Variazioni sulla legge di bilancio · ${row.year}`,
-        changeShare !== null && Number.isFinite(changeShare) ? `${changeShare > 0 ? "+" : ""}${decimalFormatter.format(changeShare)}%` : t`n.d.`,
+        changeShare !== null && Number.isFinite(changeShare)
+          ? `${changeShare > 0 ? "+" : ""}${decimalFormatter.format(changeShare)}%`
+          : t`Rapporto non calcolabile`,
         t`variazioni in corso d’anno divise per la previsione iniziale su ${scopeLabel}: calcolo del portale`
       ) +
       metric(
@@ -204,33 +207,36 @@ function renderSpendingExecutionScene(ctx: AppContext, analyses: ExecutionSnapsh
         t`previsione iniziale più variazioni: il tetto di spesa di fine anno`
       ) +
       metric(
-        t`Quota pagata · ${row.year}`,
-        realization !== null && Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`n.d.`,
-        t`pagato nell’anno (${formatCompactMoney(data.paidCompetence)}) diviso previsione definitiva: calcolo del portale`
+        t`Quota pagata in conto competenza · ${row.year}`,
+        realization !== null && Number.isFinite(realization) ? `${decimalFormatter.format(realization)}%` : t`Rapporto non calcolabile`,
+        t`pagato in conto competenza (${formatCompactMoney(data.paidCompetence)}) diviso autorizzazioni definitive: calcolo del portale`
       ) +
       metric(
-        t`Rimasto sulla carta · ${row.year}`,
+        t`Autorizzato meno pagato in conto competenza · ${row.year}`,
         formatCompactMoney(unspent, { signed: false }),
-        t`previsione definitiva meno pagato nell’anno: calcolo del portale`
+        t`autorizzazioni definitive meno pagamenti in conto competenza: calcolo del portale. La differenza non indica da sola risparmi o spese abbandonate.`
       ) +
       metric(
-        t`Arretrati pagati · ${row.year}`,
+        t`Pagamenti per impegni degli anni precedenti · ${row.year}`,
         formatCompactMoney(data.paidResiduals),
-        t`impegni presi negli anni scorsi e saldati adesso: si sommano al pagato nell’anno, che con loro arriva a ${formatCompactMoney(asShownCompact(data.paidCompetence) + asShownCompact(data.paidResiduals))}`
+        t`Pagamenti in conto residui: riguardano impegni degli anni precedenti, non necessariamente pagamenti in ritardo.`
       ),
     // Il limite della cifra resta visibile nel piede (D36); la sottrazione che il lettore farebbe da
     // solo, il perimetro e la regola di arrotondamento stanno in «Metodo e limiti».
     boundary: t`Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.`,
     method: (
-      (unspent > 0 && data.definitive > 0
-        ? t`Di ${formatCompactMoney(data.definitive)} previsti a fine anno ne sono stati pagati ${formatCompactMoney(data.paidCompetence)}: ${decimalFormatter.format((unspent / data.definitive) * 100)}\u00a0euro ogni 100 sono rimasti sulla carta. `
-        : "") +
+      t`Di ${formatCompactMoney(data.definitive)} autorizzati in via definitiva, ${formatCompactMoney(data.paidCompetence)} sono stati pagati in conto competenza. La differenza è ${formatCompactMoney(unspent)}: calcolo del portale. ` +
+      (data.definitive > 0 ? t`La differenza è pari al ${decimalFormatter.format((unspent / data.definitive) * 100)}% delle autorizzazioni definitive. ` : "") +
       (selection["category"] === "total"
         ? t` “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.`
         : "") +
       ROUNDING_NOTE
     ).trim(),
-    source: sourceMarkup(ctx, "budget-execution", t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata e rimasto sulla carta sono calcoli del portale`)
+    source: sourceMarkup(
+      ctx,
+      "budget-execution",
+      t`Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata in conto competenza e differenza rispetto alle autorizzazioni definitive sono calcoli del portale`
+    )
   };
 }
 
@@ -260,7 +266,7 @@ function renderRevenueCollectionScene(ctx: AppContext, analyses: ExecutionSnapsh
     readout:
       metric(
         t`Quota riscossa · ${row.year}`,
-        collectionShare === null ? t`n.d.` : `${decimalFormatter.format(collectionShare)}%`,
+        collectionShare === null ? t`Rapporto non calcolabile` : `${decimalFormatter.format(collectionShare)}%`,
         t`riscosso diviso accertato su ${scopeLabel}: calcolo del portale`
       ) +
       metric(t`Accertato ma non riscosso · ${row.year}`, formatCompactMoney(data.awaitingCollection), t`maturato nell’anno e non ancora entrato in cassa`) +
@@ -359,8 +365,8 @@ function netTaxGroups(taxGroups: Readonly<Record<string, readonly AccountDetailI
   return netted;
 }
 
-function taxItems(row: StateAccountRow): TaxItem[] {
-  const items = netTaxGroups(row.deepDetails.taxRevenue).sort((a, b) => b.value - a.value);
+export function taxItems(row: StateAccountRow): TaxItem[] {
+  const items = hasUnavailableDeepDetails(row, ["taxRevenue"]) ? [] : netTaxGroups(row.deepDetails.taxRevenue).sort((a, b) => b.value - a.value);
   if (items.length) return items;
   return row.details.taxRevenue.map(item => ({ key: item.code, ...item }));
 }
@@ -419,19 +425,13 @@ function renderTaxesExplorer(ctx: AppContext): SceneView {
       [...series].reverse().map(item => item.year),
       row.year
     ),
-    stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key) + categoryPanel,
-    mount: stage => {
-      mountStackedBar(ctx, stage, items, focus?.key, key => {
-        selection["focus"] = key;
-        renderExplorer(ctx);
-      });
-    },
+    stage: stackedBarStage(items, row.actual.taxRevenue, focus?.key, "focus", t`Totale entrate tributarie`) + categoryPanel,
     readout: focus
       ? metric(t`Voce scelta`, formatCompactMoney(focus.value), focus.label) +
         metric(t`Peso`, `${decimalFormatter.format((focus.value / row.actual.taxRevenue) * 100)}%`, t`delle entrate tributarie`) +
         metric(
-          t`Dal ${previous?.year ?? t`n.d.`}`,
-          previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : t`n.d.`,
+          previous === undefined ? t`Confronto precedente non disponibile` : t`Dal ${previous.year}`,
+          previousFocus ? formatCompactMoney(focus.value - previousFocus.value, { signed: true }) : "",
           previousFocus ? formatPercent(changePercent(focus.value, previousFocus.value)) : t`non confrontabile`
         )
       : "",
@@ -452,7 +452,7 @@ interface SpendingBlockRule extends SpendingBlock {
   readonly pattern: RegExp;
 }
 
-function spendingBlocks(row: StateAccountRow): SpendingBlock[] {
+export function spendingBlocks(row: StateAccountRow): SpendingBlock[] {
   const items = [...row.details.currentSpending, ...row.details.capitalSpending];
   const blocks: SpendingBlockRule[] = [
     { key: "operations", label: t`Funzionamento`, pattern: /^funzionamento$/i },
@@ -466,7 +466,7 @@ function spendingBlocks(row: StateAccountRow): SpendingBlock[] {
     if (block) block.value += item.value;
     else other += item.value;
   }
-  return [...blocks, { key: "other", label: t`Altre voci`, value: other }].filter(item => item.value > 0);
+  return [...blocks, { key: "other", label: t`Altre voci`, value: other }];
 }
 
 function renderRigidityExplorer(ctx: AppContext): SceneView {
@@ -488,13 +488,7 @@ function renderRigidityExplorer(ctx: AppContext): SceneView {
     `<label><span>${t`Scenario: −${escapeHtml(selection["rate"])}%`}</span><input type="range" min="0" max="20" step="1" value="${escapeHtml(selection["rate"])}" data-control="rate"></label>`;
   return {
     controls,
-    stage: stackedBarStage(items, row.actual.finalSpending, focus.key),
-    mount: stage => {
-      mountStackedBar(ctx, stage, items, focus.key, key => {
-        selection["focus"] = key;
-        renderExplorer(ctx);
-      });
-    },
+    stage: stackedBarStage(items, row.actual.finalSpending, focus.key, "focus", t`Totale spese finali`),
     readout:
       metric(
         t`Meno flessibili`,
@@ -531,7 +525,7 @@ function governmentRows(ctx: AppContext, government: Government): readonly State
 
 // La scheda di un periodo: first e last restano indefiniti quando il periodo non ha anni
 // nella serie o quando la misura scelta non è fra quelle previste, e le tessere lo
-// scrivono come "n.d." senza inventare uno zero.
+// spiegano come dati non disponibili, senza inventare uno zero.
 interface GovernmentCard {
   readonly government: Government;
   readonly rows: readonly StateAccountRow[];
@@ -568,10 +562,10 @@ function renderGovernmentsExplorer(ctx: AppContext): SceneView {
   const options = available.map(item => ({ value: item.id, label: item.name }));
   // La differenza esiste solo se esistono i due estremi: con "?? 0" un periodo senza dati
   // diventava uno zero e la tessera stampava una cifra come se fosse pubblicata. Quando ne
-  // manca uno la differenza è nulla e formatCompactMoney scrive "n.d.".
+  // manca uno la differenza resta nulla e il riquadro spiega la mancanza.
   const finalDifference = first.last === undefined || second.last === undefined ? null : second.last - first.last;
   const card = (item: GovernmentCard): string =>
-    `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? t`n.d.`}–${item.rows.at(-1)?.year ?? t`n.d.`}</span><b>${escapeHtml(formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? t`${escapeHtml(formatPercent(item.cagr))} medio annuo` : t`un solo anno fiscale`}</small></div>`;
+    `<div class="flow-step${item === second ? " accent" : ""}"><span>${escapeHtml(item.government.name)} · ${item.rows[0]?.year ?? t`Dati non disponibili`}–${item.rows.at(-1)?.year ?? t`Dati non disponibili`}</span><b>${escapeHtml(item.last === undefined ? t`Dati non disponibili` : formatCompactMoney(item.last))}</b><small>${Number.isFinite(item.cagr) ? t`${escapeHtml(formatPercent(item.cagr))} medio annuo` : t`un solo anno fiscale`}</small></div>`;
   return {
     controls:
       controlSelect("first", t`Primo periodo`, options, firstGovernment.id) +
@@ -588,9 +582,9 @@ function renderGovernmentsExplorer(ctx: AppContext): SceneView {
       ),
     stage: `<div class="flow-steps" style="--steps:2">${card(first)}${card(second)}</div>`,
     readout:
-      metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : t`n.d.`, t`variazione media annua`) +
-      metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : t`n.d.`, t`variazione media annua`) +
-      metric(t`Differenza finale`, formatCompactMoney(finalDifference, { signed: true }), valueModeNote(ctx)),
+      metric(firstGovernment.name, Number.isFinite(first.cagr) ? formatPercent(first.cagr) : t`Variazione non disponibile`, t`variazione media annua`) +
+      metric(secondGovernment.name, Number.isFinite(second.cagr) ? formatPercent(second.cagr) : t`Variazione non disponibile`, t`variazione media annua`) +
+      metric(t`Differenza finale`, finalDifference === null ? null : formatCompactMoney(finalDifference, { signed: true }), valueModeNote(ctx)),
     boundary: t`Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.${ctx.state.valueMode === "real" ? t` Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto.` : t` Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra.`}`,
     source: t`Rendiconto generale dello Stato · <a href="${escapeHtml(analyses.source.governments[0])}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>`
   };
@@ -629,11 +623,11 @@ function renderWorksExplorer(ctx: AppContext): SceneView {
     readout: project
       ? metric(
           t`Avanzamento`,
-          realizedBase ? `${decimalFormatter.format((project.realized / realizedBase) * 100)}%` : t`n.d.`,
+          realizedBase ? `${decimalFormatter.format((project.realized / realizedBase) * 100)}%` : t`Quota non disponibile`,
           t`quota già realizzata sul totale dell’opera (fatto più da fare)`
         ) +
-        metric(t`Opera`, project.title, project.cup ? t`CUP ${project.cup}` : project.status) +
-        metric(t`Fine`, project.actualEnd || project.expectedEnd || t`n.d.`, project.actualEnd ? t`data effettiva` : t`data prevista`)
+        metric(t`Opera`, project.title, project.status) +
+        metric(t`Fine`, project.actualEnd || project.expectedEnd || t`Data non disponibile`, project.actualEnd ? t`data effettiva` : t`data prevista`)
       : metric(
           t`Conclusi`,
           numberFormatter.format(region.completedCount),
@@ -671,6 +665,10 @@ function publishedCodes(value: unknown): readonly string[] {
   return Array.isArray(value) ? value.filter((code: unknown): code is string => typeof code === "string") : [];
 }
 
+export function territoryMeterMarkup(municipality: Pick<Municipality, "perCapita" | "percentile" | "band">, year: number): string {
+  return `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${municipality.percentile}%"><b>${ordinal(municipality.percentile)}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div><div class="chart-scale"><p class="chart-axis-title">${t`Posizione fra Comuni della stessa fascia di popolazione (percentile)`}</p><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p></div></div>`;
+}
+
 function renderTerritoriesExplorer(ctx: AppContext): SceneView {
   const analyses = must(ctx.state.analyses, "analyses.json");
   const data = analyses.territories;
@@ -681,7 +679,6 @@ function renderTerritoriesExplorer(ctx: AppContext): SceneView {
   const selection = explorerSelection(ctx, "territories", { region: defaultMunicipality.regionCode, municipality: municipalityKey(defaultMunicipality) });
   const municipalities = data.municipalities.filter(item => item.regionCode === selection["region"]).sort((a, b) => a.name.localeCompare(b.name, "it"));
   const municipality = must(municipalities.find(item => municipalityKey(item) === selection["municipality"]) ?? municipalities[0], "comune selezionato");
-  const position = Math.max(1, Math.min(99, municipality.percentile));
   const regionOptions = data.regions.map(value => ({
     value,
     label: data.regionLabels[value] ?? analyses.works.find(item => item.code === value)?.label ?? t`Regione ${value}`
@@ -702,7 +699,7 @@ function renderTerritoriesExplorer(ctx: AppContext): SceneView {
         municipalities.map(item => ({ value: municipalityKey(item), label: item.name })),
         municipalityKey(municipality)
       ),
-    stage: `<div class="meter-board"><div class="big-story-number"><b>${escapeHtml(formatCompactMoney(municipality.perCapita))}</b><span>${t`pagamenti per abitante nel ${data.year}`}</span></div><div class="meter-line"><div class="meter-marker" style="left:${position}%"><b>${ordinal(municipality.percentile)}</b></div></div><div class="meter-labels"><span>${t`meno dei pari`}</span><span>${escapeHtml(municipality.band)}</span><span>${t`più dei pari`}</span></div></div>`,
+    stage: territoryMeterMarkup(municipality, data.year),
     // La prima tessera diventa la risposta in cima al pannello, quindi deve essere una
     // cifra: il nome del Comune è già scritto sul menu che lo sceglie.
     readout:
@@ -735,7 +732,7 @@ function renderHealthExplorer(ctx: AppContext): SceneView {
     { key: "depreciation", label: t`Ammortamenti` },
     { key: "other", label: t`Altri costi` }
   ];
-  const items: readonly HealthCostItem[] = definitions.map(item => ({ ...item, value: Math.max(0, region[item.key]) })).filter(item => item.value > 0);
+  const items: readonly HealthCostItem[] = definitions.map(item => ({ ...item, value: region[item.key] }));
   const focus = must(items.find(item => item.key === selection["focus"]) ?? items[0], "voce di costo sanitario");
   const national = must(data.series.at(-1), "analyses.health.series");
   const firstNational = must(data.series[0], "analyses.health.series");
@@ -746,13 +743,7 @@ function renderHealthExplorer(ctx: AppContext): SceneView {
       data.regions.map(item => ({ value: item.code, label: item.label })),
       region.code
     ),
-    stage: stackedBarStage(items, region.total, focus.key),
-    mount: stage => {
-      mountStackedBar(ctx, stage, items, focus.key, key => {
-        selection["focus"] = key;
-        renderExplorer(ctx);
-      });
-    },
+    stage: stackedBarStage(items, region.total, focus.key, "focus", t`Totale costi regionali`),
     readout:
       metric(focus.label, formatCompactMoney(focus.value), t`${decimalFormatter.format((focus.value / region.total) * 100)}% dei costi regionali`) +
       metric(t`Totale regionale`, formatCompactMoney(region.total), t`valore contabile, non pro capite`) +
@@ -869,14 +860,11 @@ function budgetUrlValues(ctx: AppContext, sceneId: ExplorerId, restored: SceneSe
 }
 
 export function createAnalysisPlayground(ctx: AppContext): PlaygroundController {
-  // «Voce per voce» di /previsto-e-speso è una scheda leggera (D38): la riconosce il suo unico
-  // «Dettagli, metodo e fonte» nel markup. /analisi (non pubblicata) resta la scheda di prima.
-  const lightDetails = document.getElementById("voce-per-voce-details");
-  const light = lightDetails instanceof HTMLDetailsElement;
+  // /analisi (non pubblicata) resta la scheda di prima. Fino al 29 ottobre 2026 la scena «budget» era
+  // anche «Voce per voce» di /previsto-e-speso, in versione leggera (D38); la pagina ora ha il modello A2.
   return mountPlayground<ExplorerId>(ctx, {
-    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL, come /pensioni.
+    // La scheda condivisa (D26): «Metodo e limiti», «Condividi» e le scelte nell'URL.
     anatomy: true,
-    light,
     deck: {
       attr: "explorer-id",
       urlParam: "analysis",
@@ -888,8 +876,8 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
     deckScenes: explorerQuestions,
     deepScenes: deepDiveQuestions,
     readSelections: state => state.explorerSelections,
-    // «Voce per voce» di /previsto-e-speso: ambito, anno e voce nell'URL, così un link riapre la
-    // stessa lettura. Le altre scene del mazzo (/analisi, non pubblicata) non ne scrivono.
+    // La scena del rendiconto: ambito, anno e voce nell'URL, così un link riapre la stessa lettura. Le
+    // altre scene del mazzo non ne scrivono.
     sceneUrlKeys: { budget: { mode: "ambito", year: "anno", category: "voce" } },
     sceneUrlValues: (sceneId, restored) => budgetUrlValues(ctx, sceneId, restored),
     renderers: {
@@ -906,18 +894,17 @@ export function createAnalysisPlayground(ctx: AppContext): PlaygroundController 
       deck: ctx.elements.analysisDeck,
       number: ctx.elements.playgroundNumber,
       title: ctx.elements.playgroundTitle,
-      lead: light ? null : ctx.elements.playgroundLead,
+      lead: ctx.elements.playgroundLead,
       controls: ctx.elements.playgroundControls,
       stage: ctx.elements.playgroundStage,
       readout: ctx.elements.playgroundReadout,
       boundary: ctx.elements.playgroundBoundary,
       source: ctx.elements.playgroundSource,
       playground: ctx.elements.analysisPlayground,
-      details: light ? lightDetails : null,
-      method: light ? document.getElementById("playground-method") : null
+      details: null,
+      method: null
     }),
-    // «Voce per voce» chiede solo il rendiconto (execution.json su /previsto-e-speso); le altre
-    // scene di /analisi anche le famiglie.
+    // La scena del rendiconto chiede solo il rendiconto; le altre scene anche le famiglie.
     guard: () => (ctx.state.explorerId === "budget" ? executionData(ctx) !== null : ctx.state.analyses !== null && ctx.state.households !== null),
     onControlChange: (sceneId, key, selection) => {
       // Le voci delle spese e delle entrate hanno codici diversi: cambiando ambito la voce torna

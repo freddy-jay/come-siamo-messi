@@ -1,0 +1,47 @@
+{
+  "page": "viaggio-di-un-euro",
+  "questions": [
+    {
+      "key": "journey",
+      "question": {
+        "it": "Quanto del costo del lavoro arriva nel carrello?",
+        "en": "How much of labour cost reaches the basket?"
+      },
+      "bridge": {
+        "it": "Il risultato dipende dal profilo di lavoratore e dal carrello scelti per l’esempio: che cosa rappresentano?",
+        "en": "The result depends on the worker profile and basket chosen for the example: what do they represent?"
+      }
+    },
+    {
+      "key": "assumptions",
+      "question": {
+        "it": "Che cosa rappresentano il profilo e il carrello?",
+        "en": "What do the profile and basket represent?"
+      },
+      "bridge": {
+        "it": "Il modello usa un carrello medio: come si confronta con scenari in cui si acquistano beni diversi?",
+        "en": "The model uses an average basket: how does it compare with scenarios involving different goods?"
+      }
+    },
+    {
+      "key": "baskets",
+      "question": {
+        "it": "Quanto valgono beni e servizi dopo le imposte sui consumi, con carrelli diversi?",
+        "en": "What are goods and services worth after consumption taxes with different baskets?"
+      },
+      "bridge": {
+        "it": "",
+        "en": ""
+      }
+    }
+  ],
+  "rationale": {
+    "it": "Si parte dalla quota che raggiunge il carrello, poi si chiarisce il profilo modellato e si passa dal carrello medio agli scenari con beni diversi. Il percorso resta entro ciò che le tre risposte documentano.",
+    "en": "The sequence starts with the share reaching the basket, clarifies the modelled profile, then moves from the average basket to scenarios with different goods. It stays within what the three answers document."
+  },
+  "winner": "a001",
+  "reason": "a001 removes the unsupported number and makes the final measure clear, while a002 retains both defects and a bridge that jumps ahead of the preceding answer.",
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "calls": 7
+}

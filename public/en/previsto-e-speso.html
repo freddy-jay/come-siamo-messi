@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <meta name="description" content="How much of the spending authorised by the Italian State was paid: initial budget, final authorisation and payments since 2011, spending categories, and revenue forecast and collected by title and by tax. MEF final accounts data on BDAP.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/previsto-e-speso">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/previsto-e-speso">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/previsto-e-speso">
@@ -13,25 +13,26 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?">
-    <meta property="og:description" content="Planned, authorised, paid: the three figures of Italy’s State budget side by side, for the total and for every spending and revenue item, using the MEF’s final accounts data.">
+    <meta property="og:title" content="How much of the authorised amount was paid? Planned and spent in the State budget · Come siamo messi?">
+    <meta property="og:description" content="How much of the spending authorised by the Italian State was paid: initial budget, final authorisation and payments since 2011, spending categories, and revenue forecast and collected by title and by tax. MEF final accounts data on BDAP.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/previsto-e-speso">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="627">
-    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministry of Economy and Finance (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Planned, authorised, paid: Italy’s State budget side by side · Come siamo messi?</title>
+    <title>How much of the authorised amount was paid? Planned and spent in the State budget · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=275">
-    <link rel="stylesheet" href="/styles.css?v=275">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
+    <link rel="stylesheet" href="/styles.css?v=303">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/execution.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
     <!-- precarichi:fine -->
     <script>
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -43,7 +44,7 @@
     <header class="site-header" data-source="mef">
       <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
       <nav aria-label="Main navigation">
-        <a href="/en/in-un-grafico">In one chart</a>
+
         <a href="/en#conti">The accounts</a>
         <a href="/en/previsto-e-speso">Planned vs spent</a>
         <a href="/en/le-mie-tasse">My taxes</a>
@@ -60,107 +61,176 @@
     </header>
 
     <main id="contenuto">
-      <section class="analysis-section" id="tre-numeri">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow"><span></span> MEF · General State final accounts</p>
-            <h1>How much was planned, and how much actually went out?</h1>
+      <!-- /previsto-e-speso on the A2 template: see the Italian page for the notes. Sentences, figures and
+           bar widths are written by scripts/build-leads.ts from src/site/execution-model.ts; the chart of
+           the second question and the detail tables are drawn by src/site/execution-page.ts. -->
+      <section class="home-hero" id="previsto">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> MEF · Rendiconto generale dello Stato, since 2011</p>
+          <h1 id="previsto-title">How much of the authorised amount was paid?</h1>
+          <p class="home-lead"><b id="execution-answer" data-lead="exec-lead">In 2025, the State paid €843.9 billion against €941.6 billion of definitive spending authorisations for that year. This comparison excludes €40.3 billion paid for commitments from previous years.</b></p>
+          <p class="home-source">The State’s final accounts published by the MEF on BDAP, the public administration database. Final spending, excluding loan repayments. “Authorised” means the <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a>: the spending ceiling at year end, after the year’s changes, not money spent.</p>
+        </div>
+        <article class="analysis-card thread-card" id="pagato" aria-labelledby="previsto-title">
+          <p class="thread-question">Question 1 of 5</p>
+          <div class="playground-answer"><div><span data-lead="exec-paid-label">Payments for 2025 spending (against current-year appropriations)</span><b data-lead="exec-paid-value">€843.9bn</b><small data-lead="exec-paid-note">Out of €941.6 billion definitively authorised, €97.7 billion is not recorded as paid against current-year appropriations. The initial budget provided for €915.8 billion.</small></div></div>
+          <p class="card-callout">The gap between authorised and paid is not automatically a saving: spending can be committed and paid the following year, postponed or not carried out, and the accounts alone do not say which.</p>
+          <div class="chart-panel">
+            <h3 data-lead="exec-paid-title">Final spending, 2025, € billion</h3>
+            <ol class="bar-rows answer-bars" aria-label="Final spending: initial budget, definitive authorisations and payments against current-year appropriations, in € billion, on a scale starting at zero">
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Initial budget (budget law)</span><span class="bar-row-figure" data-lead="exec-paid-initial-value">915.8</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="exec-paid-initial" style="width:91.6%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Finally authorised</span><span class="bar-row-figure" data-lead="exec-paid-definitive-value">941.6</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="exec-paid-definitive" style="width:94.2%"></span></span></li>
+              <li class="bar-row bar-row-static"><span class="bar-row-name">Paid within the year (current-year appropriations)</span><span class="bar-row-figure" data-lead="exec-paid-paid-value">843.9</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="exec-paid-paid" style="width:84.4%"></span></span></li>
+            </ol>
+            <div class="chart-scale"><p class="chart-axis-title">Final spending (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="exec-paid-scale-high">€1,000bn</span></p></div>
           </div>
-          <p><b id="execution-answer" data-lead="execution">In 2025 the State had authorised €941.6bn of spending and paid €843.9bn of it within the year: €97.7bn stayed on paper.</b> Authorised is the final forecast, the spending ceiling used across the site. Sums and gap are portal calculations.</p>
-        </div>
+          <p class="card-caption">Three figures from the same final accounts, on the same scale from zero. The highlighted bar shows the year’s spending paid in that same year (payments against current-year appropriations). The difference is a portal calculation.</p>
+          <details class="card-details" id="pagato-dettagli">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body"><p>Sums of the chapters of the spending accounts (BDAP), columns “Previsioni Iniziali CP”, “Previsioni Definitive CP” and “Pagato CP”, for every economic category except the repayment of financial liabilities (category 61), as everywhere on the site. The <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecast</a> is the budget law plus the changes decided during the year. Between authorisation and payment there is the <a class="term-link" href="/en/vocabolario#impegno">commitment</a>; amounts <a class="term-link" href="/en/vocabolario#pagato">paid</a> against current-year appropriations concern that year’s spending. The difference between authorised and paid is taken on the two printed figures, so mental subtraction adds up.</p><p data-lead="exec-paid-residuals">Besides payments against current-year appropriations, in 2025 the State paid €40.3bn of commitments made in previous years (carry-overs): they are outside this comparison, which concerns that year’s spending.</p><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Spending accounts by chapter, original CSV (BDAP)&nbsp;↗</a></p></div>
+          </details>
+        </article>
+      </section>
 
-        <div id="execution-summary" class="execution-summary">
-          <!-- The two light cards are already complete here: scripts/build-leads.ts writes answer and path
-               from the snapshot; execution.js only fills the details (context figures, method, source). -->
-          <article class="analysis-playground playground-split playground-light" id="spese-finali" aria-labelledby="spese-finali-title">
-            <header class="playground-head"><div><h2 id="spese-finali-title">How much of the authorised spending was paid within the year?</h2><div class="playground-answer"><div><span data-lead="execution-card-label">Spending, 2025: authorised and not paid within the year</span><b data-lead="execution-card-value">€97.7bn left on paper</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Authorised</span><b data-lead="execution-from">€941.6bn</b><small>final forecast</small></div><div class="flow-step accent"><span>Paid within the year</span><b data-lead="execution-to">€843.9bn</b><small>paid on the year’s budget</small></div></div></div>
-            <p class="card-caption">Final forecast and payments on the year’s budget, from the MEF final accounts; the difference is a portal calculation. Spending less is not saving.</p>
-            <details class="card-details" id="spese-finali-details">
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 2 of 5</p>
+          <h2 id="storia-title">What about other years?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="exec-history-label">Payments against current-year appropriations, as % of definitive authorisations, 2025</span><b data-lead="exec-history-value">89.6%</b><small data-lead="exec-history-note">From 2011 to 2025 the lowest share is in 2020, 81.6%, the highest in 2024, 90.2%. It is a portal calculation on the account totals: on its own it does not say whether spending was delayed, saved or not carried out.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="exec-history-title">Definitive authorisations and payments against current-year appropriations, from 2011 to 2025, € billion</h3>
+              <div class="stage-echart chart-panel-chart" id="execution-history-chart" role="img" aria-label="Final spending: definitive authorisations and payments against current-year appropriations, year by year, in € billion. The values are in the table below the chart."></div>
+              <details class="card-details">
+                <summary>The values, year by year</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div>
+            <p class="card-caption">Two lines on the same scale from zero, in euros as published, not revalued: solid, payments against current-year appropriations; dashed, definitive authorisations. The chart describes the values, not their causes.</p></div>
+            <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.</p><p data-method></p></div><p>Source: BDAP · State General Accounting Department · <a data-source-link target="_blank" rel="noreferrer">open the spending publication ↗</a></p><button type="button" class="playground-share" data-share-card="spese-finali">Share</button></footer>
-              </div>
+              <div class="card-details-body"><p>The same columns as the first question for every spending account published on BDAP, without category 61. The share paid is payments against current-year appropriations divided by the same year’s final authorisation, times 100, on the full values: a portal calculation. No year is interpolated.</p><div data-execution-table="history"></div><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Spending accounts by chapter, original CSV (BDAP)&nbsp;↗</a></p></div>
             </details>
           </article>
-          <article class="analysis-playground playground-split playground-light" id="entrate-finali" aria-labelledby="entrate-finali-title">
-            <header class="playground-head"><div><h2 id="entrate-finali-title">How much of the expected revenue was collected?</h2><div class="playground-answer"><div><span data-lead="revenue-card-label">Revenue, 2025: expected and not collected within the year</span><b data-lead="revenue-card-value">€26.2bn not collected</b></div></div></div></header>
-            <div class="playground-stage"><div class="flow-steps" style="--steps:2"><div class="flow-step"><span>Expected</span><b data-lead="revenue-from">€754.6bn</b><small>final forecast</small></div><div class="flow-step accent"><span>Collected within the year</span><b data-lead="revenue-to">€728.4bn</b><small>actually cashed in</small></div></div></div>
-            <p class="card-caption">Final forecast and amounts collected within the year, from the MEF final accounts; the difference is a portal calculation, not a measure of evasion.</p>
-            <details class="card-details" id="entrate-finali-details">
+        </li>
+        <li class="thread-step" id="categorie">
+          <p class="thread-question">Question 3 of 5</p>
+          <h2 id="categorie-title">Where are payments above or below the initial budget?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="categorie-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="exec-cat-label">Tax refunds to taxpayers: payments against current-year appropriations minus the initial budget, 2025</span><b data-lead="exec-cat-value">+€8.0bn</b><small data-lead="exec-cat-note">The largest shortfall is in the category “Money passed on to Regions, Municipalities and other public bodies”: €31.2 billion below the initial budget. 7 of 20 categories paid more than the initial budget, 13 less.</small></div></div>
+            <p class="card-callout" data-lead="exec-cat-callout">Here we use the initial budget; the other questions use the final budget, updated during the year. Paying more than the initial budget does not mean exceeding the final ceiling: in 2025 none of the 20 categories paid more than its final authorisation. A difference, on its own, does not show waste or savings.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="exec-cat-title">Paid minus the initial budget, by category, 2025, € billion: the 8 largest differences of 20</h3>
+              <p class="bar-reference-note">Left of zero, the categories that paid less than the initial budget; right of zero, those that paid more. Same scale for every row.</p>
+              <ul class="gap-rows gap-rows-named" aria-label="Paid within the year minus the initial budget, by spending category, in € billion, on a scale centred on zero">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Paid minus initial forecast (billion euros)</span><span class="gap-scale-ticks"><span data-lead="exec-cat-scale-low">−40</span><span>0</span><span data-lead="exec-cat-scale-high">+40</span></span></span><span></span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-1-name">Tax refunds to taxpayers</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-1-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-1-positive" style="width:20%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-1-value">+8.0</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-2-name">Investment grants to businesses</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-2-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-2-positive" style="width:12.6%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-2-value">+5.0</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-3-name">Funds not yet allocated (investment)</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-3-negative" style="width:10%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-3-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-3-value">−4.0</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-4-name">Public employees’ salaries</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-4-negative" style="width:18.5%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-4-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-4-value">−7.4</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-5-name">Funds not yet allocated (current spending)</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-5-negative" style="width:23.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-5-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-5-value">−9.3</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-6-name">Interest on the debt</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-6-negative" style="width:27.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-6-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-6-value">−11.1</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-7-name">Investment grants to public bodies</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-7-negative" style="width:45.9%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-7-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-7-value">−18.4</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-cat-8-name">Money passed on to Regions, Municipalities and other public bodies</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-8-negative" style="width:77.9%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-cat-8-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-cat-8-value">−31.2</span></li>
+              </ul>
+            </div>
+            <p class="card-caption">Category names are rewritten in plain words: the official names in the final accounts, with their code, are in the details table. The differences are portal calculations.</p></div>
+            <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body">
-                <div class="playground-readout"></div>
-                <footer class="playground-foot"><div class="card-method-text"><p>The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.</p><p data-method></p></div><p>Source: BDAP · State General Accounting Department · <a data-source-link target="_blank" rel="noreferrer">open the revenue publication ↗</a></p><button type="button" class="playground-share" data-share-card="entrate-finali">Share</button></footer>
-              </div>
+              <div class="card-details-body"><p>Portal calculation for every economic category of final spending (all except 61): payments against current-year appropriations minus the initial budget (“Pagato CP” minus “Previsioni Iniziali CP”), from the same accounts. Plus sign: paid more than the initial budget; minus sign: paid less. The chart shows the eight largest differences in absolute value; the table has every category, with the final authorisation alongside. The shares of the final authorisation in the first question are a different comparison.</p><div data-execution-table="categories"></div><p><a data-execution-source="budget-execution" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/a7625ae5-79f7-41c5-b7ca-2e45dc40ea21.csv" target="_blank" rel="noreferrer">Spending accounts by chapter, original CSV (BDAP)&nbsp;↗</a></p></div>
             </details>
           </article>
-        </div>
+        </li>
+        <li class="thread-step" id="entrate">
+          <p class="thread-question">Question 4 of 5</p>
+          <h2 id="entrate-title">How much of forecast revenue was collected?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="entrate-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="exec-rev-label">Final revenue collected, 2025</span><b data-lead="exec-rev-value">€728.4bn</b><small data-lead="exec-rev-note">Out of €754.6 billion in final forecasts: 96.5% collected, a portal calculation. Overall difference: −26.2 billion euros.</small></div></div>
+            <p class="card-callout">The gap between collected and forecast revenue does not by itself measure tax evasion or a forecasting error: the timing of receipts matters too. The <a class="term-link" href="/en/vocabolario#accertato">assessed</a> amount, the right to collect accrued in the year, is yet another quantity.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="exec-rev-title">Forecast and collected revenue, 2025</h3>
+              <ol class="bar-rows answer-bars"><li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="exec-rev-forecast-name">Final forecast</span><span class="bar-row-figure" data-lead="exec-rev-forecast-value">€754.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="exec-rev-forecast" style="width:94.3%"></span></span></li><li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="exec-rev-collected-name">Collected</span><span class="bar-row-figure" data-lead="exec-rev-collected-value">€728.4bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="exec-rev-collected" style="width:91.1%"></span></span></li></ol><div class="chart-scale"><p class="chart-axis-title">Revenue (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="exec-rev-amount-scale-high">€800.0bn</span></p></div>
+              <h3>Where was revenue below or above the forecast?</h3><p class="bar-reference-note" data-lead="exec-rev-composition-note">Each bar starts at zero: revenue below the forecast goes left, revenue above it goes right.</p>
+              <ul class="gap-rows gap-rows-named"><li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Collected minus final forecast (billion euros)</span><span class="gap-scale-ticks"><span data-lead="exec-rev-scale-low">−30</span><span>0</span><span data-lead="exec-rev-scale-high">+30</span></span></span><span></span></li><li class="gap-row"><span class="gap-row-name" data-lead="exec-rev-1-name">Taxes and duties</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-1-negative" style="width:68.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-1-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-rev-1-value">−20.5</span></li><li class="gap-row"><span class="gap-row-name" data-lead="exec-rev-2-name">Non-tax revenue</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-2-negative" style="width:22.2%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-2-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-rev-2-value">−6.7</span></li><li class="gap-row"><span class="gap-row-name" data-lead="exec-rev-3-name">Sale of public assets and collected receivables</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-3-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-rev-3-positive" style="width:3%"></span></span></span><span class="gap-row-figure" data-lead="exec-rev-3-value">+0.9</span></li></ul>
+            </div>
+            <p class="card-caption">Final forecast and collected revenue from the revenue accounts, without the borrowing of Title IV; shares and differences are portal calculations.</p></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Sums of the articles of the revenue accounts (BDAP) by title, without borrowing (Title IV). <a class="term-link" href="/en/vocabolario#riscosso">Collected</a> revenue is what was <a class="term-link" href="/en/vocabolario#versato">paid into</a> the Treasury (“Versato CP”) plus what was collected and not yet paid in (“Rimasto da Versare CP”); it is compared with the final forecast (“Previsioni Definitive CP”). Shares and differences are portal calculations on the full values.</p><p data-lead="exec-rev-assessed">Assessed in 2025: €783.2bn. It is the right to collect accrued in the year, neither the forecast nor the amount collected. Of the amount collected, €694.2bn has already been paid into the Treasury (the State’s account at the Banca d’Italia) and €34.2bn has been collected but not yet paid in.</p><div data-execution-table="titles"></div><p><a data-execution-source="revenue-collection" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6f21b600-3cf9-4b05-90d0-16ceda2974ec.csv" target="_blank" rel="noreferrer">Revenue accounts by article, original CSV (BDAP)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="imposte">
+          <p class="thread-question">Question 5 of 5</p>
+          <h2 id="imposte-title">Which taxes account for the difference from forecasts?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="imposte-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="exec-tax-label">VAT, the tax on what you buy: collected minus the final forecast, 2025</span><b data-lead="exec-tax-value">€−16.5bn</b><small data-lead="exec-tax-note">Then “IRPEF, the personal income tax” €10.4 billion below the forecast. Other items collected more than forecast: “Substitute taxes on income” €5.3 billion and “Registration and stamp duties” €2.0 billion. Adding up all 13 tax types, tax revenue remains €20.5 billion below the final forecast.</small></div></div>
+            <p class="card-callout">The difference compares two accounting amounts for the same tax and the same year. On its own it does not tell the cause (collection timing, tax bases, forecasts), and it is not a measure of tax evasion.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="exec-tax-title">Collected minus the final forecast, by tax type, 2025, € billion: the 8 largest differences of 13</h3>
+              <p class="bar-reference-note">Left of zero, the taxes that collected less than the final forecast; right of zero, those that collected more. Same scale for every row.</p>
+              <ul class="gap-rows gap-rows-named" aria-label="Collected minus the final forecast, by tax type, in € billion, on a scale centred on zero">
+                <li class="gap-scale" aria-hidden="true"><span class="gap-axis"><span class="chart-axis-title">Collected minus final forecast (billion euros)</span><span class="gap-scale-ticks"><span data-lead="exec-tax-scale-low">−20</span><span>0</span><span data-lead="exec-tax-scale-high">+20</span></span></span><span></span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-1-name">VAT, the tax on what you buy</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-1-negative" style="width:82.3%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-1-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-1-value">−16.5</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-2-name">IRPEF, the personal income tax</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-2-negative" style="width:51.8%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-2-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-2-value">−10.4</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-3-name">IRES, the tax on company profits</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-3-negative" style="width:8.7%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-3-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-3-value">−1.7</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-4-name">Gaming taxes</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-4-negative" style="width:1%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-4-positive" style="width:0%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-4-value">−0.2</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-5-name">Sale of state-monopoly goods</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-5-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-5-positive" style="width:0.6%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-5-value">+0.1</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-6-name">Other taxes on transactions</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-6-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-6-positive" style="width:3.8%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-6-value">+0.8</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-7-name">Registration and stamp duties</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-7-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-7-positive" style="width:10.2%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-7-value">+2.0</span></li>
+                <li class="gap-row"><span class="gap-row-name" data-lead="exec-tax-8-name">Substitute taxes on income</span><span class="gap-row-track" aria-hidden="true"><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-8-negative" style="width:0%"></span></span><span class="gap-row-half"><span class="gap-row-bar" data-lead-width="exec-tax-8-positive" style="width:26.4%"></span></span></span><span class="gap-row-figure" data-lead="exec-tax-8-value">+5.3</span></li>
+              </ul>
+            </div>
+            <p class="card-caption">The tax types are those of the revenue accounts; the largest have a rewritten name, and the official name with its code is in the table. The differences are portal calculations.</p></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Portal calculation on the articles of Title I “Entrate tributarie” (tax revenue) of the revenue accounts (BDAP): for every pair of “Codice Tipologia” and “Tipologia”, collected = “Versato CP” + “Rimasto da Versare CP”, difference = collected − “Previsioni Definitive CP”. The grouping is on the pair and not on the code alone, because until 2023 the classification used the same code for different tax types. The chart shows the eight largest differences in absolute value; the table has all of them.</p><p data-lead="exec-tax-reconcile">The 13 tax types add up to 515 Title I articles and reconcile to its totals: €651,975,240,057 in final forecasts and €631,498,831,309.37 collected.</p><div data-execution-table="taxTypes"></div><p><a data-execution-source="revenue-collection" href="https://bdap-opendata.rgs.mef.gov.it/SpodCkanApi/api/3/datastore/dump/6f21b600-3cf9-4b05-90d0-16ceda2974ec.csv" target="_blank" rel="noreferrer">Revenue accounts by article, original CSV (BDAP)&nbsp;↗</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
 
-        <div id="voce-per-voce">
-          <article class="analysis-playground playground-split playground-light" id="analysis-playground" aria-labelledby="voce-per-voce-title">
-            <header class="playground-head">
-              <div><h2 id="voce-per-voce-title">Were the forecasts right?</h2><div class="playground-answer" data-playground-answer></div></div>
-              <details class="card-choose"><summary>Choose an item</summary><div class="playground-controls" id="playground-controls"></div></details>
-            </header>
-            <div class="playground-stage" id="playground-stage"><p class="playground-empty">The path of the money is on its way from the BDAP data…</p></div>
-            <p class="card-caption" id="playground-boundary"></p>
-            <details class="card-details" id="voce-per-voce-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><div class="playground-readout" id="playground-readout"></div><footer class="playground-foot"><div class="card-method-text" id="playground-method"></div><p id="playground-source"></p></footer></div>
-            </details>
-          </article>
-        </div>
-        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · How much was planned, and how much actually went out?</p><ol class="budget-path-steps"><li><a href="/en#conti"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en?detail=financingGap"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en?detail=financingGap">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
+      <section class="analysis-section">
+        <!-- percorso:inizio (scritto da scripts/build-budget-path.ts) --><nav class="budget-path" aria-label="The budget in 4 questions" data-budget-path="spending"><p class="eyebrow"><span></span> The budget in 4 questions</p><p class="budget-path-head">Chapter 2 of 4 · How much of the authorised amount was paid?</p><ol class="budget-path-steps"><li><a href="/en#da-dove-arrivano"><span class="budget-path-number">1</span> Revenue</a></li><li><a href="/en/previsto-e-speso" aria-current="step"><span class="budget-path-number">2</span> Spending</a></li><li><a href="/en#da-finanziare"><span class="budget-path-number">3</span> To be financed</a></li><li><a href="/en/debito-pubblico"><span class="budget-path-number">4</span> Debt</a></li></ol><p class="next-chapter"><a href="/en#da-finanziare">Continue: how much is left to be financed?&nbsp;→</a></p></nav><!-- percorso:fine -->
       </section>
     </main>
 
-    <footer data-footer>
-      <p>The three figures come from the chapter-level final accounts published by the Ministry of Economy and Finance (MEF) on BDAP, the public administration database; the sums by item and the comparisons are calculations made by the portal, and stated as such.</p>
-      <nav class="footer-links" data-static-links>
-        <a href="/en/vocabolario">Glossary</a>
-        <a href="/en/catalogo">Data catalogue</a>
-        <a href="/en/catalogo#atlante">Atlas of the systems</a>
-        <a href="/en/catalogo#copertura">Which questions the data can answer</a>
-      </nav>
-    </footer>
-    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the data. Reload the page to try again.</div>
+    <footer data-footer><p>Spending by chapter and revenue by article from the Rendiconto generale dello Stato, published by the Ministero dell’Economia e delle Finanze (MEF) on BDAP, the public administration database. Sums, shares and differences are portal calculations, stated as such.</p><nav class="footer-links" data-static-links><a href="/en/vocabolario">Glossary</a><a href="/en/catalogo">Data sources</a><a href="/en/catalogo#atlante">Atlas of the systems</a><a href="/en/catalogo#copertura">What the data measure</a></nav></footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the final accounts. Reload the page to try again.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
       for (const href of [
-        "/app/analyses.js",
-        "/app/budget.js",
+        "/answer-bars.js",
         "/app/chart-controls.js",
         "/app/chart-state.js",
         "/app/charts.js",
-        "/app/execution.js",
         "/app/format.js",
         "/app/i18n.js",
         "/app/inflation-note.js",
         "/app/inflation.js",
         "/app/nav.js",
         "/app/playground.js",
-        "/app/questions.js",
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-items.js",
         "/budget-totals.js",
+        "/chart-frame.js",
         "/chart-theme.js",
         "/context.js",
+        "/csv.js",
         "/echarts.js",
         "/errors.js",
-        "/glossary.js",
+        "/execution-model.js",
+        "/execution-page.js",
         "/i18n/en.js",
-        "/income-model.js",
-        "/irpef.js",
         "/leads.js",
         "/page-start.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=275" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
     </script>
     <!-- caricatore:fine -->
   </body>

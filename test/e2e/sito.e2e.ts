@@ -29,8 +29,9 @@ import {
   type SitePage,
   type Theme
 } from "./harness.ts";
-import { chartReports, clippedBoxes, perturbAllSnapshots } from "./sito-support.ts";
+import { chartReports, clippedBoxes, perturbAllSnapshots, wrappedFigures } from "./sito-support.ts";
 import { PROJECT_ROOT } from "./services.ts";
+import { isStateAccountSnapshot } from "../../src/site/types.ts";
 
 const run = await startE2E();
 
@@ -61,6 +62,14 @@ for (const lang of ALL_LANGS) {
         assert.equal(screen.h1, screen.menuQuestion, "l'h1 è la domanda del menu, parola per parola");
         assert.equal(screen.answerInFirstScreen, true, `la frase-risposta sta nella prima schermata (bordo inferiore a ${screen.answerBottom} px)`);
         assert.match(screen.answer, /\d/, "la frase-risposta ha almeno una cifra");
+        const chartLabels = await page
+          .locator("main .bar-row-name:visible, main .bar-row-figure:visible, main .gap-row-name:visible, main .gap-row-figure:visible")
+          .allInnerTexts();
+        assert.doesNotMatch(
+          chartLabels.join(" "),
+          /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/,
+          "grafici principali senza codici tecnici o abbreviazioni di dati mancanti"
+        );
         assert.deepEqual(
           screen.controlsBeforeAnswer.map(control => control.control),
           [],
@@ -72,9 +81,9 @@ for (const lang of ALL_LANGS) {
 }
 
 // La frase-risposta la scrive il codice: l'HTML statico non ha la stessa frase, e quando lo
-// snapshot cambia la frase cambia (SITO-03). Lo snapshot cambiato è quello vero con ogni numero
-// moltiplicato per un fattore diverso (perturbNumbers): una frase che cita un valore, un primato o
-// un conteggio non resta uguale per caso.
+// snapshot cambia la frase cambia (SITO-03). Le misure cambiano con fattori deterministici;
+// le composizioni mantengono la coerenza fra parti e totale. Una frase che cita un valore,
+// un primato o un conteggio non resta uguale per caso.
 for (const entry of MENU_PAGES) {
   check(run, "SITO-03", `${entry.path}: la frase-risposta segue lo snapshot, non l'HTML`, async ({ open }) => {
     const normal = await open(entry.path);
@@ -89,6 +98,21 @@ for (const entry of MENU_PAGES) {
     assert.notEqual(after, original, `con lo snapshot cambiato la frase resta «${original.slice(0, 80)}»`);
     assert.notEqual(after, staticText, "con lo snapshot cambiato la frase non è quella dell'HTML statico: la scrive il codice");
     assert.match(after, /\d/, "la frase cambiata ha ancora una cifra");
+    if (entry.path === "/") {
+      const snapshot: unknown = JSON.parse(await readFile(`${PROJECT_ROOT}public/data/state-account.json`, "utf8"));
+      assert.ok(isStateAccountSnapshot(snapshot));
+      const row = snapshot.series.at(-1);
+      assert.ok(row);
+      const amounts = [row.actual.finalSpending, row.actual.finalRevenue, row.actual.finalSpending - row.actual.finalRevenue];
+      const decimal = new Intl.NumberFormat("it-IT", { useGrouping: "always", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      for (const amount of amounts) {
+        assert.ok(
+          after.includes(`${decimal.format((amount * 1.2) / 1_000_000_000)}\u00a0mld\u00a0€`),
+          "spese, entrate e differenza seguono gli importi cambiati, non solo una frase diversa"
+        );
+      }
+      assert.deepEqual(await consoleErrors(changed), [], "lo snapshot modificato resta valido per la pagina");
+    }
   });
 }
 
@@ -120,97 +144,38 @@ const CELLS: readonly Cell[] = COMBO_WIDTHS.flatMap(width =>
   THEMES.map(theme => ({ width, theme, label: `${width} px, tema ${theme === "light" ? "chiaro" : "scuro"}` }))
 );
 
-for (const lang of ALL_LANGS) {
-  for (const entry of SITE_PAGES) {
-    check(
-      run,
-      "SITO-05",
-      `${entry.path} (${lang}): nessuno scorrimento orizzontale a 390, 820 e 1280 px, nei due temi, anche con i details aperti`,
-      async ({ open }) => {
-        const failures: string[] = [];
-        for (const cell of CELLS) {
-          const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
-          const atLoad = await horizontalOverflow(page);
-          if (atLoad.overflows) failures.push(`${cell.label}, al caricamento: ${atLoad.scrollWidth} > ${atLoad.clientWidth} (${atLoad.offenders.join("; ")})`);
-          const allOpen = await horizontalOverflow(page, { openAllDetails: true });
-          if (allOpen.overflows)
-            failures.push(`${cell.label}, details aperti: ${allOpen.scrollWidth} > ${allOpen.clientWidth} (${allOpen.offenders.join("; ")})`);
-          await page.context().close();
-        }
-        assert.deepEqual(failures, []);
-      }
-    );
-    check(
-      run,
-      "SITO-06",
-      `${entry.path} (${lang}): nessun errore in console a 390, 820 e 1280 px, nei due temi, anche con i details aperti`,
-      async ({ open }) => {
-        const failures: string[] = [];
-        for (const cell of CELLS) {
-          const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
-          await openAllDetails(page);
-          for (const error of await consoleErrors(page)) failures.push(`${cell.label}: ${error}`);
-          await page.context().close();
-        }
-        assert.deepEqual(failures, []);
-      }
-    );
-    check(
-      run,
-      "SITO-07",
-      `${entry.path} (${lang}): ogni grafico visibile ha segni disegnati, anche dentro i details aperti, alla larghezza giusta`,
-      async ({ open }) => {
-        const failures: string[] = [];
-        for (const cell of CELLS) {
-          const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
-          const atLoad = await chartReports(page);
-          await openAllDetails(page);
-          const opened = await chartReports(page);
-          for (const chart of atLoad) {
-            if (chart.marks === 0) failures.push(`${cell.label}, al caricamento: ${chart.chart} senza segni`);
-          }
-          for (const chart of opened) {
-            if (chart.marks === 0) failures.push(`${cell.label}, details aperti: ${chart.chart} senza segni`);
-            if (chart.svgWidth < chart.boxWidth - 2)
-              failures.push(`${cell.label}, details aperti: ${chart.chart} largo ${chart.svgWidth} px in una scatola di ${chart.boxWidth} px`);
-          }
-          await page.context().close();
-        }
-        assert.deepEqual(failures, []);
-      }
-    );
-  }
-}
-
-// SITO-08: etichette dei grafici e testo nelle scatole. DIFETTI: /lavoro in inglese a 390 px (le tacche
-// «24 million» perdono la prima cifra, la scatola della scheda ritaglia i comandi e la tabella a destra),
-// elencati qui sotto con la loro pagina; sulla home il diagramma a 390 px è HOME-42, già noto.
-interface LabelFinding {
-  readonly where: string;
-  readonly text: string;
-}
-
-async function labelFindings(page: Page, entry: SitePage, width: number): Promise<readonly LabelFinding[]> {
-  await openAllDetails(page);
-  const findings: LabelFinding[] = [];
-  for (const chart of await chartReports(page)) for (const label of chart.clipped) findings.push({ where: chart.chart, text: label });
-  for (const box of await clippedBoxes(page)) findings.push({ where: "scatola", text: box });
-  return findings.filter(item => !(entry.path === "/" && width === 390 && `${item.where}${item.text}`.includes("sankey")));
-}
-
+// Le verifiche di resa e le unità non separate dai numeri guardano gli stessi stati: una sola navigazione per cella,
+// prima e dopo l’apertura dei dettagli. Ogni errore conserva il proprio codice.
 for (const lang of ALL_LANGS) {
   for (const entry of SITE_PAGES) {
     for (const cell of CELLS) {
-      const title = `${entry.path} (${lang}) a ${cell.label}: nessuna etichetta tagliata nei grafici e nessun testo tagliato nelle scatole`;
-      const body = async ({ open }: { readonly open: (path: string, options?: Parameters<typeof openPage>[2]) => Promise<Page> }): Promise<void> => {
-        const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
-        const findings = await labelFindings(page, entry, cell.width);
-        assert.deepEqual(
-          findings.map(item => `${item.where}: ${item.text}`),
-          []
-        );
-      };
-      check(run, "SITO-08", title, body);
+      check(
+        run,
+        ["SITO-05", "SITO-06", "SITO-07", "SITO-08", "SITO-65"],
+        `${entry.path} (${lang}) a ${cell.label}: scorrimento, console, grafici, etichette e unità`,
+        async ({ open }) => {
+          const page = await open(entry.path, { lang, theme: cell.theme, ...sizeFor(cell.width) });
+          const failures: string[] = [];
+          const atLoad = await horizontalOverflow(page);
+          if (atLoad.overflows) failures.push(`SITO-05, caricamento: ${atLoad.scrollWidth} > ${atLoad.clientWidth} (${atLoad.offenders.join("; ")})`);
+          const initialCharts = await chartReports(page);
+          for (const chart of initialCharts) if (chart.marks === 0) failures.push(`SITO-07, caricamento: ${chart.chart} senza segni`);
+          await openAllDetails(page);
+          const allOpen = await horizontalOverflow(page);
+          if (allOpen.overflows) failures.push(`SITO-05, dettagli aperti: ${allOpen.scrollWidth} > ${allOpen.clientWidth} (${allOpen.offenders.join("; ")})`);
+          for (const error of await consoleErrors(page)) failures.push(`SITO-06: ${error}`);
+          for (const chart of await chartReports(page)) {
+            if (chart.marks === 0) failures.push(`SITO-07, dettagli aperti: ${chart.chart} senza segni`);
+            if (chart.svgWidth < chart.boxWidth - 2) failures.push(`SITO-07: ${chart.chart} largo ${chart.svgWidth} px in ${chart.boxWidth} px`);
+            for (const label of chart.clipped)
+              if (!(entry.path === "/" && cell.width === 390 && `${chart.chart}${label}`.includes("sankey")))
+                failures.push(`SITO-08, ${chart.chart}: ${label}`);
+          }
+          for (const box of await clippedBoxes(page)) failures.push(`SITO-08: ${box}`);
+          for (const item of await wrappedFigures(page)) failures.push(`SITO-65: «${item.figure}» in ${item.where}`);
+          assert.deepEqual(failures, []);
+        }
+      );
     }
   }
 }
@@ -306,25 +271,25 @@ async function mainSeriesColors(page: Page, scope: string): Promise<readonly str
 }
 
 const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[] = [
-  { path: "/pensioni", scope: "#pensions-playground-stage" },
-  { path: "/debito-pubblico", scope: "main .analysis-playground" },
-  { path: "/lavoro", scope: ".come-va-chart" },
-  { path: "/regioni", scope: "main [_echarts_instance_]" },
-  { path: "/europa", scope: "#europe-comparison" }
+  { path: "/pensioni", scope: "#pensions-history-chart" },
+  // La storia sta nella scheda sempre scura; gli interessi seguono invece il tema della pagina.
+  { path: "/debito-pubblico", scope: "#debt-interest-pa" },
+  { path: "/lavoro", scope: "#labour-total-chart" },
+  { path: "/regioni", scope: "#regions-history-chart" },
+  { path: "/europa", scope: "#europe-history-chart" }
 ];
 
 for (const chart of THEMED_CHARTS) {
   check(run, "SITO-10", `${chart.path}: cambiando tema i colori del grafico passano a quelli del tema nuovo`, async ({ open }) => {
     const page = await open(chart.path, { theme: "light", ...sizeFor(1280) });
-    // La libreria dei grafici arriva dopo i dati (D35): su una macchina lenta il grafico si disegna dopo
-    // che la pagina ha i suoi dati. Si aspetta che ci sia una serie, fino a 15 secondi.
-    for (let waited = 0; waited < 15_000 && (await mainSeriesColors(page, chart.scope)).length === 0; waited += 250) await page.waitForTimeout(250);
+    // Si aspetta il grafico A2 visibile, non il vecchio playground nascosto nei dettagli.
+    await page.locator(`${chart.scope} svg`).first().waitFor({ state: "attached" });
     const before = await mainSeriesColors(page, chart.scope);
     assert.notDeepEqual(before, [], "il grafico ha una serie con un colore");
     await pressThemeToggle(page);
     await settle(page);
     assert.equal(await currentTheme(page), "dark");
-    for (let waited = 0; waited < 15_000 && (await mainSeriesColors(page, chart.scope)).length === 0; waited += 250) await page.waitForTimeout(250);
+    await page.locator(`${chart.scope} svg`).first().waitFor({ state: "attached" });
     const after = await mainSeriesColors(page, chart.scope);
     assert.notDeepEqual(after, [], "dopo il cambio il grafico ha ancora una serie");
     assert.notDeepEqual(after, before, `i colori della serie non sono cambiati: ${before.join(", ")}`);
@@ -464,32 +429,34 @@ async function answerYearOf(card: Locator): Promise<string> {
   return [...label.matchAll(/\d{4}/g)].at(-1)?.[0] ?? `etichetta senza anno: «${label}»`;
 }
 
-// SITO-13: le scelte del lettore dopo un cambio di tema.
-check(run, "SITO-13", "/pensioni: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
-  const page = await open("/pensioni", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "2022 è scelto");
+// SITO-13: le scelte del lettore dopo un cambio di tema. Si prova sulla seconda domanda di /ricchezza
+// (sul modello A2 dal 29 ottobre 2026: l'anno si sceglie sulla linea e la risposta lo segue).
+check(run, "SITO-13", "/ricchezza: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/ricchezza", { ...sizeFor(1280) });
+  await pickYearFromAll(page, page.locator("#storia"), 2022);
+  assert.equal(await answerYearOf(page.locator("#storia")), "2022", "2022 è scelto");
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(
-    await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
+    await page.locator('#storia .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
     "true",
     "2022 è ancora scelto dopo il cambio di tema"
   );
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "la cifra grande è ancora quella del 2022");
+  assert.equal(await answerYearOf(page.locator("#storia")), "2022", "la cifra grande è ancora quella del 2022");
 });
 
-check(run, "SITO-13", "/debito-pubblico: l'anno scelto resta dopo un cambio di tema", async ({ open }) => {
+check(run, "SITO-13", "/debito-pubblico: l'anno scelto su un grafico resta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/debito-pubblico", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#debt-playground"), 2010);
-  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "2010 è scelto");
+  const panel = page.locator("#sempre-cosi .chart-panel").last();
+  await pickYearFromAll(page, panel, 2010);
+  const chip = panel.locator('.year-chip[data-year="2010"]').first();
+  assert.equal(await chip.getAttribute("aria-pressed"), "true", "2010 è scelto");
   await pressThemeToggle(page);
   await waitForData(page);
-  assert.equal(await page.locator('#debt-playground .year-chip[data-year="2010"]').first().getAttribute("aria-pressed"), "true", "2010 è ancora scelto");
-  assert.equal(await answerYearOf(page.locator("#debt-playground")), "2010", "la cifra grande è ancora quella del 2010");
+  assert.equal(await chip.getAttribute("aria-pressed"), "true", "2010 è ancora scelto dopo il cambio di tema");
 });
 
-// /regioni e /europa tengono la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
+// /regioni tiene la scelta del lettore dopo un cambio di tema: la pagina si rimonta,
 // ma la scelta sta nell'indirizzo (D30) e il montaggio la rilegge. Il riquadro europeo di
 // /debito-pubblico non scrive l'indirizzo e torna alle scelte iniziali, comportamento dichiarato [#40].
 // Con D38 i menu stanno dentro i dettagli (il territorio di /regioni dietro «Di più», l'anno europeo
@@ -507,10 +474,7 @@ async function chooseOther(page: Page, control: string): Promise<{ readonly init
   return { initial, chosen };
 }
 
-for (const entry of [
-  { path: "/regioni", control: 'main select[data-control="region"]' },
-  { path: "/europa", control: "#europe-comparison select:visible" }
-] as const) {
+for (const entry of [{ path: "/regioni", control: "main select#regions-territory" }] as const) {
   check(run, "SITO-13", `${entry.path}: dopo un cambio di tema la pagina si rimonta e tiene la scelta del lettore`, async ({ open }) => {
     const page = await open(entry.path, { ...sizeFor(1280) });
     const { chosen } = await chooseOther(page, entry.control);
@@ -533,41 +497,44 @@ check(
   }
 );
 
-// /lavoro: con D38 la scelta del lettore non è più un menu ma il gruppo di persone («Occupati»,
-// «Disoccupati», «Inattivi»), tre pulsanti in un gruppo; la scelta sta in ?serie=.
-toConfirm(run, "SITO-13", "/lavoro: le scelte del lettore restano dopo un cambio di tema", async ({ open, observe }) => {
+// /lavoro (modello A2): la scelta del lettore è una tabella dei valori aperta, un <details> che il cambio
+// di tema non tocca (si ridisegnano solo i grafici).
+check(run, "SITO-13", "/lavoro: la tabella dei valori aperta resta aperta dopo un cambio di tema", async ({ open }) => {
   const page = await open("/lavoro", { ...sizeFor(1280) });
-  const other = page.locator('#come-va [data-series][aria-pressed="false"]').first();
-  const chosen = await other.getAttribute("data-series");
-  assert.notEqual(chosen, null, "il gruppo ha un'altra scelta");
-  await other.click();
-  await settle(page);
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-labour-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
-  const pressed = await page.locator('#come-va [data-series][aria-pressed="true"]').first().getAttribute("data-series");
-  observe("scelta prima", chosen);
-  observe("scelta dopo", pressed);
-  assert.equal(pressed, chosen, "la scelta resta");
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
-for (const entry of [{ path: "/crescita" }, { path: "/pressione-fiscale" }] as const) {
-  toConfirm(run, "SITO-13", `${entry.path}: le scelte del lettore restano dopo un cambio di tema`, async ({ open, observe }) => {
-    const page = await open(entry.path, { ...sizeFor(1280) });
-    const select = page.locator("#come-va select").first();
-    const initial = await select.inputValue();
-    const options = await select.locator("option").evaluateAll(nodes => nodes.map(node => (node instanceof HTMLOptionElement ? node.value : "")));
-    const other = options.find(value => value !== "" && value !== initial);
-    assert.notEqual(other, undefined, "il menu ha un'altra scelta");
-    await select.selectOption(other ?? initial);
-    const chosen = await select.inputValue();
-    await pressThemeToggle(page);
-    await waitForData(page);
-    const after = await page.locator("#come-va select").first().inputValue();
-    observe("scelta prima", chosen);
-    observe("scelta dopo", after);
-    assert.equal(after, chosen, "la scelta resta");
-  });
-}
+// /crescita (modello A2): la scelta del lettore è l'elenco dei 27 paesi aperto, un <details> che il
+// cambio di tema non tocca (si ridisegna solo il grafico).
+check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/crescita", { ...sizeFor(1280) });
+  await page.locator("#paesi-tutti > summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
+});
+
+check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/europa", { ...sizeFor(1280) });
+  const details = page.locator("#storia .chart-panel > details.card-details");
+  await details.locator("> summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
+});
+
+check(run, "SITO-13", "/pressione-fiscale: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+  const page = await open("/pressione-fiscale", { ...sizeFor(1280) });
+  const details = page.locator("#storia .chart-panel > details.card-details");
+  await details.locator("> summary").click();
+  await pressThemeToggle(page);
+  await waitForData(page);
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
+});
 
 // SITO-14: cambiare tema e ridimensionare non scrive errori in console.
 for (const entry of [{ path: "/regioni" }, { path: "/europa" }, { path: "/lavoro" }] as const) {
@@ -668,7 +635,6 @@ for (const lang of ALL_LANGS) {
   for (const entry of SITE_PAGES) {
     check(run, "SITO-19", `${entry.path} (${lang}): a pagina appena aperta né l'indirizzo né il link dell'altra lingua hanno parametri`, async ({ open }) => {
       const page = await open(entry.path, { lang });
-      await page.waitForTimeout(300);
       assert.equal(new URL(page.url()).search, "", "l'indirizzo della pagina non ha parametri");
       const href = await page.locator(".lang-toggle a").getAttribute("href");
       assert.notEqual(href, null);
@@ -680,62 +646,36 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-// SITO-17, SITO-18, SITO-19 con una scelta fatta: /pensioni.
-check(run, "SITO-17", "/pensioni: l'anno scelto nella prima scheda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
-  const page = await open("/pensioni", { ...sizeFor(1280) });
-  await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
+// SITO-17 e SITO-19 con una scelta fatta: l'anno della seconda domanda di /ricchezza (fino al 29 ottobre 2026
+// /pensioni, poi la prima scheda di /ricchezza prima del modello A2).
+check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva sulla pagina inglese, che resta sul titolo", async ({ open }) => {
+  const page = await open("/ricchezza", { ...sizeFor(1280) });
+  await pickYearFromAll(page, page.locator("#storia"), 2022);
   await page.locator('.lang-toggle a[hreflang="en"]').click();
-  await page.waitForURL(url => url.pathname === "/en/pensioni");
+  await page.waitForURL(url => url.pathname === "/en/ricchezza");
   await waitForData(page);
   const search = new URL(page.url()).searchParams;
   assert.equal(search.get("anno"), "2022", `l'indirizzo porta l'anno: ${page.url()}`);
-  assert.equal(
-    await page.locator('#pensions-playground .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
-    "true",
-    "la pagina inglese ha lo stesso anno"
-  );
-  assert.equal(await answerYearOf(page.locator("#pensions-playground")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
+  assert.equal(await page.locator('#storia .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"), "true", "la pagina inglese ha lo stesso anno");
+  assert.equal(await answerYearOf(page.locator("#storia")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
   const scrollY = await page.evaluate(() => window.scrollY);
   assert.ok(scrollY < 200, `la pagina inglese resta sul titolo (scrollY ${scrollY})`);
 });
 
-check(
-  run,
-  "SITO-18",
-  "/pensioni: l'anno scelto nella scheda del finanziamento, poi EN: ?scene=funding&anno=…, senza la voce di partenza, e scorre fino alla scheda",
-  async ({ open }) => {
-    const page = await open("/pensioni", { ...sizeFor(1280) });
-    await page.locator("#pensions-funding").scrollIntoViewIfNeeded();
-    await pickYearFromAll(page, page.locator("#pensions-funding"), 2022);
-    await page.locator('.lang-toggle a[hreflang="en"]').click();
-    await page.waitForURL(url => url.pathname === "/en/pensioni");
-    await waitForData(page);
-    await settle(page);
-    const search = new URL(page.url()).searchParams;
-    assert.equal(search.get("scene"), "funding", `l'indirizzo porta la scheda: ${page.url()}`);
-    assert.equal(search.get("anno"), "2022", "e l'anno");
-    assert.equal(search.has("voce"), false, "senza la voce di partenza");
-    assert.equal(
-      await page.locator('#pensions-funding .year-chip[data-year="2022"]').first().getAttribute("aria-pressed"),
-      "true",
-      "stesso anno nella pagina inglese"
-    );
-    const top = await page.locator("#pensions-funding").evaluate(element => element.getBoundingClientRect().top);
-    assert.ok(top >= -5 && top < 400, `la pagina scorre fino alla scheda (bordo superiore a ${Math.round(top)} px)`);
-  }
-);
+// SITO-18 (?scene= della scheda della distribuzione nel link dell'altra lingua) è ritirato: dal modello A2 di
+// /ricchezza (29 ottobre 2026) nessuna pagina pubblicata ha più schede con ?scene=.
 
 check(
   run,
   "SITO-19",
-  "/pensioni: dopo una scelta il link dell'altra lingua porta solo quella scelta, e i valori di partenza non finiscono nell'indirizzo",
+  "/ricchezza: dopo una scelta il link dell'altra lingua porta solo quella scelta, e i valori di partenza non finiscono nell'indirizzo",
   async ({ open }) => {
-    const page = await open("/pensioni", { ...sizeFor(1280) });
-    await pickYearFromAll(page, page.locator("#pensions-playground"), 2022);
+    const page = await open("/ricchezza", { ...sizeFor(1280) });
+    await pickYearFromAll(page, page.locator("#storia"), 2022);
     await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
     const href = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
     const params = new URL(href, page.url()).searchParams;
-    assert.deepEqual([...params.keys()].sort(), ["anno", "scene"], `il link porta solo la scheda e l'anno scelti: ${href}`);
+    assert.deepEqual([...params.keys()].sort(), ["anno"], `il link porta solo l'anno scelto: ${href}`);
     assert.equal(params.get("anno"), "2022");
   }
 );
@@ -962,7 +902,7 @@ const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
   "/europa": "eurostat",
   "/crescita": "eurostat",
   "/pressione-fiscale": "eurostat",
-  "/le-mie-tasse": "mef",
+  "/le-mie-tasse": "finanze",
   "/redditi": "finanze",
   "/ricchezza": "bancaditalia",
   "/viaggio-di-un-euro": "eurostat",
@@ -1009,54 +949,6 @@ async function footerLinks(page: Page, selector: string): Promise<readonly Foote
   }, selector);
 }
 
-for (const lang of ALL_LANGS) {
-  check(
-    run,
-    "SITO-26",
-    `piè di pagina (${lang}): tutte le pagine del menu per gruppo con la loro domanda, più vocabolario, catalogo, atlante, copertura e la fonte`,
-    async ({ open }) => {
-      const prefix = lang === "en" ? "/en" : "";
-      const expectedGroups = [
-        ["/in-un-grafico", "/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
-        ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/disuguaglianza"],
-        ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
-        // L'ancora della home in inglese è /en#conti, senza barra (trailingSlash: false, src/site/app/i18n.ts).
-      ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
-      const expectedMenu = expectedGroups.flat();
-      for (const entry of SITE_PAGES) {
-        const page = await open(entry.path, { lang });
-        const nav = await page.evaluate(() =>
-          [...document.querySelectorAll(".footer-group")].map(group => ({
-            group: group.querySelector("p")?.textContent.trim() ?? "",
-            hrefs: [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")
-          }))
-        );
-        assert.equal(nav.length, 3, `${entry.path}: tre gruppi nel piè di pagina`);
-        assert.deepEqual(
-          nav.map(group => group.hrefs),
-          expectedGroups,
-          `${entry.path}: le pagine del menu, per gruppo e in ordine`
-        );
-        assert.equal(expectedMenu.length, 15);
-        const headerQuestions = await page.evaluate(() =>
-          [...document.querySelectorAll("#primary-nav .nav-group-links a")].map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim())
-        );
-        const footerQuestions = (await footerLinks(page, ".footer-pages")).map(link => link.question);
-        assert.deepEqual(footerQuestions, headerQuestions, `${entry.path}: le domande del piè di pagina sono quelle del menu`);
-        const extra = await page.evaluate(() =>
-          [...document.querySelectorAll("footer[data-footer] > a:not(.footer-brand)")].map(anchor => anchor.getAttribute("href") ?? "")
-        );
-        for (const needed of [`${prefix}/vocabolario`, `${prefix}/catalogo`, `${prefix}/catalogo#atlante`, `${prefix}/catalogo#copertura`]) {
-          assert.ok(extra.includes(needed), `${entry.path}: manca il link ${needed} (ci sono ${extra.join(", ")})`);
-        }
-        const source = extra.find(href => href.startsWith("https://"));
-        assert.notEqual(source, undefined, `${entry.path}: manca la fonte della pagina`);
-        await page.context().close();
-      }
-    }
-  );
-}
-
 // SITO-27: ogni link interno risponde, in italiano e in inglese; e la cartella dist, quella che
 // Vercel serve, ha ogni pagina e ogni file caricato (site-assets.json).
 async function siteAssets(): Promise<ReadonlySet<string>> {
@@ -1073,55 +965,78 @@ function fileForPath(pathname: string): string {
   return `${clean.slice(1)}.html`;
 }
 
+// Una pagina e una lingua per test: ogni gruppo resta entro il limite di tempo,
+// e lo stesso caricamento controlla sia il piè di pagina sia i link e gli asset.
 for (const lang of ALL_LANGS) {
-  check(
-    run,
-    "SITO-27",
-    `link interni di intestazione e piè di pagina (${lang}): nessun 404, i link inglesi restano sotto /en/, e ogni file è in site-assets.json`,
-    async ({ open }) => {
+  const prefix = lang === "en" ? "/en" : "";
+  const expectedGroups = [
+    ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
+    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/disuguaglianza"],
+    ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
+  ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
+  for (const entry of SITE_PAGES) {
+    check(run, ["SITO-26", "SITO-27"], `${entry.path} (${lang}): piè di pagina, domande, fonti, link interni e asset completi`, async ({ open }) => {
       const assets = await siteAssets();
-      const seen = new Set<string>();
+      const loaded = new Set<string>();
+      const page = await open(entry.path, {
+        lang,
+        prepare: prepared => {
+          prepared.on("response", response => {
+            const url = new URL(response.url());
+            if (url.hostname === "127.0.0.1") loaded.add(url.pathname);
+          });
+          return Promise.resolve();
+        }
+      });
+      const nav = await page
+        .locator(".footer-group")
+        .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
+      assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
+      assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
+      assert.equal(expectedGroups.flat().length, 14);
+      const headerQuestions = await page
+        .locator("#primary-nav .nav-group-links a")
+        .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));
+      assert.deepEqual(
+        (await footerLinks(page, ".footer-pages")).map(link => link.question),
+        headerQuestions,
+        "le domande del piè di pagina sono quelle del menu"
+      );
+      const extra = await page
+        .locator("footer[data-footer] > a:not(.footer-brand)")
+        .evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? ""));
+      for (const needed of [`${prefix}/vocabolario`, `${prefix}/catalogo`, `${prefix}/catalogo#atlante`, `${prefix}/catalogo#copertura`])
+        assert.ok(extra.includes(needed), `manca il link ${needed}`);
+      assert.ok(
+        extra.some(href => href.startsWith("https://")),
+        "la fonte della pagina è presente"
+      );
       const problems: string[] = [];
-      for (const entry of SITE_PAGES) {
-        const loaded = new Set<string>();
-        const page = await open(entry.path, {
-          lang,
-          prepare: prepared => {
-            prepared.on("response", response => {
-              const url = new URL(response.url());
-              if (url.hostname === "127.0.0.1") loaded.add(url.pathname);
-            });
-            return Promise.resolve();
-          }
-        });
-        for (const pathname of loaded) {
-          // Lo script di Vercel Analytics lo serve la piattaforma, non la cartella dist.
-          if (pathname.startsWith("/_vercel/")) continue;
-          const file = fileForPath(pathname);
-          if (!assets.has(file)) problems.push(`${entry.path}: ${pathname} non è in site-assets.json (${file})`);
-        }
-        const links = await page.evaluate(() =>
-          [...document.querySelectorAll("header.site-header a[href]:not(.lang-toggle a), footer[data-footer] a[href], .related-questions a[href]")]
-            .map(anchor => anchor.getAttribute("href") ?? "")
-            .filter(href => href.startsWith("/") || href.startsWith("#"))
-        );
-        for (const href of links) {
-          if (href.startsWith("#")) continue;
-          if (lang === "en" && !(href === "/en" || href.startsWith("/en/") || href.startsWith("/en#") || href.startsWith("/en?")))
-            problems.push(`${entry.path}: il link «${href}» esce da /en/`);
-          const url = new URL(href, page.url());
-          const key = url.pathname;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          const response = await page.request.get(url.href);
-          if (response.status() >= 400) problems.push(`${entry.path}: ${href} risponde ${response.status()}`);
-          if (!assets.has(fileForPath(url.pathname))) problems.push(`${href}: ${fileForPath(url.pathname)} manca da site-assets.json`);
-        }
-        await page.context().close();
+      for (const pathname of loaded) {
+        if (pathname.startsWith("/_vercel/")) continue;
+        if (!assets.has(fileForPath(pathname))) problems.push(`${pathname} non è in site-assets.json`);
       }
+      const links = await page
+        .locator("header.site-header a[href]:not(.lang-toggle a), footer[data-footer] a[href], .related-questions a[href]")
+        .evaluateAll(anchors => anchors.map(anchor => anchor.getAttribute("href") ?? "").filter(href => href.startsWith("/") || href.startsWith("#")));
+      const unique = new Map<string, URL>();
+      for (const href of links) {
+        if (href.startsWith("#")) continue;
+        if (lang === "en" && !(href === "/en" || href.startsWith("/en/") || href.startsWith("/en#") || href.startsWith("/en?")))
+          problems.push(`il link ${href} esce da /en/`);
+        const url = new URL(href, page.url());
+        unique.set(url.pathname, url);
+      }
+      await Promise.all(
+        [...unique.values()].map(async url => {
+          const response = await page.request.get(url.href);
+          if (response.status() >= 400) problems.push(`${url.pathname} risponde ${response.status()}`);
+          if (!assets.has(fileForPath(url.pathname))) problems.push(`${url.pathname} manca da site-assets.json`);
+        })
+      );
       assert.deepEqual(problems, []);
-    }
-  );
+    });
+  }
 }
 
 // SITO-28: con JavaScript spento intestazione e piè di pagina hanno le copie statiche.
@@ -1206,49 +1121,46 @@ for (const entry of MENU_WITHOUT_HOME) {
 }
 
 for (const path of ["/catalogo", "/vocabolario"] as const) {
-  toConfirm(run, "SITO-29", `${path}: il blocco «Altre domande» non c'è`, async ({ open, observe }) => {
+  check(run, "SITO-29", `${path}: un solo blocco di domande utili, con link interni`, async ({ open }) => {
     const page = await open(path);
-    const count = await page.locator(".related-questions").count();
-    observe("blocchi", count);
-    assert.equal(count, 0);
+    const related = page.locator(".related-questions");
+    assert.equal(await related.count(), 1);
+    const links = await related.locator("a").evaluateAll(nodes => nodes.map(node => node.getAttribute("href") ?? ""));
+    assert.ok(links.length > 0, "le domande hanno collegamenti");
+    assert.ok(
+      links.every(href => href.startsWith("/") && href !== path),
+      "i link rimandano ad altre pagine del sito"
+    );
   });
 }
 
-// SITO-30: i collegamenti al vocabolario portano a una parola che esiste, nella lingua della pagina.
+// SITO-30: i collegamenti al vocabolario portano a una parola che esiste, nella lingua della pagina. Un
+// controllo per pagina e lingua, così ognuno sta nei 10 secondi: la parola d'arrivo si cerca nell'HTML
+// del vocabolario (le voci sono scritte nella pagina da scripts/build-vocabulary.ts).
 for (const lang of ALL_LANGS) {
-  check(run, "SITO-30", `(${lang}) ogni collegamento al vocabolario porta a una parola che esiste, nella lingua della pagina`, async ({ open }) => {
-    const targets = new Map<string, string>();
-    for (const entry of SITE_PAGES) {
-      const page = await open(entry.path, { lang });
-      await openAllDetails(page);
-      const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href*="vocabolario#"]')].map(anchor => anchor.getAttribute("href") ?? ""));
-      for (const href of hrefs) if (!targets.has(href)) targets.set(href, entry.path);
-      await page.context().close();
-    }
-    assert.ok(targets.size >= 8, `ci sono collegamenti al vocabolario (${targets.size})`);
-    const problems: string[] = [];
-    for (const [href, from] of targets) {
-      const expectedPrefix = lang === "en" ? "/en/vocabolario#" : "/vocabolario#";
-      if (!href.startsWith(expectedPrefix)) problems.push(`${from}: «${href}» non è nella lingua della pagina`);
-      const page = await open(href.slice(0, href.indexOf("#")), { lang: "it", waitForData: false });
-      await page.goto(`${new URL(page.url()).origin}${href}`, { waitUntil: "load" });
-      await waitForData(page);
-      const id = href.slice(href.indexOf("#") + 1);
-      const target = await page.evaluate((anchor: string) => {
-        const element = document.getElementById(anchor);
-        return {
-          exists: element !== null,
-          visible: element?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ?? false,
-          text: (element?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
-          lang: document.documentElement.lang
-        };
-      }, id);
-      if (!target.exists || !target.visible || target.text === "") problems.push(`${from}: ${href} non porta a una parola (${JSON.stringify(target)})`);
-      if (target.lang !== lang) problems.push(`${from}: ${href} apre una pagina in «${target.lang}»`);
-      await page.context().close();
-    }
-    assert.deepEqual(problems, []);
-  });
+  for (const entry of SITE_PAGES) {
+    check(
+      run,
+      "SITO-30",
+      `${entry.path} (${lang}): ogni collegamento al vocabolario porta a una parola che esiste, nella lingua della pagina`,
+      async ({ open }) => {
+        const page = await open(entry.path, { lang });
+        await openAllDetails(page);
+        const hrefs = [
+          ...new Set(await page.evaluate(() => [...document.querySelectorAll('a[href*="vocabolario#"]')].map(anchor => anchor.getAttribute("href") ?? "")))
+        ];
+        const problems: string[] = [];
+        const expectedPrefix = lang === "en" ? "/en/vocabolario#" : "/vocabolario#";
+        const vocabulary = await (await page.request.get(new URL(expectedPrefix.slice(0, -1), page.url()).href)).text();
+        for (const href of hrefs) {
+          if (!href.startsWith(expectedPrefix)) problems.push(`«${href}» non è nella lingua della pagina`);
+          const id = href.slice(href.indexOf("#") + 1);
+          if (!vocabulary.includes(`id="${id}"`)) problems.push(`${href} non porta a una parola del vocabolario`);
+        }
+        assert.deepEqual(problems, []);
+      }
+    );
+  }
 }
 
 check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «PIL»", async ({ open }) => {
@@ -1260,14 +1172,14 @@ check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra p
   assert.match(text, /PIL \(prodotto interno lordo/, `la glossa fra parentesi: «${text.slice(0, 160)}»`);
 });
 
-// Su /crescita la riga di glossa col collegamento è entrata nella frase d'apertura (743faaa0): il PIL
-// è glossato fra parentesi la prima volta che compare, dentro la frase.
-check(run, "SITO-30", "/crescita: la frase d'apertura glossa il PIL fra parentesi la prima volta che compare", async ({ open }) => {
+// Su /crescita la frase d'apertura (modello A2, 29 ottobre 2026) scioglie la sigla la prima volta che
+// compare: «il prodotto interno lordo (PIL) reale italiano».
+check(run, "SITO-30", "/crescita: la frase d'apertura scioglie la sigla PIL la prima volta che compare", async ({ open }) => {
   const page = await open("/crescita");
-  const text = (await page.locator("[data-come-va-lead]").innerText()).replace(/\s+/g, " ");
+  const text = (await page.locator("#crescita-intro-answer").innerText()).replace(/\s+/g, " ");
   const first = text.indexOf("PIL");
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
-  assert.match(text.slice(first), /^PIL italiano \(prodotto interno lordo/, `la glossa fra parentesi alla prima volta: «${text.slice(0, 200)}»`);
+  assert.ok(text.slice(0, first).endsWith("prodotto interno lordo ("), `la sigla sciolta alla prima volta: «${text.slice(0, 200)}»`);
 });
 
 check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {

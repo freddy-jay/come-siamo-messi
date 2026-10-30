@@ -1,0 +1,263 @@
+[
+  {
+    "id": 1,
+    "page": "crescita",
+    "anchor": "governi",
+    "resolution": {
+      "it": "Tabella sostituita con schede cronologiche, barre con zero centrale e scala comune, periodo e durata visibili. Scelta dell’Arena governi.",
+      "en": "Table replaced by chronological cards, centred bars with a common scale, visible periods and durations. Government Arena selection."
+    }
+  },
+  {
+    "id": 2,
+    "page": "debito-pubblico",
+    "anchor": "interest",
+    "resolution": {
+      "it": "Nota visibile su perimetro e contabilità. Corretto il dato Stato: 104,8 miliardi sono autorizzazioni per interessi e oneri finanziari, non pagamenti da confrontare con il costo PA Eurostat.",
+      "en": "Visible scope/accounting note. State €104.8bn corrected to interest and financial-charge authorizations, rather than payments comparable with Eurostat government interest."
+    }
+  },
+  {
+    "id": 3,
+    "page": "disuguaglianza",
+    "anchor": "distanza",
+    "resolution": {
+      "it": "S80 e S20 spiegati: redditi complessivi del quinto più ricco e di quello più povero, non singoli percentili.",
+      "en": "S80 and S20 explained as total income of the richest and poorest fifths, not individual percentiles."
+    }
+  },
+  {
+    "id": 4,
+    "page": "disuguaglianza",
+    "anchor": "storia",
+    "resolution": {
+      "it": "Aggiunte le medie stimate dei due quinti: entrambe aumentano in euro correnti dal reddito 2013 al 2024, quella del quinto inferiore più rapidamente. Formula e limiti visibili.",
+      "en": "Added estimated means for both fifths: both rise in current euros from income year 2013 to 2024; the lower fifth rises faster. Formula and limitations are visible."
+    }
+  },
+  {
+    "id": 5,
+    "page": "disuguaglianza",
+    "anchor": "quinti",
+    "resolution": {
+      "it": "Spiegati reddito disponibile equivalente e normalizzazione: i 100 euro rappresentano tutto il reddito, non quanto riceve ogni persona.",
+      "en": "Explained equivalised disposable income and normalization: €100 represents total income, not each person’s receipt."
+    }
+  },
+  {
+    "id": 6,
+    "page": "europa",
+    "anchor": "functions",
+    "resolution": {
+      "it": "Differenze con l’UE rappresentate da barre divergenti, zero centrale, segni e asse numerico.",
+      "en": "EU differences shown with diverging bars, a central zero, signs and a numeric axis."
+    }
+  },
+  {
+    "id": 7,
+    "page": "in-un-grafico",
+    "anchor": "pil",
+    "resolution": {
+      "it": "Decisione proposta resa esplicita: accorpare i confronti alle pagine di destinazione e ritirare la pagina autonoma dopo l’integrazione. Il mockup spiega destinazioni e limite di confrontabilità.",
+      "en": "Proposal made explicit: merge comparisons into their destination pages and retire the standalone page after integration. Destinations and comparability limits are stated."
+    }
+  },
+  {
+    "id": 8,
+    "page": "lavoro",
+    "anchor": "history",
+    "resolution": {
+      "it": "Il dato grande è ora +5,8 punti percentuali rispetto al 2009, invece della ripetizione dell’ultimo tasso.",
+      "en": "Headline now shows a 5.8 percentage-point increase since 2009, instead of repeating the latest rate."
+    }
+  },
+  {
+    "id": 9,
+    "page": "le-mie-tasse",
+    "anchor": "rapporto",
+    "resolution": {
+      "it": "Le fasce statistiche sono distinte dagli scaglioni di legge. Spiegato il rapporto fra imposta e reddito della fascia.",
+      "en": "Statistical income bands distinguished from statutory brackets. Band tax/income ratio explained."
+    }
+  },
+  {
+    "id": 10,
+    "page": "le-mie-tasse",
+    "anchor": "classe",
+    "resolution": {
+      "it": "Pagina riscritta: peso complessivo IRPEF, differenze per reddito, quote dei contribuenti e dell’imposta, confronto facoltativo nella propria classe.",
+      "en": "Page rewritten: overall IRPEF burden, differences by income, taxpayer/tax shares, optional own-class comparison."
+    }
+  },
+  {
+    "id": 11,
+    "page": "pensioni",
+    "anchor": "persone",
+    "resolution": {
+      "it": "Aggiunto confronto Eurostat 2024 Italia, Francia, Germania e Spagna per 100 occupati di 15–64 anni. Conteggi, perimetri, flags e limite sul finanziamento dichiarati.",
+      "en": "Added a 2024 Eurostat comparison for Italy, France, Germany and Spain per 100 employed people aged 15–64. Counts, scopes, flags and financing caveat declared."
+    }
+  },
+  {
+    "id": 12,
+    "page": "pressione-fiscale",
+    "anchor": "paesi",
+    "resolution": {
+      "it": "Standard Arena applicato ai confronti: asse comune visibile, righe più compatte, valori in colonna, riferimento UE dove pertinente. Le storie restano linee.",
+      "en": "Arena comparison standard applied: visible common axis, more compact rows, separate value column and EU reference where relevant. Histories remain lines."
+    }
+  },
+  {
+    "id": 13,
+    "page": "pressione-fiscale",
+    "anchor": "governi",
+    "resolution": {
+      "it": "Stessa famiglia di schede dei governi scelta per Crescita: durata, valori, variazione in punti e zero comune.",
+      "en": "Same government-card family selected for Growth: duration, values, point change and common zero."
+    }
+  },
+  {
+    "id": 14,
+    "page": "pressione-fiscale",
+    "anchor": "imprese",
+    "resolution": {
+      "it": "Aggiunte imposte sui redditi delle società in % PIL: Italia 2,7%, UE-27 3,1% nel 2024. Specificato che non sono tutti i prelievi sulle imprese.",
+      "en": "Added corporate income tax revenue as % GDP: Italy 2.7%, EU-27 3.1% in 2024. Clarified that this is not all business taxation."
+    }
+  },
+  {
+    "id": 15,
+    "page": "previsto-e-speso",
+    "anchor": "categories",
+    "resolution": {
+      "it": "Grafico in entrambi i versi: pagato meno bilancio iniziale. Distinte le variazioni dell’anno dal tetto definitivo; tabella con iniziale, definitivo e pagato.",
+      "en": "Two-sided chart: paid minus initial budget. Annual amendments distinguished from the final ceiling; initial/final/paid table retained."
+    }
+  },
+  {
+    "id": 16,
+    "page": "previsto-e-speso",
+    "anchor": "tax-collection",
+    "resolution": {
+      "it": "Aggiunta scomposizione verificata per 13 tipologie di imposta dal CSV BDAP: IVA e IRPEF sotto il previsto, altre sopra. I totali tornano allo snapshot.",
+      "en": "Added verified 13-tax-type breakdown from BDAP CSV: VAT and personal income tax below forecast, others above. Totals reconcile to the snapshot."
+    }
+  },
+  {
+    "id": 17,
+    "page": "redditi",
+    "anchor": "apertura",
+    "resolution": {
+      "it": "Percentuale e denominatore espliciti: 47,1% dei contribuenti fino a 20.000 euro, meno della metà.",
+      "en": "Percentage and denominator explicit: 47.1% of taxpayers up to €20,000, less than half."
+    }
+  },
+  {
+    "id": 18,
+    "page": "redditi",
+    "anchor": "apertura",
+    "resolution": {
+      "it": "Apertura con tutte e cinque le fasce disgiunte, eliminato il solo confronto sotto/sopra 20.000 euro.",
+      "en": "Opening shows all five disjoint bands; the two-part below/above €20,000 chart is removed."
+    }
+  },
+  {
+    "id": 19,
+    "page": "redditi",
+    "anchor": "apertura",
+    "resolution": {
+      "it": "La distribuzione è ora il primo passaggio della pagina, senza una scheda precedente duplicata.",
+      "en": "Distribution is now the first step, without a preceding duplicate card."
+    }
+  },
+  {
+    "id": 20,
+    "page": "redditi",
+    "anchor": "posizione",
+    "resolution": {
+      "it": "Rimosse le barre delle soglie: rimane la ricerca della classe ufficiale, con input facoltativo e dettagli scaricabili.",
+      "en": "Threshold bars removed: optional official-class lookup and downloadable details remain."
+    }
+  },
+  {
+    "id": 21,
+    "page": "redditi",
+    "anchor": "eta",
+    "resolution": {
+      "it": "Rappresentazione con P10/P90, quartili e mediana come intervalli di classe. Medie ricavate dagli importi MEF solo per le due età con dati completi. Minimo/massimo non inventati.",
+      "en": "Class-interval P10/P90, quartiles and median shown. Means computed from MEF amounts only for two complete age groups. Minima/maxima are not invented."
+    }
+  },
+  {
+    "id": 22,
+    "page": "regioni",
+    "anchor": "residual",
+    "resolution": {
+      "it": "Tutti i 21 territori nel grafico, ordinati, senza nascondere le altre regioni nel dettaglio.",
+      "en": "All 21 territories displayed in order, rather than hiding remaining regions in details."
+    }
+  },
+  {
+    "id": 23,
+    "page": "regioni",
+    "anchor": "residual",
+    "resolution": {
+      "it": "Residuo spiegato prima del grafico: entrate meno spese attribuite al territorio, qui esclusi gli interessi. Segni e limiti espliciti.",
+      "en": "Residual explained before the chart: attributed revenue minus spending, here excluding interest. Signs and limits explicit."
+    }
+  },
+  {
+    "id": 24,
+    "page": "ricchezza",
+    "anchor": "mediana",
+    "resolution": {
+      "it": "Eliminato “metà classifica”; mediana spiegata come valore centrale dei patrimoni ordinati.",
+      "en": "Removed “middle-ranked”; median explained as the central value of ordered wealth amounts."
+    }
+  },
+  {
+    "id": 25,
+    "page": "ricchezza",
+    "anchor": "mediana",
+    "resolution": {
+      "it": "Sostituito il grafico a due punti con lo schema concettuale di mediana e media scelto da Arena, senza una distribuzione inventata.",
+      "en": "Two-point chart replaced with Arena’s conceptual median/mean diagram, without an invented distribution."
+    }
+  },
+  {
+    "id": 26,
+    "page": "ricchezza",
+    "anchor": "concentrazione",
+    "resolution": {
+      "it": "Domanda semplificata: “Quanto patrimonio ha il 10% più ricco?”.",
+      "en": "Question simplified to “How much wealth does the richest 10% hold?”."
+    }
+  },
+  {
+    "id": 27,
+    "page": "viaggio-di-un-euro",
+    "anchor": "journey",
+    "resolution": {
+      "it": "Waterfall da 100 a 45 euro, con trattenute in sequenza e importo restante a ogni passaggio.",
+      "en": "Waterfall from €100 to €45, showing deductions sequentially and the remaining amount at each step."
+    }
+  },
+  {
+    "id": 28,
+    "page": "viaggio-di-un-euro",
+    "anchor": "assumptions",
+    "resolution": {
+      "it": "Esplicitati single senza figli, salario lordo annuo 40.056 euro e costo azienda 52.905,96 euro; spiegato il paniere medio.",
+      "en": "Made explicit: single/no children, annual gross pay €40,056, employer cost €52,905.96; average basket explained."
+    }
+  },
+  {
+    "id": 29,
+    "page": "viaggio-di-un-euro",
+    "anchor": "baskets",
+    "resolution": {
+      "it": "Panieri ordinati per valore dei beni ottenibili ogni 100 euro di costo del lavoro, dal più alto al più basso.",
+      "en": "Baskets ordered by goods value obtainable per €100 labour cost, highest to lowest."
+    }
+  }
+]

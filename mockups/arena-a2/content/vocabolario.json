@@ -1,0 +1,910 @@
+{
+  "id": "vocabolario",
+  "label": {
+    "it": "Vocabolario",
+    "en": "Glossary"
+  },
+  "group": {
+    "it": "Fonti e metodo",
+    "en": "Sources and methods"
+  },
+  "lead": {
+    "it": "«Accertato» è il diritto maturato dallo Stato a incassare una somma; non significa che quei soldi siano già arrivati.",
+    "en": "“Accertato” means the state has acquired the right to collect an amount; it does not mean the money has already arrived."
+  },
+  "related": [
+    "catalogo",
+    "pressione-fiscale",
+    "viaggio-di-un-euro"
+  ],
+  "sections": [
+    {
+      "key": "meaning",
+      "question": {
+        "it": "Che cosa significa questa parola?",
+        "en": "What does this word mean?"
+      },
+      "answer": {
+        "it": "Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.",
+        "en": "The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast."
+      },
+      "figure": {
+        "it": "Accertato",
+        "en": "Accertato"
+      },
+      "unit": {
+        "it": "parola di bilancio",
+        "en": "public-finance term"
+      },
+      "bridge": {
+        "it": "Dopo l’accertamento, la somma può essere riscossa.",
+        "en": "After it is assessed, the amount may be collected."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#accertato",
+      "method": {
+        "it": "Definizione redatta dal portale seguendo l’uso della Ragioneria Generale dello Stato; la formulazione non è una citazione letterale.",
+        "en": "Definition written by the portal following usage by the Ragioneria Generale dello Stato; this wording is not a verbatim quotation."
+      },
+      "chart": {
+        "kind": "definition",
+        "items": [
+          {
+            "term": {
+              "it": "Nome ufficiale",
+              "en": "Official name"
+            },
+            "description": {
+              "it": "accertamenti",
+              "en": "accertamenti"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "steps",
+      "question": {
+        "it": "Un esempio concreto",
+        "en": "A concrete example"
+      },
+      "answer": {
+        "it": "Da una dichiarazione risulta un’imposta dovuta. Il diritto a incassarla può essere accertato prima che arrivi il pagamento.",
+        "en": "A tax return shows that tax is owed. The right to collect it can be assessed before payment arrives."
+      },
+      "figure": {
+        "it": "Un diritto a incassare",
+        "en": "A right to collect"
+      },
+      "unit": {
+        "it": "esempio illustrativo, senza importi inventati",
+        "en": "illustrative example, without invented amounts"
+      },
+      "bridge": {
+        "it": "Le spese hanno parole diverse per autorizzare, impegnare e pagare.",
+        "en": "Spending uses different terms for authorization, commitment and payment."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#riscosso",
+      "method": {
+        "it": "La sequenza descrive fasi contabili. Non sono importi numerici e non implica che ogni passaggio avvenga nello stesso anno.",
+        "en": "The sequence describes accounting stages. It is not a set of amounts and does not imply that every stage occurs in the same year."
+      },
+      "chart": {
+        "kind": "definition",
+        "items": [
+          {
+            "term": {
+              "it": "Accertato ≠ riscosso",
+              "en": "Accertato ≠ riscosso"
+            },
+            "description": {
+              "it": "La somma dovuta e quella già incassata descrivono due momenti diversi.",
+              "en": "The amount owed and the amount already collected describe different stages."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "spending",
+      "question": {
+        "it": "Dove lo incontro e qual è la fonte?",
+        "en": "Where do I encounter it, and what is the source?"
+      },
+      "answer": {
+        "it": "La parola compare in Previsto e speso. La definizione segue l’uso della Ragioneria Generale dello Stato: il testo semplice è del portale.",
+        "en": "The term appears in Authorized and paid. The definition follows usage by the Ragioneria Generale dello Stato: the plain wording is written by the portal."
+      },
+      "figure": {
+        "it": "Parola → pagina → fonte",
+        "en": "Term → page → source"
+      },
+      "unit": {
+        "it": "collegamenti per controllare",
+        "en": "links for checking"
+      },
+      "bridge": {
+        "it": "Il nome ufficiale della voce e la fonte aiutano a interpretare i numeri.",
+        "en": "The official item name and source help readers interpret the figures."
+      },
+      "source": "Ragioneria Generale dello Stato",
+      "sourceUrl": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html",
+      "sourcePath": "src/site/vocabolario.ts#impegno",
+      "method": {
+        "it": "Le definizioni seguono la contabilità pubblica; una spesa autorizzata non è automaticamente pagata.",
+        "en": "The definitions follow public accounting; authorized spending is not automatically paid."
+      },
+      "chart": {
+        "kind": "table",
+        "columns": [
+          {
+            "it": "Collegamento",
+            "en": "Link"
+          },
+          {
+            "it": "Dove porta",
+            "en": "Destination"
+          }
+        ],
+        "rows": [
+          {
+            "label": {
+              "it": "La pagina",
+              "en": "The page"
+            },
+            "cells": [
+              {
+                "it": "Previsto e speso",
+                "en": "Authorized and paid",
+                "url": "previsto-e-speso.html"
+              }
+            ]
+          },
+          {
+            "label": {
+              "it": "La fonte",
+              "en": "The source"
+            },
+            "cells": [
+              {
+                "it": "Ragioneria Generale dello Stato",
+                "en": "Ragioneria Generale dello Stato",
+                "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=accertamento"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "glossaryEntries": {
+    "it": [
+      {
+        "id": "previsione-definitiva",
+        "group": "bilancio",
+        "term": "Previsione definitiva",
+        "official": "previsione definitiva di competenza",
+        "definition": "Il bilancio dello Stato come risulta a fine anno: la legge di bilancio più le modifiche decise durante l’anno. Per le spese è un tetto, per le entrate una stima: sul sito sono le «spese autorizzate» e le «entrate previste», non soldi già pagati o incassati.",
+        "pages": [
+          "/#conti",
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=previsioni%20definitive"
+        },
+        "example": null
+      },
+      {
+        "id": "saldo-netto-da-finanziare",
+        "group": "bilancio",
+        "term": "Saldo netto da finanziare",
+        "official": "saldo netto da finanziare",
+        "definition": "Entrate finali meno spese finali, cioè senza i prestiti che lo Stato accende o rimborsa. Quando è negativo il sito lo chiama «da finanziare»: la parte delle spese autorizzate non coperta dalle entrate previste, che non è automaticamente nuovo debito.",
+        "pages": [
+          "/#conti",
+          "/debito-pubblico"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=saldo%20netto%20da%20finanziare"
+        },
+        "example": null
+      },
+      {
+        "id": "missione",
+        "group": "bilancio",
+        "term": "Missione",
+        "official": "missione",
+        "definition": "Una delle grandi voci in cui il bilancio dello Stato divide la spesa secondo lo scopo: istruzione, difesa, pensioni, debito. Sul sito i nomi delle missioni sono riscritti in italiano corrente; quello ufficiale compare quando apri la voce.",
+        "pages": [
+          "/le-mie-tasse",
+          "/#conti"
+        ],
+        "source": {
+          "publisher": "normattiva",
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2009-12-31;196~art21"
+        },
+        "example": null
+      },
+      {
+        "id": "impegno",
+        "group": "bilancio",
+        "term": "Impegno",
+        "official": "impegno",
+        "definition": "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=impegno"
+        },
+        "example": null
+      },
+      {
+        "id": "pagato",
+        "group": "bilancio",
+        "term": "Pagato",
+        "official": "pagamenti",
+        "definition": "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=contabilit%C3%A0%20finanziaria"
+        },
+        "example": null
+      },
+      {
+        "id": "accertato",
+        "group": "bilancio",
+        "term": "Accertato",
+        "official": "accertamenti",
+        "definition": "Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=accertamento"
+        },
+        "example": null
+      },
+      {
+        "id": "riscosso",
+        "group": "bilancio",
+        "term": "Riscosso",
+        "official": "riscossioni",
+        "definition": "Il secondo passo: la somma accertata viene incassata davvero. Quello che resta da riscuotere non è per forza evasione: contano i tempi e le regole con cui si registrano le entrate.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=riscossione"
+        },
+        "example": null
+      },
+      {
+        "id": "versato",
+        "group": "bilancio",
+        "term": "Versato",
+        "official": "versamenti",
+        "definition": "L’ultimo passo: i soldi riscossi arrivano in Tesoreria, il conto dello Stato presso la Banca d’Italia. Fra riscosso e versato c’è quello che è già stato incassato ma è ancora per strada.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=versamento"
+        },
+        "example": "collection"
+      },
+      {
+        "id": "irpef",
+        "group": "tasse",
+        "term": "IRPEF",
+        "official": "IRPEF",
+        "definition": "L’imposta sul reddito delle persone fisiche, la principale imposta sui redditi individuali. Si paga a scaglioni su stipendi, pensioni e altri redditi: l’aliquota più alta vale solo per la parte di reddito sopra ogni soglia.",
+        "pages": [
+          "/le-mie-tasse",
+          "/redditi"
+        ],
+        "source": {
+          "publisher": "agenzia-entrate",
+          "url": "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef"
+        },
+        "example": "irpef"
+      },
+      {
+        "id": "scaglione",
+        "group": "tasse",
+        "term": "Scaglione",
+        "official": "scaglione",
+        "definition": "Una fascia di reddito con la sua aliquota IRPEF, che vale solo per la parte di reddito dentro quella fascia. Dal 2026: 23% fino a 28.000 €, 33% da 28.000 € a 50.000 €, 43% oltre 50.000 €.",
+        "pages": [
+          "/le-mie-tasse"
+        ],
+        "source": {
+          "publisher": "agenzia-entrate",
+          "url": "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef"
+        },
+        "example": null
+      },
+      {
+        "id": "contributi-sociali",
+        "group": "tasse",
+        "term": "Contributi sociali",
+        "official": "contributi sociali",
+        "definition": "I soldi che lavoratori, datori di lavoro e autonomi versano per pensioni e altre tutele, come malattia e disoccupazione. Vanno agli enti di previdenza come l’INPS, non al bilancio dello Stato, ma contano nella pressione fiscale.",
+        "pages": [
+          "/le-mie-tasse",
+          "/pensioni",
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions"
+        },
+        "example": null
+      },
+      {
+        "id": "pressione-fiscale",
+        "group": "tasse",
+        "term": "Pressione fiscale",
+        "official": "pressione fiscale",
+        "definition": "Tutte le tasse e i contributi sociali incassati in un anno dalle amministrazioni pubbliche, divisi per il PIL. Dice quanta parte del reddito del paese passa dal fisco, non quanto paga una singola persona.",
+        "pages": [
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm"
+        },
+        "example": null
+      },
+      {
+        "id": "residuo-fiscale",
+        "group": "tasse",
+        "term": "Residuo fiscale",
+        "official": "residuo fiscale",
+        "definition": "Quanto un territorio versa in tasse e contributi meno quanto riceve in spesa pubblica, nello stesso anno. I Conti Pubblici Territoriali pubblicano entrate e spese per regione; la differenza la calcola il portale.",
+        "pages": [
+          "/regioni"
+        ],
+        "source": {
+          "publisher": "cpt",
+          "url": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/"
+        },
+        "example": null
+      },
+      {
+        "id": "debito-pubblico",
+        "group": "debito",
+        "term": "Debito pubblico",
+        "official": "debito pubblico",
+        "definition": "Quanto le amministrazioni pubbliche (Stato, enti locali, enti di previdenza) devono ancora restituire a chi ha prestato loro i soldi, senza contare i prestiti fra di loro. È il debito misurato con le regole europee, spesso in rapporto al PIL.",
+        "pages": [
+          "/debito-pubblico",
+          "/europa"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Government_debt"
+        },
+        "example": null
+      },
+      {
+        "id": "interessi",
+        "group": "debito",
+        "term": "Interessi",
+        "official": "interessi",
+        "definition": "Il costo dei prestiti: quello che lo Stato paga ogni anno a chi possiede i suoi titoli, come BTP e BOT, oltre a restituire la somma alla scadenza. È una spesa che non paga né servizi né investimenti.",
+        "pages": [
+          "/debito-pubblico",
+          "/le-mie-tasse"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Interest"
+        },
+        "example": null
+      },
+      {
+        "id": "pil",
+        "group": "debito",
+        "term": "PIL",
+        "official": "prodotto interno lordo (PIL)",
+        "definition": "Il prodotto interno lordo: il valore di tutti i beni e servizi prodotti in un paese in un anno. Serve da metro per confrontare debito e tasse fra paesi e fra anni diversi.",
+        "pages": [
+          "/crescita",
+          "/debito-pubblico",
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Gross_domestic_product_(GDP)"
+        },
+        "example": null
+      },
+      {
+        "id": "inflazione",
+        "group": "debito",
+        "term": "Inflazione",
+        "official": "inflazione",
+        "definition": "La crescita dei prezzi nel tempo: con gli stessi euro si comprano meno cose. Il sito la misura con l’indice ISTAT dei prezzi al consumo (NIC), che segue il paniere medio delle famiglie italiane.",
+        "pages": [
+          "/#conti",
+          "/pensioni",
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "istat",
+          "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/"
+        },
+        "example": "inflation"
+      },
+      {
+        "id": "rivalutato-a-oggi",
+        "group": "debito",
+        "term": "Rivalutato a oggi",
+        "official": "rivalutazione monetaria",
+        "definition": "Il pulsante «Rivalutato a oggi» riporta le cifre degli anni passati al valore dell’ultimo anno con l’indice ISTAT dei prezzi, per confrontare anni lontani. È un calcolo del portale: il dato della fonte resta quello «Come pubblicato».",
+        "pages": [
+          "/#conti",
+          "/pensioni",
+          "/debito-pubblico",
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "istat",
+          "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/"
+        },
+        "example": null
+      },
+      {
+        "id": "occupati",
+        "group": "debito",
+        "term": "Occupati, disoccupati, inattivi",
+        "official": "occupati, disoccupati, inattivi",
+        "definition": "Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente; disoccupato chi non lavora, cerca e potrebbe cominciare entro due settimane; inattivo chi non è né l’uno né l’altro.",
+        "pages": [
+          "/lavoro"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Employed_person_-_LFS"
+        },
+        "example": null
+      },
+      {
+        "id": "media",
+        "group": "famiglie",
+        "term": "Media",
+        "official": "media",
+        "definition": "Il totale diviso per il numero di famiglie, o di persone. Bastano pochi patrimoni molto grandi per tirarla su: per questo, con la ricchezza, la media sta molto sopra la mediana.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Average"
+        },
+        "example": null
+      },
+      {
+        "id": "mediana",
+        "group": "famiglie",
+        "term": "Mediana",
+        "official": "mediana",
+        "definition": "Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà sta sotto e metà sta sopra. Non cambia se i più ricchi diventano ancora più ricchi.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Median"
+        },
+        "example": "median"
+      },
+      {
+        "id": "decile",
+        "group": "famiglie",
+        "term": "Decile",
+        "official": "decile",
+        "definition": "Un decimo delle famiglie, messe in fila dalla meno alla più ricca: il primo decile è il 10% meno ricco, il decimo il 10% più ricco. Le soglie dicono quanto possiede la famiglia al confine fra un decile e l’altro.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "bancaditalia",
+          "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
+        },
+        "example": null
+      },
+      {
+        "id": "ricchezza-netta",
+        "group": "famiglie",
+        "term": "Ricchezza netta",
+        "official": "ricchezza netta",
+        "definition": "Tutto quello che una famiglia possiede, cioè case al valore di mercato, conti, titoli e quote di imprese, meno mutui e altri debiti. Sul sito si chiama anche patrimonio netto.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "bancaditalia",
+          "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
+        },
+        "example": null
+      }
+    ],
+    "en": [
+      {
+        "id": "previsione-definitiva",
+        "group": "bilancio",
+        "term": "Final forecast",
+        "official": "previsione definitiva di competenza",
+        "definition": "The State budget as it stands at year end: the budget law plus the changes decided during the year. For spending it is a ceiling, for revenue an estimate: on this site they are the “authorised spending” and the “expected revenue”, not money already paid or collected.",
+        "pages": [
+          "/#conti",
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=previsioni%20definitive"
+        },
+        "example": null
+      },
+      {
+        "id": "saldo-netto-da-finanziare",
+        "group": "bilancio",
+        "term": "Net balance to be financed",
+        "official": "saldo netto da finanziare",
+        "definition": "Final revenue minus final spending, that is leaving out the loans the State takes out or repays. When it is negative this site calls it “to be financed”: the part of authorised spending not covered by expected revenue, which is not automatically new debt.",
+        "pages": [
+          "/#conti",
+          "/debito-pubblico"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=saldo%20netto%20da%20finanziare"
+        },
+        "example": null
+      },
+      {
+        "id": "missione",
+        "group": "bilancio",
+        "term": "Mission",
+        "official": "missione",
+        "definition": "One of the broad headings into which the State budget divides spending by purpose: education, defence, pensions, debt. On this site mission names are rewritten in plain language; the official one appears when you open the item.",
+        "pages": [
+          "/le-mie-tasse",
+          "/#conti"
+        ],
+        "source": {
+          "publisher": "normattiva",
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2009-12-31;196~art21"
+        },
+        "example": null
+      },
+      {
+        "id": "impegno",
+        "group": "bilancio",
+        "term": "Commitment",
+        "official": "impegno",
+        "definition": "The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=impegno"
+        },
+        "example": null
+      },
+      {
+        "id": "pagato",
+        "group": "bilancio",
+        "term": "Paid",
+        "official": "pagamenti",
+        "definition": "The money that actually left the State’s coffers. This site’s “paid during the year” covers that year’s spending; what is paid on the residui (commitments from previous years not yet settled) is shown separately.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=contabilit%C3%A0%20finanziaria"
+        },
+        "example": null
+      },
+      {
+        "id": "accertato",
+        "group": "bilancio",
+        "term": "Assessed",
+        "official": "accertamenti",
+        "definition": "The first step of revenue: the State establishes that a sum is owed to it, by whom and how much. It is the right to collect accrued during the year, not yet the collection, and it can exceed the forecast.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=accertamento"
+        },
+        "example": null
+      },
+      {
+        "id": "riscosso",
+        "group": "bilancio",
+        "term": "Collected",
+        "official": "riscossioni",
+        "definition": "The second step: the assessed sum is actually collected. What remains to be collected is not necessarily evasion: timing and the rules for recording revenue matter.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=riscossione"
+        },
+        "example": null
+      },
+      {
+        "id": "versato",
+        "group": "bilancio",
+        "term": "Transferred",
+        "official": "versamenti",
+        "definition": "The last step: the collected money reaches the Treasury, the State’s account at the Banca d’Italia. Between collected and transferred lies what has already been cashed but is still on its way.",
+        "pages": [
+          "/previsto-e-speso"
+        ],
+        "source": {
+          "publisher": "rgs",
+          "url": "https://www.rgs.mef.gov.it/VERSIONE-I/supporto_e_contatti/supporto_al_cittadino/glossari/index.html?area=&glossario=versamento"
+        },
+        "example": "collection"
+      },
+      {
+        "id": "irpef",
+        "group": "tasse",
+        "term": "IRPEF",
+        "official": "IRPEF",
+        "definition": "The personal income tax, the main tax on individual incomes. It is paid in brackets on wages, pensions and other income: the higher rate applies only to the part of income above each threshold.",
+        "pages": [
+          "/le-mie-tasse",
+          "/redditi"
+        ],
+        "source": {
+          "publisher": "agenzia-entrate",
+          "url": "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef"
+        },
+        "example": "irpef"
+      },
+      {
+        "id": "scaglione",
+        "group": "tasse",
+        "term": "Tax bracket",
+        "official": "scaglione",
+        "definition": "A band of income with its IRPEF rate, which applies only to the part of income inside that band. Since 2026: 23% up to €28,000, 33% from €28,000 to €50,000, 43% above €50,000.",
+        "pages": [
+          "/le-mie-tasse"
+        ],
+        "source": {
+          "publisher": "agenzia-entrate",
+          "url": "https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef"
+        },
+        "example": null
+      },
+      {
+        "id": "contributi-sociali",
+        "group": "tasse",
+        "term": "Social contributions",
+        "official": "contributi sociali",
+        "definition": "The money employees, employers and the self-employed pay for pensions and other protection, such as sickness and unemployment. It goes to social security bodies such as INPS, not to the State budget, but it counts in the tax burden.",
+        "pages": [
+          "/le-mie-tasse",
+          "/pensioni",
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Social_contributions"
+        },
+        "example": null
+      },
+      {
+        "id": "pressione-fiscale",
+        "group": "tasse",
+        "term": "Tax burden",
+        "official": "pressione fiscale",
+        "definition": "All the taxes and social contributions collected in a year by general government, divided by GDP. It says how much of the country’s income passes through the tax system, not how much any one person pays.",
+        "pages": [
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_taxag_esms.htm"
+        },
+        "example": null
+      },
+      {
+        "id": "residuo-fiscale",
+        "group": "tasse",
+        "term": "Fiscal residual",
+        "official": "residuo fiscale",
+        "definition": "What a territory pays in taxes and contributions minus what it receives in public spending, in the same year. The Territorial Public Accounts publish revenue and spending by region; the difference is calculated by this portal.",
+        "pages": [
+          "/regioni"
+        ],
+        "source": {
+          "publisher": "cpt",
+          "url": "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/"
+        },
+        "example": null
+      },
+      {
+        "id": "debito-pubblico",
+        "group": "debito",
+        "term": "Public debt",
+        "official": "debito pubblico",
+        "definition": "What general government (the State, local authorities, social security bodies) still has to repay to those who lent it money, leaving out loans between them. It is debt measured under the European rules, often as a share of GDP.",
+        "pages": [
+          "/debito-pubblico",
+          "/europa"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Government_debt"
+        },
+        "example": null
+      },
+      {
+        "id": "interessi",
+        "group": "debito",
+        "term": "Interest",
+        "official": "interessi",
+        "definition": "The cost of borrowing: what the State pays every year to the holders of its bonds, such as BTPs and BOTs, on top of repaying the sum at maturity. It is spending that pays for neither services nor investment.",
+        "pages": [
+          "/debito-pubblico",
+          "/le-mie-tasse"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Interest"
+        },
+        "example": null
+      },
+      {
+        "id": "pil",
+        "group": "debito",
+        "term": "GDP",
+        "official": "prodotto interno lordo (PIL)",
+        "definition": "Gross domestic product: the value of all the goods and services produced in a country in a year. It is the yardstick for comparing debt and taxes across countries and years.",
+        "pages": [
+          "/crescita",
+          "/debito-pubblico",
+          "/pressione-fiscale"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Gross_domestic_product_(GDP)"
+        },
+        "example": null
+      },
+      {
+        "id": "inflazione",
+        "group": "debito",
+        "term": "Inflation",
+        "official": "inflazione",
+        "definition": "The rise in prices over time: the same euros buy fewer things. This site measures it with the ISTAT consumer price index (NIC), which follows the average basket of Italian households.",
+        "pages": [
+          "/#conti",
+          "/pensioni",
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "istat",
+          "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/"
+        },
+        "example": "inflation"
+      },
+      {
+        "id": "rivalutato-a-oggi",
+        "group": "debito",
+        "term": "In today’s euros",
+        "official": "rivalutazione monetaria",
+        "definition": "The “In today’s euros” button brings past years’ figures to the value of the latest year with the ISTAT price index, so that distant years can be compared. It is a portal calculation: the source figure remains the “As published” one.",
+        "pages": [
+          "/#conti",
+          "/pensioni",
+          "/debito-pubblico",
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "istat",
+          "url": "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/"
+        },
+        "example": null
+      },
+      {
+        "id": "occupati",
+        "group": "debito",
+        "term": "Employed, unemployed, inactive",
+        "official": "occupati, disoccupati, inattivi",
+        "definition": "Employed means having worked at least one hour in the survey week, or having a job and being only temporarily away from it; unemployed means not working, looking for work and able to start within two weeks; inactive means being neither.",
+        "pages": [
+          "/lavoro"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Employed_person_-_LFS"
+        },
+        "example": null
+      },
+      {
+        "id": "media",
+        "group": "famiglie",
+        "term": "Average",
+        "official": "media",
+        "definition": "The total divided by the number of households, or of people. A few very large fortunes are enough to pull it up: that is why, for wealth, the average sits well above the median.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Average"
+        },
+        "example": null
+      },
+      {
+        "id": "mediana",
+        "group": "famiglie",
+        "term": "Median",
+        "official": "mediana",
+        "definition": "The value of the household in the middle of the ranking: line up all households from the least to the most wealthy, and half are below it and half above. It does not change if the richest get even richer.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "eurostat",
+          "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Median"
+        },
+        "example": "median"
+      },
+      {
+        "id": "decile",
+        "group": "famiglie",
+        "term": "Decile",
+        "official": "decile",
+        "definition": "A tenth of households, lined up from the least to the most wealthy: the first decile is the least wealthy 10%, the tenth the wealthiest 10%. The thresholds say how much the household on the border between two deciles owns.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "bancaditalia",
+          "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
+        },
+        "example": null
+      },
+      {
+        "id": "ricchezza-netta",
+        "group": "famiglie",
+        "term": "Net wealth",
+        "official": "ricchezza netta",
+        "definition": "Everything a household owns, that is homes at market value, accounts, securities and stakes in businesses, minus mortgages and other debts. On this site it is also called net assets.",
+        "pages": [
+          "/ricchezza"
+        ],
+        "source": {
+          "publisher": "bancaditalia",
+          "url": "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html"
+        },
+        "example": null
+      }
+    ]
+  },
+  "editorialSource": "Sintesi editoriale proposta · synthesis.json/flow"
+}

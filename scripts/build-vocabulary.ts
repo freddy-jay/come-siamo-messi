@@ -1,4 +1,6 @@
-// Scrive le voci del vocabolario dentro public/vocabolario.html e public/en/vocabolario.html.
+// Scrive le voci del vocabolario dentro public/vocabolario.html e public/en/vocabolario.html, con
+// quello che nell'apertura A2 viene dal registro: la frase con i conteggi, l'indice delle parole e
+// la definizione della prima domanda. Il resto dell'apertura e delle tre domande è HTML statico.
 //
 // Le voci sono testo del portale e non dipendono da nessuno snapshot: se le disegnasse il
 // JavaScript, la pagina arriverebbe vuota, con il piè di pagina a metà schermo, e salterebbe di
@@ -18,6 +20,10 @@ export type VocabularyLanguage = "it" | "en";
 
 export const VOCABULARY_START = "<!-- vocabolario:inizio (scritto da scripts/build-vocabulary.ts) -->";
 export const VOCABULARY_END = "<!-- vocabolario:fine -->";
+export const INDEX_START = "<!-- indice:inizio (scritto da scripts/build-vocabulary.ts) -->";
+export const INDEX_END = "<!-- indice:fine -->";
+// La parola della prima domanda (consegna «Vocabolario»: #meaning → accertato).
+export const FEATURED_WORD = "accertato";
 
 // Lo stesso t`…` del sito: in inglese la chiave si cerca in en.ts, in italiano è l'identità.
 function translator(lang: VocabularyLanguage): Translate {
@@ -34,7 +40,7 @@ function translator(lang: VocabularyLanguage): Translate {
 // Le domande del sito sono il registro NAV_LINKS (con i gruppi di NAV_GROUPS), letto dal sorgente
 // come fa test/static-nav.test.ts: app/nav.ts in Node non si carica, e qui servono tutte e due le
 // lingue nello stesso processo.
-interface NavPage {
+export interface NavPage {
   readonly href: string;
   readonly group: string;
   readonly label: string;
@@ -45,7 +51,7 @@ function translateKey(lang: VocabularyLanguage, key: string): string {
   return lang === "en" ? (EN[key] ?? key) : key;
 }
 
-function navPages(lang: VocabularyLanguage): NavPage[] {
+export function navPages(lang: VocabularyLanguage): NavPage[] {
   const block = /export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1];
   if (block === undefined) throw new ScriptError("NAV_LINKS non trovato nei moduli del sito");
   return [...block.matchAll(/href: "([^"]+)",\s*group: "([^"]+)",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`/g)].map(match => {
@@ -79,13 +85,15 @@ function relatedQuestions(lang: VocabularyLanguage, href: (path: string) => stri
 
 // Gli indirizzi interni nella forma che il server risponde senza redirect: /en#conti, non
 // /en/#conti (Vercel ha trailingSlash: false), come vuole test/indexing.test.ts.
-function canonicalHref(lang: VocabularyLanguage): (path: string) => string {
+export function canonicalHref(lang: VocabularyLanguage): (path: string) => string {
   if (lang === "it") return path => path;
   return path => (path.startsWith("/#") ? `/en${path.slice(1)}` : `/en${path}`);
 }
 
 export interface StaticVocabulary {
-  readonly lead: string;
+  readonly count: string;
+  readonly index: string;
+  readonly definition: string;
   readonly body: string;
   readonly related: string;
 }
@@ -96,11 +104,13 @@ export async function staticVocabulary(lang: VocabularyLanguage): Promise<Static
   if (!("document" in globalThis)) {
     Object.defineProperty(globalThis, "document", { value: { documentElement: { lang: "it" } }, configurable: true, writable: true, enumerable: true });
   }
-  const { glossaryEntries, vocabularyLead, vocabularyMarkup } = await import("../src/site/vocabolario.ts");
+  const { glossaryDefinition, glossaryEntries, vocabularyCount, vocabularyIndex, vocabularyMarkup } = await import("../src/site/vocabolario.ts");
   const t = translator(lang);
   const locale = lang === "en" ? "en-GB" : "it-IT";
   return {
-    lead: vocabularyLead(t, glossaryEntries(t, locale)),
+    count: vocabularyCount(t, glossaryEntries(t, locale)),
+    index: vocabularyIndex(t, locale),
+    definition: glossaryDefinition(t, locale, FEATURED_WORD),
     body: vocabularyMarkup({ t, locale, pages: navPages(lang), href: canonicalHref(lang) }),
     related: relatedQuestions(lang, canonicalHref(lang))
   };
@@ -110,8 +120,17 @@ export function vocabularyPagePath(lang: VocabularyLanguage): URL {
   return new URL(lang === "en" ? "../public/en/vocabolario.html" : "../public/vocabolario.html", import.meta.url);
 }
 
-// L'HTML con le voci, le altre domande e la frase d'apertura aggiornate: fra i segnaposto e dentro
-// data-vocabulary-lead.
+// Il contenuto dell'elemento che porta l'attributo (<p data-vocabulary-count>, <small
+// data-vocabulary-definition="accertato">), sostituito: l'elemento deve esserci una volta sola.
+function inside(html: string, attribute: string, content: string): string {
+  const pattern = new RegExp(`(<(\\w+)[^>]*\\s${attribute}[^>]*>)[\\s\\S]*?(</\\2>)`, "g");
+  const found = html.match(pattern)?.length ?? 0;
+  if (found !== 1) throw new ScriptError(`${attribute}: ${found} elementi nella pagina, ne serve uno`);
+  return html.replace(pattern, (_: string, open: string, _tag: string, close: string) => `${open}${content}${close}`);
+}
+
+// L'HTML con le voci, l'indice, le altre domande, la frase con i conteggi e la definizione della prima
+// domanda aggiornati: fra i segnaposto e dentro gli elementi marcati.
 function between(html: string, start: string, end: string, content: string): string {
   const from = html.indexOf(start);
   const to = html.indexOf(end);
@@ -121,7 +140,8 @@ function between(html: string, start: string, end: string, content: string): str
 
 export function withVocabulary(html: string, content: StaticVocabulary): string {
   const withBody = between(between(html, VOCABULARY_START, VOCABULARY_END, content.body), RELATED_START, RELATED_END, content.related);
-  return withBody.replace(/<p data-vocabulary-lead>[\s\S]*?<\/p>/, `<p data-vocabulary-lead>${content.lead}</p>`);
+  const withIndex = between(withBody, INDEX_START, INDEX_END, content.index);
+  return inside(inside(withIndex, "data-vocabulary-count", content.count), `data-vocabulary-definition="${FEATURED_WORD}"`, content.definition);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

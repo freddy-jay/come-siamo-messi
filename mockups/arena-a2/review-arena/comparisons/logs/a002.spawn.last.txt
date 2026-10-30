@@ -1,0 +1,119 @@
+# Standard per i grafici di confronto
+
+## Decisione
+
+Adottare una famiglia di grafici con **una sola scala quantitativa condivisa per confronto**, visibile e nominata. Per quantità assolute e percentuali usare barre allineate a sinistra su un asse comune; per scostamenti usare barre divergenti centrate sullo zero. Non usare una traccia separata per ogni riga con il massimo sempre esteso a destra.
+
+La regola migliora la lettura della scala senza imporre una forma identica a misure diverse. Per patrimonio mediano e medio, sostituire i due punti con una **scheda di confronto esplicativa**, non con un grafico che suggerisca una distribuzione sconosciuta.
+
+## Specifica per il generatore
+
+### Dati
+
+Ogni visualizzazione riceve misura, unità, periodo, dominio, riferimenti e osservazioni. Conservare i JSON e gli snapshot sorgente; il grafico è una vista derivata, non una sostituzione di tabelle, fonti o CSV.
+
+```json
+{
+  "type": "bar",
+  "unit": "% del PIL",
+  "period": "2024",
+  "domain": [0, 50],
+  "ticks": [0, 10, 20, 30, 40, 50],
+  "reference": {"id": "ue", "label": "UE", "value": 40.0},
+  "items": [
+    {"id": "italia", "label": "Italia", "value": 42.2, "role": "highlight"}
+  ]
+}
+```
+
+Per una differenza:
+
+```json
+{
+  "type": "diverging",
+  "unit": "punti di PIL",
+  "domain": [-2, 2],
+  "ticks": [-2, -1, 0, 1, 2],
+  "items": [
+    {"label": "Funzione", "value": 1.8, "role": "highlight"}
+  ]
+}
+```
+
+Il generatore deve ricevere valori numerici non arrotondati. Deve rifiutare o segnalare elementi fuori dominio; non troncare barre al bordo senza indicarlo. Etichette e unità derivano dai contenuti, non da testo incorporato nel renderer. Localizzare le etichette e i numeri in italiano: virgola decimale, segno meno, separatore delle migliaia e simbolo € dove pertinente.
+
+### Barre per quantità
+
+- Tutte le righe della stessa visualizzazione condividono dominio, posizione dell’asse, tick e larghezza del tracciato.
+- L’asse parte da zero per quantità non negative. Tick regolari, in numeri leggibili e coerenti con l’unità; non aggiungere decimali che i dati non giustificano.
+- Non restringere il dominio al minimo e massimo selezionati. Includere zero e scegliere un estremo superiore arrotondato che contenga il dato più alto; scrivere tale dominio nel modello.
+- Mostrare il valore accanto alla barra, in testo, con unità nell’intestazione. La lunghezza aiuta a confrontare; tick e numeri consentono di leggere la scala.
+- Evidenziare Italia con bordo marcato, etichetta “Italia” e indicatore testuale; distinguere UE con tratto o retino e etichetta “UE”. Il colore può integrare la distinzione, ma non sostituirla. Usare gli stessi segni in entrambi i temi.
+
+### Barre divergenti per differenze
+
+L’asse centrale è zero e deve essere esplicitamente etichettato **0**. Valori positivi si estendono a destra, negativi a sinistra; mantenere scala lineare simmetrica, dominio da −M a +M e tick simmetrici. Etichettare il valore con il segno e l’unità, per esempio “+1,8 punti di PIL” e “−0,7 punti di PIL”. Non rappresentare valori negativi come barre positive con solo un segno nel testo.
+
+### Dimensioni e densità
+
+A 390 px di larghezza, il grafico occupa il contenitore disponibile, senza larghezza minima che provochi scorrimento orizzontale. Lasciare circa 12 px di margine interno. Asse e tick restano leggibili; riservare al tracciato lo spazio restante dopo le etichette. Titolo, unità e periodo precedono il grafico.
+
+Per le etichette lunghe, andare a capo su spazi fino a due righe; se non bastano, usare una forma breve visualizzata e mantenere il nome completo nel testo accessibile e nella tabella esistente. Non ridurre il carattere per far entrare una riga. Valori direttamente accanto alla barra; se il valore non entra, collocarlo alla fine della riga, allineato a destra, senza sovrapposizioni.
+
+Da 825 px in su, usare la stessa scala e gli stessi tick, aumentando la larghezza del tracciato, non cambiando il dominio per migliorare l’effetto visivo. A 1280 px mantenere una larghezza massima leggibile e allineare righe e asse. Target iniziali: testo 14 px minimo, tick 12 px minimo, righe da 28–32 px più alte solo quando l’etichetta va a capo. Niente spazio fisso di circa 80 px per ogni categoria.
+
+Le tabelle a richiesta restano disponibili per tutti i dati e devono essere navigabili da tastiera. Grafico e tabella devono esporre nomi, valori, unità e riferimenti come testo; non affidare alcuna informazione al colore. In tema chiaro e scuro, verificare contrasto del testo, tick, barre e tratto dello zero.
+
+## Verifica sugli esempi
+
+### Pressione fiscale, paesi
+
+Usare una scala unica da 0 a 50 % del PIL, con tick 0, 10, 20, 30, 40, 50. È una scala ampia rispetto all’intervallo osservato, ma rende visibile il riferimento assoluto e non amplifica differenze modeste. Dominio e tick identici per gli 8 paesi selezionati; la tabella continua a mostrare i 27 paesi.
+
+Italia: barra a 42,2, marcata e nominata. UE: riferimento distinto a 40,0, con etichetta “UE 40,0”; se UE compare anche tra le righe, identificare chiaramente la riga e non duplicare il riferimento come se fosse un altro paese. L’asse consente di leggere entrambi i valori; il distacco è 2,2 punti percentuali, non 2,2 punti di PIL. Ordinare i paesi per valore come nell’ordinamento concordato dal contenuto; in assenza di un ordine esplicito, decrescente per valore. **Confidenza alta** sulla scala da zero e sul riferimento nominato: sono semplici da interpretare e non enfatizzano artificialmente il divario.
+
+### Europa, differenza Italia meno UE
+
+Usare barre divergenti con dominio comune simmetrico. L’intervallo dei tick deve includere i valori positivi 1,8 e 1,7 e i negativi −0,7 e −0,3; il dominio definitivo va ricavato da tutti i valori del JSON, non solo da questi esempi. Arrotondare il massimo assoluto a un limite comodo, con tick simmetrici e zero centrale. Titolo o sottotitolo: “Italia meno UE, punti di PIL”. Etichettare le barre col segno. Non ordinare per segno se il contenuto stabilisce già un ordine funzionale; altrimenti ordinare per valore e dichiararlo. **Confidenza alta** sullo zero centrale; **media** sull’ordinamento, perché dipende dall’intento editoriale.
+
+### Regioni, 21 territori
+
+Mostrare tutte le 21 righe nel grafico, ordinate per saldo pro capite, dallo scarto più negativo al più positivo. L’asse diverge da zero, con un unico dominio simmetrico calcolato sui 21 valori effettivi dell’evidenza `regioni-eur-pro-capite.json` e tick regolari in euro per abitante. Il testo spiega la misura: “Saldo pro capite: entrate meno spese per abitante” (verificare che questa definizione corrisponda al campo del contenuto prima di pubblicarla); indicare anno e unità come riportati nei dati. Valori positivi a destra, negativi a sinistra e numeri con segno leggibili. Non posso verificare qui i 21 numeri o l’anno: il renderer deve leggerli dall’evidenza e non inventarli. Su mobile, etichette territoriali brevi su una riga quando possibile, a capo altrimenti; tutte le righe restano presenti. **Confidenza alta** sulla necessità delle 21 righe e della scala comune; **bassa** sulla formulazione esatta del saldo finché non si controlla il contenuto.
+
+### Ricchezza, prima domanda
+
+Non usare una scala di barre per 178.262 € e 450.767 €: quella forma suggerirebbe che i valori descrivono due famiglie o due gruppi comparabili. Presentare invece due numeri grandi affiancati su desktop e impilati su mobile, con etichette e spiegazione:
+
+- **Mediana: 178.262 €** — metà delle famiglie ha un patrimonio netto inferiore e metà superiore.
+- **Media: 450.767 €** — patrimonio netto totale diviso per numero di famiglie.
+
+Aggiungere una frase esplicita: “La media è circa 2,5 volte la mediana; questo confronto, da solo, non mostra come il patrimonio sia distribuito tra le famiglie.” Mostrare il periodo “2026 T1” (o la convenzione italiana già usata dal sito) e la fonte. Nessuna sagoma di famiglie, area, istogramma o distribuzione senza dati. Collegare la scheda ai contenuti successivi su storia, concentrazione e confronto personale, senza anticiparli con una distribuzione inventata. **Confidenza alta** sulla scheda esplicativa: risponde alla differenza concettuale senza implicare osservazioni individuali inesistenti.
+
+## Pseudocodice di rendering
+
+```text
+render(comparison, width, theme):
+  assert comparison.unit and comparison.period
+  assert all items use one unit and one measure
+
+  if comparison.type == "bar":
+    assert domain.min == 0
+    assert every value is within domain
+    render one shared axis with ticks and unit
+    render rows using x(value) = plotLeft
+                          + (value / domain.max) * plotWidth
+
+  if comparison.type == "diverging":
+    assert domain.min == -domain.max
+    assert domain includes every value
+    render shared axis with labeled zero
+    render rows using x(value) = zeroX
+                          + (value / domain.max) * halfPlotWidth
+
+  wrap labels to two lines; preserve full accessible labels
+  render signed/localized values as text, never color alone
+  render a matching data table for keyboard and screen-reader access
+  check mobile and desktop layout in light and dark themes
+```
+
+Queste regole conservano il generatore semplice: selettori per il tipo di confronto e funzioni di scala esplicite, senza dipendenze, effetti o modifiche al prodotto.
