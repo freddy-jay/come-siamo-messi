@@ -247,6 +247,21 @@ export function benefitsWidths(data: BenefitsSnapshot): Readonly<Record<string, 
 
 // --- Le schede, scritte nell'HTML da scripts/build-agevolazioni.ts ---------------------------------
 
+// Le ancore delle schede, in italiano in entrambe le lingue (le pagine IT ed EN hanno gli stessi id):
+// /agevolazioni#spese-sanitarie si legge e si condivide meglio di un identificativo interno.
+export const BENEFIT_ANCHORS: Readonly<Record<BenefitId, string>> = {
+  health: "spese-sanitarie",
+  mortgage: "mutuo-prima-casa",
+  rent: "affitto",
+  youngRent: "affitto-giovani",
+  renovation: "ristrutturazioni",
+  flatRate: "regime-forfetario"
+};
+
+export function benefitAnchor(measure: BenefitMeasure): string {
+  return BENEFIT_ANCHORS[measure.id];
+}
+
 function link(item: BenefitSource, lang: BenefitLanguage): string {
   return `<a href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">${escapeHtml(pick(lang, item.label))}&nbsp;↗</a>`;
 }
@@ -274,14 +289,12 @@ function reportLine(t: Translate, locale: string, data: BenefitsSnapshot, measur
 
 export function benefitCardMarkup(t: Translate, locale: string, data: BenefitsSnapshot, measure: BenefitMeasure): string {
   const lang = benefitLanguage(locale);
-  const requirements = measure.requirements
-    .map(item => `<li id="scheda-${measure.id}-${escapeHtml(item.id)}">${escapeHtml(pick(lang, item.text))} ${sourcesLine(t, lang, item.sources)}</li>`)
-    .join("");
+  const requirements = measure.requirements.map(item => `<li>${escapeHtml(pick(lang, item.text))} ${sourcesLine(t, lang, item.sources)}</li>`).join("");
   const uncertain =
     measure.uncertain.length === 0 ? "" : `<h4 class="benefit-heading">${escapeHtml(t`Ancora da confermare`)}</h4>${list(measure.uncertain, lang)}`;
   return [
-    `<details class="card-details benefit-card" id="scheda-${measure.id}">`,
-    `<summary><span class="benefit-card-name">${escapeHtml(pick(lang, measure.name))}</span><span class="benefit-card-summary">${escapeHtml(pick(lang, measure.summary))}</span></summary>`,
+    `<details class="card-details benefit-card" id="${benefitAnchor(measure)}">`,
+    `<summary><h3 class="benefit-card-name">${escapeHtml(pick(lang, measure.name))}</h3><span class="benefit-card-summary">${escapeHtml(pick(lang, measure.summary))}</span></summary>`,
     `<div class="card-details-body">`,
     `<h4 class="benefit-heading">${escapeHtml(t`Chi può averla`)}</h4><ul class="benefit-list">${requirements}</ul>`,
     `<h4 class="benefit-heading">${escapeHtml(t`Quanto vale`)}</h4>${list(measure.value, lang)}`,
@@ -298,7 +311,7 @@ export function benefitCommonRulesMarkup(t: Translate, locale: string, data: Ben
   const rules = data.commonRules.map(rule => `<li>${escapeHtml(pick(lang, rule.text))} ${sourcesLine(t, lang, rule.sources)}</li>`).join("");
   return [
     `<details class="card-details benefit-card" id="regole-comuni">`,
-    `<summary><span class="benefit-card-name">${escapeHtml(t`Regole comuni a più detrazioni`)}</span><span class="benefit-card-summary">${escapeHtml(t`Redditi alti e pagamenti tracciabili: valgono per diverse schede.`)}</span></summary>`,
+    `<summary><h3 class="benefit-card-name">${escapeHtml(t`Regole comuni a più detrazioni`)}</h3><span class="benefit-card-summary">${escapeHtml(t`Redditi alti e pagamenti tracciabili: valgono per diverse schede.`)}</span></summary>`,
     `<div class="card-details-body"><ul class="benefit-list">${rules}</ul></div></details>`
   ].join("");
 }
@@ -360,10 +373,42 @@ export function resultMarkup(t: Translate, locale: string, data: BenefitsSnapsho
         `<p class="benefit-result-head"><span class="benefit-result-name">${escapeHtml(pick(lang, result.measure.name))}</span><span class="benefit-status ${MEASURE_CLASS[result.status]}">${escapeHtml(statusLabel(t, result))}</span></p>`,
         `<ul class="benefit-checks">${rows}</ul>`,
         note === null || result.status === "unmet" ? "" : `<p class="benefit-note">${escapeHtml(note)}</p>`,
-        `<p class="benefit-more"><a href="#scheda-${result.measure.id}" data-open-card="scheda-${result.measure.id}">${escapeHtml(t`Requisiti, fonti e come si chiede`)}&nbsp;↓</a></p>`,
+        `<p class="benefit-more"><a href="#${benefitAnchor(result.measure)}" data-open-card="${benefitAnchor(result.measure)}">${escapeHtml(t`Requisiti, fonti e come si chiede`)}&nbsp;↓</a></p>`,
         `</li>`
       ].join("");
     })
     .join("");
   return `${warning}<ol class="benefit-results">${items}</ol>`;
+}
+
+// --- Dati strutturati (JSON-LD), scritti nella testata da scripts/build-agevolazioni.ts -------------
+
+// Una pagina web con l'elenco delle misure (ognuna con la sua ancora), la data dell'ultima rilettura
+// delle regole e le fonti su cui si basa. Niente FAQ o HowTo: la pagina non promette risposte personali.
+export function benefitsStructuredData(locale: string, data: BenefitsSnapshot, canonical: string, title: string, description: string): string {
+  const lang = benefitLanguage(locale);
+  const block = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    url: canonical,
+    inLanguage: lang,
+    description,
+    dateModified: data.checkedOn,
+    isPartOf: { "@type": "WebSite", name: "Come siamo messi?", url: "https://www.comesiamomessi.it/" },
+    isBasedOn: [data.report.source.url, ...new Set(data.measures.map(measure => measure.law.url))],
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: data.measures.length,
+      itemListElement: data.measures.map((measure, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: pick(lang, measure.name),
+        description: pick(lang, measure.summary),
+        url: `${canonical}#${benefitAnchor(measure)}`
+      }))
+    }
+  };
+  // «</» dentro uno <script> chiuderebbe il blocco: si scrive escapato, ed è sempre JSON valido.
+  return JSON.stringify(block).replaceAll("</", "<\\/");
 }

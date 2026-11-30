@@ -135,7 +135,7 @@ export function showBenefitsUnavailable(): void {
     )}</p>`;
 }
 
-// Un link a una scheda (#scheda-health) la apre.
+// Un link a una scheda (#spese-sanitarie) la apre.
 export function restoreBenefitsLocation(): void {
   const id = window.location.hash.slice(1);
   const target = id ? document.getElementById(id) : null;
