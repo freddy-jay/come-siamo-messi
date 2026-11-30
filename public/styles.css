@@ -619,8 +619,8 @@
   --stack-2-text: var(--on-primary);      /* su --stack-2  7,10:1 */
   --stack-3-text: var(--on-primary);      /* su --stack-3  5,33:1 */
   /* La mappa dei redditi nel tema scuro: la scala si rovescia, la media più alta è la più chiara. */
-  --map-1: var(--it-color-blue-30);
-  --map-2: var(--it-color-blue-48);
+  --map-1: var(--it-color-blue-48);  /* 3,46:1 sul fondo della scheda: blue-30 faceva 1,82 */
+  --map-2: var(--it-color-blue-57);
   --map-3: var(--it-color-blue-67);
   --map-4: var(--it-color-blue-77);
   --map-5: var(--it-color-blue-97);
