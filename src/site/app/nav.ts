@@ -156,6 +156,15 @@ export const NAV_LINKS = [
     label: t`Disuguaglianza`,
     question: t`Quanto distano i redditi alti da quelli bassi?`,
     blurb: t`Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).`
+  },
+  {
+    // Le agevolazioni: chi può averle e come si chiedono, sulle norme rilette dal portale. Nel gruppo «tu»
+    // finché è una pagina sola; con le pagine su imprese e territori avrà un gruppo suo.
+    href: "/agevolazioni",
+    group: "tu",
+    label: t`Agevolazioni`,
+    question: t`Quali agevolazioni fiscali puoi chiedere?`,
+    blurb: t`Spese sanitarie, mutuo, affitto, ristrutturazioni e regime forfetario: i requisiti con la norma, come si chiedono e quanto costano allo Stato. Norme, Agenzia delle Entrate e Rapporto sulle spese fiscali del MEF.`
   }
 ] as const satisfies readonly NavLink[];
 
@@ -163,6 +172,8 @@ const NAV_SOURCES = {
   finanze: { href: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes", label: "MEF · Finanze" },
   mef: { href: "https://bdap-opendata.rgs.mef.gov.it/content/api", label: "MEF" },
   eurostat: { href: "https://ec.europa.eu/eurostat/databrowser/", label: "Eurostat" },
+  // /agevolazioni: le regole vengono dalle norme e dalle guide dell'Agenzia delle Entrate.
+  entrate: { href: "https://www.agenziaentrate.gov.it/portale/", label: "Agenzia delle Entrate" },
   bancaditalia: { href: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html", label: "Banca d’Italia" },
   // Conti Pubblici Territoriali: Presidenza del Consiglio, Dipartimento per le politiche di coesione.
   cpt: {

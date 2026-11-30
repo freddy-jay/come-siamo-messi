@@ -901,7 +901,7 @@ html.nav-locked { overflow: hidden; }
 }
 .next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
 .page-detail > summary, .chart-panel > h3, .government-period > h3,
-.account-ledger-group h3, .next-chapter a, .tax-share-pair h4 {
+.account-ledger-group h3, .next-chapter a, .tax-share-pair h4, .benefit-heading {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 /* La frase-risposta accanto al titolo della pagina: scritta dal codice con i numeri veri. È un
@@ -2161,6 +2161,37 @@ dialog h3 { margin-top: 32px; }
 .income-search-lines > li + li { margin-top: 4px; }
 .income-search-hint { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
 .income-search-hint.is-invalid { color: var(--error-ink); }
+
+/* /agevolazioni: la verifica dei requisiti e le schede. Le domande sono campi facoltativi in griglia
+   (una colonna sul telefono); ogni esito porta la parola oltre al colore, e il colore è quello delle
+   pastiglie di stato (fonte diretta, copertura limitata): compatibile, non rientri; da verificare resta
+   neutro. */
+.benefits-form { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.benefits-result { max-width: var(--measure); min-height: 44px; }
+.benefit-results { margin: 16px 0 0; padding: 0; display: grid; gap: 16px; list-style: none; }
+.benefit-result { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.benefit-result-head { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.benefit-result-name { color: var(--ink); font-weight: 700; font-size: 16px; }
+.benefit-status { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; }
+.benefit-status.is-compatible { background: var(--success-bg); color: var(--success-ink); }
+.benefit-status.is-unmet { background: var(--error-bg); color: var(--error-ink); }
+.benefit-checks { margin: 0; padding-left: 20px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.benefit-checks > li + li { margin-top: 4px; }
+.benefit-check > b { color: var(--ink); }
+.benefit-check.is-unmet > b { color: var(--error-ink); }
+.benefit-note, .benefit-more { margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.benefit-cards { display: grid; gap: 12px; }
+.benefit-cards-intro { max-width: var(--measure); margin: 0 0 4px; color: var(--ink-secondary); font-size: 16px; line-height: 1.55; }
+.benefit-card { border: 1px solid var(--line); border-radius: var(--radius); }
+.benefit-card > summary { min-height: 44px; padding: 12px 20px; display: grid; gap: 2px; cursor: pointer; }
+.benefit-card > .card-details-body { padding-inline: 20px; }
+.benefit-card-name { color: var(--ink); font-weight: 700; font-size: 16px; }
+.benefit-card-summary { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.benefit-heading { margin: 8px 0 0; color: var(--ink); }
+.benefit-list { margin: 0; padding-left: 20px; }
+.benefit-list > li + li { margin-top: 8px; }
+.benefit-source { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.benefit-links { margin: 0; }
 
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }

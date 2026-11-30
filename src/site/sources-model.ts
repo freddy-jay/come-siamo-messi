@@ -27,6 +27,7 @@ import type {
   ExecutionSnapshot,
   IncomeSnapshot,
   InequalitySnapshot,
+  BenefitsSnapshot,
   InflationSnapshot,
   IrpefSnapshot,
   PensionsSnapshot,
@@ -52,24 +53,28 @@ export interface SourceSnapshots {
   readonly "income.json": IncomeSnapshot;
   readonly "wealth.json": WealthSnapshot;
   readonly "inequality.json": InequalitySnapshot;
+  readonly "agevolazioni.json": BenefitsSnapshot;
 }
 
 export type SnapshotFile = keyof SourceSnapshots;
 
 // Le fonti, in famiglie. Le prime sette danno dati; le ultime due sono riferimenti che alcune pagine
 // citano (le norme dell'IVA, le date dei governi), non numeri.
-export type SourceFamily = "bdap" | "eurostat" | "bancaditalia" | "finanze" | "cpt" | "oilBulletin" | "istat" | "governments" | "laws";
+export type SourceFamily =
+  "bdap" | "eurostat" | "bancaditalia" | "finanze" | "taxExpenditures" | "cpt" | "oilBulletin" | "istat" | "governments" | "laws" | "revenueAgency";
 
 export const SOURCE_FAMILIES = [
   "bdap",
   "eurostat",
   "bancaditalia",
   "finanze",
+  "taxExpenditures",
   "cpt",
   "oilBulletin",
   "istat",
   "governments",
-  "laws"
+  "laws",
+  "revenueAgency"
 ] as const satisfies readonly SourceFamily[];
 
 interface FamilyInfo {
@@ -111,6 +116,13 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
         url: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes",
         data: true
       };
+    case "taxExpenditures":
+      return {
+        name: t`MEF · Rapporto annuale sulle spese fiscali`,
+        covers: t`Quante sono le agevolazioni fiscali e quanto costano allo Stato`,
+        url: "https://www.mef.gov.it/ministero/commissioni/red_spe_fis/index.html",
+        data: true
+      };
     case "cpt":
       return {
         name: t`Conti Pubblici Territoriali · Presidenza del Consiglio`,
@@ -142,8 +154,15 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "laws":
       return {
         name: t`Normattiva ed EUR-Lex · le norme`,
-        covers: t`Le regole su IVA e accise`,
+        covers: t`Le regole su IVA, accise e agevolazioni fiscali`,
         url: "https://www.normattiva.it/",
+        data: false
+      };
+    case "revenueAgency":
+      return {
+        name: t`Agenzia delle Entrate · guide e istruzioni`,
+        covers: t`Come si chiedono le agevolazioni fiscali`,
+        url: "https://www.agenziaentrate.gov.it/portale/",
         data: false
       };
     default:
@@ -261,6 +280,30 @@ export function sourceEntries(t: Translate, file: SnapshotFile, data: SourceSnap
     case "wealth.json": {
       const source = data[file].source;
       return [{ key: "file", family: "bancaditalia", code: afterDot(source.label), url: source.fileUrl, year: null }];
+    }
+    case "agevolazioni.json": {
+      const snapshot = data[file];
+      const report = snapshot.report;
+      // Le norme e le guide restano col nome italiano: sono i titoli ufficiali, non testo del portale.
+      const unique = (items: readonly { readonly label: { readonly it: string }; readonly url: string }[]): typeof items =>
+        items.filter((item, index) => items.findIndex(other => other.url === item.url) === index);
+      return [
+        { key: "report", family: "taxExpenditures", code: t`Rapporto annuale sulle spese fiscali ${report.edition}`, url: report.source.url, year: null },
+        ...unique(snapshot.measures.map(measure => measure.law)).map(law => ({
+          key: "laws",
+          family: "laws" as const,
+          code: law.label.it,
+          url: law.url,
+          year: null
+        })),
+        ...unique(snapshot.measures.map(measure => measure.guide)).map(guide => ({
+          key: "guides",
+          family: "revenueAgency" as const,
+          code: guide.label.it,
+          url: guide.url,
+          year: null
+        }))
+      ];
     }
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
@@ -495,6 +538,15 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
       { file: "inequality.json", keys: ["poverty"], about: t => t`Persone a rischio di povertà (sotto il 60% del reddito mediano), Italia e UE-27` },
       { file: "inequality.json", keys: ["threshold"], about: t => t`Soglia di rischio di povertà in euro l’anno, per tipo di famiglia` }
     ]
+  },
+  {
+    href: "/agevolazioni",
+    page: "benefits",
+    uses: [
+      { file: "agevolazioni.json", keys: ["report"], about: t => t`Quante agevolazioni fiscali ci sono, quanto costano e quante volte si usano` },
+      { file: "agevolazioni.json", keys: ["laws"], about: t => t`Requisiti e importi delle agevolazioni, riletti dal portale sui testi in vigore` },
+      { file: "agevolazioni.json", keys: ["guides"], about: t => t`Come si chiedono: canali, documenti e scadenze` }
+    ]
   }
 ];
 
@@ -660,6 +712,8 @@ function fileDates(input: SourcesInput, file: SnapshotFile): string {
     case "wealth.json":
     case "inequality.json":
       return t`Letto il ${day(locale, data[file].source.retrievedAt)}.`;
+    case "agevolazioni.json":
+      return t`Regole curate a mano dal portale sui testi ufficiali, rilette il ${day(locale, data[file].checkedOn)}; Rapporto sulle spese fiscali ${data[file].report.edition}.`;
     default:
       return assertNever(file, "Snapshot nella mappa delle fonti");
   }

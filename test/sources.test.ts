@@ -27,7 +27,7 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
     assert.ok(entry, page.page);
     assert.deepEqual(new Set(page.uses.map(use => `/data/${use.file}`)), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
   }
-  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 7 });
+  assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 8 });
 });
 
 void test("la ricchezza viene da Banca d’Italia e il debito da Eurostat, con perimetri distinti", () => {

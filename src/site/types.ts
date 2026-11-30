@@ -1407,6 +1407,145 @@ export function isIrpefSnapshot(value: unknown): value is IrpefSnapshot {
 }
 
 // ---------------------------------------------------------------------------
+// public/data/agevolazioni.json — le agevolazioni fiscali di /agevolazioni: le regole curate a mano
+// da scripts/sync-agevolazioni.ts sui testi ufficiali (Normattiva, Gazzetta Ufficiale, Agenzia delle
+// Entrate) e le cifre del Rapporto annuale sulle spese fiscali del MEF. Non proviene da BDAP.
+// ---------------------------------------------------------------------------
+
+// Un documento ufficiale citato: la norma, la guida dell'Agenzia, la pagina del Rapporto.
+export interface BenefitSource {
+  readonly label: Bilingual;
+  readonly url: string;
+}
+
+// Le domande facoltative della verifica: insieme chiuso, il modello le legge con uno switch.
+export type BenefitQuestion = "income" | "age" | "home" | "health" | "works" | "work" | "revenue" | "employment";
+
+// Le risposte che una domanda a scelta accetta (i valori delle <option>).
+export type BenefitHomeAnswer = "mortgage" | "owned" | "rented" | "other";
+export type BenefitYesNoAnswer = "yes" | "no";
+export type BenefitWorkAnswer = "employee" | "retired" | "selfEmployed" | "other";
+
+// Come la verifica legge un requisito dalle risposte del lettore.
+// - choice: la risposta a scelta è fra quelle accettate (soddisfatto), un'altra (non soddisfatto),
+//   nessuna risposta (da verificare);
+// - atMost / between: un numero scritto dal lettore dentro i limiti di legge, estremi inclusi;
+// - self: la verifica non può dirlo da sé (un documento, una valutazione, un fatto che non chiede):
+//   resta sempre da verificare, e il testo dice che cosa controllare.
+export type BenefitCheck =
+  | { readonly kind: "choice"; readonly question: "home" | "health" | "works" | "work"; readonly accepts: readonly string[] }
+  // overLimit: che cosa vuol dire superare il limite. "unmet" quando la norma esclude e basta; "self"
+  // quando ha un'eccezione che la verifica non chiede (il forfetario: il limite sul lavoro dipendente
+  // non conta se il rapporto è cessato), e allora resta da verificare.
+  | { readonly kind: "atMost"; readonly question: "income" | "revenue" | "employment"; readonly limit: number; readonly overLimit: "unmet" | "self" }
+  | { readonly kind: "between"; readonly question: "age"; readonly min: number; readonly max: number }
+  | { readonly kind: "self" };
+
+export interface BenefitRequirement {
+  readonly id: string;
+  readonly text: Bilingual;
+  readonly check: BenefitCheck;
+  readonly sources: readonly BenefitSource[];
+}
+
+// La riga della misura nella Tavola 1 del Rapporto: numero, pagina del PDF, effetto finanziario nel
+// primo anno di stima (milioni di euro, negativo: gettito perso), frequenza pubblicata e pro capite.
+// null dove il Rapporto lascia la cella vuota; note dice quando la misura è compresa in un'altra.
+export interface BenefitReportRow {
+  readonly number: number;
+  readonly page: number;
+  readonly millions: number;
+  readonly frequency: number | null;
+  readonly perCapita: number | null;
+  readonly note: Bilingual | null;
+}
+
+export type BenefitId = "health" | "mortgage" | "rent" | "youngRent" | "renovation" | "flatRate";
+
+export interface BenefitMeasure {
+  readonly id: BenefitId;
+  readonly name: Bilingual;
+  // Una riga per il lettore: che cosa dà.
+  readonly summary: Bilingual;
+  readonly law: BenefitSource;
+  readonly guide: BenefitSource;
+  readonly requirements: readonly BenefitRequirement[];
+  // Quanto vale: le regole di legge, una per riga, senza calcoli del portale.
+  readonly value: readonly Bilingual[];
+  // Come si ottiene: canale, documenti, scadenze, una riga per passo.
+  readonly howTo: readonly Bilingual[];
+  // Quello che la ricerca sulle fonti non ha potuto confermare: si mostra, non si tace.
+  readonly uncertain: readonly Bilingual[];
+  // Le soglie di reddito che il modello usa per le note sull'importo (affitto) e sui limiti.
+  readonly parameters: Readonly<Record<string, number>>;
+  readonly report: BenefitReportRow | null;
+}
+
+// Il Rapporto annuale sulle spese fiscali (art. 21 c. 11-bis L. 196/2009), con le cifre che la pagina
+// mostra e la pagina del PDF da cui vengono.
+export interface BenefitReport {
+  readonly edition: number;
+  readonly published: string;
+  readonly source: BenefitSource;
+  readonly mirror: BenefitSource;
+  readonly costYear: number;
+  readonly measures: number;
+  readonly measuresPage: number;
+  readonly totalMillions: number;
+  readonly totalPage: number;
+  readonly sumWarningPage: number;
+  readonly inForceYear: number;
+  readonly inForce: number;
+  readonly inForceQuantified: number;
+  readonly inForcePage: number;
+}
+
+export interface BenefitsSnapshot {
+  // L'anno delle spese e dei redditi a cui valgono le regole (spese sostenute nel 2026).
+  readonly rulesYear: number;
+  // Il giorno in cui le regole sono state rilette sui testi ufficiali.
+  readonly checkedOn: string;
+  readonly fetchedAt: string;
+  readonly report: BenefitReport;
+  // Le regole che valgono per più misure: riduzione sopra 120.000 €, tetto sopra 75.000 €, taglio
+  // sopra 200.000 €, pagamento tracciabile.
+  readonly commonRules: readonly { readonly id: string; readonly text: Bilingual; readonly sources: readonly BenefitSource[] }[];
+  readonly measures: readonly BenefitMeasure[];
+}
+
+function isBilingual(value: unknown): value is Bilingual {
+  return isRecord(value) && typeof value["it"] === "string" && typeof value["en"] === "string";
+}
+
+function isBenefitSource(value: unknown): value is BenefitSource {
+  return isRecord(value) && isBilingual(value["label"]) && typeof value["url"] === "string";
+}
+
+// Il contenuto lo controlla validateBenefitsSnapshot in scripts/sync-agevolazioni.ts; qui basta che la
+// pagina trovi i campi che legge.
+export function isBenefitsSnapshot(value: unknown): value is BenefitsSnapshot {
+  if (!isRecord(value) || !hasNumbers(value, ["rulesYear"]) || !hasStrings(value, ["checkedOn", "fetchedAt"])) return false;
+  const report = recordAt(value, "report");
+  const measures = value["measures"];
+  return (
+    report !== undefined &&
+    hasNumbers(report, ["edition", "costYear", "measures", "totalMillions", "inForce"]) &&
+    isBenefitSource(report["source"]) &&
+    hasRecordArrays(value, ["commonRules", "measures"]) &&
+    Array.isArray(measures) &&
+    measures.every(
+      item =>
+        isRecord(item) &&
+        typeof item["id"] === "string" &&
+        isBilingual(item["name"]) &&
+        isBenefitSource(item["law"]) &&
+        Array.isArray(item["requirements"]) &&
+        item["requirements"].every(requirement => isRecord(requirement) && isBilingual(requirement["text"]) && isRecord(requirement["check"]))
+    )
+  );
+}
+
+// ---------------------------------------------------------------------------
 // public/data/come-va.json — lavoro, crescita e pressione fiscale (Eurostat)
 // ---------------------------------------------------------------------------
 

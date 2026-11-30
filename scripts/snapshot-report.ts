@@ -22,6 +22,7 @@ import {
   isExecutionSnapshot,
   isEuropeWireSnapshot,
   isHouseholdsSnapshot,
+  isBenefitsSnapshot,
   isInequalitySnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
@@ -60,7 +61,8 @@ export const SNAPSHOT_FILES = [
   "euro-journey.json",
   "territorial-accounts.json",
   "state-spending-regions.json",
-  "inequality.json"
+  "inequality.json",
+  "agevolazioni.json"
 ] as const;
 
 export type SnapshotFile = (typeof SNAPSHOT_FILES)[number];
@@ -234,6 +236,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         file,
         acquiredAt: value.source.retrievedAt,
         period: `indagini EU-SILC ${value.coverage.startYear}-${value.coverage.latestYear}`
+      };
+    }
+    case "agevolazioni.json": {
+      if (!isBenefitsSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.fetchedAt,
+        period: `regole per le spese del ${String(value.rulesYear)}, Rapporto sulle spese fiscali ${String(value.report.edition)}`
       };
     }
     default:

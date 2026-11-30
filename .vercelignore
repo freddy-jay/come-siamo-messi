@@ -184,5 +184,12 @@
 !/public/inequality-model.js
 !/public/inequality-page.js
 
+# Le agevolazioni fiscali (/agevolazioni): pagine, modulo, modello e regole curate.
+!/public/agevolazioni-model.js
+!/public/agevolazioni-page.js
+!/public/agevolazioni.html
+!/public/data/agevolazioni.json
+!/public/en/agevolazioni.html
+
 # File CSV derivati dalle stesse righe dei grafici e delle tabelle.
 !/public/csv.js

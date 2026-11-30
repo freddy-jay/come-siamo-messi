@@ -22,6 +22,7 @@ import {
   type ValueMode,
   isAnalysesSnapshot,
   isAtlasSnapshot,
+  isBenefitsSnapshot,
   isCatalogIndexSnapshot,
   isCatalogSnapshot,
   isComeVaSnapshot,
@@ -720,6 +721,26 @@ async function initializeJourney(context: AppContext): Promise<void> {
   }
 }
 
+// /agevolazioni sul modello A2, come /le-mie-tasse: frasi, barre e schede sono già nell'HTML
+// (scripts/build-leads.ts e scripts/build-agevolazioni.ts); il modulo della pagina (import(), solo qui)
+// accende la verifica dei requisiti quando arriva agevolazioni.json. Nessun grafico ECharts.
+async function initializeBenefits(context: AppContext): Promise<void> {
+  bindEvents(context);
+  const pageModule = import("./agevolazioni-page.ts");
+  try {
+    const data = fetchJson("/data/agevolazioni.json", isBenefitsSnapshot);
+    const { renderBenefitsPage, restoreBenefitsLocation } = await pageModule;
+    renderBenefitsPage(await data);
+    restoreBenefitsLocation();
+  } catch (error) {
+    // La verifica dice che non può rispondere invece di restare spenta; il riquadro d'errore lo accende
+    // initialize().
+    const { showBenefitsUnavailable } = await pageModule;
+    showBenefitsUnavailable();
+    throw error;
+  }
+}
+
 // /disuguaglianza sul modello A2, come /europa: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
 // il modulo della pagina (import(), solo qui) disegna i quattro grafici e scrive le tabelle dei
 // dettagli quando arrivano i dati, e ridisegna i grafici quando arriva ECharts.
@@ -836,6 +857,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       case "journey":
         await initializeJourney(context);
+        break;
+      case "benefits":
+        await initializeBenefits(context);
         break;
       // Le pagine senza dati (static, la 404): menu, hamburger e tasti condivisi vivono in bindEvents,
       // senza questa riga il menu resta muto; menu e piè di pagina e basta.

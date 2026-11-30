@@ -28,6 +28,7 @@ export type MainPageId =
   | "catalog"
   | "vocabulary"
   | "journey"
+  | "benefits"
   | "static"
   | "home";
 
@@ -130,6 +131,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   // /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: il modulo riscrive frasi e barre e scrive le
   // tabelle; nessun grafico ECharts (waterfall e panieri sono barre HTML).
   ["journey", { selector: "[data-journey-table]", data: ["/data/euro-journey.json"], later: [], charts: false, modules: ["/euro-journey-page.js"] }],
+  // /agevolazioni sul modello A2, come /le-mie-tasse: frasi, barre e schede sono nell'HTML; il modulo
+  // accende la verifica dei requisiti. Nessun grafico ECharts.
+  ["benefits", { selector: "#benefits-form", data: ["/data/agevolazioni.json"], later: [], charts: false, modules: ["/agevolazioni-page.js"] }],
   ["static", { selector: "[data-static-page]", data: [], later: [], charts: false, modules: [] }],
   // La home non chiede più analyses.json: serviva alle anomalie, che non ci sono più (#37).
   ["home", { selector: null, data: ["/data/state-account.json", "/data/inflation.json"], later: [], charts: true, modules: ["/home-page.js"] }]

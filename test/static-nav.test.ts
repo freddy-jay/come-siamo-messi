@@ -23,7 +23,8 @@ const PAGES = [
   "viaggio-di-un-euro",
   "catalogo",
   "vocabolario",
-  "disuguaglianza"
+  "disuguaglianza",
+  "agevolazioni"
 ] as const;
 
 function navTargets(): string[] {

@@ -34,6 +34,7 @@ import {
 } from "../src/site/leads.ts";
 import { escapeHtml } from "../src/site/text.ts";
 import {
+  type BenefitsSnapshot,
   type ComeVaSnapshot,
   type EuroJourneySnapshot,
   type EuropeWireSnapshot,
@@ -46,6 +47,7 @@ import {
   type TerritorialAccountsSnapshot,
   type Translate,
   type WealthSnapshot,
+  isBenefitsSnapshot,
   isComeVaSnapshot,
   isDebtSnapshot,
   isEuroJourneySnapshot,
@@ -66,6 +68,7 @@ import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
+import { benefitsTexts, benefitsWidths } from "../src/site/agevolazioni-model.ts";
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
@@ -223,6 +226,16 @@ function journeyLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// /agevolazioni sul modello A2, come /le-mie-tasse: la frase d'apertura e le barre del costo da
+// agevolazioni.json, con le funzioni di src/site/agevolazioni-model.ts, che usa anche il browser.
+function benefitsLeads(
+  read: (t: Translate, locale: string, data: BenefitsSnapshot) => Readonly<Record<string, string>> | null
+): Readonly<Record<string, Lead>> {
+  const data = (): BenefitsSnapshot => snapshot("agevolazioni.json", isBenefitsSnapshot);
+  const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
+}
+
 export const LEADS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
@@ -251,6 +264,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...incomeLeads(incomeTexts),
   // /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e righe da src/site/euro-journey-model.ts.
   ...journeyLeads(journeyTexts),
+  // /agevolazioni sul modello A2, come /le-mie-tasse: frase d'apertura e barre da src/site/agevolazioni-model.ts.
+  ...benefitsLeads(benefitsTexts),
   // /debito-pubblico: la didascalia della classifica europea, sotto le barre della sagoma.
   "europe-caption": ({ t }) => europeCaptionFor(t),
   // La home: la spesa per abitante sotto la risposta del conto, e il suo metodo nei dettagli.
@@ -283,7 +298,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => wealthWidths(data))
+  ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
+  ...benefitsLeads((_t, _locale, data) => benefitsWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

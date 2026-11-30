@@ -23,6 +23,7 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isIncomeSnapshot,
+  isBenefitsSnapshot,
   isInequalitySnapshot,
   isInflationSnapshot,
   isIrpefSnapshot,
@@ -58,7 +59,8 @@ export function sourceSnapshots(): SourceSnapshots {
     "euro-journey.json": read("euro-journey.json", isEuroJourneySnapshot),
     "income.json": read("income.json", isIncomeSnapshot),
     "wealth.json": read("wealth.json", isWealthSnapshot),
-    "inequality.json": read("inequality.json", isInequalitySnapshot)
+    "inequality.json": read("inequality.json", isInequalitySnapshot),
+    "agevolazioni.json": read("agevolazioni.json", isBenefitsSnapshot)
   };
 }
 

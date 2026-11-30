@@ -2026,7 +2026,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Presidenza del Consiglio · i governi": "Presidenza del Consiglio · the governments",
   "Inizio e fine dei governi": "Start and end of governments",
   "Normattiva ed EUR-Lex · le norme": "Normattiva and EUR-Lex · the laws",
-  "Le regole su IVA e accise": "The rules on VAT and excise duties",
   "Governi cessati e in carica": "Past and current governments",
   "Weekly Oil Bulletin, storico dei prezzi": "Weekly Oil Bulletin, price history",
   "Dichiarazioni {0}, anno d’imposta {1}": "{0} tax returns, tax year {1}",
@@ -2142,5 +2141,73 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposta netta divisa per tutti i {0} contribuenti della classe: calcolo del portale.":
     "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
   "La media della classe non è disponibile.": "The class average is unavailable.",
-  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}"
+  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
+  "Con il reddito che hai indicato la legge prevede {0} all’anno con un contratto a canone libero, {1} con il canone concordato, per un anno intero nella casa.":
+    "With the income you entered, the law provides {0} a year with a free-market rent contract, {1} with an agreed-rent contract, for a full year in the home.",
+  "Hai indicato che la casa in cui vivi è tua: per i lavori su questa casa l’aliquota è {0}%, su altri immobili {1}%.":
+    "You said the home you live in is yours: for works on this home the rate is {0}%, on other properties {1}%.",
+  "Su una casa che non è tua l’aliquota è {0}%.": "On a home that is not yours the rate is {0}%.",
+  "Con il reddito che hai indicato, gli interessi dei mutui firmati dal 2025 entrano nel tetto agli oneri detraibili (regole comuni, qui sotto).":
+    "With the income you entered, interest on mortgages signed from 2025 counts towards the cap on deductible expenses (common rules, below).",
+  "Detrazioni per l’affitto (anche dei giovani)": "Rent deductions (young people’s included)",
+  "Il Rapporto sulle spese fiscali {0} del MEF conta {1} agevolazioni fiscali, {2} in vigore nel {3}. Qui ne trovi {4} su casa, salute e lavoro autonomo: per ognuna chi può averla, secondo le norme, e come si chiede.":
+    "The MEF {0} report on tax expenditures counts {1} tax breaks, {2} in force in {3}. Here you will find {4} on housing, health and self-employment: for each, who can get it according to the law, and how to claim it.",
+  "Regole per le spese del {0}, rilette sui testi ufficiali il {1}.": "Rules for {0} expenses, reread against the official texts on {1}.",
+  "Quanto costano allo Stato, stima del Rapporto per il {0}, miliardi di euro": "What they cost the State, report estimate for {0}, billion euros",
+  "Gettito che lo Stato stima di non incassare nel {0} per ogni misura. Il Rapporto avverte che le stime delle singole misure non si sommano: insieme interagiscono.":
+    "Revenue the State expects to forgo in {0} for each measure. The report warns that the estimates of single measures do not add up: together they interact.",
+  "Agevolazioni fiscali in vigore nel {0}, secondo il Rapporto sulle spese fiscali {1}":
+    "Tax breaks in force in {0}, according to the {1} report on tax expenditures",
+  "Pagine del PDF: misure censite e somma delle stime a pagina {0}, misure in vigore a pagina {1}, avvertenza sulla somma a pagina {2}.":
+    "PDF pages: measures listed and sum of the estimates on page {0}, measures in force on page {1}, warning on the sum on page {2}.",
+  "Il Rapporto sulle spese fiscali non stima questa misura.": "The report on tax expenditures does not estimate this measure.",
+  "Il Rapporto non ne pubblica la frequenza.": "The report does not publish its frequency.",
+  "Frequenza pubblicata: {0}, cioè quante volte la misura compare nelle dichiarazioni (una persona può contare più volte; il Rapporto non dice di quale anno).":
+    "Published frequency: {0}, that is how many times the measure appears in tax returns (one person may count more than once; the report does not say for which year).",
+  "Ancora da confermare": "Still to be confirmed",
+  "Chi può averla": "Who can get it",
+  "Quanto vale": "What it is worth",
+  "Come si chiede": "How to claim it",
+  "Quanto costa allo Stato": "What it costs the State",
+  "Norma:": "Law:",
+  "Guida ufficiale:": "Official guide:",
+  "Regole comuni a più detrazioni": "Rules common to several deductions",
+  "Redditi alti e pagamenti tracciabili: valgono per diverse schede.": "High incomes and traceable payments: they apply to several cards.",
+  "Compatibile con le tue risposte": "Compatible with your answers",
+  "Non rientri": "You do not qualify",
+  "Da verificare: 1 punto": "To check: 1 point",
+  "Sì, secondo le tue risposte": "Yes, according to your answers",
+  "No, secondo le tue risposte": "No, according to your answers",
+  "Da verificare tu": "For you to check",
+  "Rispondi anche solo ad alcune domande: per ogni agevolazione vedrai quali requisiti risultano dalle tue risposte e quali devi controllare tu.":
+    "Answer even just a few questions: for each tax break you will see which requirements follow from your answers and which you have to check yourself.",
+  "Queste regole valgono per le spese del {0} e non sono ancora state ricontrollate per l’anno in corso: gli esiti potrebbero non valere più.":
+    "These rules apply to {0} expenses and have not yet been rechecked for the current year: the results may no longer hold.",
+  "Requisiti, fonti e come si chiede": "Requirements, sources and how to claim",
+  "Un campo non contiene un numero: scrivi solo cifre, per esempio 25.000. Finché non lo correggi, la verifica lo considera senza risposta.":
+    "A field does not contain a number: write digits only, for example 25,000. Until you correct it, the check treats it as unanswered.",
+  "Non è stato possibile caricare le regole: la verifica non è disponibile. Le schede qui sotto restano leggibili; ricarica la pagina per riprovare.":
+    "The rules could not be loaded: the check is unavailable. The cards below remain readable; reload the page to try again.",
+  Agevolazioni: "Tax breaks",
+  "Quali agevolazioni fiscali puoi chiedere?": "Which tax breaks can you claim?",
+  "Spese sanitarie, mutuo, affitto, ristrutturazioni e regime forfetario: i requisiti con la norma, come si chiedono e quanto costano allo Stato. Norme, Agenzia delle Entrate e Rapporto sulle spese fiscali del MEF.":
+    "Health expenses, mortgage, rent, renovation and the flat-rate regime: the requirements with the law, how to claim them and what they cost the State. Laws, Agenzia delle Entrate and the MEF report on tax expenditures.",
+  "Su {0} censite; per {1} di quelle in vigore il Rapporto stima il costo. La somma delle stime di tutte le misure è {2} miliardi di gettito perso nel {3}, ma il Rapporto avverte che non è il loro effetto insieme.":
+    "Out of {0} listed; for {1} of those in force the report estimates the cost. The estimates of all measures add up to €{2} billion of forgone revenue in {3}, but the report warns that this is not their combined effect.",
+  "{0} mld": "{0} bn",
+  "Misura {0} del Rapporto {1}, pagina {2}: lo Stato stima di non incassare {3} milioni di euro nel {4}.":
+    "Measure {0} of the {1} report, page {2}: the State expects to forgo €{3} million in {4}.",
+  "Da verificare: {0} punti": "To check: {0} points",
+  "MEF · Rapporto annuale sulle spese fiscali": "MEF · Annual report on tax expenditures",
+  "Quante sono le agevolazioni fiscali e quanto costano allo Stato": "How many tax breaks there are and what they cost the State",
+  "Le regole su IVA, accise e agevolazioni fiscali": "The rules on VAT, excise duties and tax breaks",
+  "Agenzia delle Entrate · guide e istruzioni": "Agenzia delle Entrate · guides and instructions",
+  "Come si chiedono le agevolazioni fiscali": "How to claim tax breaks",
+  "Rapporto annuale sulle spese fiscali {0}": "Annual report on tax expenditures {0}",
+  "Quante agevolazioni fiscali ci sono, quanto costano e quante volte si usano": "How many tax breaks there are, what they cost and how often they are used",
+  "Requisiti e importi delle agevolazioni, riletti dal portale sui testi in vigore":
+    "Requirements and amounts of the tax breaks, reread by this website against the texts in force",
+  "Come si chiedono: canali, documenti e scadenze": "How to claim them: channels, documents and deadlines",
+  "Regole curate a mano dal portale sui testi ufficiali, rilette il {0}; Rapporto sulle spese fiscali {1}.":
+    "Rules curated by hand by this website on the official texts, reread on {0}; report on tax expenditures {1}."
 };
