@@ -18,13 +18,17 @@ import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { escapeHtml, numberFormat } from "../src/site/text.ts";
 import {
+  ASSET_KEYS,
   concentrationOf,
   historySeries,
   latestConcentration,
   latestMedianRow,
+  latestMix,
   latestThresholds,
+  perHousehold,
   placementText,
   placeWealth,
+  wealthTables,
   wealthTexts,
   wealthClasses,
   wealthWidths
@@ -206,7 +210,7 @@ void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP
 // /ricchezza sul modello A2 (consegna «Ricchezza»): la domanda del menu come h1, la risposta con la
 // mediana già nell'HTML, poi quattro domande in quest'ordine con le ancore della consegna, senza
 // commutatore degli euro, senza mazzo né «Altre domande» e senza la vecchia scheda «Dove ti collochi?».
-void test("la pagina della ricchezza apre con la risposta e quattro domande in ordine, già scritte nell'HTML", async () => {
+void test("la pagina della ricchezza apre con la risposta e cinque domande in ordine, già scritte nell'HTML", async () => {
   const data = await readWealthSnapshot();
   for (const [page, lang] of [
     ["../public/ricchezza.html", "it"],
@@ -228,14 +232,14 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
       assert.ok(html.includes(`data-lead="${name}">${escapeHtml(text)}<`), `${page}: data-lead="${name}" dice «${text}»`);
     for (const [name, width] of Object.entries(widths))
       assert.ok(html.includes(`data-lead-width="${name}" style="width:${width}"`), `${page}: ${name} ${width}`);
-    const order = ["mediana", "storia", "concentrazione", "soglie"].map(id => html.indexOf(`id="${id}"`));
-    assert.ok(!order.includes(-1), `${page}: le quattro ancore della consegna`);
+    const order = ["mediana", "storia", "concentrazione", "composizione", "soglie"].map(id => html.indexOf(`id="${id}"`));
+    assert.ok(!order.includes(-1), `${page}: le cinque ancore della pagina`);
     assert.deepEqual(
       order,
       [...order].sort((a, b) => a - b),
       `${page}: le domande nell'ordine della consegna`
     );
-    for (const n of [1, 2, 3, 4]) assert.match(html, lang === "it" ? new RegExp(`Domanda ${n} di 4`) : new RegExp(`Question ${n} of 4`));
+    for (const n of [1, 2, 3, 4, 5]) assert.match(html, lang === "it" ? new RegExp(`Domanda ${n} di 5`) : new RegExp(`Question ${n} of 5`));
     assert.doesNotMatch(
       html,
       /id="value-mode-switch"|class="page-detail"|id="wealth-locator"|analysis-card-dark/,
@@ -249,6 +253,38 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
       `${page}: il complemento è un calcolo del portale`
     );
   }
+});
+
+// La composizione (quarta domanda): le otto voci sommano il totale pubblicato delle attività, la media per
+// famiglia calcolata dal portale coincide con quella che la fonte pubblica dove la pubblica, e le righe
+// stanno una dopo l'altra sulla scala senza superarla.
+void test("ricchezza: le otto voci compongono il totale delle attività e le medie coincidono con quelle pubblicate", async () => {
+  const data = await readWealthSnapshot();
+  const mix = must(latestMix(data), "ultima composizione");
+  const row = must(
+    data.series.find(item => item.year === mix.year),
+    "riga della composizione"
+  );
+  const sum = ASSET_KEYS.reduce((total, key) => total + mix.assets[key], 0);
+  assert.ok(Math.abs(sum - mix.totalAssets) <= 1, "le otto voci sommano il totale delle attività");
+  assert.equal(perHousehold(mix, mix.assets.housing), row.perHousehold.housing, "abitazioni: la media calcolata è quella pubblicata");
+  assert.equal(perHousehold(mix, mix.assets.deposits), row.perHousehold.deposits, "depositi: la media calcolata è quella pubblicata");
+  assert.equal(perHousehold(mix, mix.netWealth), row.meanWealth, "patrimonio netto: la media calcolata è quella pubblicata");
+  const widths = must(wealthWidths(data), "larghezze");
+  const number = (name: string): number => Number.parseFloat(must(widths[name], name));
+  let edge = 0;
+  for (const key of ASSET_KEYS) {
+    assert.ok(Math.abs(number(`wealth-mix-${key}-offset`) - edge) <= 0.11, `${key} parte dove finisce la voce prima`);
+    edge = number(`wealth-mix-${key}-offset`) + number(`wealth-mix-${key}`);
+  }
+  assert.ok(Math.abs(edge - number("wealth-mix-total")) <= 0.11, "l'ultima voce finisce dove finisce il totale");
+  assert.ok(number("wealth-mix-total") <= 100);
+  const tables = must(wealthTables(translator({}), "it-IT", data), "tabelle");
+  assert.equal(must(tables.mix, "tabella delle voci").rows.length, ASSET_KEYS.length + 5);
+  assert.equal(must(tables.groups, "tabella dei gruppi").rows.length, data.groups.length);
+  const partial = { ...data, series: data.series.map(item => ({ ...item, fundShares: null })) };
+  assert.equal(latestMix(partial), null, "senza una voce non c'è composizione");
+  assert.equal(wealthTexts(translator({}), "it-IT", partial)?.["wealth-mix-value"], undefined);
 });
 
 // Consegna, acceptance.md «Ricchezza»: mediana e media con definizioni e la stessa mediana delle soglie

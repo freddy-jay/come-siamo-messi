@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=304">
+    <link rel="stylesheet" href="/styles.css?v=304">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -63,7 +63,8 @@
 
     <main id="contenuto">
       <!-- /ricchezza sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
-           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Ricchezza»).
+           poi cinque domande che si seguono (consegna in docs/design/developer-handoff, «Ricchezza»; la
+           composizione, quarta domanda, aggiunta il 30 novembre 2026 su richiesta del proprietario).
            Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/wealth-model.ts:
            la pagina si legge senza JavaScript. src/site/wealth-page.ts disegna la mediana dal 2010, scrive
            le tabelle dei dettagli e accende la ricerca dell'intervallo fra le soglie. -->
@@ -75,7 +76,7 @@
           <p class="home-source">Conti distributivi sulla ricchezza delle famiglie (DWA) della Banca d’Italia, statistiche che la fonte classifica sperimentali. Il <a class="term-link" href="/vocabolario#ricchezza-netta">patrimonio netto</a> è quello che una famiglia possiede (case, conti, titoli, imprese) meno mutui e altri debiti, a una data: non è il reddito di un anno.</p>
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
-          <p class="thread-question">Domanda 1 di 4</p>
+          <p class="thread-question">Domanda 1 di 5</p>
           <div class="playground-answer"><div><span data-lead="wealth-median-label">Patrimonio netto mediano per famiglia, 1° trimestre 2026</span><b data-lead="wealth-median-value">178.262 €</b><small data-lead="wealth-median-note">La media è 450.767 euro: circa 2,5 volte la mediana, calcolo del portale.</small></div></div>
           <p class="card-callout">La <a class="term-link" href="/vocabolario#mediana">mediana</a> e la <a class="term-link" href="/vocabolario#media">media</a> rispondono a due domande diverse. La mediana: quanto ha la famiglia che sta a metà della fila. La media: quanto avrebbe ogni famiglia se il patrimonio di tutte fosse diviso in parti uguali.</p>
           <div class="chart-panel">
@@ -101,7 +102,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="storia">
-          <p class="thread-question">Domanda 2 di 4</p>
+          <p class="thread-question">Domanda 2 di 5</p>
           <h2 id="storia-title">È più o meno che nel 2010?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Patrimonio netto mediano, dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-history-value">−21.842 €</b><small data-lead="wealth-history-note">Da 200.104 euro a 178.262 euro: la differenza è un calcolo del portale. Il valore più basso della serie è del 2016: 156.341 euro. Euro correnti, non corretti per l’inflazione.</small></div></div></div>
@@ -121,7 +122,7 @@
           </article>
         </li>
         <li class="thread-step" id="concentrazione">
-          <p class="thread-question">Domanda 3 di 4</p>
+          <p class="thread-question">Domanda 3 di 5</p>
           <h2 id="concentrazione-title">Quanto patrimonio ha il 10% più ricco?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Quota del patrimonio netto di tutte le famiglie che ha il 10% più ricco, 1° trimestre 2026</span><b data-lead="wealth-top-value">60,4%</b><small data-lead="wealth-top-note">La metà meno ricca ne aveva il 7,3%; il 40% in mezzo il 32,3%, cioè 100 meno le due quote pubblicate: calcolo del portale. Nel 2010 il 10% più ricco aveva il 52,0%.</small></div></div></div>
@@ -142,8 +143,37 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="composizione">
+          <p class="thread-question">Domanda 4 di 5</p>
+          <h2 id="composizione-title">Di che cosa è fatto questo patrimonio?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-mix-label">Abitazioni, media su tutte le famiglie, 1° trimestre 2026</span><b data-lead="wealth-mix-value">223.757 €</b><small data-lead="wealth-mix-note">È il 46,3% di quello che le famiglie possiedono, in media 483.081 euro per famiglia prima di togliere i debiti. Conti, titoli, azioni, fondi, assicurazioni e quote di società valgono insieme 221.868 euro: somma del portale.</small></div></div>
+            <p class="card-callout">È una media su tutte le famiglie, comprese quelle che non hanno una casa o non hanno investimenti: non è il prezzo medio di una casa, né quello che possiede la famiglia a metà della fila. Fra la metà meno ricca e il 10% più ricco le medie sono molto diverse: le trovi nei dettagli.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="wealth-mix-title">Che cosa possiedono le famiglie, media per famiglia, 1° trimestre 2026, euro</h3>
+              <ol class="bar-rows answer-bars composition-bars" aria-label="Le otto voci di quello che le famiglie possiedono, media per famiglia in euro, una dopo l’altra sul loro totale">
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Tutto quello che le famiglie possiedono</span><span class="bar-row-figure" data-lead="wealth-mix-total">483.081</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-mix-total" style="width:96.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Abitazioni</span><span class="bar-row-figure" data-lead="wealth-mix-housing">223.757</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-housing-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="wealth-mix-housing" style="width:44.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Conti e depositi</span><span class="bar-row-figure" data-lead="wealth-mix-deposits">54.130</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-deposits-offset" style="width:44.8%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-deposits" style="width:10.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Titoli di Stato e obbligazioni</span><span class="bar-row-figure" data-lead="wealth-mix-debtSecurities">21.037</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-debtSecurities-offset" style="width:55.6%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-debtSecurities" style="width:4.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Azioni quotate in borsa</span><span class="bar-row-figure" data-lead="wealth-mix-listedShares">7.390</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-listedShares-offset" style="width:59.8%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-listedShares" style="width:1.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Fondi comuni</span><span class="bar-row-figure" data-lead="wealth-mix-fundShares">35.104</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-fundShares-offset" style="width:61.3%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-fundShares" style="width:7%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Assicurazioni sulla vita</span><span class="bar-row-figure" data-lead="wealth-mix-insurance">31.964</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-insurance-offset" style="width:68.3%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-insurance" style="width:6.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Quote di società non quotate</span><span class="bar-row-figure" data-lead="wealth-mix-financialBusiness">72.244</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-financialBusiness-offset" style="width:74.7%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-financialBusiness" style="width:14.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Beni delle attività in proprio</span><span class="bar-row-figure" data-lead="wealth-mix-nonFinancialBusiness">37.455</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-nonFinancialBusiness-offset" style="width:89.1%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-nonFinancialBusiness" style="width:7.5%"></span></span></li>
+              </ol>
+              <div class="chart-scale"><p class="chart-axis-title">Media per famiglia (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-mix-scale-high">500.000 €</span></p></div>
+            </div>
+            <p class="card-caption">Il totale è la prima riga. Le otto voci sotto lo compongono, una dopo l’altra: ogni euro sta in una sola. Ogni cifra è il totale pubblicato dalla Banca d’Italia diviso per il numero di famiglie, un calcolo del portale. <span data-lead="wealth-mix-rounding"></span></p>
+            <p class="card-caption" data-lead="wealth-mix-debt">I debiti non sono sottratti in queste righe: in media 32.314 euro per famiglia, di cui 20.801 euro di mutui per la casa. Tolti i debiti resta il patrimonio netto medio, 450.767 euro.</p></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività delle famiglie per strumento e dei loro debiti, in euro correnti, all’ultimo periodo pubblicato. I nomi delle voci sono riscritti dal portale; nella tabella restano i codici delle serie ufficiali. «Titoli di Stato e obbligazioni» sono i titoli di debito; «Quote di società non quotate» comprende le altre partecipazioni; «Beni delle attività in proprio» sono i beni non finanziari delle imprese familiari, come locali, terreni e macchinari. La media per famiglia è il totale della voce diviso per il numero di famiglie, che il portale ricava dal patrimonio netto totale diviso per la media pubblicata: per abitazioni e depositi il risultato coincide con la media che la fonte pubblica. È una media su tutte le famiglie, anche quelle che non hanno quella voce.</p><div data-wealth-table="mix"></div><div data-wealth-table="groups"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="soglie">
-          <p class="thread-question">Domanda 4 di 4</p>
+          <p class="thread-question">Domanda 5 di 5</p>
           <h2 id="soglie-title">E la tua famiglia, dove si colloca?</h2>
           <article class="analysis-card step-card has-side-visual threshold-card" aria-labelledby="soglie-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-p90-label">Soglia del 10% più ricco, 1° trimestre 2026</span><b data-lead="wealth-p90-value">766.481 €</b><small data-lead="wealth-p90-note">Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. La prima soglia separa il 20% con il patrimonio più basso.</small></div></div>
@@ -180,7 +210,7 @@
     </main>
 
     <footer data-footer>
-      <p>Patrimonio netto mediano e medio, quote del 10% più ricco e della metà meno ricca e soglie del patrimonio vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali). Il 40% in mezzo, il rapporto fra media e mediana e le differenze fra due anni sono calcoli del portale, dichiarati come tali.</p>
+      <p>Patrimonio netto mediano e medio, quote del 10% più ricco e della metà meno ricca e soglie del patrimonio vengono dai Conti distributivi sulla ricchezza pubblicati dalla Banca d’Italia (statistiche sperimentali). Anche i totali delle attività e dei debiti vengono da lì. Il 40% in mezzo, il rapporto fra media e mediana, le differenze fra due anni e le medie per famiglia delle singole voci sono calcoli del portale, dichiarati come tali.</p>
       <nav class="footer-links" data-static-links>
         <a href="/vocabolario">Vocabolario</a>
         <a href="/catalogo">Fonti dei dati</a>
@@ -219,7 +249,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=304" }));
     </script>
     <!-- caricatore:fine -->
   </body>

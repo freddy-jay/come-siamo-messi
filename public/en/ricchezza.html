@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=304">
+    <link rel="stylesheet" href="/styles.css?v=304">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -63,7 +63,8 @@
 
     <main id="contenuto">
       <!-- /ricchezza sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
-           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Ricchezza»).
+           poi cinque domande che si seguono (consegna in docs/design/developer-handoff, «Ricchezza»; la
+           composizione, quarta domanda, aggiunta il 30 novembre 2026 su richiesta del proprietario).
            Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/wealth-model.ts:
            la pagina si legge senza JavaScript. src/site/wealth-page.ts disegna la mediana dal 2010, scrive
            le tabelle dei dettagli e accende la ricerca dell'intervallo fra le soglie. -->
@@ -75,7 +76,7 @@
           <p class="home-source">Banca d’Italia’s Distributional Wealth Accounts (DWA), statistics the source classifies as experimental. <a class="term-link" href="/en/vocabolario#ricchezza-netta">Net wealth</a> is what a household owns (homes, accounts, securities, businesses) minus mortgages and other debts, at a given date: it is not a year’s income.</p>
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
-          <p class="thread-question">Question 1 of 4</p>
+          <p class="thread-question">Question 1 of 5</p>
           <div class="playground-answer"><div><span data-lead="wealth-median-label">Median net wealth per household, Q1 2026</span><b data-lead="wealth-median-value">€178,262</b><small data-lead="wealth-median-note">The mean is €450,767: about 2.5 times the median, a portal calculation.</small></div></div>
           <p class="card-callout">The <a class="term-link" href="/en/vocabolario#mediana">median</a> and the <a class="term-link" href="/en/vocabolario#media">mean</a> answer two different questions. The median: how much the household in the middle of the line has. The mean: how much each household would have if the wealth of all of them were split equally.</p>
           <div class="chart-panel">
@@ -101,7 +102,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="storia">
-          <p class="thread-question">Question 2 of 4</p>
+          <p class="thread-question">Question 2 of 5</p>
           <h2 id="storia-title">Is that more or less than in 2010?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Median net wealth, from 2010 to Q1 2026</span><b data-lead="wealth-history-value">−€21,842</b><small data-lead="wealth-history-note">From €200,104 to €178,262: the difference is a portal calculation. The lowest value in the series is from 2016: €156,341. Current euros, not adjusted for inflation.</small></div></div></div>
@@ -121,7 +122,7 @@
           </article>
         </li>
         <li class="thread-step" id="concentrazione">
-          <p class="thread-question">Question 3 of 4</p>
+          <p class="thread-question">Question 3 of 5</p>
           <h2 id="concentrazione-title">How much wealth does the richest 10% hold?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Share of the net wealth of all households held by the richest 10%, Q1 2026</span><b data-lead="wealth-top-value">60.4%</b><small data-lead="wealth-top-note">The less wealthy half held 7.3%; the middle 40% 32.3%, that is 100 minus the two published shares: a portal calculation. In 2010 the richest 10% held 52.0%.</small></div></div></div>
@@ -142,8 +143,37 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="composizione">
+          <p class="thread-question">Question 4 of 5</p>
+          <h2 id="composizione-title">What is this wealth made of?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-mix-label">Housing, average across all households, Q1 2026</span><b data-lead="wealth-mix-value">€223,757</b><small data-lead="wealth-mix-note">That is 46.3% of what households own, on average €483,081 per household before subtracting debts. Accounts, bonds, shares, funds, insurance and company stakes are together worth €221,868: a portal sum.</small></div></div>
+            <p class="card-callout">This is an average across all households, including those that own no home or hold no investments: it is not the average price of a home, nor what the household in the middle of the line owns. Averages differ widely between the less wealthy half and the richest 10%: you can find them in the details.</p></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3 data-lead="wealth-mix-title">What households own, average per household, Q1 2026, euros</h3>
+              <ol class="bar-rows answer-bars composition-bars" aria-label="The eight items households own, average per household in euros, one after the other on their total">
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Everything households own</span><span class="bar-row-figure" data-lead="wealth-mix-total">483,081</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="wealth-mix-total" style="width:96.6%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Housing</span><span class="bar-row-figure" data-lead="wealth-mix-housing">223,757</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-housing-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="wealth-mix-housing" style="width:44.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Accounts and deposits</span><span class="bar-row-figure" data-lead="wealth-mix-deposits">54,130</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-deposits-offset" style="width:44.8%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-deposits" style="width:10.8%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Government and other bonds</span><span class="bar-row-figure" data-lead="wealth-mix-debtSecurities">21,037</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-debtSecurities-offset" style="width:55.6%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-debtSecurities" style="width:4.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Listed shares</span><span class="bar-row-figure" data-lead="wealth-mix-listedShares">7,390</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-listedShares-offset" style="width:59.8%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-listedShares" style="width:1.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Investment funds</span><span class="bar-row-figure" data-lead="wealth-mix-fundShares">35,104</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-fundShares-offset" style="width:61.3%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-fundShares" style="width:7%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Life insurance</span><span class="bar-row-figure" data-lead="wealth-mix-insurance">31,964</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-insurance-offset" style="width:68.3%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-insurance" style="width:6.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Stakes in unlisted companies</span><span class="bar-row-figure" data-lead="wealth-mix-financialBusiness">72,244</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-financialBusiness-offset" style="width:74.7%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-financialBusiness" style="width:14.4%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name">Assets of own businesses</span><span class="bar-row-figure" data-lead="wealth-mix-nonFinancialBusiness">37,455</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="wealth-mix-nonFinancialBusiness-offset" style="width:89.1%"></span><span class="bar-row-bar is-context" data-lead-width="wealth-mix-nonFinancialBusiness" style="width:7.5%"></span></span></li>
+              </ol>
+              <div class="chart-scale"><p class="chart-axis-title">Average per household (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-mix-scale-high">€500,000</span></p></div>
+            </div>
+            <p class="card-caption">The total is the first row. The eight items below make it up, one after the other: each euro is in one item only. Each figure is the total published by Banca d’Italia divided by the number of households, a portal calculation. <span data-lead="wealth-mix-rounding"></span></p>
+            <p class="card-caption" data-lead="wealth-mix-debt">Debts are not subtracted in these rows: on average €32,314 per household, of which €20,801 in home mortgages. After debts, what remains is mean net wealth, €450,767.</p></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: total household assets by instrument and household debts, in current euros, for the latest published period. Item names are rewritten by the portal; the table keeps the codes of the official series. “Government and other bonds” are debt securities; “Stakes in unlisted companies” includes other equity; “Assets of own businesses” are the non-financial assets of family businesses, such as premises, land and machinery. The average per household is the item’s total divided by the number of households, which the portal derives from total net wealth divided by the published average: for housing and deposits the result matches the average the source publishes. It is an average across all households, including those that do not hold that item.</p><div data-wealth-table="mix"></div><div data-wealth-table="groups"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="soglie">
-          <p class="thread-question">Question 4 of 4</p>
+          <p class="thread-question">Question 5 of 5</p>
           <h2 id="soglie-title">And where does your household fit?</h2>
           <article class="analysis-card step-card has-side-visual threshold-card" aria-labelledby="soglie-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-p90-label">Threshold for the richest 10%, Q1 2026</span><b data-lead="wealth-p90-value">€766,481</b><small data-lead="wealth-p90-note">At and above this amount are the 10% of households with the highest net wealth. The first threshold separates the 20% with the lowest wealth.</small></div></div>
@@ -180,7 +210,7 @@
     </main>
 
     <footer data-footer>
-      <p>Median and mean net wealth, the shares of the richest 10% and of the less wealthy half and the wealth thresholds come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics). The middle 40%, the ratio between mean and median and the differences between two years are portal calculations, stated as such.</p>
+      <p>Median and mean net wealth, the shares of the richest 10% and of the less wealthy half and the wealth thresholds come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics). So do the totals of assets and debts. The middle 40%, the ratio between mean and median, the differences between two years and the per-household averages of single items are portal calculations, stated as such.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data sources</a>
@@ -220,7 +250,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=304" }));
     </script>
     <!-- caricatore:fine -->
   </body>

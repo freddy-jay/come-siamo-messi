@@ -1,6 +1,7 @@
 // /ricchezza sul modello A2 (CLAUDE.md, «Il modello A2»): «Quanto possiede una famiglia italiana?»
-// risposto con il patrimonio netto mediano, poi tre domande che si seguono (consegna in
-// docs/design/developer-handoff, «Ricchezza»): la mediana dal 2010, la quota del 10% più ricco e le
+// risposto con il patrimonio netto mediano, poi quattro domande che si seguono (consegna in
+// docs/design/developer-handoff, «Ricchezza», più la composizione, aggiunta il 30 novembre 2026): la
+// mediana dal 2010, la quota del 10% più ricco, le voci che compongono il patrimonio e le
 // soglie pubblicate, con la ricerca facoltativa dell'intervallo in cui cade un patrimonio. Frasi, cifre
 // e larghezze delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il
 // browser all'arrivo dei dati e a ogni anno scelto sul grafico (src/site/wealth-page.ts), e
@@ -18,7 +19,7 @@
 import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { percentArticle, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import type { InflationSnapshot, Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
+import type { InflationSnapshot, Translate, WealthGroup, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 
 // --- Le cifre ----------------------------------------------------------------------------------------
 
@@ -134,6 +135,119 @@ export function thresholdPercent(key: ThresholdKey): number {
 
 export function latestThresholds(data: WealthSnapshot): WealthThresholdsRow | null {
   return data.thresholds.at(-1) ?? null;
+}
+
+// --- La composizione ------------------------------------------------------------------------------------
+
+// Le otto voci dell'attivo che la Banca d'Italia pubblica, nell'ordine della pagina: la casa, poi gli
+// strumenti finanziari, poi i beni delle attività in proprio. Sommano il totale delle attività: ogni euro
+// sta in una sola voce. I codici sono quelli delle serie DWA (INSTRUMENTS in scripts/sync-wealth.ts).
+export const ASSET_KEYS = [
+  "housing",
+  "deposits",
+  "debtSecurities",
+  "listedShares",
+  "fundShares",
+  "insurance",
+  "financialBusiness",
+  "nonFinancialBusiness"
+] as const;
+export type AssetKey = (typeof ASSET_KEYS)[number];
+
+// Le voci finanziarie fra le otto: tutte tranne la casa e i beni delle attività in proprio.
+const FINANCIAL_KEYS: readonly AssetKey[] = ["deposits", "debtSecurities", "listedShares", "fundShares", "insurance", "financialBusiness"];
+
+const ASSET_CODES: Readonly<Record<AssetKey, string>> = {
+  housing: "NUN",
+  deposits: "F2M",
+  debtSecurities: "F3",
+  listedShares: "F511",
+  fundShares: "F52",
+  insurance: "F62",
+  financialBusiness: "F51M",
+  nonFinancialBusiness: "NUB"
+};
+
+export function assetName(t: Translate, key: AssetKey): string {
+  switch (key) {
+    case "housing":
+      return t`Abitazioni`;
+    case "deposits":
+      return t`Conti e depositi`;
+    case "debtSecurities":
+      return t`Titoli di Stato e obbligazioni`;
+    case "listedShares":
+      return t`Azioni quotate in borsa`;
+    case "fundShares":
+      return t`Fondi comuni`;
+    case "insurance":
+      return t`Assicurazioni sulla vita`;
+    case "financialBusiness":
+      return t`Quote di società non quotate`;
+    case "nonFinancialBusiness":
+      return t`Beni delle attività in proprio`;
+  }
+}
+
+// La composizione dell'ultimo periodo che ha tutte le voci: i totali pubblicati e il numero di famiglie.
+// La media per famiglia di una voce è il suo totale diviso per le famiglie, un calcolo del portale (per
+// abitazioni e depositi coincide con la media che la fonte pubblica: lo controlla test/wealth.test.ts).
+// Se manca una voce il periodo si salta: una composizione senza un addendo non somma il totale.
+export interface WealthMix {
+  readonly year: number;
+  readonly households: number;
+  readonly totalAssets: number;
+  readonly totalLiabilities: number;
+  readonly mortgages: number;
+  readonly otherDebt: number;
+  readonly netWealth: number;
+  readonly assets: Readonly<Record<AssetKey, number>>;
+}
+
+function mixOf(row: WealthSeriesRow): WealthMix | null {
+  const { households, totalAssets, totalLiabilities, mortgages, otherDebt, netWealth } = row;
+  const { housing, deposits, debtSecurities, listedShares, fundShares, insurance, financialBusiness, nonFinancialBusiness } = row;
+  if (households === null || totalAssets === null || totalLiabilities === null || mortgages === null || otherDebt === null || netWealth === null) return null;
+  if (
+    housing === null ||
+    deposits === null ||
+    debtSecurities === null ||
+    listedShares === null ||
+    fundShares === null ||
+    insurance === null ||
+    financialBusiness === null ||
+    nonFinancialBusiness === null
+  )
+    return null;
+  if (!(households > 0) || !(totalAssets > 0)) return null;
+  return {
+    year: row.year,
+    households,
+    totalAssets,
+    totalLiabilities,
+    mortgages,
+    otherDebt,
+    netWealth,
+    assets: { housing, deposits, debtSecurities, listedShares, fundShares, insurance, financialBusiness, nonFinancialBusiness }
+  };
+}
+
+export function latestMix(data: WealthSnapshot): WealthMix | null {
+  for (const row of [...data.series].reverse()) {
+    const mix = mixOf(row);
+    if (mix !== null) return mix;
+  }
+  return null;
+}
+
+// Un totale diviso per le famiglie, all'euro.
+export function perHousehold(mix: WealthMix, total: number): number {
+  return Math.round(total / mix.households);
+}
+
+// La quota di una voce sul totale delle attività, con un decimale.
+export function assetShare(mix: WealthMix, key: AssetKey): number {
+  return Math.round((mix.assets[key] / mix.totalAssets) * 1000) / 10;
 }
 
 // --- La ricerca dell'intervallo -------------------------------------------------------------------------
@@ -286,6 +400,32 @@ function thresholdTexts(t: Translate, w: Words, row: WealthThresholdsRow): Recor
   return texts;
 }
 
+// La quarta domanda: di che cosa è fatto il patrimonio. La risposta è la voce più grande di tutte, la
+// casa, come media su tutte le famiglie; le righe sono le otto voci sul loro totale. I debiti non sono
+// sottratti nelle righe: la frase sotto il grafico li dice e arriva al patrimonio netto medio.
+function mixTexts(t: Translate, w: Words, mix: WealthMix): Record<string, string> {
+  const each = (total: number): number => perHousehold(mix, total);
+  const total = each(mix.totalAssets);
+  const financial = each(FINANCIAL_KEYS.reduce((sum, key) => sum + mix.assets[key], 0));
+  const printed = ASSET_KEYS.reduce((sum, key) => sum + each(mix.assets[key]), 0);
+  const gap = printed - total;
+  const texts: Record<string, string> = {
+    "wealth-mix-label": t`Abitazioni, media su tutte le famiglie, ${w.period(mix.year)}`,
+    "wealth-mix-value": w.figure(each(mix.assets.housing)),
+    "wealth-mix-note": t`È ${w.share(assetShare(mix, "housing"))} di quello che le famiglie possiedono, in media ${w.euros(total)} per famiglia prima di togliere i debiti. Conti, titoli, azioni, fondi, assicurazioni e quote di società valgono insieme ${w.euros(financial)}: somma del portale.`,
+    "wealth-mix-title": t`Che cosa possiedono le famiglie, media per famiglia, ${w.period(mix.year)}, euro`,
+    "wealth-mix-total": w.integer.format(total),
+    "wealth-mix-scale-high": t`${w.integer.format(roundedLimit([total]))}\u00a0€`,
+    "wealth-mix-debt": t`I debiti non sono sottratti in queste righe: in media ${w.euros(each(mix.totalLiabilities))} per famiglia, di cui ${w.euros(each(mix.mortgages))} di mutui per la casa. Tolti i debiti resta il patrimonio netto medio, ${w.euros(each(mix.netWealth))}.`,
+    "wealth-mix-rounding":
+      gap === 0
+        ? ""
+        : t`Ogni cifra è arrotondata all’euro per conto suo: le otto righe sommano ${w.euros(printed)}, ${w.integer.format(Math.abs(gap))} ${gap > 0 ? t`in più` : t`in meno`} del totale.`
+  };
+  for (const key of ASSET_KEYS) texts[`wealth-mix-${key}`] = w.integer.format(each(mix.assets[key]));
+  return texts;
+}
+
 // Tutte le frasi e le cifre della pagina, per nome di data-lead, con l'anno scelto sul grafico della
 // seconda domanda (di partenza l'ultimo). null se lo snapshot non basta.
 export function wealthTexts(t: Translate, locale: string, data: WealthSnapshot, year: number | null = null): Readonly<Record<string, string>> | null {
@@ -296,7 +436,14 @@ export function wealthTexts(t: Translate, locale: string, data: WealthSnapshot, 
   const w = words(t, locale, data);
   const history = historyTexts(t, w, historySeries(data), year);
   if (history === null) return null;
-  return { ...medianTexts(t, w, data, row), ...history, ...concentrationTexts(t, w, data, shares), ...thresholdTexts(t, w, thresholds) };
+  const mix = latestMix(data);
+  return {
+    ...medianTexts(t, w, data, row),
+    ...history,
+    ...concentrationTexts(t, w, data, shares),
+    ...(mix === null ? {} : mixTexts(t, w, mix)),
+    ...thresholdTexts(t, w, thresholds)
+  };
 }
 
 // Le larghezze delle barre, per nome di data-lead-width: mediana e media sulla stessa scala da zero, le
@@ -327,6 +474,24 @@ export function wealthWidths(data: WealthSnapshot): Readonly<Record<string, stri
       widths[key] = widthStyle(part.width);
       widths[`${key}-offset`] = widthStyle(part.offset);
     });
+  // Le otto voci sul loro totale, una dopo l'altra da sinistra: la scala arriva al limite tondo sopra il
+  // totale, e ogni riga parte dove finisce la precedente.
+  const mix = latestMix(data);
+  if (mix !== null) {
+    const limit = roundedLimit([mix.totalAssets / mix.households]) * mix.households;
+    const reversed = [...ASSET_KEYS].reverse();
+    const steps = waterfallRows(
+      mix.totalAssets,
+      reversed.map(key => mix.assets[key]),
+      limit
+    );
+    widths["wealth-mix-total"] = widthStyle(steps[0]?.width ?? 0);
+    steps.slice(1, -1).forEach((part, index) => {
+      const key = `wealth-mix-${reversed[index] ?? String(index)}`;
+      widths[key] = widthStyle(part.width);
+      widths[`${key}-offset`] = widthStyle(part.offset);
+    });
+  }
   return widths;
 }
 
@@ -392,9 +557,58 @@ export interface WealthTables {
   readonly median: WealthTable;
   readonly shares: WealthTable;
   readonly thresholds: WealthTable;
+  // null se nessun periodo ha tutte le voci della composizione.
+  readonly mix: WealthTable | null;
+  readonly groups: WealthTable | null;
 }
 
-// Le tre tabelle, dal periodo più recente, con gli stessi numeri delle risposte e delle barre. Un dato che
+// Il nome di un gruppo di famiglie nella tabella: i due estremi con le parole della terza domanda, i decili
+// in mezzo con le loro due soglie.
+function groupName(t: Translate, group: WealthGroup): string {
+  if (group.fromPercentile === 0) return t`Metà meno ricca`;
+  if (group.toPercentile === 100) return t`10% più ricco`;
+  return t`Dal ${group.fromPercentile}% al ${group.toPercentile}% delle famiglie`;
+}
+
+function mixTables(t: Translate, w: Words, data: WealthSnapshot, mix: WealthMix): { readonly mix: WealthTable; readonly groups: WealthTable } {
+  const missing = t`n.d.`;
+  const billions = (value: number): string => w.decimal.format(value / 1e9);
+  const line = (name: string, code: string, total: number, share: string): readonly string[] => [
+    name,
+    code,
+    w.integer.format(perHousehold(mix, total)),
+    billions(total),
+    share
+  ];
+  const money = (value: number | null): string => (value === null ? missing : w.integer.format(value));
+  return {
+    mix: {
+      caption: t`Attività, debiti e patrimonio netto delle famiglie, ${w.period(mix.year)}. I totali sono pubblicati dalla Banca d’Italia; la media per famiglia (totale ÷ numero di famiglie) e la quota sul totale delle attività sono calcoli del portale.`,
+      head: [t`Voce`, t`Codice DWA`, t`Media per famiglia (€)`, t`Totale (miliardi di €)`, t`Quota delle attività (%)`],
+      rows: [
+        ...ASSET_KEYS.map(key => line(assetName(t, key), ASSET_CODES[key], mix.assets[key], w.decimal.format(assetShare(mix, key)))),
+        line(t`Totale delle attività`, "F_NNA (A)", mix.totalAssets, w.decimal.format(100)),
+        line(t`Mutui per la casa`, "F4B", mix.mortgages, ""),
+        line(t`Altri debiti`, "F4X", mix.otherDebt, ""),
+        line(t`Totale dei debiti`, "F_NNA (L)", mix.totalLiabilities, ""),
+        line(t`Patrimonio netto`, "NWA", mix.netWealth, "")
+      ]
+    },
+    groups: {
+      caption: t`Media per famiglia dentro ogni gruppo, ${w.period(mix.year)}, in euro, come pubblicata dalla Banca d’Italia. Le famiglie sono ordinate per patrimonio netto. «Altre attività» è il totale delle attività del gruppo meno abitazioni e depositi: calcolo del portale.`,
+      head: [t`Gruppo di famiglie`, t`Abitazioni`, t`Conti e depositi`, t`Altre attività (calcolo del portale)`, t`Debiti`, t`Patrimonio netto`],
+      rows: data.groups.flatMap(group => {
+        const year = group.years.find(item => item.year === mix.year);
+        if (year === undefined) return [];
+        const { housing, deposits, totalAssets, totalLiabilities, netWealth } = year.perHousehold;
+        const other = housing === null || deposits === null ? null : totalAssets - housing - deposits;
+        return [[groupName(t, group), money(housing), money(deposits), money(other), money(totalLiabilities), money(netWealth)]];
+      })
+    }
+  };
+}
+
+// Le tabelle dei dettagli, dal periodo più recente, con gli stessi numeri delle risposte e delle barre. Un dato che
 // manca è «n.d.», mai zero.
 export function wealthTables(t: Translate, locale: string, data: WealthSnapshot): WealthTables | null {
   const first = data.series[0];
@@ -407,7 +621,11 @@ export function wealthTables(t: Translate, locale: string, data: WealthSnapshot)
     row.meanWealth === null || row.medianWealth === null || !(row.medianWealth > 0) ? missing : w.decimal.format(row.meanWealth / row.medianWealth);
   const span = t`dal ${w.period(first.year)} al ${w.period(last.year)}`;
   const recent = [...data.series].reverse();
+  const mix = latestMix(data);
+  const composition = mix === null ? null : mixTables(t, w, data, mix);
   return {
+    mix: composition?.mix ?? null,
+    groups: composition?.groups ?? null,
     median: {
       caption: t`Patrimonio netto mediano e medio per famiglia, ${span}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia. Il rapporto fra media e mediana è un calcolo del portale.`,
       head: [t`Periodo`, t`Mediana`, t`Media`, t`Media ÷ mediana`],

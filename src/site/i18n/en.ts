@@ -1925,6 +1925,39 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote del patrimonio netto di tutte le famiglie, {0}, dal più recente, per cento. Le quote del 10% più ricco e della metà meno ricca sono pubblicate dalla Banca d’Italia; quella del 40% in mezzo è 100 meno le due, un calcolo del portale.":
     "Shares of the net wealth of all households, {0}, most recent first, percent. The shares of the richest 10% and of the less wealthy half are published by Banca d’Italia; the middle 40% is 100 minus the two, a portal calculation.",
   "40% in mezzo (calcolo del portale)": "Middle 40% (portal calculation)",
+  Abitazioni: "Housing",
+  "Conti e depositi": "Accounts and deposits",
+  "Titoli di Stato e obbligazioni": "Government and other bonds",
+  "Azioni quotate in borsa": "Listed shares",
+  "Fondi comuni": "Investment funds",
+  "Assicurazioni sulla vita": "Life insurance",
+  "Quote di società non quotate": "Stakes in unlisted companies",
+  "Beni delle attività in proprio": "Assets of own businesses",
+  "Abitazioni, media su tutte le famiglie, {0}": "Housing, average across all households, {0}",
+  "È {0} di quello che le famiglie possiedono, in media {1} per famiglia prima di togliere i debiti. Conti, titoli, azioni, fondi, assicurazioni e quote di società valgono insieme {2}: somma del portale.":
+    "That is {0} of what households own, on average {1} per household before subtracting debts. Accounts, bonds, shares, funds, insurance and company stakes are together worth {2}: a portal sum.",
+  "Che cosa possiedono le famiglie, media per famiglia, {0}, euro": "What households own, average per household, {0}, euros",
+  "I debiti non sono sottratti in queste righe: in media {0} per famiglia, di cui {1} di mutui per la casa. Tolti i debiti resta il patrimonio netto medio, {2}.":
+    "Debts are not subtracted in these rows: on average {0} per household, of which {1} in home mortgages. After debts, what remains is mean net wealth, {2}.",
+  "Ogni cifra è arrotondata all’euro per conto suo: le otto righe sommano {0}, {1} {2} del totale.":
+    "Each figure is rounded to the euro on its own: the eight rows add up to {0}, {1} {2} than the total.",
+  "Dal {0}% al {1}% delle famiglie": "From {0}% to {1}% of households",
+  "Attività, debiti e patrimonio netto delle famiglie, {0}. I totali sono pubblicati dalla Banca d’Italia; la media per famiglia (totale ÷ numero di famiglie) e la quota sul totale delle attività sono calcoli del portale.":
+    "Household assets, debts and net wealth, {0}. Totals are published by Banca d’Italia; the average per household (total ÷ number of households) and the share of total assets are portal calculations.",
+  "Codice DWA": "DWA code",
+  "Media per famiglia (€)": "Average per household (€)",
+  "Totale (miliardi di €)": "Total (€ billion)",
+  "Quota delle attività (%)": "Share of assets (%)",
+  "Totale delle attività": "Total assets",
+  "Mutui per la casa": "Home mortgages",
+  "Altri debiti": "Other debts",
+  "Totale dei debiti": "Total debts",
+  "Patrimonio netto": "Net wealth",
+  "Media per famiglia dentro ogni gruppo, {0}, in euro, come pubblicata dalla Banca d’Italia. Le famiglie sono ordinate per patrimonio netto. «Altre attività» è il totale delle attività del gruppo meno abitazioni e depositi: calcolo del portale.":
+    "Average per household within each group, {0}, in euros, as published by Banca d’Italia. Households are ordered by net wealth. “Other assets” is the group’s total assets minus housing and deposits: a portal calculation.",
+  "Gruppo di famiglie": "Group of households",
+  "Altre attività (calcolo del portale)": "Other assets (portal calculation)",
+  Debiti: "Debts",
   "Soglie del patrimonio netto per famiglia pubblicate dalla Banca d’Italia, dal periodo più recente, in euro correnti. Fra p20 e p40 la fonte non pubblica una soglia.":
     "Household net wealth thresholds published by Banca d’Italia, most recent period first, in current euros. Between p20 and p40 the source publishes no threshold.",
   "Patrimonio netto mediano per famiglia, anno per anno": "Median net wealth per household, year by year",

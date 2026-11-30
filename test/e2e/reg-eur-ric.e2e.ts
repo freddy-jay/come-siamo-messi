@@ -852,26 +852,21 @@ check(
   }
 );
 
-check(
-  run,
-  "RIC-04",
-  "quattro domande nell'ordine della consegna, «Domanda n di 4», senza dettaglio «Altre domande» né scheda scura; in fondo «Continua»",
-  async ({ open }) => {
-    const page = await open(WEALTH_PATH);
-    const ids = await page.locator("main :is(#mediana, .thread-step)").evaluateAll(nodes => nodes.map(node => node.id));
-    assert.deepEqual(ids, ["mediana", "storia", "concentrazione", "soglie"]);
-    assert.deepEqual(
-      (await textsOf(page.locator("main .thread-question"))).map(text => plain(text)),
-      ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]
-    );
-    assert.deepEqual(
-      (await textsOf(page.locator("main .thread-step > h2"))).map(text => plain(text)),
-      ["È più o meno che nel 2010?", "Quanto patrimonio ha il 10% più ricco?", "E la tua famiglia, dove si colloca?"]
-    );
-    assert.equal(await page.locator("main details.page-detail, main .analysis-card-dark").count(), 0);
-    assert.equal(await page.locator("p.next-chapter a").getAttribute("href"), "/debito-pubblico");
-  }
-);
+check(run, "RIC-04", "cinque domande in ordine, «Domanda n di 5», senza dettaglio «Altre domande» né scheda scura; in fondo «Continua»", async ({ open }) => {
+  const page = await open(WEALTH_PATH);
+  const ids = await page.locator("main :is(#mediana, .thread-step)").evaluateAll(nodes => nodes.map(node => node.id));
+  assert.deepEqual(ids, ["mediana", "storia", "concentrazione", "composizione", "soglie"]);
+  assert.deepEqual(
+    (await textsOf(page.locator("main .thread-question"))).map(text => plain(text)),
+    ["Domanda 1 di 5", "Domanda 2 di 5", "Domanda 3 di 5", "Domanda 4 di 5", "Domanda 5 di 5"]
+  );
+  assert.deepEqual(
+    (await textsOf(page.locator("main .thread-step > h2"))).map(text => plain(text)),
+    ["È più o meno che nel 2010?", "Quanto patrimonio ha il 10% più ricco?", "Di che cosa è fatto questo patrimonio?", "E la tua famiglia, dove si colloca?"]
+  );
+  assert.equal(await page.locator("main details.page-detail, main .analysis-card-dark").count(), 0);
+  assert.equal(await page.locator("p.next-chapter a").getAttribute("href"), "/debito-pubblico");
+});
 
 check(run, "RIC-06", "la quota del 10% più ricco è la stessa nella risposta e nella sua riga; le tre righe sommano 100", async ({ open }) => {
   const page = await open(WEALTH_PATH);

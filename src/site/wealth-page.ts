@@ -25,7 +25,8 @@ import {
   wealthTexts,
   wealthClasses,
   wealthWidths,
-  type WealthTable
+  type WealthTable,
+  type WealthTables
 } from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
@@ -72,13 +73,31 @@ function tableMarkup(table: WealthTable): string {
   return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+function tableOf(tables: WealthTables, kind: string | undefined): WealthTable | null {
+  switch (kind) {
+    case "median":
+      return tables.median;
+    case "shares":
+      return tables.shares;
+    case "thresholds":
+      return tables.thresholds;
+    case "mix":
+      return tables.mix;
+    case "groups":
+      return tables.groups;
+    case undefined:
+    default:
+      return null;
+  }
+}
+
 function renderTables(data: WealthSnapshot): void {
   const tables = wealthTables(t, LOCALE_TAG, data);
   if (tables === null) return;
   for (const node of document.querySelectorAll("[data-wealth-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["wealthTable"];
-    const table = kind === "median" ? tables.median : kind === "shares" ? tables.shares : kind === "thresholds" ? tables.thresholds : null;
+    const table = tableOf(tables, kind);
     if (table === null) continue;
     node.innerHTML = tableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
@@ -239,8 +258,9 @@ export function showWealthUnavailable(): void {
 // I link della pagina di prima portano ancora alla domanda giusta: la scheda della mediana nel tempo
 // (?scene=quanto, #wealth-playground) alla seconda domanda, la distribuzione e la distanza
 // (#wealth-distribuzione, #wealth-distanza) alla terza, «Dove si colloca la tua famiglia?»
-// (#wealth-locator) alla quarta. Composizione, scenario delle case, costi della casa e depositi non ci
-// sono più: i loro link portano in cima. ?anno= resta solo per la mediana; gli altri parametri delle schede
+// (#wealth-locator) all'ultima, la composizione (#wealth-composizione) alla domanda «Di che cosa è fatto
+// questo patrimonio?». Scenario delle case, costi della casa e depositi non ci sono più: i loro link
+// portano in cima. ?anno= resta solo per la mediana; gli altri parametri delle schede
 // (?scene=, ?voce=, ?fascia=, ?rincaro=, ?abitazione=, ?misura=, ?euro=) e i loro confronti escono
 // dall'indirizzo, che si riscrive con l'ancora nuova.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
@@ -256,8 +276,7 @@ const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "wealth-form": "soglie",
   "wealth-placement": "soglie",
   "wealth-more": "ricchezza",
-  "wealth-composizione": "ricchezza",
-  composizione: "ricchezza",
+  "wealth-composizione": "composizione",
   "wealth-scenario": "ricchezza",
   scenario: "ricchezza",
   "wealth-gradino": "ricchezza",
