@@ -196,12 +196,69 @@ const NOT_YET_730_2027 = text(
   "Expenses of 2026 are declared in 2027, with the 730/2027 or Redditi PF 2027 return, not yet published on the day of the check: the lines and codes quoted are those of the 730/2026 return and may change."
 );
 
-const requirement = (id: string, it: string, en: string, check: BenefitCheck, sources: readonly BenefitSource[]): BenefitMeasure["requirements"][number] => ({
+// La versione breve di ogni requisito, per l'esito della verifica: si aggiunge in buildSnapshot, e la
+// validazione si ferma se ne manca una.
+type DraftRequirement = Omit<BenefitMeasure["requirements"][number], "short">;
+const requirement = (id: string, it: string, en: string, check: BenefitCheck, sources: readonly BenefitSource[]): DraftRequirement => ({
   id,
   text: text(it, en),
   check,
   sources
 });
+
+const SHORT: Readonly<Record<string, Bilingual>> = {
+  "health.spent": text("Nel 2026 hai pagato spese mediche, per te o un familiare a carico.", "In 2026 you paid medical expenses, for yourself or a dependant."),
+  "health.notRefunded": text("Nessuno te le ha rimborsate.", "Nobody refunded them."),
+  "health.traceable": text(
+    "Hai pagato con carta o bonifico (contanti solo per farmaci e strutture pubbliche o convenzionate).",
+    "You paid by card or transfer (cash only for medicines and public or accredited facilities)."
+  ),
+  "health.receipt": text("Per i farmaci hai lo scontrino con il codice fiscale.", "For medicines you have a receipt with the tax code."),
+  "mortgage.mortgage": text("Hai un mutuo per comprare la casa dove vivi.", "You have a mortgage to buy the home you live in."),
+  "mortgage.timing": text(
+    "Hai comprato entro un anno dal mutuo e ne hai fatto la tua casa entro un anno.",
+    "You bought within a year of the mortgage and moved in within a year of buying."
+  ),
+  "mortgage.bank": text("La banca è in Italia o nell’UE.", "The bank is in Italy or the EU."),
+  "mortgage.share": text("Detrai solo la tua quota di interessi.", "You deduct only your share of the interest."),
+  "rent.contract": text("Hai un contratto d’affitto a tuo nome per la casa dove vivi.", "You have a rental contract in your name for the home you live in."),
+  "rent.income": text("Reddito fino a 30.987,41 €.", "Income up to €30,987.41."),
+  "youngRent.age": text("Nel 2026 hai fra 20 e 30 anni.", "In 2026 you are between 20 and 30."),
+  "youngRent.income": text("Reddito fino a 15.493,71 €.", "Income up to €15,493.71."),
+  "youngRent.contract": text("Hai un contratto d’affitto, anche per una stanza.", "You rent a home, even just a room."),
+  "youngRent.residence": text("È la tua residenza, non la casa dei tuoi genitori.", "It is your residence, not your parents’ home."),
+  "youngRent.years": text("Sei nei primi 4 anni di contratto.", "You are in the first 4 years of the contract."),
+  "renovation.works": text("Nel 2026 hai pagato lavori di ristrutturazione.", "In 2026 you paid for renovation works."),
+  "renovation.title": text(
+    "Sei proprietario, inquilino, comodatario o familiare convivente.",
+    "You are the owner, a tenant, a borrower or a family member living there."
+  ),
+  "renovation.kind": text("I lavori sono fra quelli ammessi (niente caldaia a combustibili fossili).", "The works are eligible (no fossil-fuel boiler)."),
+  "renovation.transfer": text("Paghi con il bonifico apposito per le ristrutturazioni.", "You pay with the dedicated renovation transfer."),
+  "renovation.notices": text("Hai fatto le comunicazioni richieste (ASL, se serve).", "You sent the required notices (health authority, if needed)."),
+  "flatRate.vat": text("Hai una partita IVA.", "You have a VAT number."),
+  "flatRate.revenue": text("Ricavi 2025 fino a 85.000 €.", "2025 revenue up to €85,000."),
+  "flatRate.employment": text(
+    "Lavoro dipendente o pensione 2025 fino a 35.000 € (o rapporto finito).",
+    "2025 employment or pension income up to €35,000 (or the job has ended)."
+  ),
+  "flatRate.staff": text("Spese per dipendenti e collaboratori 2025 fino a 20.000 €.", "2025 staff costs up to €20,000."),
+  "flatRate.exclusions": text(
+    "Nessuna causa di esclusione (per esempio quote in società, lavoro per l’ex datore).",
+    "No ground for exclusion (for example partnership stakes, working for your former employer)."
+  )
+};
+
+function withShort(measure: Omit<BenefitMeasure, "requirements"> & { readonly requirements: readonly DraftRequirement[] }): BenefitMeasure {
+  return {
+    ...measure,
+    requirements: measure.requirements.map(item => {
+      const short = SHORT[`${measure.id}.${item.id}`];
+      if (short === undefined) throw new ScriptError(`Manca la versione breve del requisito ${measure.id}.${item.id}`);
+      return { ...item, short };
+    })
+  };
+}
 const SELF = { kind: "self" } as const satisfies BenefitCheck;
 
 // ---------------------------------------------------------------------------
@@ -212,10 +269,7 @@ export const MEASURES = [
   {
     id: "health",
     name: text("Detrazione per le spese sanitarie", "Deduction for health expenses"),
-    summary: text(
-      "Il 19% delle spese mediche oltre 129,11 € all’anno, tue o dei familiari a carico.",
-      "19% of medical expenses above €129.11 a year, yours or your dependants’."
-    ),
+    summary: text("Il 19% delle spese mediche sopra 129,11 € l’anno.", "19% of medical expenses above €129.11 a year."),
     law: source("TUIR, art. 15, comma 1, lettera c)", "TUIR, art. 15, paragraph 1, letter c)", `${TUIR}~art15${VIG}`),
     guide: AE_SANITARIE,
     requirements: [
@@ -289,10 +343,7 @@ export const MEASURES = [
   {
     id: "mortgage",
     name: text("Detrazione per gli interessi del mutuo sulla prima casa", "Deduction for mortgage interest on your main home"),
-    summary: text(
-      "Il 19% degli interessi pagati sul mutuo per comprare la casa in cui vivi, fino a 4.000 € di interessi.",
-      "19% of the interest paid on the mortgage used to buy the home you live in, up to €4,000 of interest."
-    ),
+    summary: text("Il 19% degli interessi del mutuo prima casa, su massimo 4.000 €.", "19% of the interest on your main-home mortgage, on at most €4,000."),
     law: source("TUIR, art. 15, comma 1, lettera b)", "TUIR, art. 15, paragraph 1, letter b)", `${TUIR}~art15${VIG}`),
     guide: ISTRUZIONI_730,
     requirements: [
@@ -367,8 +418,8 @@ export const MEASURES = [
     id: "rent",
     name: text("Detrazione per chi paga l’affitto della casa in cui vive", "Deduction for tenants of their main home"),
     summary: text(
-      "Un importo fisso all’anno, 300 o 150 € (495,80 o 247,90 € con il canone concordato), per redditi fino a 30.987,41 €.",
-      "A fixed yearly amount, €300 or €150 (€495.80 or €247.90 with an agreed-rent contract), for incomes up to €30,987.41."
+      "300 o 150 € l’anno (di più con il canone concordato). Reddito fino a 30.987,41 €.",
+      "€300 or €150 a year (more with agreed rent). Income up to €30,987.41."
     ),
     law: source("TUIR, art. 16, commi 01 e 1", "TUIR, art. 16, paragraphs 01 and 1", `${TUIR}~art16${VIG}`),
     guide: AE_ALTRE,
@@ -425,10 +476,7 @@ export const MEASURES = [
   {
     id: "youngRent",
     name: text("Detrazione per l’affitto dei giovani fra 20 e 30 anni", "Rent deduction for young people aged 20 to 30"),
-    summary: text(
-      "Il 20% dell’affitto, da 991,60 a 2.000 € all’anno, per i primi 4 anni, con reddito fino a 15.493,71 €.",
-      "20% of the rent, from €991.60 to €2,000 a year, for the first 4 years, with income up to €15,493.71."
-    ),
+    summary: text("Il 20% dell’affitto, da 991,60 a 2.000 € l’anno, per 4 anni.", "20% of the rent, €991.60 to €2,000 a year, for 4 years."),
     law: source("TUIR, art. 16, comma 1-ter", "TUIR, art. 16, paragraph 1-ter", `${TUIR}~art16${VIG}`),
     guide: AE_ALTRE,
     requirements: [
@@ -503,8 +551,8 @@ export const MEASURES = [
     id: "renovation",
     name: text("Detrazione per le ristrutturazioni edilizie", "Deduction for building renovation"),
     summary: text(
-      "Nel 2026, il 50% delle spese sulla casa di proprietà in cui vivi, il 36% negli altri casi, fino a 96.000 € di spesa, in 10 anni.",
-      "In 2026, 50% of the expenses on the home you own and live in, 36% in other cases, up to €96,000 of expenses, over 10 years."
+      "Nel 2026: 50% sulla casa tua dove vivi, 36% negli altri casi. In 10 anni.",
+      "In 2026: 50% on the home you own and live in, 36% otherwise. Over 10 years."
     ),
     law: source("TUIR, art. 16-bis, e D.L. 63/2013, art. 16", "TUIR, art. 16-bis, and decree-law 63/2013, art. 16", `${TUIR}~art16bis${VIG}`),
     guide: AE_RISTRUTTURAZIONI,
@@ -591,8 +639,8 @@ export const MEASURES = [
     id: "flatRate",
     name: text("Regime forfetario per lavoratori autonomi", "Flat-rate regime for the self-employed"),
     summary: text(
-      "Un’imposta del 15% (5% per i primi 5 anni di una nuova attività) al posto di IRPEF, addizionali e IRAP, con ricavi fino a 85.000 €.",
-      "A 15% tax (5% for the first 5 years of a new activity) instead of IRPEF, surcharges and IRAP, with revenue up to €85,000."
+      "Imposta del 15% (5% i primi 5 anni) al posto di IRPEF. Ricavi fino a 85.000 €.",
+      "A 15% tax (5% for the first 5 years) instead of IRPEF. Revenue up to €85,000."
     ),
     law: L_190_2014,
     guide: AE_FORFETARIO,
@@ -674,7 +722,7 @@ export const MEASURES = [
     parameters: { revenueLimit: 85000, employmentLimit: 35000, exitLimit: 100000, rate: 15, startRate: 5 },
     report: { number: 541, page: 72, millions: -3717.1, frequency: 2096180, perCapita: -1773.3, note: null }
   }
-] as const satisfies readonly BenefitMeasure[];
+] as const;
 
 // ---------------------------------------------------------------------------
 // Validazione
@@ -725,6 +773,7 @@ export function validateBenefitsSnapshot(snapshot: BenefitsSnapshot): void {
       if (seen.has(item.id)) throw new ScriptError(`${where}: requisito ${item.id} ripetuto`);
       seen.add(item.id);
       checkText(`${where}, requisito ${item.id}`, item.text);
+      checkText(`${where}, requisito ${item.id} (breve)`, item.short);
       checkSources(`${where}, requisito ${item.id}`, item.sources);
       if (item.check.kind === "between" && item.check.min > item.check.max) throw new ScriptError(`${where}: intervallo d'età rovesciato`);
     }
@@ -746,7 +795,7 @@ export function buildSnapshot(): BenefitsSnapshot {
     fetchedAt: `${CHECKED_ON}T00:00:00.000Z`,
     report: REPORT,
     commonRules: COMMON_RULES,
-    measures: MEASURES
+    measures: MEASURES.map(withShort)
   };
   validateBenefitsSnapshot(snapshot);
   return snapshot;

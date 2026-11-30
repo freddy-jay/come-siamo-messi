@@ -164,21 +164,18 @@ export function measureNote(t: Translate, locale: string, measure: BenefitMeasur
       if (income === null || low === null || high === null || freeLow === null || freeHigh === null || agreedLow === null || agreedHigh === null) return null;
       if (income > high) return null;
       const [free, agreed] = income <= low ? [freeLow, agreedLow] : [freeHigh, agreedHigh];
-      return t`Con il reddito che hai indicato la legge prevede ${euros(locale, free)} all’anno con un contratto a canone libero, ${euros(locale, agreed)} con il canone concordato, per un anno intero nella casa.`;
+      return t`Col tuo reddito: ${euros(locale, free)} l’anno (canone libero) o ${euros(locale, agreed)} (canone concordato).`;
     }
     case "renovation": {
       const main = parameter(measure, "mainHomeRate");
       const other = parameter(measure, "otherRate");
       if (main === null || other === null) return null;
-      if (answers.home === "mortgage" || answers.home === "owned")
-        return t`Hai indicato che la casa in cui vivi è tua: per i lavori su questa casa l’aliquota è ${main}%, su altri immobili ${other}%.`;
-      if (answers.home === "rented" || answers.home === "other") return t`Su una casa che non è tua l’aliquota è ${other}%.`;
+      if (answers.home === "mortgage" || answers.home === "owned") return t`Lavori sulla casa tua dove vivi: ${main}%. Su altri immobili: ${other}%.`;
+      if (answers.home === "rented" || answers.home === "other") return t`Su una casa non tua: ${other}%.`;
       return null;
     }
     case "mortgage":
-      return income !== null && income > 75000
-        ? t`Con il reddito che hai indicato, gli interessi dei mutui firmati dal 2025 entrano nel tetto agli oneri detraibili (regole comuni, qui sotto).`
-        : null;
+      return income !== null && income > 75000 ? t`Col tuo reddito, per i mutui dal 2025 c’è un tetto (vedi regole comuni).` : null;
     case "health":
     case "youngRent":
     case "flatRate":
@@ -219,14 +216,14 @@ export function benefitsTexts(t: Translate, locale: string, data: BenefitsSnapsh
   const report = data.report;
   const rows = costRows(t, lang, data);
   const texts: Record<string, string> = {
-    "benefits-lead": t`Il Rapporto sulle spese fiscali ${report.edition} del MEF conta ${count(locale, report.measures)} agevolazioni fiscali, ${count(locale, report.inForce)} in vigore nel ${report.inForceYear}. Qui ne trovi ${data.measures.length} su casa, salute e lavoro autonomo: per ognuna chi può averla, secondo le norme, e come si chiede.`,
+    "benefits-lead": t`In Italia le agevolazioni fiscali in vigore nel ${report.inForceYear} sono ${count(locale, report.inForce)}. Qui ne trovi ${data.measures.length}: casa, salute, partita IVA. Per ognuna: chi può averla e come si chiede.`,
     "benefits-checked": t`Regole per le spese del ${data.rulesYear}, rilette sui testi ufficiali il ${longDate(locale, data.checkedOn)}.`,
     "benefits-cost-title": t`Quanto costano allo Stato, stima del Rapporto per il ${report.costYear}, miliardi di euro`,
     "benefits-cost-scale-high": t`${billionsFigure(locale, scaleHigh(rows))}\u00a0mld\u00a0€`,
-    "benefits-cost-note": t`Gettito che lo Stato stima di non incassare nel ${report.costYear} per ogni misura. Il Rapporto avverte che le stime delle singole misure non si sommano: insieme interagiscono.`,
+    "benefits-cost-note": t`Soldi che lo Stato stima di non incassare nel ${report.costYear}. Le stime non si sommano fra loro.`,
     "benefits-count-label": t`Agevolazioni fiscali in vigore nel ${report.inForceYear}, secondo il Rapporto sulle spese fiscali ${report.edition}`,
     "benefits-count-value": count(locale, report.inForce),
-    "benefits-count-note": t`Su ${count(locale, report.measures)} censite; per ${count(locale, report.inForceQuantified)} di quelle in vigore il Rapporto stima il costo. La somma delle stime di tutte le misure è ${billionsFigure(locale, report.totalMillions)}\u00a0miliardi di gettito perso nel ${report.costYear}, ma il Rapporto avverte che non è il loro effetto insieme.`,
+    "benefits-count-note": t`Su ${count(locale, report.measures)} censite dal MEF. Costo stimato solo per ${count(locale, report.inForceQuantified)}.`,
     "benefits-report-pages": t`Pagine del PDF: misure censite e somma delle stime a pagina ${report.measuresPage}, misure in vigore a pagina ${report.inForcePage}, avvertenza sulla somma a pagina ${report.sumWarningPage}.`
   };
   rows.forEach((row, index) => {
@@ -343,9 +340,9 @@ function requirementLabel(t: Translate, status: RequirementStatus): string {
 export function resultMarkup(t: Translate, locale: string, data: BenefitsSnapshot, answers: BenefitAnswers, outdated: boolean): string {
   const lang = benefitLanguage(locale);
   if (!answered(answers))
-    return `<p class="income-search-hint">${escapeHtml(t`Rispondi anche solo ad alcune domande: per ogni agevolazione vedrai quali requisiti risultano dalle tue risposte e quali devi controllare tu.`)}</p>`;
+    return `<p class="income-search-hint">${escapeHtml(t`Rispondi a quello che vuoi. Vedrai cosa risulta e cosa devi controllare tu.`)}</p>`;
   const warning = outdated
-    ? `<p class="card-callout benefit-outdated">${escapeHtml(t`Queste regole valgono per le spese del ${data.rulesYear} e non sono ancora state ricontrollate per l’anno in corso: gli esiti potrebbero non valere più.`)}</p>`
+    ? `<p class="card-callout benefit-outdated">${escapeHtml(t`Regole del ${data.rulesYear}, non ancora ricontrollate per quest’anno. Gli esiti possono essere vecchi.`)}</p>`
     : "";
   const items = evaluateAll(data, answers)
     .map(result => {
@@ -355,7 +352,7 @@ export function resultMarkup(t: Translate, locale: string, data: BenefitsSnapsho
       const rows = shown
         .map(
           item =>
-            `<li class="benefit-check ${REQUIREMENT_CLASS[item.status]}"><b>${escapeHtml(requirementLabel(t, item.status))}</b> <span>${escapeHtml(pick(lang, item.requirement.text))}</span></li>`
+            `<li class="benefit-check ${REQUIREMENT_CLASS[item.status]}"><b>${escapeHtml(requirementLabel(t, item.status))}</b> <span>${escapeHtml(pick(lang, item.requirement.short))}</span></li>`
         )
         .join("");
       return [

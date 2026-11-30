@@ -1443,6 +1443,8 @@ export type BenefitCheck =
 
 export interface BenefitRequirement {
   readonly id: string;
+  // Il requisito in una riga, per l'esito della verifica; il testo completo sta nella scheda.
+  readonly short: Bilingual;
   readonly text: Bilingual;
   readonly check: BenefitCheck;
   readonly sources: readonly BenefitSource[];

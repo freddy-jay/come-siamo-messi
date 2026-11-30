@@ -125,8 +125,8 @@
         "en": "Deduction for health expenses"
       },
       "summary": {
-        "it": "Il 19% delle spese mediche oltre 129,11 € all’anno, tue o dei familiari a carico.",
-        "en": "19% of medical expenses above €129.11 a year, yours or your dependants’."
+        "it": "Il 19% delle spese mediche sopra 129,11 € l’anno.",
+        "en": "19% of medical expenses above €129.11 a year."
       },
       "law": {
         "label": {
@@ -171,7 +171,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Nel 2026 hai pagato spese mediche, per te o un familiare a carico.",
+            "en": "In 2026 you paid medical expenses, for yourself or a dependant."
+          }
         },
         {
           "id": "notRefunded",
@@ -190,7 +194,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art15!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Nessuno te le ha rimborsate.",
+            "en": "Nobody refunded them."
+          }
         },
         {
           "id": "traceable",
@@ -216,7 +224,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/10186910/Spese_sanitarie.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai pagato con carta o bonifico (contanti solo per farmaci e strutture pubbliche o convenzionate).",
+            "en": "You paid by card or transfer (cash only for medicines and public or accredited facilities)."
+          }
         },
         {
           "id": "receipt",
@@ -242,7 +254,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/10186910/Spese_sanitarie.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Per i farmaci hai lo scontrino con il codice fiscale.",
+            "en": "For medicines you have a receipt with the tax code."
+          }
         }
       ],
       "value": [
@@ -304,8 +320,8 @@
         "en": "Deduction for mortgage interest on your main home"
       },
       "summary": {
-        "it": "Il 19% degli interessi pagati sul mutuo per comprare la casa in cui vivi, fino a 4.000 € di interessi.",
-        "en": "19% of the interest paid on the mortgage used to buy the home you live in, up to €4,000 of interest."
+        "it": "Il 19% degli interessi del mutuo prima casa, su massimo 4.000 €.",
+        "en": "19% of the interest on your main-home mortgage, on at most €4,000."
       },
       "law": {
         "label": {
@@ -343,7 +359,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art15!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai un mutuo per comprare la casa dove vivi.",
+            "en": "You have a mortgage to buy the home you live in."
+          }
         },
         {
           "id": "timing",
@@ -369,7 +389,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai comprato entro un anno dal mutuo e ne hai fatto la tua casa entro un anno.",
+            "en": "You bought within a year of the mortgage and moved in within a year of buying."
+          }
         },
         {
           "id": "bank",
@@ -388,7 +412,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art15!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "La banca è in Italia o nell’UE.",
+            "en": "The bank is in Italy or the EU."
+          }
         },
         {
           "id": "share",
@@ -414,7 +442,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Detrai solo la tua quota di interessi.",
+            "en": "You deduct only your share of the interest."
+          }
         }
       ],
       "value": [
@@ -475,8 +507,8 @@
         "en": "Deduction for tenants of their main home"
       },
       "summary": {
-        "it": "Un importo fisso all’anno, 300 o 150 € (495,80 o 247,90 € con il canone concordato), per redditi fino a 30.987,41 €.",
-        "en": "A fixed yearly amount, €300 or €150 (€495.80 or €247.90 with an agreed-rent contract), for incomes up to €30,987.41."
+        "it": "300 o 150 € l’anno (di più con il canone concordato). Reddito fino a 30.987,41 €.",
+        "en": "€300 or €150 a year (more with agreed rent). Income up to €30,987.41."
       },
       "law": {
         "label": {
@@ -521,7 +553,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/10186910/Altre_detrazioni_e_deduzioni.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai un contratto d’affitto a tuo nome per la casa dove vivi.",
+            "en": "You have a rental contract in your name for the home you live in."
+          }
         },
         {
           "id": "income",
@@ -543,7 +579,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art16!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Reddito fino a 30.987,41 €.",
+            "en": "Income up to €30,987.41."
+          }
         }
       ],
       "value": [
@@ -604,8 +644,8 @@
         "en": "Rent deduction for young people aged 20 to 30"
       },
       "summary": {
-        "it": "Il 20% dell’affitto, da 991,60 a 2.000 € all’anno, per i primi 4 anni, con reddito fino a 15.493,71 €.",
-        "en": "20% of the rent, from €991.60 to €2,000 a year, for the first 4 years, with income up to €15,493.71."
+        "it": "Il 20% dell’affitto, da 991,60 a 2.000 € l’anno, per 4 anni.",
+        "en": "20% of the rent, €991.60 to €2,000 a year, for 4 years."
       },
       "law": {
         "label": {
@@ -649,7 +689,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Nel 2026 hai fra 20 e 30 anni.",
+            "en": "In 2026 you are between 20 and 30."
+          }
         },
         {
           "id": "income",
@@ -671,7 +715,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art16!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Reddito fino a 15.493,71 €.",
+            "en": "Income up to €15,493.71."
+          }
         },
         {
           "id": "contract",
@@ -694,7 +742,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art16!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai un contratto d’affitto, anche per una stanza.",
+            "en": "You rent a home, even just a room."
+          }
         },
         {
           "id": "residence",
@@ -713,7 +765,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.presidente.repubblica:1986-12-22;917~art16!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "È la tua residenza, non la casa dei tuoi genitori.",
+            "en": "It is your residence, not your parents’ home."
+          }
         },
         {
           "id": "years",
@@ -739,7 +795,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/9764684/730_2026_istruzioni_+agg+28+05+2026.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Sei nei primi 4 anni di contratto.",
+            "en": "You are in the first 4 years of the contract."
+          }
         }
       ],
       "value": [
@@ -792,8 +852,8 @@
         "en": "Deduction for building renovation"
       },
       "summary": {
-        "it": "Nel 2026, il 50% delle spese sulla casa di proprietà in cui vivi, il 36% negli altri casi, fino a 96.000 € di spesa, in 10 anni.",
-        "en": "In 2026, 50% of the expenses on the home you own and live in, 36% in other cases, up to €96,000 of expenses, over 10 years."
+        "it": "Nel 2026: 50% sulla casa tua dove vivi, 36% negli altri casi. In 10 anni.",
+        "en": "In 2026: 50% on the home you own and live in, 36% otherwise. Over 10 years."
       },
       "law": {
         "label": {
@@ -845,7 +905,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/20143/10186910/Recupero_patrimonio_edilizio.pdf"
             }
-          ]
+          ],
+          "short": {
+            "it": "Nel 2026 hai pagato lavori di ristrutturazione.",
+            "en": "In 2026 you paid for renovation works."
+          }
         },
         {
           "id": "title",
@@ -871,7 +935,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/ristrutturazioni_edilizie_le_agevolazioni_fiscali-1"
             }
-          ]
+          ],
+          "short": {
+            "it": "Sei proprietario, inquilino, comodatario o familiare convivente.",
+            "en": "You are the owner, a tenant, a borrower or a family member living there."
+          }
         },
         {
           "id": "kind",
@@ -897,7 +965,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2013-06-04;63~art16!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "I lavori sono fra quelli ammessi (niente caldaia a combustibili fossili).",
+            "en": "The works are eligible (no fossil-fuel boiler)."
+          }
         },
         {
           "id": "transfer",
@@ -923,7 +995,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/ristrutturazioni_edilizie_le_agevolazioni_fiscali-1"
             }
-          ]
+          ],
+          "short": {
+            "it": "Paghi con il bonifico apposito per le ristrutturazioni.",
+            "en": "You pay with the dedicated renovation transfer."
+          }
         },
         {
           "id": "notices",
@@ -942,7 +1018,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/documents/d/guest/ristrutturazioni_edilizie_le_agevolazioni_fiscali-1"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai fatto le comunicazioni richieste (ASL, se serve).",
+            "en": "You sent the required notices (health authority, if needed)."
+          }
         }
       ],
       "value": [
@@ -1004,8 +1084,8 @@
         "en": "Flat-rate regime for the self-employed"
       },
       "summary": {
-        "it": "Un’imposta del 15% (5% per i primi 5 anni di una nuova attività) al posto di IRPEF, addizionali e IRAP, con ricavi fino a 85.000 €.",
-        "en": "A 15% tax (5% for the first 5 years of a new activity) instead of IRPEF, surcharges and IRAP, with revenue up to €85,000."
+        "it": "Imposta del 15% (5% i primi 5 anni) al posto di IRPEF. Ricavi fino a 85.000 €.",
+        "en": "A 15% tax (5% for the first 5 years) instead of IRPEF. Revenue up to €85,000."
       },
       "law": {
         "label": {
@@ -1043,7 +1123,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-12-23;190~art1!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Hai una partita IVA.",
+            "en": "You have a VAT number."
+          }
         },
         {
           "id": "revenue",
@@ -1072,7 +1156,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/infogen-regime-forfetario-le-regole-2020-"
             }
-          ]
+          ],
+          "short": {
+            "it": "Ricavi 2025 fino a 85.000 €.",
+            "en": "2025 revenue up to €85,000."
+          }
         },
         {
           "id": "employment",
@@ -1115,7 +1203,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/modalita-di-accesso-al-regime"
             }
-          ]
+          ],
+          "short": {
+            "it": "Lavoro dipendente o pensione 2025 fino a 35.000 € (o rapporto finito).",
+            "en": "2025 employment or pension income up to €35,000 (or the job has ended)."
+          }
         },
         {
           "id": "staff",
@@ -1134,7 +1226,11 @@
               },
               "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2014-12-23;190~art1!vig=2026-12-31"
             }
-          ]
+          ],
+          "short": {
+            "it": "Spese per dipendenti e collaboratori 2025 fino a 20.000 €.",
+            "en": "2025 staff costs up to €20,000."
+          }
         },
         {
           "id": "exclusions",
@@ -1160,7 +1256,11 @@
               },
               "url": "https://www.agenziaentrate.gov.it/portale/regime-forfetario-le-regole-2020-/modalita-di-accesso-al-regime"
             }
-          ]
+          ],
+          "short": {
+            "it": "Nessuna causa di esclusione (per esempio quote in società, lavoro per l’ex datore).",
+            "en": "No ground for exclusion (for example partnership stakes, working for your former employer)."
+          }
         }
       ],
       "value": [

@@ -72,9 +72,7 @@ function readAnswers(): ReadAnswers {
 }
 
 function invalidHint(): string {
-  return `<p class="income-search-hint is-invalid">${escapeHtml(
-    t`Un campo non contiene un numero: scrivi solo cifre, per esempio 25.000. Finché non lo correggi, la verifica lo considera senza risposta.`
-  )}</p>`;
+  return `<p class="income-search-hint is-invalid">${escapeHtml(t`Un campo non è un numero. Scrivi solo cifre, per esempio 25.000.`)}</p>`;
 }
 
 function bindForm(data: BenefitsSnapshot): void {

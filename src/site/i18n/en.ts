@@ -2142,20 +2142,9 @@ export const EN: Readonly<Record<string, string>> = {
     "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
   "La media della classe non è disponibile.": "The class average is unavailable.",
   "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
-  "Con il reddito che hai indicato la legge prevede {0} all’anno con un contratto a canone libero, {1} con il canone concordato, per un anno intero nella casa.":
-    "With the income you entered, the law provides {0} a year with a free-market rent contract, {1} with an agreed-rent contract, for a full year in the home.",
-  "Hai indicato che la casa in cui vivi è tua: per i lavori su questa casa l’aliquota è {0}%, su altri immobili {1}%.":
-    "You said the home you live in is yours: for works on this home the rate is {0}%, on other properties {1}%.",
-  "Su una casa che non è tua l’aliquota è {0}%.": "On a home that is not yours the rate is {0}%.",
-  "Con il reddito che hai indicato, gli interessi dei mutui firmati dal 2025 entrano nel tetto agli oneri detraibili (regole comuni, qui sotto).":
-    "With the income you entered, interest on mortgages signed from 2025 counts towards the cap on deductible expenses (common rules, below).",
   "Detrazioni per l’affitto (anche dei giovani)": "Rent deductions (young people’s included)",
-  "Il Rapporto sulle spese fiscali {0} del MEF conta {1} agevolazioni fiscali, {2} in vigore nel {3}. Qui ne trovi {4} su casa, salute e lavoro autonomo: per ognuna chi può averla, secondo le norme, e come si chiede.":
-    "The MEF {0} report on tax expenditures counts {1} tax breaks, {2} in force in {3}. Here you will find {4} on housing, health and self-employment: for each, who can get it according to the law, and how to claim it.",
   "Regole per le spese del {0}, rilette sui testi ufficiali il {1}.": "Rules for {0} expenses, reread against the official texts on {1}.",
   "Quanto costano allo Stato, stima del Rapporto per il {0}, miliardi di euro": "What they cost the State, report estimate for {0}, billion euros",
-  "Gettito che lo Stato stima di non incassare nel {0} per ogni misura. Il Rapporto avverte che le stime delle singole misure non si sommano: insieme interagiscono.":
-    "Revenue the State expects to forgo in {0} for each measure. The report warns that the estimates of single measures do not add up: together they interact.",
   "Agevolazioni fiscali in vigore nel {0}, secondo il Rapporto sulle spese fiscali {1}":
     "Tax breaks in force in {0}, according to the {1} report on tax expenditures",
   "Pagine del PDF: misure censite e somma delle stime a pagina {0}, misure in vigore a pagina {1}, avvertenza sulla somma a pagina {2}.":
@@ -2179,21 +2168,13 @@ export const EN: Readonly<Record<string, string>> = {
   "Sì, secondo le tue risposte": "Yes, according to your answers",
   "No, secondo le tue risposte": "No, according to your answers",
   "Da verificare tu": "For you to check",
-  "Rispondi anche solo ad alcune domande: per ogni agevolazione vedrai quali requisiti risultano dalle tue risposte e quali devi controllare tu.":
-    "Answer even just a few questions: for each tax break you will see which requirements follow from your answers and which you have to check yourself.",
-  "Queste regole valgono per le spese del {0} e non sono ancora state ricontrollate per l’anno in corso: gli esiti potrebbero non valere più.":
-    "These rules apply to {0} expenses and have not yet been rechecked for the current year: the results may no longer hold.",
   "Requisiti, fonti e come si chiede": "Requirements, sources and how to claim",
-  "Un campo non contiene un numero: scrivi solo cifre, per esempio 25.000. Finché non lo correggi, la verifica lo considera senza risposta.":
-    "A field does not contain a number: write digits only, for example 25,000. Until you correct it, the check treats it as unanswered.",
   "Non è stato possibile caricare le regole: la verifica non è disponibile. Le schede qui sotto restano leggibili; ricarica la pagina per riprovare.":
     "The rules could not be loaded: the check is unavailable. The cards below remain readable; reload the page to try again.",
   Agevolazioni: "Tax breaks",
   "Quali agevolazioni fiscali puoi chiedere?": "Which tax breaks can you claim?",
   "Spese sanitarie, mutuo, affitto, ristrutturazioni e regime forfetario: i requisiti con la norma, come si chiedono e quanto costano allo Stato. Norme, Agenzia delle Entrate e Rapporto sulle spese fiscali del MEF.":
     "Health expenses, mortgage, rent, renovation and the flat-rate regime: the requirements with the law, how to claim them and what they cost the State. Laws, Agenzia delle Entrate and the MEF report on tax expenditures.",
-  "Su {0} censite; per {1} di quelle in vigore il Rapporto stima il costo. La somma delle stime di tutte le misure è {2} miliardi di gettito perso nel {3}, ma il Rapporto avverte che non è il loro effetto insieme.":
-    "Out of {0} listed; for {1} of those in force the report estimates the cost. The estimates of all measures add up to €{2} billion of forgone revenue in {3}, but the report warns that this is not their combined effect.",
   "{0} mld": "{0} bn",
   "Misura {0} del Rapporto {1}, pagina {2}: lo Stato stima di non incassare {3} milioni di euro nel {4}.":
     "Measure {0} of the {1} report, page {2}: the State expects to forgo €{3} million in {4}.",
@@ -2209,5 +2190,19 @@ export const EN: Readonly<Record<string, string>> = {
     "Requirements and amounts of the tax breaks, reread by this website against the texts in force",
   "Come si chiedono: canali, documenti e scadenze": "How to claim them: channels, documents and deadlines",
   "Regole curate a mano dal portale sui testi ufficiali, rilette il {0}; Rapporto sulle spese fiscali {1}.":
-    "Rules curated by hand by this website on the official texts, reread on {0}; report on tax expenditures {1}."
+    "Rules curated by hand by this website on the official texts, reread on {0}; report on tax expenditures {1}.",
+  "Col tuo reddito: {0} l’anno (canone libero) o {1} (canone concordato).": "With your income: {0} a year (free-market rent) or {1} (agreed rent).",
+  "Lavori sulla casa tua dove vivi: {0}%. Su altri immobili: {1}%.": "Works on the home you own and live in: {0}%. On other properties: {1}%.",
+  "Su una casa non tua: {0}%.": "On a home that is not yours: {0}%.",
+  "Col tuo reddito, per i mutui dal 2025 c’è un tetto (vedi regole comuni).": "With your income, mortgages from 2025 face a cap (see common rules).",
+  "In Italia le agevolazioni fiscali in vigore nel {0} sono {1}. Qui ne trovi {2}: casa, salute, partita IVA. Per ognuna: chi può averla e come si chiede.":
+    "Italy had {1} tax breaks in force in {0}. Here are {2}: housing, health, VAT number. For each: who can get it and how to claim it.",
+  "Soldi che lo Stato stima di non incassare nel {0}. Le stime non si sommano fra loro.":
+    "Money the State expects not to collect in {0}. The estimates do not add up.",
+  "Su {0} censite dal MEF. Costo stimato solo per {1}.": "Out of {0} listed by the MEF. Cost estimated for {1} only.",
+  "Rispondi a quello che vuoi. Vedrai cosa risulta e cosa devi controllare tu.":
+    "Answer what you like. You will see what follows and what you must check yourself.",
+  "Regole del {0}, non ancora ricontrollate per quest’anno. Gli esiti possono essere vecchi.":
+    "{0} rules, not yet rechecked for this year. Results may be out of date.",
+  "Un campo non è un numero. Scrivi solo cifre, per esempio 25.000.": "A field is not a number. Write digits only, for example 25,000."
 };
