@@ -862,7 +862,12 @@ check(run, "RIC-04", "cinque domande in ordine, «Domanda n di 5», senza dettag
   );
   assert.deepEqual(
     (await textsOf(page.locator("main .thread-step > h2"))).map(text => plain(text)),
-    ["È più o meno che nel 2010?", "Quanto patrimonio ha il 10% più ricco?", "Di che cosa è fatto questo patrimonio?", "E la tua famiglia, dove si colloca?"]
+    [
+      "È più o meno che nel 2010?",
+      "Quanto patrimonio ha il 10% più ricco?",
+      "Di che cosa è fatto il patrimonio delle famiglie?",
+      "E la tua famiglia, dove si colloca?"
+    ]
   );
   assert.equal(await page.locator("main details.page-detail, main .analysis-card-dark").count(), 0);
   assert.equal(await page.locator("p.next-chapter a").getAttribute("href"), "/debito-pubblico");

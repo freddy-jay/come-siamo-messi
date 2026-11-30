@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="How much an Italian household owns: median and mean net wealth, the median since 2010, the share of the richest 10% and the published thresholds to place your household, from Banca d’Italia’s distributional wealth accounts.">
+    <meta name="description" content="How much an Italian household owns: median and mean net wealth, the weight of housing, deposits and investments, the richest 10%’s share. Banca d’Italia data.">
     <link rel="canonical" href="https://www.comesiamomessi.it/en/ricchezza">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/ricchezza">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/ricchezza">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Italian household wealth: Banca d’Italia data · Come siamo messi?">
-    <meta property="og:description" content="How much an Italian household owns: median and mean net wealth, the median since 2010, the share of the richest 10% and the published thresholds to place your household, from Banca d’Italia’s distributional wealth accounts.">
+    <meta property="og:description" content="How much an Italian household owns: median and mean net wealth, the weight of housing, deposits and investments, the richest 10%’s share. Banca d’Italia data.">
     <meta property="og:url" content="https://www.comesiamomessi.it/en/ricchezza">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
-    <link rel="stylesheet" href="/styles.css?v=305">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
+    <link rel="stylesheet" href="/styles.css?v=306">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -145,7 +145,7 @@
         </li>
         <li class="thread-step" id="composizione">
           <p class="thread-question">Question 4 of 5</p>
-          <h2 id="composizione-title">What is this wealth made of?</h2>
+          <h2 id="composizione-title">What is household wealth made of?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-mix-label">Housing, average across all households, Q1 2026</span><b data-lead="wealth-mix-value">€223,757</b><small data-lead="wealth-mix-note">That is 46.3% of what households own: on average €483,081 per household, before debts. Accounts, bonds, shares, funds, insurance and company stakes: €221,868 in all, a portal sum.</small></div></div>
             <p class="card-callout">This is an average across all households, including those with no home or no investments. It is not the average price of a home. It is not what the household in the middle of the line owns. Averages by group of households are in the details.</p></div>
@@ -250,7 +250,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
     </script>
     <!-- caricatore:fine -->
   </body>
