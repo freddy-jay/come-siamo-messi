@@ -1925,6 +1925,44 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote del patrimonio netto di tutte le famiglie, {0}, dal più recente, per cento. Le quote del 10% più ricco e della metà meno ricca sono pubblicate dalla Banca d’Italia; quella del 40% in mezzo è 100 meno le due, un calcolo del portale.":
     "Shares of the net wealth of all households, {0}, most recent first, percent. The shares of the richest 10% and of the less wealthy half are published by Banca d’Italia; the middle 40% is 100 minus the two, a portal calculation.",
   "40% in mezzo (calcolo del portale)": "Middle 40% (portal calculation)",
+  "Reddito medio dichiarato, {0}, anno d’imposta {1}": "Mean declared income, {0}, tax year {1}",
+  "È la regione con la media più alta. La più bassa: {0}, {1}. Tutta l’Italia: {2}. Calcolo del portale: reddito complessivo dichiarato diviso per i contribuenti.":
+    "It is the region with the highest mean. The lowest: {0}, {1}. All of Italy: {2}. Portal calculation: declared total income divided by taxpayers.",
+  "Reddito medio dichiarato per regione, anno d’imposta {0}": "Mean declared income by region, tax year {0}",
+  "Reddito medio dichiarato per comune, {0}, anno d’imposta {1}": "Mean declared income by municipality, {0}, tax year {1}",
+  "{0} e oltre": "{0} and over",
+  "{0}: dato non pubblicato": "{0}: figure not published",
+  "{0}: {1}": "{0}: {1}",
+  "{0} contribuenti in {1} comuni: la media è la somma dei comuni, calcolo del portale.":
+    "{0} taxpayers in {1} municipalities: the mean is the sum of municipalities, a portal calculation.",
+  "Comune con la media più alta: {0}, {1}. Più bassa: {2}, {3}.": "Municipality with the highest mean: {0}, {1}. Lowest: {2}, {3}.",
+  "Per 1 comune il MEF non pubblica il dato: sulla mappa resta senza colore.":
+    "For 1 municipality the MEF does not publish the figure: it stays uncoloured on the map.",
+  "Per {0} comuni il MEF non pubblica il dato: sulla mappa restano senza colore.":
+    "For {0} municipalities the MEF does not publish the figure: they stay uncoloured on the map.",
+  "Scegli un comune dal menu, o toccalo sulla mappa.": "Choose a municipality from the menu, or tap it on the map.",
+  "{0} contribuenti con un reddito complessivo dichiarato.": "{0} taxpayers with a declared total income.",
+  "Il MEF non pubblica il reddito complessivo di questo comune: non è zero, è un dato che manca.":
+    "The MEF does not publish total income for this municipality: it is not zero, the figure is missing.",
+  "{0}: {1}. Tutta l’Italia: {2}.": "{0}: {1}. All of Italy: {2}.",
+  "Il MEF pubblica questo comune anche per CAP: {0} CAP, nella tabella qui sotto. Un CAP è una zona postale, non un quartiere.":
+    "The MEF also publishes this municipality by postcode (CAP): {0} postcodes, in the table below. A postcode is a postal area, not a neighbourhood.",
+  "Per questo comune il MEF non pubblica i CAP.": "The MEF does not publish postcodes for this municipality.",
+  "Le 20 regioni, dalla media più alta, anno d’imposta {0}. Contribuenti e reddito sono la somma dei comuni: calcolo del portale su dati MEF.":
+    "The 20 regions, from the highest mean, tax year {0}. Taxpayers and income are the sum of municipalities: a portal calculation on MEF data.",
+  "Reddito medio (€)": "Mean income (€)",
+  "I comuni, {0}, dalla media più alta, anno d’imposta {1}. «n.d.»: il MEF non pubblica il dato.":
+    "Municipalities, {0}, from the highest mean, tax year {1}. “n/a”: the MEF does not publish the figure.",
+  "I CAP, {0}, dalla media più alta, anno d’imposta {1}. «n.d.»: il MEF non pubblica il dato.":
+    "Postcodes (CAP), {0}, from the highest mean, tax year {1}. “n/a”: the MEF does not publish the figure.",
+  CAP: "Postcode (CAP)",
+  "dato non pubblicato": "figure not published",
+  "Tutta l’Italia": "All of Italy",
+  "Scegli una regione dal menu, o toccala sulla mappa, per vedere i suoi comuni.":
+    "Choose a region from the menu, or tap it on the map, to see its municipalities.",
+  "Tutti i comuni": "All municipalities",
+  "Non è stato possibile caricare i comuni di questa regione. Riprova fra poco.": "The municipalities of this region could not be loaded. Try again shortly.",
+  "Non è stato possibile caricare la mappa dei redditi. Ricarica la pagina per riprovare.": "The income map could not be loaded. Reload the page to try again.",
   "È {0} di quello che le famiglie possiedono: in media {1} per famiglia, debiti esclusi. Conti, titoli, azioni, fondi, assicurazioni e quote di società: {2} in tutto, somma del portale.":
     "That is {0} of what households own: on average {1} per household, before debts. Accounts, bonds, shares, funds, insurance and company stakes: {2} in all, a portal sum.",
   "Debiti medi per famiglia: {0}, di cui {1} di mutui per la casa. Qui non sono sottratti. Tolti i debiti resta il patrimonio netto medio: {2}.":

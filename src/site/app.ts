@@ -16,6 +16,7 @@ import { type AppContext, createAppContext, playground } from "./context.ts";
 import {
   type CatalogSnapshot,
   type EuropeWireSnapshot,
+  type IncomeMapSnapshot,
   type SnapshotGuard,
   type UnitKey,
   type UnitMode,
@@ -31,6 +32,8 @@ import {
   isEuropeWireSnapshot,
   isExecutionSnapshot,
   isHouseholdsSnapshot,
+  isIncomeMapRegionSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isInequalitySnapshot,
   isIrpefSnapshot,
@@ -778,6 +781,23 @@ async function initializeIncomePage(context: AppContext): Promise<void> {
     // initialize().
     const { showIncomeUnavailable } = await pageModule;
     showIncomeUnavailable();
+    throw error;
+  }
+  await initializeIncomeMap(() => fetchJson("/data/income-map.json", isIncomeMapSnapshot));
+}
+
+// La mappa dei redditi di /redditi: lo snapshot delle regioni arriva dopo la risposta in cima, il file di
+// una regione solo quando il lettore la sceglie.
+async function initializeIncomeMap(request: () => Promise<IncomeMapSnapshot>): Promise<void> {
+  if (!document.getElementById("income-map")) return;
+  const mapModule = import("./income-map.ts");
+  try {
+    const data = await request();
+    const { mountIncomeMap } = await mapModule;
+    mountIncomeMap(data, code => fetchJson(`/data/income-map/${code}.json`, isIncomeMapRegionSnapshot));
+  } catch (error) {
+    const { showIncomeMapUnavailable } = await mapModule;
+    showIncomeMapUnavailable();
     throw error;
   }
 }

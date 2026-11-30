@@ -38,6 +38,7 @@ import {
   type EuroJourneySnapshot,
   type EuropeWireSnapshot,
   type ExecutionSnapshot,
+  type IncomeMapSnapshot,
   type IncomeSnapshot,
   type IrpefSnapshot,
   type InequalitySnapshot,
@@ -52,6 +53,7 @@ import {
   isEuropeDebtSnapshot,
   isEuropeWireSnapshot,
   isExecutionSnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isInequalitySnapshot,
@@ -64,6 +66,7 @@ import {
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
+import { incomeMapTexts } from "../src/site/income-map-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
@@ -169,6 +172,12 @@ function pensionsLeads(
 // /redditi sul modello A2, come /pensioni: frasi, cifre, larghezze delle barre e degli intervalli per età
 // e classi del segno della media da income.json, con le funzioni di src/site/income-model.ts, che usa
 // anche il browser. Le chiavi si leggono in italiano.
+function incomeMapLeads(): Readonly<Record<string, Lead>> {
+  const data = (): IncomeMapSnapshot => snapshot("income-map.json", isIncomeMapSnapshot);
+  const keys = Object.keys(incomeMapTexts(translator({}), "it-IT", data()) ?? {});
+  return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => incomeMapTexts(t, locale, data())?.[key] ?? null]));
+}
+
 function incomeLeads(read: (t: Translate, locale: string, data: IncomeSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): IncomeSnapshot => snapshot("income.json", isIncomeSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
@@ -249,6 +258,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...taxesLeads(taxesTexts),
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
   ...incomeLeads(incomeTexts),
+  // La mappa dei redditi di /redditi: la risposta della terza domanda da income-map.json.
+  ...incomeMapLeads(),
   // /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e righe da src/site/euro-journey-model.ts.
   ...journeyLeads(journeyTexts),
   // /debito-pubblico: la didascalia della classifica europea, sotto le barre della sagoma.

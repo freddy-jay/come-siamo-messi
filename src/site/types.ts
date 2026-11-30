@@ -2125,3 +2125,114 @@ export interface PageElements {
   readonly playgroundSource: HTMLElement | null;
   readonly error: HTMLElement | null;
 }
+
+// --- La mappa dei redditi dichiarati (/redditi) -----------------------------------------------------------
+// Scritta da scripts/sync-income-map.ts: i redditi sono del MEF Dipartimento delle Finanze (CSV per comune
+// e per CAP), i confini dell'ISTAT (confini amministrativi generalizzati). Un file per l'Italia con le
+// regioni, e un file per regione con i suoi comuni, che la pagina chiede solo quando il lettore la sceglie.
+
+// Contribuenti con reddito complessivo e il suo ammontare in euro, come pubblicati. null quando il MEF non
+// pubblica la cella: non è zero.
+export interface IncomeMapFigures {
+  readonly taxpayers: number | null;
+  readonly amount: number | null;
+}
+
+export interface IncomeMapRegion {
+  // Codice ISTAT della regione, due cifre.
+  readonly code: string;
+  readonly name: string;
+  // Somma dei comuni con il dato pubblicato: calcolo del portale.
+  readonly taxpayers: number;
+  readonly amount: number;
+  // Comuni della regione nel CSV del MEF e, fra questi, quelli senza il dato.
+  readonly municipalities: number;
+  readonly unpublished: number;
+  // Il contorno come attributo d di un <path> SVG, nelle unità della griglia dello snapshot.
+  readonly shape: string;
+}
+
+export interface IncomeMapSource {
+  readonly label: string;
+  readonly url: string;
+}
+
+export interface IncomeMapSnapshot {
+  readonly taxYear: number;
+  readonly fetchedAt: string;
+  readonly source: IncomeMapSource;
+  readonly postcodeSource: IncomeMapSource;
+  readonly boundaries: IncomeMapSource & { readonly date: string };
+  readonly measure: string;
+  // Larghezza e altezza della mappa d'Italia nelle unità dei contorni.
+  readonly view: readonly [number, number];
+  // Le quattro soglie in euro che separano i cinque gruppi di colore: quintili del reddito medio dei
+  // comuni italiani, arrotondati ai 100 euro. Calcolo del portale, uguale per regioni, comuni e CAP.
+  readonly breaks: readonly [number, number, number, number];
+  // Le dichiarazioni che il MEF pubblica con il comune «Mancante/errata»: in nessuna regione.
+  readonly unassigned: { readonly taxpayers: number; readonly amount: number };
+  // Comuni del MEF senza contorno ISTAT e contorni ISTAT senza riga del MEF (i comuni cambiano nel tempo).
+  readonly unmatched: { readonly withoutShape: number; readonly withoutData: number };
+  readonly regions: readonly IncomeMapRegion[];
+}
+
+export interface IncomeMapPostcode extends IncomeMapFigures {
+  readonly code: string;
+}
+
+export interface IncomeMapMunicipality extends IncomeMapFigures {
+  // Codice ISTAT del comune, sei cifre.
+  readonly code: string;
+  readonly name: string;
+  readonly province: string;
+  // null se il comune del MEF non ha un contorno nei confini ISTAT usati.
+  readonly shape: string | null;
+  // Solo per i comuni che il MEF pubblica anche per CAP.
+  readonly postcodes?: readonly IncomeMapPostcode[];
+}
+
+export interface IncomeMapRegionSnapshot {
+  readonly code: string;
+  readonly name: string;
+  // Il riquadro della regione dentro la mappa d'Italia: x, y, larghezza, altezza.
+  readonly view: readonly [number, number, number, number];
+  readonly municipalities: readonly IncomeMapMunicipality[];
+}
+
+function isIncomeMapSource(value: unknown): value is IncomeMapSource {
+  return isRecord(value) && typeof value["label"] === "string" && typeof value["url"] === "string";
+}
+
+export function isIncomeMapSnapshot(value: unknown): value is IncomeMapSnapshot {
+  return (
+    isRecord(value) &&
+    typeof value["taxYear"] === "number" &&
+    typeof value["fetchedAt"] === "string" &&
+    isIncomeMapSource(value["source"]) &&
+    isIncomeMapSource(value["postcodeSource"]) &&
+    isIncomeMapSource(value["boundaries"]) &&
+    isRecord(value["boundaries"]) &&
+    typeof value["boundaries"]["date"] === "string" &&
+    Array.isArray(value["view"]) &&
+    Array.isArray(value["breaks"]) &&
+    value["breaks"].length === 4 &&
+    isRecord(value["unmatched"]) &&
+    isRecord(value["unassigned"]) &&
+    Array.isArray(value["regions"]) &&
+    value["regions"].every(
+      region => isRecord(region) && typeof region["code"] === "string" && typeof region["name"] === "string" && typeof region["shape"] === "string"
+    )
+  );
+}
+
+export function isIncomeMapRegionSnapshot(value: unknown): value is IncomeMapRegionSnapshot {
+  return (
+    isRecord(value) &&
+    typeof value["code"] === "string" &&
+    typeof value["name"] === "string" &&
+    Array.isArray(value["view"]) &&
+    value["view"].length === 4 &&
+    Array.isArray(value["municipalities"]) &&
+    value["municipalities"].every(place => isRecord(place) && typeof place["code"] === "string" && typeof place["name"] === "string")
+  );
+}

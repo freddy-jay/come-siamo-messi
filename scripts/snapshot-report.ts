@@ -23,6 +23,7 @@ import {
   isEuropeWireSnapshot,
   isHouseholdsSnapshot,
   isInequalitySnapshot,
+  isIncomeMapSnapshot,
   isIncomeSnapshot,
   isIrpefSnapshot,
   isInflationSnapshot,
@@ -55,6 +56,7 @@ export const SNAPSHOT_FILES = [
   "europe.json",
   "europe-debt.json",
   "income.json",
+  "income-map.json",
   "irpef.json",
   "come-va.json",
   "euro-journey.json",
@@ -193,6 +195,14 @@ export function summarizeSnapshot(file: SnapshotFile, value: unknown): SnapshotS
         file,
         acquiredAt: value.fetchedAt,
         period: `anno d'imposta ${value.taxYear}, dichiarazioni ${value.declarationYear}, aggiornato dalla fonte il ${value.sourceUpdatedAt}`
+      };
+    }
+    case "income-map.json": {
+      if (!isIncomeMapSnapshot(value)) throw shapeError(file);
+      return {
+        file,
+        acquiredAt: value.fetchedAt,
+        period: `anno d'imposta ${value.taxYear}, confini ISTAT al ${value.boundaries.date}`
       };
     }
     case "irpef.json": {

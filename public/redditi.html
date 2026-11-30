@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Come si distribuiscono i redditi dichiarati in Italia: cinque fasce del reddito complessivo, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.">
+    <meta name="description" content="Come si distribuiscono i redditi dichiarati in Italia: cinque fasce di reddito, le classi per età, la mappa del reddito medio per regione, comune e CAP. Dati MEF.">
     <link rel="canonical" href="https://www.comesiamomessi.it/redditi">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/redditi">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/redditi">
@@ -14,7 +14,7 @@
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Come si distribuiscono i redditi dichiarati? Redditi per fascia ed età · Come siamo messi?">
-    <meta property="og:description" content="Come si distribuiscono i redditi dichiarati in Italia: cinque fasce del reddito complessivo, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.">
+    <meta property="og:description" content="Come si distribuiscono i redditi dichiarati in Italia: cinque fasce di reddito, le classi per età, la mappa del reddito medio per regione, comune e CAP. Dati MEF.">
     <meta property="og:url" content="https://www.comesiamomessi.it/redditi">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -22,8 +22,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
-    <link rel="stylesheet" href="/styles.css?v=306">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=307">
+    <link rel="stylesheet" href="/styles.css?v=307">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/income.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -57,7 +57,7 @@
           <p class="home-source">Statistiche sulle dichiarazioni dei redditi del MEF, Dipartimento delle Finanze. Contano i contribuenti, cioè chi ha presentato una dichiarazione o ha ricevuto una Certificazione Unica: non tutti i residenti. Fonte distinta dal catalogo BDAP.</p>
         </div>
         <article class="analysis-card thread-card" id="apertura" aria-labelledby="redditi-title">
-          <p class="thread-question">Domanda 1 di 3</p>
+          <p class="thread-question">Domanda 1 di 4</p>
           <div class="playground-answer"><div><span data-lead="inc-share-label">Contribuenti con un reddito complessivo fino a 20.000 €, anno d’imposta 2024</span><b data-lead="inc-share-value">47,1%</b><small data-lead="inc-share-note">Su 42.837.963 contribuenti: meno della metà. Le dichiarazioni sono state presentate nel 2025.</small></div></div>
           <p class="card-callout">Sono i contribuenti, non tutti i residenti. Il reddito complessivo comprende gli affitti con cedolare secca (l’imposta fissa sugli affitti) ed esclude i redditi del quadro LM, cioè dei regimi forfetario e di vantaggio: chi ha solo quei redditi conta nella classe più bassa.</p>
           <div class="chart-panel">
@@ -82,7 +82,7 @@
 
       <ol class="question-thread">
         <li class="thread-step" id="eta">
-          <p class="thread-question">Domanda 2 di 3</p>
+          <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="eta-title">Come cambia il reddito dichiarato con l’età?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="eta-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="inc-age-label">Classe della mediana fra 45 e 64 anni, anno d’imposta 2024</span><b data-lead="inc-age-value">20.000–26.000 €</b><small data-lead="inc-age-note">La media si può calcolare solo dove il MEF pubblica tutti gli importi: 25–44 anni, 21.102 €; 45–64 anni, 29.192 €.</small></div></div>
@@ -106,8 +106,32 @@
             </details>
           </article>
         </li>
+        <li class="thread-step" id="territori">
+          <p class="thread-question">Domanda 3 di 4</p>
+          <h2 id="territori-title">Dove si dichiarano i redditi più alti?</h2>
+          <article class="analysis-card step-card" aria-labelledby="territori-title">
+            <div class="playground-answer"><div><span data-lead="inc-map-label">Reddito medio dichiarato, Lombardia, anno d’imposta 2024</span><b data-lead="inc-map-value">30.202 €</b><small data-lead="inc-map-note">È la regione con la media più alta. La più bassa: Calabria, 19.022 euro. Tutta l’Italia: 25.818 euro. Calcolo del portale: reddito complessivo dichiarato diviso per i contribuenti.</small></div></div>
+            <p class="card-callout">È il reddito dichiarato al fisco, non il reddito reale e non la ricchezza. Ogni contribuente conta nel comune dove risiede. La media sale con pochi redditi molto alti: non è il reddito di chi sta a metà.</p>
+            <form id="income-map-form" class="income-search income-map-form" aria-busy="true">
+              <label for="income-map-region" class="field-box"><span>Regione</span><select id="income-map-region" disabled><option value="">Tutta l’Italia</option></select></label>
+              <label for="income-map-place" class="field-box" hidden><span>Comune</span><select id="income-map-place" disabled><option value="">Tutti i comuni</option></select></label>
+            </form>
+            <div class="chart-panel">
+              <h3 id="income-map-title" data-lead="inc-map-title">Reddito medio dichiarato per regione, anno d’imposta 2024</h3>
+              <ul class="map-legend" id="income-map-legend" aria-label="Legenda: i cinque gruppi di reddito medio dichiarato, dal più basso al più alto"></ul>
+              <div class="income-map" id="income-map" role="img" aria-label="Mappa del reddito medio dichiarato. Gli stessi valori sono nel testo e nella tabella sotto la mappa." aria-busy="true"></div>
+            </div>
+            <div id="income-map-result" class="income-search-result" aria-live="polite"></div>
+            <div id="income-map-table"></div>
+            <p class="card-caption">Più scuro nel tema chiaro, più chiaro nel tema scuro: media più alta. I cinque gruppi hanno ciascuno un quinto dei comuni italiani; le soglie sono le stesse per regioni, comuni e CAP. I CAP sono in tabella e non sulla mappa: i loro confini non hanno una fonte ufficiale aperta.</p>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Redditi: MEF Dipartimento delle Finanze, «Redditi e principali variabili IRPEF su base comunale» e «su base subcomunale» (per CAP), dichiarazioni dell’anno d’imposta scritto sopra la mappa. Il portale legge «Reddito complessivo - Frequenza» (i contribuenti che lo dichiarano) e «Reddito complessivo - Ammontare in euro». Reddito medio: ammontare diviso frequenza, calcolo del portale. Regioni e Italia: somma dei comuni, calcolo del portale; restano fuori le poche dichiarazioni che il MEF pubblica senza comune. Soglie dei colori: quintili del reddito medio dei comuni italiani, arrotondati ai 100 euro, calcolo del portale. Dove il MEF non pubblica una cella il luogo resta grigio e in tabella è «n.d.»: non è zero. Il MEF pubblica i CAP solo per alcune città. Confini: ISTAT, confini delle unità amministrative a fini statistici al 1° gennaio 2025, versione generalizzata, semplificati dal portale per il disegno. Il Trentino-Alto Adige è una regione sola, come nei confini ISTAT.</p><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/Redditi_e_principali_variabili_IRPEF_su_base_comunale_CSV_2024.zip?d=1615465800" target="_blank" rel="noreferrer">MEF, redditi per comune (CSV)&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/Redditi_e_principali_variabili_IRPEF_su_base_subcomunale_CSV_2024.zip?d=1615465800" target="_blank" rel="noreferrer">MEF, redditi per CAP (CSV)&nbsp;↗</a> · <a href="https://www.istat.it/notizia/confini-delle-unita-amministrative-a-fini-statistici-al-1-gennaio-2018-2/" target="_blank" rel="noreferrer">ISTAT, confini amministrativi&nbsp;↗</a> · <a href="/data/income-map.json" download>Scarica i dati delle regioni (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
         <li class="thread-step" id="posizione">
-          <p class="thread-question">Domanda 3 di 3</p>
+          <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="posizione-title">In quale classe rientra un reddito dichiarato?</h2>
           <article class="analysis-card step-card" aria-labelledby="posizione-title">
             <div class="playground-answer"><div><span data-lead="inc-search-label">Le classi ufficiali del reddito complessivo, anno d’imposta 2024</span><b data-lead="inc-search-value">34 classi</b><small data-lead="inc-search-note">Da «minore di -1.000» a «oltre 300.000» euro, di ampiezze diverse; l’ultima non ha un limite superiore.</small></div></div>
@@ -130,7 +154,7 @@
       </section>
     </main>
 
-    <footer data-footer><p>Distribuzione dei redditi dichiarati ai fini IRPEF: fonte MEF, Dipartimento delle Finanze. Aggregazioni, percentuali e intervalli sono calcoli del portale.</p><nav class="footer-links" data-static-links><a href="/vocabolario">Vocabolario</a><a href="/catalogo">Fonti dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Che cosa misurano i dati</a></nav></footer>
+    <footer data-footer><p>Distribuzione dei redditi dichiarati ai fini IRPEF: fonte MEF, Dipartimento delle Finanze. Aggregazioni, percentuali, intervalli e medie per territorio sono calcoli del portale. I confini della mappa sono dell’ISTAT.</p><nav class="footer-links" data-static-links><a href="/vocabolario">Vocabolario</a><a href="/catalogo">Fonti dei dati</a><a href="/catalogo#atlante">Atlante dei sistemi</a><a href="/catalogo#copertura">Che cosa misurano i dati</a></nav></footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sui redditi. Ricarica la pagina per riprovare.</div>
     <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
     <script>
@@ -155,6 +179,8 @@
         "/errors.js",
         "/income-classes.js",
         "/income-counts.js",
+        "/income-map-model.js",
+        "/income-map.js",
         "/income-model.js",
         "/income-page.js",
         "/leads.js",
@@ -163,7 +189,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=307" }));
     </script>
     <!-- caricatore:fine -->
   </body>

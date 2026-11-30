@@ -433,6 +433,15 @@
   --stack-1-text: var(--on-primary); /* su --stack-1 10,27:1 */
   --stack-2-text: var(--on-primary); /* su --stack-2  5,57:1 */
   --stack-3-text: var(--ink);        /* su --stack-3  5,33:1: il gradino chiaro vuole inchiostro scuro */
+  /* La mappa dei redditi (/redditi): cinque gradini della stessa famiglia, dal reddito medio più basso
+     (chiaro) al più alto (scuro). Grafica, mai testo: il valore si legge nel testo e nella tabella.
+     --map-none è il luogo senza dato pubblicato: grigio, fuori dalla scala. */
+  --map-1: var(--it-color-blue-87);
+  --map-2: var(--it-color-blue-77);
+  --map-3: var(--it-color-blue-57);
+  --map-4: var(--it-color-blue-40);
+  --map-5: var(--it-color-blue-20);
+  --map-none: var(--surface-track);
   --selected-ring: var(--card);      /* il filo intorno al punto o al tassello scelto: è il fondo
                                         del grafico, non un colore in più */
   /* Il testo che sta sopra --on-dark-accent, cioe' sopra la pastiglia azzurro chiaro dei pannelli
@@ -609,6 +618,12 @@
   --stack-1-text: var(--on-primary);      /* su --stack-1 12,61:1 */
   --stack-2-text: var(--on-primary);      /* su --stack-2  7,10:1 */
   --stack-3-text: var(--on-primary);      /* su --stack-3  5,33:1 */
+  /* La mappa dei redditi nel tema scuro: la scala si rovescia, la media più alta è la più chiara. */
+  --map-1: var(--it-color-blue-30);
+  --map-2: var(--it-color-blue-48);
+  --map-3: var(--it-color-blue-67);
+  --map-4: var(--it-color-blue-77);
+  --map-5: var(--it-color-blue-97);
 
   /* ---------------------------------------------------------------- confronti fra paesi
      Le quattro tinte chiare sono scelte per il fondo bianco e sul nero non arrivano a 3:1: sono
@@ -865,6 +880,7 @@ html.nav-locked { overflow: hidden; }
    griglia prendono la stessa altezza: space-between tiene le etichette in fila in alto e i valori
    in fila in basso, anche quando uno dei due valori è più grande. */
 .field-box { min-width: 0; min-height: 44px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.field-box[hidden] { display: none; }
 .field-box > span { color: var(--muted); font-size: 12px; font-weight: 700; }
 .field-box select { width: 100%; min-width: 0; padding: 4px 0; border: 0; color: var(--ink); background: transparent; font-size: 14px; font-weight: 700; cursor: pointer; }
 .field-box select:disabled { color: var(--muted); cursor: default; }
@@ -2161,6 +2177,24 @@ dialog h3 { margin-top: 32px; }
 .income-search-lines > li + li { margin-top: 4px; }
 .income-search-hint { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
 .income-search-hint.is-invalid { color: var(--error-ink); }
+
+/* La mappa dei redditi dichiarati (/redditi, terza domanda). I due menu stanno uno accanto all'altro dove
+   c'è posto; la mappa è un SVG che prende la larghezza della scheda fino a un tetto, così su desktop non
+   diventa più alta dello schermo. Il colore di ogni luogo è la classe del suo gruppo. */
+.income-map-form { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 320px)); gap: 12px; }
+.income-map { min-height: 320px; margin: 0; }
+.income-map[aria-busy="true"] { opacity: 0.5; }
+.income-map svg { display: block; width: 100%; max-width: 560px; height: auto; max-height: 80vh; margin: 0 auto; }
+.income-map path { stroke: var(--card); stroke-width: 0.5px; vector-effect: non-scaling-stroke; cursor: pointer; }
+.income-map path.is-picked { fill: none; stroke: var(--selected); stroke-width: 3px; pointer-events: none; filter: drop-shadow(0 0 1px var(--card)) drop-shadow(0 0 1px var(--card)); }
+.map-legend { margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; color: var(--ink-secondary); font-size: 14px; }
+.map-legend i { width: 14px; height: 14px; margin-right: 6px; display: inline-block; vertical-align: -2px; border: 1px solid var(--line-strong); }
+:is(.income-map, .map-legend) .is-bin-none { fill: var(--map-none); background: var(--map-none); }
+:is(.income-map, .map-legend) .is-bin-1 { fill: var(--map-1); background: var(--map-1); }
+:is(.income-map, .map-legend) .is-bin-2 { fill: var(--map-2); background: var(--map-2); }
+:is(.income-map, .map-legend) .is-bin-3 { fill: var(--map-3); background: var(--map-3); }
+:is(.income-map, .map-legend) .is-bin-4 { fill: var(--map-4); background: var(--map-4); }
+:is(.income-map, .map-legend) .is-bin-5 { fill: var(--map-5); background: var(--map-5); }
 
 /* Il titolo del pannello storico sta dentro il suo <summary>: prende il ruolo del summary. */
 .europe-history-panel > summary h2 { display: inline; margin: 0; font: inherit; letter-spacing: inherit; }

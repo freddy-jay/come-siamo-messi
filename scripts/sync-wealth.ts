@@ -142,6 +142,9 @@ interface ZipEntry {
 
 export interface ZipArchive {
   read(name: string): string;
+  // Una voce binaria (gli shapefile dei confini ISTAT in scripts/sync-income-map.ts) e l'elenco dei nomi.
+  bytes(name: string): Buffer;
+  names(): readonly string[];
 }
 
 // Un file .xlsx è un archivio ZIP di file XML: leggiamo la central directory
@@ -170,20 +173,19 @@ export function readZipEntries(buffer: Buffer): ZipArchive {
     entries.set(name, { method, compressedSize, localOffset });
     offset += 46 + nameLength + extraLength + commentLength;
   }
-  return {
-    read(name: string): string {
-      const entry = entries.get(name);
-      if (!entry) throw new ScriptError(`Voce mancante nell'archivio: ${name}`);
-      if (buffer.readUInt32LE(entry.localOffset) !== 0x04034b50) throw new ScriptError(`Intestazione locale non valida per ${name}`);
-      const nameLength = buffer.readUInt16LE(entry.localOffset + 26);
-      const extraLength = buffer.readUInt16LE(entry.localOffset + 28);
-      const start = entry.localOffset + 30 + nameLength + extraLength;
-      const raw = buffer.subarray(start, start + entry.compressedSize);
-      if (entry.method === 0) return raw.toString("utf8");
-      if (entry.method === 8) return inflateRawSync(raw).toString("utf8");
-      throw new ScriptError(`Metodo di compressione non gestito (${entry.method}) per ${name}`);
-    }
+  const bytes = (name: string): Buffer => {
+    const entry = entries.get(name);
+    if (!entry) throw new ScriptError(`Voce mancante nell'archivio: ${name}`);
+    if (buffer.readUInt32LE(entry.localOffset) !== 0x04034b50) throw new ScriptError(`Intestazione locale non valida per ${name}`);
+    const nameLength = buffer.readUInt16LE(entry.localOffset + 26);
+    const extraLength = buffer.readUInt16LE(entry.localOffset + 28);
+    const start = entry.localOffset + 30 + nameLength + extraLength;
+    const raw = buffer.subarray(start, start + entry.compressedSize);
+    if (entry.method === 0) return raw;
+    if (entry.method === 8) return inflateRawSync(raw);
+    throw new ScriptError(`Metodo di compressione non gestito (${entry.method}) per ${name}`);
   };
+  return { read: name => bytes(name).toString("utf8"), bytes, names: () => [...entries.keys()] };
 }
 
 function parseSharedStrings(xml: string): string[] {

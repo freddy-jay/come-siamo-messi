@@ -365,8 +365,8 @@ const RED_QUESTION: Readonly<Record<Lang, string>> = {
   en: "How is reported income distributed?"
 };
 const RED_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: ["Come cambia il reddito dichiarato con l’età?", "In quale classe rientra un reddito dichiarato?"],
-  en: ["How does declared income vary with age?", "Which income class contains a reported income?"]
+  it: ["Come cambia il reddito dichiarato con l’età?", "Dove si dichiarano i redditi più alti?", "In quale classe rientra un reddito dichiarato?"],
+  en: ["How does declared income vary with age?", "Where are the highest incomes declared?", "Which income class contains a reported income?"]
 };
 const RED_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const RED_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -416,11 +416,11 @@ for (const lang of LANGS_BOTH) {
     }
   );
 
-  check(run, "RED-23", `tre domande in ordine, nessuna scheda scura, «Continua» verso /ricchezza (${lang})`, async ({ open }) => {
+  check(run, "RED-23", `quattro domande in ordine, nessuna scheda scura, «Continua» verso /ricchezza (${lang})`, async ({ open }) => {
     const page = await open(INCOME, { lang, width: 1280, height: 900 });
     assert.deepEqual(
       (await page.locator("main .thread-question").allInnerTexts()).map(plain),
-      [1, 2, 3].map(n => (lang === "it" ? `Domanda ${String(n)} di 3` : `Question ${String(n)} of 3`))
+      [1, 2, 3, 4].map(n => (lang === "it" ? `Domanda ${String(n)} di 4` : `Question ${String(n)} of 4`))
     );
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(plain), RED_STEPS[lang]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
