@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=304">
-    <link rel="stylesheet" href="/styles.css?v=304">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
+    <link rel="stylesheet" href="/styles.css?v=305">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -147,8 +147,8 @@
           <p class="thread-question">Domanda 4 di 5</p>
           <h2 id="composizione-title">Di che cosa è fatto questo patrimonio?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-mix-label">Abitazioni, media su tutte le famiglie, 1° trimestre 2026</span><b data-lead="wealth-mix-value">223.757 €</b><small data-lead="wealth-mix-note">È il 46,3% di quello che le famiglie possiedono, in media 483.081 euro per famiglia prima di togliere i debiti. Conti, titoli, azioni, fondi, assicurazioni e quote di società valgono insieme 221.868 euro: somma del portale.</small></div></div>
-            <p class="card-callout">È una media su tutte le famiglie, comprese quelle che non hanno una casa o non hanno investimenti: non è il prezzo medio di una casa, né quello che possiede la famiglia a metà della fila. Fra la metà meno ricca e il 10% più ricco le medie sono molto diverse: le trovi nei dettagli.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-mix-label">Abitazioni, media su tutte le famiglie, 1° trimestre 2026</span><b data-lead="wealth-mix-value">223.757 €</b><small data-lead="wealth-mix-note">È il 46,3% di quello che le famiglie possiedono: in media 483.081 euro per famiglia, debiti esclusi. Conti, titoli, azioni, fondi, assicurazioni e quote di società: 221.868 euro in tutto, somma del portale.</small></div></div>
+            <p class="card-callout">È una media su tutte le famiglie, anche quelle senza casa o senza investimenti. Non è il prezzo medio di una casa. Non è quello che ha la famiglia a metà della fila. Le medie per gruppo di famiglie sono nei dettagli.</p></div>
             <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="wealth-mix-title">Che cosa possiedono le famiglie, media per famiglia, 1° trimestre 2026, euro</h3>
               <ol class="bar-rows answer-bars composition-bars" aria-label="Le otto voci di quello che le famiglie possiedono, media per famiglia in euro, una dopo l’altra sul loro totale">
@@ -164,11 +164,11 @@
               </ol>
               <div class="chart-scale"><p class="chart-axis-title">Media per famiglia (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="wealth-mix-scale-high">500.000 €</span></p></div>
             </div>
-            <p class="card-caption">Il totale è la prima riga. Le otto voci sotto lo compongono, una dopo l’altra: ogni euro sta in una sola. Ogni cifra è il totale pubblicato dalla Banca d’Italia diviso per il numero di famiglie, un calcolo del portale. <span data-lead="wealth-mix-rounding"></span></p>
-            <p class="card-caption" data-lead="wealth-mix-debt">I debiti non sono sottratti in queste righe: in media 32.314 euro per famiglia, di cui 20.801 euro di mutui per la casa. Tolti i debiti resta il patrimonio netto medio, 450.767 euro.</p></div>
+            <p class="card-caption">Prima riga: il totale. Sotto, le otto voci che lo compongono: ogni euro sta in una sola. Ogni cifra è il totale della Banca d’Italia diviso per il numero di famiglie: calcolo del portale. <span data-lead="wealth-mix-rounding"></span></p>
+            <p class="card-caption" data-lead="wealth-mix-debt">Debiti medi per famiglia: 32.314 euro, di cui 20.801 euro di mutui per la casa. Qui non sono sottratti. Tolti i debiti resta il patrimonio netto medio: 450.767 euro.</p></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: totali delle attività delle famiglie per strumento e dei loro debiti, in euro correnti, all’ultimo periodo pubblicato. I nomi delle voci sono riscritti dal portale; nella tabella restano i codici delle serie ufficiali. «Titoli di Stato e obbligazioni» sono i titoli di debito; «Quote di società non quotate» comprende le altre partecipazioni; «Beni delle attività in proprio» sono i beni non finanziari delle imprese familiari, come locali, terreni e macchinari. La media per famiglia è il totale della voce diviso per il numero di famiglie, che il portale ricava dal patrimonio netto totale diviso per la media pubblicata: per abitazioni e depositi il risultato coincide con la media che la fonte pubblica. È una media su tutte le famiglie, anche quelle che non hanno quella voce.</p><div data-wealth-table="mix"></div><div data-wealth-table="groups"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: totali di attività e debiti delle famiglie, euro correnti, ultimo periodo pubblicato. I nomi delle voci sono riscritti dal portale; i codici ufficiali sono nella tabella. «Titoli di Stato e obbligazioni»: titoli di debito. «Quote di società non quotate»: comprende le altre partecipazioni. «Beni delle attività in proprio»: beni non finanziari delle imprese familiari, come locali, terreni e macchinari. Media per famiglia: totale della voce diviso per il numero di famiglie. Il numero di famiglie è un calcolo del portale: patrimonio netto totale diviso per la media pubblicata. Per abitazioni e depositi il risultato coincide con la media pubblicata dalla fonte.</p><div data-wealth-table="mix"></div><div data-wealth-table="groups"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -249,7 +249,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=304" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
     </script>
     <!-- caricatore:fine -->
   </body>

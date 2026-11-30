@@ -412,15 +412,15 @@ function mixTexts(t: Translate, w: Words, mix: WealthMix): Record<string, string
   const texts: Record<string, string> = {
     "wealth-mix-label": t`Abitazioni, media su tutte le famiglie, ${w.period(mix.year)}`,
     "wealth-mix-value": w.figure(each(mix.assets.housing)),
-    "wealth-mix-note": t`È ${w.share(assetShare(mix, "housing"))} di quello che le famiglie possiedono, in media ${w.euros(total)} per famiglia prima di togliere i debiti. Conti, titoli, azioni, fondi, assicurazioni e quote di società valgono insieme ${w.euros(financial)}: somma del portale.`,
+    "wealth-mix-note": t`È ${w.share(assetShare(mix, "housing"))} di quello che le famiglie possiedono: in media ${w.euros(total)} per famiglia, debiti esclusi. Conti, titoli, azioni, fondi, assicurazioni e quote di società: ${w.euros(financial)} in tutto, somma del portale.`,
     "wealth-mix-title": t`Che cosa possiedono le famiglie, media per famiglia, ${w.period(mix.year)}, euro`,
     "wealth-mix-total": w.integer.format(total),
     "wealth-mix-scale-high": t`${w.integer.format(roundedLimit([total]))}\u00a0€`,
-    "wealth-mix-debt": t`I debiti non sono sottratti in queste righe: in media ${w.euros(each(mix.totalLiabilities))} per famiglia, di cui ${w.euros(each(mix.mortgages))} di mutui per la casa. Tolti i debiti resta il patrimonio netto medio, ${w.euros(each(mix.netWealth))}.`,
+    "wealth-mix-debt": t`Debiti medi per famiglia: ${w.euros(each(mix.totalLiabilities))}, di cui ${w.euros(each(mix.mortgages))} di mutui per la casa. Qui non sono sottratti. Tolti i debiti resta il patrimonio netto medio: ${w.euros(each(mix.netWealth))}.`,
     "wealth-mix-rounding":
       gap === 0
         ? ""
-        : t`Ogni cifra è arrotondata all’euro per conto suo: le otto righe sommano ${w.euros(printed)}, ${w.integer.format(Math.abs(gap))} ${gap > 0 ? t`in più` : t`in meno`} del totale.`
+        : t`Cifre arrotondate all’euro una per una: le otto righe sommano ${w.euros(printed)}, ${w.integer.format(Math.abs(gap))} ${gap > 0 ? t`in più` : t`in meno`} del totale.`
   };
   for (const key of ASSET_KEYS) texts[`wealth-mix-${key}`] = w.integer.format(each(mix.assets[key]));
   return texts;
@@ -583,7 +583,7 @@ function mixTables(t: Translate, w: Words, data: WealthSnapshot, mix: WealthMix)
   const money = (value: number | null): string => (value === null ? missing : w.integer.format(value));
   return {
     mix: {
-      caption: t`Attività, debiti e patrimonio netto delle famiglie, ${w.period(mix.year)}. I totali sono pubblicati dalla Banca d’Italia; la media per famiglia (totale ÷ numero di famiglie) e la quota sul totale delle attività sono calcoli del portale.`,
+      caption: t`Attività, debiti e patrimonio netto delle famiglie, ${w.period(mix.year)}. Totali: Banca d’Italia. Media per famiglia (totale ÷ famiglie) e quota delle attività: calcoli del portale.`,
       head: [t`Voce`, t`Codice DWA`, t`Media per famiglia (€)`, t`Totale (miliardi di €)`, t`Quota delle attività (%)`],
       rows: [
         ...ASSET_KEYS.map(key => line(assetName(t, key), ASSET_CODES[key], mix.assets[key], w.decimal.format(assetShare(mix, key)))),
@@ -595,7 +595,7 @@ function mixTables(t: Translate, w: Words, data: WealthSnapshot, mix: WealthMix)
       ]
     },
     groups: {
-      caption: t`Media per famiglia dentro ogni gruppo, ${w.period(mix.year)}, in euro, come pubblicata dalla Banca d’Italia. Le famiglie sono ordinate per patrimonio netto. «Altre attività» è il totale delle attività del gruppo meno abitazioni e depositi: calcolo del portale.`,
+      caption: t`Media per famiglia in ogni gruppo, ${w.period(mix.year)}, euro, pubblicata dalla Banca d’Italia. Famiglie ordinate per patrimonio netto. «Altre attività»: totale del gruppo meno abitazioni e depositi, calcolo del portale.`,
       head: [t`Gruppo di famiglie`, t`Abitazioni`, t`Conti e depositi`, t`Altre attività (calcolo del portale)`, t`Debiti`, t`Patrimonio netto`],
       rows: data.groups.flatMap(group => {
         const year = group.years.find(item => item.year === mix.year);
