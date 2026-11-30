@@ -23,8 +23,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
-    <link rel="stylesheet" href="/styles.css?v=305">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
+    <link rel="stylesheet" href="/styles.css?v=306">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/agevolazioni.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,7 +54,7 @@
         <div class="home-hero-copy">
           <p class="eyebrow"><span></span> Laws, Agenzia delle Entrate and the MEF report on tax expenditures</p>
           <h1 id="benefits-title">Which tax breaks can you claim?</h1>
-          <p class="home-lead"><b data-lead="benefits-lead">Italy had 534 tax breaks in force in 2026. Here are 6: housing, health, VAT number. For each: who can get it and how to claim it.</b></p>
+          <p class="home-lead"><b id="agevolazioni-intro-answer" data-lead="benefits-lead">Italy had 534 tax breaks in force in 2026. Here are 6: housing, health, VAT number. For each: who can get it and how to claim it.</b></p>
           <p class="home-source">Requirements: laws and Agenzia delle Entrate guides, reread by this website. Figures and costs: MEF report on tax expenditures. <span data-lead="benefits-checked">Rules for 2026 expenses, reread against the official texts on 30 November 2026.</span></p>
         </div>
         <article class="analysis-card thread-card" id="costo" aria-labelledby="benefits-title">
@@ -144,7 +144,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
     </script>
     <!-- caricatore:fine -->
   </body>

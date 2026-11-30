@@ -80,9 +80,16 @@ function bindForm(data: BenefitsSnapshot): void {
   const output = document.getElementById("benefits-result");
   if (!(form instanceof HTMLFormElement) || !(output instanceof HTMLElement)) return;
   const outdated = rulesOutdated(data, new Date());
+  // Si riscrive solo se l'esito cambia: chi ha appena scritto e clicca un link dell'esito fa perdere il
+  // fuoco al campo, che lancia «change»; riscrivere lo stesso HTML in quel momento toglieva il link
+  // sotto il dito e il clic andava perso.
+  let shown = "";
   const render = (): void => {
     const { answers, invalid } = readAnswers();
-    output.innerHTML = `${invalid.length > 0 ? invalidHint() : ""}${resultMarkup(t, LOCALE_TAG, data, answers, outdated)}`;
+    const markup = `${invalid.length > 0 ? invalidHint() : ""}${resultMarkup(t, LOCALE_TAG, data, answers, outdated)}`;
+    if (markup === shown) return;
+    shown = markup;
+    output.innerHTML = markup;
   };
   let pending: ReturnType<typeof setTimeout> | undefined;
   const now = (): void => {

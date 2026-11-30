@@ -637,6 +637,26 @@ Sul modello A2 dal 29 ottobre 2026 (consegna in `docs/design/developer-handoff/`
 - **DIS-18.** «Primo» o «ultimo» detti come migliore o peggiore [AGENTS.md p.3; #54].
 - **DIS-27.** Il rapporto S80/S20 detto come il reddito di una persona o di un percentile, le medie stimate dei quinti presentate come importi pubblicati da Eurostat o come il reddito più basso o più alto di qualcuno, un aumento in euro correnti presentato come potere d'acquisto [consegna, Disuguaglianza; AGENTS.md p.3].
 
+## Agevolazioni (`/agevolazioni`)
+
+MVP dal 30 novembre 2026, sul modello A2: l'apertura con la risposta, poi due domande che si seguono. Frasi, cifre e larghezze delle barre le scrive `scripts/build-leads.ts` da `src/site/agevolazioni-model.ts`; le schede e i dati strutturati `scripts/build-agevolazioni.ts`; la verifica dei requisiti la accende `src/site/agevolazioni-page.ts`. Una fonte, `agevolazioni.json`: regole curate a mano sulle norme (Normattiva, Gazzetta Ufficiale) e sulle guide dell'Agenzia delle Entrate, e le cifre del Rapporto annuale sulle spese fiscali del MEF. Gruppo del menu «Dove ti collochi?».
+
+### All'apertura
+
+- **AGE-01.** Aprire la pagina, in italiano e in inglese → l'`h1` è «Quali agevolazioni fiscali puoi chiedere?» («Which tax breaks can you claim?»), uguale alla domanda del menu, già nell'HTML servito [NAV_LINKS].
+- **AGE-02.** Leggere la prima frase → in grassetto: «In Italia le agevolazioni fiscali in vigore nel <anno> sono <n>. Qui ne trovi <m>: …» (con lo snapshot di oggi 2026, 534 e 6), già nell'HTML e uguale a quella dello snapshot (SITO-03), in italiano e in inglese. (selettore: `#agevolazioni-intro-answer`)
+- **AGE-03.** Scorrere la pagina → «Domanda 1 di 3» accanto alla frase, poi «Quali puoi chiedere tu?» e «Che cosa serve e come si chiedono?»; nessuna scheda scura; in fondo «Continua» verso `/le-mie-tasse` e le altre domande del gruppo [modello A2].
+
+### Le tre domande
+
+- **AGE-04.** Domanda 1 → la cifra è il numero di agevolazioni in vigore dal Rapporto; cinque barre sulla stessa scala da zero, una per riga del Rapporto (l'affitto dei giovani è dentro quella dell'affitto), dalla più costosa, la prima in primario; la nota dice che le stime non si sommano; nei dettagli le pagine del PDF e i link al Rapporto. (selettore: `#costo`)
+- **AGE-05.** Domanda 2, senza risposte → un invito, nessun esito. Con 14.000 € di reddito, 25 anni, casa in affitto e spese mediche → l'affitto è «Compatibile con le tue risposte», le spese sanitarie e l'affitto dei giovani «Da verificare», mutuo, ristrutturazioni e forfetario non compatibili; le compatibili vengono prima; per chi non rientra si vede solo il requisito che manca; l'affitto ha la nota con l'importo di legge per quel reddito. Un testo che non è un numero dà `aria-invalid="true"` e una richiesta comprensibile. Le risposte non entrano nell'indirizzo. (selettore: `#benefits-form`, `#benefits-result`)
+- **AGE-06.** Domanda 3 → sei schede chiuse e le regole comuni; ognuna si apre su «Chi può averla» (ogni requisito con la sua fonte), «Quanto vale», «Come si chiede», «Ancora da confermare» quando serve, «Quanto costa allo Stato» con numero e pagina della misura nel Rapporto. Il link «Requisiti, fonti e come si chiede» di un esito apre la sua scheda; un indirizzo con l'ancora (`#spese-sanitarie`, `#regime-forfetario`, …) la apre. (selettore: `#schede`)
+
+### Da non vedere mai
+
+- **AGE-07.** «Ti spetta», «hai diritto» («you are entitled»), un importo detto come rimborso che il lettore riceverà, un requisito senza fonte, una fonte fuori dai siti ufficiali; l'esito «compatibile» quando un requisito è ancora da verificare [AGENTS.md p.3].
+
 ## Pagina ritirata (`/in-un-grafico`)
 
 - **GRA-01.** Aprire `/in-un-grafico` o la vecchia estensione `.html` → redirect permanente a `/catalogo`; la versione inglese rimanda a `/en/catalogo`. Il vecchio nome non compare più nel menu né nella sitemap. Il PIL resta in Crescita; il confronto omogeneo fra interessi e istruzione è nei dettagli del Debito pubblico.

@@ -906,6 +906,7 @@ const EXPECTED_SOURCE: Readonly<Record<string, string>> = {
   "/redditi": "finanze",
   "/ricchezza": "bancaditalia",
   "/viaggio-di-un-euro": "eurostat",
+  "/agevolazioni": "entrate",
   "/catalogo": "mef",
   "/vocabolario": "mef"
 };
