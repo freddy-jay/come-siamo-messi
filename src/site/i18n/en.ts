@@ -91,7 +91,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Importi pubblicati da Eurostat.": "Amounts published by Eurostat.",
   "definizione diversa da quella europea": "definition differs from the European one",
   "dato stimato": "estimated figure",
-  "dato provvisorio": "provisional figure",
   "Anticipo per motivi di lavoro": "Early retirement for labour-market reasons",
   "Anticipo per capacità lavorativa ridotta": "Early retirement for reduced work capacity",
   "Dato non disponibile: {0}.": "Data unavailable: {0}.",
@@ -1626,9 +1625,9 @@ export const EN: Readonly<Record<string, string>> = {
   Invalidità: "Disability",
   " (dato provvisorio)": " (provisional)",
   "In Italia sono {0}.": "In Italy that is {0}.",
-  "Nel {0} la spesa per pensioni vale {1} del PIL in Italia, contro {2} nell’UE-27{3}.":
-    "In {0} pension spending is {1} of GDP in Italy, against {2} in the EU-27{3}.",
-  "Spesa per pensioni in Italia, {0}, in % del PIL (prodotto interno lordo)": "Pension spending in Italy, {0}, as % of GDP (gross domestic product)",
+  "Nel {0} la spesa per pensioni vale {1} del prodotto interno lordo (PIL) in Italia, contro {2} nell’UE-27{3}.":
+    "In {0} pension spending is {1} of gross domestic product (GDP) in Italy, against {2} in the EU-27{3}.",
+  "Spesa per pensioni in Italia, {0}, in % del PIL": "Pension spending in Italy, {0}, as % of GDP",
   "Il {0} è l’anno con la quota più alta.": "{0} is the year with the highest share.",
   "Spesa per pensioni in Italia, % del PIL, {0} e {1}": "Pension spending in Italy, % of GDP, {0} and {1}",
 
@@ -2122,17 +2121,21 @@ export const EN: Readonly<Record<string, string>> = {
     "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
   "La media della classe non è disponibile.": "The class average is unavailable.",
   "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
-  "Il tratto pieno è la distanza dall’UE-27: {0}\u00a0punti percentuali in più (calcolo del portale).":
-    "The solid stretch is the distance from the EU-27: {0}\u00a0percentage points more (a portal calculation).",
-  "Il tratto pieno è la distanza dall’UE-27: {0}\u00a0punti percentuali in meno (calcolo del portale).":
-    "The solid stretch is the distance from the EU-27: {0}\u00a0percentage points less (a portal calculation).",
+  "Ogni 100\u00a0euro di PIL, {0}\u00a0euro in più dell’UE-27 (calcolo del portale).":
+    "For every 100\u00a0euros of GDP, {0}\u00a0euros more than the EU-27 (a portal calculation).",
+  "Ogni 100\u00a0euro di PIL, {0}\u00a0euro in meno dell’UE-27 (calcolo del portale).":
+    "For every 100\u00a0euros of GDP, {0}\u00a0euros less than the EU-27 (a portal calculation).",
   "La stessa quota dell’UE-27.": "The same share as the EU-27.",
   "Dal {0}, primo dato dell’UE-27, l’Italia è sempre sopra.": "Since {0}, the first EU-27 figure, Italy has always been above.",
   "Dal {0}, primo dato dell’UE-27, l’Italia è sopra in {1} anni su {2}.": "Since {0}, the first EU-27 figure, Italy has been above in {1} years out of {2}.",
   "La fascia più sottile, in fondo: {0}.": "The thinnest band, at the bottom: {0}.",
   "Le fasce più sottili, dall’alto: {0}.": "The thinnest bands, from the top: {0}.",
   "{0}: quota della spesa per pensioni, {1}": "{0}: share of pension spending, {1}",
-  "Il tassello più grande: {0} su {1}. Quota calcolata dal portale.": "The largest tile: {0} out of {1}. Share calculated by the portal.",
-  "Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.":
-    "A ratio calculated by the portal between two different counts: it does not say who funds pensions."
+  "Il tassello più grande: {0} su {1} (quota calcolata dal portale).": "The largest tile: {0} out of {1} (a share calculated by the portal).",
+  "Calcolo del portale su due conteggi separati: chi riceve una pensione può anche lavorare. Non dice chi finanzia le pensioni.":
+    "A portal calculation on two separate counts: someone who receives a pension can also work. It does not say who funds pensions.",
+  "{0}\u00a0miliardi di euro": "€{0}\u00a0billion",
+  "Superstiti: i familiari di chi è morto.": "Survivors: the relatives of someone who has died.",
+  "Pensioni anticipate: prima dell’età della pensione di vecchiaia.": "Anticipated old-age pensions: paid before the standard old-age pension age.",
+  "dato provvisorio (può ancora cambiare)": "provisional figure (it can still change)"
 };

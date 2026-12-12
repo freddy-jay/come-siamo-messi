@@ -2784,7 +2784,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    dopo, così una riga non finisce mai con l'inizio del quadrato seguente; dove le unità del contenitore
    non ci sono il passo è fisso e l'ultimo quadrato può restare tagliato. Tutti i blocchi hanno la
    stessa larghezza, quindi lo stesso quadrato. */
-.unit-blocks { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 32px; }
+.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 32px; }
 .unit-block { min-width: 0; max-width: 360px; }
 .unit-head { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .unit-name { font-weight: 700; }
@@ -2797,7 +2797,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
   .unit-block.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
 }
-.unit-key { max-width: var(--measure); margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+/* La chiave sta sopra i blocchi: prima che cosa è un quadrato, poi i quadrati. */
+.unit-key { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il

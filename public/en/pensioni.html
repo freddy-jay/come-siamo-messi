@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
-    <link rel="stylesheet" href="/styles.css?v=305">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
+    <link rel="stylesheet" href="/styles.css?v=306">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,13 +70,13 @@
            to src/site/pensions-page.ts. -->
       <section class="home-hero" id="pensioni">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · Italy and EU-27</p>
+          <p class="eyebrow"><span></span> Eurostat · Italy and the European Union (EU-27)</p>
           <h1 id="pensioni-title">How much do pensions weigh?</h1>
-          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">In 2024 pension spending is 15.85% of GDP in Italy, against 12.57% in the EU-27 (provisional). In Italy that is €350.4bn.</b></p>
+          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">In 2024 pension spending is 15.85% of gross domestic product (GDP) in Italy, against 12.57% in the EU-27 (provisional). In Italy that is €350.4 billion.</b></p>
         </div>
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
           <p class="thread-question">Question 1 of 4</p>
-          <div class="playground-answer"><div><span data-lead="pens-weight-label">Pension spending in Italy, 2024, as % of GDP (gross domestic product)</span><b data-lead="pens-weight-value">15.85%</b><small data-lead="pens-weight-note">The solid stretch is the distance from the EU-27: 3.28 percentage points more (a portal calculation).</small></div></div>
+          <div class="playground-answer"><div><span data-lead="pens-weight-label">Pension spending in Italy, 2024, as % of GDP</span><b data-lead="pens-weight-value">15.85%</b><small data-lead="pens-weight-note">For every 100 euros of GDP, 3.28 euros more than the EU-27 (a portal calculation).</small></div></div>
           <div class="chart-panel">
             <div class="dot-strip">
               <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="pens-weight-gap-start" style="width:62.9%"></span><span class="dot-strip-gap-bar" data-lead-width="pens-weight-gap" style="width:16.4%"></span></span>
@@ -87,7 +87,7 @@
             </div>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-mid">10</span><span data-lead="pens-weight-scale-high">20%</span></p><p class="chart-axis-title">Pension spending (% of GDP)</p></div>
           </div>
-          <p class="card-callout">These are all pensions, paid by INPS and the other bodies: not only those that go through the State budget.</p>
+          <p class="card-callout">These are all pensions, whoever pays them: not only those that go through the State budget.</p>
           <details class="card-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body"><p>Source: Eurostat, European social protection statistics (ESSPROS, the system EU countries use to count pensions, healthcare and benefits in the same way). Italy’s data are transmitted by ISTAT. The item «Politiche previdenziali» (pension policies) in the State budget is a different, smaller measure. The EU-27, with the hollow circle, is the European value published by Eurostat, not the average of the countries.</p><p>Eurostat, spr_exp_pens: pension expenditure, all benefits (spdepb=TOTAL) and all schemes (spdepm=TOTAL), as a percentage of GDP (PC_GDP) and in millions of euros (MIO_NAC, for Italy). The same definition applies to Italy and the EU-27; the year is the latest both have. GDP is that of the same year and country. Eurostat may still revise provisional data.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">ESSPROS methodology&nbsp;↗</a></p></div>
@@ -101,7 +101,7 @@
           <h2 id="storia-title">How has this share changed?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Pension spending in Italy, % of GDP, 1995 and 2024</span><b data-lead="pens-history-value">13.37 → 15.85%</b><small data-lead="pens-history-note">The peak was in 2020: 17.57%. Since 2008, the first EU-27 figure, Italy has always been above.</small></div></div>
-            <p class="card-callout">The share also rises when GDP falls: it does not necessarily mean more pension spending.</p></div>
+            <p class="card-callout">It is a share of GDP: it changes when spending changes, but also when GDP changes.</p></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Pension spending as % of GDP, Italy and EU-27</h3>
               <div class="stage-echart chart-panel-chart" id="pensions-history-chart" data-reveal role="img" aria-label="Pension spending as a percentage of GDP in Italy and the EU-27, year by year, with the year of Italy’s peak marked; the EU-27 data start later. The values are in the table below the chart."></div>
@@ -120,8 +120,8 @@
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="composizione-title">Which pensions make up the total?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Old age: share of pension spending, 2024</span><b data-lead="pens-mix-value">70.2%</b><small data-lead="pens-mix-note">The largest tile: €246.1bn out of €350.4bn. Share calculated by the portal.</small></div></div>
-            <p class="card-callout" data-lead="pens-mix-callout">Eurostat notes: provisional figure.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Old age: share of pension spending, 2024</span><b data-lead="pens-mix-value">70.2%</b><small data-lead="pens-mix-note">The largest tile: €246.1 billion out of 350.4 (a share calculated by the portal).</small></div></div>
+            <p class="card-callout" data-lead="pens-mix-callout">Eurostat notes: provisional figure (it can still change).</p></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="treemap-total"><span>Total pensions</span> <b data-lead="pens-mix-total-value">€350.4bn</b></p>
               <div class="treemap" role="list" data-reveal aria-label="Pension spending in Italy by category: the area of each tile is its part of the total">
@@ -133,6 +133,7 @@
                   <div role="listitem" data-lead-class="pens-mix-side-4" class="treemap-tile is-unnamed" data-lead-height="pens-mix-side-4" style="height:1.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-4-name">Other items</span> <span class="treemap-figure" data-lead="pens-mix-side-4-value">€1.9bn</span></div>
                 </div>
               </div>
+              <p class="treemap-key" data-lead="pens-mix-gloss">Survivors: the relatives of someone who has died. Anticipated old-age pensions: paid before the standard old-age pension age.</p>
               <p class="treemap-key" data-lead="pens-mix-key">The thinnest band, at the bottom: Other items, €1.9bn.</p>
             </div></div>
             <details class="card-details">
@@ -145,9 +146,10 @@
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="persone-title">How many pensioners and employed people?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="persone-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Pension beneficiaries in Italy per 100 employed people aged 15 to 64, 2024</span><b data-lead="pens-people-value">68.3</b><small data-lead="pens-people-note">A ratio calculated by the portal between two different counts: it does not say who funds pensions.</small></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Pension beneficiaries in Italy per 100 employed people aged 15 to 64, 2024</span><b data-lead="pens-people-value">68.3</b><small data-lead="pens-people-note">A portal calculation on two separate counts: someone who receives a pension can also work. It does not say who funds pensions.</small></div></div>
             <p class="card-callout" data-lead="pens-people-callout">Eurostat notes for 2024: employment: France and Spain, definition differs from the European one; beneficiaries: Germany, estimated figure.</p></div>
             <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">A filled square is a person who receives at least one pension (a beneficiary), an empty one a person in work (an employed person).</p>
               <ol class="unit-blocks" data-reveal aria-label="Pension beneficiaries per 100 employed people aged 15 to 64 in four countries in the same year, from the highest ratio">
                 <li class="unit-block is-reference"><p class="unit-head"><span class="unit-name">Employed people aged 15 to 64</span> <span class="unit-figure">100</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"></span><span class="unit-row"></span><span class="unit-row"></span><span class="unit-row"></span></span></li>
                 <li data-lead-class="pens-people-1" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-1-name">France</span> <span class="unit-figure" data-lead="pens-people-1-value">73.3</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-1-row-1" style="width:76%"></span><span class="unit-row" data-lead-width="pens-people-1-row-2" style="width:72%"></span><span class="unit-row" data-lead-width="pens-people-1-row-3" style="width:72%"></span><span class="unit-row" data-lead-width="pens-people-1-row-4" style="width:72%"></span></span></li>
@@ -155,7 +157,6 @@
                 <li data-lead-class="pens-people-3" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-3-name">Germany</span> <span class="unit-figure" data-lead="pens-people-3-value">57.7</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-3-row-1" style="width:60%"></span><span class="unit-row" data-lead-width="pens-people-3-row-2" style="width:60%"></span><span class="unit-row" data-lead-width="pens-people-3-row-3" style="width:56%"></span><span class="unit-row" data-lead-width="pens-people-3-row-4" style="width:56%"></span></span></li>
                 <li data-lead-class="pens-people-4" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-4-name">Spain</span> <span class="unit-figure" data-lead="pens-people-4-value">48.7</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-4-row-1" style="width:52%"></span><span class="unit-row" data-lead-width="pens-people-4-row-2" style="width:48%"></span><span class="unit-row" data-lead-width="pens-people-4-row-3" style="width:48%"></span><span class="unit-row" data-lead-width="pens-people-4-row-4" style="width:48%"></span></span></li>
               </ol>
-              <p class="unit-key">A filled square is one pension beneficiary, an empty one an employed person.</p>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
@@ -230,7 +231,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
     </script>
     <!-- caricatore:fine -->
   </body>

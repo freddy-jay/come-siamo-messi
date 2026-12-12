@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
-    <link rel="stylesheet" href="/styles.css?v=305">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
+    <link rel="stylesheet" href="/styles.css?v=306">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,13 +70,13 @@
            src/site/pensions-page.ts. -->
       <section class="home-hero" id="pensioni">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · Italia e UE-27</p>
+          <p class="eyebrow"><span></span> Eurostat · Italia e Unione europea (UE-27)</p>
           <h1 id="pensioni-title">Quanto pesano le pensioni?</h1>
-          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">Nel 2024 la spesa per pensioni vale il 15,85% del PIL in Italia, contro il 12,57% nell’UE-27 (dato provvisorio). In Italia sono 350,4 mld €.</b></p>
+          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">Nel 2024 la spesa per pensioni vale il 15,85% del prodotto interno lordo (PIL) in Italia, contro il 12,57% nell’UE-27 (dato provvisorio). In Italia sono 350,4 miliardi di euro.</b></p>
         </div>
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="pens-weight-label">Spesa per pensioni in Italia, 2024, in % del PIL (prodotto interno lordo)</span><b data-lead="pens-weight-value">15,85%</b><small data-lead="pens-weight-note">Il tratto pieno è la distanza dall’UE-27: 3,28 punti percentuali in più (calcolo del portale).</small></div></div>
+          <div class="playground-answer"><div><span data-lead="pens-weight-label">Spesa per pensioni in Italia, 2024, in % del PIL</span><b data-lead="pens-weight-value">15,85%</b><small data-lead="pens-weight-note">Ogni 100 euro di PIL, 3,28 euro in più dell’UE-27 (calcolo del portale).</small></div></div>
           <div class="chart-panel">
             <div class="dot-strip">
               <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="pens-weight-gap-start" style="width:62.9%"></span><span class="dot-strip-gap-bar" data-lead-width="pens-weight-gap" style="width:16.4%"></span></span>
@@ -87,7 +87,7 @@
             </div>
             <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-mid">10</span><span data-lead="pens-weight-scale-high">20%</span></p><p class="chart-axis-title">Spesa per pensioni (% del PIL)</p></div>
           </div>
-          <p class="card-callout">Sono tutte le pensioni, pagate dall’INPS e dagli altri enti: non solo quelle che passano dal bilancio dello Stato.</p>
+          <p class="card-callout">Sono tutte le pensioni, chiunque le paghi: non solo quelle che passano dal bilancio dello Stato.</p>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
             <div class="card-details-body"><p>Fonte: Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. La voce «Politiche previdenziali» del bilancio dello Stato è un’altra misura, più piccola. L’UE-27, con il cerchio vuoto, è il valore europeo pubblicato da Eurostat, non la media dei paesi.</p><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
@@ -101,7 +101,7 @@
           <h2 id="storia-title">Come è cambiato questo peso?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Spesa per pensioni in Italia, % del PIL, 1995 e 2024</span><b data-lead="pens-history-value">13,37 → 15,85%</b><small data-lead="pens-history-note">Il massimo è nel 2020: 17,57%. Dal 2008, primo dato dell’UE-27, l’Italia è sempre sopra.</small></div></div>
-            <p class="card-callout">La quota sale anche quando il PIL scende: non vuol dire per forza più spesa per pensioni.</p></div>
+            <p class="card-callout">È una quota del PIL: cambia quando cambia la spesa, ma anche quando cambia il PIL.</p></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>Spesa per pensioni in % del PIL, Italia e UE-27</h3>
               <div class="stage-echart chart-panel-chart" id="pensions-history-chart" data-reveal role="img" aria-label="Spesa per pensioni in percentuale del PIL dell’Italia e dell’UE-27, anno per anno, con l’anno del massimo italiano segnato; il dato dell’UE-27 comincia più tardi. I valori sono nella tabella sotto il grafico."></div>
@@ -120,8 +120,8 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="composizione-title">Quali pensioni formano il totale?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Vecchiaia: quota della spesa per pensioni, 2024</span><b data-lead="pens-mix-value">70,2%</b><small data-lead="pens-mix-note">Il tassello più grande: 246,1 mld € su 350,4 mld €. Quota calcolata dal portale.</small></div></div>
-            <p class="card-callout" data-lead="pens-mix-callout">Note Eurostat: dato provvisorio.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Vecchiaia: quota della spesa per pensioni, 2024</span><b data-lead="pens-mix-value">70,2%</b><small data-lead="pens-mix-note">Il tassello più grande: 246,1 miliardi di euro su 350,4 (quota calcolata dal portale).</small></div></div>
+            <p class="card-callout" data-lead="pens-mix-callout">Note Eurostat: dato provvisorio (può ancora cambiare).</p></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="treemap-total"><span>Totale pensioni</span> <b data-lead="pens-mix-total-value">350,4 mld €</b></p>
               <div class="treemap" role="list" data-reveal aria-label="Spesa per pensioni in Italia per categoria: l’area di ogni tassello è la sua parte del totale">
@@ -133,6 +133,7 @@
                   <div role="listitem" data-lead-class="pens-mix-side-4" class="treemap-tile is-unnamed" data-lead-height="pens-mix-side-4" style="height:1.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-4-name">Altre voci</span> <span class="treemap-figure" data-lead="pens-mix-side-4-value">1,9 mld €</span></div>
                 </div>
               </div>
+              <p class="treemap-key" data-lead="pens-mix-gloss">Superstiti: i familiari di chi è morto. Pensioni anticipate: prima dell’età della pensione di vecchiaia.</p>
               <p class="treemap-key" data-lead="pens-mix-key">La fascia più sottile, in fondo: Altre voci, 1,9 mld €.</p>
             </div></div>
             <details class="card-details">
@@ -145,9 +146,10 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="persone-title">Quanti pensionati e quanti occupati?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="persone-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, 2024</span><b data-lead="pens-people-value">68,3</b><small data-lead="pens-people-note">Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.</small></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, 2024</span><b data-lead="pens-people-value">68,3</b><small data-lead="pens-people-note">Calcolo del portale su due conteggi separati: chi riceve una pensione può anche lavorare. Non dice chi finanzia le pensioni.</small></div></div>
             <p class="card-callout" data-lead="pens-people-callout">Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato.</p></div>
             <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Un quadrato pieno è una persona che riceve almeno una pensione (un beneficiario), uno vuoto una persona che lavora (un occupato).</p>
               <ol class="unit-blocks" data-reveal aria-label="Beneficiari di pensione ogni 100 occupati da 15 a 64 anni in quattro paesi nello stesso anno, dal rapporto più alto">
                 <li class="unit-block is-reference"><p class="unit-head"><span class="unit-name">Occupati da 15 a 64 anni</span> <span class="unit-figure">100</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"></span><span class="unit-row"></span><span class="unit-row"></span><span class="unit-row"></span></span></li>
                 <li data-lead-class="pens-people-1" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-1-name">Francia</span> <span class="unit-figure" data-lead="pens-people-1-value">73,3</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-1-row-1" style="width:76%"></span><span class="unit-row" data-lead-width="pens-people-1-row-2" style="width:72%"></span><span class="unit-row" data-lead-width="pens-people-1-row-3" style="width:72%"></span><span class="unit-row" data-lead-width="pens-people-1-row-4" style="width:72%"></span></span></li>
@@ -155,7 +157,6 @@
                 <li data-lead-class="pens-people-3" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-3-name">Germania</span> <span class="unit-figure" data-lead="pens-people-3-value">57,7</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-3-row-1" style="width:60%"></span><span class="unit-row" data-lead-width="pens-people-3-row-2" style="width:60%"></span><span class="unit-row" data-lead-width="pens-people-3-row-3" style="width:56%"></span><span class="unit-row" data-lead-width="pens-people-3-row-4" style="width:56%"></span></span></li>
                 <li data-lead-class="pens-people-4" class="unit-block is-context"><p class="unit-head"><span class="unit-name" data-lead="pens-people-4-name">Spagna</span> <span class="unit-figure" data-lead="pens-people-4-value">48,7</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row" data-lead-width="pens-people-4-row-1" style="width:52%"></span><span class="unit-row" data-lead-width="pens-people-4-row-2" style="width:48%"></span><span class="unit-row" data-lead-width="pens-people-4-row-3" style="width:48%"></span><span class="unit-row" data-lead-width="pens-people-4-row-4" style="width:48%"></span></span></li>
               </ol>
-              <p class="unit-key">Un quadrato pieno è un beneficiario di pensione, uno vuoto un occupato.</p>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
@@ -229,7 +230,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
     </script>
     <!-- caricatore:fine -->
   </body>

@@ -227,7 +227,7 @@ check(
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-weight-note"));
     assert.match(
       penText("it", "pens-weight-note"),
-      new RegExp(`^Il tratto pieno è la distanza dall’UE-27: ${FORMATS.it.two.format(italy - eu)} punti percentuali in più \\(calcolo del portale\\)`)
+      new RegExp(`^Ogni 100 euro di PIL, ${FORMATS.it.two.format(italy - eu)} euro in più dell’UE-27 \\(calcolo del portale\\)`)
     );
     assert.deepEqual((await card.locator(".dot-strip-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
     assert.deepEqual((await card.locator(".dot-strip-label b").allInnerTexts()).map(norm), [
@@ -282,7 +282,10 @@ check(
       norm(`${FORMATS.it.two.format(must(first.italy, "primo"))} → ${FORMATS.it.two.format(must(PEN_WEIGHT.italy, "ultimo"))}%`)
     );
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-history-note"));
-    assert.match(norm(await card.locator(".card-callout").innerText()), /anche quando il PIL scende/);
+    assert.match(
+      norm(await card.locator(".card-callout").innerText()),
+      /^È una quota del PIL: cambia quando cambia la spesa, ma anche quando cambia il PIL\.$/
+    );
     assert.equal(await card.locator(".card-caption").count(), 0, "nessuna didascalia che descrive il grafico");
     await page.locator("#pensions-history-chart svg, #pensions-history-chart canvas").first().waitFor();
     const chart = await page.evaluate(readPenChart, "#pensions-history-chart");
@@ -323,7 +326,11 @@ check(
     const money = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} mld €`;
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.one.format((lead / row.total) * 100)}%`);
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-mix-note"));
-    assert.match(penText("it", "pens-mix-note"), /Quota calcolata dal portale\.$/);
+    assert.equal(
+      penText("it", "pens-mix-note"),
+      `Il tassello più grande: ${FORMATS.it.one.format(lead / 1e9)} miliardi di euro su ${FORMATS.it.one.format(row.total / 1e9)} (quota calcolata dal portale).`,
+      "i due importi, con l'unità per esteso"
+    );
     assert.equal(norm(await card.locator(".treemap-total").innerText()), `Totale pensioni ${money(row.total)}`, "il totale sta sopra i tasselli");
     assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: tasselli");
     // I tasselli che si vedono: nome e importo dello snapshot, il più grande in primario.
@@ -365,9 +372,14 @@ check(
       "niente codici o abbreviazioni nel disegno"
     );
     assert.match(
-      norm(await card.locator(".treemap-key").innerText()),
+      norm(await card.locator('[data-lead="pens-mix-key"]').innerText()),
       /^La fascia più sottile, in fondo: Altre voci, /,
       "il tassello senza nome è detto sotto il disegno"
+    );
+    assert.equal(
+      norm(await card.locator('[data-lead="pens-mix-gloss"]').innerText()),
+      "Superstiti: i familiari di chi è morto. Pensioni anticipate: prima dell’età della pensione di vecchiaia.",
+      "le parole dei tasselli sono spiegate sotto il disegno"
     );
     const callout = norm(await card.locator(".card-callout").innerText());
     assert.match(callout, /provvisori/, "la nota è detta in parole una volta sola");
@@ -416,7 +428,11 @@ check(
     );
     assert.deepEqual(squares, [100, ...PEN_PEOPLE.rows.map(row => Math.round(row.value))], "100 occupati, poi i beneficiari di ogni paese");
     assert.doesNotMatch(norm(await card.locator(".unit-blocks").innerText()), /UE/, "nessun totale UE fra i blocchi");
-    assert.match(norm(await card.locator(".unit-key").innerText()), /quadrato pieno è un beneficiario/, "la chiave del disegno");
+    assert.match(
+      norm(await card.locator(".unit-key").innerText()),
+      /quadrato pieno è una persona che riceve almeno una pensione \(un beneficiario\), uno vuoto una persona che lavora \(un occupato\)/,
+      "la chiave del disegno"
+    );
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true);
     assert.match(norm(await callout.innerText()), /^Note di Eurostat per il \d{4}/, "le note di Eurostat dell'anno si leggono senza aprire nulla");

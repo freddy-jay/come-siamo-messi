@@ -302,6 +302,9 @@ export interface PensionsWords {
   // «l’88,9%»: una quota calcolata dal portale, con un decimale.
   readonly theShare: (value: number) => string;
   readonly money: (value: number) => string;
+  // «350,4 miliardi di euro»: la stessa cifra di money, con l'unità per esteso. La frase d'apertura e
+  // la risposta della domanda 3 la scrivono così una volta, e «mld €» sui tasselli si capisce da lì.
+  readonly longMoney: (value: number) => string;
   readonly preciseMoney: (value: number) => string;
 }
 
@@ -320,6 +323,7 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
     thePercent: value => `${percentArticle(lang, value)}${two.format(value)}%`,
     theShare: value => `${percentArticle(lang, value)}${one.format(value)}%`,
     money: value => billions(t, formatters, value),
+    longMoney: value => t`${formatters.decimal.format(value / 1_000_000_000)}\u00a0miliardi di euro`,
     preciseMoney: value => t`${three.format(value / 1e9)}\u00a0mld\u00a0€`
   };
 }
@@ -340,23 +344,24 @@ export function pensionsLeadSentence(t: Translate, locale: string, data: Pension
   if (weight === null) return null;
   const words = pensionsWords(t, locale);
   const provisional = weight.euFlag.includes("p") ? t` (dato provvisorio)` : "";
-  const euros = weight.euros === null ? "" : ` ${t`In Italia sono ${words.money(weight.euros)}.`}`;
-  return `${t`Nel ${weight.year} la spesa per pensioni vale ${words.thePercent(weight.italy)} del PIL in Italia, contro ${words.thePercent(weight.eu)} nell’UE-27${provisional}.`}${euros}`;
+  const euros = weight.euros === null ? "" : ` ${t`In Italia sono ${words.longMoney(weight.euros)}.`}`;
+  return `${t`Nel ${weight.year} la spesa per pensioni vale ${words.thePercent(weight.italy)} del prodotto interno lordo (PIL) in Italia, contro ${words.thePercent(weight.eu)} nell’UE-27${provisional}.`}${euros}`;
 }
 
 function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures): Record<string, string> {
-  // La distanza dall'UE-27 in punti di PIL: una differenza fra due quote pubblicate, calcolo del portale.
+  // La distanza dall'UE-27, detta in euro ogni 100 di PIL invece che in «punti percentuali» (la
+  // lettura alla cieca non li capiva): una differenza fra due quote pubblicate, calcolo del portale.
   const gap = weight.italy - weight.eu;
   const points = words.two.format(Math.abs(gap));
   const note =
     gap > 0
-      ? t`Il tratto pieno è la distanza dall’UE-27: ${points}\u00a0punti percentuali in più (calcolo del portale).`
+      ? t`Ogni 100\u00a0euro di PIL, ${points}\u00a0euro in più dell’UE-27 (calcolo del portale).`
       : gap < 0
-        ? t`Il tratto pieno è la distanza dall’UE-27: ${points}\u00a0punti percentuali in meno (calcolo del portale).`
+        ? t`Ogni 100\u00a0euro di PIL, ${points}\u00a0euro in meno dell’UE-27 (calcolo del portale).`
         : t`La stessa quota dell’UE-27.`;
   const limit = weightLimit(weight);
   return {
-    "pens-weight-label": t`Spesa per pensioni in Italia, ${weight.year}, in % del PIL (prodotto interno lordo)`,
+    "pens-weight-label": t`Spesa per pensioni in Italia, ${weight.year}, in % del PIL`,
     "pens-weight-value": words.percent(weight.italy),
     "pens-weight-note": note,
     "pens-weight-it-value": words.percent(weight.italy),
@@ -411,17 +416,27 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, tiles: Mi
       : unnamed.length > 1
         ? t`Le fasce più sottili, dall’alto: ${unnamed.join("; ")}.`
         : "";
+  // Le due parole dei tasselli che la lettura alla cieca non capiva, spiegate una volta sotto il
+  // disegno e solo se il tassello porta quel nome. I nomi ufficiali restano nei dettagli.
+  const named = [tiles.lead, ...tiles.side.filter(tile => tileNamed(tiles, tile))].flatMap(tile => (tile.categories.length === 1 ? tile.categories : []));
+  const gloss = [
+    named.includes("survivors") ? t`Superstiti: i familiari di chi è morto.` : "",
+    named.includes("anticipatedOldAge") ? t`Pensioni anticipate: prima dell’età della pensione di vecchiaia.` : ""
+  ]
+    .filter(Boolean)
+    .join(" ");
   const texts: Record<string, string> = {
     "pens-mix-label": t`${shortName(tiles.lead)}: quota della spesa per pensioni, ${mix.year}`,
     "pens-mix-value": `${words.one.format((tiles.lead.value / mix.total) * 100)}%`,
-    "pens-mix-note": t`Il tassello più grande: ${words.money(tiles.lead.value)} su ${words.money(mix.total)}. Quota calcolata dal portale.`,
+    "pens-mix-note": t`Il tassello più grande: ${words.longMoney(tiles.lead.value)} su ${words.one.format(mix.total / 1_000_000_000)} (quota calcolata dal portale).`,
     "pens-mix-callout": flagNotes || t`Importi pubblicati da Eurostat.`,
     "pens-mix-sum-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
     "pens-mix-missing-note": missingNote,
     "pens-mix-total-value": words.money(mix.total),
     "pens-mix-lead-name": shortName(tiles.lead),
     "pens-mix-lead-value": words.money(tiles.lead.value),
-    "pens-mix-key": key
+    "pens-mix-key": key,
+    "pens-mix-gloss": gloss
   };
   for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
     const tile = tiles.side[index];
@@ -440,7 +455,7 @@ function flagWords(t: Translate, flag: string): string {
     case "e":
       return t`dato stimato`;
     case "p":
-      return t`dato provvisorio`;
+      return t`dato provvisorio (può ancora cambiare)`;
     case "b":
       return t`interruzione di serie`;
     default:
@@ -478,7 +493,7 @@ function peopleTexts(t: Translate, locale: string, words: PensionsWords, people:
   const texts: Record<string, string> = {
     "pens-people-label": t`Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, ${people.year}`,
     "pens-people-value": words.one.format(people.italy.perHundred),
-    "pens-people-note": t`Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.`,
+    "pens-people-note": t`Calcolo del portale su due conteggi separati: chi riceve una pensione può anche lavorare. Non dice chi finanzia le pensioni.`,
     "pens-people-callout": peopleFlagNote(t, locale, people)
   };
   people.rows.forEach((row, index) => {

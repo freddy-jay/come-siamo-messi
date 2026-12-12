@@ -288,8 +288,12 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   );
   const texts = must(pensionsTexts(IT, "it-IT", data), "le scritte");
   assert.equal(texts["pens-people-value"], "68,3");
-  // Una frase sola accanto alla cifra: il rapporto è un calcolo del portale e non parla di finanziamento.
-  assert.equal(texts["pens-people-note"], "Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.");
+  // Accanto alla cifra: il rapporto è un calcolo del portale, i due conteggi possono contare la stessa
+  // persona, e il rapporto non parla di finanziamento.
+  assert.equal(
+    texts["pens-people-note"],
+    "Calcolo del portale su due conteggi separati: chi riceve una pensione può anche lavorare. Non dice chi finanzia le pensioni."
+  );
   // L'avvertenza che resta in vista sono le note di Eurostat dell'anno: senza, il confronto fra paesi
   // sembrerebbe fra dati omogenei. Le definizioni dei due conteggi stanno nei dettagli della pagina.
   assert.equal(
@@ -351,14 +355,16 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   const two = (value: number | null): string => must(value, "quota").toFixed(2).replace(".", ",");
   assert.match(
     must(texts["pens-lead"], "la frase"),
-    new RegExp(`^Nel ${latest.year} la spesa per pensioni vale il ${two(latest.italy)}% del PIL in Italia, contro il ${two(latest.eu27)}% nell’UE-27`)
+    new RegExp(
+      `^Nel ${latest.year} la spesa per pensioni vale il ${two(latest.italy)}% del prodotto interno lordo \\(PIL\\) in Italia, contro il ${two(latest.eu27)}% nell’UE-27`
+    )
   );
   // La spesa in euro della frase è quella dello stesso anno.
   const spending = must(
     data.expenditure.find(row => row.year === latest.year),
     "spesa dello stesso anno"
   );
-  assert.ok(must(texts["pens-lead"], "la frase").includes(`${(spending.total / 1e9).toFixed(1).replace(".", ",")}\u00a0mld\u00a0€`));
+  assert.ok(must(texts["pens-lead"], "la frase").includes(`${(spending.total / 1e9).toFixed(1).replace(".", ",")}\u00a0miliardi di euro`));
 
   const history = must(historyFigures(data), "la storia");
   const italy = data.gdpShare.filter(row => row.italy !== null);
@@ -382,7 +388,13 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.ok(tiles.side.length <= MIX_SIDE_TILES);
   assert.ok(!tiles.side.some(tile => tile.categories.includes("partial")), "una categoria non pubblicata non ha tassello");
   assert.equal(texts["pens-mix-value"], `${((must(mix.values.oldAge, "vecchiaia") / mix.total) * 100).toFixed(1).replace(".", ",")}%`);
-  assert.match(must(texts["pens-mix-note"], "la frase"), /Quota calcolata dal portale\.$/);
+  assert.match(must(texts["pens-mix-note"], "la frase"), /^Il tassello più grande: [\d,]+\u00a0miliardi di euro su [\d,]+ \(quota calcolata dal portale\)\.$/);
+  // Le parole dei tasselli che un lettore non del mestiere non conosce, spiegate una volta sotto il disegno.
+  assert.equal(
+    texts["pens-mix-gloss"],
+    "Superstiti: i familiari di chi è morto. Pensioni anticipate: prima dell’età della pensione di vecchiaia.",
+    "le due glosse, nell'ordine dei tasselli"
+  );
   const heights = must(pensionsHeights(data), "le altezze");
   const column = Object.values(heights).reduce((sum, height) => sum + Number.parseFloat(height), 0);
   assert.ok(Math.abs(column - 100) < 0.5, `le altezze della colonna fanno 100: ${String(column)}`);
@@ -394,7 +406,7 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.match(
     must(texts["pens-weight-note"], "la distanza"),
     new RegExp(
-      `^Il tratto pieno è la distanza dall’UE-27: ${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0punti percentuali in più \\(calcolo del portale\\)\\.$`
+      `^Ogni 100\u00a0euro di PIL, ${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0euro in più dell’UE-27 \\(calcolo del portale\\)\\.$`
     )
   );
 
@@ -429,11 +441,14 @@ void test("in inglese le scritte sono tradotte, con le stesse cifre", async () =
   const italian = must(pensionsTexts(IT, "it-IT", data), "le scritte");
   const english = must(pensionsTexts(ENGLISH, "en-GB", data), "the texts");
   assert.deepEqual(Object.keys(english), Object.keys(italian));
-  assert.match(must(english["pens-lead"], "lead"), /^In \d{4} pension spending is \d+\.\d\d% of GDP in Italy, against \d+\.\d\d% in the EU-27/);
+  assert.match(
+    must(english["pens-lead"], "lead"),
+    /^In \d{4} pension spending is \d+\.\d\d% of gross domestic product \(GDP\) in Italy, against \d+\.\d\d% in the EU-27/
+  );
   assert.match(must(english["pens-history-note"], "history"), /^The peak was in \d{4}: \d+\.\d\d%\. Since \d{4}, the first EU-27 figure, Italy has /);
   assert.match(
     must(english["pens-weight-note"], "gap"),
-    /^The solid stretch is the distance from the EU-27: \d+\.\d\d\u00a0percentage points (?:more|less) \(a portal calculation\)\.$/
+    /^For every 100\u00a0euros of GDP, \d+\.\d\d\u00a0euros (?:more|less) than the EU-27 \(a portal calculation\)\.$/
   );
 });
 
