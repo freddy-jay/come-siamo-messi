@@ -42,6 +42,25 @@ problem is on `main` already: say so, do not blame the PR).
 - **CI minutes.** A workflow change does not make `e2e` run on its own, and does not run
   `check` twice per push.
 
+- **The data speaks, the text is short** (`AGENTS.md`, principle 11; skill `telling-with-data`).
+  **Important** when a PR adds a sentence that describes a chart, repeats in words a figure the
+  card already shows, or puts source, method or counting rules in visible prose instead of
+  «Dettagli, metodo e fonte»; when a card gains a second callout; when a data page goes above
+  about 200 words of visible prose without the reason in the PR body. A caveat that prevents a
+  false reading is never the thing to cut.
+- **The chart form fits the data.** A third bar chart in a row, parts of a total drawn as
+  slivers, territories without a map, one small card per period where a line with periods
+  would do: ask for the form in the table of `telling-with-data`, or for the reason in the PR
+  body.
+- **Motion explains and never excludes** (skill `animating-the-site`). **Important**: an
+  animation without its `prefers-reduced-motion` rule, content that is invisible until a script
+  runs, animated layout properties (width, height, margin, top, left), a figure that counts up
+  through false values, anything that blocks scrolling or tapping. **Nit**: `transition: all`,
+  `ease-in`, a UI duration over 300 ms, a replay on every scroll past.
+- **Long comparisons and cut axes.** A headline that compares euros across more than five
+  years leads with the revalued or relative figure and gives the nominal one second; a line
+  whose axis does not start at zero says so on the chart.
+
 ## Keep it quiet
 
 - Report at most five Nits, grouped by pattern, not one per occurrence.
