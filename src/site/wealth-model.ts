@@ -16,7 +16,7 @@
 // fra due soglie la fonte non pubblica altro, e un percentile interpolato sarebbe un dato inventato.
 
 import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
-import { percentArticle, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
+import { percentArticle, type SearchHead, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { InflationSnapshot, Translate, WealthSeriesRow, WealthSnapshot, WealthThresholdsRow } from "./types.ts";
 
@@ -284,6 +284,24 @@ function thresholdTexts(t: Translate, w: Words, row: WealthThresholdsRow): Recor
   };
   for (const key of THRESHOLD_KEYS) texts[`wealth-threshold-${key}`] = w.figure(row[key]);
   return texts;
+}
+
+// Il risultato di ricerca della pagina (SearchHead in leads.ts): mediana e media nel titolo, perché le
+// ricerche chiedono la «ricchezza media» e il «patrimonio medio» e la pagina risponde con tutte e due;
+// nella descrizione la frase d'apertura e la nota sulla media.
+export function wealthHead(t: Translate, locale: string, data: WealthSnapshot): SearchHead | null {
+  const row = latestMedianRow(data);
+  if (row === null) return null;
+  const w = words(t, locale, data);
+  const texts = medianTexts(t, w, data, row);
+  const mean = row.meanWealth;
+  return {
+    title:
+      mean === null || !(mean > 0)
+        ? t`Ricchezza delle famiglie italiane: patrimonio mediano ${w.figure(row.medianWealth)} · Come siamo messi?`
+        : t`Ricchezza delle famiglie italiane: patrimonio mediano ${w.figure(row.medianWealth)}, medio ${w.figure(mean)} · Come siamo messi?`,
+    description: `${texts["wealth-lead"] ?? ""} ${texts["wealth-median-note"] ?? ""} ${t`La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.`}`
+  };
 }
 
 // Tutte le frasi e le cifre della pagina, per nome di data-lead, con l'anno scelto sul grafico della

@@ -2142,5 +2142,18 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposta netta divisa per tutti i {0} contribuenti della classe: calcolo del portale.":
     "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
   "La media della classe non è disponibile.": "The class average is unavailable.",
-  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}"
+  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
+  "Debito pubblico italiano: {0} a fine {1}, chi lo detiene · Come siamo messi?":
+    "Italy’s public debt: {0} at the end of {1}, and who holds it · Come siamo messi?",
+  "{0}. {1}: {2}. La serie dal {3} e il confronto con l’UE-27, dati Eurostat.":
+    "{0}. {1}: {2}. The series since {3} and the comparison with the EU-27, Eurostat data.",
+  "Quante persone lavorano in Italia? Tasso di occupazione {0}, UE-27 {1} · Come siamo messi?":
+    "Italy’s employment rate: {0}, against {1} in the EU-27 · Come siamo messi?",
+  "Com’è cambiato dal {0}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.":
+    "How it has changed since the {0}, the gap for women and for men, and who is not employed out of 100 people. Eurostat data.",
+  "Ricchezza delle famiglie italiane: patrimonio mediano {0} · Come siamo messi?": "Italian household wealth: median net wealth {0} · Come siamo messi?",
+  "Ricchezza delle famiglie italiane: patrimonio mediano {0}, medio {1} · Come siamo messi?":
+    "Italian household wealth: median net wealth {0}, mean {1} · Come siamo messi?",
+  "La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.":
+    "The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts."
 };

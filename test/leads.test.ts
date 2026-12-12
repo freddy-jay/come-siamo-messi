@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEADS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
+import { LEADS, LEAD_CONTENTS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
 import { debtHoldersFigure, moneyFormatters } from "../src/site/leads.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
@@ -95,4 +95,32 @@ void test("la pressione fiscale e l’IRPEF hanno risposte d’apertura distinte
   assert.match(burdenAnswer, /prodotto interno lordo/);
   assert.match(incomeAnswer, /IRPEF netta/);
   assert.notEqual(burdenAnswer, incomeAnswer);
+});
+
+// Il risultato di ricerca (titolo e meta description) delle pagine più cercate porta la cifra dello
+// snapshot: lo scrive lo stesso script, e il primo test di questo file lo confronta come le frasi.
+void test("titolo e descrizione per la ricerca vengono dallo snapshot, in italiano e in inglese", () => {
+  assert.ok(Object.keys(LEAD_CONTENTS).length >= 6, "titolo e descrizione di debito, ricchezza e lavoro");
+  for (const name of Object.keys(LEAD_CONTENTS)) {
+    const pages = sitePages().filter(page => readPage(page).includes(`data-lead-content="${name}"`));
+    assert.ok(
+      pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
+      `data-lead-content="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
+    );
+  }
+  for (const page of ["debito-pubblico.html", "en/debito-pubblico.html", "ricchezza.html", "en/ricchezza.html", "lavoro.html", "en/lavoro.html"]) {
+    const html = readPage(page);
+    const title = /<title data-lead="[\w-]+-head-title">([^<]+)<\/title>/.exec(html)?.[1];
+    const ogTitle = /<meta property="og:title" content="([^"]+)" data-lead-content="[\w-]+-head-title">/.exec(html)?.[1];
+    const description = /<meta name="description" content="([^"]+)" data-lead-content="([\w-]+-head-description)">/.exec(html);
+    const ogDescription = /<meta property="og:description" content="([^"]+)" data-lead-content="[\w-]+-head-description">/.exec(html)?.[1];
+    assert.ok(title !== undefined && /\d/.test(title), `${page}: il titolo porta una cifra dello snapshot`);
+    assert.equal(ogTitle, title, `${page}: og:title uguale al titolo`);
+    assert.ok(description !== null, `${page}: la meta description si scrive dallo snapshot`);
+    assert.equal(ogDescription, description[1], `${page}: og:description uguale alla meta description`);
+  }
+  const html = readPage("debito-pubblico.html");
+  const stale = html.replace(/(<meta name="description" content=")[^"]*(")/, "$1vecchia$2");
+  assert.notEqual(withLeads(stale, "it"), stale, "una descrizione scritta a mano viene riscritta");
+  assert.throws(() => withLeads(html.replace('data-lead-content="debt-head-description"', 'data-lead-content="nessuna"'), "it"), /LEAD_CONTENTS/);
 });

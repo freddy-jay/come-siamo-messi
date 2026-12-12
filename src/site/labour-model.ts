@@ -15,6 +15,7 @@
 
 import { widthStyle, barWidths, waterfallRows } from "./answer-bars.ts";
 import { comeVaWords, quarterName, quarterPeriod, type ComeVaWords, type Period } from "./come-va-model.ts";
+import type { SearchHead } from "./leads.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
 export const ITALY: LabourGeo = "IT";
@@ -183,6 +184,20 @@ export function labourLead(t: Translate, locale: string, snapshot: ComeVaSnapsho
   if (figures === null || last === null) return null;
   const words = comeVaWords(t, locale);
   return t`Nel ${quarterName(t, last)} in Italia lavorava ${words.thePercent(figures.italy)} delle persone fra 15 e 64 anni; nell’UE-27 ${words.thePercent(figures.eu)}.`;
+}
+
+// Il risultato di ricerca della pagina (SearchHead in leads.ts): il tasso dell'Italia e dell'UE-27 nel
+// titolo, perché si cerca «tasso di occupazione Italia» e «quante persone lavorano in Italia».
+export function labourHead(t: Translate, locale: string, snapshot: ComeVaSnapshot): SearchHead | null {
+  const figures = labourFigures(snapshot);
+  const lead = labourLead(t, locale, snapshot);
+  const first = figures && period(snapshot, figures.first);
+  if (figures === null || lead === null || first === null) return null;
+  const words = comeVaWords(t, locale);
+  return {
+    title: t`Quante persone lavorano in Italia? Tasso di occupazione ${words.percent(figures.italy)}, UE-27 ${words.percent(figures.eu)} · Come siamo messi?`,
+    description: `${lead} ${t`Com’è cambiato dal ${quarterName(t, first)}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.`}`
+  };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le

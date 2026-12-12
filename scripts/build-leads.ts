@@ -19,6 +19,10 @@
 // LEAD_WIDTHS con quel nome (il waterfall di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
 // classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
 // seguito da class="…", scritta dalla voce di LEAD_CLASSES.
+//
+// Il risultato di ricerca di una pagina (SearchHead in src/site/leads.ts) viaggia allo stesso modo: il
+// <title> porta data-lead="<pagina>-head-title", e la meta description e i due og:* portano
+// content="…" seguito da data-lead-content="<nome>", scritto dalla voce di LEAD_CONTENTS.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
@@ -26,6 +30,7 @@ import { journeyClasses, journeyTexts, journeyWidths } from "../src/site/euro-jo
 import {
   type MoneyFormatters,
   moneyFormatters,
+  type SearchHead,
   perResidentLine,
   perResidentMethod,
   type SpendingPerResident,
@@ -70,11 +75,11 @@ import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
-import { wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
+import { wealthHead, wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
-import { debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
+import { debtHead, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
-import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
+import { labourHead, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -223,7 +228,24 @@ function journeyLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
+// Il risultato di ricerca delle pagine che lo scrivono dai dati: per ogni pagina il titolo e la
+// descrizione, con i nomi <pagina>-head-title e <pagina>-head-description.
+function headTexts(page: string, head: SearchHead | null): Readonly<Record<string, string>> | null {
+  return head === null ? null : { [`${page}-head-title`]: head.title, [`${page}-head-description`]: head.description };
+}
+
+const HEADS: Readonly<Record<string, Lead>> = {
+  ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
+  ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
+  ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data)))
+};
+
+// Gli attributi content="…" della testata (meta description, og:title, og:description): titoli e descrizioni.
+export const LEAD_CONTENTS: Readonly<Record<string, Lead>> = HEADS;
+
 export const LEADS: Readonly<Record<string, Lead>> = {
+  // Il <title> delle pagine che scrivono il loro risultato di ricerca (la descrizione sta in LEAD_CONTENTS).
+  ...Object.fromEntries(Object.entries(HEADS).filter(([name]) => name.endsWith("-head-title"))),
   ...homeLeads(homeTexts),
   ...comeVaLeads(growthTexts),
   // /lavoro sul modello A2, come /crescita: stesso snapshot, frasi e larghezze da src/site/labour-model.ts.
@@ -364,7 +386,19 @@ export function withLeads(html: string, lang: PageLanguage): string {
   });
   const classDeclared = sized.split("data-lead-class=").length - 1;
   if (classDeclared !== classes) throw new ScriptError(`${classDeclared - classes} data-lead-class senza class="…" subito dopo: la classe non si può scrivere`);
-  return classed;
+  let contents = 0;
+  const headed = classed.replace(/(\scontent=")[^"]*("\sdata-lead-content="([\w-]+)")/g, (_match, open: string, close: string, name: string) => {
+    const lead = LEAD_CONTENTS[name];
+    if (lead === undefined) throw new ScriptError(`data-lead-content="${name}" senza voce in LEAD_CONTENTS (scripts/build-leads.ts)`);
+    const value = lead(context);
+    if (value === null) throw new ScriptError(`il contenuto "${name}" non si può scrivere: lo snapshot non basta`);
+    contents += 1;
+    return `${open}${escapeHtml(value)}${close}`;
+  });
+  const contentDeclared = classed.split("data-lead-content=").length - 1;
+  if (contentDeclared !== contents)
+    throw new ScriptError(`${contentDeclared - contents} data-lead-content senza content="…" subito prima: il contenuto non si può scrivere`);
+  return headed;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
