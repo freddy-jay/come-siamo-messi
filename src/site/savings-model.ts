@@ -169,7 +169,7 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
     "savings-lead": savingsLead(t, w, data, s),
     "savings-deposits-label": t`Depositi per famiglia, media di tutte le famiglie, ${period}`,
     "savings-deposits-value": w.figure(s.deposits),
-    "savings-deposits-note": t`È una media: il totale dei depositi diviso per le famiglie. Nella metà meno ricca la media è ${w.euros(bottom)}, nel 10% più ricco ${w.euros(top)}.`,
+    "savings-deposits-note": t`È una media: il totale dei depositi diviso per il numero delle famiglie. Nella metà delle famiglie con meno patrimonio la media è ${w.euros(bottom)}, nel 10% con più patrimonio ${w.euros(top)}.`,
     "savings-deposits-title": t`Depositi per famiglia, media di ogni gruppo, ${period}, euro`,
     "savings-deposits-all": w.figure(s.deposits),
     "savings-deposits-scale-high": w.figure(roundedLimit([s.deposits, ...Object.values(groupDeposits)]))
@@ -183,10 +183,12 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
   const change = s.deposits - s.firstDeposits;
   texts["savings-history-label"] = t`Depositi per famiglia, media, dal ${firstPeriod} al ${period}`;
   texts["savings-history-value"] = `${change > 0 ? "+" : ""}${w.figure(change)}`;
+  const changePercent = w.percent(Math.abs(change / s.firstDeposits) * 100);
+  const direction = change >= 0 ? t`in più` : t`in meno`;
   texts["savings-history-note"] =
     s.first.deposits !== null && s.row.deposits !== null
-      ? t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}: la differenza è un calcolo del portale. In totale da ${w.billions(s.first.deposits)} a ${w.billions(s.row.deposits)}. Euro correnti, non corretti per l’inflazione.`
-      : t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}: la differenza è un calcolo del portale. Euro correnti, non corretti per l’inflazione.`;
+      ? t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}, il ${changePercent} ${direction}: differenza e percentuale sono calcoli del portale. In totale da ${w.billions(s.first.deposits)} a ${w.billions(s.row.deposits)}. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.`
+      : t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}, il ${changePercent} ${direction}: differenza e percentuale sono calcoli del portale. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.`;
   texts["savings-history-title"] = t`Depositi per famiglia, media di tutte le famiglie, euro correnti`;
   texts["savings-history-first-name"] = firstPeriod;
   texts["savings-history-first-value"] = w.figure(s.firstDeposits);
@@ -194,13 +196,15 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
   texts["savings-history-last-value"] = w.figure(s.deposits);
   texts["savings-history-scale-high"] = w.figure(roundedLimit([s.firstDeposits, s.deposits]));
 
-  // Domanda 3: le otto voci delle attività di tutte le famiglie, dalla più grande.
+  // Domanda 3: quanto pesano i depositi su tutte le attività, e le otto voci dalla più grande.
   const [largestKey, largestValue] = s.assets[0] ?? ["housing", 0];
-  const depositsTotal = s.row.deposits ?? 0;
-  texts["savings-assets-label"] = t`${assetLabel(t, largestKey)}, quota delle attività di tutte le famiglie, ${period}`;
-  texts["savings-assets-value"] = w.percent((largestValue / s.totalAssets) * 100);
+  const depositsTotal = s.assets.find(([key]) => key === "deposits")?.[1] ?? 0;
+  texts["savings-assets-label"] = t`Depositi, quota delle attività di tutte le famiglie, ${period}`;
+  texts["savings-assets-value"] = w.percent((depositsTotal / s.totalAssets) * 100);
   texts["savings-assets-note"] =
-    t`I depositi sono ${w.share((depositsTotal / s.totalAssets) * 100)}. Le quote sono un calcolo del portale sul totale delle attività.`;
+    largestKey === "deposits"
+      ? t`I depositi sono la voce più grande. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.`
+      : t`La voce più grande è «${assetLabel(t, largestKey)}»: ${w.percent((largestValue / s.totalAssets) * 100)}. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.`;
   texts["savings-assets-title"] = t`Attività di tutte le famiglie, per voce, ${period}, miliardi di euro`;
   texts["savings-assets-total"] = w.billions(s.totalAssets);
   s.assets.forEach(([key, value], index) => {
@@ -289,6 +293,9 @@ export function savingsClasses(data: WealthSnapshot): Readonly<Record<string, st
   for (const [key, values] of s.groups) {
     classes[`savings-nohouse-${key}-figure`] = values.netWealth - (values.housing ?? 0) < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
   }
+  s.assets.forEach(([key], index) => {
+    classes[`savings-asset-${String(index + 1)}-bar`] = key === "deposits" ? "bar-row-bar is-answer" : "bar-row-bar is-context";
+  });
   classes["savings-nohouse-all-figure"] = s.netWealth - s.housing < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
   return classes;
 }

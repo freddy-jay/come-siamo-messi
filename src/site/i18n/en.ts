@@ -2177,18 +2177,20 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} le famiglie italiane avevano in media {1} di depositi.": "{0} Italian households had on average {1} in deposits.",
   "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia.": "{0} Italian households had {1} in deposits: on average {2} per household.",
   "Depositi per famiglia, media di tutte le famiglie, {0}": "Deposits per household, mean of all households, {0}",
-  "È una media: il totale dei depositi diviso per le famiglie. Nella metà meno ricca la media è {0}, nel 10% più ricco {1}.":
-    "It is a mean: total deposits divided by the number of households. In the less wealthy half the mean is {0}, in the richest 10% {1}.",
+  "È una media: il totale dei depositi diviso per il numero delle famiglie. Nella metà delle famiglie con meno patrimonio la media è {0}, nel 10% con più patrimonio {1}.":
+    "It is a mean: total deposits divided by the number of households. In the half of households with the least wealth the mean is {0}, in the 10% with the most wealth {1}.",
+  "Da {0} a {1}, il {2} {3}: differenza e percentuale sono calcoli del portale. In totale da {4} a {5}. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.":
+    "From {0} to {1}, {2} {3}: the difference and the percentage are portal calculations. In total from {4} to {5}. These are current euros, that is the figures as published year by year, without accounting for rising prices.",
+  "Da {0} a {1}, il {2} {3}: differenza e percentuale sono calcoli del portale. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.":
+    "From {0} to {1}, {2} {3}: the difference and the percentage are portal calculations. These are current euros, that is the figures as published year by year, without accounting for rising prices.",
+  "Depositi, quota delle attività di tutte le famiglie, {0}": "Deposits, share of the assets of all households, {0}",
+  "I depositi sono la voce più grande. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.":
+    "Deposits are the largest item. Assets are everything households own, before debts are subtracted; the shares are a portal calculation.",
+  "La voce più grande è «{0}»: {1}. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.":
+    "The largest item is «{0}»: {1}. Assets are everything households own, before debts are subtracted; the shares are a portal calculation.",
   "Depositi per famiglia, media di ogni gruppo, {0}, euro": "Deposits per household, mean of each group, {0}, euros",
   "Depositi per famiglia, media, dal {0} al {1}": "Deposits per household, mean, from {0} to {1}",
-  "Da {0} a {1}: la differenza è un calcolo del portale. In totale da {2} a {3}. Euro correnti, non corretti per l’inflazione.":
-    "From {0} to {1}: the difference is a portal calculation. In total from {2} to {3}. Current euros, not adjusted for inflation.",
-  "Da {0} a {1}: la differenza è un calcolo del portale. Euro correnti, non corretti per l’inflazione.":
-    "From {0} to {1}: the difference is a portal calculation. Current euros, not adjusted for inflation.",
   "Depositi per famiglia, media di tutte le famiglie, euro correnti": "Deposits per household, mean of all households, current euros",
-  "{0}, quota delle attività di tutte le famiglie, {1}": "{0}, share of the assets of all households, {1}",
-  "I depositi sono {0}. Le quote sono un calcolo del portale sul totale delle attività.":
-    "Deposits are {0}. The shares are a portal calculation on total assets.",
   "Attività di tutte le famiglie, per voce, {0}, miliardi di euro": "Assets of all households, by item, {0}, billions of euros",
   "Dalle attività vanno tolti i debiti per avere il patrimonio netto: {0}, di cui {1} di mutui e {2} di altri prestiti.":
     "Debts must be subtracted from assets to get net wealth: {0}, of which {1} in mortgages and {2} in other loans.",
