@@ -1042,6 +1042,9 @@ html.nav-locked { overflow: hidden; }
 /* Un valore sotto zero (il saldo netto di quasi ogni anno): meno vero, la parola «sotto zero» nella
    riga sotto, e il rosso del negativo scritto a parole. Una variazione non prende mai colore. */
 .history-comparison b.is-negative { color: var(--negative-ink); }
+/* Una cifra sotto zero in una riga di barre (/risparmi, il patrimonio senza la casa della metà meno ricca):
+   meno vero e la frase della risposta che lo dice a parole. */
+.bar-row-figure.is-negative { color: var(--negative-ink); }
 .history-comparison small { color: var(--on-dark-muted); font-size: 12px; }
 
 /* Il rimando a Previsto e speso è la seconda frase della nota: segue la prima, non va a capo da solo. */

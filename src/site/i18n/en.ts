@@ -2155,5 +2155,56 @@ export const EN: Readonly<Record<string, string>> = {
   "Ricchezza delle famiglie italiane: patrimonio mediano {0}, medio {1} · Come siamo messi?":
     "Italian household wealth: median net wealth {0}, mean {1} · Come siamo messi?",
   "La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.":
-    "The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts."
+    "The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts.",
+  Risparmi: "Savings",
+  "Quanti soldi hanno in banca le famiglie italiane?": "How much money do Italian households have in the bank?",
+  "I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.":
+    "Mean deposits per household, from the less wealthy half to the richest 10% and since 2010, where the rest of the wealth is and what is left without the house. Banca d’Italia data.",
+  "Fra il 50% e il 60%": "Between 50% and 60%",
+  "Fra il 60% e il 70%": "Between 60% and 70%",
+  "Fra il 70% e l’80%": "Between 70% and 80%",
+  "Fra l’80% e il 90%": "Between 80% and 90%",
+  Case: "Homes",
+  Depositi: "Deposits",
+  "Azioni non quotate e partecipazioni": "Unlisted shares and other equity",
+  "Beni delle imprese familiari": "Family business assets",
+  "Fondi comuni": "Investment funds",
+  "Polizze vita e rendite": "Life insurance and annuities",
+  "Titoli, come BTP e obbligazioni": "Securities, such as BTPs and bonds",
+  "Azioni quotate in borsa": "Listed shares",
+  "a fine {0}": "at the end of {0}",
+  "nel {0} trimestre {1}": "in the {0} quarter of {1}",
+  "{0} le famiglie italiane avevano in media {1} di depositi.": "{0} Italian households had on average {1} in deposits.",
+  "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia.": "{0} Italian households had {1} in deposits: on average {2} per household.",
+  "Depositi per famiglia, media di tutte le famiglie, {0}": "Deposits per household, mean of all households, {0}",
+  "È una media: il totale dei depositi diviso per le famiglie. Nella metà meno ricca la media è {0}, nel 10% più ricco {1}.":
+    "It is a mean: total deposits divided by the number of households. In the less wealthy half the mean is {0}, in the richest 10% {1}.",
+  "Depositi per famiglia, media di ogni gruppo, {0}, euro": "Deposits per household, mean of each group, {0}, euros",
+  "Depositi per famiglia, media, dal {0} al {1}": "Deposits per household, mean, from {0} to {1}",
+  "Da {0} a {1}: la differenza è un calcolo del portale. In totale da {2} a {3}. Euro correnti, non corretti per l’inflazione.":
+    "From {0} to {1}: the difference is a portal calculation. In total from {2} to {3}. Current euros, not adjusted for inflation.",
+  "Da {0} a {1}: la differenza è un calcolo del portale. Euro correnti, non corretti per l’inflazione.":
+    "From {0} to {1}: the difference is a portal calculation. Current euros, not adjusted for inflation.",
+  "Depositi per famiglia, media di tutte le famiglie, euro correnti": "Deposits per household, mean of all households, current euros",
+  "{0}, quota delle attività di tutte le famiglie, {1}": "{0}, share of the assets of all households, {1}",
+  "I depositi sono {0}. Le quote sono un calcolo del portale sul totale delle attività.":
+    "Deposits are {0}. The shares are a portal calculation on total assets.",
+  "Attività di tutte le famiglie, per voce, {0}, miliardi di euro": "Assets of all households, by item, {0}, billions of euros",
+  "Dalle attività vanno tolti i debiti per avere il patrimonio netto: {0}, di cui {1} di mutui e {2} di altri prestiti.":
+    "Debts must be subtracted from assets to get net wealth: {0}, of which {1} in mortgages and {2} in other loans.",
+  "Dalle attività vanno tolti i debiti per avere il patrimonio netto.": "Debts must be subtracted from assets to get net wealth.",
+  "Patrimonio netto senza la casa, media di tutte le famiglie, {0}": "Net wealth without the house, mean of all households, {0}",
+  "Patrimonio netto {0} meno case {1}: calcolo del portale.": "Net wealth {0} minus homes {1}: a portal calculation.",
+  "Patrimonio netto {0} meno case {1}: calcolo del portale. Nella metà meno ricca, senza la casa, i debiti superano gli altri beni: {2} per famiglia.":
+    "Net wealth {0} minus homes {1}: a portal calculation. In the less wealthy half, without the house, debts exceed the other assets: {2} per household.",
+  "Patrimonio netto {0} meno case {1}: calcolo del portale. Nella metà meno ricca, senza la casa, restano {2} per famiglia.":
+    "Net wealth {0} minus homes {1}: a portal calculation. In the less wealthy half, without the house, {2} per household is left.",
+  "Patrimonio netto senza la casa, media per famiglia di ogni gruppo, {0}": "Net wealth without the house, mean per household in each group, {0}",
+  "Nella metà meno ricca {0}, nel 10% più ricco {1}.": "In the less wealthy half {0}, in the richest 10% {1}.",
+  "Quanti soldi hanno in banca le famiglie italiane? In media {0} di depositi · Come siamo messi?":
+    "How much money do Italian households have in the bank? On average {0} in deposits · Come siamo messi?",
+  "E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.":
+    "And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.",
+  "Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali":
+    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics"
 };

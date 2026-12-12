@@ -296,7 +296,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Media`,
       official: "media",
       definition: t`Il totale diviso per il numero di famiglie, o di persone. Bastano pochi patrimoni molto grandi per tirarla su: per questo, con la ricchezza, la media sta molto sopra la mediana.`,
-      pages: ["/ricchezza", "/viaggio-di-un-euro"],
+      pages: ["/ricchezza", "/risparmi", "/viaggio-di-un-euro"],
       source: eurostatSource("Average"),
       example: null
     },
@@ -305,7 +305,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       term: t`Mediana`,
       official: "mediana",
       definition: t`Il valore della famiglia a metà classifica: se metti in fila tutte le famiglie dalla meno ricca alla più ricca, metà arriva fino a quel valore, l’altra metà da lì in su. Più famiglie possono avere lo stesso valore.`,
-      pages: ["/ricchezza", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
+      pages: ["/ricchezza", "/risparmi", "/redditi", "/disuguaglianza", "/viaggio-di-un-euro"],
       source: eurostatSource("Median"),
       example: "median"
     },

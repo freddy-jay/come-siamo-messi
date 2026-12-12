@@ -839,7 +839,9 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       // Le pagine senza dati (static, la 404): menu, hamburger e tasti condivisi vivono in bindEvents,
       // senza questa riga il menu resta muto; menu e piè di pagina e basta.
+      // /risparmi: frasi e barre sono già nell'HTML (scripts/build-leads.ts), non c'è niente da caricare.
       case "static":
+      case "savings":
         bindEvents(context);
         break;
       case "home":

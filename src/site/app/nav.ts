@@ -149,6 +149,14 @@ export const NAV_LINKS = [
     blurb: t`Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.`
   },
   {
+    // Accanto a ricchezza, sullo stesso snapshot: la domanda che le ricerche fanno di più sui soldi in banca.
+    href: "/risparmi",
+    group: "tu",
+    label: t`Risparmi`,
+    question: t`Quanti soldi hanno in banca le famiglie italiane?`,
+    blurb: t`I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.`
+  },
+  {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
     // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sulla distanza in Italia.
     href: "/disuguaglianza",

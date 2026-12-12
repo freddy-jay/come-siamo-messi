@@ -75,6 +75,7 @@ import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { savingsClasses, savingsHead, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
 import { wealthHead, wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtHead, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
@@ -237,6 +238,7 @@ function headTexts(page: string, head: SearchHead | null): Readonly<Record<strin
 const HEADS: Readonly<Record<string, Lead>> = {
   ...debtLeads((t, formatters, lang, data) => headTexts("debt", debtHead(t, formatters, lang, data))),
   ...wealthLeads((t, locale, data) => headTexts("wealth", wealthHead(t, locale, data))),
+  ...wealthLeads((t, locale, data) => headTexts("savings", savingsHead(t, locale, data))),
   ...comeVaLeads((t, locale, data) => headTexts("labour", labourHead(t, locale, data)))
 };
 
@@ -263,6 +265,8 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   // anno della mediana.
   ...wealthLeads(wealthTexts),
   ...wealthLeads((t, locale, data) => wealthRealTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
+  // /risparmi, sullo stesso snapshot di /ricchezza: frasi, cifre e righe da src/site/savings-model.ts.
+  ...wealthLeads(savingsTexts),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
@@ -305,7 +309,8 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => wealthWidths(data))
+  ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
+  ...wealthLeads((_t, _locale, data) => savingsWidths(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -313,6 +318,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
+  ...wealthLeads((_t, _locale, data) => savingsClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
