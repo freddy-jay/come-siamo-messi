@@ -31,6 +31,8 @@ always written by a PR the owner reads, never by the watch.
 - **`.claude/skills/`**: one skill per check, run in order by `preparing-a-merge`;
   `writing-site-typescript` before editing code; `steward` holds the house rules for keeping
   a PR ready to land (not user-invocable).
+  `caveman` sets the voice of chat replies to the owner (on by default, never in anything
+  persisted: copy, commits, PRs, docs).
 - **`REVIEW.md`**: what a reviewer must look for, with severity tags. Read from `main` by
   Code Review and PR Steward, so a PR cannot loosen the rules it is judged by.
 - **`.claude/settings.json` hooks**:
