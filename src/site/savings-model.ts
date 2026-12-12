@@ -11,7 +11,7 @@
 import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { compactMoney, moneyFormatters, percentArticle, type SearchHead, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat } from "./text.ts";
-import type { Translate, WealthGroupKey, WealthGroupPerHousehold, WealthSeriesRow, WealthSnapshot } from "./types.ts";
+import type { InflationSnapshot, Translate, WealthGroupKey, WealthGroupPerHousehold, WealthSeriesRow, WealthSnapshot } from "./types.ts";
 
 // I gruppi di famiglie della fonte, in ordine di patrimonio netto: la metà meno ricca, poi un decimo
 // alla volta fino al 10% più ricco.
@@ -72,11 +72,12 @@ function assetLabel(t: Translate, key: AssetKey): string {
 
 interface SavingsData {
   readonly row: WealthSeriesRow;
-  readonly first: WealthSeriesRow;
   readonly deposits: number;
-  readonly firstDeposits: number;
   readonly netWealth: number;
   readonly housing: number;
+  // Mutui per famiglia, media di tutte le famiglie: il totale dei mutui per il rapporto fra patrimonio netto
+  // per famiglia e patrimonio netto totale (lo stesso numero di famiglie della fonte). Calcolo del portale.
+  readonly mortgages: number;
   readonly totalAssets: number;
   readonly assets: readonly (readonly [AssetKey, number])[];
   readonly groups: readonly (readonly [WealthGroupKey, WealthGroupPerHousehold])[];
@@ -86,12 +87,12 @@ interface SavingsData {
 // script si ferma invece di scrivere una pagina con un buco.
 function savingsData(data: WealthSnapshot): SavingsData | null {
   const row = data.series.at(-1);
-  const first = data.series.find(item => item.perHousehold.deposits !== null);
-  if (row === undefined || first === undefined) return null;
+  if (row === undefined) return null;
   const { deposits, netWealth, housing } = row.perHousehold;
-  const firstDeposits = first.perHousehold.deposits;
   const totalAssets = row.totalAssets;
-  if (deposits === null || netWealth === null || housing === null || firstDeposits === null || totalAssets === null) return null;
+  if (deposits === null || netWealth === null || housing === null || totalAssets === null) return null;
+  if (row.mortgages === null || row.netWealth === null || row.netWealth <= 0) return null;
+  const mortgages = (row.mortgages * netWealth) / row.netWealth;
   const assets: (readonly [AssetKey, number])[] = [];
   for (const key of ASSET_KEYS) {
     const value = row[key];
@@ -101,10 +102,46 @@ function savingsData(data: WealthSnapshot): SavingsData | null {
   const groups: (readonly [WealthGroupKey, WealthGroupPerHousehold])[] = [];
   for (const key of GROUP_KEYS) {
     const values = data.groups.find(group => group.key === key)?.years.find(item => item.year === row.year)?.perHousehold;
-    if (values?.deposits == null || values.housing === null) return null;
+    if (values?.deposits == null || values.housing === null || values.mortgages === null) return null;
     groups.push([key, values]);
   }
-  return { row, first, deposits, firstDeposits, netWealth, housing, totalAssets, assets: assets.sort((a, b) => b[1] - a[1]), groups };
+  return { row, deposits, netWealth, housing, mortgages, totalAssets, assets: assets.sort((a, b) => b[1] - a[1]), groups };
+}
+
+// Domanda 2: i depositi per famiglia a prezzi dell'ultimo anno ISTAT, solo per gli anni chiusi (quarto
+// trimestre) che l'indice copre. Il primo anno, il più alto e l'ultimo: tre punti scelti dai dati.
+interface RealDeposits {
+  readonly baseYear: number;
+  readonly first: { readonly year: number; readonly value: number; readonly nominal: number };
+  readonly peak: { readonly year: number; readonly value: number };
+  readonly last: { readonly year: number; readonly value: number; readonly nominal: number };
+}
+
+function realDeposits(data: WealthSnapshot, inflation: InflationSnapshot | null): RealDeposits | null {
+  if (inflation === null) return null;
+  const points = data.series.flatMap(row => {
+    const nominal = row.perHousehold.deposits;
+    const index = inflation.index[String(row.year)];
+    const closed = row.year !== data.coverage.latestYear || data.coverage.latestQuarter === null || data.coverage.latestQuarter === 4;
+    return nominal !== null && closed && row.year <= inflation.latestYear && index !== undefined && Number.isFinite(index) && index > 0
+      ? [{ year: row.year, nominal, index }]
+      : [];
+  });
+  const firstPoint = points[0];
+  const lastPoint = points.at(-1);
+  if (firstPoint === undefined || lastPoint === undefined || firstPoint === lastPoint) return null;
+  const real = points.map(point => ({ year: point.year, nominal: point.nominal, value: (point.nominal * lastPoint.index) / point.index }));
+  const peak = real.reduce((best, point) => (point.value > best.value ? point : best));
+  const first = real[0];
+  const last = real.at(-1);
+  if (first === undefined || last === undefined) return null;
+  return { baseYear: lastPoint.year, first, peak, last };
+}
+
+// Il patrimonio senza la casa e il suo mutuo: patrimonio netto meno il valore delle case, più i mutui, che
+// tornano fuori dai debiti insieme alla casa. Resta il resto dei beni meno gli altri prestiti.
+function withoutHome(values: WealthGroupPerHousehold): number {
+  return values.netWealth - (values.housing ?? 0) + (values.mortgages ?? 0);
 }
 
 interface Words {
@@ -156,12 +193,12 @@ function savingsLead(t: Translate, w: Words, data: WealthSnapshot, s: SavingsDat
 }
 
 // Tutte le scritte della pagina, per nome di data-lead.
-export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot): Readonly<Record<string, string>> | null {
+export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
-  if (s === null) return null;
+  const real = realDeposits(data, inflation);
+  if (s === null || real === null) return null;
   const w = words(t, locale);
   const period = wealthPeriodLabel(t, data.coverage, s.row.year);
-  const firstPeriod = wealthPeriodLabel(t, data.coverage, s.first.year);
   const groupDeposits = Object.fromEntries(s.groups.map(([key, values]) => [key, values.deposits ?? 0]));
   const bottom = groupDeposits["b50"] ?? 0;
   const top = groupDeposits["d10"] ?? 0;
@@ -169,7 +206,7 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
     "savings-lead": savingsLead(t, w, data, s),
     "savings-deposits-label": t`Depositi per famiglia, media di tutte le famiglie, ${period}`,
     "savings-deposits-value": w.figure(s.deposits),
-    "savings-deposits-note": t`È una media: il totale dei depositi diviso per il numero delle famiglie. Nella metà delle famiglie con meno patrimonio la media è ${w.euros(bottom)}, nel 10% con più patrimonio ${w.euros(top)}.`,
+    "savings-deposits-note": t`Metà meno ricca: ${w.euros(bottom)}. 10% più ricco: ${w.euros(top)}.`,
     "savings-deposits-title": t`Depositi per famiglia, media di ogni gruppo, ${period}, euro`,
     "savings-deposits-all": w.figure(s.deposits),
     "savings-deposits-scale-high": w.figure(roundedLimit([s.deposits, ...Object.values(groupDeposits)]))
@@ -179,22 +216,22 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
     texts[`savings-group-${key}-deposits`] = w.figure(groupDeposits[key] ?? 0);
   }
 
-  // Domanda 2: i depositi per famiglia del primo anno e dell'ultimo, in euro correnti.
-  const change = s.deposits - s.firstDeposits;
-  texts["savings-history-label"] = t`Depositi per famiglia, media, dal ${firstPeriod} al ${period}`;
-  texts["savings-history-value"] = `${change > 0 ? "+" : ""}${w.figure(change)}`;
-  const changePercent = w.percent(Math.abs(change / s.firstDeposits) * 100);
-  const direction = change >= 0 ? t`in più` : t`in meno`;
+  // Domanda 2: i depositi per famiglia a prezzi dell'ultimo anno ISTAT, il primo anno, il più alto e l'ultimo.
+  const change = (real.last.value / real.first.value - 1) * 100;
+  const sign = change > 0 ? "+" : change < 0 ? MINUS : "";
+  texts["savings-history-label"] = t`Depositi per famiglia, media, dal ${real.first.year} al ${real.last.year}, tolta l’inflazione`;
+  texts["savings-history-value"] = `${sign}${w.percent(Math.abs(change))}`;
   texts["savings-history-note"] =
-    s.first.deposits !== null && s.row.deposits !== null
-      ? t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}, il ${changePercent} ${direction}: differenza e percentuale sono calcoli del portale. In totale da ${w.billions(s.first.deposits)} a ${w.billions(s.row.deposits)}. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.`
-      : t`Da ${w.euros(s.firstDeposits)} a ${w.euros(s.deposits)}, il ${changePercent} ${direction}: differenza e percentuale sono calcoli del portale. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.`;
-  texts["savings-history-title"] = t`Depositi per famiglia, media di tutte le famiglie, euro correnti`;
-  texts["savings-history-first-name"] = firstPeriod;
-  texts["savings-history-first-value"] = w.figure(s.firstDeposits);
-  texts["savings-history-last-name"] = period;
-  texts["savings-history-last-value"] = w.figure(s.deposits);
-  texts["savings-history-scale-high"] = w.figure(roundedLimit([s.firstDeposits, s.deposits]));
+    t`Il ${real.first.year} a prezzi del ${real.baseYear}: ${w.euros(real.first.value)}. Senza togliere l’inflazione: ${w.euros(real.first.nominal)}.`;
+  texts["savings-history-title"] = t`Depositi per famiglia, media, a prezzi del ${real.baseYear}`;
+  const rows = [real.first, real.peak, real.last];
+  const names = ["first", "peak", "last"] as const;
+  rows.forEach((point, index) => {
+    const name = names[index] ?? "first";
+    texts[`savings-history-${name}-name`] = String(point.year);
+    texts[`savings-history-${name}-value`] = w.figure(point.value);
+  });
+  texts["savings-history-scale-high"] = w.figure(roundedLimit(rows.map(point => point.value)));
 
   // Domanda 3: quanto pesano i depositi su tutte le attività, e le otto voci dalla più grande.
   const [largestKey, largestValue] = s.assets[0] ?? ["housing", 0];
@@ -203,8 +240,8 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
   texts["savings-assets-value"] = w.percent((depositsTotal / s.totalAssets) * 100);
   texts["savings-assets-note"] =
     largestKey === "deposits"
-      ? t`I depositi sono la voce più grande. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.`
-      : t`La voce più grande è «${assetLabel(t, largestKey)}»: ${w.percent((largestValue / s.totalAssets) * 100)}. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.`;
+      ? t`I depositi sono la voce più grande.`
+      : t`La voce più grande: ${assetLabel(t, largestKey).toLocaleLowerCase(locale)}, ${w.percent((largestValue / s.totalAssets) * 100)}.`;
   texts["savings-assets-title"] = t`Attività di tutte le famiglie, per voce, ${period}, miliardi di euro`;
   texts["savings-assets-total"] = w.billions(s.totalAssets);
   s.assets.forEach(([key, value], index) => {
@@ -214,26 +251,20 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
   });
   texts["savings-assets-debts"] =
     s.row.totalLiabilities !== null && s.row.mortgages !== null && s.row.otherDebt !== null
-      ? t`Dalle attività vanno tolti i debiti per avere il patrimonio netto: ${w.billions(s.row.totalLiabilities)}, di cui ${w.billions(s.row.mortgages)} di mutui e ${w.billions(s.row.otherDebt)} di altri prestiti.`
-      : t`Dalle attività vanno tolti i debiti per avere il patrimonio netto.`;
+      ? t`Debiti, da togliere: ${w.billions(s.row.totalLiabilities)}, di cui ${w.billions(s.row.mortgages)} di mutui.`
+      : t`Debiti, da togliere: non pubblicati per questo periodo.`;
 
-  // Domanda 4: il patrimonio netto senza la casa, per famiglia: patrimonio netto meno abitazioni.
-  const withoutHouse = s.netWealth - s.housing;
+  // Domanda 4: il patrimonio senza la casa e il suo mutuo, per famiglia.
+  const all = s.netWealth - s.housing + s.mortgages;
   const bottomGroup = s.groups.find(([key]) => key === "b50")?.[1];
-  const bottomWithout = bottomGroup === undefined ? null : bottomGroup.netWealth - (bottomGroup.housing ?? 0);
-  texts["savings-nohouse-label"] = t`Patrimonio netto senza la casa, media di tutte le famiglie, ${period}`;
-  texts["savings-nohouse-value"] = w.figure(withoutHouse);
-  texts["savings-nohouse-note"] =
-    bottomWithout === null
-      ? t`Patrimonio netto ${w.euros(s.netWealth)} meno case ${w.euros(s.housing)}: calcolo del portale.`
-      : bottomWithout < 0
-        ? t`Patrimonio netto ${w.euros(s.netWealth)} meno case ${w.euros(s.housing)}: calcolo del portale. Nella metà meno ricca, senza la casa, i debiti superano gli altri beni: ${w.euros(bottomWithout)} per famiglia.`
-        : t`Patrimonio netto ${w.euros(s.netWealth)} meno case ${w.euros(s.housing)}: calcolo del portale. Nella metà meno ricca, senza la casa, restano ${w.euros(bottomWithout)} per famiglia.`;
-  texts["savings-nohouse-title"] = t`Patrimonio netto senza la casa, media per famiglia di ogni gruppo, ${period}`;
-  texts["savings-nohouse-all"] = w.figure(withoutHouse);
+  texts["savings-nohouse-label"] = t`Patrimonio senza la casa e il suo mutuo, media di tutte le famiglie, ${period}`;
+  texts["savings-nohouse-value"] = w.figure(all);
+  texts["savings-nohouse-note"] = bottomGroup === undefined ? "" : t`Metà meno ricca: ${w.euros(withoutHome(bottomGroup))}.`;
+  texts["savings-nohouse-title"] = t`Patrimonio senza la casa e il suo mutuo, media di ogni gruppo, ${period}`;
+  texts["savings-nohouse-all"] = w.figure(all);
   for (const [key, values] of s.groups) {
     texts[`savings-nohouse-${key}-name`] = groupLabel(t, key);
-    texts[`savings-nohouse-${key}-value`] = w.figure(values.netWealth - (values.housing ?? 0));
+    texts[`savings-nohouse-${key}-value`] = w.figure(withoutHome(values));
   }
   return texts;
 }
@@ -241,9 +272,10 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot)
 // Le larghezze delle barre, per nome di data-lead-width: i depositi dei gruppi su una scala da zero,
 // i due anni della seconda domanda su un'altra, le voci delle attività sul loro totale (waterfall: ogni
 // voce riparte da dove finisce la precedente, perché le voci sono parti disgiunte del totale).
-export function savingsWidths(data: WealthSnapshot): Readonly<Record<string, string>> | null {
+export function savingsWidths(data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
-  if (s === null) return null;
+  const real = realDeposits(data, inflation);
+  if (s === null || real === null) return null;
   const groupValues = s.groups.map(([, values]) => values.deposits ?? 0);
   const scale = roundedLimit([s.deposits, ...groupValues]);
   const [all = 0, ...groups] = barWidths([s.deposits, ...groupValues], scale);
@@ -251,8 +283,10 @@ export function savingsWidths(data: WealthSnapshot): Readonly<Record<string, str
   s.groups.forEach(([key], index) => {
     widths[`savings-group-${key}`] = widthStyle(groups[index] ?? 0);
   });
-  const [first = 0, last = 0] = barWidths([s.firstDeposits, s.deposits], roundedLimit([s.firstDeposits, s.deposits]));
+  const history = [real.first.value, real.peak.value, real.last.value];
+  const [first = 0, peak = 0, last = 0] = barWidths(history, roundedLimit(history));
   widths["savings-history-first"] = widthStyle(first);
+  widths["savings-history-peak"] = widthStyle(peak);
   widths["savings-history-last"] = widthStyle(last);
   widths["savings-assets-total"] = "100%";
   waterfallRows(
@@ -291,11 +325,11 @@ export function savingsClasses(data: WealthSnapshot): Readonly<Record<string, st
   if (s === null) return null;
   const classes: Record<string, string> = {};
   for (const [key, values] of s.groups) {
-    classes[`savings-nohouse-${key}-figure`] = values.netWealth - (values.housing ?? 0) < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
+    classes[`savings-nohouse-${key}-figure`] = withoutHome(values) < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
   }
   s.assets.forEach(([key], index) => {
     classes[`savings-asset-${String(index + 1)}-bar`] = key === "deposits" ? "bar-row-bar is-answer" : "bar-row-bar is-context";
   });
-  classes["savings-nohouse-all-figure"] = s.netWealth - s.housing < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
+  classes["savings-nohouse-all-figure"] = s.netWealth - s.housing + s.mortgages < 0 ? "bar-row-figure is-negative" : "bar-row-figure";
   return classes;
 }

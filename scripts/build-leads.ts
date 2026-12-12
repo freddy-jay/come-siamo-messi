@@ -266,7 +266,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...wealthLeads(wealthTexts),
   ...wealthLeads((t, locale, data) => wealthRealTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /risparmi, sullo stesso snapshot di /ricchezza: frasi, cifre e righe da src/site/savings-model.ts.
-  ...wealthLeads(savingsTexts),
+  ...wealthLeads((t, locale, data) => savingsTexts(t, locale, data, snapshot("inflation.json", isInflationSnapshot))),
   // /europa sul modello A2, come /pressione-fiscale: frasi, cifre e righe da src/site/europe-page-model.ts.
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
@@ -310,7 +310,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
   ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
-  ...wealthLeads((_t, _locale, data) => savingsWidths(data))
+  ...wealthLeads((_t, _locale, data) => savingsWidths(data, snapshot("inflation.json", isInflationSnapshot)))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

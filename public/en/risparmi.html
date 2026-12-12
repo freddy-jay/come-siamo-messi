@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
-    <link rel="stylesheet" href="/styles.css?v=306">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=307">
+    <link rel="stylesheet" href="/styles.css?v=307">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,15 +69,15 @@
           <p class="eyebrow"><span></span> Banca d’Italia · Distributional wealth accounts of households</p>
           <h1 id="risparmi-title">How much money do Italian households have in the bank?</h1>
           <p class="home-lead"><b id="risparmi-intro-answer" data-lead="savings-lead">In the first quarter of 2026 Italian households had €1,356.3bn in deposits: on average €54,130 per household.</b></p>
-          <p class="home-source">Banca d’Italia’s Distributional Wealth Accounts, statistics the source classifies as experimental (new, with a method still being tested). Deposits are the money held in current accounts, deposit accounts and savings books, at a bank or at the post office. Every figure on this page is a <a class="term-link" href="/en/vocabolario#media">mean</a> (the total divided by the number of households): the source does not publish the <a class="term-link" href="/en/vocabolario#mediana">median</a> of deposits (the amount of the household standing exactly halfway along the line), so the page cannot say how much the typical household has in the bank.</p>
+          <p class="home-source">Banca d’Italia, experimental statistics. Deposits: current accounts, deposit accounts and savings books. All figures are <a class="term-link" href="/en/vocabolario#media">means</a>: the <a class="term-link" href="/en/vocabolario#mediana">median</a> is not published.</p>
         </div>
         <article class="analysis-card thread-card" id="risparmi-depositi" aria-labelledby="risparmi-title">
           <p class="thread-question">Question 1 of 4</p>
-          <div class="playground-answer"><div><span data-lead="savings-deposits-label">Deposits per household, mean of all households, Q1 2026</span><b data-lead="savings-deposits-value">€54,130</b><small data-lead="savings-deposits-note">It is a mean: total deposits divided by the number of households. In the half of households with the least wealth the mean is €15,758, in the 10% with the most wealth €234,357.</small></div></div>
-          <p class="card-callout">A high mean does not mean that the typical household has that amount: the much larger deposits of the richest households pull it up. That is why the means of each group are below, from the half of households with the lowest wealth to the 10% with the highest.</p>
+          <div class="playground-answer"><div><span data-lead="savings-deposits-label">Deposits per household, mean of all households, Q1 2026</span><b data-lead="savings-deposits-value">€54,130</b><small data-lead="savings-deposits-note">Less wealthy half: €15,758. Richest 10%: €234,357.</small></div></div>
+          <p class="card-callout">A mean: the richest households pull it up.</p>
           <div class="chart-panel">
             <h3 data-lead="savings-deposits-title">Deposits per household, mean of each group, Q1 2026, euros</h3>
-            <p class="bar-reference-note">Households are lined up by net wealth (everything they own, home included, minus debts), from lowest to highest. Then they are split into groups: the less wealthy half, four groups of 10% each (between 50% and 60% of the line, and so on) and the richest 10%.</p>
+            <p class="bar-reference-note">Households lined up by net wealth, from lowest to highest.</p>
             <ol class="bar-rows answer-bars" aria-label="Mean deposits per household in each group, in euros, on the same scale starting from zero">
               <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">All households</span><span class="bar-row-figure" data-lead="savings-deposits-all">€54,130</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="savings-deposits-all" style="width:21.7%"></span></span></li>
               <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-group-b50-name">Less wealthy half</span><span class="bar-row-figure" data-lead="savings-group-b50-deposits">€15,758</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-group-b50" style="width:6.3%"></span></span></li>
@@ -89,7 +89,7 @@
             </ol>
             <div class="chart-scale"><p class="chart-axis-title">Deposits per household (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-deposits-scale-high">€250,000</span></p></div>
           </div>
-          <p class="card-caption">All bars start from zero, on the same scale. The first row is the mean of all households; the others are groups that do not overlap: each household is in only one. The bars do not add up, because each one is a mean.</p>
+          <p class="card-caption">Bars from zero, on the same scale. Each bar is a mean: they do not add up.</p>
           <details class="card-details" id="risparmi-depositi-dettagli">
             <summary>Details, method and source</summary>
             <div class="card-details-body"><p>Banca d’Italia, Distributional Wealth Accounts of Italian households (DWA), item «Depositi» (code F2M): mean value per household, in current euros, for all households and for each net wealth group. Banca d’Italia distributes the national balance sheets across households by combining them with the European household survey (HFCS), and classifies these statistics as experimental. The groups are ordered by net wealth, not by income or deposits: a household with large deposits and few other assets can sit in a low group.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -102,19 +102,20 @@
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">Is it more or less than in 2010?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-history-label">Deposits per household, mean, from 2010 to Q1 2026</span><b data-lead="savings-history-value">+€12,755</b><small data-lead="savings-history-note">From €41,375 to €54,130, 30.8% more: the difference and the percentage are portal calculations. In total from €985.7bn to €1,356.3bn. These are current euros, that is the figures as published year by year, without accounting for rising prices.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-history-label">Deposits per household, mean, from 2010 to 2025, after inflation</span><b data-lead="savings-history-value">−0.3%</b><small data-lead="savings-history-note">2010 at 2025 prices: €54,468. Before inflation: €41,375.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="savings-history-title">Deposits per household, mean of all households, current euros</h3>
+              <h3 data-lead="savings-history-title">Deposits per household, mean, at 2025 prices</h3>
               <ol class="bar-rows answer-bars" aria-label="Mean deposits per household in the first and latest published period, in euros, on the same scale starting from zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-history-first-name">2010</span><span class="bar-row-figure" data-lead="savings-history-first-value">€41,375</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-history-first" style="width:69%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-history-last-name">Q1 2026</span><span class="bar-row-figure" data-lead="savings-history-last-value">€54,130</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="savings-history-last" style="width:90.2%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-history-first-name">2010</span><span class="bar-row-figure" data-lead="savings-history-first-value">€54,468</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-history-first" style="width:68.1%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-history-peak-name">2021</span><span class="bar-row-figure" data-lead="savings-history-peak-value">€64,426</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="savings-history-peak" style="width:80.5%"></span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-history-last-name">2025</span><span class="bar-row-figure" data-lead="savings-history-last-value">€54,291</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="savings-history-last" style="width:67.9%"></span></span></li>
               </ol>
-              <div class="chart-scale"><p class="chart-axis-title">Deposits per household (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-history-scale-high">€60,000</span></p></div>
+              <div class="chart-scale"><p class="chart-axis-title">Deposits per household (€)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-history-scale-high">€80,000</span></p></div>
             </div>
-            <p class="card-caption">The first and the latest published periods, on the same scale from zero. The years in between are in the data file, under «Details, method and source». Current euros, without accounting for rising prices.</p></div>
+            <p class="card-caption">The first year, the highest and the latest, revalued with the ISTAT price index: a portal calculation.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>The same item as in the first question, mean of all households. For each year the latest published quarter is used: the fourth, except for the most recent year, which stops at the quarter written next to it. Nominal values, as published. The difference between the two periods is a portal calculation; the number of households changes over the years, so the mean per household and the total do not grow at the same pace.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>The same item as in the first question, mean of all households, at the end of the year (fourth quarter). Each year is brought to the prices of the latest year of the ISTAT NIC index with the ratio between the two annual indices: a portal calculation. 2026 is left out because the annual index stops at 2025. The full series, in current euros, is in the data file.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer prices (NIC)&nbsp;↗</a> · <a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -122,7 +123,7 @@
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="attivita-title">How much of everything they own is in deposits?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="attivita-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Deposits, share of the assets of all households, Q1 2026</span><b data-lead="savings-assets-value">11.2%</b><small data-lead="savings-assets-note">The largest item is «Homes»: 46.3%. Assets are everything households own, before debts are subtracted; the shares are a portal calculation.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Deposits, share of the assets of all households, Q1 2026</span><b data-lead="savings-assets-value">11.2%</b><small data-lead="savings-assets-note">The largest item: homes, 46.3%.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <h3 data-lead="savings-assets-title">Assets of all households, by item, Q1 2026, billions of euros</h3>
               <ol class="bar-rows answer-bars composition-bars" aria-label="Assets of all households by item, in billions of euros and as a percentage of the total, on a scale from zero to the total">
@@ -138,7 +139,7 @@
               </ol>
               <div class="chart-scale"><p class="chart-axis-title">Household assets (€ billion)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-assets-total">€12,104.4bn</span></p></div>
             </div>
-            <p class="card-caption"><span data-lead="savings-assets-debts">Debts must be subtracted from assets to get net wealth: €809.7bn, of which €521.2bn in mortgages and €288.5bn in other loans.</span> The total is the first row. The eight items below are the pieces of the total: each one starts where the one above ends and runs leftwards, and lined up they fill all of it. Shares are rounded, so their sum may not be exactly 100%.</p></div>
+            <p class="card-caption"><span data-lead="savings-assets-debts">Debts, to subtract: €809.7bn, of which €521.2bn in mortgages.</span> Each item starts where the one above ends.</p></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body"><p>Banca d’Italia, DWA: total assets of all households by instrument, in current euros. Source items and codes: housing (NUN), deposits (F2M), unlisted shares and other equity (F51M), unincorporated business wealth (NUB), investment fund shares (F52), life insurance and annuities (F62), debt securities (F3), listed shares (F511). Debts: mortgages (F4B) and other loans (F4X). The shares of total assets are a portal calculation.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
@@ -147,26 +148,25 @@
         </li>
         <li class="thread-step" id="senza-casa">
           <p class="thread-question">Question 4 of 4</p>
-          <h2 id="senza-casa-title">And without the house, what is left?</h2>
+          <h2 id="senza-casa-title">And without the house and its mortgage, what is left?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="senza-casa-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Net wealth without the house, mean of all households, Q1 2026</span><b data-lead="savings-nohouse-value">€227,010</b><small data-lead="savings-nohouse-note">Net wealth €450,767 minus homes €223,757: a portal calculation. In the less wealthy half, without the house, debts exceed the other assets: −€780 per household.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Wealth without the house and its mortgage, mean of all households, Q1 2026</span><b data-lead="savings-nohouse-value">€247,811</b><small data-lead="savings-nohouse-note">Less wealthy half: €16,849.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="savings-nohouse-title">Net wealth without the house, mean per household in each group, Q1 2026</h3>
-              <p class="bar-reference-note">Net wealth minus the value of homes, per household, in euros: everything else is left (deposits, securities, businesses) minus mortgages and other debts. These are the same groups as in question 1. A value below zero means that, without the house, debts exceed the other assets. A list and not a chart: the richest group is too far from the others for a single scale.</p>
+              <h3 data-lead="savings-nohouse-title">Wealth without the house and its mortgage, mean of each group, Q1 2026</h3>
+              <p class="bar-reference-note">The other assets (deposits, securities, businesses) minus the other loans. A list: the richest 10% is too far away for a single scale.</p>
               <ol class="bar-rows" aria-label="Net wealth without the house, mean per household in each group, in euros">
-                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">All households</span><span data-lead-class="savings-nohouse-all-figure" class="bar-row-figure"><span data-lead="savings-nohouse-all">€227,010</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-b50-name">Less wealthy half</span><span data-lead-class="savings-nohouse-b50-figure" class="bar-row-figure is-negative"><span data-lead="savings-nohouse-b50-value">−€780</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d6-name">Between 50% and 60%</span><span data-lead-class="savings-nohouse-d6-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d6-value">€34,101</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d7-name">Between 60% and 70%</span><span data-lead-class="savings-nohouse-d7-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d7-value">€49,445</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d8-name">Between 70% and 80%</span><span data-lead-class="savings-nohouse-d8-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d8-value">€108,318</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d9-name">Between 80% and 90%</span><span data-lead-class="savings-nohouse-d9-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d9-value">€226,107</span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d10-name">Richest 10%</span><span data-lead-class="savings-nohouse-d10-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d10-value">€1,853,106</span></span></li>
+                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">All households</span><span data-lead-class="savings-nohouse-all-figure" class="bar-row-figure"><span data-lead="savings-nohouse-all">€247,811</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-b50-name">Less wealthy half</span><span data-lead-class="savings-nohouse-b50-figure" class="bar-row-figure"><span data-lead="savings-nohouse-b50-value">€16,849</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d6-name">Between 50% and 60%</span><span data-lead-class="savings-nohouse-d6-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d6-value">€44,204</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d7-name">Between 60% and 70%</span><span data-lead-class="savings-nohouse-d7-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d7-value">€62,289</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d8-name">Between 70% and 80%</span><span data-lead-class="savings-nohouse-d8-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d8-value">€125,822</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d9-name">Between 80% and 90%</span><span data-lead-class="savings-nohouse-d9-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d9-value">€246,286</span></span></li>
+                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="savings-nohouse-d10-name">Richest 10%</span><span data-lead-class="savings-nohouse-d10-figure" class="bar-row-figure"><span data-lead="savings-nohouse-d10-value">€1,912,265</span></span></li>
               </ol>
-            </div>
-            <p class="card-caption">The figures are means per household in each group, calculated by the portal as net wealth minus housing, both published.</p></div>
+            </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: net wealth per household and housing (NUN) per household, means of all households and of each group. The difference is a portal calculation. Housing includes the home one lives in and other homes owned; mortgages stay among the debts, so for those with a mortgage the figure without the house can fall below zero. Unincorporated business wealth (NUB) remains included.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: net wealth, housing (NUN) and mortgages (F4B) per household, means of each group. Portal calculation: net wealth minus housing plus mortgages, that is the house removed together with the debt taken on to buy it. The source does not tie each mortgage to a home: all mortgages are treated as mortgages on the homes removed. For all households, mortgages per household are total mortgages divided by the number of households implied by the source. Unincorporated business wealth (NUB) remains included.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -178,7 +178,7 @@
     </main>
 
     <footer data-footer>
-      <p>Deposits, assets by item, debts, net wealth and housing per household come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics). The shares of total assets, wealth without the house and the differences between two years are portal calculations, stated as such.</p>
+      <p>Deposits, assets by item, debts, net wealth and housing per household come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics). The comparison after inflation uses the ISTAT consumer price index (NIC). The shares of total assets, wealth without the house and its mortgage, and the changes at constant prices are portal calculations, stated as such.</p>
       <nav class="footer-links" data-static-links>
         <a href="/en/vocabolario">Glossary</a>
         <a href="/en/catalogo">Data sources</a>
@@ -215,7 +215,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=307" }));
     </script>
     <!-- caricatore:fine -->
   </body>

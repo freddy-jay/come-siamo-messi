@@ -2177,31 +2177,22 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} le famiglie italiane avevano in media {1} di depositi.": "{0} Italian households had on average {1} in deposits.",
   "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia.": "{0} Italian households had {1} in deposits: on average {2} per household.",
   "Depositi per famiglia, media di tutte le famiglie, {0}": "Deposits per household, mean of all households, {0}",
-  "È una media: il totale dei depositi diviso per il numero delle famiglie. Nella metà delle famiglie con meno patrimonio la media è {0}, nel 10% con più patrimonio {1}.":
-    "It is a mean: total deposits divided by the number of households. In the half of households with the least wealth the mean is {0}, in the 10% with the most wealth {1}.",
-  "Da {0} a {1}, il {2} {3}: differenza e percentuale sono calcoli del portale. In totale da {4} a {5}. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.":
-    "From {0} to {1}, {2} {3}: the difference and the percentage are portal calculations. In total from {4} to {5}. These are current euros, that is the figures as published year by year, without accounting for rising prices.",
-  "Da {0} a {1}, il {2} {3}: differenza e percentuale sono calcoli del portale. Sono euro correnti, cioè le cifre come pubblicate anno per anno, senza tener conto dell’aumento dei prezzi.":
-    "From {0} to {1}, {2} {3}: the difference and the percentage are portal calculations. These are current euros, that is the figures as published year by year, without accounting for rising prices.",
   "Depositi, quota delle attività di tutte le famiglie, {0}": "Deposits, share of the assets of all households, {0}",
-  "I depositi sono la voce più grande. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.":
-    "Deposits are the largest item. Assets are everything households own, before debts are subtracted; the shares are a portal calculation.",
-  "La voce più grande è «{0}»: {1}. Le attività sono tutto quello che le famiglie possiedono, prima di togliere i debiti; le quote sono un calcolo del portale.":
-    "The largest item is «{0}»: {1}. Assets are everything households own, before debts are subtracted; the shares are a portal calculation.",
+  "Metà meno ricca: {0}. 10% più ricco: {1}.": "Less wealthy half: {0}. Richest 10%: {1}.",
+  "Depositi per famiglia, media, dal {0} al {1}, tolta l’inflazione": "Deposits per household, mean, from {0} to {1}, after inflation",
+  "Depositi per famiglia, media, a prezzi del {0}": "Deposits per household, mean, at {0} prices",
+  "I depositi sono la voce più grande.": "Deposits are the largest item.",
+  "La voce più grande: {0}, {1}.": "The largest item: {0}, {1}.",
+  "Debiti, da togliere: {0}, di cui {1} di mutui.": "Debts, to subtract: {0}, of which {1} in mortgages.",
+  "Debiti, da togliere: non pubblicati per questo periodo.": "Debts, to subtract: not published for this period.",
+  "Patrimonio senza la casa e il suo mutuo, media di tutte le famiglie, {0}": "Wealth without the house and its mortgage, mean of all households, {0}",
+  "Metà meno ricca: {0}.": "Less wealthy half: {0}.",
+  "Patrimonio senza la casa e il suo mutuo, media di ogni gruppo, {0}": "Wealth without the house and its mortgage, mean of each group, {0}",
+  "Indice dei prezzi per confrontare i depositi al netto dell’inflazione: calcolo del portale":
+    "Price index to compare deposits after inflation: a portal calculation",
+  "Il {0} a prezzi del {1}: {2}. Senza togliere l’inflazione: {3}.": "{0} at {1} prices: {2}. Before inflation: {3}.",
   "Depositi per famiglia, media di ogni gruppo, {0}, euro": "Deposits per household, mean of each group, {0}, euros",
-  "Depositi per famiglia, media, dal {0} al {1}": "Deposits per household, mean, from {0} to {1}",
-  "Depositi per famiglia, media di tutte le famiglie, euro correnti": "Deposits per household, mean of all households, current euros",
   "Attività di tutte le famiglie, per voce, {0}, miliardi di euro": "Assets of all households, by item, {0}, billions of euros",
-  "Dalle attività vanno tolti i debiti per avere il patrimonio netto: {0}, di cui {1} di mutui e {2} di altri prestiti.":
-    "Debts must be subtracted from assets to get net wealth: {0}, of which {1} in mortgages and {2} in other loans.",
-  "Dalle attività vanno tolti i debiti per avere il patrimonio netto.": "Debts must be subtracted from assets to get net wealth.",
-  "Patrimonio netto senza la casa, media di tutte le famiglie, {0}": "Net wealth without the house, mean of all households, {0}",
-  "Patrimonio netto {0} meno case {1}: calcolo del portale.": "Net wealth {0} minus homes {1}: a portal calculation.",
-  "Patrimonio netto {0} meno case {1}: calcolo del portale. Nella metà meno ricca, senza la casa, i debiti superano gli altri beni: {2} per famiglia.":
-    "Net wealth {0} minus homes {1}: a portal calculation. In the less wealthy half, without the house, debts exceed the other assets: {2} per household.",
-  "Patrimonio netto {0} meno case {1}: calcolo del portale. Nella metà meno ricca, senza la casa, restano {2} per famiglia.":
-    "Net wealth {0} minus homes {1}: a portal calculation. In the less wealthy half, without the house, {2} per household is left.",
-  "Patrimonio netto senza la casa, media per famiglia di ogni gruppo, {0}": "Net wealth without the house, mean per household in each group, {0}",
   "Nella metà meno ricca {0}, nel 10% più ricco {1}.": "In the less wealthy half {0}, in the richest 10% {1}.",
   "Quanti soldi hanno in banca le famiglie italiane? In media {0} di depositi · Come siamo messi?":
     "How much money do Italian households have in the bank? On average {0} in deposits · Come siamo messi?",
