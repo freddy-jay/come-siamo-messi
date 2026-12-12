@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=304">
-    <link rel="stylesheet" href="/styles.css?v=304">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=305">
+    <link rel="stylesheet" href="/styles.css?v=305">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -125,12 +125,12 @@
             <div class="step-visual"><div class="chart-panel">
               <p class="treemap-total"><span>Total pensions</span> <b data-lead="pens-mix-total-value">€350.4bn</b></p>
               <div class="treemap" role="list" data-reveal aria-label="Pension spending in Italy by category: the area of each tile is its part of the total">
-                <div class="treemap-tile is-answer" role="listitem" data-lead-width="pens-mix-lead" style="width:70.2%"><span class="treemap-name" data-lead="pens-mix-lead-name">Old age</span> <span class="treemap-figure" data-lead="pens-mix-lead-value">€246.1bn</span></div>
+                <div class="treemap-tile is-answer" role="listitem" data-lead-width="pens-mix-lead" style="width:70.2%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-lead-name">Old age</span> <span class="treemap-figure" data-lead="pens-mix-lead-value">€246.1bn</span></div>
                 <div class="treemap-side" role="presentation">
-                  <div role="listitem" data-lead-class="pens-mix-side-1" class="treemap-tile" data-lead-height="pens-mix-side-1" style="height:49.7%"><span class="treemap-name" data-lead="pens-mix-side-1-name">Survivors</span> <span class="treemap-figure" data-lead="pens-mix-side-1-value">€51.8bn</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-2" class="treemap-tile" data-lead-height="pens-mix-side-2" style="height:35.5%"><span class="treemap-name" data-lead="pens-mix-side-2-name">Anticipated old-age pensions</span> <span class="treemap-figure" data-lead="pens-mix-side-2-value">€37.0bn</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-3" class="treemap-tile" data-lead-height="pens-mix-side-3" style="height:12.9%"><span class="treemap-name" data-lead="pens-mix-side-3-name">Disability</span> <span class="treemap-figure" data-lead="pens-mix-side-3-value">€13.5bn</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-4" class="treemap-tile is-unnamed" data-lead-height="pens-mix-side-4" style="height:1.9%"><span class="treemap-name" data-lead="pens-mix-side-4-name">Other items</span> <span class="treemap-figure" data-lead="pens-mix-side-4-value">€1.9bn</span></div>
+                  <div role="listitem" data-lead-class="pens-mix-side-1" class="treemap-tile" data-lead-height="pens-mix-side-1" style="height:49.7%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-1-name">Survivors</span> <span class="treemap-figure" data-lead="pens-mix-side-1-value">€51.8bn</span></div>
+                  <div role="listitem" data-lead-class="pens-mix-side-2" class="treemap-tile" data-lead-height="pens-mix-side-2" style="height:35.5%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-2-name">Anticipated old-age pensions</span> <span class="treemap-figure" data-lead="pens-mix-side-2-value">€37.0bn</span></div>
+                  <div role="listitem" data-lead-class="pens-mix-side-3" class="treemap-tile" data-lead-height="pens-mix-side-3" style="height:12.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-3-name">Disability</span> <span class="treemap-figure" data-lead="pens-mix-side-3-value">€13.5bn</span></div>
+                  <div role="listitem" data-lead-class="pens-mix-side-4" class="treemap-tile is-unnamed" data-lead-height="pens-mix-side-4" style="height:1.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-4-name">Other items</span> <span class="treemap-figure" data-lead="pens-mix-side-4-value">€1.9bn</span></div>
                 </div>
               </div>
               <p class="treemap-key" data-lead="pens-mix-key">The thinnest band, at the bottom: Other items, €1.9bn.</p>
@@ -230,7 +230,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=304" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=305" }));
     </script>
     <!-- caricatore:fine -->
   </body>

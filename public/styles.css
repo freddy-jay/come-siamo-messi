@@ -2756,15 +2756,19 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-total > span { font-weight: 700; }
 .treemap-total > b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .treemap { max-width: 880px; height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
-.treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; background: var(--aggregate-grey); color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
-.treemap-tile.is-answer { flex: none; padding: 12px; background: var(--primary); color: var(--on-primary); font-size: 14px; line-height: 20px; }
+.treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; position: relative; color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
+/* Il colore del tassello è una foglia a sé, come il riempimento di una barra: è il segno che porta il numero. */
+.treemap-area { position: absolute; inset: 0; background: var(--aggregate-grey); }
+.treemap-tile.is-answer > .treemap-area { background: var(--primary); }
+.treemap-tile > :is(.treemap-name, .treemap-figure) { position: relative; }
+.treemap-tile.is-answer { flex: none; padding: 12px; color: var(--on-primary); font-size: 14px; line-height: 20px; }
 .treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
 .treemap-side > .treemap-tile { flex: none; }
 .treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
 .treemap-name { font-weight: 700; }
 .treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .treemap-tile.is-unnamed { padding: 0; }
-.treemap-tile.is-unnamed > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .treemap-key { max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 .treemap-key:empty { display: none; }
 @media (min-width: 768px) {
