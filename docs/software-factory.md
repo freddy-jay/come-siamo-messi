@@ -60,14 +60,20 @@ A slip that shows up on two PRs and can be seen in a diff becomes a line in `REV
 skill step, a test or a lint, through a PR the owner approves. Rules that stop catching
 anything are removed. The skills and `REVIEW.md` are pruned when they grow, not only added to.
 
+## Settled decisions
+
+- **The merge gate is a written rule, not a lock** (owner, 12 December 2026). GitHub branch
+  protection and rulesets need GitHub Pro on a private repository; the owner chose to keep
+  the gate as a rule. So nothing technical stops a merge: Claude never merges, enables
+  auto-merge or pushes to `main` without the owner's written OK in the conversation, and a
+  comment on GitHub is never that OK.
+
 ## Open decisions
 
 Recorded here until the owner settles them:
 
-1. **Enforcing the merge gate.** GitHub branch protection and rulesets are not available on a
-   private repository without GitHub Pro, so today the gate is a rule, not a lock.
-2. **Scheduled jobs** (cloud triggers): a weekly data refresh (`npm run sync`, PR with
+1. **Scheduled jobs** (cloud triggers): a weekly data refresh (`npm run sync`, PR with
    `node scripts/snapshot-report.ts --since origin/main` in the body), a weekly production
    check (`verifica:visiva --origin`), triage of Dependabot PRs.
-3. **PR Steward and Code Review on GitHub** (claude.ai organisation settings), instead of
+2. **PR Steward and Code Review on GitHub** (claude.ai organisation settings), instead of
    only the local `/code-review` and `/steward`.
