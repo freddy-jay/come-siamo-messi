@@ -2137,5 +2137,7 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}\u00a0miliardi di euro": "€{0}\u00a0billion",
   "Superstiti: i familiari di chi è morto.": "Survivors: the relatives of someone who has died.",
   "Pensioni anticipate: prima dell’età della pensione di vecchiaia.": "Anticipated old-age pensions: paid before the standard old-age pension age.",
-  "dato provvisorio (può ancora cambiare)": "provisional figure (it can still change)"
+  "dato provvisorio (può ancora cambiare)": "provisional figure (it can still change)",
+  " (dato stimato)": " (estimated)",
+  "La fascia più sottile: {0}.": "The thinnest band: {0}."
 };

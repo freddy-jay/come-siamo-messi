@@ -1,5 +1,5 @@
-// I disegni che si scoprono quando arrivano in vista (AGENTS.md, principio 11; la skill
-// «animating-the-site»). Il disegno finito è già nell'HTML: qui si decide soltanto quando farlo
+// I disegni che si scoprono quando arrivano in vista: il movimento accompagna la lettura, una
+// domanda alla volta. Il disegno finito è già nell'HTML: qui si decide soltanto quando farlo
 // entrare. Un elemento con data-reveal che all'avvio sta tutto fuori dallo schermo passa a
 // data-reveal="pending" (nascosto con un ritaglio, mai tolto dalla pagina: l'altezza resta e niente si
 // sposta) e, la prima volta che entra in vista, a data-reveal="in", dove il foglio di stile lo scopre

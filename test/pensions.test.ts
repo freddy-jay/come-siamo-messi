@@ -343,6 +343,33 @@ void test("unitRows riempie per colonne e si ferma oltre i 100 posti del riquadr
   assert.equal(unitRows(Number.NaN), null);
 });
 
+// Due casi che lo snapshot di oggi non ha: l'UE-27 stimata nell'ultimo anno (lo è stata nel 2023) e un
+// paese con più beneficiari che occupati.
+void test("un dato stimato dell'UE-27 è detto nella prima frase, e un rapporto oltre 100 ferma scritte e disegni insieme", async () => {
+  const data = await readPensionsSnapshot();
+  const latest = must(data.gdpShare.filter(row => row.italy !== null && row.eu27 !== null).at(-1), "ultimo anno comune");
+  const estimated: PensionsSnapshot = {
+    ...data,
+    gdpShare: data.gdpShare.map(row => (row.year === latest.year ? { ...row, flags: { ...row.flags, eu27: "e" } } : row))
+  };
+  assert.match(must(pensionsTexts(IT, "it-IT", estimated), "le scritte")["pens-lead"] ?? "", /nell’UE-27 \(dato stimato\)\./);
+  const plain: PensionsSnapshot = {
+    ...data,
+    gdpShare: data.gdpShare.map(row => (row.year === latest.year ? { ...row, flags: { ...row.flags, eu27: "" } } : row))
+  };
+  assert.match(must(pensionsTexts(IT, "it-IT", plain), "le scritte")["pens-lead"] ?? "", /nell’UE-27\./, "senza nota, nessuna parentesi");
+
+  const year = must(peopleFigures(data), "persone").year;
+  const crowded: PensionsSnapshot = {
+    ...data,
+    countries: data.countries.map(row =>
+      row.year === year && row.geo === "FR" && row.employed !== null ? { ...row, beneficiaries: row.employed * 1.01 } : row
+    )
+  };
+  assert.equal(pensionsTexts(IT, "it-IT", crowded), null, "nessuna scritta nuova sopra disegni vecchi");
+  assert.equal(pensionsWidths(crowded), null);
+});
+
 // Ogni cifra si ricalcola qui dallo snapshot, per un'altra strada, e si confronta con quella che la
 // pagina scrive.
 void test("le risposte della pagina dicono quello che dice lo snapshot", async () => {
@@ -526,7 +553,7 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     );
     assert.equal(html.split('class="thread-question"').length - 1, 4, `${page}: quattro domande`);
     assert.doesNotMatch(html, /analysis-card-dark/, `${page}: nessuna scheda scura`);
-    // «Il dato parla da sé» (AGENTS.md, principio 11): una forma diversa per ogni domanda, nell'ordine,
+    // «Il dato parla da sé»: una forma diversa per ogni domanda, nell'ordine,
     // e nessuna barra orizzontale nelle quattro domande (restano solo in «Altre domande»).
     const thread = html.slice(html.indexOf('id="peso"'), html.indexOf('id="pensioni-altre"'));
     const forms = ['class="dot-strip"', 'id="pensions-history-chart"', 'class="treemap"', 'class="unit-blocks"'].map(mark => thread.indexOf(mark));
@@ -666,7 +693,8 @@ void test("i tasselli della composizione seguono gli importi pubblicati, e il fi
     [1, 2, 3, 4].map(index => sparseClasses[`pens-mix-side-${String(index)}`]),
     ["treemap-tile", "treemap-tile is-unnamed", "treemap-tile is-missing-row", "treemap-tile is-missing-row"]
   );
-  assert.match(must(sparseTexts["pens-mix-key"], "la riga sotto il disegno"), /^La fascia più sottile, in fondo: Invalidità, /);
+  // Sotto il tassello senza nome resta lo spazio vuoto della differenza: non è «in fondo».
+  assert.match(must(sparseTexts["pens-mix-key"], "la riga sotto il disegno"), /^La fascia più sottile: Invalidità, /);
   assert.match(must(sparseTexts["pens-mix-sum-note"], "la differenza"), /La differenza fra il totale e la somma degli importi pubblicati è /);
   assert.equal(sparseTexts["pens-mix-side-3-name"], "");
 });

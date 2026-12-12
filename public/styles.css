@@ -2707,7 +2707,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-rows-named .gap-scale .gap-scale-ticks { grid-column: 1; }
 
 /* ------------------------------------------------------------------ forme oltre la barra
-   Primo prototipo di «Il dato parla da sé» (AGENTS.md, principio 11), su /pensioni dal 12 dicembre
+   Primo prototipo di «Il dato parla da sé» (proposta nella PR 87), su /pensioni dal 12 dicembre
    2026: tre disegni in HTML, scritti nella pagina da scripts/build-leads.ts come le barre. Posizioni,
    larghezze e altezze sono dati (data-lead-width, data-lead-height); il colore segue la regola di
    sempre: la risposta nel primario, il contesto in grigio. */
@@ -2765,12 +2765,18 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
 .treemap-side > .treemap-tile { flex: none; }
 .treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
-.treemap-name { font-weight: 700; }
+.treemap-name { font-weight: 700; overflow-wrap: anywhere; }
 .treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .treemap-tile.is-unnamed { padding: 0; }
 .treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .treemap-key { max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
 .treemap-key:empty { display: none; }
+/* Sotto i 360px la colonna di destra è larga poco più di «51,8 mld €»: il riquadro prende 6px per
+   parte dal margine della scheda e i tasselli di destra tengono solo il margine sinistro. */
+@media (max-width: 359px) {
+  .treemap, .treemap-total { margin-inline: -6px; }
+  .treemap-side > .treemap-tile { padding: 4px 0 4px 3px; }
+}
 @media (min-width: 768px) {
   .treemap { height: 360px; }
   .treemap-tile { padding: 8px 12px; font-size: 14px; line-height: 20px; }
@@ -2782,23 +2788,30 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    i quadrati si possono contare. Ogni riga è un elemento largo quanto i suoi quadrati (4% l'uno) e
    li disegna con un motivo che si ripete ogni 4% del blocco (4cqw), lo stacco prima e il quadrato
    dopo, così una riga non finisce mai con l'inizio del quadrato seguente; dove le unità del contenitore
-   non ci sono il passo è fisso e l'ultimo quadrato può restare tagliato. Tutti i blocchi hanno la
-   stessa larghezza, quindi lo stesso quadrato. */
+   non ci sono il riquadro è largo 175px fissi, 7px a quadrato (sta anche nel blocco più stretto, 180px),
+   così il 4% resta un quadrato e il conto torna. Tutti i blocchi hanno la stessa larghezza, quindi lo
+   stesso quadrato. */
 .unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 32px; }
 .unit-block { min-width: 0; max-width: 360px; }
 .unit-head { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
 .unit-name { font-weight: 700; }
 .unit-figure { font-weight: 600; font-variant-numeric: tabular-nums; }
-.unit-grid { display: block; container-type: inline-size; }
-.unit-row { width: 100%; height: 8px; margin-bottom: 2px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 10px 100% repeat-x; }
+.unit-grid { width: 175px; display: block; container-type: inline-size; }
+.unit-row { width: 100%; height: 5.6px; margin-bottom: 1.4px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 7px 100% repeat-x; }
 .unit-block.is-answer .unit-row { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
-.unit-block.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 10px calc(100% - 3px), 10px 100%; }
+.unit-block.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 7px calc(100% - 3px), 7px 100%; }
 @supports (width: 1cqw) {
+  .unit-grid { width: auto; }
   .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
   .unit-block.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
 }
 /* La chiave sta sopra i blocchi: prima che cosa è un quadrato, poi i quadrati. */
 .unit-key { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+
+/* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
+   quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
+   gli sfondi. */
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il

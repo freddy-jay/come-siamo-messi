@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=306">
-    <link rel="stylesheet" href="/styles.css?v=306">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=307">
+    <link rel="stylesheet" href="/styles.css?v=307">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -138,7 +138,7 @@
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat, spr_exp_pens: the total (TOTAL) and all seven ESSPROS pension categories, means testing TOTAL. MIO_NAC is millions of national currency: for Italy euros, with lira years converted at the fixed exchange rate. Categories partition spending, while beneficiary counts may overlap. The sum uses only published values; missing values remain n/a.</p><p>In the drawing the area of each tile is its part of the total, in current-year euros; amounts are rounded to one decimal, the full ones are in the table. The four largest categories have a tile each; the others are added together as “Other items”, and the table lists them one by one.</p><p>Official source names: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-sum-note">The 6 available categories add up to the total. The sum and difference are portal calculations.</p><p data-lead="pens-mix-missing-note">Data unavailable: Partial pensions.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, spr_exp_pens: the total (TOTAL) and all seven ESSPROS pension categories, means testing TOTAL. MIO_NAC is millions of national currency: for Italy euros, with lira years converted at the fixed exchange rate. Categories partition spending, while beneficiary counts may overlap. The sum uses only published values; missing values remain n/a.</p><p>In the drawing the area of each tile is its part of the total, in current-year euros; amounts are rounded to one decimal, the full ones are in the table. Up to five categories have a tile each; when there are more, the smallest are added together as “Other items”, and the table lists them one by one.</p><p>Official source names: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-sum-note">The 6 available categories add up to the total. The sum and difference are portal calculations.</p><p data-lead="pens-mix-missing-note">Data unavailable: Partial pensions.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -231,7 +231,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=306" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=307" }));
     </script>
     <!-- caricatore:fine -->
   </body>

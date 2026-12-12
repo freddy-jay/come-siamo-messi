@@ -3,8 +3,8 @@
 // seguono (consegna in docs/design/developer-handoff, «Pensioni»): come è cambiato quel peso, quali
 // pensioni formano il totale, e quanti beneficiari di pensione ci sono per 100 occupati in Italia,
 // Francia, Germania e Spagna. In «Altre domande» resta da dove arrivano i soldi della protezione
-// sociale. Dal 12 dicembre 2026 la pagina è il primo prototipo di «Il dato parla da sé» (AGENTS.md,
-// principio 11): una forma diversa per ogni domanda (due punti su una scala, una linea, tasselli in
+// sociale. Dal 12 dicembre 2026 la pagina è il primo prototipo di «Il dato parla da sé»
+// (proposta nella PR 87): una forma diversa per ogni domanda (due punti su una scala, una linea, tasselli in
 // proporzione, quadrati che si contano) e una frase per scheda. Frasi, cifre, larghezze, altezze e
 // classi dei disegni escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/pensions-page.ts) e
@@ -343,7 +343,8 @@ export function pensionsLeadSentence(t: Translate, locale: string, data: Pension
   const weight = weightFigures(data);
   if (weight === null) return null;
   const words = pensionsWords(t, locale);
-  const provisional = weight.euFlag.includes("p") ? t` (dato provvisorio)` : "";
+  // La nota di Eurostat sul dato dell'UE-27, detta a parole accanto alla cifra: provvisorio o stimato.
+  const provisional = weight.euFlag.includes("p") ? t` (dato provvisorio)` : weight.euFlag.includes("e") ? t` (dato stimato)` : "";
   const euros = weight.euros === null ? "" : ` ${t`In Italia sono ${words.longMoney(weight.euros)}.`}`;
   return `${t`Nel ${weight.year} la spesa per pensioni vale ${words.thePercent(weight.italy)} del prodotto interno lordo (PIL) in Italia, contro ${words.thePercent(weight.eu)} nell’UE-27${provisional}.`}${euros}`;
 }
@@ -410,9 +411,16 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, tiles: Mi
   };
   // I tasselli troppo bassi per il loro nome: lo dice la riga sotto il disegno, dall'alto.
   const unnamed = tiles.side.filter(tile => !tileNamed(tiles, tile)).map(tile => t`${shortName(tile)}, ${words.money(tile.value)}`);
+  // «In fondo» solo quando è vero: il tassello senza nome è l'ultimo della colonna e sotto non resta
+  // lo spazio vuoto di una differenza fra totale e somma pubblicata.
+  const last = tiles.side.at(-1);
+  const filled = tiles.lead.value + tiles.side.reduce((sum, tile) => sum + tile.value, 0) >= tiles.base;
+  const atBottom = last !== undefined && !tileNamed(tiles, last) && filled;
   const key =
     unnamed.length === 1
-      ? t`La fascia più sottile, in fondo: ${unnamed.join("")}.`
+      ? atBottom
+        ? t`La fascia più sottile, in fondo: ${unnamed.join("")}.`
+        : t`La fascia più sottile: ${unnamed.join("")}.`
       : unnamed.length > 1
         ? t`Le fasce più sottili, dall’alto: ${unnamed.join("; ")}.`
         : "";
@@ -540,6 +548,9 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const funding = fundingFigures(data);
   const tiles = mix === null ? null : mixTiles(mix);
   if (lead === null || weight === null || history === null || mix === null || tiles === null || people === null || funding === null) return null;
+  // Un rapporto che il riquadro da 100 non contiene ferma anche le scritte, come ferma i disegni in
+  // pensionsWidths: cifre nuove sopra quadrati vecchi direbbero due cose diverse.
+  if (people.rows.some(row => unitRows(row.perHundred) === null)) return null;
   return {
     "pens-lead": lead,
     ...weightTexts(t, words, weight),

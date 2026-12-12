@@ -34,6 +34,8 @@ Read-only source audit, 30 Oct 2026. Covers every public user page, including le
 
 ### `/pensioni` — `pensions-model.ts`
 
+Update, 12 December 2026: `/pensioni` is the prototype of «Il dato parla da sé». Its four questions no longer use bar rows: 1 is a dot strip, 2 the line with the peak marked, 3 a treemap (a declared exception to the total-first waterfall rule, awaiting the owner's decision), 4 unit squares. The notes below describe the page before that date; item 5 (receipts) is unchanged.
+
 1. Weight Italy/EU (`html:82`, model:46): comparison, % PIL; current only endpoint scale.
 2. History (`html:105`, `pensions-page.ts:139`): annual time series, % PIL; name both axes.
 3. Composition (`html:126`, model:115): **composition with necessary remainder**. Existing total + old-age/survivors/disability are NOT exhaustive: 350.367bn total; 246.052 + 51.839 + 13.503 = 311.394bn; remainder **38.973bn**. Add separately labeled “Resto rispetto al totale, calcolo del portale”; do not invent official category name. Total full span, four parts cumulative. Keep money source precision.

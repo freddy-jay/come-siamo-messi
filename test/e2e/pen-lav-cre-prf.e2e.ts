@@ -436,7 +436,7 @@ check(
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true);
     assert.match(norm(await callout.innerText()), /^Note di Eurostat per il \d{4}/, "le note di Eurostat dell'anno si leggono senza aprire nulla");
-    assert.match(norm(await card.locator(".playground-answer small").innerText()), /non dice chi finanzia le pensioni/);
+    assert.match(norm(await card.locator(".playground-answer small").innerText()), /Non dice chi finanzia le pensioni\.$/);
     await card.locator("article > details.card-details > summary").click();
     const details = norm(await card.locator("article > details.card-details .card-details-body").innerText());
     for (const rule of [/31 dicembre/, /all’estero/, /media dei quattro trimestri/, /Il totale UE non è usato come riferimento/, /arrotondati all’unità/])
@@ -446,7 +446,7 @@ check(
 );
 
 // I disegni sotto il primo schermo entrano quando arrivano in vista, una volta sola; con «riduci
-// movimento» sono fermi e finiti dall'inizio (AGENTS.md, principio 11).
+// movimento» sono fermi e finiti dall'inizio.
 check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo scorrimento, e con «riduci movimento» sono già finiti", async ({ open }) => {
   const page = await open(PEN_PATH, { width: 390, height: 844 });
   const states = (): Promise<readonly (string | null)[]> =>
