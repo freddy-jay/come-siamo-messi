@@ -216,7 +216,7 @@ for (const lang of LANGS) {
 check(
   run,
   "PEN-36",
-  "/pensioni: domanda 1, Italia e UE-27 sulla stessa scala da zero, la definizione ESSPROS visibile senza aprire nulla",
+  "/pensioni: domanda 1, Italia e UE-27 come due punti sulla stessa scala da zero, il tratto fra i due, il limite visibile senza aprire nulla",
   async ({ open }) => {
     const page = await open(PEN_PATH, { width: 1280, height: 900 });
     const card = page.locator("#peso");
@@ -224,27 +224,52 @@ check(
     const eu = must(PEN_WEIGHT.eu27, "UE-27");
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.two.format(italy)}%`);
     assert.match(norm(await card.locator(".playground-answer span").innerText()), new RegExp(String(PEN_WEIGHT.year)));
-    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
-    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
-    assert.equal(await card.locator(".bar-row-bar.is-aggregate").count(), 1, "l'UE-27 a righe");
-    const limit = Number.parseFloat(norm(await card.locator(".bar-scale > span").last().innerText()).replace(",", "."));
-    assert.ok(limit >= italy && limit >= eu, `la scala (${String(limit)}) contiene le due righe`);
-    const shares = await card
-      .locator(".bar-row-track")
-      .evaluateAll(tracks => tracks.map(track => (track.firstElementChild?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width));
-    [italy, eu].forEach((value, index) => {
-      assert.ok(Math.abs(must(shares[index], "riga") - value / limit) < 0.01, `riga ${String(index + 1)}`);
+    assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-weight-note"));
+    assert.match(
+      penText("it", "pens-weight-note"),
+      new RegExp(`^Il tratto pieno è la distanza dall’UE-27: ${FORMATS.it.two.format(italy - eu)} punti percentuali in più \\(calcolo del portale\\)`)
+    );
+    assert.deepEqual((await card.locator(".dot-strip-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
+    assert.deepEqual((await card.locator(".dot-strip-label b").allInnerTexts()).map(norm), [
+      `${FORMATS.it.two.format(italy)}%`,
+      `${FORMATS.it.two.format(eu)}%`
+    ]);
+    assert.equal(await card.locator(".dot-strip-mark.is-answer").count(), 1, "l'Italia in primario");
+    assert.equal(await card.locator(".dot-strip-mark.is-aggregate").count(), 1, "l'UE-27 con il cerchio vuoto");
+    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: due punti e il tratto fra i due");
+    const ticks = (await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(text => Number.parseFloat(norm(text).replace(",", ".")));
+    const limit = must(ticks.at(-1), "il limite della scala");
+    assert.equal(ticks[0], 0, "la scala parte da zero");
+    assert.equal(ticks[1], limit / 2, "la tacca di mezzo è la metà");
+    assert.ok(limit >= italy && limit >= eu, `la scala (${String(limit)}) contiene i due punti`);
+    // Dove stanno i punti (il bordo destro di ogni valore) e il tratto fra i due, in quota della scala.
+    const geometry = await card.locator(".dot-strip").evaluate(strip => {
+      const box = strip.getBoundingClientRect();
+      const at = (selector: string): number => ((strip.querySelector(selector)?.getBoundingClientRect().right ?? 0) - box.left) / box.width;
+      const bar = strip.querySelector(".dot-strip-gap-bar")?.getBoundingClientRect();
+      return {
+        italy: at(".dot-strip-mark.is-answer"),
+        eu: at(".dot-strip-mark.is-aggregate"),
+        gapFrom: ((bar?.left ?? 0) - box.left) / box.width,
+        gapTo: ((bar?.right ?? 0) - box.left) / box.width
+      };
     });
+    assert.ok(Math.abs(geometry.italy - italy / limit) < 0.01, "il punto dell'Italia");
+    assert.ok(Math.abs(geometry.eu - eu / limit) < 0.01, "il punto dell'UE-27");
+    assert.ok(Math.abs(geometry.gapFrom - Math.min(geometry.italy, geometry.eu)) < 0.005, "il tratto comincia al punto più basso");
+    assert.ok(Math.abs(geometry.gapTo - Math.max(geometry.italy, geometry.eu)) < 0.005, "il tratto finisce al punto più alto");
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true, "il limite si vede senza aprire nulla");
     assert.match(norm(await callout.innerText()), /non solo quelle che passano dal bilancio dello Stato/);
+    await card.locator("details.card-details > summary").click();
+    assert.match(norm(await card.locator(".card-details-body").innerText()), /ESSPROS, il sistema con cui/, "ESSPROS spiegato nei dettagli");
   }
 );
 
 check(
   run,
   "PEN-37",
-  "/pensioni: domanda 2, la serie della quota sul PIL da zero, l'UE-27 tratteggiata da quando c'è, i buchi restano buchi",
+  "/pensioni: domanda 2, la serie della quota sul PIL da zero con il massimo segnato, l'UE-27 tratteggiata da quando c'è, i buchi restano buchi",
   async ({ open }) => {
     const page = await open(PEN_PATH, { width: 1280, height: 900 });
     const card = page.locator("#storia");
@@ -256,12 +281,19 @@ check(
       norm(await card.locator(".playground-answer b").innerText()),
       norm(`${FORMATS.it.two.format(must(first.italy, "primo"))} → ${FORMATS.it.two.format(must(PEN_WEIGHT.italy, "ultimo"))}%`)
     );
+    assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-history-note"));
     assert.match(norm(await card.locator(".card-callout").innerText()), /anche quando il PIL scende/);
+    assert.equal(await card.locator(".card-caption").count(), 0, "nessuna didascalia che descrive il grafico");
     await page.locator("#pensions-history-chart svg, #pensions-history-chart canvas").first().waitFor();
     const chart = await page.evaluate(readPenChart, "#pensions-history-chart");
     assert.ok(chart !== null, "il grafico c'è");
     assert.equal(chart.yMin, 0, "l'asse parte da zero");
     assert.ok(chart.dashed >= 1, "l'UE-27 tratteggiata");
+    // Il massimo della frase è scritto sul disegno, con anno e valore.
+    const peak = pensions.gdpShare.reduce((best, row) => ((row.italy ?? 0) > (best.italy ?? 0) ? row : best));
+    const peakLabel = `${String(peak.year)} · ${FORMATS.it.two.format(must(peak.italy, "massimo"))}%`;
+    const labels = (await page.locator("#pensions-history-chart svg text").allTextContents()).map(norm);
+    if (peak.year !== PEN_WEIGHT.year) assert.ok(labels.includes(peakLabel), `«${peakLabel}» sul grafico: ${labels.join(" | ")}`);
     await card.locator(".chart-panel details.card-details > summary").click();
     const rows = (await card.locator('[data-pensions-table="history"] tbody tr').allInnerTexts()).map(norm);
     assert.equal(rows.length, pensions.gdpShare.length, "una riga per anno");
@@ -277,47 +309,81 @@ check(
   }
 );
 
-check(run, "PEN-38", "/pensioni: domanda 3, categorie pubblicate leggibili, offset e precisione della fonte, mancanti nei dettagli", async ({ open }) => {
-  const page = await open(PEN_PATH, { width: 1280, height: 900 });
-  const card = page.locator("#composizione");
-  const row = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
-  const parts = SPENDING_CATEGORIES.flatMap(key => (row[key] === null ? [] : [row[key]]));
-  const covered = parts.reduce<number>((sum, value) => sum + value, 0);
-  assert.equal(norm(await card.locator(".playground-answer b").innerText()), penText("it", "pens-mix-value"));
-  assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-mix-note"));
-  assert.deepEqual((await card.locator(".bar-row:visible .bar-row-name").allInnerTexts()).map(norm), [
-    "Totale pensioni",
-    "Vecchiaia",
-    "Superstiti",
-    "Pensioni anticipate",
-    "Invalidità",
-    "Anticipo per motivi di lavoro",
-    "Anticipo per capacità lavorativa ridotta"
-  ]);
-  const amount = numberFormat("it-IT", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  assert.deepEqual((await card.locator(".bar-row:visible .bar-row-figure").allInnerTexts()).map(norm), [
-    `${amount.format(row.total / 1e9)} mld €`,
-    ...parts.map(value => `${amount.format(value / 1e9)} mld €`)
-  ]);
-  assert.doesNotMatch(
-    norm(await card.locator(".bar-rows").innerText()),
-    /\((?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|p)\)|n\.d\./,
-    "niente codici o abbreviazioni nel grafico"
-  );
-  await assertComposition(card.locator(".bar-rows"), row.total, parts);
-  const callout = norm(await card.locator(".card-callout").innerText());
-  assert.match(callout, /provvisori/, "la nota è detta in parole una volta sola");
-  assert.equal(covered, row.total, "i sei importi pubblicati riconciliano al totale; PART resta mancante");
-  await card.locator("details.card-details > summary").click();
-  assert.equal(await card.locator('[data-pensions-table="mix"] tbody tr').count(), 10, "totale, sette categorie, somma e differenza");
-  const missing = card.locator('[data-pensions-table="mix"] tbody tr', { hasText: "Pensioni parziali" });
-  assert.match(norm(await missing.innerText()), /non (?:pubblicat|disponibil)/i, "la categoria senza dato resta nei dettagli, scritta per esteso");
-});
+check(
+  run,
+  "PEN-38",
+  "/pensioni: domanda 3, le categorie pubblicate come tasselli in proporzione sotto il totale, i mancanti e gli importi completi nei dettagli",
+  async ({ open }) => {
+    const page = await open(PEN_PATH, { width: 1280, height: 900 });
+    const card = page.locator("#composizione");
+    const row = must(pensions.expenditure.at(-1), "ultimo anno della spesa");
+    const parts = SPENDING_CATEGORIES.flatMap(key => (row[key] === null ? [] : [row[key]])).sort((left, right) => right - left);
+    const covered = parts.reduce<number>((sum, value) => sum + value, 0);
+    const lead = must(parts[0], "la categoria più grande");
+    const money = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} mld €`;
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.one.format((lead / row.total) * 100)}%`);
+    assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-mix-note"));
+    assert.match(penText("it", "pens-mix-note"), /Quota calcolata dal portale\.$/);
+    assert.equal(norm(await card.locator(".treemap-total").innerText()), `Totale pensioni ${money(row.total)}`, "il totale sta sopra i tasselli");
+    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: tasselli");
+    // I tasselli che si vedono: nome e importo dello snapshot, il più grande in primario.
+    const tiles = card.locator(".treemap-tile:visible");
+    const shown = await tiles.evaluateAll(nodes =>
+      nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return {
+          name: node.querySelector(".treemap-name")?.textContent ?? "",
+          figure: (node.querySelector(".treemap-figure")?.textContent ?? "").replace(/\s+/g, " "),
+          area: box.width * box.height,
+          answer: node.classList.contains("is-answer")
+        };
+      })
+    );
+    assert.deepEqual(
+      shown.map(tile => tile.name),
+      ["Vecchiaia", "Superstiti", "Pensioni anticipate", "Invalidità", "Altre voci"]
+    );
+    assert.deepEqual(
+      shown.map(tile => tile.answer),
+      [true, false, false, false, false],
+      "solo il tassello più grande in primario"
+    );
+    const values = [...parts.slice(0, 4), parts.slice(4).reduce((sum, value) => sum + value, 0)];
+    assert.deepEqual(
+      shown.map(tile => tile.figure),
+      values.map(money)
+    );
+    // L'area di ogni tassello è la sua parte del totale (il riquadro intero): entro un punto.
+    const whole = await card.locator(".treemap").evaluate(node => node.getBoundingClientRect().width * node.getBoundingClientRect().height);
+    shown.forEach((tile, index) => {
+      const share = must(values[index], "importo") / row.total;
+      assert.ok(Math.abs(tile.area / whole - share) < 0.01, `${tile.name}: area ${(tile.area / whole).toFixed(3)}, quota ${share.toFixed(3)}`);
+    });
+    assert.doesNotMatch(
+      norm(await card.locator(".treemap").innerText()),
+      /\((?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|p)\)|n\.d\./,
+      "niente codici o abbreviazioni nel disegno"
+    );
+    assert.match(
+      norm(await card.locator(".treemap-key").innerText()),
+      /^La fascia più sottile, in fondo: Altre voci, /,
+      "il tassello senza nome è detto sotto il disegno"
+    );
+    const callout = norm(await card.locator(".card-callout").innerText());
+    assert.match(callout, /provvisori/, "la nota è detta in parole una volta sola");
+    assert.equal(covered, row.total, "i sei importi pubblicati riconciliano al totale; PART resta mancante");
+    await card.locator("details.card-details > summary").click();
+    assert.equal(await card.locator('[data-pensions-table="mix"] tbody tr').count(), 10, "totale, sette categorie, somma e differenza");
+    const missing = card.locator('[data-pensions-table="mix"] tbody tr', { hasText: "Pensioni parziali" });
+    assert.match(norm(await missing.innerText()), /non (?:pubblicat|disponibil)/i, "la categoria senza dato resta nei dettagli, scritta per esteso");
+    assert.match(norm(await card.locator(".card-details-body").innerText()), /Le 6 categorie disponibili sommano il totale/, "la somma è detta nei dettagli");
+  }
+);
 
 check(
   run,
   "PEN-39",
-  "/pensioni: domanda 4, beneficiari per 100 occupati di Italia, Francia, Germania e Spagna nello stesso anno, i limiti visibili, nessun totale UE",
+  "/pensioni: domanda 4, beneficiari per 100 occupati di Italia, Francia, Germania e Spagna come quadrati che si contano, i limiti dichiarati, nessun totale UE",
   async ({ open }) => {
     const page = await open(PEN_PATH, { width: 1280, height: 900 });
     const card = page.locator("#persone");
@@ -328,32 +394,72 @@ check(
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), FORMATS.it.one.format(italy.value));
     assert.match(norm(await card.locator(".playground-answer span").innerText()), new RegExp(`${String(PEN_PEOPLE.year)}$`));
     const names = { IT: "Italia", FR: "Francia", DE: "Germania", ES: "Spagna" } as const;
+    const countries = card.locator(".unit-block:not(.is-reference)");
     assert.deepEqual(
-      (await card.locator(".bar-row-name").allInnerTexts()).map(norm),
+      (await countries.locator(".unit-name").allInnerTexts()).map(norm),
       PEN_PEOPLE.rows.map(row => (row.geo === "IT" || row.geo === "FR" || row.geo === "DE" || row.geo === "ES" ? names[row.geo] : row.geo))
     );
     assert.deepEqual(
-      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
+      (await countries.locator(".unit-figure").allInnerTexts()).map(norm),
       PEN_PEOPLE.rows.map(row => FORMATS.it.one.format(row.value))
     );
-    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "solo l'Italia in primario");
-    assert.doesNotMatch(norm(await card.locator(".bar-rows").innerText()), /UE/, "nessun totale UE fra le righe");
+    assert.equal(await card.locator(".unit-block.is-answer").count(), 1, "solo l'Italia in primario");
+    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: quadrati");
+    // Il primo blocco sono i 100 occupati, a quadrati vuoti; negli altri i quadrati pieni sono il
+    // rapporto arrotondato all'unità: la somma delle righe, in venticinquesimi del blocco.
+    assert.equal(norm(await card.locator(".unit-block.is-reference .unit-figure").innerText()), "100");
+    const squares = await card.locator(".unit-block").evaluateAll(blocks =>
+      blocks.map(block => {
+        const grid = block.querySelector(".unit-grid")?.getBoundingClientRect().width ?? 0;
+        return [...block.querySelectorAll(".unit-row")].reduce((sum, row) => sum + Math.round((row.getBoundingClientRect().width / grid) * 25), 0);
+      })
+    );
+    assert.deepEqual(squares, [100, ...PEN_PEOPLE.rows.map(row => Math.round(row.value))], "100 occupati, poi i beneficiari di ogni paese");
+    assert.doesNotMatch(norm(await card.locator(".unit-blocks").innerText()), /UE/, "nessun totale UE fra i blocchi");
+    assert.match(norm(await card.locator(".unit-key").innerText()), /quadrato pieno è un beneficiario/, "la chiave del disegno");
     const callout = card.locator(".card-callout");
     assert.equal(await callout.isVisible(), true);
-    const text = norm(await callout.innerText());
-    for (const rule of [
-      /31 dicembre/,
-      /all’estero/,
-      /media dei quattro trimestri/,
-      /Il totale UE non è usato come riferimento/,
-      /Note di Eurostat per il \d{4}/
-    ])
-      assert.match(text, rule, text);
+    assert.match(norm(await callout.innerText()), /^Note di Eurostat per il \d{4}/, "le note di Eurostat dell'anno si leggono senza aprire nulla");
     assert.match(norm(await card.locator(".playground-answer small").innerText()), /non dice chi finanzia le pensioni/);
     await card.locator("article > details.card-details > summary").click();
+    const details = norm(await card.locator("article > details.card-details .card-details-body").innerText());
+    for (const rule of [/31 dicembre/, /all’estero/, /media dei quattro trimestri/, /Il totale UE non è usato come riferimento/, /arrotondati all’unità/])
+      assert.match(details, rule, details);
     assert.equal(await card.locator('[data-pensions-table="people"] tbody tr').count(), 4, "i quattro paesi");
   }
 );
+
+// I disegni sotto il primo schermo entrano quando arrivano in vista, una volta sola; con «riduci
+// movimento» sono fermi e finiti dall'inizio (AGENTS.md, principio 11).
+check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo scorrimento, e con «riduci movimento» sono già finiti", async ({ open }) => {
+  const page = await open(PEN_PATH, { width: 390, height: 844 });
+  const states = (): Promise<readonly (string | null)[]> =>
+    page.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal")));
+  assert.deepEqual(await states(), ["pending", "pending", "pending"], "linea, tasselli e quadrati aspettano fuori dallo schermo");
+  assert.equal(await page.locator("#peso .dot-strip").isVisible(), true, "il primo disegno, in vista, non aspetta");
+  const hidden = await page.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath);
+  assert.notEqual(hidden, "none", "in attesa il tassello è ritagliato, non tolto dalla pagina");
+  const before = await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height);
+  await page.locator(".treemap").scrollIntoViewIfNeeded();
+  await page.locator('.treemap[data-reveal="in"]').waitFor();
+  await settle(page);
+  assert.equal(await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
+  assert.match(
+    await page.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath),
+    /^inset\(0px(?: 0(?:px|%)){0,3}\)$/,
+    "finita l'entrata il tassello è intero"
+  );
+  await page.locator(".unit-blocks").scrollIntoViewIfNeeded();
+  await page.locator('.unit-blocks[data-reveal="in"]').waitFor();
+  const calm = await open(PEN_PATH, { width: 390, height: 844, reducedMotion: "reduce" });
+  assert.deepEqual(
+    await calm.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
+    ["", "", ""],
+    "con «riduci movimento» nessun disegno aspetta"
+  );
+  assert.equal(await calm.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath), "none");
+  assert.equal(await calm.locator(".dot-strip-gap-bar").evaluate(node => getComputedStyle(node).animationName), "none");
+});
 
 check(
   run,

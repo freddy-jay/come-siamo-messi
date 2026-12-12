@@ -430,6 +430,9 @@
   --on-selected: var(--on-primary); /* su --selected 17,40:1: la stessa cosa sopra il colore della
                                        selezione, che è --ink. Ha un nome suo perché i due
                                        riempimenti sono due, e nel tema scuro restano due */
+  --on-aggregate: var(--on-primary); /* il testo dentro un tassello grigio (--aggregate-grey, i tasselli
+                                        di contesto di /pensioni): bianco su gray-32 nel tema chiaro,
+                                        gray-10 su gray-64 in quello scuro, dove segue --on-primary */
   --stack-1-text: var(--on-primary); /* su --stack-1 10,27:1 */
   --stack-2-text: var(--on-primary); /* su --stack-2  5,57:1 */
   --stack-3-text: var(--ink);        /* su --stack-3  5,33:1: il gradino chiaro vuole inchiostro scuro */
@@ -2702,6 +2705,112 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-scale .chart-axis-title { grid-column: 1 / -1; }
 .gap-scale .gap-scale-ticks { grid-column: 2; }
 .gap-rows-named .gap-scale .gap-scale-ticks { grid-column: 1; }
+
+/* ------------------------------------------------------------------ forme oltre la barra
+   Primo prototipo di «Il dato parla da sé» (AGENTS.md, principio 11), su /pensioni dal 12 dicembre
+   2026: tre disegni in HTML, scritti nella pagina da scripts/build-leads.ts come le barre. Posizioni,
+   larghezze e altezze sono dati (data-lead-width, data-lead-height); il colore segue la regola di
+   sempre: la risposta nel primario, il contesto in grigio. */
+
+/* Due valori sulla stessa scala da zero: un punto per ciascuno e, fra i due, il tratto che è la
+   risposta (la distanza). L'elemento di ogni valore è largo quanto il valore: il punto sta sul suo
+   bordo destro, il nome e la cifra finiscono lì, sopra il binario per la risposta e sotto per il
+   riferimento, così non si toccano mai. Il riferimento è un cerchio vuoto: un aggregato, non un
+   paese in più. */
+.dot-strip { position: relative; height: 84px; margin-top: 16px; }
+.dot-strip::before, .dot-strip-gap { position: absolute; top: 35px; right: 0; left: 0; height: var(--chart-list-bar); }
+.dot-strip::before { content: ""; border-radius: 0 var(--radius) var(--radius) 0; background: var(--track-fill); }
+.dot-strip-gap { display: flex; }
+.dot-strip-gap > span { flex: none; display: block; }
+.dot-strip-gap-bar { background: var(--primary); }
+.dot-strip-marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.dot-strip-mark { position: absolute; top: 0; bottom: 0; left: 0; }
+.dot-strip-mark::after { content: ""; position: absolute; top: 32px; right: -10px; width: 20px; height: 20px; border: 3px solid var(--surface-soft); border-radius: var(--radius-round); background: var(--primary); }
+.dot-strip-mark.is-aggregate::after { border-color: var(--aggregate-grey); background: var(--surface-soft); }
+.dot-strip-label { position: absolute; right: 0; display: flex; align-items: baseline; gap: 6px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+.dot-strip-mark.is-answer > .dot-strip-label { top: 0; }
+.dot-strip-mark.is-aggregate > .dot-strip-label { bottom: 0; }
+.dot-strip-name { font-weight: 700; }
+.dot-strip-label > b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* La scala sotto: tre tacche in tre parti uguali, così quella di mezzo sta davvero a metà. */
+.dot-strip-scale { margin-top: 0; }
+.dot-strip-scale .bar-scale > span { flex: 1; }
+.dot-strip-scale .bar-scale > span:nth-child(2) { text-align: center; }
+.dot-strip-scale .bar-scale > span:last-child { text-align: right; }
+.dot-strip-scale > .chart-axis-title { margin: 6px 0 0; }
+/* All'apertura il tratto si scopre dal riferimento alla risposta, poi compare il punto della risposta:
+   prima da dove si parte, poi la distanza. Le scritte non si muovono. */
+@keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
+.dot-strip-gap-bar { animation: bar-reveal .6s var(--ease-out) .2s both; }
+.dot-strip-mark.is-answer::after { animation: mark-in .3s ease-out .6s both; }
+@media (prefers-reduced-motion: reduce) {
+  .dot-strip-gap-bar, .dot-strip-mark.is-answer::after { animation: none; }
+}
+
+/* Parti di un totale come tasselli: il riquadro intero è il totale (scritto sopra), il tassello più
+   grande a sinistra è largo quanto la sua parte, gli altri in colonna a destra sono alti quanto la
+   loro parte di quello che resta. L'area è il dato, quindi nessun tassello ha un'altezza minima: chi è
+   troppo basso per il suo nome (.is-unnamed) lo lascia alla riga sotto il disegno, e chi usa un
+   lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda. */
+.treemap-total { max-width: 880px; margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.treemap-total > span { font-weight: 700; }
+.treemap-total > b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.treemap { max-width: 880px; height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
+.treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; background: var(--aggregate-grey); color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
+.treemap-tile.is-answer { flex: none; padding: 12px; background: var(--primary); color: var(--on-primary); font-size: 14px; line-height: 20px; }
+.treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
+.treemap-side > .treemap-tile { flex: none; }
+.treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
+.treemap-name { font-weight: 700; }
+.treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.treemap-tile.is-unnamed { padding: 0; }
+.treemap-tile.is-unnamed > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.treemap-key { max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+.treemap-key:empty { display: none; }
+@media (min-width: 768px) {
+  .treemap { height: 360px; }
+  .treemap-tile { padding: 8px 12px; font-size: 14px; line-height: 20px; }
+}
+
+/* Persone che si contano: ogni blocco è un riquadro di 25 colonne per 4 righe, cioè 100 posti. Il
+   primo blocco, a quadrati vuoti, sono i 100 occupati; negli altri i quadrati pieni sono i
+   beneficiari di ogni paese, riempiti per colonne: la lunghezza del blocco cresce con il rapporto, e
+   i quadrati si possono contare. Ogni riga è un elemento largo quanto i suoi quadrati (4% l'uno) e
+   li disegna con un motivo che si ripete ogni 4% del blocco (4cqw), lo stacco prima e il quadrato
+   dopo, così una riga non finisce mai con l'inizio del quadrato seguente; dove le unità del contenitore
+   non ci sono il passo è fisso e l'ultimo quadrato può restare tagliato. Tutti i blocchi hanno la
+   stessa larghezza, quindi lo stesso quadrato. */
+.unit-blocks { margin: 16px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 32px; }
+.unit-block { min-width: 0; max-width: 360px; }
+.unit-head { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.unit-name { font-weight: 700; }
+.unit-figure { font-weight: 600; font-variant-numeric: tabular-nums; }
+.unit-grid { display: block; container-type: inline-size; }
+.unit-row { width: 100%; height: 8px; margin-bottom: 2px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 10px 100% repeat-x; }
+.unit-block.is-answer .unit-row { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
+.unit-block.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 10px calc(100% - 3px), 10px 100%; }
+@supports (width: 1cqw) {
+  .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
+  .unit-block.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
+}
+.unit-key { max-width: var(--measure); margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+
+/* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
+   quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
+   disegno finito è già nella pagina: qui si scopre con un ritaglio da sinistra, una volta, senza
+   spostare nulla (la misura non cambia: la lunghezza e l'area sono il dato). Le regole valgono solo a
+   schermo e senza «riduci movimento»: in stampa, e per chi ha chiesto meno movimento, anche un
+   "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
+   tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] :is(.treemap-tile, .unit-row), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] :is(.treemap-tile, .unit-row), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  .stage-echart[data-reveal="in"] { animation-duration: .9s; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-row { animation-delay: 120ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-row { animation-delay: 200ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-row { animation-delay: 280ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4), [data-reveal="in"] .unit-block:nth-child(5) .unit-row { animation-delay: 360ms; }
+}
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su

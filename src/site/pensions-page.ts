@@ -1,7 +1,8 @@
-// /pensioni sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, barre e classi le scrive
+// /pensioni sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, disegni e classi li scrive
 // scripts/build-leads.ts da src/site/pensions-model.ts, e i dettagli si aprono da soli (<details>).
-// Qui resta quello che ha bisogno del browser: il grafico a linee della quota sul PIL (Italia e UE-27),
-// le quattro tabelle dei dettagli e la riscrittura delle frasi dallo snapshot arrivato. I valori sono
+// Qui resta quello che ha bisogno del browser: il grafico a linee della quota sul PIL (Italia e UE-27)
+// con il suo massimo segnato, le quattro tabelle dei dettagli, la riscrittura delle frasi dallo
+// snapshot arrivato e i disegni che si scoprono allo scorrimento (src/site/reveal.ts). I valori sono
 // di Eurostat; somme, resti, quote e beneficiari per 100 occupati sono calcoli del portale, e la pagina
 // lo dice dove li mostra.
 
@@ -14,6 +15,10 @@ import {
   chartLine,
   chartName,
   chartTooltip,
+  labelAlign,
+  markedPoint,
+  pickedLabel,
+  pointSize,
   seriesScale,
   valueAxis,
   type ValueAxisFormat,
@@ -22,8 +27,10 @@ import {
 } from "./chart-theme.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
 import {
+  historyFigures,
   historyPanel,
   pensionsClasses,
+  pensionsHeights,
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
@@ -31,6 +38,7 @@ import {
   type PensionsLine,
   type PensionsTable
 } from "./pensions-model.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { PensionsSnapshot, PlaygroundController } from "./types.ts";
@@ -41,6 +49,7 @@ import type { PensionsSnapshot, PlaygroundController } from "./types.ts";
 function renderTexts(data: PensionsSnapshot): void {
   const texts = pensionsTexts(t, LOCALE_TAG, data);
   const widths = pensionsWidths(data);
+  const heights = pensionsHeights(data);
   const classes = pensionsClasses(data);
   for (const node of document.querySelectorAll("main [data-lead]")) {
     if (!(node instanceof HTMLElement)) continue;
@@ -51,6 +60,11 @@ function renderTexts(data: PensionsSnapshot): void {
     if (!(node instanceof HTMLElement)) continue;
     const width = widths?.[node.dataset["leadWidth"] ?? ""];
     if (width !== undefined) node.style.width = width;
+  }
+  for (const node of document.querySelectorAll("main [data-lead-height]")) {
+    if (!(node instanceof HTMLElement)) continue;
+    const height = heights?.[node.dataset["leadHeight"] ?? ""];
+    if (height !== undefined) node.style.height = height;
   }
   for (const node of document.querySelectorAll("main [data-lead-class]")) {
     if (!(node instanceof HTMLElement)) continue;
@@ -88,10 +102,21 @@ function renderTables(data: PensionsSnapshot): void {
   }
 }
 
+// Il punto segnato sulla linea dell'Italia: l'anno con la quota più alta, con anno e valore scritti
+// sopra, così la cifra della frase si trova sul disegno senza toccare nulla.
+interface PeakMark {
+  readonly index: number;
+  readonly value: number;
+  readonly text: string;
+  // Dove sta lungo l'asse, da 0 a 1: l'etichetta si allinea verso il centro vicino ai bordi.
+  readonly at: number;
+}
+
 interface PanelLine {
   readonly line: PensionsLine;
   readonly name: string;
   readonly focus: boolean;
+  readonly peak: PeakMark | null;
 }
 
 // La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
@@ -128,7 +153,22 @@ function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
     ...(index === parts.length - 1
       ? {
           endLabel: { show: true, distance: 6, formatter: spec.name, ...chartName(theme, spec.focus, spec.focus ? theme.ink : theme.muted) },
-          labelLayout: { moveOverlap: "shiftY" }
+          labelLayout: { moveOverlap: "shiftY" },
+          ...(spec.peak === null
+            ? {}
+            : {
+                markPoint: {
+                  data: [
+                    {
+                      coord: [spec.peak.index, spec.peak.value] as const,
+                      symbol: "circle",
+                      symbolSize: pointSize(theme, "focus"),
+                      itemStyle: markedPoint(theme, color),
+                      label: pickedLabel(theme, spec.peak.text, labelAlign(spec.peak.at))
+                    }
+                  ]
+                }
+              })
         }
       : {})
   }));
@@ -149,10 +189,27 @@ function drawHistory(node: HTMLElement, data: PensionsSnapshot, redraw: () => vo
   const theme = siteTheme();
   const words = pensionsWords(t, LOCALE_TAG);
   const panel = historyPanel(data);
-  const lines: readonly PanelLine[] = panel.lines.map(line => ({ line, name: line.id === "IT" ? t`Italia` : t`UE-27`, focus: line.id === "IT" }));
   const axis: ValueAxisFormat = { unit: t`% del PIL`, tick: value => words.tick.format(value), value: value => words.percent(value) };
   const years = panel.years;
   const last = years.length - 1;
+  // Il massimo si segna se non è l'ultimo anno: lì c'è già il nome della linea.
+  const figures = historyFigures(data);
+  const peakIndex = figures === null || figures.peak.year === figures.last.year ? -1 : years.indexOf(figures.peak.year);
+  const peak: PeakMark | null =
+    figures === null || peakIndex < 0
+      ? null
+      : {
+          index: peakIndex,
+          value: figures.peak.value,
+          text: `${String(figures.peak.year)} · ${words.percent(figures.peak.value)}`,
+          at: peakIndex / Math.max(1, last)
+        };
+  const lines: readonly PanelLine[] = panel.lines.map(line => ({
+    line,
+    name: line.id === "IT" ? t`Italia` : t`UE-27`,
+    focus: line.id === "IT",
+    peak: line.id === "IT" ? peak : null
+  }));
   const right = endLabelRoom(lines.map(item => item.name));
   const plot = {
     width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
@@ -228,7 +285,9 @@ export function createPensionsController(data: PensionsSnapshot): PlaygroundCont
       renderChart(data);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      // Le righe e i dettagli sono <details>: si aprono da soli. I disegni sotto il primo schermo si
+      // scoprono quando arrivano in vista, una volta sola.
+      bindReveals(document);
     }
   };
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEADS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
+import { LEADS, LEAD_HEIGHTS, LEAD_WIDTHS, leadContext, withLeads } from "../scripts/build-leads.ts";
 import { debtHoldersFigure, moneyFormatters } from "../src/site/leads.ts";
 import { pageLanguage, sitePages } from "../scripts/build-preloads.ts";
 
@@ -42,6 +42,33 @@ void test("ogni larghezza dichiarata in LEAD_WIDTHS è usata in italiano e in in
       pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
       `data-lead-width="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
     );
+  }
+});
+
+// Le altezze che sono un dato (i tasselli in colonna di /pensioni) seguono la stessa strada delle
+// larghezze: scritte dallo script, confrontate dal primo test, e uno stile mancante ferma lo script.
+void test("ogni altezza dichiarata in LEAD_HEIGHTS è usata nelle due lingue, e una scritta a mano viene riscritta", () => {
+  assert.ok(Object.keys(LEAD_HEIGHTS).length >= 4, "i tasselli in colonna di /pensioni");
+  for (const name of Object.keys(LEAD_HEIGHTS)) {
+    const pages = sitePages().filter(page => readPage(page).includes(`data-lead-height="${name}" style="height:`));
+    assert.ok(
+      pages.some(page => pageLanguage(page) === "it") && pages.some(page => pageLanguage(page) === "en"),
+      `data-lead-height="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
+    );
+  }
+  for (const page of ["pensioni.html", "en/pensioni.html"]) {
+    const html = readPage(page);
+    const lang = pageLanguage(page);
+    const height = /data-lead-height="pens-mix-side-1" style="height:([\d.]+)%"/.exec(html)?.[1];
+    assert.ok(height, `${page}: l'altezza del primo tassello della colonna`);
+    const written = `data-lead-height="pens-mix-side-1" style="height:${height}%"`;
+    assert.equal(
+      withLeads(html.replace(written, 'data-lead-height="pens-mix-side-1" style="height:1%"'), lang),
+      html,
+      `${page}: l'altezza torna quella dello snapshot`
+    );
+    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="pens-mix-side-1"'), lang), /data-lead-height senza style/);
+    assert.throws(() => withLeads(html.replace('data-lead-height="pens-mix-side-1"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
   }
 });
 

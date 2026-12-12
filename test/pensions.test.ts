@@ -24,15 +24,21 @@ import {
   type Translate
 } from "../src/site/types.ts";
 import {
+  MIX_SIDE_TILES,
+  UNIT_COLUMNS,
+  UNIT_ROWS,
   fundingFigures,
   historyFigures,
   mixFigures,
+  mixTiles,
   peopleFigures,
   peopleFlagNote,
   pensionsClasses,
+  pensionsHeights,
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
+  unitRows,
   weightFigures
 } from "../src/site/pensions-model.ts";
 import { translator } from "../src/site/leads.ts";
@@ -282,23 +288,55 @@ void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno
   );
   const texts = must(pensionsTexts(IT, "it-IT", data), "le scritte");
   assert.equal(texts["pens-people-value"], "68,3");
-  assert.equal(
-    texts["pens-people-note"],
-    "Il rapporto è 73,3 in Francia, 57,7 in Germania e 48,7 in Spagna. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni."
-  );
-  // Flag e non residenti detti nella pagina; il totale UE non è un riferimento; nessun finanziamento.
-  const callout = must(texts["pens-people-callout"], "il riquadro");
-  assert.match(callout, /31 dicembre/);
-  assert.match(callout, /all’estero/);
-  assert.match(callout, /Il totale UE non è usato come riferimento/);
+  // Una frase sola accanto alla cifra: il rapporto è un calcolo del portale e non parla di finanziamento.
+  assert.equal(texts["pens-people-note"], "Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.");
+  // L'avvertenza che resta in vista sono le note di Eurostat dell'anno: senza, il confronto fra paesi
+  // sembrerebbe fra dati omogenei. Le definizioni dei due conteggi stanno nei dettagli della pagina.
   assert.equal(
     peopleFlagNote(IT, "it-IT", people),
     "Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato."
   );
+  assert.equal(texts["pens-people-callout"], peopleFlagNote(IT, "it-IT", people));
   assert.deepEqual(
     [1, 2, 3, 4].map(index => must(pensionsClasses(data), "le classi")[`pens-people-${String(index)}`]),
-    ["bar-row-bar is-context", "bar-row-bar is-answer", "bar-row-bar is-context", "bar-row-bar is-context"]
+    ["unit-block is-context", "unit-block is-answer", "unit-block is-context", "unit-block is-context"]
   );
+  // I quadrati: il rapporto arrotondato all'unità, riempito per colonne su 25 colonne da 4 (100 posti).
+  // 73 → 19, 18, 18, 18 quadrati per riga; 68 → 17 per riga; 58 → 15, 15, 14, 14; 49 → 13, 12, 12, 12.
+  const widths = must(pensionsWidths(data), "le larghezze");
+  const cells = (index: number): number[] =>
+    [1, 2, 3, 4].map(
+      row => Math.round((Number.parseFloat(must(widths[`pens-people-${String(index)}-row-${String(row)}`], "riga")) / 100) * UNIT_COLUMNS * 1e6) / 1e6
+    );
+  assert.deepEqual([1, 2, 3, 4].map(cells), [
+    [19, 18, 18, 18],
+    [17, 17, 17, 17],
+    [15, 15, 14, 14],
+    [13, 12, 12, 12]
+  ]);
+});
+
+// I quadrati di un blocco sono persone contate: tanti quanti il rapporto arrotondato, mai di più dei
+// posti del riquadro. Oltre i 100 la pagina non taglia in silenzio: il disegno non si scrive.
+void test("unitRows riempie per colonne e si ferma oltre i 100 posti del riquadro", () => {
+  assert.equal(UNIT_COLUMNS * UNIT_ROWS, 100);
+  for (const value of [0, 0.4, 1, 48.7, 57.7, 68.3, 73.3, 99.5, 100]) {
+    const rows = must(unitRows(value), String(value));
+    assert.equal(rows.length, UNIT_ROWS);
+    assert.equal(
+      rows.reduce((sum, count) => sum + count, 0),
+      Math.round(value),
+      `${String(value)}: tanti quadrati quanti beneficiari`
+    );
+    assert.ok(Math.max(...rows) - Math.min(...rows) <= 1, "le righe differiscono al più di un quadrato");
+    assert.deepEqual(
+      rows,
+      [...rows].sort((left, right) => right - left),
+      "le righe più lunghe in alto"
+    );
+  }
+  assert.equal(unitRows(100.6), null);
+  assert.equal(unitRows(Number.NaN), null);
 });
 
 // Ogni cifra si ricalcola qui dallo snapshot, per un'altra strada, e si confronta con quella che la
@@ -335,6 +373,30 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   assert.equal(mix.values.partial, null, "la coincidenza della somma non trasforma PART in zero");
   assert.match(must(texts["pens-mix-missing-note"], "la nota nei dettagli"), /Dato non disponibile: Pensioni parziali/);
   assert.match(must(texts["pens-mix-callout"], "i flag"), /provvisorio/);
+  assert.match(must(texts["pens-mix-sum-note"], "la somma nei dettagli"), /Le 6 categorie disponibili sommano il totale/);
+  // I tasselli: il più grande è la categoria più grande, e tutti insieme sono la somma pubblicata; la
+  // quota scritta come risposta è la sua parte del totale ufficiale, detta calcolo del portale.
+  const tiles = must(mixTiles(mix), "i tasselli");
+  assert.deepEqual(tiles.lead.categories, ["oldAge"]);
+  assert.equal(tiles.lead.value + tiles.side.reduce((sum, tile) => sum + tile.value, 0), mix.covered, "nessun importo perso o contato due volte");
+  assert.ok(tiles.side.length <= MIX_SIDE_TILES);
+  assert.ok(!tiles.side.some(tile => tile.categories.includes("partial")), "una categoria non pubblicata non ha tassello");
+  assert.equal(texts["pens-mix-value"], `${((must(mix.values.oldAge, "vecchiaia") / mix.total) * 100).toFixed(1).replace(".", ",")}%`);
+  assert.match(must(texts["pens-mix-note"], "la frase"), /Quota calcolata dal portale\.$/);
+  const heights = must(pensionsHeights(data), "le altezze");
+  const column = Object.values(heights).reduce((sum, height) => sum + Number.parseFloat(height), 0);
+  assert.ok(Math.abs(column - 100) < 0.5, `le altezze della colonna fanno 100: ${String(column)}`);
+  // La distanza della prima domanda: il tratto comincia al punto più basso e arriva al più alto.
+  const drawn = must(pensionsWidths(data), "le larghezze");
+  const at = (key: string): number => Number.parseFloat(must(drawn[key], key));
+  assert.equal(at("pens-weight-gap-start"), Math.min(at("pens-weight-it"), at("pens-weight-eu")));
+  assert.ok(Math.abs(at("pens-weight-gap-start") + at("pens-weight-gap") - Math.max(at("pens-weight-it"), at("pens-weight-eu"))) < 0.05);
+  assert.match(
+    must(texts["pens-weight-note"], "la distanza"),
+    new RegExp(
+      `^Il tratto pieno è la distanza dall’UE-27: ${(weight.italy - weight.eu).toFixed(2).replace(".", ",")}\u00a0punti percentuali in più \\(calcolo del portale\\)\\.$`
+    )
+  );
 
   const people = must(peopleFigures(data), "il confronto fra paesi");
   for (const row of people.rows) {
@@ -352,7 +414,7 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   // Nessuna causa: le frasi dicono che cosa fanno i dati.
   for (const [key, text] of Object.entries(texts)) assert.doesNotMatch(text, /perché|a causa|per colpa|grazie a|covid|pandemi|crisi|riforma/i, key);
   // Le larghezze stanno fra 0 e 100.
-  for (const [key, width] of Object.entries(must(pensionsWidths(data), "le larghezze"))) {
+  for (const [key, width] of [...Object.entries(must(pensionsWidths(data), "le larghezze")), ...Object.entries(heights)]) {
     const value = Number.parseFloat(width);
     assert.ok(value >= 0 && value <= 100, `${key}: ${width}`);
   }
@@ -368,7 +430,11 @@ void test("in inglese le scritte sono tradotte, con le stesse cifre", async () =
   const english = must(pensionsTexts(ENGLISH, "en-GB", data), "the texts");
   assert.deepEqual(Object.keys(english), Object.keys(italian));
   assert.match(must(english["pens-lead"], "lead"), /^In \d{4} pension spending is \d+\.\d\d% of GDP in Italy, against \d+\.\d\d% in the EU-27/);
-  assert.match(must(english["pens-history-note"], "history"), /^In Italy the share goes from \d+\.\d\d% of GDP in \d{4} to \d+\.\d\d% in \d{4}\./);
+  assert.match(must(english["pens-history-note"], "history"), /^The peak was in \d{4}: \d+\.\d\d%\. Since \d{4}, the first EU-27 figure, Italy has /);
+  assert.match(
+    must(english["pens-weight-note"], "gap"),
+    /^The solid stretch is the distance from the EU-27: \d+\.\d\d\u00a0percentage points (?:more|less) \(a portal calculation\)\.$/
+  );
 });
 
 void test("lo snapshot locale è coerente e dichiarato come fonte esterna a BDAP", async () => {
@@ -445,7 +511,28 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     );
     assert.equal(html.split('class="thread-question"').length - 1, 4, `${page}: quattro domande`);
     assert.doesNotMatch(html, /analysis-card-dark/, `${page}: nessuna scheda scura`);
+    // «Il dato parla da sé» (AGENTS.md, principio 11): una forma diversa per ogni domanda, nell'ordine,
+    // e nessuna barra orizzontale nelle quattro domande (restano solo in «Altre domande»).
+    const thread = html.slice(html.indexOf('id="peso"'), html.indexOf('id="pensioni-altre"'));
+    const forms = ['class="dot-strip"', 'id="pensions-history-chart"', 'class="treemap"', 'class="unit-blocks"'].map(mark => thread.indexOf(mark));
+    assert.ok(!forms.includes(-1), `${page}: due punti su una scala, una linea, tasselli, quadrati`);
+    assert.deepEqual(
+      forms,
+      [...forms].sort((left, right) => left - right),
+      `${page}: le quattro forme nell'ordine delle domande`
+    );
+    assert.doesNotMatch(thread, /class="bar-row/, `${page}: nessuna barra orizzontale nelle quattro domande`);
+    // In ogni scheda una sola avvertenza in vista, e nessuna didascalia che descrive il grafico.
+    assert.equal(thread.split('class="card-callout"').length - 1, 4, `${page}: un'avvertenza per scheda`);
+    assert.doesNotMatch(thread, /class="card-caption"/, `${page}: nessuna didascalia sotto i grafici`);
+    // I disegni sotto il primo schermo entrano allo scorrimento: la linea, i tasselli, i quadrati.
+    assert.equal(thread.split(" data-reveal ").length - 1, 3, `${page}: tre disegni con data-reveal`);
   }
+  // Le definizioni dei due conteggi restano nella pagina, nei dettagli della quarta domanda.
+  const italian = await readFile(new URL("../public/pensioni.html", import.meta.url), "utf8");
+  const people = italian.slice(italian.indexOf('id="persone"'), italian.indexOf('id="pensioni-altre"'));
+  for (const rule of [/31 dicembre/, /all’estero/, /media dei quattro trimestri/, /Il totale UE non è usato come riferimento/, /arrotondati all’unità/])
+    assert.match(people, rule);
 });
 
 // Come per il debito: gli asset restano locali, ma la citazione deve poter puntare alla fonte
@@ -489,7 +576,7 @@ void test("la composizione conserva le sette categorie, gli zeri pubblicati e i 
   assert.equal(data.expenditure.at(-1)?.flags?.["total"], undefined);
 });
 
-void test("componenti positive delle pensioni e del finanziamento proseguono dal totale sulla stessa scala", async () => {
+void test("i tasselli della composizione seguono gli importi pubblicati, e il finanziamento prosegue dal totale", async () => {
   const data = await readPensionsSnapshot();
   const example: PensionsSnapshot = {
     ...data,
@@ -509,17 +596,62 @@ void test("componenti positive delle pensioni e del finanziamento proseguono dal
     receipts: [{ year: 2024, total: 100, contributions: 45, generalGovernment: 50, other: 5 }]
   };
   const widths = must(pensionsWidths(example), "larghezze");
-  assert.equal(widths["pens-mix-total"], "100%");
-  assert.equal(widths["pens-mix-1"], "40%");
-  assert.equal(widths["pens-mix-gap-1"], "60%");
-  assert.equal(widths["pens-mix-gap-2"], "40%");
-  assert.equal(widths["pens-mix-7"], "0%");
+  const heights = must(pensionsHeights(example), "altezze");
+  const classes = must(pensionsClasses(example), "classi");
+  const texts = must(pensionsTexts(IT, "it-IT", example), "testi");
+  // Il tassello più grande è largo quanto la sua parte del totale; la colonna si divide quello che resta
+  // (60): 20, 15 e 10 hanno il loro tassello, le ultime due categorie (10 + 5) stanno in «Altre voci».
+  assert.equal(widths["pens-mix-lead"], "40%");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => heights[`pens-mix-side-${String(index)}`]),
+    ["33.3%", "25%", "16.7%", "25%"]
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => texts[`pens-mix-side-${String(index)}-name`]),
+    ["Superstiti", "Pensioni anticipate", "Invalidità", "Altre voci"]
+  );
+  assert.equal(texts["pens-mix-lead-name"], "Vecchiaia");
+  assert.equal(texts["pens-mix-value"], "40,0%");
+  assert.equal(texts["pens-mix-key"], "", "tutti i tasselli hanno il loro nome: nessuna riga sotto il disegno");
+  for (const index of [1, 2, 3, 4]) assert.equal(classes[`pens-mix-side-${String(index)}`], "treemap-tile");
   assert.equal(widths["pens-funding-total"], "100%");
   assert.equal(widths["pens-funding-gap-1"], "55%");
   assert.equal(widths["pens-funding-gap-2"], "5%");
   assert.equal(widths["pens-funding-gap-3"], "0%");
-  const texts = must(pensionsTexts(IT, "it-IT", example), "testi");
-  assert.equal(texts["pens-mix-7-value"], "");
-  assert.match(must(pensionsClasses(example)?.["pens-mix-row-7"], "riga senza dato"), /is-missing-row/);
-  assert.doesNotMatch(must(texts["pens-mix-1-value"], "prima componente"), /−|^-/);
+
+  // Meno categorie pubblicate: i tasselli che non ci sono restano nascosti, e una categoria troppo
+  // piccola per il suo nome lo lascia alla riga sotto il disegno. Se la somma pubblicata non arriva al
+  // totale, la differenza resta vuota in fondo alla colonna e i dettagli la dicono: non si spalma.
+  const sparse: PensionsSnapshot = {
+    ...example,
+    expenditure: [
+      {
+        year: 2024,
+        total: 100,
+        oldAge: 60,
+        survivors: 27,
+        anticipatedOldAge: null,
+        disability: 3,
+        earlyLabourMarket: null,
+        earlyReducedCapacity: null,
+        partial: null
+      }
+    ]
+  };
+  const sparseHeights = must(pensionsHeights(sparse), "altezze");
+  const sparseClasses = must(pensionsClasses(sparse), "classi");
+  const sparseTexts = must(pensionsTexts(IT, "it-IT", sparse), "testi");
+  assert.equal(must(pensionsWidths(sparse), "larghezze")["pens-mix-lead"], "60%");
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => sparseHeights[`pens-mix-side-${String(index)}`]),
+    ["67.5%", "7.5%", "0%", "0%"],
+    "27 e 3 sui 40 che restano: il 25% della colonna resta vuoto"
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map(index => sparseClasses[`pens-mix-side-${String(index)}`]),
+    ["treemap-tile", "treemap-tile is-unnamed", "treemap-tile is-missing-row", "treemap-tile is-missing-row"]
+  );
+  assert.match(must(sparseTexts["pens-mix-key"], "la riga sotto il disegno"), /^La fascia più sottile, in fondo: Invalidità, /);
+  assert.match(must(sparseTexts["pens-mix-sum-note"], "la differenza"), /La differenza fra il totale e la somma degli importi pubblicati è /);
+  assert.equal(sparseTexts["pens-mix-side-3-name"], "");
 });

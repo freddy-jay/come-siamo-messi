@@ -18,7 +18,8 @@
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
 // LEAD_WIDTHS con quel nome (il waterfall di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
 // classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
-// seguito da class="…", scritta dalla voce di LEAD_CLASSES.
+// seguito da class="…", scritta dalla voce di LEAD_CLASSES. E un'altezza che è un dato (i tasselli in
+// colonna di /pensioni): data-lead-height="<nome>" seguito da style="height:…", dalla voce di LEAD_HEIGHTS.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
@@ -63,7 +64,7 @@ import {
   isWealthSnapshot
 } from "../src/site/types.ts";
 import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
-import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
+import { pensionsClasses, pensionsHeights, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
@@ -286,6 +287,13 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...wealthLeads((_t, _locale, data) => wealthWidths(data))
 };
 
+// Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni, alti quanto la
+// loro parte di quello che resta dopo il tassello più grande. L'elemento porta
+// data-lead-height="<nome>" seguito da style="height:…".
+export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
+  ...pensionsLeads((_t, _locale, data) => pensionsHeights(data))
+};
+
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
 // dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
 // class="…", e solo quel valore si riscrive.
@@ -329,7 +337,8 @@ export function leadContext(lang: PageLanguage): LeadContext {
 // fino al primo tag di chiusura dello stesso nome. Poi le larghezze: ogni data-lead-width ha subito
 // dopo, nello stesso tag, style="width:…", e solo quel valore si riscrive. Un data-lead-width
 // scritto in un altro modo non resterebbe con la larghezza vecchia in silenzio: lo script si ferma.
-// Le classi allo stesso modo: data-lead-class seguito da class="…".
+// Le altezze e le classi allo stesso modo: data-lead-height seguito da style="height:…",
+// data-lead-class seguito da class="…".
 export function withLeads(html: string, lang: PageLanguage): string {
   const context = leadContext(lang);
   const written = html.replace(
@@ -353,8 +362,20 @@ export function withLeads(html: string, lang: PageLanguage): string {
   });
   const declared = written.split("data-lead-width=").length - 1;
   if (declared !== widths) throw new ScriptError(`${declared - widths} data-lead-width senza style="width:…" subito dopo: la larghezza non si può scrivere`);
+  let heights = 0;
+  const tall = sized.replace(/(\sdata-lead-height="([\w-]+)" style="height:)[^";]*(")/g, (_match, open: string, name: string, close: string) => {
+    const lead = LEAD_HEIGHTS[name];
+    if (lead === undefined) throw new ScriptError(`data-lead-height="${name}" senza voce in LEAD_HEIGHTS (scripts/build-leads.ts)`);
+    const height = lead(context);
+    if (height === null) throw new ScriptError(`l'altezza "${name}" non si può scrivere: lo snapshot non basta`);
+    heights += 1;
+    return `${open}${escapeHtml(height)}${close}`;
+  });
+  const heightDeclared = sized.split("data-lead-height=").length - 1;
+  if (heightDeclared !== heights)
+    throw new ScriptError(`${heightDeclared - heights} data-lead-height senza style="height:…" subito dopo: l'altezza non si può scrivere`);
   let classes = 0;
-  const classed = sized.replace(/(\sdata-lead-class="([\w-]+)" class=")[^"]*(")/g, (_match, open: string, name: string, close: string) => {
+  const classed = tall.replace(/(\sdata-lead-class="([\w-]+)" class=")[^"]*(")/g, (_match, open: string, name: string, close: string) => {
     const lead = LEAD_CLASSES[name];
     if (lead === undefined) throw new ScriptError(`data-lead-class="${name}" senza voce in LEAD_CLASSES (scripts/build-leads.ts)`);
     const value = lead(context);
@@ -362,7 +383,7 @@ export function withLeads(html: string, lang: PageLanguage): string {
     classes += 1;
     return `${open}${escapeHtml(value)}${close}`;
   });
-  const classDeclared = sized.split("data-lead-class=").length - 1;
+  const classDeclared = tall.split("data-lead-class=").length - 1;
   if (classDeclared !== classes) throw new ScriptError(`${classDeclared - classes} data-lead-class senza class="…" subito dopo: la classe non si può scrivere`);
   return classed;
 }

@@ -501,6 +501,8 @@ async function initializePensions(context: AppContext): Promise<void> {
     bindEvents(context);
     page.render();
     restorePensionsLocation();
+    // Dopo l'eventuale salto a un'ancora: i disegni fuori dallo schermo aspettano di entrare in vista.
+    page.bind();
     void echartsReady().then(() => {
       page.render();
     });

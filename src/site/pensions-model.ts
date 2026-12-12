@@ -3,7 +3,10 @@
 // seguono (consegna in docs/design/developer-handoff, «Pensioni»): come è cambiato quel peso, quali
 // pensioni formano il totale, e quanti beneficiari di pensione ci sono per 100 occupati in Italia,
 // Francia, Germania e Spagna. In «Altre domande» resta da dove arrivano i soldi della protezione
-// sociale. Frasi, cifre, larghezze e classi delle barre escono da qui: le scrive nell'HTML
+// sociale. Dal 12 dicembre 2026 la pagina è il primo prototipo di «Il dato parla da sé» (AGENTS.md,
+// principio 11): una forma diversa per ogni domanda (due punti su una scala, una linea, tasselli in
+// proporzione, quadrati che si contano) e una frase per scheda. Frasi, cifre, larghezze, altezze e
+// classi dei disegni escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/pensions-page.ts) e
 // test/pensions.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
 //
@@ -134,7 +137,73 @@ export function categoryLabels(t: Translate): Readonly<Record<SpendingCategory, 
   };
 }
 
+// Il disegno della terza domanda: tasselli in proporzione (parti di un totale). Il tassello più grande
+// sta a sinistra, largo quanto la sua parte del totale; gli altri in colonna a destra, alti quanto la
+// loro parte di quello che resta. Hanno un tassello loro le quattro categorie più grandi; le altre
+// pubblicate stanno insieme in «Altre voci», che somma solo importi pubblicati (calcolo del portale).
+// Una categoria non pubblicata non ha tassello: non è uno zero, e lo dicono i dettagli.
+export const MIX_SIDE_TILES = 4;
+// Sotto questa parte dell'altezza della colonna il nome non sta nel tassello: lo scrive la riga sotto
+// il disegno.
+const TILE_NAME_MIN_SHARE = 10;
+
+export interface MixTile {
+  // Una categoria, o più d'una per «Altre voci».
+  readonly categories: readonly SpendingCategory[];
+  readonly value: number;
+}
+
+export interface MixTiles {
+  readonly lead: MixTile;
+  readonly side: readonly MixTile[];
+  // La base dei tasselli: il totale ufficiale, o la somma pubblicata se lo supera. Una differenza
+  // fra i due resta uno spazio vuoto in fondo alla colonna, non si spalma sui tasselli.
+  readonly base: number;
+}
+
+export function mixTiles(mix: MixFigures): MixTiles | null {
+  const published = SPENDING_CATEGORIES.flatMap(category => {
+    const value = mix.values[category];
+    return value !== null && value > 0 ? [{ category, value }] : [];
+  }).sort((left, right) => right.value - left.value);
+  const [first, ...others] = published;
+  if (first === undefined) return null;
+  const tile = (items: readonly { readonly category: SpendingCategory; readonly value: number }[]): MixTile => ({
+    categories: items.map(item => item.category),
+    value: items.reduce((sum, item) => sum + item.value, 0)
+  });
+  const named = others.slice(0, others.length > MIX_SIDE_TILES ? MIX_SIDE_TILES - 1 : MIX_SIDE_TILES);
+  const rest = others.slice(named.length);
+  return { lead: tile([first]), side: [...named.map(item => tile([item])), ...(rest.length ? [tile(rest)] : [])], base: Math.max(mix.total, mix.covered) };
+}
+
+// La parte della colonna di destra che un tassello occupa, in %: l'altezza del tassello.
+function sideShare(tiles: MixTiles, tile: MixTile): number {
+  const column = tiles.base - tiles.lead.value;
+  return column > 0 ? (tile.value / column) * 100 : 0;
+}
+
+function tileNamed(tiles: MixTiles, tile: MixTile): boolean {
+  return sideShare(tiles, tile) >= TILE_NAME_MIN_SHARE;
+}
+
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
+// Il disegno: quadrati che si contano. Un riquadro di UNIT_COLUMNS colonne per UNIT_ROWS righe sono
+// 100 occupati; i beneficiari di ogni paese sono i quadrati pieni, arrotondati all'unità, riempiti per
+// colonne, così la lunghezza del blocco cresce con il rapporto e i quadrati si possono contare.
+export const UNIT_COLUMNS = 25;
+export const UNIT_ROWS = 4;
+
+// Quanti quadrati in ogni riga del blocco, dall'alto: null oltre i 100 (il riquadro non li contiene, e
+// la pagina non li taglia in silenzio).
+export function unitRows(perHundred: number): readonly number[] | null {
+  const count = Math.round(perHundred);
+  if (!(count >= 0) || count > UNIT_COLUMNS * UNIT_ROWS) return null;
+  const full = Math.floor(count / UNIT_ROWS);
+  const extra = count % UNIT_ROWS;
+  return Array.from({ length: UNIT_ROWS }, (_unused, row) => full + (row < extra ? 1 : 0));
+}
+
 export const PEOPLE_COUNTRIES: readonly PensionCountry[] = ["IT", "FR", "DE", "ES"];
 
 export interface PeopleRow {
@@ -230,10 +299,6 @@ export interface PensionsWords {
   readonly percent: (value: number) => string;
   // «il 15,85%», con l'articolo che segue la pronuncia (in inglese niente articolo).
   readonly thePercent: (value: number) => string;
-  // «dal 13,37%» e «al 15,85%»: la preposizione articolata italiana; in inglese «13.37%» e «to 15.85%»
-  // li mette la traduzione della frase.
-  readonly fromPercent: (value: number) => string;
-  readonly toPercent: (value: number) => string;
   // «l’88,9%»: una quota calcolata dal portale, con un decimale.
   readonly theShare: (value: number) => string;
   readonly money: (value: number) => string;
@@ -246,12 +311,6 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
   const formatters = moneyFormatters(locale);
   const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const three = numberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  // L'articolo («il », «l’», «lo ») diventa la preposizione articolata: «dal», «dall’», «dallo».
-  const joined = (preposition: "da" | "a", value: number): string => {
-    const article = percentArticle(lang, value);
-    const merged = article === "il " ? `${preposition}l ` : article === "l’" ? `${preposition}ll’` : article === "lo " ? `${preposition}llo ` : "";
-    return `${merged}${two.format(value)}%`;
-  };
   return {
     one,
     two,
@@ -259,8 +318,6 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
     tick: numberFormat(locale, { maximumFractionDigits: 1 }),
     percent: value => `${two.format(value)}%`,
     thePercent: value => `${percentArticle(lang, value)}${two.format(value)}%`,
-    fromPercent: value => joined("da", value),
-    toPercent: value => joined("a", value),
     theShare: value => `${percentArticle(lang, value)}${one.format(value)}%`,
     money: value => billions(t, formatters, value),
     preciseMoney: value => t`${three.format(value / 1e9)}\u00a0mld\u00a0€`
@@ -288,43 +345,49 @@ export function pensionsLeadSentence(t: Translate, locale: string, data: Pension
 }
 
 function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures): Record<string, string> {
-  const provisional = weight.euFlag.includes("p") ? t`, dato provvisorio` : weight.euFlag.includes("e") ? t`, dato stimato` : "";
-  const euros = weight.euros === null ? "" : ` ${t`In euro, la spesa italiana è ${words.money(weight.euros)}.`}`;
+  // La distanza dall'UE-27 in punti di PIL: una differenza fra due quote pubblicate, calcolo del portale.
+  const gap = weight.italy - weight.eu;
+  const points = words.two.format(Math.abs(gap));
+  const note =
+    gap > 0
+      ? t`Il tratto pieno è la distanza dall’UE-27: ${points}\u00a0punti percentuali in più (calcolo del portale).`
+      : gap < 0
+        ? t`Il tratto pieno è la distanza dall’UE-27: ${points}\u00a0punti percentuali in meno (calcolo del portale).`
+        : t`La stessa quota dell’UE-27.`;
+  const limit = weightLimit(weight);
   return {
-    "pens-weight-label": t`Spesa per pensioni in Italia, ${weight.year}, in % del PIL`,
+    "pens-weight-label": t`Spesa per pensioni in Italia, ${weight.year}, in % del PIL (prodotto interno lordo)`,
     "pens-weight-value": words.percent(weight.italy),
-    "pens-weight-note": `${t`Nell’UE-27 ${words.thePercent(weight.eu)}${provisional}.`}${euros}`,
-    "pens-weight-title": t`Spesa per pensioni in % del PIL, ${weight.year}`,
+    "pens-weight-note": note,
     "pens-weight-it-value": words.percent(weight.italy),
     "pens-weight-eu-value": words.percent(weight.eu),
-    "pens-weight-scale-high": `${words.tick.format(weightLimit(weight))}%`
+    "pens-weight-scale-mid": words.tick.format(limit / 2),
+    "pens-weight-scale-high": `${words.tick.format(limit)}%`
   };
 }
 
 function historyTexts(t: Translate, words: PensionsWords, history: HistoryFigures): Record<string, string> {
   const { first, last, peak } = history;
-  const direction =
-    last.value === first.value
-      ? t`In Italia il peso è ${words.thePercent(last.value)} del PIL sia nel ${first.year} sia nel ${last.year}.`
-      : t`In Italia il peso passa ${words.fromPercent(first.value)} del PIL nel ${first.year} ${words.toPercent(last.value)} nel ${last.year}.`;
+  // Le due cifre della risposta dicono già da dove a dove: la frase aggiunge il massimo e il confronto
+  // con l'UE-27, una volta sola.
   const peakText =
     peak.year === last.year ? t`Il ${last.year} è l’anno con la quota più alta.` : t`Il massimo è nel ${peak.year}: ${words.percent(peak.value)}.`;
   const eu =
     history.euFirstYear === null
       ? ""
       : history.above === history.shared
-        ? ` ${t`Dal ${history.euFirstYear}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in tutti i ${history.shared} anni.`}`
-        : ` ${t`Dal ${history.euFirstYear}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in ${history.above} anni su ${history.shared}.`}`;
+        ? ` ${t`Dal ${history.euFirstYear}, primo dato dell’UE-27, l’Italia è sempre sopra.`}`
+        : ` ${t`Dal ${history.euFirstYear}, primo dato dell’UE-27, l’Italia è sopra in ${history.above} anni su ${history.shared}.`}`;
   return {
     "pens-history-label": t`Spesa per pensioni in Italia, % del PIL, ${first.year} e ${last.year}`,
     // Due cifre e una freccia, niente parole da tradurre: «{0} → {1}» in en.ts è già una chiave di un'altra
     // pagina, con l'euro davanti.
     "pens-history-value": `${words.two.format(first.value)} → ${words.percent(last.value)}`,
-    "pens-history-note": `${direction} ${peakText}${eu}`
+    "pens-history-note": `${peakText}${eu}`
   };
 }
 
-function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<string, string> {
+function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, tiles: MixTiles): Record<string, string> {
   const labels = categoryLabels(t);
   const missing = SPENDING_CATEGORIES.filter(category => mix.values[category] === null);
   const missingNote = missing.length ? t`Dato non disponibile: ${missing.map(category => labels[category]).join(", ")}.` : "";
@@ -334,21 +397,37 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<s
     mix.rest === 0
       ? t`Le ${SPENDING_CATEGORIES.length - missing.length} categorie disponibili sommano il totale.`
       : t`La differenza fra il totale e la somma degli importi pubblicati è ${words.preciseMoney(mix.rest)}.`;
-  const texts: Record<string, string> = {
-    "pens-mix-label": t`Spesa totale per pensioni, ${mix.year}`,
-    "pens-mix-value": words.money(mix.total),
-    "pens-mix-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
-    "pens-mix-callout": flagNotes || t`Importi pubblicati da Eurostat.`,
-    "pens-mix-missing-note": missingNote,
-    "pens-mix-title": t`Spesa per pensioni in Italia, ${mix.year}, miliardi di euro`,
-    "pens-mix-total-value": words.preciseMoney(mix.total),
-    "pens-mix-scale-high": words.preciseMoney(mix.total)
+  // Il nome sul tassello: la categoria, o «Altre voci» per quelle sommate (i loro nomi e importi sono
+  // nella tabella dei dettagli).
+  const shortName = (tile: MixTile): string => {
+    const [only] = tile.categories;
+    return only !== undefined && tile.categories.length === 1 ? labels[only] : t`Altre voci`;
   };
-  SPENDING_CATEGORIES.forEach((category, index) => {
-    const value = mix.values[category];
-    texts[`pens-mix-${String(index + 1)}-name`] = labels[category];
-    texts[`pens-mix-${String(index + 1)}-value`] = value === null ? "" : words.preciseMoney(value);
-  });
+  // I tasselli troppo bassi per il loro nome: lo dice la riga sotto il disegno, dall'alto.
+  const unnamed = tiles.side.filter(tile => !tileNamed(tiles, tile)).map(tile => t`${shortName(tile)}, ${words.money(tile.value)}`);
+  const key =
+    unnamed.length === 1
+      ? t`La fascia più sottile, in fondo: ${unnamed.join("")}.`
+      : unnamed.length > 1
+        ? t`Le fasce più sottili, dall’alto: ${unnamed.join("; ")}.`
+        : "";
+  const texts: Record<string, string> = {
+    "pens-mix-label": t`${shortName(tiles.lead)}: quota della spesa per pensioni, ${mix.year}`,
+    "pens-mix-value": `${words.one.format((tiles.lead.value / mix.total) * 100)}%`,
+    "pens-mix-note": t`Il tassello più grande: ${words.money(tiles.lead.value)} su ${words.money(mix.total)}. Quota calcolata dal portale.`,
+    "pens-mix-callout": flagNotes || t`Importi pubblicati da Eurostat.`,
+    "pens-mix-sum-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
+    "pens-mix-missing-note": missingNote,
+    "pens-mix-total-value": words.money(mix.total),
+    "pens-mix-lead-name": shortName(tiles.lead),
+    "pens-mix-lead-value": words.money(tiles.lead.value),
+    "pens-mix-key": key
+  };
+  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
+    const tile = tiles.side[index];
+    texts[`pens-mix-side-${String(index + 1)}-name`] = tile === undefined ? "" : shortName(tile);
+    texts[`pens-mix-side-${String(index + 1)}-value`] = tile === undefined ? "" : words.money(tile.value);
+  }
   return texts;
 }
 
@@ -396,14 +475,11 @@ export function peopleFlagNote(t: Translate, locale: string, people: PeopleFigur
 }
 
 function peopleTexts(t: Translate, locale: string, words: PensionsWords, people: PeopleFigures): Record<string, string> {
-  const others = people.rows.filter(row => row.geo !== "IT").map(row => t`${words.one.format(row.perHundred)} in ${countryName(locale, row.geo)}`);
   const texts: Record<string, string> = {
     "pens-people-label": t`Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, ${people.year}`,
     "pens-people-value": words.one.format(people.italy.perHundred),
-    "pens-people-note": t`Il rapporto è ${listOf(t, others)}. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.`,
-    "pens-people-callout": `${t`I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi.`} ${peopleFlagNote(t, locale, people)}`,
-    "pens-people-title": t`Beneficiari di pensione ogni 100 occupati da 15 a 64 anni, ${people.year}`,
-    "pens-people-scale-high": words.tick.format(peopleLimit(people))
+    "pens-people-note": t`Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.`,
+    "pens-people-callout": peopleFlagNote(t, locale, people)
   };
   people.rows.forEach((row, index) => {
     texts[`pens-people-${String(index + 1)}-name`] = countryName(locale, row.geo);
@@ -447,12 +523,13 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
-  if (lead === null || weight === null || history === null || mix === null || people === null || funding === null) return null;
+  const tiles = mix === null ? null : mixTiles(mix);
+  if (lead === null || weight === null || history === null || mix === null || tiles === null || people === null || funding === null) return null;
   return {
     "pens-lead": lead,
     ...weightTexts(t, words, weight),
     ...historyTexts(t, words, history),
-    ...mixTexts(t, words, mix),
+    ...mixTexts(t, words, mix, tiles),
     ...peopleTexts(t, locale, words, people),
     ...fundingTexts(t, words, funding)
   };
@@ -463,43 +540,34 @@ function weightLimit(weight: WeightFigures): number {
   return roundedLimit([weight.italy, weight.eu]);
 }
 
-function peopleLimit(people: PeopleFigures): number {
-  return roundedLimit(people.rows.map(row => row.perHundred));
-}
-
-// Le larghezze delle barre, per nome di data-lead-width.
+// Le larghezze dei disegni, per nome di data-lead-width.
 export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const weight = weightFigures(data);
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
-  if (weight === null || mix === null || people === null || funding === null) return null;
+  const tiles = mix === null ? null : mixTiles(mix);
+  if (weight === null || mix === null || tiles === null || people === null || funding === null) return null;
+  // Domanda 1: i due punti sulla stessa scala da zero, e il tratto fra i due. Il tratto comincia dove
+  // sta il punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia
+  // con i due punti.
   const [italy = 0, eu = 0] = barWidths([weight.italy, weight.eu], weightLimit(weight));
-  const widths: Record<string, string> = { "pens-weight-it": widthStyle(italy), "pens-weight-eu": widthStyle(eu) };
-  // Solo i valori pubblicati consumano una parte del totale. Per una categoria mancante
-  // la riga principale viene nascosta e la nota spiega la mancanza; nessuno zero entra nei dati o nella somma.
-  const published = SPENDING_CATEGORIES.flatMap(category => {
-    const value = mix.values[category];
-    return value === null ? [] : [{ category, value }];
-  });
-  const mixRows = waterfallRows(
-    mix.total,
-    published.map(item => item.value),
-    mix.total
-  );
-  widths["pens-mix-total"] = widthStyle(mixRows[0]?.width ?? 0);
-  SPENDING_CATEGORIES.forEach((category, index) => {
-    const position = published.findIndex(item => item.category === category);
-    const row = position < 0 ? undefined : mixRows[position + 1];
-    widths[`pens-mix-${String(index + 1)}`] = widthStyle(row?.width ?? 0);
-    widths[`pens-mix-gap-${String(index + 1)}`] = widthStyle(row?.offset ?? 0);
-  });
-  barWidths(
-    people.rows.map(row => row.perHundred),
-    peopleLimit(people)
-  ).forEach((width, index) => {
-    widths[`pens-people-${String(index + 1)}`] = widthStyle(width);
-  });
+  const widths: Record<string, string> = {
+    "pens-weight-it": widthStyle(italy),
+    "pens-weight-eu": widthStyle(eu),
+    "pens-weight-gap-start": widthStyle(Math.min(italy, eu)),
+    "pens-weight-gap": widthStyle(Math.round(Math.abs(italy - eu) * 10) / 10)
+  };
+  // Domanda 3: il tassello più grande è largo quanto la sua parte della base; la colonna prende il resto.
+  widths["pens-mix-lead"] = widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0);
+  // Domanda 4: i quadrati di ogni riga di ogni paese, in colonne del riquadro.
+  for (const [index, row] of people.rows.entries()) {
+    const cells = unitRows(row.perHundred);
+    if (cells === null) return null;
+    cells.forEach((count, line) => {
+      widths[`pens-people-${String(index + 1)}-row-${String(line + 1)}`] = widthStyle(barWidths([count], UNIT_COLUMNS)[0] ?? 0);
+    });
+  }
   const fundingRows = waterfallRows(
     funding.total,
     FUNDING_SOURCES.map(source => funding.values[source]),
@@ -514,21 +582,37 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   return widths;
 }
 
-// Le classi delle barre del confronto fra paesi, per nome di data-lead-class: l'Italia in primario (la
-// risposta), gli altri paesi in grigio. Dove sta ogni riga lo dice lo snapshot.
+// Le altezze dei tasselli della colonna, per nome di data-lead-height: la parte di ciascuno di quello
+// che resta dopo il tassello più grande. Un tassello che non c'è vale zero ed è nascosto dalla classe.
+export function pensionsHeights(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
+  const mix = mixFigures(data);
+  const tiles = mix === null ? null : mixTiles(mix);
+  if (tiles === null) return null;
+  const heights: Record<string, string> = {};
+  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
+    const tile = tiles.side[index];
+    heights[`pens-mix-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(tiles, tile)], 100)[0] ?? 0));
+  }
+  return heights;
+}
+
+// Le classi che dipendono dai dati, per nome di data-lead-class: il blocco dell'Italia in primario (la
+// risposta) e gli altri paesi in grigio; i tasselli della colonna, nascosti se non ci sono e senza nome
+// dentro se sono troppo bassi per contenerlo.
 export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const people = peopleFigures(data);
-  if (people === null) return null;
+  const mix = mixFigures(data);
+  const tiles = mix === null ? null : mixTiles(mix);
+  if (people === null || tiles === null) return null;
   const classes: Record<string, string> = {};
   people.rows.forEach((row, index) => {
-    classes[`pens-people-${String(index + 1)}`] = `bar-row-bar ${row.geo === "IT" ? "is-answer" : "is-context"}`;
+    classes[`pens-people-${String(index + 1)}`] = `unit-block ${row.geo === "IT" ? "is-answer" : "is-context"}`;
   });
-  const mix = mixFigures(data);
-  if (mix !== null)
-    SPENDING_CATEGORIES.forEach((category, index) => {
-      classes[`pens-mix-row-${String(index + 1)}`] = `bar-row bar-row-static${mix.values[category] === null ? " is-missing-row" : ""}`;
-      classes[`pens-mix-track-${String(index + 1)}`] = `bar-row-track waterfall-track${mix.values[category] === null ? " is-missing" : ""}`;
-    });
+  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
+    const tile = tiles.side[index];
+    classes[`pens-mix-side-${String(index + 1)}`] =
+      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${tileNamed(tiles, tile) ? "" : " is-unnamed"}`;
+  }
   return classes;
 }
 

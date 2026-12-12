@@ -118,7 +118,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Pensioni parziali": "Partial pensions",
 
   "La differenza fra il totale e la somma degli importi pubblicati è {0}.": "The difference between the total and the sum of the published amounts is {0}.",
-  "Spesa totale per pensioni, {0}": "Total pension spending, {0}",
   "Somma e differenza sono calcoli del portale.": "The sum and difference are portal calculations.",
 
   "100% · {0}": "100% · {0}",
@@ -163,9 +162,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Il solo Stato centrale autorizza {0} per interessi e altri oneri finanziari nel {1}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.":
     "The central State alone authorises {0} for interest and other financial charges in {1}: a final appropriation, not a payment. Eurostat covers all public bodies, using different rules: the two figures cannot be subtracted.",
   "Il massimo è nel {0}: {1}.": "The peak was in {0}: {1}.",
-
-  "I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi.":
-    "Beneficiaries receive at least one pension on 31 December, including abroad: each person counts once. Employed people are aged 15 to 64, averaged across the four quarters. Someone who works and receives a pension can count in both groups; over-64s can count as beneficiaries, but not as employed here. We do not use the EU total: it can count people receiving pensions from two countries twice.",
 
   "Alcuni dettagli non sono disponibili perché il file MEF contiene importi mancanti. I totali pubblicati restano disponibili; le lacune sono indicate nel file del portale e non valgono zero.":
     "Some breakdowns are unavailable because the MEF file has missing amounts. Published totals remain available; gaps are marked in the portal’s file and are not zero.",
@@ -1632,33 +1628,16 @@ export const EN: Readonly<Record<string, string>> = {
   "In Italia sono {0}.": "In Italy that is {0}.",
   "Nel {0} la spesa per pensioni vale {1} del PIL in Italia, contro {2} nell’UE-27{3}.":
     "In {0} pension spending is {1} of GDP in Italy, against {2} in the EU-27{3}.",
-  ", dato provvisorio": ", provisional",
-  ", dato stimato": ", estimated",
-  "In euro, la spesa italiana è {0}.": "In euros, Italian spending is {0}.",
-  "Spesa per pensioni in Italia, {0}, in % del PIL": "Pension spending in Italy, {0}, as % of GDP",
-  "Nell’UE-27 {0}{1}.": "In the EU-27, {0}{1}.",
-  "Spesa per pensioni in % del PIL, {0}": "Pension spending as % of GDP, {0}",
-  "In Italia il peso è {0} del PIL sia nel {1} sia nel {2}.": "In Italy the share is {0} of GDP both in {1} and in {2}.",
-  "In Italia il peso passa {0} del PIL nel {1} {2} nel {3}.": "In Italy the share goes from {0} of GDP in {1} to {2} in {3}.",
+  "Spesa per pensioni in Italia, {0}, in % del PIL (prodotto interno lordo)": "Pension spending in Italy, {0}, as % of GDP (gross domestic product)",
   "Il {0} è l’anno con la quota più alta.": "{0} is the year with the highest share.",
-  "Dal {0}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in tutti i {1} anni.":
-    "Since {0}, the first year with EU-27 data, Italy is above the EU-27 in all {1} years.",
-  "Dal {0}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in {1} anni su {2}.":
-    "Since {0}, the first year with EU-27 data, Italy is above the EU-27 in {1} years out of {2}.",
   "Spesa per pensioni in Italia, % del PIL, {0} e {1}": "Pension spending in Italy, % of GDP, {0} and {1}",
-
-  "Spesa per pensioni in Italia, {0}, miliardi di euro": "Pension spending in Italy, {0}, billion euros",
 
   "nota di Eurostat «{0}»": "Eurostat note «{0}»",
   "occupati: {0}, {1}": "employment: {0}, {1}",
   "beneficiari: {0}, {1}": "beneficiaries: {0}, {1}",
   "Note di Eurostat per il {0}: {1}.": "Eurostat notes for {0}: {1}.",
   "Per il {0} Eurostat non mette note su questi dati.": "For {0} Eurostat adds no notes to these data.",
-  "{0} in {1}": "{0} in {1}",
   "Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, {0}": "Pension beneficiaries in Italy per 100 employed people aged 15 to 64, {0}",
-  "Il rapporto è {0}. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.":
-    "The ratio is {0}. A ratio calculated by the portal between two different counts: it does not say who funds pensions.",
-  "Beneficiari di pensione ogni 100 occupati da 15 a 64 anni, {0}": "Pension beneficiaries per 100 employed people aged 15 to 64, {0}",
   "Da dove arrivano i soldi della protezione sociale? {0}": "Where does the money for social protection come from? {0}",
   "{0}, entrate di tutta la protezione sociale": "{0}, receipts of all social protection",
   "In tutto {0}. Quote sul totale: calcolo del portale.": "{0} in all. Shares of the total: portal calculation.",
@@ -2142,5 +2121,18 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposta netta divisa per tutti i {0} contribuenti della classe: calcolo del portale.":
     "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
   "La media della classe non è disponibile.": "The class average is unavailable.",
-  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}"
+  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
+  "Il tratto pieno è la distanza dall’UE-27: {0}\u00a0punti percentuali in più (calcolo del portale).":
+    "The solid stretch is the distance from the EU-27: {0}\u00a0percentage points more (a portal calculation).",
+  "Il tratto pieno è la distanza dall’UE-27: {0}\u00a0punti percentuali in meno (calcolo del portale).":
+    "The solid stretch is the distance from the EU-27: {0}\u00a0percentage points less (a portal calculation).",
+  "La stessa quota dell’UE-27.": "The same share as the EU-27.",
+  "Dal {0}, primo dato dell’UE-27, l’Italia è sempre sopra.": "Since {0}, the first EU-27 figure, Italy has always been above.",
+  "Dal {0}, primo dato dell’UE-27, l’Italia è sopra in {1} anni su {2}.": "Since {0}, the first EU-27 figure, Italy has been above in {1} years out of {2}.",
+  "La fascia più sottile, in fondo: {0}.": "The thinnest band, at the bottom: {0}.",
+  "Le fasce più sottili, dall’alto: {0}.": "The thinnest bands, from the top: {0}.",
+  "{0}: quota della spesa per pensioni, {1}": "{0}: share of pension spending, {1}",
+  "Il tassello più grande: {0} su {1}. Quota calcolata dal portale.": "The largest tile: {0} out of {1}. Share calculated by the portal.",
+  "Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.":
+    "A ratio calculated by the portal between two different counts: it does not say who funds pensions."
 };
