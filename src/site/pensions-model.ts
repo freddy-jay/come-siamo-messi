@@ -548,9 +548,6 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const funding = fundingFigures(data);
   const tiles = mix === null ? null : mixTiles(mix);
   if (lead === null || weight === null || history === null || mix === null || tiles === null || people === null || funding === null) return null;
-  // Un rapporto che il riquadro da 100 non contiene ferma anche le scritte, come ferma i disegni in
-  // pensionsWidths: cifre nuove sopra quadrati vecchi direbbero due cose diverse.
-  if (people.rows.some(row => unitRows(row.perHundred) === null)) return null;
   return {
     "pens-lead": lead,
     ...weightTexts(t, words, weight),

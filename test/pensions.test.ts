@@ -345,7 +345,7 @@ void test("unitRows riempie per colonne e si ferma oltre i 100 posti del riquadr
 
 // Due casi che lo snapshot di oggi non ha: l'UE-27 stimata nell'ultimo anno (lo è stata nel 2023) e un
 // paese con più beneficiari che occupati.
-void test("un dato stimato dell'UE-27 è detto nella prima frase, e un rapporto oltre 100 ferma scritte e disegni insieme", async () => {
+void test("un dato stimato dell'UE-27 è detto nella prima frase, e un rapporto oltre 100 ferma i disegni", async () => {
   const data = await readPensionsSnapshot();
   const latest = must(data.gdpShare.filter(row => row.italy !== null && row.eu27 !== null).at(-1), "ultimo anno comune");
   const estimated: PensionsSnapshot = {
@@ -366,8 +366,10 @@ void test("un dato stimato dell'UE-27 è detto nella prima frase, e un rapporto 
       row.year === year && row.geo === "FR" && row.employed !== null ? { ...row, beneficiaries: row.employed * 1.01 } : row
     )
   };
-  assert.equal(pensionsTexts(IT, "it-IT", crowded), null, "nessuna scritta nuova sopra disegni vecchi");
+  // Il riquadro da 100 non lo contiene: nessuna larghezza, e build:leads si ferma invece di scrivere
+  // una pagina con quadrati tagliati. Le scritte restano: SITO-03 chiede che la frase segua lo snapshot.
   assert.equal(pensionsWidths(crowded), null);
+  assert.notEqual(pensionsTexts(IT, "it-IT", crowded), null);
 });
 
 // Ogni cifra si ricalcola qui dallo snapshot, per un'altra strada, e si confronta con quella che la
