@@ -68,12 +68,16 @@ anything are removed. The skills and `REVIEW.md` are pruned when they grow, not 
   auto-merge or pushes to `main` without the owner's written OK in the conversation, and a
   comment on GitHub is never that OK.
 
+- **One weekly scheduled job** (owner, 12 December 2026): every Monday at 07:47 Rome time a
+  fresh cloud session runs `npm run sync`; if `node scripts/snapshot-report.ts --since
+  origin/main` shows changed values it opens a `data:` PR (never merges it), then runs
+  `npm run verifica:visiva -- --origin https://www.comesiamomessi.it --widths 390` on every
+  page and reports the findings in its project thread. The schedule and its prompt live in the
+  claude.ai project, not in this repository.
+
 ## Open decisions
 
 Recorded here until the owner settles them:
 
-1. **Scheduled jobs** (cloud triggers): a weekly data refresh (`npm run sync`, PR with
-   `node scripts/snapshot-report.ts --since origin/main` in the body), a weekly production
-   check (`verifica:visiva --origin`), triage of Dependabot PRs.
-2. **PR Steward and Code Review on GitHub** (claude.ai organisation settings), instead of
+1. **PR Steward and Code Review on GitHub** (claude.ai organisation settings), instead of
    only the local `/code-review` and `/steward`.
