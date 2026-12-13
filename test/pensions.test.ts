@@ -572,9 +572,10 @@ void test("la pagina delle pensioni apre con la risposta e segue le quattro doma
     assert.ok(thread.split('class="card-details"').length - 1 >= 4, `${page}: i dettagli in ogni scheda`);
     assert.match(thread, /<b data-lead="pens-weight-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza ha la sua cifra sul tratto`);
     assert.match(thread, /class="treemap-total">[^<]+<b data-lead="pens-mix-total-value">/, `${page}: il riquadro intero è detto totale, con la cifra`);
-    assert.equal(thread.split('class="unit-pair is-reference"').length - 1, 4, `${page}: ogni paese ha la sua striscia di 100 persone che lavorano`);
-    assert.equal(thread.split('class="unit-count"').length - 1, 8, `${page}: ogni striscia porta il suo nome, numero e parola`);
-    assert.doesNotMatch(thread, /class="unit-key"/, `${page}: nessuna chiave staccata dal disegno`);
+    assert.equal(thread.split('class="unit-grid"').length - 1, 4, `${page}: un solo riquadro di 100 quadrati per paese`);
+    assert.equal(thread.split('class="unit-fill"').length - 1, 16, `${page}: i pensionati si riempiono sugli stessi quadrati, riga per riga`);
+    assert.equal(thread.split('class="unit-count"').length - 1, 4, `${page}: ogni riquadro porta nome, numero e parola`);
+    assert.equal(thread.split('class="unit-key"').length - 1, 1, `${page}: una riga dice che cosa sono i quadrati vuoti e quelli pieni`);
     assert.doesNotMatch(thread, /class="card-caption"/, `${page}: nessuna didascalia sotto i grafici`);
     // I disegni sotto il primo schermo entrano allo scorrimento: la linea, i tasselli, i quadrati.
     assert.equal(thread.split(" data-reveal ").length - 1, 3, `${page}: tre disegni con data-reveal`);

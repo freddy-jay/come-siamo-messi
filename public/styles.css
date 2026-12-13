@@ -2796,43 +2796,35 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .treemap-key-label { padding-left: 12px; }
 }
 
-/* Persone che si contano: ogni paese ha due strisce allineate a sinistra, ciascuna un riquadro di 25
-   colonne per 4 righe, cioè 100 posti. La prima, a quadrati vuoti, sono le 100 persone che lavorano;
-   la seconda, a quadrati pieni, i pensionati di quel paese, riempiti per colonne: è lunga quanto il
-   rapporto, e si legge contro la striscia da 100 che ha sopra. Ogni striscia porta il suo nome a
-   sinistra, numero e parola: nessuna chiave da cercare altrove. Ogni riga è un elemento largo quanto
-   i suoi quadrati (4% l'uno) e li disegna con un motivo che si ripete ogni 4% del riquadro (4cqw), lo
-   stacco prima e il quadrato dopo, così una riga non finisce mai con l'inizio del quadrato seguente;
-   dove le unità del contenitore non ci sono il riquadro è largo 150px fissi, 6px a quadrato, così il
-   4% resta un quadrato e il conto torna. Tutte le strisce hanno la stessa larghezza, quindi lo stesso
-   quadrato. */
-.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 32px; }
-.unit-block { min-width: 0; max-width: 360px; }
-.unit-head { margin: 0 0 4px; font-size: 14px; line-height: 20px; }
+/* I quadrati che si contano (domanda 4 di /pensioni). Ogni paese ha un solo riquadro di 25 colonne
+   per 4 righe: 100 quadrati vuoti, le 100 persone che lavorano. Sopra gli stessi quadrati si
+   riempiono, per colonne da sinistra, tanti quadrati quanti sono i pensionati di quel paese: il
+   rapporto si legge come la parte piena del riquadro. Una riga sopra i riquadri dice una volta che
+   cosa sono i quadrati vuoti e quelli pieni; nome del paese, numero e parola stanno sopra ogni
+   riquadro. Ogni riga disegna i quadrati vuoti con un motivo che si ripete ogni 4% del riquadro
+   (4cqw), lo stacco prima e il quadrato dopo; la parte piena è un elemento largo quanto i suoi
+   quadrati (4% l'uno) con lo stesso passo, così copre quadrati interi. Dove le unità del contenitore
+   non ci sono il riquadro è largo 150px fissi, 6px a quadrato. */
+.unit-key { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 32px; }
+.unit-block { min-width: 0; max-width: 320px; }
+.unit-head { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
 .unit-name { font-weight: 700; }
-.unit-pair { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: center; }
-.unit-pair + .unit-pair { margin-top: 6px; }
-.unit-count { color: var(--ink-secondary); font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
-.unit-count > b { color: var(--ink); font-weight: 700; }
-.unit-pair:not(.is-reference) > .unit-count { color: var(--ink); font-weight: 700; }
+.unit-count { font-variant-numeric: tabular-nums; }
 .unit-grid { width: 150px; display: block; container-type: inline-size; }
-.unit-row { width: 100%; height: 4.8px; margin-bottom: 1.2px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 6px 100% repeat-x; }
-.unit-block.is-answer .unit-row { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
-.unit-block .unit-pair.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 6px calc(100% - 3px), 6px 100%; }
+.unit-row { width: 100%; height: 4.8px; margin-bottom: 1.2px; display: block; background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 6px calc(100% - 3px), 6px 100%; background-repeat: repeat-x; }
+.unit-fill { height: 100%; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 6px 100% repeat-x; }
+.unit-block.is-answer .unit-fill { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
 @supports (width: 1cqw) {
   .unit-grid { width: auto; }
-  .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
-  .unit-block .unit-pair.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
-}
-/* Sotto i 360px accanto al nome resterebbero quadrati di tre pixel: il nome va sopra la sua striscia. */
-@media (max-width: 359px) {
-  .unit-pair { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
+  .unit-fill { background-size: 4cqw 100%; }
 }
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2842,12 +2834,12 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
    tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] :is(.treemap-tile, .unit-row), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
-  [data-reveal="in"] :is(.treemap-tile, .unit-row), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  [data-reveal="pending"] :is(.treemap-tile, .unit-fill), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] :is(.treemap-tile, .unit-fill), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .9s; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-row { animation-delay: 120ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-row { animation-delay: 200ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-row { animation-delay: 280ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: 120ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: 200ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: 280ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
 }
 

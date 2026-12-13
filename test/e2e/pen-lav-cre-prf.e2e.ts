@@ -437,43 +437,44 @@ check(
       (await countries.locator(".unit-name").allInnerTexts()).map(norm),
       PEN_PEOPLE.rows.map(row => (row.geo === "IT" || row.geo === "FR" || row.geo === "DE" || row.geo === "ES" ? names[row.geo] : row.geo))
     );
-    // Ogni paese ha due strisce, ciascuna con il suo nome a sinistra, numero e parola: le 100 persone
-    // che lavorano e i suoi pensionati. Nessuna chiave da cercare altrove.
+    // Una riga dice che cosa sono i quadrati; ogni paese ha nome, numero e parola sopra il suo riquadro.
+    assert.equal(norm(await card.locator(".unit-key").innerText()), "100 quadratini: 100 persone che lavorano. Quelli pieni: i pensionati.");
     assert.deepEqual(
       (await countries.locator(".unit-count").allInnerTexts()).map(norm),
-      PEN_PEOPLE.rows.flatMap(row => ["100 persone che lavorano", `${FORMATS.it.one.format(row.value)} pensionati`]),
-      "ogni striscia dice che cosa conta"
+      PEN_PEOPLE.rows.map(row => `${FORMATS.it.one.format(row.value)} pensionati`),
+      "ogni riquadro dice quanti pensionati conta"
     );
     assert.equal(await card.locator(".unit-block.is-answer").count(), 1, "solo l'Italia in primario");
     assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: quadrati");
-    // La prima striscia sono 100 quadrati vuoti; nella seconda i quadrati pieni sono il rapporto
-    // arrotondato all'unità: la somma delle righe, in venticinquesimi della striscia. Le due strisce
-    // cominciano dalla stessa linea e hanno la stessa larghezza: la seconda si legge contro la prima.
-    const strips = await card.locator(".unit-pair").evaluateAll(pairs =>
-      pairs.map(pair => {
-        const grid = pair.querySelector(".unit-grid")?.getBoundingClientRect();
-        const width = grid?.width ?? 0;
+    // Un solo riquadro per paese: 100 quadrati vuoti (4 righe larghe quanto il riquadro) e, sopra gli
+    // stessi quadrati, quelli pieni: il rapporto arrotondato all'unità, la somma delle righe in
+    // venticinquesimi del riquadro. La parte piena comincia dal bordo sinistro del riquadro.
+    const grids = await card.locator(".unit-grid").evaluateAll(nodes =>
+      nodes.map(node => {
+        const grid = node.getBoundingClientRect();
+        const rows = [...node.querySelectorAll(".unit-row")].map(row => row.getBoundingClientRect());
+        const fills = [...node.querySelectorAll(".unit-fill")].map(fill => fill.getBoundingClientRect());
         return {
-          squares: [...pair.querySelectorAll(".unit-row")].reduce((sum, row) => sum + Math.round((row.getBoundingClientRect().width / width) * 25), 0),
-          reference: pair.classList.contains("is-reference"),
-          left: Math.round(grid?.left ?? 0),
-          width: Math.round(width)
+          places: rows.reduce((sum, row) => sum + Math.round((row.width / grid.width) * 25), 0),
+          filled: fills.reduce((sum, fill) => sum + Math.round((fill.width / grid.width) * 25), 0),
+          aligned: fills.every(fill => Math.abs(fill.left - grid.left) < 1)
         };
       })
     );
     assert.deepEqual(
-      strips.map(strip => strip.squares),
-      PEN_PEOPLE.rows.flatMap(row => [100, Math.round(row.value)]),
-      "per ogni paese 100 persone che lavorano, poi i suoi beneficiari"
+      grids.map(grid => grid.places),
+      PEN_PEOPLE.rows.map(() => 100),
+      "ogni riquadro ha 100 quadrati"
     );
     assert.deepEqual(
-      strips.map(strip => strip.reference),
-      PEN_PEOPLE.rows.flatMap(() => [true, false])
+      grids.map(grid => grid.filled),
+      PEN_PEOPLE.rows.map(row => Math.round(row.value)),
+      "i quadrati pieni sono i beneficiari arrotondati all'unità"
     );
-    PEN_PEOPLE.rows.forEach((row, index) => {
-      const [workers, pensioners] = [must(strips[index * 2], "striscia"), must(strips[index * 2 + 1], "striscia")];
-      assert.deepEqual([pensioners.left, pensioners.width], [workers.left, workers.width], `${row.geo}: le due strisce sono allineate`);
-    });
+    assert.ok(
+      grids.every(grid => grid.aligned),
+      "i quadrati pieni partono dal bordo sinistro del riquadro"
+    );
     assert.doesNotMatch(norm(await card.locator(".unit-blocks").innerText()), /UE/, "nessun totale UE fra i blocchi");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), "Numero calcolato da questo sito. Non dice chi paga le pensioni.");
