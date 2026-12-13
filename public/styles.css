@@ -903,7 +903,7 @@ html.nav-locked { overflow: hidden; }
   font: 700 var(--type-title-3)/1.15 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
 .next-grid h3, .detail-breakdown h4, .dataset-card h3, .empty-state h3, dialog h3,
-.page-detail > summary, .chart-panel > h3, .government-period > h3,
+.page-detail > summary, .chart-panel > h3,
 .account-ledger-group h3, .next-chapter a, .tax-share-pair h4 {
   font: 700 var(--type-title-4)/1.2 var(--font-display); letter-spacing: var(--tracking-short); text-wrap: balance;
 }
@@ -1301,7 +1301,7 @@ a.term-link { padding-block: 12px; }
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /lavoro: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#tasso-occupazione .unit-blocks { margin: 12px 0 20px; }
+#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks { margin: 12px 0 20px; }
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
    prende tutta la riga, e la fonte e Condividi scendono sotto il suo testo; sul telefono le tre
@@ -1508,17 +1508,11 @@ a.term-link { padding-block: 12px; }
 .playground-answer + .chart-panel { margin-top: 16px; }
 /* Una frase che non va persa sotto i dettagli: due cifre che non si sottraggono, un limite di lettura. */
 .card-callout { max-width: var(--measure); margin: 16px 0; padding: 12px 16px; border-left: var(--callout-rule) solid var(--primary); border-radius: 0 var(--radius) var(--radius) 0; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.55; }
-/* /crescita, i periodi dei governi (consegna, «Periodi dei governi»): una scheda per periodo, in
-   ordine di tempo, a tutta larghezza. Due righe, Italia e UE-27, con la barra che parte dallo zero al
-   centro, a sinistra se il PIL è sceso e a destra se è salito, sulla stessa scala in tutte le schede
-   (le tacche in cima a ogni scheda). Ogni riga ha il suo nome e la sua cifra, in una colonna a parte:
-   il colore non è l'unico segno. Le barre non crescono all'apertura: il ritaglio da sinistra delle
-   altre barre direbbe il verso sbagliato per quelle negative. Dal tablet il nome e le date stanno a
-   sinistra, le barre a destra. */
-.government-list { margin: 16px 0 0; padding: 0; list-style: none; display: grid; }
-.government-period { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 4px 32px; align-content: start; }
-.government-period > h3 { margin: 0; }
-.government-dates, .government-gap { margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+/* Righe con il segno (/europa, /regioni, /previsto-e-speso, /pressione-fiscale): una riga per voce,
+   con la barra che parte dallo zero al centro, a sinistra se il valore è sotto zero e a destra se è
+   sopra, sulla stessa scala in tutte le righe. Ogni riga ha il suo nome e la sua cifra, in una colonna a
+   parte: il colore non è l'unico segno. Le barre non crescono all'apertura: il ritaglio da sinistra
+   delle altre barre direbbe il verso sbagliato per quelle negative. */
 .gap-rows { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .gap-row, .gap-scale { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; }
 .gap-row-name { font-weight: 700; }
@@ -1556,16 +1550,6 @@ a.term-link { padding-block: 12px; }
 .gap-rows-named { gap: 8px; }
 .gap-rows-named :is(.gap-row, .gap-scale) { grid-template-columns: minmax(0, 1fr) 5.5rem; row-gap: 2px; }
 .gap-rows-named .gap-row-name { grid-column: 1 / -1; }
-@media (min-width: 768px) {
-  .government-period { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
-  .government-period > :is(h3, .government-dates) { grid-column: 1; }
-  .government-period > .gap-rows { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
-  .government-gap { grid-column: 2; }
-}
-/* /crescita, «E gli altri paesi?»: la prima vista mostra otto paesi; «Mostra tutti i 27 paesi» la
-   sostituisce con l'elenco completo sulla sua scala, e il pulsante dice come tornare indietro. Un solo
-   elenco alla volta: le stesse righe due volte ripetevano ogni cifra. */
-.step-card:has(> .ranking-more[open]) > .ranking-shown, .ranking-more[open] .ranking-closed, .ranking-more:not([open]) .ranking-open { display: none; }
 /* Didascalia e dettagli delle schede A2 sul bordo della scheda: .analysis-card ha già il suo margine
    interno, e il rientro dei dettagli (24px) lo raddoppiava. */
 :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-caption { padding-inline: 0; }
@@ -2639,8 +2623,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .chart-scale .interval-scale > span::before { content: ""; position: absolute; top: -9px; height: 5px; border-left: 1px solid var(--axis-line); }
 .chart-scale .interval-scale > span:nth-child(2)::before { left: 50%; }
 .chart-scale .interval-scale > span:last-child::before { right: 0; }
-.signed-comparison-track { position: relative; }
-.signed-comparison-track::before { content: ""; position: absolute; inset-block: 0; left: 50%; border-left: 2px solid var(--zero-line); z-index: 1; }
 .composition-total { border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 12px; }
 .composition-total .bar-row-bar { background: var(--aggregate-grey); }
 /* Due percentuali per fascia: stessi punti di partenza e stessa scala. */
@@ -2668,9 +2650,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .has-side-visual > .step-visual { grid-column: 2; }
   .has-side-visual > :is(.card-details, .step-card-link, .step-card-rest) { grid-column: 1 / -1; }
 }
-.bar-scale .scale-zero { display: none; }
-.bar-rows:has(.signed-comparison-track) + .chart-scale .scale-zero { display: inline; position: absolute; left: 50%; transform: translateX(-50%); }
-.chart-scale .bar-scale:has(.scale-zero) { position: relative; }
 .analysis-card-dark .chart-axis-title { color: var(--on-dark-label); }
 .analysis-card-dark .chart-scale { --axis-line: var(--on-dark-axis-line); }
 .bar-row-track.is-missing { display: none; }
@@ -2850,10 +2829,63 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-pick-label { color: var(--primary); font-weight: 700; white-space: nowrap; }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
+/* I quadratini che crescono (/crescita): sotto le 100 unità di partenza, in grigio, le righe dei
+   quadratini aggiunti, nel colore della risposta e senza i quadratini vuoti (una riga in più non ha
+   un «pieno» da raggiungere); una riga senza quadratini non occupa posto. I due quadratini nella
+   riga sopra i blocchi dicono che cosa sono i due colori. */
+/* Una voce della legenda per riga, a ogni larghezza: in fila, la seconda andava a capo o no secondo il
+   carattere arrivato, e lo scambio la spostava di lato (0,15 di CLS a 1280 px sulla rete lenta). */
+.unit-key-item { display: block; }
+.unit-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
+.unit-swatch.is-extra { background: var(--primary); }
+.unit-row.is-extra { background-image: none; }
+.unit-row.is-extra > .unit-fill { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
+.unit-row.is-empty { display: none; }
+
+/* Strisce nel tempo (/crescita, il ritorno al 2008): una striscia per serie dal primo all'ultimo
+   trimestre, piena fino al trimestre che la pagina nomina sotto. La larghezza del tratto pieno e il
+   posto della data vengono dai dati (data-lead-width, data-lead-class). Il colore dice la stessa cosa
+   in tutte le strisce, come i quadratini aggiunti della prima domanda. */
+.time-strips { margin: 12px 0 0; padding: 0; display: grid; gap: 12px; list-style: none; }
+.time-strip { display: grid; gap: 4px; font-size: 14px; line-height: 20px; }
+.time-strip-head { display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.time-strip-track { height: var(--chart-list-bar); display: flex; overflow: hidden; background: var(--track-fill); }
+.time-fill { flex: none; display: block; background: var(--primary); }
+.time-strip-mark { display: flex; }
+.time-strip-mark > span:first-child { flex: none; }
+.time-strip-mark.is-end { flex-direction: row-reverse; }
+.time-strip-mark.is-empty { display: none; }
+.time-strip-label { padding-left: 6px; border-left: 1px solid var(--axis-line); color: var(--ink-secondary); white-space: nowrap; }
+.time-strip-mark.is-end .time-strip-label { padding: 0 6px 0 0; border-left: 0; border-right: 1px solid var(--axis-line); }
+.time-strip.is-answer .time-strip-label { color: var(--primary); font-weight: 700; }
+.time-scale { display: flex; border-top: 1px solid var(--axis-line); color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.time-tick { flex: none; padding: 4px 0 0 4px; border-left: 1px solid var(--axis-line); }
+.time-tick.is-last { flex: 1; display: flex; justify-content: space-between; }
+.time-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--primary); }
+/* La fila corta (/crescita, i dodici periodi di governo): gli stessi quadratini della fila dei paesi,
+   ma pochi, quindi non larghi quanto la scheda; i due estremi hanno il nome e sotto gli anni; la legenda
+   mostra i due colori. Un periodo senza dato non è né grigio né blu: resta un contorno. */
+.rank-strip.is-short { max-width: 26rem; }
+.rank-strip.is-short .rank-strip-ends small { display: block; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+.rank-strip.is-short .rank-strip-ends > span:last-child { text-align: right; }
+.rank-strip.is-short .rank-pick-label { color: var(--ink); }
+.rank-strip.is-short .rank-pick-label small { font-size: 12px; font-weight: 400; }
+.rank-strip-pick.is-empty { display: none; }
+/* Una scheda con un disegno corto (/crescita, la fila dei periodi di governo): dal computer il disegno
+   sta accanto alla risposta, non sotto di lei in una scheda larga rimasta mezza vuota. */
+@media (min-width: 1100px) {
+  .step-card.has-side-visual.is-beside { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+  .has-side-visual.is-beside > .step-visual { grid-column: 2; }
+  .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); }
+}
+.rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
+.rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
+.rank-swatch.is-answer { background: var(--primary); }
+
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .rank-cell, .gap-row-bar { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2863,15 +2895,19 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
    tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .dot-strip-gap-bar { clip-path: inset(0 100% 0 0); animation: none; }
   [data-reveal="pending"] .dot-strip-mark.is-answer::after { opacity: 0; animation: none; }
-  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .9s; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: 120ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: 200ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: 280ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
+  /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
+  [data-reveal="pending"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { clip-path: none; }
+  [data-reveal="in"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { animation: none; }
+  [data-reveal="in"] .unit-block.is-growth .unit-row.is-extra > .unit-fill { animation-delay: 200ms; }
 }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

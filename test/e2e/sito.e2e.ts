@@ -508,14 +508,15 @@ check(run, "SITO-13", "/lavoro: la tabella dei valori aperta resta aperta dopo u
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
-// /crescita (modello A2): la scelta del lettore è l'elenco dei 27 paesi aperto, un <details> che il
-// cambio di tema non tocca (si ridisegna solo il grafico).
-check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+// /crescita: la scelta del lettore è «I valori, trimestre per trimestre» aperto, un <details> che il
+// cambio di tema non tocca (la pagina non ha grafici da ridisegnare).
+check(run, "SITO-13", "/crescita: «I valori, trimestre per trimestre» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/crescita", { ...sizeFor(1280) });
-  await page.locator("#paesi-tutti > summary").click();
+  const details = page.locator("#recupero-2008 details.card-details", { has: page.locator('[data-growth-table="recovery"]') });
+  await details.locator("> summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
-  assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
 check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
@@ -1173,14 +1174,14 @@ check(run, "SITO-30", "/pressione-fiscale: la frase d'apertura spiega il PIL fra
   assert.equal((await copy.locator(`.home-source a[href="/vocabolario#pil"]`).innerText()).trim(), "PIL");
 });
 
-// Su /crescita la frase d'apertura (modello A2, 29 ottobre 2026) scioglie la sigla la prima volta che
-// compare: «il prodotto interno lordo (PIL) reale italiano».
-check(run, "SITO-30", "/crescita: la frase d'apertura scioglie la sigla PIL la prima volta che compare", async ({ open }) => {
+// Su /crescita la frase d'apertura dice il PIL con parole di tutti i giorni e mette la sigla fra parentesi
+// la prima volta che compare: «quello che l’Italia produce in un anno (il PIL)».
+check(run, "SITO-30", "/crescita: la frase d'apertura spiega il PIL a parole la prima volta che compare", async ({ open }) => {
   const page = await open("/crescita");
   const text = (await page.locator("#crescita-intro-answer").innerText()).replace(/\s+/g, " ");
   const first = text.indexOf("PIL");
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
-  assert.ok(text.slice(0, first).endsWith("prodotto interno lordo ("), `la sigla sciolta alla prima volta: «${text.slice(0, 200)}»`);
+  assert.ok(text.slice(0, first).endsWith("quello che l’Italia produce in un anno (il "), `la sigla spiegata alla prima volta: «${text.slice(0, 200)}»`);
 });
 
 check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {

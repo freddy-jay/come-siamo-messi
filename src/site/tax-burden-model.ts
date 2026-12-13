@@ -17,7 +17,7 @@
 // governi descrivono variazioni osservate: nessuna causa, nessuna classifica, nessuna variazione
 // riportata a un anno.
 
-import { dotStrip, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, halfWidths, rankPlace, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, date, DAY, type ComeVaWords } from "./come-va-model.ts";
 import { MINUS } from "./text.ts";
 import { CORPORATE_TAX_GEOS, type ComeVaSnapshot, type CorporateTaxGeo, type Government, type Translate } from "./types.ts";
@@ -361,13 +361,10 @@ function historyTexts(t: Translate, words: ComeVaWords, snapshot: ComeVaSnapshot
 // al bordo destro quando il quadratino sta nella metà destra della fila (il nome non esce dalla scheda).
 // offset è lo spazio vuoto prima del nome (o dopo, se end), in % della larghezza della fila.
 export function rankPick(ranking: CountryRanking): { readonly offset: number; readonly end: boolean } {
-  const count = ranking.rows.length;
-  const place = Math.max(
-    0,
-    ranking.rows.findIndex(row => row.geo === ITALY)
+  return rankPlace(
+    ranking.rows.findIndex(row => row.geo === ITALY),
+    ranking.rows.length
   );
-  const end = place + 0.5 > count / 2;
-  return { offset: Math.round(((end ? count - place - 1 : place) / count) * 1000) / 10, end };
 }
 
 function rankingTexts(t: Translate, locale: string, words: ComeVaWords, ranking: CountryRanking): Record<string, string> {

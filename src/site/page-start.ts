@@ -55,7 +55,7 @@ export interface StartEntry {
   // precarica la libreria (a priorità bassa, dopo i dati) invece di chiederla solo al primo
   // grafico. Misurato il 3 ottobre 2026 aprendo ogni pagina a 390 e 1280 px senza toccarla: la
   // chiedono la home, pensioni, debito, ricchezza, disuguaglianza, in un grafico, europa, regioni,
-  // lavoro, crescita, pressione fiscale e previsto e speso; non la chiedono redditi, le mie tasse, il
+  // lavoro, pressione fiscale e previsto e speso; non la chiedono redditi, le mie tasse, il
   // viaggio di un euro, catalogo, vocabolario, analisi e la 404.
   readonly charts: boolean;
   // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
@@ -79,9 +79,9 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
       modules: ["/debt-page.js"]
     }
   ],
-  // /crescita sul modello A2: frasi e barre sono nell'HTML; il modulo disegna il grafico del ritorno al
-  // livello del 2008 e scrive le tabelle dei dettagli.
-  ["growth", { selector: "#italia-ue", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/growth-page.js"] }],
+  // /crescita sul modello A2: frasi e disegni sono nell'HTML; il modulo scrive le tabelle dei dettagli.
+  // Nessun grafico ECharts dal 13 dicembre 2026 (il ritorno al 2008 è una coppia di strisce HTML).
+  ["growth", { selector: "#italia-ue", data: ["/data/come-va.json"], later: [], charts: false, modules: ["/growth-page.js"] }],
   // /lavoro sul modello A2, come /crescita: il modulo disegna i quattro grafici a linee e le tabelle.
   ["labour", { selector: "#tasso-occupazione", data: ["/data/come-va.json"], later: [], charts: true, modules: ["/labour-page.js"] }],
   // /pressione-fiscale sul modello A2, come /crescita: il modulo disegna il grafico della storia e le tabelle.

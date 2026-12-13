@@ -41,6 +41,16 @@ export function dotStrip(answer: number, reference: number, limit: number): DotS
   return { answer: first, reference: second, gapStart: Math.min(first, second), gap: percent(Math.abs(first - second)) };
 }
 
+// Dove va il nome sotto una fila di quadratini in ordine (.rank-strip): allineato al bordo sinistro del
+// quadratino scelto, o al suo bordo destro quando il quadratino sta nella metà destra della fila (il nome
+// non esce dalla scheda). place è la posizione da zero, count i quadratini; offset è lo spazio vuoto
+// prima del nome (o dopo, se end), in % della larghezza della fila.
+export function rankPlace(place: number, count: number): { readonly offset: number; readonly end: boolean } {
+  const at = Math.max(0, place);
+  const end = at + 0.5 > count / 2;
+  return { offset: Math.round(((end ? count - at - 1 : at) / count) * 1000) / 10, end };
+}
+
 // Il valore di «style="width:…"» di una barra.
 export function widthStyle(width: number): string {
   return `${String(width)}%`;

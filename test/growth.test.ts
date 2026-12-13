@@ -6,7 +6,6 @@ import {
   EU,
   ITALY,
   RECOVERY_BASE,
-  SHOWN_COUNTRIES,
   change,
   commonRange,
   countryRanking,
@@ -15,23 +14,25 @@ import {
   growthWidths,
   growthClasses,
   growthTexts,
-  ordinal,
   pairGrowth,
   quarterBefore,
   recovery,
   recoveryFigures,
-  shownCountries
+  recoveryRuns,
+  recoveryScale,
+  recoverySeries
 } from "../src/site/growth-model.ts";
-import { halfWidths, symmetricLimit } from "../src/site/answer-bars.ts";
+import { rankPlace } from "../src/site/answer-bars.ts";
+import { UNIT_COLUMNS, UNIT_EXTRA_ROWS, UNIT_ROWS, unitGrowthRows } from "../src/site/unit-grid.ts";
 import { quarterPeriod } from "../src/site/come-va-model.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { isComeVaSnapshot, type ComeVaSnapshot } from "../src/site/types.ts";
 
-// /crescita sul modello A2 (consegna in docs/design/developer-handoff, «Crescita»): ogni cifra della
-// pagina esce da src/site/growth-model.ts sullo snapshot come-va.json. Qui i conti si rifanno a mano
-// sullo snapshot, e i casi limite (serie che non torna, valori nulli, scala simmetrica) su serie finte.
+// /crescita su «Il dato parla da sé» (13 dicembre 2026): ogni cifra, larghezza e classe della pagina esce
+// da src/site/growth-model.ts sullo snapshot come-va.json. Qui i conti si rifanno a mano sullo snapshot, e
+// i casi limite (serie che non torna, valori nulli, un calo, nessuna eccezione fra i governi) su serie finte.
 const italian = translator({});
 const english = translator(EN);
 
@@ -42,6 +43,15 @@ async function snapshot(): Promise<ComeVaSnapshot> {
 }
 
 const series = (data: ComeVaSnapshot, geo: string): readonly (number | null)[] => must(data.gdp.series[geo], `serie ${geo}`);
+
+// Lo snapshot con una serie del PIL sostituita.
+const withSeries = (data: ComeVaSnapshot, replaced: Readonly<Record<string, readonly (number | null)[]>>): ComeVaSnapshot => ({
+  ...data,
+  gdp: { ...data.gdp, series: { ...data.gdp.series, ...replaced } }
+});
+
+const lowerThanEu = (item: { readonly italy: number | null; readonly eu: number | null }): boolean =>
+  item.italy !== null && item.eu !== null && item.italy < item.eu;
 
 void test("Domanda 1: Italia e UE-27 sugli stessi trimestri, la variazione è ultimo diviso primo meno uno", async () => {
   const data = await snapshot();
@@ -57,6 +67,35 @@ void test("Domanda 1: Italia e UE-27 sugli stessi trimestri, la variazione è ul
   assert.equal(change([null, 2], 0, 1), null, "un buco non diventa zero");
   assert.equal(change([0, 2], 0, 1), null, "nessuna variazione su una base non positiva");
   assert.deepEqual(commonRange({ ...data, gdp: { quarters: ["a", "b", "c"], series: { IT: [null, 1, 2], EU27_2020: [1, 2, null] } } }, [ITALY, EU]), null);
+});
+
+void test("Domanda 1: 100 quadratini di partenza e quelli aggiunti, arrotondati all'unità", async () => {
+  const data = await snapshot();
+  const pair = must(pairGrowth(data), "confronto");
+  assert.deepEqual(unitGrowthRows(14.6), [25, 25, 25, 25, 15, 0, 0, 0]);
+  assert.deepEqual(unitGrowthRows(-20), [25, 25, 25, 5, 0, 0, 0, 0], "dopo un calo le 100 di partenza restano in parte vuote");
+  assert.deepEqual(unitGrowthRows(100), [25, 25, 25, 25, 25, 25, 25, 25]);
+  assert.equal(unitGrowthRows(100.6), null, "oltre le righe previste la pagina non taglia in silenzio");
+  assert.equal(unitGrowthRows(-101), null);
+  const widths = must(growthWidths(data), "larghezze");
+  const classes = must(growthClasses(data), "classi");
+  for (const [block, value] of [
+    ["1", pair.italy],
+    ["2", pair.eu]
+  ] as const) {
+    const rows = must(unitGrowthRows(value), "righe");
+    assert.equal(rows.length, UNIT_ROWS + UNIT_EXTRA_ROWS);
+    assert.equal(
+      rows.reduce((sum, count) => sum + count, 0),
+      Math.round(100 + value),
+      "i quadratini sono 100 più la crescita"
+    );
+    rows.forEach((count, row) => {
+      const name = `growth-pair-${block}-row-${String(row + 1)}`;
+      assert.equal(widths[name], `${String((count / UNIT_COLUMNS) * 100)}%`, name);
+      if (row >= UNIT_ROWS) assert.equal(classes[name], `unit-row is-extra${count === 0 ? " is-empty" : ""}`, "una riga senza quadratini non occupa posto");
+    });
+  }
 });
 
 void test("Domanda 2: il ritorno al livello del T1 2008 viene dai punti veri, non da un'interpolazione", async () => {
@@ -78,7 +117,83 @@ void test("Domanda 2: il ritorno al livello del T1 2008 viene dai punti veri, no
   assert.deepEqual(recovery([100, 101, 102], 0), { kind: "neverBelow" });
 });
 
-void test("Domanda 3: i 27 paesi sugli stessi trimestri, l'UE-27 fuori classifica, otto nella prima vista", async () => {
+void test("Domanda 2: due strisce piene fino al trimestre del ritorno, con la durata e una scala di anni", async () => {
+  const data = await snapshot();
+  const figures = must(recoveryFigures(data), "ritorno al 2008");
+  const versus = must(recoverySeries(data), "serie rispetto al 2008");
+  const widths = must(growthWidths(data), "larghezze");
+  const classes = must(growthClasses(data), "classi");
+  const texts = must(growthTexts(italian, "it-IT", data), "scritte");
+  const total = versus.quarters.length;
+  assert.equal(versus.quarters[0], RECOVERY_BASE, "la striscia comincia dal trimestre di confronto");
+  assert.equal(versus.italy[0], 0, "nel trimestre di confronto la differenza è zero");
+  const percent = (part: number): string => `${String(Math.round((part / total) * 10000) / 100)}%`;
+  for (const [key, found] of [
+    ["it", figures.italy],
+    ["eu", figures.eu]
+  ] as const) {
+    assert.equal(found.kind, "recovered", `${key}: con lo snapshot di oggi è tornata sopra`);
+    const quarters = found.index - figures.base;
+    assert.equal(widths[`growth-recovery-${key}-fill`], percent(quarters), `${key}: piena fino al trimestre del ritorno`);
+    const end = quarters > total / 2;
+    assert.equal(widths[`growth-recovery-${key}-mark-offset`], percent(end ? total - quarters : quarters));
+    assert.equal(classes[`growth-recovery-${key}-mark`], `time-strip-mark${end ? " is-end" : ""}`, "la data non esce dalla scheda");
+    // La durata è la distanza fra i due trimestri, in anni e mesi interi.
+    const years = Math.floor(quarters / 4);
+    const months = (quarters % 4) * 3;
+    const written = must(texts[`growth-recovery-${key}-span`], "durata");
+    assert.ok(written.startsWith(`${String(years)}\u00a0ann`), written);
+    if (months > 0) assert.ok(written.endsWith(` e ${String(months)}\u00a0mesi`), written);
+  }
+  // I tratti sotto e sopra, su una serie finta: un trimestre senza dato non è «sotto».
+  assert.deepEqual(recoveryRuns([0, -1, -2, null, 1, -1]), [
+    { below: false, quarters: 1 },
+    { below: true, quarters: 2 },
+    { below: false, quarters: 2 },
+    { below: true, quarters: 1 }
+  ]);
+  // Una serie che non è ancora tornata: tutta la striscia piena, nessuna data sotto, e la scheda lo dice.
+  const level = must(series(data, ITALY)[figures.base], "livello base");
+  const low = withSeries(data, { IT: series(data, ITALY).map((value, index) => (index > figures.base && value !== null ? level - 1 : value)) });
+  assert.equal(growthWidths(low)?.["growth-recovery-it-fill"], "100%");
+  assert.ok(must(growthClasses(low)?.["growth-recovery-it-mark"], "classe").endsWith(" is-empty"));
+  assert.equal(growthTexts(italian, "it-IT", low)?.["growth-recovery-value"], "Non ancora tornata");
+  assert.equal(growthTexts(italian, "it-IT", low)?.["growth-recovery-it-span"], "");
+});
+
+void test("Domanda 2: la scala sotto le strisce ha tre anni dove cominciano e l'anno dell'ultimo trimestre", async () => {
+  const data = await snapshot();
+  const versus = must(recoverySeries(data), "serie rispetto al 2008");
+  const widths = must(growthWidths(data), "larghezze");
+  const texts = must(growthTexts(italian, "it-IT", data), "scritte");
+  const total = versus.quarters.length;
+  const percent = (part: number): string => `${String(Math.round((part / total) * 10000) / 100)}%`;
+  const scale = must(recoveryScale(versus.quarters), "scala");
+  const [first, second, third] = scale.ticks;
+  assert.ok(first !== undefined && second !== undefined && third !== undefined && scale.ticks.length === 3);
+  assert.equal(first.year, RECOVERY_BASE.slice(0, 4));
+  for (const tick of scale.ticks) assert.equal(versus.quarters[tick.at], `${tick.year}-Q1`, "ogni anno sta dove comincia");
+  assert.equal(second.at - first.at, third.at - second.at, "a passo uguale");
+  assert.equal(scale.end, must(versus.quarters.at(-1), "ultimo trimestre").slice(0, 4));
+  assert.equal(texts["growth-recovery-tick-1-label"], first.year);
+  assert.equal(texts["growth-recovery-tick-3-label"], third.year);
+  assert.equal(texts["growth-recovery-end"], scale.end);
+  assert.equal(widths["growth-recovery-tick-1"], percent(second.at));
+  assert.equal(widths["growth-recovery-tick-2"], percent(third.at - second.at));
+  const fake = ["2008", "2009", "2010", "2011"].flatMap(year => ["Q1", "Q2", "Q3", "Q4"].map(quarter => `${year}-${quarter}`)).slice(0, 14);
+  assert.deepEqual(recoveryScale(fake), {
+    ticks: [
+      { year: "2008", at: 0 },
+      { year: "2009", at: 4 },
+      { year: "2010", at: 8 }
+    ],
+    end: "2011",
+    total: 14
+  });
+  assert.equal(recoveryScale(fake.slice(0, 6)), null, "troppi pochi anni per una scala");
+});
+
+void test("Domanda 3: i 27 paesi sugli stessi trimestri, l'UE-27 fuori classifica, un quadratino per paese", async () => {
   const data = await snapshot();
   const ranking = must(countryRanking(data), "classifica dei paesi");
   assert.equal(ranking.rows.length, 27);
@@ -86,23 +201,26 @@ void test("Domanda 3: i 27 paesi sugli stessi trimestri, l'UE-27 fuori classific
   for (let index = 1; index < ranking.rows.length; index += 1)
     assert.ok(must(ranking.rows[index - 1], "riga").value >= must(ranking.rows[index], "riga").value, "dalla crescita più alta");
   assert.equal(must(ranking.rows[ranking.italyRank - 1], "riga dell'Italia").geo, ITALY);
-  const shown = shownCountries(ranking);
-  assert.equal(shown.rows.length, SHOWN_COUNTRIES);
-  assert.ok(
-    shown.rows.some(row => row.geo === ITALY),
-    "l'Italia c'è sempre nella prima vista"
-  );
-  // Un'Italia in testa: la prima vista tiene i sette più bassi e l'Italia, e lo dice.
-  const top = { ...ranking, rows: [...ranking.rows].sort((a, b) => (a.geo === ITALY ? -1 : b.geo === ITALY ? 1 : b.value - a.value)), italyRank: 1 };
-  const moved = shownCountries(top);
-  assert.equal(moved.bottom, false);
-  assert.equal(moved.rows.at(-1)?.geo, ITALY);
+  const texts = must(growthTexts(italian, "it-IT", data), "scritte");
+  const classes = must(growthClasses(data), "classi");
+  const widths = must(growthWidths(data), "larghezze");
+  assert.equal(texts["growth-rank-value"], `${String(ranking.italyRank)}º su 27`);
+  ranking.rows.forEach((row, index) => {
+    assert.equal(classes[`growth-rank-cell-${String(index + 1)}`], `rank-cell${row.geo === ITALY ? " is-answer" : ""}`, "solo l'Italia in primario");
+  });
+  const place = rankPlace(ranking.italyRank - 1, ranking.rows.length);
+  assert.equal(widths["growth-rank-pick-offset"], `${String(place.offset)}%`);
+  assert.equal(classes["growth-rank-pick"], `rank-strip-pick${place.end ? " is-end" : ""}`);
   const tables = must(growthTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.countries.rows.length, 27, "la tabella ha sempre tutti i paesi");
-  assert.equal(tables.recovery.rows.length, data.gdp.quarters.length, "la tabella del grafico ha tutti i trimestri");
+  assert.equal(
+    tables.recovery.rows.length,
+    data.gdp.quarters.length - data.gdp.quarters.indexOf(RECOVERY_BASE),
+    "la tabella delle strisce parte dal trimestre di confronto"
+  );
 });
 
-void test("Domanda 4: dodici periodi in ordine di tempo, durata dalle date, trimestri conclusi, scala comune", async () => {
+void test("Domanda 4: i periodi in ordine di tempo, durata dalle date, trimestri conclusi", async () => {
   const data = await snapshot();
   const changes = governmentChanges(data);
   assert.equal(changes.length, data.governments.length);
@@ -126,26 +244,46 @@ void test("Domanda 4: dodici periodi in ordine di tempo, durata dalle date, trim
   // La durata (date ufficiali) è distinta dal tratto statistico (trimestri): 2001-06-11 → 2005-04-23.
   assert.equal(quarterBefore(periods, Date.parse("2001-06-11T00:00:00Z")), data.gdp.quarters.indexOf("2001-Q1"));
   assert.equal(must(changes[0], "primo governo").months, 46);
-  const limit = symmetricLimit(changes.flatMap(item => [item.italy ?? 0, item.eu ?? 0]));
-  for (const item of changes) for (const value of [item.italy, item.eu]) assert.ok(Math.abs(value ?? 0) <= limit, "nessun valore fuori scala");
 });
 
-void test("la scala simmetrica e le mezze barre: passi 1, 2, 5, zero vero, null senza barra", () => {
-  assert.equal(symmetricLimit([11.3, -6]), 15);
-  assert.equal(symmetricLimit([2.4]), 3);
-  assert.equal(symmetricLimit([0, 0]), 1);
-  assert.deepEqual(halfWidths(-7.5, 15), { negative: 50, positive: 0 });
-  assert.deepEqual(halfWidths(15, 15), { negative: 0, positive: 100 });
-  assert.deepEqual(halfWidths(0, 15), { negative: 0, positive: 0 });
-  assert.deepEqual(halfWidths(null, 15), { negative: 0, positive: 0 });
-  assert.equal(ordinal("it-IT", 27), "27ª");
-  assert.deepEqual(
-    [1, 2, 3, 4, 11, 12, 13, 21, 22, 27].map(rank => ordinal("en-GB", rank)),
-    ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "27th"]
-  );
+void test("Domanda 4: un quadratino per periodo, in primario dove l'Italia è cresciuta meno dell'UE", async () => {
+  const data = await snapshot();
+  const changes = governmentChanges(data);
+  const texts = must(growthTexts(italian, "it-IT", data), "scritte");
+  const classes = must(growthClasses(data), "classi");
+  const widths = must(growthWidths(data), "larghezze");
+  const lower = changes.filter(lowerThanEu);
+  const others = changes.flatMap((item, index) => (lowerThanEu(item) ? [] : [index]));
+  assert.equal(texts["growth-gov-value"], `${String(lower.length)} su ${String(changes.length)}`, "il numero grande conta i quadratini in primario");
+  changes.forEach((item, index) => {
+    assert.equal(classes[`growth-gov-cell-${String(index + 1)}`], `rank-cell${lowerThanEu(item) ? " is-answer" : ""}`, item.government.name);
+  });
+  assert.equal(texts["growth-gov-first-name"], must(changes[0], "primo").government.name);
+  assert.equal(texts["growth-gov-last-name"], must(changes.at(-1), "ultimo").government.name);
+  assert.ok(must(texts["growth-gov-last-years"], "anni").endsWith(", governo attuale"), "il periodo in corso è detto");
+  // Con lo snapshot di oggi l'eccezione è una sola e ha il suo nome sotto il suo quadratino.
+  assert.equal(others.length, 1);
+  const pick = must(others[0], "eccezione");
+  const place = rankPlace(pick, changes.length);
+  assert.equal(texts["growth-gov-pick-name"], must(changes[pick], "eccezione").government.name);
+  assert.equal(widths["growth-gov-pick-offset"], `${String(place.offset)}%`);
+  assert.equal(classes["growth-gov-pick"], `rank-strip-pick${place.end ? " is-end" : ""}`);
+  // Nessuna eccezione (l'Italia perde il 2% a trimestre): nessun nome sotto la fila, e la nota lo dice.
+  const eu = series(data, EU);
+  const steep = withSeries(data, { IT: series(data, ITALY).map((value, index) => (value === null ? null : value * 0.98 ** index)) });
+  assert.ok(must(growthClasses(steep)?.["growth-gov-pick"], "classe").endsWith(" is-empty"));
+  assert.equal(growthTexts(italian, "it-IT", steep)?.["growth-gov-value"], `${String(changes.length)} su ${String(changes.length)}`);
+  assert.equal(growthTexts(italian, "it-IT", steep)?.["growth-gov-note"], "In tutti i periodi l’Italia è cresciuta meno.");
+  // Un dato che manca non è né meno né più: quadratino tratteggiato, fuori dal conto.
+  const from = must(changes[0], "primo").from;
+  const holed = withSeries(data, { EU27_2020: eu.map((value, index) => (index === from ? null : value)) });
+  const missing = governmentChanges(holed).findIndex(item => item.eu === null);
+  assert.ok(missing >= 0, "il periodo che parte dal trimestre tolto resta senza dato");
+  assert.equal(growthClasses(holed)?.[`growth-gov-cell-${String(missing + 1)}`], "rank-cell is-missing");
+  assert.equal(growthTexts(italian, "it-IT", holed)?.["growth-gov-value"]?.endsWith(` su ${String(changes.length - 1)}`), true);
 });
 
-void test("le frasi non danno cause e chiamano calcolo del portale le variazioni", async () => {
+void test("le frasi non danno cause, non annualizzano e dicono il PIL con parole di tutti i giorni", async () => {
   const data = await snapshot();
   for (const [t, locale] of [
     [italian, "it-IT"],
@@ -154,16 +292,16 @@ void test("le frasi non danno cause e chiamano calcolo del portale le variazioni
     const texts = must(growthTexts(t, locale, data), `scritte ${locale}`);
     const all = Object.values(texts).join(" ");
     assert.doesNotMatch(all, /perché|per colpa|grazie a|covid|pandemi|crisi|because|thanks to|crisis/i);
-    assert.doesNotMatch(all, /annu[ao]|l’anno|per year|a year/i, "nessuna variazione annualizzata");
+    assert.doesNotMatch(all, /annualizzat|all’anno|in media|annualis|per year|on average/i, "nessuna variazione annualizzata");
   }
   const texts = must(growthTexts(italian, "it-IT", data), "scritte");
-  assert.match(must(texts["growth-pair-note"], "nota"), /calcolo del portale/);
-  assert.match(must(texts["growth-lead"], "frase"), /prodotto interno lordo \(PIL\)/);
+  assert.match(must(texts["growth-lead"], "frase"), /quello che l’Italia produce in un anno \(il PIL\)/);
+  assert.match(must(texts["growth-lead"], "frase"), /tolti gli aumenti dei prezzi/);
 });
 
-// La pagina: l'h1 è la domanda del menu, quattro domande numerate, una riga per ogni paese e per
-// ogni governo dello snapshot (un governo nuovo nella cronologia vuol dire una scheda nuova nell'HTML).
-void test("la pagina /crescita apre con la risposta e ha una riga per ogni paese e ogni governo", async () => {
+// La pagina: l'h1 è la domanda del menu, quattro domande numerate, un quadratino per ogni paese e per
+// ogni governo dello snapshot (un governo nuovo nella cronologia vuol dire un quadratino nuovo nell'HTML).
+void test("la pagina /crescita apre con la risposta e ha un quadratino per ogni paese e ogni governo", async () => {
   const data = await snapshot();
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
   const entry = nav.indexOf('href: "/crescita",');
@@ -178,55 +316,61 @@ void test("la pagina /crescita apre con la risposta e ha una riga per ogni paese
     assert.equal((html.match(/class="thread-question"/g) ?? []).length, 4, `${page}: quattro domande numerate`);
     const order = ["crescita-intro-answer", "italia-ue", "recupero-2008", "paesi", "governi"].map(id => html.indexOf(`id="${id}"`));
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);
-    assert.equal((html.match(/data-lead="growth-low-\d+-name"/g) ?? []).length, SHOWN_COUNTRIES, `${page}: otto paesi nella prima vista`);
-    assert.equal((html.match(/data-lead="growth-all-\d+-name"/g) ?? []).length, must(countryRanking(data), "classifica").rows.length, `${page}: tutti i paesi`);
-    assert.equal((html.match(/data-lead="growth-gov-\d+-name"/g) ?? []).length, data.governments.length, `${page}: una scheda per governo`);
+    assert.equal(
+      (html.match(/data-lead-class="growth-rank-cell-\d+"/g) ?? []).length,
+      must(countryRanking(data), "classifica").rows.length,
+      `${page}: un quadratino per paese`
+    );
+    assert.equal((html.match(/data-lead-class="growth-gov-cell-\d+"/g) ?? []).length, data.governments.length, `${page}: un quadratino per periodo di governo`);
+    assert.equal((html.match(/class="time-strip(?: is-answer)?"/g) ?? []).length, 2, `${page}: due strisce, Italia e UE`);
+    assert.equal((html.match(/ data-reveal/g) ?? []).length, 4, `${page}: un disegno per domanda, che entra allo scorrere`);
+    assert.doesNotMatch(
+      html,
+      /data-growth-chart|class="bar-row|class="callout/,
+      `${page}: nessun grafico ECharts, nessuna riga a barre, nessun riquadro sotto i disegni`
+    );
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 0, `${page}: nessuna scheda scura (nessun salto della serie in primo piano)`);
     for (const kind of ["recovery", "countries", "governments"]) assert.match(html, new RegExp(`data-growth-table="${kind}"`), `${page}: la tabella ${kind}`);
   }
 });
 
-// Le classi delle barre dei paesi: l'Italia in primario, ovunque stia in classifica. Lo script le
-// scrive come le larghezze, e una classe scritta a mano torna quella dello snapshot.
-void test("la classe della barra dell'Italia segue lo snapshot, in italiano e in inglese", async () => {
-  assert.ok(Object.keys(LEAD_CLASSES).length >= SHOWN_COUNTRIES + 27);
+// Le classi che vengono dai dati (il quadratino dell'Italia, quelli dei governi, da che parte sta un
+// nome): lo script le scrive come le larghezze, e una classe scritta a mano torna quella dello snapshot.
+void test("le classi dei quadratini seguono lo snapshot, in italiano e in inglese", async () => {
+  const data = await snapshot();
+  const expected = must(growthClasses(data), "classi");
+  for (const name of Object.keys(expected)) assert.ok(name in LEAD_CLASSES, `${name} in LEAD_CLASSES`);
+  const right = `data-lead-class="growth-gov-cell-1" class="${must(expected["growth-gov-cell-1"], "primo governo")}"`;
   for (const [page, lang] of [
     ["../public/crescita.html", "it"],
     ["../public/en/crescita.html", "en"]
   ] as const) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     for (const name of Object.keys(LEAD_CLASSES).filter(key => key.startsWith("growth-")))
-      assert.ok(html.includes(`data-lead-class="${name}" class="`), `${page}: ${name}`);
-    assert.match(html, /data-lead-class="growth-low-1" class="bar-row-bar is-answer"/, `${page}: l'Italia, la più bassa, in primario`);
-    const stale = html.replace('data-lead-class="growth-low-1" class="bar-row-bar is-answer"', 'data-lead-class="growth-low-1" class="bar-row-bar is-context"');
+      assert.ok(html.includes(`data-lead-class="${name}" class="${must(expected[name], name)}"`), `${page}: ${name}`);
+    const stale = html.replace(right, 'data-lead-class="growth-gov-cell-1" class="rank-cell is-missing"');
     assert.notEqual(stale, html);
     assert.equal(withLeads(stale, lang), html);
-    assert.throws(() => withLeads(html.replace('data-lead-class="growth-low-1"', 'data-lead-class="senza-voce"'), lang), /senza voce in LEAD_CLASSES/);
+    assert.throws(() => withLeads(html.replace('data-lead-class="growth-gov-cell-1"', 'data-lead-class="senza-voce"'), lang), /senza voce in LEAD_CLASSES/);
   }
 });
 
-void test("crescita: scale e barre mantengono variazioni negative, positive e nulle", async () => {
+void test("crescita: un calo e una variazione nulla restano tali, nei quadratini e nelle cifre", async () => {
   const data = await snapshot();
   const range = must(pairGrowth(data), "periodo").range;
   const changing = (end: number): readonly (number | null)[] =>
     series(data, ITALY).map((value, index) => (index === range.start ? 100 : index === range.end ? end : value));
-  const mixed = { ...data, gdp: { ...data.gdp, series: { ...data.gdp.series, IT: changing(80), EU27_2020: changing(120) } } };
+  const mixed = withSeries(data, { IT: changing(80), EU27_2020: changing(120) });
   const widths = must(growthWidths(mixed), "larghezze");
-  assert.equal(widths["growth-pair-1"], "50%", "il calo occupa metà scala, non zero");
-  assert.equal(widths["growth-pair-1-offset"], "0%");
-  assert.equal(widths["growth-pair-2"], "50%");
-  assert.equal(widths["growth-pair-2-offset"], "50%", "la crescita parte dallo zero al centro");
+  assert.equal(widths["growth-pair-1-row-3"], "100%");
+  assert.equal(widths["growth-pair-1-row-4"], "20%", "dopo un calo del 20% restano 80 quadratini su 100");
+  assert.equal(widths["growth-pair-1-row-5"], "0%");
+  assert.equal(widths["growth-pair-2-row-5"], "80%", "venti quadratini aggiunti");
   const texts = must(growthTexts(italian, "it-IT", mixed), "testi");
-  assert.equal(texts["growth-pair-scale-low"], "−20%");
-  assert.equal(texts["growth-pair-scale-high"], "20%");
-  assert.match(must(growthClasses(mixed)?.["growth-pair-track"], "classe"), /signed-comparison-track/);
-  for (const group of ["low", "all"]) {
-    assert.ok(Number.parseFloat(must(widths[`growth-${group}-1`], "barra del calo")) > 0);
-    assert.match(must(texts[`growth-${group}-scale-low`], "scala negativa"), /^−/);
-  }
-  const zero = { ...data, gdp: { ...data.gdp, series: { ...data.gdp.series, IT: changing(100), EU27_2020: changing(100) } } };
-  assert.equal(growthWidths(zero)?.["growth-pair-1"], "0%");
-  assert.equal(growthWidths(zero)?.["growth-pair-1-offset"], "0%");
-  assert.equal(growthTexts(italian, "it-IT", zero)?.["growth-pair-scale-high"], "1%");
-  assert.doesNotMatch(must(growthClasses(zero)?.["growth-pair-track"], "classe"), /signed-comparison-track/);
+  assert.equal(texts["growth-pair-1-value"], "−20,0%");
+  assert.equal(texts["growth-pair-2-value"], "+20,0%");
+  const zero = withSeries(data, { IT: changing(100), EU27_2020: changing(100) });
+  assert.equal(growthWidths(zero)?.["growth-pair-1-row-4"], "100%");
+  assert.equal(growthWidths(zero)?.["growth-pair-1-row-5"], "0%");
+  assert.equal(growthClasses(zero)?.["growth-pair-1-row-5"], "unit-row is-extra is-empty");
 });
