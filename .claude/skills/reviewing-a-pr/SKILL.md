@@ -9,8 +9,8 @@ description: Use when a pull request of "Come siamo messi?" needs its code revie
 
 1. Run `/code-review high <n>` (the user-level `code-review` skill; `<n>` is the PR number).
    Without Claude Code, read `gh pr diff <n>` against the list in step 4.
-2. Triage every finding with the `review-triage` skill: confirmed, refuted with the evidence,
-   or out of scope.
+2. Triage every finding against `REVIEW.md` (severity tags and what to look for):
+   confirmed, refuted with the evidence, or out of scope.
 3. Fix each confirmed finding in its own commit (`fix(<area>): …`), then `npm run check`.
 4. Read the diff once more against this list; a finding of your own goes through step 2 too.
    - **Correctness**: accounting identities still hold (`netBalance = finalRevenue - finalSpending`),
