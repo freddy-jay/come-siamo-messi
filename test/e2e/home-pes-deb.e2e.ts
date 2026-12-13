@@ -426,15 +426,24 @@ check(run, "DEB-01", "l'h1 è «Quanto debito abbiamo e chi lo possiede?»", asy
   assert.equal((await firstScreen(page)).h1, "Quanto debito abbiamo e chi lo possiede?");
 });
 
-check(run, "DEB-02", "la prima frase dice l'importo e la quota sul PIL dell'ultimo anno, come pubblicati", async ({ open }) => {
+check(run, "DEB-02", "la prima frase dice l'importo e il debito ogni 100 euro prodotti dell'ultimo anno, come pubblicati", async ({ open }) => {
   const page = await open(DEB_PATH);
-  const expected = `A fine ${LATEST_DEBT.year} il debito pubblico italiano vale ${billions(LATEST_DEBT.euro)}, il ${percent(LATEST_DEBT.gdpShare)} del PIL.`;
-  assert.equal(await textOf(page.locator("#debito-intro-answer")), expected);
+  const expected = `A fine ${LATEST_DEBT.year} il debito pubblico italiano è ${num(LATEST_DEBT.euro / 1e9, 1)} miliardi di euro: ${num(LATEST_DEBT.gdpShare, 1)} euro ogni 100 euro che il paese produce in un anno (il PIL).`;
+  const sentence = (await textOf(page.locator("#debito-intro-answer"))).replaceAll(NBSP, " ");
+  assert.ok(sentence.startsWith(expected), sentence);
+  // La seconda frase nomina l'UE per esteso con la sua cifra, la stessa del punto vuoto del disegno.
+  const eu = await textOf(page.locator('#quanto-debito [data-lead="debt-ratio-eu-value"]'));
+  assert.match(
+    sentence.slice(expected.length),
+    new RegExp(`^ Nell’Unione europea \\(UE\\) ${String(figureOf(eu)).replace(".", ",")} euro(, dato che può ancora cambiare|, una stima)?\\.$`)
+  );
 });
 
-check(run, "DEB-03", "subito dopo la frase il PIL è spiegato fra parentesi («prodotto interno lordo»)", async ({ open }) => {
+check(run, "DEB-03", "la frase dice il PIL in parole comuni; «prodotto interno lordo» sta nei dettagli della prima scheda", async ({ open }) => {
   const page = await open(DEB_PATH);
-  assert.match(await textOf(page.locator("#debito .home-source")), /PIL \(prodotto interno lordo\)/);
+  assert.match((await textOf(page.locator("#debito-intro-answer"))).replaceAll(NBSP, " "), /ogni 100 euro che il paese produce in un anno \(il PIL\)/);
+  await page.locator("#quanto-debito details.card-details > summary").click();
+  assert.match(await textOf(page.locator("#quanto-debito .card-details-body")), /PIL \(prodotto interno lordo/);
 });
 
 check(run, "DEB-04", "a 390 px il primo schermo ha h1 e frase, e prima della frase nessun comando", async ({ open }) => {
@@ -475,8 +484,10 @@ check(
       [...tops].sort((left, right) => left - right),
       `in ordine: ${order.join(", ")}`
     );
-    const questions = await page.locator("main :is(#quanto-debito, .thread-step) > h2").evaluateAll(list => list.map(node => node.textContent.trim()));
-    assert.deepEqual(questions, ["Quanto debito abbiamo?", "È sempre stato così?", "Chi detiene il debito?", "Quanto costano gli interessi?"]);
+    // La prima domanda è il titolo della pagina: la sua scheda non lo ripete.
+    assert.equal(await page.locator("#quanto-debito > h2").count(), 0, "la prima scheda non ripete la domanda del titolo");
+    const questions = await page.locator("main .thread-step > h2").evaluateAll(list => list.map(node => node.textContent.trim()));
+    assert.deepEqual(questions, ["È sempre stato così?", "Chi detiene il debito?", "Quanto costano gli interessi?"]);
     const steps = await page.locator("main .thread-question").evaluateAll(list => list.map(node => node.textContent.trim()));
     assert.deepEqual(steps, ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
     const more = page.locator("#debt-more");
@@ -486,30 +497,68 @@ check(
   }
 );
 
-check(run, "DEB-06", "domanda 1: lo stock in euro, poi Italia e UE-27 in % del PIL sulla stessa scala, dello stesso anno", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#quanto-debito");
-  assert.equal(await textOf(card.locator('[data-lead="debt-stock-value"]')), billions(LATEST_DEBT.euro));
-  assert.equal(await textOf(card.locator('[data-lead="debt-stock-label"]')), `Debito pubblico a fine ${LATEST_DEBT.year}`);
-  assert.deepEqual(await rowNames(card.locator(".answer-bars")), ["Italia", "UE-27"]);
-  assert.equal(await textOf(card.locator('[data-lead="debt-ratio-1-value"]')), percent(LATEST_DEBT.gdpShare));
-  assert.match(await textOf(card.locator('[data-lead="debt-ratio-title"]')), new RegExp(`${LATEST_DEBT.year}$`), "il confronto è dell'anno dello stock");
-  const widths = await card.locator(".bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
-  const track = must(await card.locator(".bar-row-track").first().boundingBox(), "la riga").width;
-  assert.ok(Math.abs(Math.max(...widths) - track) <= 1, "la barra più lunga riempie la riga: la stessa scala per le due");
-});
+check(
+  run,
+  "DEB-06",
+  "domanda 1: il debito ogni 100 euro prodotti, Italia e UE come due punti sulla stessa scala da zero, la distanza scritta",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#quanto-debito");
+    const euros = (value: number): string => `${num(value, 1)}${NBSP}€`;
+    assert.equal(await textOf(card.locator('[data-lead="debt-stock-value"]')), euros(LATEST_DEBT.gdpShare));
+    assert.equal(await textOf(card.locator('[data-lead="debt-stock-label"]')), `Italia, fine ${LATEST_DEBT.year}: debito ogni 100${NBSP}euro prodotti`);
+    assert.equal(await textOf(card.locator('[data-lead="debt-stock-note"]')), "Il debito di tutti gli enti pubblici, non solo dello Stato.");
+    assert.deepEqual(await card.locator(".dot-strip-name").evaluateAll(list => list.map(node => node.textContent.trim())), ["Italia", "UE"]);
+    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: due punti e il tratto fra i due");
+    const italy = figureOf(await textOf(card.locator('[data-lead="debt-ratio-it-value"]')));
+    const eu = figureOf(await textOf(card.locator('[data-lead="debt-ratio-eu-value"]')));
+    assert.equal(italy, LATEST_DEBT.gdpShare, "il punto dell'Italia è la quota pubblicata dell'anno dello stock");
+    // La distanza è scritta sul tratto, con il segno e l'unità: dalle due cifre mostrate.
+    const gap = Math.round((italy - eu) * 10) / 10;
+    assert.equal(await textOf(card.locator('[data-lead="debt-ratio-gap-value"]')), `${gap > 0 ? "+" : ""}${num(gap, 1)}${NBSP}€`.replace("-", MINUS));
+    const ticks = (await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(text => figureOf(normalizeText(text)));
+    const limit = must(ticks.at(-1), "il limite della scala");
+    assert.equal(ticks[0], 0, "la scala parte da zero");
+    assert.ok(limit >= italy && limit >= eu, `la scala (${String(limit)}) contiene i due punti`);
+    const geometry = await card.locator(".dot-strip").evaluate(strip => {
+      const box = strip.getBoundingClientRect();
+      const at = (selector: string): number => ((strip.querySelector(selector)?.getBoundingClientRect().right ?? 0) - box.left) / box.width;
+      return { italy: at(".dot-strip-mark.is-answer"), eu: at(".dot-strip-mark.is-aggregate") };
+    });
+    assert.ok(Math.abs(geometry.italy - italy / limit) < 0.01, "il punto dell'Italia");
+    assert.ok(Math.abs(geometry.eu - eu / limit) < 0.01, "il punto dell'UE");
+    assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
+  }
+);
 
-check(run, "DEB-07", "domanda 2: la scheda scura dice primo e ultimo anno e il salto più grande della quota, e disegna due grafici", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#sempre-cosi .analysis-card-dark");
-  const sentence = await textOf(card.locator('[data-lead="debt-history-answer"]'));
-  assert.ok(sentence.includes(billions(FIRST_DEBT.euro)) && sentence.includes(billions(LATEST_DEBT.euro)), sentence);
-  assert.ok(sentence.includes(percent(FIRST_DEBT.gdpShare)) && sentence.includes(percent(LATEST_DEBT.gdpShare)), sentence);
-  const steps = debt.stock.slice(1).map((row, at) => ({ year: row.year, change: row.gdpShare - must(debt.stock[at], "anno prima").gdpShare }));
-  const largest = steps.reduce((best, step) => (Math.abs(step.change) > Math.abs(best.change) ? step : best));
-  assert.ok(sentence.includes(`nel ${largest.year}:`), `il salto più grande è del ${largest.year}: ${sentence}`);
-  for (const id of ["#debt-history-euro", "#debt-history-ratio"]) assert.ok((await card.locator(`${id} :is(svg, canvas)`).count()) > 0, `${id} disegnato`);
-});
+check(
+  run,
+  "DEB-07",
+  "domanda 2: la scheda scura dice la quota del primo e dell'ultimo anno, il salto più grande sta sul grafico, uno solo",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#sempre-cosi .analysis-card-dark");
+    assert.equal(await textOf(card.locator('[data-lead="debt-history-value"]')), `Da ${num(FIRST_DEBT.gdpShare, 1)} a ${num(LATEST_DEBT.gdpShare, 1)}${NBSP}€`);
+    const label = await textOf(card.locator('[data-lead="debt-history-label"]'));
+    assert.ok(label.includes(String(FIRST_DEBT.year)) && label.includes(String(LATEST_DEBT.year)), label);
+    const chart = card.locator("#debt-history-ratio");
+    await chart.scrollIntoViewIfNeeded();
+    await chart.locator(":is(svg, canvas)").first().waitFor({ state: "attached" });
+    assert.equal(await card.locator(".stage-echart").count(), 1, "un grafico solo: la quota, non gli euro");
+    const steps = debt.stock.slice(1).map((row, at) => ({ year: row.year, change: row.gdpShare - must(debt.stock[at], "anno prima").gdpShare }));
+    const largest = steps.reduce((best, step) => (Math.abs(step.change) > Math.abs(best.change) ? step : best));
+    const aria = (await chart.getAttribute("aria-label")) ?? "";
+    assert.ok(aria.includes(`dal ${largest.year - 1} al ${largest.year}`), `il salto più grande è del ${largest.year}: ${aria}`);
+    assert.doesNotMatch(await textOf(card), /covid|pandemia|crisi|guerra|perché|a causa/i, "cifre senza cause");
+    // Il debito in euro di ogni anno resta a un tocco, nei dettagli.
+    await card.locator(":scope > details.card-details > summary").click();
+    const table = await textOf(card.locator('[data-debt-table="stock"]'));
+    assert.ok(
+      table.includes(num(LATEST_DEBT.euro / 1e9, 1)) && table.includes(num(FIRST_DEBT.euro / 1e9, 1)),
+      "la tabella ha gli euro del primo e dell'ultimo anno"
+    );
+  }
+);
 
 check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti gli anni dello snapshot, con gli stessi valori", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
@@ -525,45 +574,93 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
     );
 });
 
-check(run, "DEB-12", "domanda 3: sei gruppi dal più grande, quota e importo per riga; una riga aperta dice chi ci sta dentro", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#chi-lo-detiene");
-  const total = must(
-    debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
-    "totale ufficiale dei detentori"
-  ).euro;
-  const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
-  const top = must(sorted[0], "gruppo più grande");
-  assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), billions(LATEST_HOLDERS[top]));
-  const figures = await card.locator(".bar-row-figure").evaluateAll(list => list.map(node => node.textContent.trim()));
-  assert.equal(figures.length, 7);
-  assert.equal(figures[0], billions(total));
-  await assertComposition(
-    card.locator(".bar-rows"),
-    total,
-    sorted.map(key => LATEST_HOLDERS[key])
-  );
-  sorted.forEach((key, at) => {
-    assert.equal(figures[at + 1], `${percent((LATEST_HOLDERS[key] / total) * 100)} · ${billions(LATEST_HOLDERS[key])}`, key);
-  });
-  const row = card.locator("details.bar-row-more").first();
-  await row.locator("> summary").click();
-  assert.equal(await row.evaluate(details => details instanceof HTMLDetailsElement && details.open), true, "la riga si apre");
-  assert.ok((await textOf(row.locator(".bar-row-official"))).length > 20, "la riga aperta dice chi ci sta dentro");
-});
+check(
+  run,
+  "DEB-12",
+  "domanda 3: sei tasselli in proporzione con la loro parte del totale; nei dettagli le sei righe con gli importi, che si aprono",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#chi-lo-detiene");
+    const total = must(
+      debt.compositionTotals.find(row => row.year === LATEST_HOLDERS.year),
+      "totale ufficiale dei detentori"
+    ).euro;
+    const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
+    const top = must(sorted[0], "gruppo più grande");
+    assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), percent((LATEST_HOLDERS[top] / total) * 100));
+    assert.ok((await textOf(card.locator('[data-lead="debt-holders-note"]'))).startsWith("Percentuali calcolate da questo sito sugli importi Eurostat."));
+    // Sopra i tasselli nessun secondo totale: quello della composizione resta nei dettagli.
+    assert.equal(await textOf(card.locator(".treemap-total")), "Il riquadro intero è tutto il debito pubblico.");
+    // I tasselli: uno per gruppo, dal più grande, il primo in primario, l'area in proporzione all'importo.
+    const tiles = await card.locator(".treemap-tile").evaluateAll(nodes =>
+      nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return { figure: node.querySelector(".treemap-figure")?.textContent ?? "", area: box.width * box.height, answer: node.classList.contains("is-answer") };
+      })
+    );
+    assert.equal(tiles.length, sorted.length, "un tassello per gruppo");
+    assert.deepEqual(
+      tiles.map(tile => tile.answer),
+      sorted.map((_, at) => at === 0),
+      "solo il tassello più grande in primario"
+    );
+    assert.deepEqual(
+      tiles.map(tile => normalizeText(tile.figure)),
+      sorted.map((key, at) => (at === 0 ? "" : percent((LATEST_HOLDERS[key] / total) * 100))),
+      "ogni tassello porta la sua parte del totale; quella del più grande è la risposta della scheda, detta una volta"
+    );
+    const whole = await card.locator(".treemap").evaluate(node => node.getBoundingClientRect().width * node.getBoundingClientRect().height);
+    const published = sorted.reduce((sum, key) => sum + LATEST_HOLDERS[key], 0);
+    tiles.forEach((tile, at) => {
+      const share = LATEST_HOLDERS[must(sorted[at], "gruppo")] / Math.max(total, published);
+      assert.ok(Math.abs(tile.area / whole - share) < 0.012, `tassello ${String(at + 1)}: area ${(tile.area / whole).toFixed(3)}, quota ${share.toFixed(3)}`);
+    });
+    assert.equal(await card.locator(".bar-row:visible").count(), 0, "nessuna barra in vista: le righe stanno nei dettagli");
+    // Nei dettagli: il totale e le sei righe con quota e importo, che si aprono.
+    await card.locator(":scope > article > details.card-details > summary, :scope details.card-details > summary").first().click();
+    const figures = await card.locator(".bar-row-figure").evaluateAll(list => list.map(node => node.textContent.trim()));
+    assert.equal(figures.length, 7);
+    assert.equal(figures[0], billions(total));
+    await assertComposition(
+      card.locator(".bar-rows"),
+      total,
+      sorted.map(key => LATEST_HOLDERS[key])
+    );
+    sorted.forEach((key, at) => {
+      assert.equal(figures[at + 1], `${percent((LATEST_HOLDERS[key] / total) * 100)} · ${billions(LATEST_HOLDERS[key])}`, key);
+    });
+    const row = card.locator("details.bar-row-more").first();
+    await row.locator("> summary").click();
+    assert.equal(await row.evaluate(details => details instanceof HTMLDetailsElement && details.open), true, "la riga si apre");
+    assert.ok((await textOf(row.locator(".bar-row-official"))).length > 20, "la riga aperta dice chi ci sta dentro");
+  }
+);
 
-check(run, "DEB-13", "domanda 4: gli interessi di tutta la PA (Eurostat) e, separati, quelli autorizzati dallo Stato, mai sottratti", async ({ open }) => {
-  const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
-  const card = page.locator("#interessi");
-  assert.equal(await textOf(card.locator('[data-lead="debt-interest-value"]')), billions(LATEST_INTEREST.euro));
-  const note = await textOf(card.locator('[data-lead="debt-interest-state"]'));
-  assert.ok(note.includes(billions(LATEST_STATE_INTEREST.actual.interestSpending)), note);
-  assert.match(note, /non un pagamento/);
-  assert.match(note, /non si sottraggono/);
-  for (const id of ["#debt-interest-pa", "#debt-interest-state"]) assert.ok((await card.locator(`${id} :is(svg, canvas)`).count()) > 0, `${id} disegnato`);
-  const difference = billions(LATEST_STATE_INTEREST.actual.interestSpending - LATEST_INTEREST.euro);
-  assert.ok(!(await pageText(page)).includes(difference), `nessuna differenza fra le due cifre (${difference})`);
-});
+check(
+  run,
+  "DEB-13",
+  "domanda 4: gli interessi di tutta la PA (Eurostat) in un grafico; nei dettagli, separati, quelli autorizzati dallo Stato, mai sottratti",
+  async ({ open }) => {
+    const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
+    const card = page.locator("#interessi");
+    assert.equal(await textOf(card.locator('[data-lead="debt-interest-value"]')), billions(LATEST_INTEREST.euro));
+    assert.equal(await textOf(card.locator('[data-lead="debt-interest-note"]')), "Di tutti gli enti pubblici, non solo dello Stato.");
+    const chart = card.locator("#debt-interest-pa");
+    await chart.scrollIntoViewIfNeeded();
+    await chart.locator(":is(svg, canvas)").first().waitFor({ state: "attached" });
+    assert.equal(await card.locator(".stage-echart").count(), 1, "un grafico solo");
+    // Un'interruzione di serie segnalata da Eurostat non si disegna: la dice una frase nei dettagli.
+    const breaks = debt.interest.filter(row => row.flags?.["euro"] === "b").map(row => row.year);
+    await card.locator(":scope article > details.card-details > summary").click();
+    if (breaks.length > 0) assert.ok((await textOf(card.locator('[data-lead="debt-interest-break"]'))).includes(breaks.join(", ")));
+    const note = await textOf(card.locator('[data-lead="debt-interest-state"]'));
+    assert.ok(note.includes(billions(LATEST_STATE_INTEREST.actual.interestSpending)), note);
+    assert.match(note, /non un pagamento/);
+    assert.match(note, /non si sottraggono/);
+    const difference = billions(LATEST_STATE_INTEREST.actual.interestSpending - LATEST_INTEREST.euro);
+    assert.ok(!(await pageText(page)).includes(difference), `nessuna differenza fra le due cifre (${difference})`);
+  }
+);
 
 check(run, "DEB-14", "aperto «Altre domande sul debito»: la forma dalla più grande, la durata in ordine di durata", async ({ open }) => {
   const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
@@ -686,10 +783,13 @@ check(run, "DEB-21", "nel riquadro europeo la pillola «% della spesa» non c'è
   assert.equal(await europe.locator('[data-europe-unit="gdp"]').isVisible(), true);
 });
 
-check(run, "DEB-23", "la prima frase apre con l'importo e la quota sul PIL, mai con un rapporto o una differenza", async ({ open }) => {
+check(run, "DEB-23", "la prima frase apre con l'importo e il debito ogni 100 euro prodotti, mai con un rapporto o una differenza", async ({ open }) => {
   const page = await open(DEB_PATH);
   const sentence = await textOf(page.locator("#debito-intro-answer"));
-  assert.match(sentence, /^A fine \d{4} il debito pubblico italiano vale [\d.]+,\d\smld\s€, il [\d.]+,\d% del PIL\.$/);
+  assert.match(
+    sentence,
+    /^A fine \d{4} il debito pubblico italiano è [\d.]+,\d\smiliardi di euro: [\d.]+,\d\seuro ogni 100\seuro che il paese produce in un anno \(il PIL\)\. Nell’Unione europea \(UE\) [\d.]+,\d\seuro[^.]*\.$/
+  );
   assert.doesNotMatch(sentence, /punti|sotto il|\+\d/);
 });
 
@@ -950,13 +1050,13 @@ for (const lang of ["it", "en"] as const) {
     "SITO-75",
     `debito (${lang}): confronto condiviso con ancora e libreria ritardata, poi ricarica; solo i parametri legacy vengono rimossi`,
     async ({ open }) => {
-      const path = "/debito-pubblico?da.debt-history-euro=2019&a.debt-history-euro=2025#sempre-cosi";
+      const path = "/debito-pubblico?da.debt-history-ratio=2019&a.debt-history-ratio=2025#sempre-cosi";
       const page = await open(path, {
         width: 1280,
         lang,
         prepare: target => delayRequests(target, url => url.pathname.endsWith("/echarts.min.js"), 1200)
       });
-      const chart = page.locator("#debt-history-euro");
+      const chart = page.locator("#debt-history-ratio");
       await chart.scrollIntoViewIfNeeded();
       await chart.locator("svg").first().waitFor({ state: "attached" });
       const panel = page.locator("#sempre-cosi .chart-panel").first().locator(".timeline-compare");
@@ -968,18 +1068,18 @@ for (const lang of ["it", "en"] as const) {
         }
         await panel.waitFor({ state: "visible" });
         assert.match(await textOf(panel), /^2019 → 2025/);
-        assert.equal(new URL(page.url()).searchParams.get("da.debt-history-euro"), "2019");
-        assert.equal(new URL(page.url()).searchParams.get("a.debt-history-euro"), "2025");
+        assert.equal(new URL(page.url()).searchParams.get("da.debt-history-ratio"), "2019");
+        assert.equal(new URL(page.url()).searchParams.get("a.debt-history-ratio"), "2025");
       }
-      const legacy = await open("/debito-pubblico?scene=stock&anno=2019&voce=loans&da.debt-history-euro=2019&a.debt-history-euro=2025&keep=1", {
+      const legacy = await open("/debito-pubblico?scene=stock&anno=2019&voce=loans&da.debt-history-ratio=2019&a.debt-history-ratio=2025&keep=1", {
         width: 1280,
         lang
       });
       await legacy.waitForFunction(() => window.location.hash === "#quanto-debito");
       const url = new URL(legacy.url());
       assert.equal(url.searchParams.get("keep"), "1");
-      assert.equal(url.searchParams.get("da.debt-history-euro"), "2019");
-      assert.equal(url.searchParams.get("a.debt-history-euro"), "2025");
+      assert.equal(url.searchParams.get("da.debt-history-ratio"), "2019");
+      assert.equal(url.searchParams.get("a.debt-history-ratio"), "2025");
       for (const key of ["scene", "anno", "voce"]) assert.equal(url.searchParams.has(key), false);
     }
   );

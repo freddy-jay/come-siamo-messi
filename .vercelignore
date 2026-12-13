@@ -48,6 +48,7 @@
 !/public/chart-theme.js
 !/public/context.js
 !/public/errors.js
+!/public/lead-writer.js
 !/public/page-start.js
 !/public/home-page.js
 !/public/budget-items.js
@@ -65,6 +66,7 @@
 !/public/answer-bars.js
 !/public/series-break.js
 !/public/leads.js
+!/public/treemap.js
 !/public/types.js
 !/public/breakdown.js
 !/public/wealth-model.js

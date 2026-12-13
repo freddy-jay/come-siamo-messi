@@ -417,10 +417,10 @@ void test("le risposte della pagina dicono quello che dice lo snapshot", async (
   // I tasselli: il più grande è la categoria più grande, e tutti insieme sono la somma pubblicata; la
   // quota scritta come risposta è la sua parte del totale ufficiale, detta calcolo del portale.
   const tiles = must(mixTiles(mix), "i tasselli");
-  assert.deepEqual(tiles.lead.categories, ["oldAge"]);
+  assert.deepEqual(tiles.lead.keys, ["oldAge"]);
   assert.equal(tiles.lead.value + tiles.side.reduce((sum, tile) => sum + tile.value, 0), mix.covered, "nessun importo perso o contato due volte");
   assert.ok(tiles.side.length <= MIX_SIDE_TILES);
-  assert.ok(!tiles.side.some(tile => tile.categories.includes("partial")), "una categoria non pubblicata non ha tassello");
+  assert.ok(!tiles.side.some(tile => tile.keys.includes("partial")), "una categoria non pubblicata non ha tassello");
   assert.equal(texts["pens-mix-value"], `${((must(mix.values.oldAge, "vecchiaia") / mix.total) * 100).toFixed(1).replace(".", ",")}%`);
   assert.match(must(texts["pens-mix-note"], "la frase"), /^Percentuale calcolata da questo sito: [\d,]+\u00a0miliardi di euro su [\d,]+\./);
   // I tasselli portano il nome di chi riceve la pensione, non la parola della fonte: nessuna glossa
@@ -477,7 +477,7 @@ void test("in inglese le scritte sono tradotte, con le stesse cifre", async () =
     /^In \d{4} Italy’s pension spending is €\d+\.\d\sbillion, that is \d+\.\d\d\u00a0euros per 100\u00a0euros the country produces in a year \(its GDP\)\. In the European Union \(EU\), \d+\.\d\d\u00a0euros/
   );
   assert.match(must(english["pens-history-note"], "history"), /^Peak in \d{4}: €\d+\.\d\d\. /);
-  assert.match(must(english["pens-history-value"], "history"), /^€\d+\.\d\d → €\d+\.\d\d$/);
+  assert.match(must(english["pens-history-value"], "history"), /^From €\d+\.\d\d to €\d+\.\d\d$/);
   assert.match(must(english["pens-weight-gap-value"], "gap"), /^[+−]€\d+\.\d\d$/);
 });
 

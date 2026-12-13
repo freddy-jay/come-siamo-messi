@@ -25,6 +25,22 @@ export function gapWidth(total: number, part: number): number {
   return percent(Math.max(0, whole - piece));
 }
 
+// Due valori sulla stessa scala da zero disegnati come due punti (.dot-strip in public/styles.css): la
+// posizione della risposta e del riferimento, e il tratto fra i due. Il tratto comincia dove sta il
+// punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia con i
+// due punti.
+export interface DotStrip {
+  readonly answer: number;
+  readonly reference: number;
+  readonly gapStart: number;
+  readonly gap: number;
+}
+
+export function dotStrip(answer: number, reference: number, limit: number): DotStrip {
+  const [first = 0, second = 0] = barWidths([answer, reference], limit);
+  return { answer: first, reference: second, gapStart: Math.min(first, second), gap: percent(Math.abs(first - second)) };
+}
+
 // Il valore di «style="width:…"» di una barra.
 export function widthStyle(width: number): string {
   return `${String(width)}%`;

@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=316">
+    <link rel="stylesheet" href="/styles.css?v=316">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -63,30 +63,36 @@
     </header>
 
     <main id="contenuto">
-      <!-- /debito-pubblico sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una
-           frase, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
-           scripts/build-leads.ts da src/site/debt-model.ts: la pagina si legge senza JavaScript; i
-           quattro grafici a linee li disegna src/site/debt-page.ts. -->
+      <!-- /debito-pubblico sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da
+           sé» (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con
+           la sua forma (due punti su una scala, una linea, tasselli in proporzione, una linea) e una
+           frase sola. Frasi, cifre, larghezze, altezze e classi le scrive scripts/build-leads.ts da
+           src/site/debt-model.ts: la pagina si legge senza JavaScript; i due grafici a linee, la
+           tabella del debito in euro e l'entrata dei disegni allo scorrimento sono di
+           src/site/debt-page.ts. -->
       <section class="home-hero" id="debito">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · General government</p>
+          <p class="eyebrow"><span></span> Eurostat, the European statistical office</p>
           <h1 id="debito-title">How much debt do we have, and who holds it?</h1>
-          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">At the end of 2025 Italy’s public debt is worth €3,097.1bn, 136.7% of GDP.</b></p>
-          <p class="home-source">Eurostat, with data supplied by ISTAT. Debt covers all public bodies; debts between them are excluded. GDP (gross domestic product) measures what the economy produces in a year.</p>
+          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">At the end of 2025 Italy’s public debt is €3,097.1 billion: 136.7 euros per 100 euros the country produces in a year (its GDP). In the European Union (EU), 81.5 euros.</b></p>
         </div>
-        <article class="analysis-card thread-card" id="quanto-debito" aria-labelledby="quanto-debito-title">
+        <article class="analysis-card thread-card" id="quanto-debito" aria-labelledby="debito-title">
           <p class="thread-question">Question 1 of 4</p>
-          <h2 id="quanto-debito-title">How much debt do we have?</h2>
-          <div class="playground-answer"><div><span data-lead="debt-stock-label">Public debt at the end of 2025</span><b data-lead="debt-stock-value">€3,097.1bn</b><small data-lead="debt-stock-note">of all general government: State, local authorities, social security</small></div></div>
-          <ol class="bar-rows answer-bars" aria-label="Debt as a percentage of GDP, Italy and EU-27, on the same scale">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-1-name">Italy</span><span class="bar-row-figure" data-lead="debt-ratio-1-value">136.7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="debt-ratio-1" style="width:100%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-2-name">EU-27</span><span class="bar-row-figure" data-lead="debt-ratio-2-value">81.5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-ratio-2" style="width:59.6%"></span></span></li>
-          </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Debt (% of GDP)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-high">136.7%</span></p></div>
-          <p class="card-caption"><span data-lead="debt-ratio-title">Debt as a percentage of GDP, 2025</span>. The ratio to GDP sets the debt beside what the economy produces in a year.</p>
+          <div class="playground-answer"><div><span data-lead="debt-stock-label">Italy, end of 2025: debt per 100 euros produced</span><b data-lead="debt-stock-value">€136.7</b><small data-lead="debt-stock-note">The debt of all public bodies, not only the State.</small></div></div>
+          <div class="chart-panel">
+            <div class="dot-strip">
+              <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><span class="dot-strip-gap-bar" data-lead-width="debt-ratio-gap" style="width:36.8%"></span></span>
+              <p class="dot-strip-gap-label"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><b data-lead="debt-ratio-gap-value">+€55.2</b></p>
+              <ol class="dot-strip-marks" aria-label="Euros of public debt per 100 euros of GDP: Italy and the European Union in the same year, on a scale starting from zero">
+                <li class="dot-strip-mark is-answer" data-lead-width="debt-ratio-it" style="width:91.1%"><span class="dot-strip-label"><span class="dot-strip-name">Italy</span> <b data-lead="debt-ratio-it-value">€136.7</b></span></li>
+                <li class="dot-strip-mark is-aggregate" data-lead-width="debt-ratio-eu" style="width:54.3%"><span class="dot-strip-label"><span class="dot-strip-name">EU</span> <b data-lead="debt-ratio-eu-value">€81.5</b></span></li>
+              </ol>
+            </div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-mid">75</span><span data-lead="debt-ratio-scale-high">€150</span></p><p class="chart-axis-title">Euros of debt per 100 euros the country produces</p></div>
+          </div>
           <details class="card-details">
             <summary>Details, method and source</summary>
-            <div class="card-details-body"><p>The stock is the gross consolidated debt of all general government (sector S.13) at year end, in euros as published (Eurostat, gov_10dd_edpt1, item GD). The EU-27 comparison uses the same dataset as a percentage of GDP, in the latest year published for both.</p></div>
+            <div class="card-details-body"><p>Source: Eurostat, with data supplied by ISTAT. It is the gross debt of all general government (State, local authorities, social security funds: sector S.13) at year end; debts between public bodies are not counted (gov_10dd_edpt1, item GD). The EU, with the hollow circle, is the value for today’s 27 countries (EU-27) published by Eurostat, not the average of the countries, in the same year as Italy.</p><p>“Euros per 100 euros produced” is debt as a percentage of GDP (gross domestic product: what the economy produces in a year) as Eurostat publishes it, said in euros. The figure on the stretch between the two circles is the difference between the two percentages: a portal calculation.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -95,40 +101,44 @@
         <li class="thread-step" id="sempre-cosi">
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="sempre-cosi-title">Has it always been this way?</h2>
-          <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="debt-history-label">From 1995 to 2025</span><b class="wordy" data-lead="debt-history-answer">In euros the debt went from €1,096.6bn to €3,097.1bn. As a percentage of GDP from 119.1% to 136.7%, with the largest step in 2020: +20.5 points in one year.</b></div></div>
-            <div class="chart-panels">
-              <div class="chart-panel">
-                <h3>In euros</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-history-euro" role="img" aria-label="In euros"></div>
-                <details class="card-details">
-                  <summary>The values, year by year</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-              <div class="chart-panel">
-                <h3>As a percentage of GDP</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-history-ratio" role="img" aria-label="As a percentage of GDP"></div>
-                <details class="card-details">
-                  <summary>The values, year by year</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-            </div>
-            <p class="card-caption">Two measures, two scales: the ratio moves when debt, GDP or both move. Euros as published, not revalued. Note on the chart: a portal calculation.</p>
+          <article class="analysis-card analysis-card-dark step-card has-side-visual" aria-labelledby="sempre-cosi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-history-label">Italy, debt per 100 euros produced: from 1995 to 2025</span><b data-lead="debt-history-value">From €119.1 to €136.7</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3>Debt per 100 euros produced</h3>
+              <div class="stage-echart chart-panel-chart" id="debt-history-ratio" data-reveal role="img" aria-label="Italy’s public debt as a percentage of GDP, year by year, with the year of the largest step marked. The values are in the table below the chart."></div>
+              <details class="card-details">
+                <summary>The values, year by year</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Annual Eurostat series (gov_10dd_edpt1): the stock in euros and the ratio to GDP of the same year. The sentence at the top reads the first and last year and the largest step of the ratio between two consecutive years: a portal calculation, with no causes. No year is interpolated.</p></div>
+              <div class="card-details-body"><p>It is a share of GDP: it changes when debt changes, but also when GDP changes.</p><p>Annual Eurostat series (gov_10dd_edpt1): debt in euros and as a percentage of GDP of the same year, with no missing year estimated. The axis starts from zero. The answer reads the first and last year. The euros in the table are those of each year, not revalued.</p><p class="card-caption">Note on the chart: a portal calculation. It marks the largest step between two consecutive years, without stating causes.</p><div data-debt-table="stock"></div></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="chi-lo-detiene">
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="chi-lo-detiene-title">Who holds the debt?</h2>
-          <article class="analysis-card step-card" aria-labelledby="chi-lo-detiene-title">
-            <div class="step-card-answer">
-              <div class="playground-answer"><div><span data-lead="debt-holders-label">The largest group, end of 2025</span><b data-lead="debt-holders-value">€1,063.2bn</b><small data-lead="debt-holders-note">Foreign investors: 34.3% of the debt</small></div></div>
-            </div>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-lo-detiene-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-holders-label">Foreign investors: the largest part of the debt, end of 2025</span><b data-lead="debt-holders-value">34.3%</b><small data-lead="debt-holders-note">Percentages calculated by this site from the Eurostat amounts. Figures that can still change.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="treemap-total">The whole box is all of the public debt.</p>
+              <div class="treemap is-rows" role="list" data-reveal aria-label="Italy’s public debt by group of holders: the area of each tile is its part of the total">
+                <div class="treemap-tile is-answer" role="listitem" data-lead-height="debt-tile-lead" style="height:34.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-lead-name">Foreign investors</span></div>
+                <div class="treemap-side" role="presentation">
+                  <div role="listitem" data-lead-class="debt-tile-side-1" class="treemap-tile" data-lead-height="debt-tile-side-1" style="height:30.4%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-1-name">Italian banks</span> <span class="treemap-figure" data-lead="debt-tile-side-1-value">20.0%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-2" class="treemap-tile" data-lead-height="debt-tile-side-2" style="height:28.2%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-2-name">Banca d’Italia</span> <span class="treemap-figure" data-lead="debt-tile-side-2-value">18.5%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-3" class="treemap-tile" data-lead-height="debt-tile-side-3" style="height:19.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-3-name">Insurers and funds</span> <span class="treemap-figure" data-lead="debt-tile-side-3-value">12.7%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-4" class="treemap-tile" data-lead-height="debt-tile-side-4" style="height:18%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-4-name">Italian households</span> <span class="treemap-figure" data-lead="debt-tile-side-4-value">11.8%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-5" class="treemap-tile is-unnamed" data-lead-height="debt-tile-side-5" style="height:4.1%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-5-name">Italian businesses</span> <span class="treemap-figure" data-lead="debt-tile-side-5-value">2.7%</span></div>
+                </div>
+              </div>
+              <p class="treemap-key"><span class="treemap-key-label"><b data-lead="debt-tile-key">Italian businesses</b> <span data-lead="debt-tile-key-value">2.7%</span></span></p>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>The same figures as rows: tap a row to see who belongs to the group.</p>
             <ul class="bar-rows answer-bars" aria-label="Total and separate parts of the debt, on the same scale">
               <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-holder-total-name">Total held by all groups</span><span class="bar-row-figure" data-lead="debt-holder-total-value">€3,095.9bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-holder-total" style="width:100%"></span></span></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-1-name">Foreign investors</span><span class="bar-row-figure" data-lead="debt-holder-1-value">34.3% · €1,063.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="debt-holder-1-gap" style="width:65.7%"></span><span class="bar-row-bar is-answer" data-lead-width="debt-holder-1" style="width:34.3%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-1-about">Governments, central banks, funds and other investors outside Italy.</p></details></li>
@@ -139,41 +149,29 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-6-name">Italian businesses</span><span class="bar-row-figure" data-lead="debt-holder-6-value">2.7% · €82.5bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="debt-holder-6-gap" style="width:0%"></span><span class="bar-row-bar is-context" data-lead-width="debt-holder-6" style="width:2.7%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-6-about">Italian non-financial companies.</p></details></li>
             </ul>
             <div class="chart-scale"><p class="chart-axis-title">Debt by holder (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-holder-scale-high">€3,095.9bn</span></p></div>
-            <p class="card-caption" data-lead="debt-holders-caption">Shares of the official composition total: calculated by this site. Provisional 2025 data (Eurostat). The historical series reports €3,097.1bn for the same year: it is a separate Eurostat publication from this breakdown.</p>
-            <details class="card-details">
-              <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Eurostat (gov_10dd_ggd) splits year-end debt by the sector that holds it: six groups, all from the same year, which add up to the debt. The shares are a portal calculation. “Foreign investors” is the rest of the world (sector S.2).</p></div>
+              <p data-lead="debt-holders-caption">Shares of the official composition total: calculated by this site. Provisional 2025 data (Eurostat). The historical series reports €3,097.1bn for the same year: it is a separate Eurostat publication from this breakdown.</p><p>Eurostat (gov_10dd_ggd) splits year-end debt by the sector that holds it: six groups, all from the same year, which add up to the debt. In the drawing the area of each tile is its part of the total; the figures are billions of euros rounded to one decimal. The shares are a portal calculation. “Foreign investors” is the rest of the world (sector S.2). “Can still change” renders Eurostat’s “provisional” note (p).</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_ggd&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="interessi">
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="interessi-title">How much does the interest cost?</h2>
-          <article class="analysis-card" aria-labelledby="interessi-title">
-            <div class="playground-answer"><div><span data-lead="debt-interest-label">Interest payable in 2025</span><b data-lead="debt-interest-value">€87.2bn</b><small data-lead="debt-interest-note">of all general government, recorded as it accrues (Eurostat)</small></div></div>
-            <div class="chart-panels">
-              <div class="chart-panel">
-                <h3>All general government, interest accrued (Eurostat)</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-interest-pa" role="img" aria-label="All general government, interest accrued (Eurostat)"></div>
-                <details class="card-details">
-                  <summary>The values, year by year</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-              <div class="chart-panel">
-                <h3>State, interest authorised (final accounts)</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-interest-state" role="img" aria-label="State, interest authorised (final accounts)"></div>
-                <details class="card-details">
-                  <summary>The values, year by year</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-            </div>
-            <p class="card-callout" data-lead="debt-interest-state">The central State alone authorises €104.8bn for interest and other financial charges in 2025: a final appropriation, not a payment. Eurostat covers all public bodies, using different rules: the two figures cannot be subtracted.</p>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-interest-label">Interest on the debt in 2025</span><b data-lead="debt-interest-value">€87.2bn</b><small data-lead="debt-interest-note">Of all public bodies, not only the State.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3>Interest on the debt, billions of euros</h3>
+              <div class="stage-echart chart-panel-chart" id="debt-interest-pa" data-reveal role="img" aria-label="Interest payable by all general government, in billions of euros, year by year. The values are in the table below the chart."></div>
+              <details class="card-details">
+                <summary>The values, year by year</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body">
-                <p>All general government: Eurostat, gov_10a_main, item D41PAY (interest payable), sector S.13 consolidated, accrual basis: interest is counted as it accrues and interest between public bodies is netted out. State: the “Spese per interessi” line of the final-accounts balances (Ragioneria generale dello Stato, BDAP), final appropriation of the central State only, which also includes other financial charges. The two series differ in scope and rules: they are not reconciled by subtraction.</p>
+                <p>All general government: Eurostat, gov_10a_main, item D41PAY (interest payable), sector S.13 consolidated, accrual basis: interest is counted as it accrues and interest between public bodies is netted out. These are euros of each year, not revalued.</p><p>The State budget has its own item, narrower and under different rules: the “Spese per interessi” line of the final-accounts balances (Ragioneria generale dello Stato, BDAP), a final appropriation of the central State only, which also includes other financial charges. The two series are not reconciled by subtraction.</p>
+                <p data-lead="debt-interest-break">In 2010 Eurostat flags a break in the series (b): the values before and after are not fully comparable.</p>
+               <p data-lead="debt-interest-state">The central State alone authorises €104.8bn for interest and other financial charges in 2025: a final appropriation, not a payment. Eurostat covers all public bodies, using different rules: the two figures cannot be subtracted.</p>
                 <p><a href="/en/previsto-e-speso">What the State actually paid: Planned and spent&nbsp;→</a></p>
               </div>
             </details>
@@ -281,13 +279,16 @@
         "/europe-wire.js",
         "/europe.js",
         "/i18n/en.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/reveal.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=316" }));
     </script>
     <!-- caricatore:fine -->
   </body>

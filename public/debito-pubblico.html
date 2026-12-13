@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=316">
+    <link rel="stylesheet" href="/styles.css?v=316">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -63,30 +63,36 @@
     </header>
 
     <main id="contenuto">
-      <!-- /debito-pubblico sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una
-           frase, poi quattro domande che si seguono. Frasi, cifre e larghezze delle barre le scrive
-           scripts/build-leads.ts da src/site/debt-model.ts: la pagina si legge senza JavaScript; i
-           quattro grafici a linee li disegna src/site/debt-page.ts. -->
+      <!-- /debito-pubblico sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da
+           sé» (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con
+           la sua forma (due punti su una scala, una linea, tasselli in proporzione, una linea) e una
+           frase sola. Frasi, cifre, larghezze, altezze e classi le scrive scripts/build-leads.ts da
+           src/site/debt-model.ts: la pagina si legge senza JavaScript; i due grafici a linee, la
+           tabella del debito in euro e l'entrata dei disegni allo scorrimento sono di
+           src/site/debt-page.ts. -->
       <section class="home-hero" id="debito">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · Amministrazioni pubbliche</p>
+          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="debito-title">Quanto debito abbiamo e chi lo possiede?</h1>
-          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">A fine 2025 il debito pubblico italiano vale 3.097,1 mld €, il 136,7% del PIL.</b></p>
-          <p class="home-source">Eurostat, con dati trasmessi dall’ISTAT. Il debito riguarda tutti gli enti pubblici; i debiti fra un ente pubblico e l’altro non si contano. Il PIL (prodotto interno lordo) misura quanto produce l’economia in un anno.</p>
+          <p class="home-lead"><b id="debito-intro-answer" data-lead="debt">A fine 2025 il debito pubblico italiano è 3.097,1 miliardi di euro: 136,7 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 81,5 euro.</b></p>
         </div>
-        <article class="analysis-card thread-card" id="quanto-debito" aria-labelledby="quanto-debito-title">
+        <article class="analysis-card thread-card" id="quanto-debito" aria-labelledby="debito-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <h2 id="quanto-debito-title">Quanto debito abbiamo?</h2>
-          <div class="playground-answer"><div><span data-lead="debt-stock-label">Debito pubblico a fine 2025</span><b data-lead="debt-stock-value">3.097,1 mld €</b><small data-lead="debt-stock-note">di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza</small></div></div>
-          <ol class="bar-rows answer-bars" aria-label="Debito in percentuale del PIL, Italia e UE-27, sulla stessa scala">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-1-name">Italia</span><span class="bar-row-figure" data-lead="debt-ratio-1-value">136,7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="debt-ratio-1" style="width:100%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-ratio-2-name">UE-27</span><span class="bar-row-figure" data-lead="debt-ratio-2-value">81,5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-ratio-2" style="width:59.6%"></span></span></li>
-          </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Debito (% del PIL)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-high">136,7%</span></p></div>
-          <p class="card-caption"><span data-lead="debt-ratio-title">Debito in percentuale del PIL, 2025</span>. Il rapporto con il PIL mette il debito accanto a quanto produce l’economia in un anno.</p>
+          <div class="playground-answer"><div><span data-lead="debt-stock-label">Italia, fine 2025: debito ogni 100 euro prodotti</span><b data-lead="debt-stock-value">136,7 €</b><small data-lead="debt-stock-note">Il debito di tutti gli enti pubblici, non solo dello Stato.</small></div></div>
+          <div class="chart-panel">
+            <div class="dot-strip">
+              <span class="dot-strip-gap" aria-hidden="true"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><span class="dot-strip-gap-bar" data-lead-width="debt-ratio-gap" style="width:36.8%"></span></span>
+              <p class="dot-strip-gap-label"><span data-lead-width="debt-ratio-gap-start" style="width:54.3%"></span><b data-lead="debt-ratio-gap-value">+55,2 €</b></p>
+              <ol class="dot-strip-marks" aria-label="Euro di debito pubblico ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+                <li class="dot-strip-mark is-answer" data-lead-width="debt-ratio-it" style="width:91.1%"><span class="dot-strip-label"><span class="dot-strip-name">Italia</span> <b data-lead="debt-ratio-it-value">136,7 €</b></span></li>
+                <li class="dot-strip-mark is-aggregate" data-lead-width="debt-ratio-eu" style="width:54.3%"><span class="dot-strip-label"><span class="dot-strip-name">UE</span> <b data-lead="debt-ratio-eu-value">81,5 €</b></span></li>
+              </ol>
+            </div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-ratio-scale-mid">75</span><span data-lead="debt-ratio-scale-high">150 €</span></p><p class="chart-axis-title">Euro di debito ogni 100 euro prodotti dal paese</p></div>
+          </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Lo stock è il debito lordo consolidato di tutte le amministrazioni pubbliche (settore S.13) a fine anno, in euro come pubblicati (Eurostat, gov_10dd_edpt1, voce GD). Il confronto con l’UE-27 usa lo stesso dataset in percentuale del PIL, nell’ultimo anno pubblicato per tutti e due.</p></div>
+            <div class="card-details-body"><p>Fonte: Eurostat, con dati trasmessi dall’ISTAT. È il debito lordo di tutte le amministrazioni pubbliche (Stato, enti locali, enti di previdenza: settore S.13) a fine anno; i debiti fra un ente pubblico e l’altro non si contano (gov_10dd_edpt1, voce GD). L’UE, con il cerchio vuoto, è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi, nello stesso anno dell’Italia.</p><p>Gli «euro ogni 100 euro prodotti» sono il debito in percentuale del PIL (prodotto interno lordo: quanto produce l’economia in un anno) che Eurostat pubblica, detto in euro. La cifra sul tratto fra i due cerchi è la differenza fra le due percentuali: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_edpt1&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -95,40 +101,44 @@
         <li class="thread-step" id="sempre-cosi">
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="sempre-cosi-title">È sempre stato così?</h2>
-          <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="debt-history-label">Dal 1995 al 2025</span><b class="wordy" data-lead="debt-history-answer">In euro il debito è passato da 1.096,6 mld € a 3.097,1 mld €. In percentuale del PIL da 119,1% a 136,7%, con il salto più grande nel 2020: +20,5 punti in un anno.</b></div></div>
-            <div class="chart-panels">
-              <div class="chart-panel">
-                <h3>In euro</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-history-euro" role="img" aria-label="In euro"></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-              <div class="chart-panel">
-                <h3>In percentuale del PIL</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-history-ratio" role="img" aria-label="In percentuale del PIL"></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-            </div>
-            <p class="card-caption">Due misure, due scale: il rapporto cambia se cambia il debito, il PIL o tutti e due. Euro come pubblicati, non rivalutati. Nota sul grafico: calcolo del portale.</p>
+          <article class="analysis-card analysis-card-dark step-card has-side-visual" aria-labelledby="sempre-cosi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-history-label">Italia, debito ogni 100 euro prodotti: dal 1995 al 2025</span><b data-lead="debt-history-value">Da 119,1 a 136,7 €</b></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3>Debito ogni 100 euro prodotti</h3>
+              <div class="stage-echart chart-panel-chart" id="debt-history-ratio" data-reveal role="img" aria-label="Debito pubblico italiano in percentuale del PIL, anno per anno, con l’anno del salto più grande segnato. I valori sono nella tabella sotto il grafico."></div>
+              <details class="card-details">
+                <summary>I valori, anno per anno</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Serie annuali Eurostat (gov_10dd_edpt1): lo stock in euro e il rapporto sul PIL dello stesso anno. La frase in cima legge il primo e l’ultimo anno e il salto più grande del rapporto fra due anni consecutivi: calcolo del portale, senza cause. Nessun anno è interpolato.</p></div>
+              <div class="card-details-body"><p>È una quota del PIL: cambia quando cambia il debito, ma anche quando cambia il PIL.</p><p>Serie annuali Eurostat (gov_10dd_edpt1): il debito in euro e in percentuale del PIL dello stesso anno, senza stimare anni mancanti. L’asse parte da zero. La risposta legge il primo e l’ultimo anno. Gli euro della tabella sono quelli di ogni anno, non rivalutati.</p><p class="card-caption">Nota sul grafico: calcolo del portale. Segna il salto più grande fra due anni consecutivi, senza dirne le cause.</p><div data-debt-table="stock"></div></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="chi-lo-detiene">
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="chi-lo-detiene-title">Chi detiene il debito?</h2>
-          <article class="analysis-card step-card" aria-labelledby="chi-lo-detiene-title">
-            <div class="step-card-answer">
-              <div class="playground-answer"><div><span data-lead="debt-holders-label">Il gruppo più grande, fine 2025</span><b data-lead="debt-holders-value">1.063,2 mld €</b><small data-lead="debt-holders-note">Investitori esteri: 34,3% del debito</small></div></div>
-            </div>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-lo-detiene-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-holders-label">Investitori esteri: la parte più grande del debito, fine 2025</span><b data-lead="debt-holders-value">34,3%</b><small data-lead="debt-holders-note">Percentuali calcolate da questo sito sugli importi Eurostat. Dati che possono ancora cambiare.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="treemap-total">Il riquadro intero è tutto il debito pubblico.</p>
+              <div class="treemap is-rows" role="list" data-reveal aria-label="Debito pubblico italiano per gruppo di detentori: l’area di ogni tassello è la sua parte del totale">
+                <div class="treemap-tile is-answer" role="listitem" data-lead-height="debt-tile-lead" style="height:34.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-lead-name">Investitori esteri</span></div>
+                <div class="treemap-side" role="presentation">
+                  <div role="listitem" data-lead-class="debt-tile-side-1" class="treemap-tile" data-lead-height="debt-tile-side-1" style="height:30.4%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-1-name">Banche italiane</span> <span class="treemap-figure" data-lead="debt-tile-side-1-value">20,0%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-2" class="treemap-tile" data-lead-height="debt-tile-side-2" style="height:28.2%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-2-name">Banca d’Italia</span> <span class="treemap-figure" data-lead="debt-tile-side-2-value">18,5%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-3" class="treemap-tile" data-lead-height="debt-tile-side-3" style="height:19.3%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-3-name">Assicurazioni e fondi</span> <span class="treemap-figure" data-lead="debt-tile-side-3-value">12,7%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-4" class="treemap-tile" data-lead-height="debt-tile-side-4" style="height:18%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-4-name">Famiglie italiane</span> <span class="treemap-figure" data-lead="debt-tile-side-4-value">11,8%</span></div>
+                  <div role="listitem" data-lead-class="debt-tile-side-5" class="treemap-tile is-unnamed" data-lead-height="debt-tile-side-5" style="height:4.1%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="debt-tile-side-5-name">Imprese italiane</span> <span class="treemap-figure" data-lead="debt-tile-side-5-value">2,7%</span></div>
+                </div>
+              </div>
+              <p class="treemap-key"><span class="treemap-key-label"><b data-lead="debt-tile-key">Imprese italiane</b> <span data-lead="debt-tile-key-value">2,7%</span></span></p>
+            </div></div>
+            <details class="card-details">
+              <summary>Dettagli, metodo e fonte</summary>
+              <div class="card-details-body"><p>Le stesse cifre in righe: toccare una riga dice chi fa parte del gruppo.</p>
             <ul class="bar-rows answer-bars" aria-label="Totale e parti distinte del debito, sulla stessa scala">
               <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="debt-holder-total-name">Totale dei detentori</span><span class="bar-row-figure" data-lead="debt-holder-total-value">3.095,9 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="debt-holder-total" style="width:100%"></span></span></li>
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-1-name">Investitori esteri</span><span class="bar-row-figure" data-lead="debt-holder-1-value">34,3% · 1.063,2 mld €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="debt-holder-1-gap" style="width:65.7%"></span><span class="bar-row-bar is-answer" data-lead-width="debt-holder-1" style="width:34.3%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-1-about">Governi, banche centrali, fondi e altri investitori fuori dall’Italia.</p></details></li>
@@ -139,41 +149,29 @@
                 <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="debt-holder-6-name">Imprese italiane</span><span class="bar-row-figure" data-lead="debt-holder-6-value">2,7% · 82,5 mld €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="debt-holder-6-gap" style="width:0%"></span><span class="bar-row-bar is-context" data-lead-width="debt-holder-6" style="width:2.7%"></span></span></summary><p class="bar-row-official" data-lead="debt-holder-6-about">Società italiane non finanziarie.</p></details></li>
             </ul>
             <div class="chart-scale"><p class="chart-axis-title">Debito per detentore (miliardi di euro)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="debt-holder-scale-high">3.095,9 mld €</span></p></div>
-            <p class="card-caption" data-lead="debt-holders-caption">Quote sul totale ufficiale della composizione: calcolo del portale. Dati 2025 provvisori (Eurostat). La serie storica riporta 3.097,1 mld € per lo stesso anno: è una pubblicazione Eurostat distinta da questa composizione.</p>
-            <details class="card-details">
-              <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat (gov_10dd_ggd) divide il debito di fine anno per settore di chi lo detiene: sei gruppi, tutti dello stesso anno, che sommati danno il debito. Le quote sono un calcolo del portale. «Investitori esteri» è il resto del mondo (settore S.2).</p></div>
+              <p data-lead="debt-holders-caption">Quote sul totale ufficiale della composizione: calcolo del portale. Dati 2025 provvisori (Eurostat). La serie storica riporta 3.097,1 mld € per lo stesso anno: è una pubblicazione Eurostat distinta da questa composizione.</p><p>Eurostat (gov_10dd_ggd) divide il debito di fine anno per settore di chi lo detiene: sei gruppi, tutti dello stesso anno, che sommati danno il debito. Nel disegno l’area di ogni tassello è la sua parte del totale; le cifre sono miliardi di euro arrotondati a un decimale. Le quote sono un calcolo del portale. «Investitori esteri» è il resto del mondo (settore S.2). «Possono ancora cambiare» traduce la nota «provvisorio» (p) di Eurostat.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table" target="_blank" rel="noreferrer">Eurostat, gov_10dd_ggd&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="interessi">
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="interessi-title">Quanto costano gli interessi?</h2>
-          <article class="analysis-card" aria-labelledby="interessi-title">
-            <div class="playground-answer"><div><span data-lead="debt-interest-label">Interessi passivi nel 2025</span><b data-lead="debt-interest-value">87,2 mld €</b><small data-lead="debt-interest-note">di tutta la pubblica amministrazione, registrati quando maturano (Eurostat)</small></div></div>
-            <div class="chart-panels">
-              <div class="chart-panel">
-                <h3>Tutta la PA, interessi maturati (Eurostat)</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-interest-pa" role="img" aria-label="Tutta la PA, interessi maturati (Eurostat)"></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-              <div class="chart-panel">
-                <h3>Stato, interessi autorizzati (rendiconto)</h3>
-                <div class="stage-echart chart-panel-chart" id="debt-interest-state" role="img" aria-label="Stato, interessi autorizzati (rendiconto)"></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body"></div>
-                </details>
-              </div>
-            </div>
-            <p class="card-callout" data-lead="debt-interest-state">Il solo Stato centrale autorizza 104,8 mld € per interessi e altri oneri finanziari nel 2025: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.</p>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="interessi-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="debt-interest-label">Interessi sul debito nel 2025</span><b data-lead="debt-interest-value">87,2 mld €</b><small data-lead="debt-interest-note">Di tutti gli enti pubblici, non solo dello Stato.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <h3>Interessi sul debito, miliardi di euro</h3>
+              <div class="stage-echart chart-panel-chart" id="debt-interest-pa" data-reveal role="img" aria-label="Interessi passivi di tutta la pubblica amministrazione, in miliardi di euro, anno per anno. I valori sono nella tabella sotto il grafico."></div>
+              <details class="card-details">
+                <summary>I valori, anno per anno</summary>
+                <div class="card-details-body"></div>
+              </details>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
               <div class="card-details-body">
-                <p>Tutta la PA: Eurostat, gov_10a_main, voce D41PAY (interessi passivi), settore S.13 consolidato, competenza economica: gli interessi si contano quando maturano e quelli fra enti pubblici si eliminano. Stato: la riga «Spese per interessi» dei saldi del rendiconto (Ragioneria generale dello Stato, BDAP), previsione definitiva del solo Stato centrale, che comprende anche altri oneri finanziari. Le due serie hanno perimetri e regole diversi: non si riconciliano per sottrazione.</p>
+                <p>Tutta la PA: Eurostat, gov_10a_main, voce D41PAY (interessi passivi), settore S.13 consolidato, competenza economica: gli interessi si contano quando maturano e quelli fra enti pubblici si eliminano. Sono euro di ogni anno, non rivalutati.</p><p>Il bilancio dello Stato ha una sua voce, più stretta e con regole diverse: la riga «Spese per interessi» dei saldi del rendiconto (Ragioneria generale dello Stato, BDAP), previsione definitiva del solo Stato centrale, che comprende anche altri oneri finanziari. Le due serie non si riconciliano per sottrazione.</p>
+                <p data-lead="debt-interest-break">Nel 2010 Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.</p>
+                <p data-lead="debt-interest-state">Il solo Stato centrale autorizza 104,8 mld € per interessi e altri oneri finanziari nel 2025: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.</p>
                 <p><a href="/previsto-e-speso">Quanto lo Stato ha pagato davvero: Previsto e speso&nbsp;→</a></p>
               </div>
             </details>
@@ -280,13 +278,16 @@
         "/europe-model.js",
         "/europe-wire.js",
         "/europe.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/reveal.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=316" }));
     </script>
     <!-- caricatore:fine -->
   </body>

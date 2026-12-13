@@ -1059,7 +1059,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
   "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
-  "A fine {0} il debito pubblico italiano vale {1}, {2}{3}% del PIL.": "At the end of {0} Italy’s public debt is worth {1}, {2}{3}% of GDP.",
 
   // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
@@ -1298,11 +1297,6 @@ export const EN: Readonly<Record<string, string>> = {
   // L'anatomia condivisa delle schede: fila degli anni, confronto, interruttore degli euro di oggi, piede.
   // Le note sui salti delle serie (src/site/chart-notes.ts) e la spesa per abitante della home.
   "Nota sul grafico: calcolo del portale.": "Note on the chart: a portal calculation.",
-  "{0}: {1}{2}\u00a0punti in un anno": "{0}: {1}{2}\u00a0points in one year",
-  "Nota sul grafico: dal {0} al {1} la quota sale di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} the share rises by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
-  "Nota sul grafico: dal {0} al {1} la quota scende di {2}\u00a0punti percentuali, la variazione più ampia fra due anni della serie (calcolo del portale).":
-    "Note on the chart: from {0} to {1} the share falls by {2}\u00a0percentage points, the largest change between two years in the series (a portal calculation).",
   "circa {0}\u00a0€ di spese autorizzate per abitante · calcolo del portale": "about €{0} of authorised spending per resident · a portal calculation",
   "Spesa per abitante, calcolo del portale: le spese autorizzate del {0} (la cifra in cima, previsione definitiva) divise per {1} residenti in Italia al 1° gennaio {2} (Eurostat, demo_pjan, versione del {3}, letta il {4}), arrotondate alle decine di euro. La cifra è come pubblicata.":
     "Spending per resident, a portal calculation: authorised spending for {0} (the figure at the top, final appropriations) divided by {1} residents of Italy on 1 January {2} (Eurostat, demo_pjan, version of {3}, read on {4}), rounded to the nearest ten euros. The figure is as published.",
@@ -1349,25 +1343,12 @@ export const EN: Readonly<Record<string, string>> = {
   "No.": "No.",
   "Da finanziare, anno per anno": "Left to finance, year by year",
   "Le entrate bastano per le spese?": "Does revenue cover spending?",
-  "Debito pubblico a fine {0}": "Public debt at the end of {0}",
-  "di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza": "of all general government: State, local authorities, social security",
-  "Il gruppo più grande, fine {0}": "The largest group, end of {0}",
-  "{0}: {1} del debito": "{0}: {1} of the debt",
 
   "{0} · {1}": "{0} · {1}",
-  "Interessi passivi nel {0}": "Interest payable in {0}",
-  "di tutta la pubblica amministrazione, registrati quando maturano (Eurostat)": "of all general government, recorded as it accrues (Eurostat)",
   "In che forma è il debito? Fine {0}": "What form does the debt take? End of {0}",
   "Con quale durata è emesso il debito? Fine {0}": "What maturity is the debt issued with? End of {0}",
-  "Debito in percentuale del PIL, {0}": "Debt as a percentage of GDP, {0}",
-  "Debito pubblico in euro, anno per anno": "Public debt in euros, year by year",
-  "Debito pubblico in percentuale del PIL, anno per anno": "Public debt as a percentage of GDP, year by year",
   "Interessi passivi di tutta la pubblica amministrazione, anno per anno": "Interest payable by all general government, year by year",
   "Interessi della PA": "General government interest",
-  "Interessi autorizzati dal bilancio dello Stato, anno per anno": "Interest authorised by the State budget, year by year",
-  "Autorizzati dallo Stato": "Authorised by the State",
-  "In euro il debito è passato da {0} a {1}. In percentuale del PIL da {2} a {3}, con il salto più grande nel {4}.":
-    "In euros the debt went from {0} to {1}. As a percentage of GDP from {2} to {3}, with the largest step in {4}.",
   "primo trimestre {0}": "first quarter of {0}",
   "secondo trimestre {0}": "second quarter of {0}",
   "terzo trimestre {0}": "third quarter of {0}",
@@ -1572,7 +1553,6 @@ export const EN: Readonly<Record<string, string>> = {
   "è rimasta uguale": "stayed the same",
   "Media stimata del quinto più povero, euro correnti, redditi {0} e {1}": "Estimated mean of the poorest fifth, current euros, {0} and {1} incomes",
   "{0} → {1}": "€{0} → {1}",
-  "{0} → {1}\u00a0€": "€{0} → €{1}",
   "Nello stesso periodo la media stimata del quinto più povero {0}; quella del più ricco {1}, da {2} a {3}.":
     "Over the same period the estimated mean of the poorest fifth {0}; that of the richest {1}, from €{2} to {3}.",
   "Nella prima indagine EU-SILC, nel {0}, il rapporto era {1}.": "In the first EU-SILC survey, in {0}, the ratio was {1}.",
@@ -2139,5 +2119,31 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} in Italia si spendono in pensioni {1}{2} ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {3}{4}.":
     "In {0} Italy’s pension spending is {1}{2} per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {3}{4}.",
   "Italia, {0}: in pensioni ogni 100\u00a0euro prodotti": "Italy, {0}: on pensions per 100\u00a0euros produced",
-  "Italia, in pensioni ogni 100\u00a0euro prodotti: dal {0} al {1}": "Italy, on pensions per 100\u00a0euros produced: from {0} to {1}"
+  "Italia, in pensioni ogni 100\u00a0euro prodotti: dal {0} al {1}": "Italy, on pensions per 100\u00a0euros produced: from {0} to {1}",
+  "Da {0} a {1}, ogni 100\u00a0euro prodotti dal paese: la differenza è un calcolo del portale.":
+    "From {0} to {1}, per 100\u00a0euros the country produces: the difference is a portal calculation.",
+  "Nell’Unione europea (UE) {0}\u00a0euro{1}.": "In the European Union (EU), {0}\u00a0euros{1}.",
+  "Nel {0} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.":
+    "In {0} Eurostat flags a break in the series (b): the values before and after are not fully comparable.",
+  "Percentuali calcolate da questo sito sugli importi Eurostat.": "Percentages calculated by this site from the Eurostat amounts.",
+  "Da {0} a {1} €": "From €{0} to €{1}",
+  "Di tutti gli enti pubblici, non solo dello Stato.": "Of all public bodies, not only the State.",
+  "{0}: {1}{2} € in un anno": "{0}: {1}€{2} in one year",
+  "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti sale di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} debt per 100 euros produced rises by {2} euros, the largest change between two years of the series (a portal calculation).",
+  "Nota sul grafico: dal {0} al {1} il debito ogni 100 euro prodotti scende di {2} euro, la variazione più ampia fra due anni della serie (calcolo del portale).":
+    "Note on the chart: from {0} to {1} debt per 100 euros produced falls by {2} euros, the largest change between two years of the series (a portal calculation).",
+  "Italia, fine {0}: debito ogni 100 euro prodotti": "Italy, end of {0}: debt per 100 euros produced",
+  "Il debito di tutti gli enti pubblici, non solo dello Stato.": "The debt of all public bodies, not only the State.",
+  "Italia, debito ogni 100 euro prodotti: dal {0} al {1}": "Italy, debt per 100 euros produced: from {0} to {1}",
+  "Debito pubblico italiano a fine anno, dal {0} al {1} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100 euro di PIL.":
+    "Italy’s public debt at year end, from {0} to {1} (Eurostat): in billions of euros of each year and in euros per 100 euros of GDP.",
+  "Ogni 100 € di PIL": "Per €100 of GDP",
+  "{0}: la parte più grande del debito, fine {1}": "{0}: the largest part of the debt, end of {1}",
+  "Altri detentori": "Other holders",
+  "Interessi sul debito nel {0}": "Interest on the debt in {0}",
+  "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
+  "Debito ogni 100 € prodotti": "Debt per €100 produced",
+  "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
+    "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP)."
 };

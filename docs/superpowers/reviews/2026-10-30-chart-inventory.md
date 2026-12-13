@@ -24,6 +24,8 @@ Read-only source audit, 30 Oct 2026. Covers every public user page, including le
 
 ### `/debito-pubblico` — `debt-model.ts`, `debt-page.ts`
 
+Update, 13 December 2026: `/debito-pubblico` follows «Il dato parla da sé», like `/pensioni`. Its four questions are: 1 a dot strip (Italy and EU, euros of debt per 100 euros produced, the distance written), 2 one line (debt per 100 euros produced; the yearly euros are a table in the details), 3 tiles in proportion, stacked (`.treemap.is-rows`: the same declared exception to the total-first waterfall rule as `/pensioni`, awaiting the owner's decision; the total is written above and the waterfall rows stay in the details), 4 one line (all-PA interest; the State's authorised interest is a sentence in the details, never subtracted). The notes below describe the page before that date; items 5 to 7 are unchanged.
+
 1. Italy/EU debt/GDP (`html:81`, model:50): **comparison**, EU contains Italy; never sum. Add named 0→domain scale (% PIL).
 2. Debt histories euro and GDP (`html:102,110`): two independent line charts; name Anno and Debito (mld € / % PIL), keep separate domains.
 3. Six holders (`html:131`, model:132): **composition**, add full total and cumulative offsets. Current widths relative to largest holder. Keep definition and flags. Holder sum is composition release total, not automatically same as historical stock series; `compositionReleaseNote` at model:125 already explains difference.

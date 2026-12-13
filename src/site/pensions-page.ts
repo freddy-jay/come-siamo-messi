@@ -7,7 +7,7 @@
 // lo dice dove li mostra.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
-import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
+import { bindScrollEdge, cardTableMarkup, fittedChart } from "./chart-frame.ts";
 import {
   axisLine,
   timeChartGrid,
@@ -35,54 +35,22 @@ import {
   pensionsTexts,
   pensionsWidths,
   pensionsWords,
-  type PensionsLine,
-  type PensionsTable
+  type PensionsLine
 } from "./pensions-model.ts";
+import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { PensionsSnapshot, PlaygroundController } from "./types.ts";
 
-// Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dice lo snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: PensionsSnapshot): void {
-  const texts = pensionsTexts(t, LOCALE_TAG, data);
-  const widths = pensionsWidths(data);
-  const heights = pensionsHeights(data);
-  const classes = pensionsClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-height]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const height = heights?.[node.dataset["leadHeight"] ?? ""];
-    if (height !== undefined) node.style.height = height;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const name = classes?.[node.dataset["leadClass"] ?? ""];
-    if (name !== undefined && node.className !== name) node.className = name;
-  }
-}
-
-// Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
-// fuori dal riquadro che scorre e va a capo con la scheda (come su /disuguaglianza); chi usa un lettore
-// di schermo trova la stessa frase come nome della tabella.
-function tableMarkup(table: PensionsTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  writeLeads({
+    texts: pensionsTexts(t, LOCALE_TAG, data),
+    widths: pensionsWidths(data),
+    heights: pensionsHeights(data),
+    classes: pensionsClasses(data)
+  });
 }
 
 function renderTables(data: PensionsSnapshot): void {
@@ -94,7 +62,7 @@ function renderTables(data: PensionsSnapshot): void {
     const table =
       kind === "history" ? tables.history : kind === "mix" ? tables.mix : kind === "people" ? tables.people : kind === "funding" ? tables.funding : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /europa.
     const box = node.querySelector(".card-table");

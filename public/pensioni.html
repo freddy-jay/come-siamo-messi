@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=316">
+    <link rel="stylesheet" href="/styles.css?v=316">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -90,7 +90,7 @@
           </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Fonte: Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. La voce «Politiche previdenziali» del bilancio dello Stato è un’altra misura, più piccola. L’UE, con il cerchio vuoto, è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi. «15,85 euro ogni 100 euro prodotti» è la quota del PIL (prodotto interno lordo) che Eurostat pubblica in percentuale (PC_GDP), detta in euro. La cifra sul tratto fra i due cerchi è la differenza fra le due quote: calcolo del portale.</p><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Fonte: Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. La voce «Politiche previdenziali» del bilancio dello Stato è un’altra misura, più piccola. L’UE, con il cerchio vuoto, è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi. Gli «euro ogni 100 euro prodotti» sono la quota del PIL (prodotto interno lordo) che Eurostat pubblica in percentuale (PC_GDP), detta in euro. La cifra sul tratto fra i due cerchi è la differenza fra le due quote: calcolo del portale.</p><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -100,7 +100,7 @@
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="storia-title">Come è cambiato questo peso?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Italia, in pensioni ogni 100 euro prodotti: dal 1995 al 2024</span><b data-lead="pens-history-value">13,37 → 15,85 €</b><small data-lead="pens-history-note">Massimo nel 2020: 17,57 €. Sempre sopra l’UE, che ha dati dal 2008.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Italia, in pensioni ogni 100 euro prodotti: dal 1995 al 2024</span><b data-lead="pens-history-value">Da 13,37 a 15,85 €</b><small data-lead="pens-history-note">Massimo nel 2020: 17,57 €. Sempre sopra l’UE, che ha dati dal 2008.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>In pensioni ogni 100 euro prodotti, Italia e UE</h3>
               <div class="stage-echart chart-panel-chart" id="pensions-history-chart" data-reveal role="img" aria-label="Spesa per pensioni in percentuale del PIL dell’Italia e dell’UE-27, anno per anno, con l’anno del massimo italiano segnato; il dato dell’UE-27 comincia più tardi. I valori sono nella tabella sotto il grafico."></div>
@@ -216,6 +216,7 @@
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
         "/pensions-model.js",
@@ -223,9 +224,10 @@
         "/reveal.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=316" }));
     </script>
     <!-- caricatore:fine -->
   </body>

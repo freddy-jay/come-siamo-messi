@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=310">
-    <link rel="stylesheet" href="/styles.css?v=310">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=316">
+    <link rel="stylesheet" href="/styles.css?v=316">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -90,7 +90,7 @@
           </div>
           <details class="card-details">
             <summary>Details, method and source</summary>
-            <div class="card-details-body"><p>Source: Eurostat, European social protection statistics (ESSPROS, the system EU countries use to count pensions, healthcare and benefits in the same way). Italy’s data are transmitted by ISTAT. The item «Politiche previdenziali» (pension policies) in the State budget is a different, smaller measure. The EU, with the hollow circle, is the value of today’s 27 countries (EU-27) published by Eurostat, not the average of the countries. “15.85 euros per 100 euros produced” is the share of GDP (gross domestic product) that Eurostat publishes as a percentage (PC_GDP), said in euros. The figure on the stretch between the two circles is the difference between the two shares: a portal calculation.</p><p>Eurostat, spr_exp_pens: pension expenditure, all benefits (spdepb=TOTAL) and all schemes (spdepm=TOTAL), as a percentage of GDP (PC_GDP) and in millions of euros (MIO_NAC, for Italy). The same definition applies to Italy and the EU-27; the year is the latest both have. GDP is that of the same year and country. Eurostat may still revise provisional data.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">ESSPROS methodology&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Source: Eurostat, European social protection statistics (ESSPROS, the system EU countries use to count pensions, healthcare and benefits in the same way). Italy’s data are transmitted by ISTAT. The item «Politiche previdenziali» (pension policies) in the State budget is a different, smaller measure. The EU, with the hollow circle, is the value of today’s 27 countries (EU-27) published by Eurostat, not the average of the countries. The “euros per 100 euros produced” are the share of GDP (gross domestic product) that Eurostat publishes as a percentage (PC_GDP), said in euros. The figure on the stretch between the two circles is the difference between the two shares: a portal calculation.</p><p>Eurostat, spr_exp_pens: pension expenditure, all benefits (spdepb=TOTAL) and all schemes (spdepm=TOTAL), as a percentage of GDP (PC_GDP) and in millions of euros (MIO_NAC, for Italy). The same definition applies to Italy and the EU-27; the year is the latest both have. GDP is that of the same year and country. Eurostat may still revise provisional data.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">ESSPROS methodology&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -100,7 +100,7 @@
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="storia-title">How has this share changed?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Italy, on pensions per 100 euros produced: from 1995 to 2024</span><b data-lead="pens-history-value">€13.37 → €15.85</b><small data-lead="pens-history-note">Peak in 2020: €17.57. Always above the EU, which has data from 2008.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Italy, on pensions per 100 euros produced: from 1995 to 2024</span><b data-lead="pens-history-value">From €13.37 to €15.85</b><small data-lead="pens-history-note">Peak in 2020: €17.57. Always above the EU, which has data from 2008.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
               <h3>On pensions per 100 euros produced, Italy and EU</h3>
               <div class="stage-echart chart-panel-chart" id="pensions-history-chart" data-reveal role="img" aria-label="Pension spending as a percentage of GDP in Italy and the EU-27, year by year, with the year of Italy’s peak marked; the EU-27 data start later. The values are in the table below the chart."></div>
@@ -217,6 +217,7 @@
         "/echarts.js",
         "/errors.js",
         "/i18n/en.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
         "/pensions-model.js",
@@ -224,9 +225,10 @@
         "/reveal.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=310" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=316" }));
     </script>
     <!-- caricatore:fine -->
   </body>

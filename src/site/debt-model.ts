@@ -10,12 +10,22 @@
 // solo Stato centrale, non un pagamento. Le due cifre degli interessi non si sottraggono.
 
 import { hasUnavailableDeepDetails, SPENDING_GROUPS } from "./budget-items.ts";
-import { barWidths, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { barWidths, dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { debtShareNote } from "./chart-notes.ts";
 import { defaultEuropeChoice } from "./europe-lead.ts";
 import { observation } from "./europe-model.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
-import { compactMoney, DEBT_HOLDER_KEYS, debtHolderShort, debtLead, type DebtHolderKey, type LeadLanguage, type MoneyFormatters } from "./leads.ts";
+import {
+  compactMoney,
+  DEBT_HOLDER_KEYS,
+  debtHolderShort,
+  debtLead,
+  longBillions,
+  type DebtHolderKey,
+  type LeadLanguage,
+  type MoneyFormatters
+} from "./leads.ts";
+import { sideShare, tileNamed, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { DebtSnapshot, EuropeDebtSnapshot, StateAccountSnapshot, Translate } from "./types.ts";
 
 export interface DebtPageData {
@@ -36,15 +46,25 @@ export interface DebtBar {
 
 const percent = (formatters: MoneyFormatters, value: number): string => `${formatters.decimal.format(value)}%`;
 
-// Domanda 1, «Quanto debito abbiamo?»: lo stock di fine anno in euro, poi la quota sul PIL
-// dell'Italia accanto a quella dell'UE-27, sulla stessa scala e nello stesso anno.
+// «136,7 €»: il debito in percentuale del PIL che Eurostat pubblica (136,7%), detto in euro di debito
+// ogni 100 euro di PIL. È lo stesso numero: così la distanza dall'UE è in euro, senza «punti percentuali».
+const euros = (t: Translate, formatters: MoneyFormatters, value: number): string => t`${formatters.decimal.format(value)}\u00a0€`;
+
+// Domanda 1, «Quanto debito abbiamo?»: il debito ogni 100 euro di PIL dell'Italia e dell'UE-27, due
+// punti sulla stessa scala da zero e nello stesso anno, con la distanza fra i due (calcolo del portale).
 export interface DebtStock {
   readonly label: string;
   readonly value: string;
   readonly note: string;
   readonly year: number;
-  readonly scale: number;
-  readonly bars: readonly DebtBar[];
+  readonly italy: number;
+  readonly eu: number;
+  // Il limite destro della scala da zero.
+  readonly limit: number;
+  // «+55,2 €», con il segno; vuota se le due quote coincidono.
+  readonly gap: string;
+  // «Nell’Unione europea (UE) 81,5 euro.»: la seconda frase dell'apertura.
+  readonly union: string;
 }
 
 export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtPageData): DebtStock | null {
@@ -54,45 +74,72 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
   const choice = defaultEuropeChoice(europe);
   if (choice === null) return null;
   const italy = observation(europe, "debt", "gdp", "IT", choice.year).value;
-  const eu = observation(europe, "debt", "gdp", "EU27_2020", choice.year).value;
+  const union = observation(europe, "debt", "gdp", "EU27_2020", choice.year);
+  const eu = union.value;
   if (italy === null || eu === null) return null;
-  const [italyWidth = 0, euWidth = 0] = barWidths([italy, eu]);
+  // Una nota di Eurostat sul valore dell'UE è detta con quello che vuol dire per chi legge, come su /pensioni.
+  const flag = union.flag.includes("p") ? t`, dato che può ancora cambiare` : union.flag.includes("e") ? t`, una stima` : "";
+  // Due quote con un decimale: la differenza si arrotonda a un decimale.
+  const gap = Math.round((italy - eu) * 10) / 10;
   return {
-    label: t`Debito pubblico a fine ${row.year}`,
-    value: compactMoney(t, formatters, row.euro),
-    note: t`di tutte le amministrazioni pubbliche: Stato, enti locali, previdenza`,
+    label: t`Italia, fine ${choice.year}: debito ogni 100\u00a0euro prodotti`,
+    value: euros(t, formatters, italy),
+    note: t`Il debito di tutti gli enti pubblici, non solo dello Stato.`,
     year: choice.year,
-    scale: Math.max(italy, eu),
-    bars: [
-      { key: "it", name: t`Italia`, value: percent(formatters, italy), width: italyWidth, offset: 0, about: "" },
-      { key: "eu", name: t`UE-27`, value: percent(formatters, eu), width: euWidth, offset: 0, about: "" }
-    ]
+    italy,
+    eu,
+    limit: roundedLimit([italy, eu]),
+    gap: gap === 0 ? "" : t`${gap > 0 ? "+" : ""}${formatters.decimal.format(gap)}\u00a0€`,
+    // La frase d'apertura nomina l'UE per esteso e dice la sua cifra: i due punti del disegno si leggono da lì.
+    union: t`Nell’Unione europea (UE) ${formatters.decimal.format(eu)}\u00a0euro${flag}.`
   };
 }
 
-// Domanda 2, «È sempre stato così?», la scheda scura: il primo e l'ultimo anno in euro e in quota sul
-// PIL, poi il salto più grande della quota fra due anni consecutivi (anno e punti dalla serie, senza
-// cause). Due misure, due grafici: la frase non le mescola.
+// Domanda 2, «È sempre stato così?», la scheda scura: il debito ogni 100 euro di PIL nel primo e
+// nell'ultimo anno. Il salto più grande fra due anni consecutivi (anno e cifra dalla serie, senza
+// cause) lo dice la nota sul grafico, una volta sola; senza quel salto la scheda scura non ha motivo
+// e la risposta non si scrive. Il debito in euro di ogni anno sta nella tabella dei dettagli.
 export interface DebtHistory {
   readonly label: string;
-  readonly answer: string;
+  readonly value: string;
 }
 
 export function debtHistory(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtHistory | null {
   const first = data.stock[0];
   const last = data.stock.at(-1);
-  // Il salto è la nota del grafico della quota (src/site/chart-notes.ts): la stessa cifra, arrotondata
-  // al decimo come le quote pubblicate, nella frase e sulla tela.
+  // Il salto è la nota del grafico (src/site/chart-notes.ts), arrotondata al decimo come le quote pubblicate.
   const step = debtShareNote(t, formatters, data);
   if (first === undefined || last === undefined || step === null || first === last) return null;
   return {
-    label: t`Dal ${first.year} al ${last.year}`,
-    answer: t`In euro il debito è passato da ${compactMoney(t, formatters, first.euro)} a ${compactMoney(t, formatters, last.euro)}. In percentuale del PIL da ${percent(formatters, first.gdpShare)} a ${percent(formatters, last.gdpShare)}, con il salto più grande nel ${step.text}.`
+    label: t`Italia, debito ogni 100\u00a0euro prodotti: dal ${first.year} al ${last.year}`,
+    // Due cifre: l'unità una volta sola in italiano, davanti a tutte e due in inglese.
+    value: t`Da ${formatters.decimal.format(first.gdpShare)} a ${formatters.decimal.format(last.gdpShare)}\u00a0€`
+  };
+}
+
+// La tabella nei dettagli della seconda domanda: il debito di ogni anno in euro e ogni 100 euro di
+// PIL, come pubblicati, dal più recente.
+export interface DebtTable {
+  readonly caption: string;
+  readonly head: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+export function debtStockTable(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot): DebtTable {
+  const first = data.stock[0]?.year ?? data.coverage.startYear;
+  const last = data.stock.at(-1)?.year ?? data.coverage.latestYear;
+  return {
+    caption: t`Debito pubblico italiano a fine anno, dal ${first} al ${last} (Eurostat): in miliardi di euro di ogni anno e in euro ogni 100\u00a0euro di PIL.`,
+    head: [t`Anno`, t`Miliardi di euro`, t`Ogni 100\u00a0€ di PIL`],
+    rows: [...data.stock].reverse().map(row => [String(row.year), formatters.decimal.format(row.euro / 1_000_000_000), euros(t, formatters, row.gdpShare)])
   };
 }
 
 // Domanda 3, «Chi detiene il debito?»: i sei gruppi di detentori di Eurostat nell'ultimo anno, dal più
 // grande, con la quota sul totale ufficiale della stessa pubblicazione e l'importo.
+// I tasselli della colonna: con sei gruppi ognuno ha il suo, e nessuno è sommato con un altro.
+export const HOLDER_SIDE_TILES = 5;
+
 export interface DebtHolders {
   readonly total: number;
   readonly label: string;
@@ -100,6 +147,8 @@ export interface DebtHolders {
   readonly note: string;
   readonly caption: string;
   readonly bars: readonly DebtBar[];
+  // Il disegno: tasselli in proporzione (src/site/treemap.ts). Le righe sono il dettaglio.
+  readonly tiles: TreemapTiles<DebtHolderKey>;
 }
 
 function holderAbout(t: Translate, key: DebtHolderKey): string {
@@ -141,11 +190,22 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
   );
   const share = (key: DebtHolderKey): string => percent(formatters, (row[key] / total) * 100);
   const provisional = Object.values(row.flags ?? {}).includes("p");
+  const tiles = treemapTiles(
+    keys.map(key => ({ key, value: row[key] })),
+    total,
+    HOLDER_SIDE_TILES
+  );
+  if (tiles === null) return null;
+  // I tasselli portano le parti del totale, non gli importi: il totale della composizione è di una
+  // pubblicazione Eurostat distinta dalla serie del debito e in vista sembrava un secondo debito
+  // (letture alla cieca del 13 dicembre 2026). Importi, totale e la frase sulle due pubblicazioni
+  // stanno nei dettagli, riga per riga.
+  const division = t`Percentuali calcolate da questo sito sugli importi Eurostat.`;
   return {
     total,
-    label: t`Il gruppo più grande, fine ${row.year}`,
-    value: compactMoney(t, formatters, row[top]),
-    note: t`${debtHolderShort(t, top)}: ${share(top)} del debito`,
+    label: t`${debtHolderShort(t, top)}: la parte più grande del debito, fine ${row.year}`,
+    value: share(top),
+    note: provisional ? `${division} ${t`Dati che possono ancora cambiare.`}` : division,
     caption:
       (provisional
         ? t`Quote sul totale ufficiale della composizione: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
@@ -157,8 +217,16 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
       width: geometry[index + 1]?.width ?? 0,
       offset: geometry[index + 1]?.offset ?? 0,
       about: holderAbout(t, key)
-    }))
+    })),
+    tiles
   };
+}
+
+// Il nome su un tassello: il gruppo, o «Altri detentori» se più gruppi sono sommati (con sei gruppi e
+// cinque tasselli in colonna non succede: resta per uno snapshot con più voci).
+function tileName(t: Translate, tile: TreemapTile<DebtHolderKey>): string {
+  const [only] = tile.keys;
+  return only !== undefined && tile.keys.length === 1 ? debtHolderShort(t, only) : t`Altri detentori`;
 }
 
 // Domanda 4, «Quanto costano gli interessi?»: gli interessi passivi di tutta la PA (Eurostat, D.41,
@@ -168,6 +236,8 @@ export interface DebtInterest {
   readonly label: string;
   readonly value: string;
   readonly note: string;
+  // Gli anni con un'interruzione di serie segnalata da Eurostat, per i dettagli; vuota se non ce ne sono.
+  readonly breaks: string;
   readonly state: string;
 }
 
@@ -175,10 +245,15 @@ export function debtInterest(t: Translate, formatters: MoneyFormatters, data: De
   const row = data.debt.interest.at(-1);
   const state = data.account.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
   if (row === undefined || state === undefined) return null;
+  const breakYears = data.debt.interest.filter(item => item.flags?.["euro"] === "b").map(item => item.year);
   return {
-    label: t`Interessi passivi nel ${row.year}`,
+    label: t`Interessi sul debito nel ${row.year}`,
     value: compactMoney(t, formatters, row.euro),
-    note: t`di tutta la pubblica amministrazione, registrati quando maturano (Eurostat)`,
+    note: t`Di tutti gli enti pubblici, non solo dello Stato.`,
+    breaks:
+      breakYears.length === 0
+        ? ""
+        : t`Nel ${breakYears.join(", ")} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.`,
     state: t`Il solo Stato centrale autorizza ${compactMoney(t, formatters, state.actual.interestSpending)} per interessi e altri oneri finanziari nel ${state.year}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.`
   };
 }
@@ -337,8 +412,8 @@ function writeBars(texts: Record<string, string>, prefix: string, bars: readonly
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e
 // le riscrive il browser all'arrivo dei dati (src/site/debt-page.ts), con la stessa funzione.
-export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
-  const lead = debtLead(t, formatters, lang, data.debt);
+export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): Readonly<Record<string, string>> | null {
+  const lead = debtLead(t, formatters, data.debt);
   const stock = debtStock(t, formatters, data);
   const history = debtHistory(t, formatters, data.debt);
   const holders = debtHolders(t, formatters, data.debt);
@@ -348,18 +423,30 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
   const education = debtEducationComparison(t, formatters, data.account);
   if (lead === null || stock === null || history === null || holders === null) return null;
   if (interest === null || instruments === null || maturity === null) return null;
+  // La parte del totale di un tassello, come la risposta della scheda: un decimale.
+  const tileShare = (value: number): string => percent(formatters, (value / holders.total) * 100);
+  const key = treemapKey(t, holders.tiles, {
+    name: tile => tileName(t, tile),
+    money: tileShare,
+    longMoney: value => longBillions(t, formatters, value),
+    bare: value => formatters.decimal.format(value / 1_000_000_000)
+  });
   const texts: Record<string, string> = {
-    debt: lead,
+    // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
+    debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
     "debt-stock-label": stock.label,
     "debt-stock-value": stock.value,
     "debt-stock-note": stock.note,
-    "debt-ratio-scale-high": percent(formatters, stock.scale),
+    "debt-ratio-it-value": euros(t, formatters, stock.italy),
+    "debt-ratio-eu-value": euros(t, formatters, stock.eu),
+    "debt-ratio-gap-value": stock.gap,
+    "debt-ratio-scale-mid": formatters.integer.format(stock.limit / 2),
+    "debt-ratio-scale-high": t`${formatters.integer.format(stock.limit)}\u00a0€`,
     "debt-holder-scale-high": compactMoney(t, formatters, holders.total),
     "debt-instrument-scale-high": compactMoney(t, formatters, instruments.total),
     "debt-maturity-scale-high": compactMoney(t, formatters, maturity.total),
-    "debt-ratio-title": t`Debito in percentuale del PIL, ${stock.year}`,
     "debt-history-label": history.label,
-    "debt-history-answer": history.answer,
+    "debt-history-value": history.value,
     "debt-holder-total-name": t`Totale dei detentori`,
     "debt-holder-total-value": compactMoney(t, formatters, holders.total),
     "debt-instrument-total-name": t`Totale per forma del debito`,
@@ -370,10 +457,16 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
     "debt-holders-value": holders.value,
     "debt-holders-note": holders.note,
     "debt-holders-caption": holders.caption,
+    "debt-tile-lead-name": tileName(t, holders.tiles.lead),
+    // Il tassello più grande porta solo il nome: la sua parte è la risposta della scheda, scritta sopra
+    // nello stesso colore, e una cifra si dice una volta.
+    "debt-tile-key": key.text,
+    "debt-tile-key-value": key.value,
     "debt-interest-label": interest.label,
     "debt-interest-value": interest.value,
     "debt-interest-note": interest.note,
     "debt-interest-state": interest.state,
+    "debt-interest-break": interest.breaks,
     "debt-education-answer":
       education?.answer ?? t`Il confronto fra interessi e istruzione non è disponibile: mancano dati dello stesso anno nel rendiconto dello Stato.`,
     "debt-instruments-title": instruments.title,
@@ -381,7 +474,11 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, lang: LeadL
     "debt-maturity-title": maturity.title,
     "debt-maturity-caption": maturity.caption
   };
-  writeBars(texts, "debt-ratio", stock.bars);
+  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
+    const tile = holders.tiles.side[index];
+    texts[`debt-tile-side-${String(index + 1)}-name`] = tile === undefined ? "" : tileName(t, tile);
+    texts[`debt-tile-side-${String(index + 1)}-value`] = tile === undefined ? "" : tileShare(tile.value);
+  }
   writeBars(texts, "debt-holder", holders.bars);
   writeBars(texts, "debt-instrument", instruments.bars);
   writeBars(texts, "debt-maturity", maturity.bars);
@@ -395,20 +492,52 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
   const instruments = debtInstruments(t, formatters, data.debt);
   const maturity = debtMaturity(t, formatters, data.debt);
   if (stock === null || holders === null || instruments === null || maturity === null) return null;
+  const strip = dotStrip(stock.italy, stock.eu, stock.limit);
   const widths: Record<string, string> = {
+    "debt-ratio-it": widthStyle(strip.answer),
+    "debt-ratio-eu": widthStyle(strip.reference),
+    "debt-ratio-gap-start": widthStyle(strip.gapStart),
+    "debt-ratio-gap": widthStyle(strip.gap),
     "debt-holder-total": "100%",
     "debt-instrument-total": "100%",
     "debt-maturity-total": "100%"
   };
   for (const [prefix, bars] of [
-    ["debt-ratio", stock.bars],
     ["debt-holder", holders.bars],
     ["debt-instrument", instruments.bars],
     ["debt-maturity", maturity.bars]
   ] as const)
     bars.forEach((bar, index) => {
       widths[`${prefix}-${String(index + 1)}`] = widthStyle(bar.width);
-      if (prefix !== "debt-ratio") widths[`${prefix}-${String(index + 1)}-gap`] = widthStyle(bar.offset);
+      widths[`${prefix}-${String(index + 1)}-gap`] = widthStyle(bar.offset);
     });
   return widths;
+}
+
+// Le altezze dei tasselli della colonna, per nome di data-lead-height: la parte di ciascuno di quello
+// che resta dopo il tassello più grande. Un tassello che non c'è vale zero ed è nascosto dalla classe.
+export function debtHeights(t: Translate, formatters: MoneyFormatters, data: DebtPageData): Readonly<Record<string, string>> | null {
+  const holders = debtHolders(t, formatters, data.debt);
+  if (holders === null) return null;
+  // Il tassello più grande sta sopra ed è alto quanto la sua parte della base; gli altri prendono il resto.
+  const heights: Record<string, string> = { "debt-tile-lead": widthStyle(barWidths([holders.tiles.lead.value], holders.tiles.base)[0] ?? 0) };
+  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
+    const tile = holders.tiles.side[index];
+    heights[`debt-tile-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(holders.tiles, tile)], 100)[0] ?? 0));
+  }
+  return heights;
+}
+
+// Le classi dei tasselli della colonna, per nome di data-lead-class: nascosti se non ci sono, senza
+// nome dentro se sono troppo bassi per contenerlo.
+export function debtClasses(t: Translate, formatters: MoneyFormatters, data: DebtPageData): Readonly<Record<string, string>> | null {
+  const holders = debtHolders(t, formatters, data.debt);
+  if (holders === null) return null;
+  const classes: Record<string, string> = {};
+  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
+    const tile = holders.tiles.side[index];
+    classes[`debt-tile-side-${String(index + 1)}`] =
+      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${tileNamed(holders.tiles, tile) ? "" : " is-unnamed"}`;
+  }
+  return classes;
 }

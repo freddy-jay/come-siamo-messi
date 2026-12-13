@@ -96,6 +96,9 @@ export interface TimeLineOptions {
   readonly dark?: boolean | undefined;
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
+  // Una quota detta in euro ogni 100 euro (il debito ogni 100 euro di PIL): il confronto fra due anni
+  // scrive la differenza con formatValue, nella stessa unità della linea, e non in «punti».
+  readonly perHundred?: boolean | undefined;
   readonly breakLabel?: string | undefined;
   // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sopra la tela,
   // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
@@ -141,6 +144,7 @@ export interface CompareSummaryOptions {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly perHundred: boolean;
   readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
 }
@@ -155,6 +159,7 @@ interface TimeLineBinding {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly perHundred: boolean;
   readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
   readonly dark: boolean;
@@ -238,7 +243,7 @@ function compareSummary(
   points: readonly TimeLinePoint[],
   fromIndex: number,
   toIndex: number,
-  { formatValue, money, share, index, missingNote }: CompareSummaryOptions
+  { formatValue, money, share, perHundred, index, missingNote }: CompareSummaryOptions
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
@@ -263,6 +268,13 @@ function compareSummary(
     return (
       `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)}\u00a0punti`)}</span>` +
       `<small>${t`L’indice passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}: la differenza è in punti dell’indice, calcolo del portale.`}</small>`
+    );
+  }
+  if (share && perHundred) {
+    return (
+      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>` +
+      `<small>${t`Da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}, ogni 100\u00a0euro prodotti dal paese: la differenza è un calcolo del portale.`}</small>` +
+      projectedNote
     );
   }
   if (share) {
@@ -397,6 +409,7 @@ export function renderEchartsTimeLine(
     dark = false,
     money = false,
     share = false,
+    perHundred = false,
     breakLabel = t`interruzione di serie`,
     anatomy = false,
     missingNote = null,
@@ -437,7 +450,7 @@ export function renderEchartsTimeLine(
   // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
-  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, index, missingNote, dark };
+  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, perHundred, index, missingNote, dark };
   // La serie di contesto sugli anni della serie principale: un anno che non ha resta un buco.
   const referenceValue = (year: number): number | null => {
     const value = reference?.points.find(point => point.year === year)?.value;
@@ -534,7 +547,8 @@ export function renderEchartsTimeLine(
           [noteIndex, noteValue],
           palette.line,
           annotation.text,
-          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) }
+          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) },
+          dark
         )
       : null;
   const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];

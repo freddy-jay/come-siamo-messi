@@ -352,14 +352,16 @@ check(
 
 // SITO-47 (valori di segno opposto) girava su «Un dato, tanti anni» della home, uscito con la home A2: docs/comportamento-atteso.md.
 
-toConfirm(run, "SITO-49", "su una serie in quota la differenza è in punti, non in percentuale", async ({ open, observe }) => {
+toConfirm(run, "SITO-49", "su una serie in quota la differenza è nell'unità della linea, non in percentuale", async ({ open, observe }) => {
   const page = await open("/debito-pubblico", sizeFor(1280));
-  // Il grafico della quota sul PIL di /debito-pubblico, il secondo della scheda scura.
+  // Il grafico del debito ogni 100 euro di PIL di /debito-pubblico, quello della scheda scura: la quota
+  // è detta in euro ogni 100 euro prodotti, e la differenza fra due anni resta in quella unità.
   const chart = chartOf(page, "#sempre-cosi .chart-panel:last-child");
   await dragYears(page, chart, 2000, 2010);
   const panel = await compareText(chart);
   observe("pannello", panel);
-  assert.match(panel, /punti/);
+  assert.match(panel, /[+−]\d+[.,]\d+\s€/);
+  assert.match(panel, /calcolo del portale/);
   assert.doesNotMatch(panel, /[+−]\d+[.,]\d+\s?%/, "nessuna variazione percentuale della quota");
 });
 

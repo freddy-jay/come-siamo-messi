@@ -292,7 +292,7 @@ check(
     );
     assert.equal(
       norm(await card.locator(".playground-answer b").innerText()),
-      norm(`${FORMATS.it.two.format(must(first.italy, "primo"))} → ${FORMATS.it.two.format(must(PEN_WEIGHT.italy, "ultimo"))} €`)
+      norm(`Da ${FORMATS.it.two.format(must(first.italy, "primo"))} a ${FORMATS.it.two.format(must(PEN_WEIGHT.italy, "ultimo"))} €`)
     );
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-history-note"));
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il grafico");
