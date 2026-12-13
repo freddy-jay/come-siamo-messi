@@ -148,6 +148,7 @@
   "theme.js",
   "treemap.js",
   "types.js",
+  "unit-grid.js",
   "vendor/echarts.min.js",
   "vendor/tokens-italia.css",
   "viaggio-di-un-euro.html",

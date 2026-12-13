@@ -109,3 +109,20 @@ export function quarterName(t: Translate, period: Period): string {
       return String(period.year);
   }
 }
+
+// Il trimestre detto con i suoi mesi, per chi non conta in trimestri: «aprile-giugno 2026» (/lavoro).
+export function quarterMonths(t: Translate, period: Period): string {
+  switch (period.quarter) {
+    case 1:
+      return t`gennaio-marzo ${period.year}`;
+    case 2:
+      return t`aprile-giugno ${period.year}`;
+    case 3:
+      return t`luglio-settembre ${period.year}`;
+    case 4:
+      return t`ottobre-dicembre ${period.year}`;
+    case null:
+    default:
+      return String(period.year);
+  }
+}

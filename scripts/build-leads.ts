@@ -75,7 +75,7 @@ import { wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../sr
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
-import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
+import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
@@ -288,11 +288,13 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 };
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
-// /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande. L'elemento porta
+// /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande, e i tre
+// gruppi su 100 persone di /lavoro. L'elemento porta
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
-  ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data))
+  ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
+  ...comeVaLeads((_t, _locale, data) => labourHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -303,6 +305,7 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
+  ...comeVaLeads((_t, _locale, data) => labourClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),
   ...debtLeads((t, formatters, _lang, data) => debtClasses(t, formatters, data)),

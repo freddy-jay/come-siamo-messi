@@ -1,13 +1,13 @@
-// /lavoro sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/labour-model.ts, e i dettagli si aprono da soli (<details>). Qui
-// resta quello che ha bisogno del browser: i quattro grafici a linee (il tasso di occupazione
-// dell'Italia e dell'UE-27 e la loro distanza, poi donne e uomini), le tre tabelle dei dettagli e la
-// riscrittura delle frasi dallo snapshot arrivato. I tassi sono di Eurostat; distanze, variazioni in
-// punti e composizione su 100 persone sono calcoli del portale, e la pagina lo dice dove li mostra.
+// /lavoro sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, quadrati,
+// punti e tasselli li scrive scripts/build-leads.ts da src/site/labour-model.ts, e i dettagli si aprono da
+// soli (<details>). Qui resta quello che ha bisogno del browser: il grafico a linee della seconda domanda
+// (il tasso di occupazione dell'Italia e dell'UE-27 dal 2009, da zero), le tre tabelle dei dettagli, la
+// riscrittura delle frasi dallo snapshot arrivato e i disegni che entrano allo scorrere. I tassi sono di
+// Eurostat; distanze e composizione su 100 persone sono calcoli del portale, detti nei dettagli.
 //
-// La rottura di serie del T1 2018 italiano (flag «b» di Eurostat) interrompe la linea: il tratto fra il
-// trimestre prima e quello segnalato non si disegna, il punto segnalato resta, vuoto, con un filo
-// verticale tratteggiato. La regola è guidata dai flag dello snapshot, non da una data scritta qui.
+// La rottura di serie del T1 2018 italiano (flag «b» di Eurostat) non si disegna: un segno sul grafico
+// fermava chi legge senza poter dire che cosa cambia. La dicono una frase nei dettagli, la tabella (il
+// valore porta il suo flag) e il fumetto del trimestre.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
@@ -18,9 +18,8 @@ import {
   chartLine,
   chartName,
   chartTooltip,
-  flaggedPoint,
+  firstValueLabel,
   pointSize,
-  seriesBreak,
   seriesScale,
   valueAxis,
   type ValueAxisFormat,
@@ -29,27 +28,16 @@ import {
 } from "./chart-theme.ts";
 import { comeVaWords, quarterPeriod } from "./come-va-model.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
-import { labourPanels, labourTables, labourTexts, labourWidths, type LabourLine, type LabourTable } from "./labour-model.ts";
+import { labourClasses, labourHeights, labourPanels, labourTables, labourTexts, labourWidths, type LabourLine, type LabourTable } from "./labour-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 
-// Le scritte e le larghezze riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dice lo snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
-  const texts = labourTexts(t, LOCALE_TAG, data);
-  const widths = labourWidths(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({ texts: labourTexts(t, LOCALE_TAG, data), widths: labourWidths(data), heights: labourHeights(data), classes: labourClasses(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -82,25 +70,21 @@ function renderTables(data: ComeVaSnapshot): void {
   }
 }
 
-// Una linea del pannello, con il suo nome, il suo colore e il suo ruolo: l'Italia piena in primario,
-// l'UE-27 tratteggiata in grigio, la distanza in primario.
+// Una linea del grafico, con il suo nome, il suo colore e il suo ruolo: l'Italia piena in primario,
+// l'UE-27 tratteggiata in grigio. Il nome sta in fondo alla linea.
 interface PanelLine {
   readonly line: LabourLine;
   readonly name: string;
   readonly color: string;
-  readonly role: "focus" | "peer" | "series";
+  readonly role: "focus" | "peer";
   readonly dashed: boolean;
-  readonly endName: boolean;
 }
 
 interface PanelSpec {
   readonly id: string;
   readonly lines: readonly PanelLine[];
   readonly axis: ValueAxisFormat;
-  // I valori che la scala deve contenere: due pannelli affiancati (donne e uomini) li condividono, così
-  // la stessa altezza vuol dire lo stesso tasso.
   readonly extent: readonly number[];
-  readonly zeroBased: boolean;
 }
 
 // La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
@@ -109,55 +93,46 @@ function endLabelRoom(labels: readonly string[]): number {
   return labels.length ? Math.max(...labels.map(label => label.length)) * 7 + 12 : 16;
 }
 
-// I tratti di una linea fra una rottura di serie e la successiva: ognuno ha i valori della linea nel suo
-// tratto e null fuori, così la linea si interrompe prima del trimestre segnalato e riparte da lì.
-function segments(line: LabourLine): readonly (readonly (number | null)[])[] {
-  const cuts = [0, ...line.breaks.filter(index => index > 0), line.values.length];
-  return cuts.slice(0, -1).map((start, part) => {
-    const end = cuts[part + 1] ?? line.values.length;
-    return line.values.map((value, index) => (index >= start && index < end ? value : null));
-  });
+// La linea dell'Italia ha un punto dove parte e uno dove arriva, e l'ultimo valore scritto sotto il
+// suo punto: è la cifra della risposta, ritrovata sul disegno. Il primo valore sta nella risposta: sul
+// telefono, scritto accanto al punto, finiva sulle tacche dell'asse o sulla linea dell'UE.
+function endValues(theme: Theme, spec: PanelLine, value: (rate: number) => string): Pick<EChartsSeries, "markPoint"> {
+  const known = spec.line.values.flatMap((rate, index) => (rate === null ? [] : [{ index, rate }]));
+  const first = known[0];
+  const last = known.at(-1);
+  if (spec.role !== "focus" || first === undefined || last === undefined || first.index === last.index) return {};
+  const point = { symbol: "circle", symbolSize: pointSize(theme, "focus"), itemStyle: { color: spec.color } };
+  return {
+    markPoint: {
+      data: [
+        { coord: [first.index, first.rate] as const, ...point },
+        { coord: [last.index, last.rate] as const, ...point, label: firstValueLabel(theme, value(last.rate), false, "right") }
+      ]
+    }
+  };
 }
 
-function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
-  const parts = segments(spec.line);
-  const last = parts.length - 1;
-  return parts.map((data, part): EChartsSeries => {
-    const breakAt = part > 0 ? spec.line.breaks.filter(index => index > 0)[part - 1] : undefined;
-    const point = breakAt === undefined ? null : spec.line.values[breakAt];
-    const flagged = flaggedPoint(theme, spec.color, pointSize(theme, spec.role === "peer" ? "peer" : "focus"));
-    return {
-      id: `${spec.line.id}-${String(part)}`,
-      name: spec.name,
-      type: "line",
-      z: spec.role === "peer" ? 2 : 3,
-      showSymbol: false,
-      symbol: "circle",
-      connectNulls: false,
-      data: [...data],
-      lineStyle: chartLine(theme, spec.color, spec.role, spec.dashed ? "dashed" : "solid"),
-      itemStyle: { color: spec.color },
-      ...(part === last && spec.endName
-        ? {
-            endLabel: {
-              show: true,
-              distance: 6,
-              formatter: spec.name,
-              ...chartName(theme, spec.role !== "peer", spec.role === "peer" ? theme.muted : theme.ink)
-            }
-          }
-        : {}),
-      labelLayout: { moveOverlap: "shiftY" },
-      // Il trimestre segnalato: il punto resta, vuoto (segnalato dalla fonte), con un filo verticale
-      // tratteggiato dove la linea si interrompe.
-      ...(breakAt === undefined || point == null
-        ? {}
-        : {
-            markPoint: { data: [{ coord: [breakAt, point] as const, symbol: "circle", ...flagged }] },
-            markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: seriesBreak(theme), data: [{ xAxis: breakAt }] }
-          })
-    };
-  });
+function lineSeries(theme: Theme, spec: PanelLine, value: (rate: number) => string): EChartsSeries {
+  return {
+    id: spec.line.id,
+    name: spec.name,
+    type: "line",
+    z: spec.role === "peer" ? 2 : 3,
+    showSymbol: false,
+    symbol: "circle",
+    connectNulls: false,
+    data: [...spec.line.values],
+    lineStyle: chartLine(theme, spec.color, spec.role, spec.dashed ? "dashed" : "solid"),
+    itemStyle: { color: spec.color },
+    endLabel: {
+      show: true,
+      distance: 6,
+      formatter: spec.name,
+      ...chartName(theme, spec.role !== "peer", spec.role === "peer" ? theme.muted : theme.ink)
+    },
+    labelLayout: { moveOverlap: "shiftY" },
+    ...endValues(theme, spec, value)
+  };
 }
 
 // redraw ridisegna tutti i grafici della pagina quando un riquadro cambia misura: le tacche degli anni e
@@ -178,19 +153,19 @@ function drawPanel(node: HTMLElement, quarters: readonly string[], spec: PanelSp
     const key = quarters[index];
     return key === undefined ? "" : words.periodLabel(quarterPeriod(key));
   };
-  const right = endLabelRoom(spec.lines.filter(item => item.endName).map(item => item.name));
+  const right = endLabelRoom(spec.lines.map(item => item.name));
   const plot = {
     width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
     height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
   };
   const main = spec.lines[0]?.line.values ?? [];
-  const scale = seriesScale(theme, main, spec.extent, spec.zeroBased, spec.axis, plot, false);
+  const scale = seriesScale(theme, main, spec.extent, true, spec.axis, plot, false);
   const shownYears = yearLabels(
     theme,
     quarters.map((key, index) => ({ year: quarterPeriod(key).year, at: index / Math.max(1, last) })),
     plot.width
   );
-  const series = [...spec.lines].reverse().flatMap(item => lineSeries(theme, item));
+  const series = [...spec.lines].reverse().map(item => lineSeries(theme, item, spec.axis.value));
   instance.setOption(
     {
       animation: false,
@@ -201,14 +176,14 @@ function drawPanel(node: HTMLElement, quarters: readonly string[], spec: PanelSp
           const index = params[0]?.dataIndex ?? 0;
           const rows = spec.lines.map(item => {
             const value = item.line.values[index];
-            const flagged = item.line.breaks.includes(index) ? ` · ${escapeHtml(t`rottura di serie`)}` : "";
+            const flagged = item.line.breaks.includes(index) ? ` · ${escapeHtml(t`interruzione di serie`)}` : "";
             return `${escapeHtml(item.name)}: <b>${value == null ? escapeHtml(t`dato non disponibile`) : escapeHtml(spec.axis.value(value))}</b>${flagged}`;
           });
           return `<b>${escapeHtml(label(index))}</b><br>${rows.join("<br>")}`;
         }
       },
       xAxis: {
-        ...timeAxisName(theme, t`Trimestre`),
+        ...timeAxisName(theme, t`Anno`),
         type: "category",
         data: [...quarters],
         boundaryGap: false,
@@ -235,30 +210,17 @@ function panelSpecs(data: ComeVaSnapshot): readonly PanelSpec[] {
   const words = comeVaWords(t, LOCALE_TAG);
   const panels = labourPanels(data);
   const percentAxis: ValueAxisFormat = { unit: "%", tick: value => words.tick.format(value), value: value => `${words.one.format(value)}%` };
-  const pointsAxis: ValueAxisFormat = { unit: t`punti`, tick: value => words.tick.format(value), value: value => t`${words.one.format(value)}\u00a0punti` };
-  const pair = (italy: LabourLine, eu: LabourLine): readonly PanelLine[] => [
-    { line: italy, name: t`Italia`, color: theme.primary, role: "focus", dashed: false, endName: true },
-    { line: eu, name: t`UE-27`, color: theme.aggregateGrey, role: "peer", dashed: true, endName: true }
-  ];
   const known = (lines: readonly LabourLine[]): readonly number[] => lines.flatMap(item => item.values.filter((value): value is number => value !== null));
-  const sexExtent = known([panels.women.italy, panels.women.eu, panels.men.italy, panels.men.eu]);
   return [
     {
       id: "labour-total-chart",
-      lines: pair(panels.total.italy, panels.total.eu),
+      lines: [
+        { line: panels.total.italy, name: t`Italia`, color: theme.primary, role: "focus", dashed: false },
+        { line: panels.total.eu, name: t`UE`, color: theme.aggregateGrey, role: "peer", dashed: true }
+      ],
       axis: percentAxis,
-      extent: known([panels.total.italy, panels.total.eu]),
-      zeroBased: false
-    },
-    {
-      id: "labour-gap-chart",
-      lines: [{ line: panels.gap, name: t`UE-27 meno Italia`, color: theme.primary, role: "series", dashed: false, endName: false }],
-      axis: pointsAxis,
-      extent: known([panels.gap]),
-      zeroBased: true
-    },
-    { id: "labour-women-chart", lines: pair(panels.women.italy, panels.women.eu), axis: percentAxis, extent: sexExtent, zeroBased: false },
-    { id: "labour-men-chart", lines: pair(panels.men.italy, panels.men.eu), axis: percentAxis, extent: sexExtent, zeroBased: false }
+      extent: known([panels.total.italy, panels.total.eu])
+    }
   ];
 }
 
@@ -291,7 +253,9 @@ export function createLabourController(data: ComeVaSnapshot): PlaygroundControll
       renderCharts(data);
     },
     bind() {
-      // I dettagli sono <details>: si aprono da soli.
+      // I dettagli sono <details>: si aprono da soli. I disegni sotto il primo schermo si scoprono
+      // quando arrivano in vista, una volta sola.
+      bindReveals(document);
     }
   };
 }

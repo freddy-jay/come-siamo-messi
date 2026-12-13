@@ -141,8 +141,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote sul totale ufficiale della composizione: calcolo del portale. Dati {0} provvisori (Eurostat).":
     "Shares of the official composition total: calculated by this site. Provisional {0} data (Eurostat).",
   "Quote sul totale ufficiale della composizione: calcolo del portale.": "Shares of the official composition total: calculated by this site.",
-  "Tutte le persone fra 15 e 64 anni": "All people aged 15 to 64",
-  "100 persone": "100 people",
   "Il totale viene prima delle imposte che lo compongono. Tocca una voce per vedere quanto porta allo Stato e come sta cambiando.":
     "The total comes before the taxes that make it up. Tap an item to see how much it brings in and how it is changing.",
   "Totale entrate tributarie": "Total tax revenue",
@@ -1403,35 +1401,11 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} (in carica)": "{0} (in office)",
   "Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.": "The chart is not available right now. Reload the page to try again.",
   // /lavoro sul modello A2 (labour-model.ts, labour-page.ts).
-  "{0}\u00a0punti": "{0}\u00a0points",
-  "Italia sotto l’UE-27 di": "Italy below the EU-27 by",
-  "Italia sopra l’UE-27 di": "Italy above the EU-27 by",
-  "Italia alla pari con l’UE-27:": "Italy level with the EU-27:",
-  "Nel {0} in Italia lavorava {1} delle persone fra 15 e 64 anni; nell’UE-27 {2}.":
-    "In the {0}, {1} of people aged 15 to 64 were employed in Italy; in the EU-27, {2}.",
-  "Nell’UE-27 {0}: {1}\u00a0punti percentuali in più.": "In the EU-27, {0}: {1}\u00a0percentage points higher.",
-  "Nell’UE-27 {0}: {1}\u00a0punti percentuali in meno.": "In the EU-27, {0}: {1}\u00a0percentage points lower.",
   "Nell’UE-27 la stessa quota, {0}.": "The EU-27 had the same share, {0}.",
-  "Dal {0} al {1} il tasso italiano è rimasto fermo {2}.": "From {0} to {1} the Italian rate stayed at {2}.",
-  "Dal {0} al {1} il tasso italiano è passato {2} {3}.": "From {0} to {1} the Italian rate went from {2} to {3}.",
-  "Persone fra 15 e 64 anni che lavorano in Italia, {0}": "People aged 15 to 64 in work in Italy, {0}",
-  "Tasso di occupazione in Italia, dal {0} al {1}": "Employment rate in Italy, from {0} to {1}",
-  invariato: "unchanged",
-  "UE-27 meno Italia: {0} nel {1}, {2} nel {3}.": "EU-27 minus Italy: {0} in {1}, {2} in {3}.",
-  "Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale. Nel {0} la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.":
-    "Eurostat rates adjusted for seasonal effects. Changes and gaps in percentage points: portal calculations. In {0} the Italian series has a break flagged by Eurostat: the line stops there and the value stays.",
-  "Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale.":
-    "Eurostat rates adjusted for seasonal effects. Changes and gaps in percentage points: portal calculations.",
-  "Donne, {0}: {1}": "Women, {0}: {1}",
-  "Uomini: {0} {1}. Ognuno è confrontato con il dato UE-27 dello stesso sesso.": "Men: {0} {1}. Each group is compared with the EU-27 figure for the same sex.",
-  "Su 100 persone fra 15 e 64 anni in Italia, {0}, non lavorano": "Out of 100 people aged 15 to 64 in Italy, {0}, not in work",
-  "{0} sono disoccupate e {1} sono fuori dalle forze di lavoro (inattive); le altre {2} lavorano.":
-    "{0} are unemployed and {1} are outside the labour force (inactive); the other {2} are in work.",
   "(b): rottura di serie segnalata da Eurostat.": "(b): break in series flagged by Eurostat.",
   "Tasso di occupazione fra 15 e 64 anni, in % della popolazione della stessa età (Eurostat); la distanza, UE-27 meno Italia in punti, è un calcolo del portale. Dal trimestre più recente. {0}":
     "Employment rate of people aged 15 to 64, as a % of the population of the same age (Eurostat); the gap, EU-27 minus Italy in points, is a portal calculation. Most recent quarter first. {0}",
   Distanza: "Gap",
-  "UE-27 meno Italia": "EU-27 minus Italy",
   "Tasso di occupazione di donne e uomini fra 15 e 64 anni, in % della popolazione della stessa età e dello stesso sesso (Eurostat). Dal trimestre più recente. {0}":
     "Employment rate of women and men aged 15 to 64, as a % of the population of the same age and sex (Eurostat). Most recent quarter first. {0}",
   "Donne, Italia": "Women, Italy",
@@ -1445,7 +1419,6 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupate: "Unemployed",
   Inattive: "Inactive",
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
-  "rottura di serie": "break in series",
   "Lo stesso rapporto all’inizio e alla fine: {0} del PIL.": "The same ratio at the start and at the end: {0} of GDP.",
   "{0}{1} {2} del PIL.": "From {0}{1} to {2} of GDP.",
   "Nel {0} imposte e contributi sociali erano {1} del prodotto interno lordo (PIL) in Italia e {2} nell’UE-27. Il confronto riguarda il paese, non le tasse pagate da ciascuno.":
@@ -2145,5 +2118,27 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito pubblico ogni 100 euro di PIL, anno per anno": "Public debt per 100 euros of GDP, year by year",
   "Debito ogni 100 € prodotti": "Debt per €100 produced",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
-    "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP)."
+    "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
+  Lavorano: "In work",
+  "Italia, {0}: persone fra 15 e 64 anni che lavorano": "Italy, {0}: people aged 15 to 64 in work",
+  "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
+  "L’UE è sopra l’Italia in ogni trimestre.": "The EU is above Italy in every quarter.",
+  "L’Italia è sopra l’UE in ogni trimestre.": "Italy is above the EU in every quarter.",
+  "Nel {0} Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.":
+    "In {0} Eurostat flags a break in series (b) for Italy: the values before and after are not fully comparable.",
+  "Italia, {0}: donne fra 15 e 64 anni che lavorano": "Italy, {0}: women aged 15 to 64 in work",
+  "Uomini: {0}.": "Men: {0}.",
+  "Italia, {0}: su 100 persone fra 15 e 64 anni non lavorano": "Italy, {0}: out of 100 people aged 15 to 64, not in work",
+  "gennaio-marzo {0}": "January to March {0}",
+  "aprile-giugno {0}": "April to June {0}",
+  "luglio-settembre {0}": "July to September {0}",
+  "ottobre-dicembre {0}": "October to December {0}",
+  "Nel trimestre {0} in Italia lavorava {1} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) {2}.":
+    "In the quarter {0}, {1} of people aged 15 to 64 in Italy were in work. In the European Union (EU), {2}.",
+  "Inattive (non cercano lavoro o non possono iniziare subito)": "Inactive (not seeking work or unable to start right away)",
+  "Disoccupate (cercano lavoro)": "Unemployed (seeking work)",
+  "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
+  "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
+  "Sono {0} inattive più {1} disoccupate.": "That is {0} inactive plus {1} unemployed.",
+  "In fondo: {0}": "At the bottom: {0}"
 };

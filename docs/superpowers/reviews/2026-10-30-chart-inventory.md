@@ -46,6 +46,8 @@ Update, 12 December 2026: `/pensioni` is the prototype of «Il dato parla da sé
 
 ### `/lavoro` — `labour-model.ts`
 
+Update, 13 December 2026: `/lavoro` follows «Il dato parla da sé», like `/pensioni` and `/debito-pubblico`, after four rounds of blind readings (seven fresh readers per round, 390px screenshots only). Its four questions are: 1 unit squares (100 squares per block, Italy and the EU, the filled ones the employment rate rounded to the unit), 2 one line from zero (Italy solid, the EU dashed; the gap history is no longer drawn, its values stay in the table), 3 two dot strips on one 0–100 scale (women and men, each against its own EU figure, the distance written in words as «su 100 in meno dell’UE»: readers did not know «punti»; the two histories by sex are no longer drawn), 4 tiles in rows (`.treemap.is-rows`: the same declared exception to the total-first waterfall rule as `/pensioni`, awaiting the owner's decision; the answer's note says the sum, that the unemployed are not the unemployment rate is in the details). The 2018-Q1 break in series is a sentence in the details, a flag in the table and a line in the tooltip, not a mark on the line. The notes below describe the page before that date.
+
 1. Italy/EU employed rate (`html:81`): comparison, % of same-age population; missing scale entirely.
 2. Total and gap histories (`html:102,106`, page:245): line series; Trimestre / occupati su 100, and Trimestre / UE−Italia (punti percentuali), not percent change.
 3. Four women/men Italy/EU bars (`html:125`) and two histories (`134,138`): **comparisons**, no sums; denominators differ by sex/country. Add scale to bars, named axes to histories.

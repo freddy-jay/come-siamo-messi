@@ -677,10 +677,21 @@ check(run, "LAV-01", "l'h1 è «Quante persone lavorano in Italia?» e in ingles
   }
 });
 
+// I mesi del trimestre, come li scrive la pagina: «aprile-giugno 2026».
+const QUARTER_MONTHS: Readonly<Record<Lang, readonly string[]>> = {
+  it: ["gennaio-marzo", "aprile-giugno", "luglio-settembre", "ottobre-dicembre"],
+  en: ["January to March", "April to June", "July to September", "October to December"]
+};
+
+function lavMonths(key: string, lang: Lang = "it"): string {
+  const period = quarterPeriod(key);
+  return `${must(QUARTER_MONTHS[lang][(period.quarter ?? 1) - 1], "mesi del trimestre")} ${String(period.year)}`;
+}
+
 check(
   run,
   "LAV-15",
-  "la prima frase dà il tasso di occupazione dell'Italia e dell'UE-27 nell'ultimo trimestre comune, scritto per esteso",
+  "la prima frase dà il tasso di occupazione dell'Italia e dell'UE nell'ultimo trimestre comune, detto con i suoi mesi",
   async ({ open }) => {
     const italy = lavAt("employment", "IT", "T");
     const eu = lavAt("employment", "EU27_2020", "T");
@@ -689,10 +700,10 @@ check(
       if (lang === "it")
         assert.equal(
           sentence,
-          `Nel ${quarterWords(LAV_QUARTER, "it")} in Italia lavorava ${lavThe(italy)} delle persone fra 15 e 64 anni; nell’UE-27 ${lavThe(eu)}.`
+          `Nel trimestre ${lavMonths(LAV_QUARTER)} in Italia lavorava ${lavThe(italy)} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) ${lavThe(eu)}.`
         );
       else {
-        assert.ok(sentence.startsWith(`In the ${quarterWords(LAV_QUARTER, "en")},`), sentence);
+        assert.ok(sentence.startsWith(`In the quarter ${lavMonths(LAV_QUARTER, "en")},`), sentence);
         assert.ok(sentence.includes(lavPercent(italy, "en")) && sentence.includes(lavPercent(eu, "en")), sentence);
       }
     }
@@ -724,40 +735,56 @@ check(run, "LAV-17", "in ordine le quattro domande, numerate, senza scheda scura
   assert.deepEqual(await page.locator("main .thread-question").allInnerTexts(), ["Domanda 1 di 4", "Domanda 2 di 4", "Domanda 3 di 4", "Domanda 4 di 4"]);
   assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
     "È sempre stato così?",
-    "Dove si concentra la distanza?",
+    "E fra donne e uomini?",
     "E chi non lavora?"
   ]);
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+  // Una forma per domanda: quadrati, una linea, punti su due strisce, tasselli. Nessuna riga a barre,
+  // nessun callout e nessuna didascalia sotto un disegno.
+  assert.equal(await page.locator("main .bar-row").count(), 0, "nessuna barra");
+  assert.equal(await page.locator("main .card-callout, main .analysis-card > .card-caption, main .step-visual .card-caption").count(), 0);
+  assert.equal(await page.locator("main .stage-echart").count(), 1, "un solo grafico a linee");
   assert.equal(await page.locator(".related-questions .next-chapter").count(), 1, "«Continua» in fondo, con le altre domande");
 });
 
-// Le barre di una lista: larghezza della barra sulla larghezza della riga, in %.
-async function barShares(list: Locator): Promise<readonly number[]> {
-  return list.locator(".bar-row").evaluateAll(rows =>
-    rows.map(row => {
-      const bar = row.querySelector(".bar-row-bar");
-      const track = row.querySelector(".bar-row-track");
-      return bar && track ? (bar.getBoundingClientRect().width / track.getBoundingClientRect().width) * 100 : -1;
-    })
-  );
-}
-
-check(run, "LAV-18", "domanda 1: la cifra è il tasso italiano; Italia e UE-27 su una riga da 0 a 100, distanza in punti percentuali", async ({ open }) => {
+check(run, "LAV-18", "domanda 1: la cifra è il tasso italiano; Italia e UE come quadrati pieni su 100, arrotondati all'unità", async ({ open }) => {
   const page = await open(LAV_PATH, { width: 1280, height: 800 });
   const card = page.locator("#tasso-occupazione");
   const italy = lavAt("employment", "IT", "T");
   const eu = lavAt("employment", "EU27_2020", "T");
   assert.equal(await readText(card.locator(".playground-answer b")), lavPercent(italy));
-  assert.equal(await readText(card.locator(".playground-answer span")), `Persone fra 15 e 64 anni che lavorano in Italia, ${quarterLabel(LAV_QUARTER)}`);
-  const gap = round1(eu - italy);
-  assert.equal(
-    await readText(card.locator(".playground-answer small")),
-    `Nell’UE-27 ${lavThe(eu)}: ${FORMATS.it.one.format(Math.abs(gap))} punti percentuali ${gap > 0 ? "in più" : "in meno"}.`
+  assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${lavMonths(LAV_QUARTER)}: persone fra 15 e 64 anni che lavorano`);
+  assert.equal(norm(await card.locator(".unit-key").innerText()), "100 quadratini: 100 persone fra 15 e 64 anni. Quelli pieni: chi lavora.");
+  const blocks = card.locator(".unit-block");
+  assert.deepEqual((await blocks.locator(".unit-name").allInnerTexts()).map(norm), ["Italia", "UE"]);
+  assert.deepEqual((await blocks.locator(".unit-count").allInnerTexts()).map(norm), [lavPercent(italy), lavPercent(eu)]);
+  assert.equal(await card.locator(".unit-block.is-answer").count(), 1, "solo l'Italia in primario");
+  const grids = await card.locator(".unit-grid").evaluateAll(nodes =>
+    nodes.map(node => {
+      const grid = node.getBoundingClientRect();
+      const rows = [...node.querySelectorAll(".unit-row")].map(row => row.getBoundingClientRect());
+      const fills = [...node.querySelectorAll(".unit-fill")].map(fill => fill.getBoundingClientRect());
+      return {
+        places: rows.reduce((sum, row) => sum + Math.round((row.width / grid.width) * 25), 0),
+        filled: fills.reduce((sum, fill) => sum + Math.round((fill.width / grid.width) * 25), 0),
+        aligned: fills.every(fill => Math.abs(fill.left - grid.left) < 1)
+      };
+    })
   );
-  assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
-  assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [lavPercent(italy), lavPercent(eu)]);
-  const shares = await barShares(card.locator(".answer-bars"));
-  assert.ok(Math.abs((shares[0] ?? 0) - italy) < 0.5 && Math.abs((shares[1] ?? 0) - eu) < 0.5, `le barre stanno sulla riga da 0 a 100: ${shares.join(", ")}`);
+  assert.deepEqual(
+    grids.map(grid => grid.places),
+    [100, 100],
+    "ogni riquadro ha 100 quadrati"
+  );
+  assert.deepEqual(
+    grids.map(grid => grid.filled),
+    [Math.round(italy), Math.round(eu)],
+    "i quadrati pieni sono il tasso arrotondato all'unità"
+  );
+  assert.ok(
+    grids.every(grid => grid.aligned),
+    "i quadrati pieni partono dal bordo sinistro del riquadro"
+  );
 });
 
 // Le serie disegnate in un grafico della pagina, lette dall'istanza di ECharts.
@@ -801,38 +828,41 @@ async function valueAxisRange(page: Page, id: string): Promise<readonly [number,
 check(
   run,
   "LAV-19",
-  "domanda 2: la variazione è in punti; la linea italiana si interrompe alla rottura di serie e il punto resta; la tabella ha tutti i trimestri",
+  "domanda 2: da dove parte e dove arriva il tasso italiano; due linee intere da zero, la rottura di serie solo nei dettagli; la tabella ha tutti i trimestri",
   async ({ open }) => {
     const page = await open(LAV_PATH, { width: 1280, height: 800 });
     const card = page.locator("#storia");
     const italy = labourRate("employment", "IT", "T");
+    const eu = labourRate("employment", "EU27_2020", "T");
     let first = 0;
-    while (first < LABOUR.quarters.length && (italy[first] == null || labourRate("employment", "EU27_2020", "T")[first] == null)) first += 1;
-    const change = round1(lavAt("employment", "IT", "T") - lavAt("employment", "IT", "T", first));
-    assert.equal(await readText(card.locator(".playground-answer b")), `${signText(change)}${FORMATS.it.one.format(Math.abs(change))} punti`);
-    assert.doesNotMatch(await readText(card.locator(".playground-answer")), /\d%\s*in più/, "la variazione di un tasso non è detta in percentuale");
-    // Il grafico: l'Italia in tratti separati dalla rottura, l'UE-27 intera.
-    const lines = await chartSeries(page, "labour-total-chart");
-    const italyParts = lines.filter(line => line.id.startsWith("IT-T-"));
-    assert.equal(italyParts.length, LAV_BREAKS.length + 1, "un tratto in più per ogni rottura di serie");
-    for (const quarter of LAV_BREAKS) {
-      const at = LABOUR.quarters.indexOf(quarter);
-      const holding = italyParts.filter(line => line.data[at] != null);
-      assert.equal(holding.length, 1, `${quarter}: il valore segnalato resta, in un tratto solo`);
-      assert.equal(must(holding[0], "tratto").data[at - 1], null, `${quarter}: il tratto non lo unisce al trimestre prima`);
-    }
-    assert.equal(lines.filter(line => line.id.startsWith("EU27_2020-T-")).length, 1, "l'UE-27 non ha rotture");
-    for (const quarter of LAV_BREAKS)
-      assert.match(await readText(card.locator(".card-caption")), new RegExp(quarterLabel(quarter)), "la didascalia dice dove si interrompe");
-    // La distanza: UE-27 meno Italia, trimestre per trimestre.
-    const gap = (await chartSeries(page, "labour-gap-chart")).flatMap(line => line.data);
-    LABOUR.quarters.forEach((_, index) => {
-      const expected = round1(lavAt("employment", "EU27_2020", "T", index) - lavAt("employment", "IT", "T", index));
-      assert.ok(
-        gap.some(value => value !== null && Math.abs(value - expected) < 1e-9),
-        `distanza nel trimestre ${String(index)}`
-      );
+    while (first < LABOUR.quarters.length && (italy[first] == null || eu[first] == null)) first += 1;
+    assert.equal(
+      await readText(card.locator(".playground-answer b")),
+      `Da ${FORMATS.it.one.format(lavAt("employment", "IT", "T", first))} a ${lavPercent(lavAt("employment", "IT", "T"))}`
+    );
+    assert.doesNotMatch(await readText(card.locator(".playground-answer")), /\d%\s*in più|punti/, "nessuna variazione detta in percentuale o in punti");
+    // «In ogni trimestre» si dice solo se è vero, rifatto qui sullo snapshot.
+    const always = LABOUR.quarters.every((_, index) => {
+      const a = eu[index];
+      const b = italy[index];
+      return index < first || index > LAV_LAST || a == null || b == null || a > b;
     });
+    assert.equal((await readText(card.locator(".playground-answer small"))) === "L’UE è sopra l’Italia in ogni trimestre.", always);
+    // Il grafico: una linea intera per l'Italia e una per l'UE, con tutti i valori, su un asse che parte
+    // da zero. La rottura di serie non è un tratto mancante né un segno sulla tela.
+    const lines = await chartSeries(page, "labour-total-chart");
+    assert.deepEqual(lines.map(line => line.id).sort(), ["EU27_2020-T", "IT-T"]);
+    const drawn = must(
+      lines.find(line => line.id === "IT-T"),
+      "linea dell'Italia"
+    );
+    LABOUR.quarters.forEach((_, index) => {
+      assert.equal(drawn.data[index] ?? null, italy[index] ?? null, `Italia al trimestre ${String(index)}`);
+    });
+    assert.equal((await valueAxisRange(page, "labour-total-chart"))[0], 0, "l'asse dei valori parte da zero");
+    assert.equal(await card.locator(".step-visual .card-caption").count(), 0, "nessuna didascalia sotto il grafico");
+    const breakNote = await card.locator('[data-lead="labour-history-break"]').textContent();
+    for (const quarter of LAV_BREAKS) assert.match(norm(breakNote ?? ""), new RegExp(quarterLabel(quarter)), "i dettagli dicono dove la serie si interrompe");
     const rows = card.locator('[data-labour-table="history"] tbody tr');
     assert.equal(await rows.count(), LABOUR.quarters.length, "un trimestre per riga, tutti");
     for (const quarter of LAV_BREAKS) {
@@ -855,42 +885,69 @@ check(
 check(
   run,
   "LAV-20",
-  "domanda 3: donne e uomini, ognuno con il proprio dato UE-27 nello stesso trimestre; i due grafici sulla stessa scala",
+  "domanda 3: donne e uomini, ognuno con il proprio dato UE nello stesso trimestre, come due punti su una scala da 0 a 100; la distanza a parole",
   async ({ open }) => {
-    const page = await open(LAV_PATH, { width: 1280, height: 800 });
+    const page = await open(LAV_PATH, { width: 390, height: 844 });
     const card = page.locator("#donne-uomini");
-    const women = round1(lavAt("employment", "IT", "F") - lavAt("employment", "EU27_2020", "F"));
-    const men = round1(lavAt("employment", "IT", "M") - lavAt("employment", "EU27_2020", "M"));
-    assert.equal(await readText(card.locator(".playground-answer b")), `${FORMATS.it.one.format(Math.abs(women))} punti`);
-    assert.equal(
-      await readText(card.locator(".playground-answer span")),
-      `Donne, ${quarterLabel(LAV_QUARTER)}: Italia ${women < 0 ? "sotto" : "sopra"} l’UE-27 di`
-    );
-    assert.match(
-      await readText(card.locator(".playground-answer small")),
-      new RegExp(`^Uomini: Italia ${men < 0 ? "sotto" : "sopra"} l’UE-27 di ${FORMATS.it.one.format(Math.abs(men))} punti\\.`)
-    );
-    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Donne, Italia", "Donne, UE-27", "Uomini, Italia", "Uomini, UE-27"]);
-    assert.deepEqual(
-      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
-      [lavAt("employment", "IT", "F"), lavAt("employment", "EU27_2020", "F"), lavAt("employment", "IT", "M"), lavAt("employment", "EU27_2020", "M")].map(
-        value => lavPercent(value)
-      )
-    );
-    await chartSeries(page, "labour-women-chart");
-    await chartSeries(page, "labour-men-chart");
-    assert.deepEqual(
-      await valueAxisRange(page, "labour-women-chart"),
-      await valueAxisRange(page, "labour-men-chart"),
-      "la stessa altezza vuol dire lo stesso tasso"
-    );
+    const groups = [
+      { name: "Donne", italy: lavAt("employment", "IT", "F"), eu: lavAt("employment", "EU27_2020", "F") },
+      { name: "Uomini", italy: lavAt("employment", "IT", "M"), eu: lavAt("employment", "EU27_2020", "M") }
+    ];
+    const [women, men] = groups;
+    assert.equal(await readText(card.locator(".playground-answer b")), lavPercent(must(women, "donne").italy));
+    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${lavMonths(LAV_QUARTER)}: donne fra 15 e 64 anni che lavorano`);
+    assert.equal(await readText(card.locator(".playground-answer small")), `Uomini: ${lavPercent(must(men, "uomini").italy)}.`);
+    assert.deepEqual((await card.locator(".dot-strip-title").allInnerTexts()).map(norm), ["Donne", "Uomini"]);
+    const strips = card.locator(".dot-strip");
+    assert.equal(await strips.count(), 2);
+    for (const [index, group] of groups.entries()) {
+      const strip = strips.nth(index);
+      const gap = round1(group.italy - group.eu);
+      assert.deepEqual((await strip.locator(".dot-strip-label").allInnerTexts()).map(norm), [
+        `Italia ${lavPercent(group.italy)}`,
+        `UE ${lavPercent(group.eu)}`
+      ]);
+      assert.equal(
+        norm(await strip.locator(".dot-strip-gap-label").innerText()),
+        gap === 0 ? "" : `${FORMATS.it.one.format(Math.abs(gap))} su 100 in ${gap < 0 ? "meno" : "più"} dell’UE`,
+        `${group.name}: la distanza a parole, senza segno e senza «punti»`
+      );
+      // I due punti stanno dove dicono i tassi, sulla riga da 0 a 100, e il tratto li unisce.
+      const shape = await strip.evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const at = (selector: string): number => ((node.querySelector(selector)?.getBoundingClientRect().right ?? NaN) - box.left) / box.width;
+        const bar = node.querySelector(".dot-strip-gap-bar")?.getBoundingClientRect();
+        const labels = [...node.querySelectorAll(".dot-strip-label, .dot-strip-gap-label > b")].map(label => label.getBoundingClientRect());
+        return {
+          italy: at(".dot-strip-mark.is-answer") * 100,
+          eu: at(".dot-strip-mark.is-aggregate") * 100,
+          barLeft: bar ? ((bar.left - box.left) / box.width) * 100 : NaN,
+          barRight: bar ? ((bar.right - box.left) / box.width) * 100 : NaN,
+          inside: labels.every(label => label.left >= box.left - 1 && label.right <= box.right + 1),
+          apart: labels.every((label, a) =>
+            labels.every(
+              (other, b) => a >= b || label.right <= other.left || other.right <= label.left || label.bottom <= other.top || other.bottom <= label.top
+            )
+          )
+        };
+      });
+      assert.ok(Math.abs(shape.italy - group.italy) < 0.5 && Math.abs(shape.eu - group.eu) < 0.5, `${group.name}: i punti sulla riga da 0 a 100`);
+      assert.ok(
+        Math.abs(shape.barLeft - Math.min(group.italy, group.eu)) < 0.5 && Math.abs(shape.barRight - Math.max(group.italy, group.eu)) < 0.5,
+        `${group.name}: il tratto va da un punto all'altro`
+      );
+      assert.ok(shape.inside, `${group.name}: a 390 px le scritte stanno dentro la striscia`);
+      assert.ok(shape.apart, `${group.name}: a 390 px le scritte non si toccano`);
+    }
+    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: punti");
+    assert.equal(await card.locator('[data-labour-table="sex"] tbody tr').count(), LABOUR.quarters.length, "la tabella ha tutti i trimestri");
   }
 );
 
 check(
   run,
   "LAV-21",
-  "domanda 4: occupate, in cerca e inattive su 100 persone sommano a 100; il limite sul tasso di disoccupazione si legge senza aprire nulla",
+  "domanda 4: chi lavora, inattive e disoccupate come tasselli alti quanto la loro quota su 100; la cifra è la somma di chi non lavora, detta; il limite sul tasso di disoccupazione nei dettagli",
   async ({ open }) => {
     const page = await open(LAV_PATH, { width: 390, height: 844 });
     const card = page.locator("#chi-non-lavora");
@@ -898,18 +955,38 @@ check(
     const active = lavAt("activity", "IT", "T");
     const looking = round1(active - employed);
     const inactive = round1(100 - active);
+    const one = (value: number): string => FORMATS.it.one.format(value);
     assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
-    assert.equal(await readText(card.locator(".playground-answer b")), FORMATS.it.one.format(round1(looking + inactive)));
-    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [
-      "100",
-      ...[employed, looking, inactive].map(value => FORMATS.it.one.format(value))
-    ]);
-    await assertComposition(card.locator(".answer-bars"), 100, [employed, looking, inactive]);
-    const callout = card.locator(".card-callout");
-    assert.ok(await callout.isVisible(), "il limite si vede senza aprire i dettagli");
-    const denominator = await readText(callout);
-    assert.match(denominator, /su tutte le persone fra 15 e 64 anni/);
-    assert.match(denominator, /tasso di disoccupazione.*sole forze di lavoro: occupate più disoccupate/);
+    assert.equal(await readText(card.locator(".playground-answer b")), one(round1(looking + inactive)));
+    assert.equal(await readText(card.locator(".playground-answer small")), `Sono ${one(inactive)} inattive più ${one(looking)} disoccupate.`);
+    const tiles = card.locator(".treemap-tile");
+    assert.deepEqual(
+      (await tiles.locator(".treemap-name").allTextContents()).map(norm),
+      ["Lavorano", "Inattive (non cercano lavoro o non possono iniziare subito)", "Disoccupate (cercano lavoro)"],
+      "dall'alto: chi lavora, poi chi non lavora"
+    );
+    assert.deepEqual((await tiles.locator(".treemap-figure").allTextContents()).map(norm), [employed, inactive, looking].map(one));
+    // Ogni tassello è alto quanto la sua quota del riquadro; chi non lavora ha il colore della risposta.
+    const shape = await card.locator(".treemap").evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return [...node.querySelectorAll(".treemap-tile")].map(tile => ({
+        share: (tile.getBoundingClientRect().height / box.height) * 100,
+        answer: tile.classList.contains("is-answer")
+      }));
+    });
+    [employed, inactive, looking].forEach((value, index) => {
+      assert.ok(Math.abs((shape[index]?.share ?? 0) - value) < 1.5, `tassello ${String(index + 1)} alto ${String(value)}% del riquadro`);
+    });
+    assert.deepEqual(
+      shape.map(tile => tile.answer),
+      [false, true, true]
+    );
+    // Il tassello troppo basso per il suo nome lo ha scritto sotto la colonna, con la sua cifra.
+    if (looking < 10) assert.equal(norm(await card.locator(".treemap-key").innerText()), `In fondo: Disoccupate (cercano lavoro) ${one(looking)}`);
+    assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
+    const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
+    assert.match(details, /su tutte le persone fra 15 e 64 anni/);
+    assert.match(details, /tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate/);
     const table = card.locator('[data-labour-table="groups"] tbody tr');
     assert.equal(await table.count(), 4, "occupate, in cerca, inattive, totale");
     const overflow = await horizontalOverflow(page, { openAllDetails: true });

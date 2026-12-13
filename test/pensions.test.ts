@@ -25,8 +25,6 @@ import {
 } from "../src/site/types.ts";
 import {
   MIX_SIDE_TILES,
-  UNIT_COLUMNS,
-  UNIT_ROWS,
   fundingFigures,
   historyFigures,
   mixFigures,
@@ -38,9 +36,9 @@ import {
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
-  unitRows,
   weightFigures
 } from "../src/site/pensions-model.ts";
+import { UNIT_COLUMNS, UNIT_ROWS, unitRows } from "../src/site/unit-grid.ts";
 import { translator } from "../src/site/leads.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { SnapshotShapeError } from "../scripts/errors.ts";

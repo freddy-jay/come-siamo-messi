@@ -18,6 +18,7 @@
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
 import { barWidths, dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { unitRowWidths } from "./unit-grid.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
@@ -169,22 +170,8 @@ export function mixTiles(mix: MixFigures): MixTiles | null {
 }
 
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
-// Il disegno: quadrati che si contano. Un riquadro di UNIT_COLUMNS colonne per UNIT_ROWS righe sono
-// 100 occupati; i beneficiari di ogni paese sono i quadrati pieni, arrotondati all'unità, riempiti per
-// colonne, così la lunghezza del blocco cresce con il rapporto e i quadrati si possono contare.
-export const UNIT_COLUMNS = 25;
-export const UNIT_ROWS = 4;
-
-// Quanti quadrati in ogni riga del blocco, dall'alto: null oltre i 100 (il riquadro non li contiene, e
-// la pagina non li taglia in silenzio).
-export function unitRows(perHundred: number): readonly number[] | null {
-  const count = Math.round(perHundred);
-  if (!(count >= 0) || count > UNIT_COLUMNS * UNIT_ROWS) return null;
-  const full = Math.floor(count / UNIT_ROWS);
-  const extra = count % UNIT_ROWS;
-  return Array.from({ length: UNIT_ROWS }, (_unused, row) => full + (row < extra ? 1 : 0));
-}
-
+// Il disegno: quadrati che si contano (src/site/unit-grid.ts): un riquadro sono 100 occupati, i
+// beneficiari di ogni paese sono i quadrati pieni, arrotondati all'unità.
 export const PEOPLE_COUNTRIES: readonly PensionCountry[] = ["IT", "FR", "DE", "ES"];
 
 export interface PeopleRow {
@@ -554,11 +541,9 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   widths["pens-mix-lead"] = widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0);
   // Domanda 4: i quadrati di ogni riga di ogni paese, in colonne del riquadro.
   for (const [index, row] of people.rows.entries()) {
-    const cells = unitRows(row.perHundred);
-    if (cells === null) return null;
-    cells.forEach((count, line) => {
-      widths[`pens-people-${String(index + 1)}-row-${String(line + 1)}`] = widthStyle(barWidths([count], UNIT_COLUMNS)[0] ?? 0);
-    });
+    const rows = unitRowWidths(`pens-people-${String(index + 1)}`, row.perHundred);
+    if (rows === null) return null;
+    Object.assign(widths, rows);
   }
   const fundingRows = waterfallRows(
     funding.total,

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { homeWidths, homeTexts, homeMissions, homeTaxes } from "../src/site/home-model.ts";
 import { debtHolders, debtInstruments, debtMaturity, type DebtHolders, type DebtSplit } from "../src/site/debt-model.ts";
-import { labourWidths } from "../src/site/labour-model.ts";
+import { labourHeights } from "../src/site/labour-model.ts";
 import { isStateAccountSnapshot, isDebtSnapshot, isComeVaSnapshot, type DebtSnapshot } from "../src/site/types.ts";
 import { moneyFormatters, translator } from "../src/site/leads.ts";
 import { must } from "../src/site/errors.ts";
@@ -60,15 +60,13 @@ void test("debt parts use their own composition, independent of the historical s
   }
 });
 
-void test("labour composition has a total and three adjacent disjoint parts", async () => {
+void test("labour composition: three stacked disjoint tiles that exhaust the 100 people", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/come-va.json", import.meta.url), "utf8"));
   assert.ok(isComeVaSnapshot(raw));
-  const widths = must(labourWidths(raw), "labour widths");
-  assert.equal(widths["labour-groups-total"], "100%");
-  closes(
-    ["employed", "looking", "inactive"].map(key => ({
-      width: parseFloat(must(widths[`labour-groups-${key}`], "width")),
-      offset: parseFloat(must(widths[`labour-groups-${key}-gap`], "offset"))
-    }))
-  );
+  // I tre tasselli stanno uno sotto l'altro nella stessa colonna: le altezze, quote su 100, la riempiono
+  // entro l'arrotondamento al decimale, senza sovrapporsi.
+  const heights = must(labourHeights(raw), "labour heights");
+  const parts = ["employed", "inactive", "looking"].map(key => parseFloat(must(heights[`labour-tile-${key}`], "height")));
+  assert.ok(parts.every(part => part >= 0));
+  assert.ok(Math.abs(parts.reduce((sum, part) => sum + part, 0) - 100) < 0.11, "parts exhaust the total");
 });
