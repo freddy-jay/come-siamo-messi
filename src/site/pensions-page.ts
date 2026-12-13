@@ -189,7 +189,7 @@ function drawHistory(node: HTMLElement, data: PensionsSnapshot, redraw: () => vo
   const theme = siteTheme();
   const words = pensionsWords(t, LOCALE_TAG);
   const panel = historyPanel(data);
-  const axis: ValueAxisFormat = { unit: t`% del PIL`, tick: value => words.tick.format(value), value: value => words.percent(value) };
+  const axis: ValueAxisFormat = { unit: t`euro`, tick: value => words.tick.format(value), value: value => words.euros(value) };
   const years = panel.years;
   const last = years.length - 1;
   // Il massimo si segna se non è l'ultimo anno: lì c'è già il nome della linea.
@@ -201,12 +201,12 @@ function drawHistory(node: HTMLElement, data: PensionsSnapshot, redraw: () => vo
       : {
           index: peakIndex,
           value: figures.peak.value,
-          text: `${String(figures.peak.year)} · ${words.percent(figures.peak.value)}`,
+          text: `${String(figures.peak.year)} · ${words.euros(figures.peak.value)}`,
           at: peakIndex / Math.max(1, last)
         };
   const lines: readonly PanelLine[] = panel.lines.map(line => ({
     line,
-    name: line.id === "IT" ? t`Italia` : t`UE-27`,
+    name: line.id === "IT" ? t`Italia` : t`UE`,
     focus: line.id === "IT",
     peak: line.id === "IT" ? peak : null
   }));

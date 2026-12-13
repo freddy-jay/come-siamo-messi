@@ -2731,6 +2731,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .dot-strip-mark.is-answer > .dot-strip-label { top: 0; }
 .dot-strip-mark.is-aggregate > .dot-strip-label { bottom: 0; }
 .dot-strip-name { font-weight: 700; }
+/* La cifra del tratto: la differenza fra i due valori, scritta sotto il tratto, subito dopo il punto
+   più basso (il nome di quel punto finisce prima, quello dell'altro sta sopra). */
+.dot-strip-gap-label { position: absolute; right: 0; bottom: 0; left: 0; margin: 0; display: flex; align-items: baseline; color: var(--primary); font-size: 14px; line-height: 20px; }
+.dot-strip-gap-label > span { flex: none; }
+.dot-strip-gap-label > b { margin-left: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dot-strip-label > b { font-weight: 600; font-variant-numeric: tabular-nums; }
 /* La scala sotto: tre tacche in tre parti uguali, così quella di mezzo sta davvero a metà. */
 .dot-strip-scale { margin-top: 0; }
@@ -2752,9 +2757,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    loro parte di quello che resta. L'area è il dato, quindi nessun tassello ha un'altezza minima: chi è
    troppo basso per il suo nome (.is-unnamed) lo lascia alla riga sotto il disegno, e chi usa un
    lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda. */
-.treemap-total { max-width: 880px; margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
-.treemap-total > span { font-weight: 700; }
-.treemap-total > b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.treemap-total { max-width: 880px; margin: 0 0 6px; font-size: 14px; line-height: 20px; }
+.treemap-total > b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .treemap { max-width: 880px; height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
 .treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; position: relative; color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
 /* Il colore del tassello è una foglia a sé, come il riempimento di una barra: è il segno che porta il numero. */
@@ -2762,6 +2766,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-tile.is-answer > .treemap-area { background: var(--primary); }
 .treemap-tile > :is(.treemap-name, .treemap-figure) { position: relative; }
 .treemap-tile.is-answer { flex: none; padding: 12px; color: var(--on-primary); font-size: 14px; line-height: 20px; }
+.treemap-tile.is-answer > .treemap-figure { white-space: normal; }
 .treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
 .treemap-side > .treemap-tile { flex: none; }
 .treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
@@ -2769,8 +2774,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .treemap-tile.is-unnamed { padding: 0; }
 .treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.treemap-key { max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
-.treemap-key:empty { display: none; }
+/* Il nome del tassello troppo basso per contenerlo sta subito sotto di lui, sotto la colonna di
+   destra, scritto come i nomi dentro i tasselli: il primo elemento è largo quanto il tassello più grande. */
+.treemap-key { max-width: 880px; margin: 2px 0 0; display: flex; font-size: 12px; line-height: 16px; }
+.treemap-key > span:first-child { flex: none; }
+.treemap-key-label { min-width: 0; padding-left: 8px; }
+.treemap-key-label > b { font-weight: 700; overflow-wrap: anywhere; }
+.treemap-key-label > span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.treemap-key-label > b:empty, .treemap-key-label > span:empty { display: none; }
 /* Sotto i 360px la colonna di destra è larga poco più di «51,8 mld €»: il riquadro prende 6px per
    parte dal margine della scheda e i tasselli di destra tengono solo il margine sinistro. */
 @media (max-width: 359px) {
@@ -2780,6 +2791,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 768px) {
   .treemap { height: 360px; }
   .treemap-tile { padding: 8px 12px; font-size: 14px; line-height: 20px; }
+  .treemap-key { font-size: 14px; line-height: 20px; }
+  .treemap-key-label { padding-left: 12px; }
 }
 
 /* Persone che si contano: ogni blocco è un riquadro di 25 colonne per 4 righe, cioè 100 posti. Il
@@ -2805,13 +2818,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
   .unit-block.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
 }
-/* La chiave sta sopra i blocchi: prima che cosa è un quadrato, poi i quadrati. */
-.unit-key { max-width: var(--measure); margin: 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+/* La chiave sta sopra i blocchi ed è un disegno anche lei: un quadrato pieno e uno vuoto, ciascuno con
+   il suo nome. */
+.unit-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.unit-key-item { display: inline-flex; align-items: center; gap: 6px; }
+.unit-key-item::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid var(--axis-line); }
+.unit-key-item.is-filled::before { border-color: var(--aggregate-grey); background: var(--aggregate-grey); }
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-key-item::before { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
