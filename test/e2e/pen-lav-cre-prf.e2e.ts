@@ -432,31 +432,49 @@ check(
       `Italia, ${String(PEN_PEOPLE.year)}: pensionati ogni 100 persone che lavorano`
     );
     const names = { IT: "Italia", FR: "Francia", DE: "Germania", ES: "Spagna" } as const;
-    const countries = card.locator(".unit-block:not(.is-reference)");
+    const countries = card.locator(".unit-block");
     assert.deepEqual(
       (await countries.locator(".unit-name").allInnerTexts()).map(norm),
       PEN_PEOPLE.rows.map(row => (row.geo === "IT" || row.geo === "FR" || row.geo === "DE" || row.geo === "ES" ? names[row.geo] : row.geo))
     );
+    // Ogni paese ha due strisce, ciascuna con il suo nome a sinistra, numero e parola: le 100 persone
+    // che lavorano e i suoi pensionati. Nessuna chiave da cercare altrove.
     assert.deepEqual(
-      (await countries.locator(".unit-figure").allInnerTexts()).map(norm),
-      PEN_PEOPLE.rows.map(row => `${FORMATS.it.one.format(row.value)} pensionati`),
-      "ogni cifra dice che cosa conta"
+      (await countries.locator(".unit-count").allInnerTexts()).map(norm),
+      PEN_PEOPLE.rows.flatMap(row => ["100 persone che lavorano", `${FORMATS.it.one.format(row.value)} pensionati`]),
+      "ogni striscia dice che cosa conta"
     );
     assert.equal(await card.locator(".unit-block.is-answer").count(), 1, "solo l'Italia in primario");
     assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: quadrati");
-    // Il primo blocco sono i 100 occupati, a quadrati vuoti; negli altri i quadrati pieni sono il
-    // rapporto arrotondato all'unità: la somma delle righe, in venticinquesimi del blocco.
-    assert.equal(norm(await card.locator(".unit-block.is-reference .unit-name").innerText()), "Ogni 100 persone che lavorano:");
-    const squares = await card.locator(".unit-block").evaluateAll(blocks =>
-      blocks.map(block => {
-        const grid = block.querySelector(".unit-grid")?.getBoundingClientRect().width ?? 0;
-        return [...block.querySelectorAll(".unit-row")].reduce((sum, row) => sum + Math.round((row.getBoundingClientRect().width / grid) * 25), 0);
+    // La prima striscia sono 100 quadrati vuoti; nella seconda i quadrati pieni sono il rapporto
+    // arrotondato all'unità: la somma delle righe, in venticinquesimi della striscia. Le due strisce
+    // cominciano dalla stessa linea e hanno la stessa larghezza: la seconda si legge contro la prima.
+    const strips = await card.locator(".unit-pair").evaluateAll(pairs =>
+      pairs.map(pair => {
+        const grid = pair.querySelector(".unit-grid")?.getBoundingClientRect();
+        const width = grid?.width ?? 0;
+        return {
+          squares: [...pair.querySelectorAll(".unit-row")].reduce((sum, row) => sum + Math.round((row.getBoundingClientRect().width / width) * 25), 0),
+          reference: pair.classList.contains("is-reference"),
+          left: Math.round(grid?.left ?? 0),
+          width: Math.round(width)
+        };
       })
     );
-    assert.deepEqual(squares, [100, ...PEN_PEOPLE.rows.map(row => Math.round(row.value))], "100 occupati, poi i beneficiari di ogni paese");
+    assert.deepEqual(
+      strips.map(strip => strip.squares),
+      PEN_PEOPLE.rows.flatMap(row => [100, Math.round(row.value)]),
+      "per ogni paese 100 persone che lavorano, poi i suoi beneficiari"
+    );
+    assert.deepEqual(
+      strips.map(strip => strip.reference),
+      PEN_PEOPLE.rows.flatMap(() => [true, false])
+    );
+    PEN_PEOPLE.rows.forEach((row, index) => {
+      const [workers, pensioners] = [must(strips[index * 2], "striscia"), must(strips[index * 2 + 1], "striscia")];
+      assert.deepEqual([pensioners.left, pensioners.width], [workers.left, workers.width], `${row.geo}: le due strisce sono allineate`);
+    });
     assert.doesNotMatch(norm(await card.locator(".unit-blocks").innerText()), /UE/, "nessun totale UE fra i blocchi");
-    // La chiave è un disegno: un quadrato pieno e uno vuoto, ciascuno con il suo nome.
-    assert.deepEqual((await card.locator(".unit-key-item").allInnerTexts()).map(norm), ["1 pensionato", "1 persona che lavora"], "la chiave del disegno");
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
     assert.equal(norm(await card.locator(".playground-answer small").innerText()), "Numero calcolato da questo sito. Non dice chi paga le pensioni.");
     await card.locator("article > details.card-details > summary").click();

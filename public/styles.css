@@ -2756,10 +2756,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    grande a sinistra è largo quanto la sua parte, gli altri in colonna a destra sono alti quanto la
    loro parte di quello che resta. L'area è il dato, quindi nessun tassello ha un'altezza minima: chi è
    troppo basso per il suo nome (.is-unnamed) lo lascia alla riga sotto il disegno, e chi usa un
-   lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda. */
-.treemap-total { max-width: 880px; margin: 0 0 6px; font-size: 14px; line-height: 20px; }
+   lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda.
+   Il riquadro è largo quanto la scheda a ogni larghezza: più stretto, lasciava un vuoto alla sua destra. */
+.treemap-total { margin: 0 0 6px; font-size: 14px; line-height: 20px; }
 .treemap-total > b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.treemap { max-width: 880px; height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
+.treemap { height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
 .treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; position: relative; color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
 /* Il colore del tassello è una foglia a sé, come il riempimento di una barra: è il segno che porta il numero. */
 .treemap-area { position: absolute; inset: 0; background: var(--aggregate-grey); }
@@ -2776,7 +2777,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Il nome del tassello troppo basso per contenerlo sta subito sotto di lui, sotto la colonna di
    destra, scritto come i nomi dentro i tasselli: il primo elemento è largo quanto il tassello più grande. */
-.treemap-key { max-width: 880px; margin: 2px 0 0; display: flex; font-size: 12px; line-height: 16px; }
+.treemap-key { margin: 2px 0 0; display: flex; font-size: 12px; line-height: 16px; }
 .treemap-key > span:first-child { flex: none; }
 .treemap-key-label { min-width: 0; padding-left: 8px; }
 .treemap-key-label > b { font-weight: 700; overflow-wrap: anywhere; }
@@ -2795,40 +2796,43 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .treemap-key-label { padding-left: 12px; }
 }
 
-/* Persone che si contano: ogni blocco è un riquadro di 25 colonne per 4 righe, cioè 100 posti. Il
-   primo blocco, a quadrati vuoti, sono i 100 occupati; negli altri i quadrati pieni sono i
-   beneficiari di ogni paese, riempiti per colonne: la lunghezza del blocco cresce con il rapporto, e
-   i quadrati si possono contare. Ogni riga è un elemento largo quanto i suoi quadrati (4% l'uno) e
-   li disegna con un motivo che si ripete ogni 4% del blocco (4cqw), lo stacco prima e il quadrato
-   dopo, così una riga non finisce mai con l'inizio del quadrato seguente; dove le unità del contenitore
-   non ci sono il riquadro è largo 175px fissi, 7px a quadrato (sta anche nel blocco più stretto, 180px),
-   così il 4% resta un quadrato e il conto torna. Tutti i blocchi hanno la stessa larghezza, quindi lo
-   stesso quadrato. */
-.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 32px; }
+/* Persone che si contano: ogni paese ha due strisce allineate a sinistra, ciascuna un riquadro di 25
+   colonne per 4 righe, cioè 100 posti. La prima, a quadrati vuoti, sono le 100 persone che lavorano;
+   la seconda, a quadrati pieni, i pensionati di quel paese, riempiti per colonne: è lunga quanto il
+   rapporto, e si legge contro la striscia da 100 che ha sopra. Ogni striscia porta il suo nome a
+   sinistra, numero e parola: nessuna chiave da cercare altrove. Ogni riga è un elemento largo quanto
+   i suoi quadrati (4% l'uno) e li disegna con un motivo che si ripete ogni 4% del riquadro (4cqw), lo
+   stacco prima e il quadrato dopo, così una riga non finisce mai con l'inizio del quadrato seguente;
+   dove le unità del contenitore non ci sono il riquadro è largo 150px fissi, 6px a quadrato, così il
+   4% resta un quadrato e il conto torna. Tutte le strisce hanno la stessa larghezza, quindi lo stesso
+   quadrato. */
+.unit-blocks { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px 32px; }
 .unit-block { min-width: 0; max-width: 360px; }
-.unit-head { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.unit-head { margin: 0 0 4px; font-size: 14px; line-height: 20px; }
 .unit-name { font-weight: 700; }
-.unit-figure { font-weight: 600; font-variant-numeric: tabular-nums; }
-.unit-grid { width: 175px; display: block; container-type: inline-size; }
-.unit-row { width: 100%; height: 5.6px; margin-bottom: 1.4px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 7px 100% repeat-x; }
+.unit-pair { margin: 0; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 8px; align-items: center; }
+.unit-pair + .unit-pair { margin-top: 6px; }
+.unit-count { color: var(--ink-secondary); font-size: 12px; line-height: 14px; font-variant-numeric: tabular-nums; }
+.unit-count > b { color: var(--ink); font-weight: 700; }
+.unit-pair:not(.is-reference) > .unit-count { color: var(--ink); font-weight: 700; }
+.unit-grid { width: 150px; display: block; container-type: inline-size; }
+.unit-row { width: 100%; height: 4.8px; margin-bottom: 1.2px; display: block; background: linear-gradient(to right, transparent 20%, var(--aggregate-grey) 0) 0 0 / 6px 100% repeat-x; }
 .unit-block.is-answer .unit-row { background-image: linear-gradient(to right, transparent 20%, var(--primary) 0); }
-.unit-block.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 7px calc(100% - 3px), 7px 100%; }
+.unit-block .unit-pair.is-reference .unit-row { background-image: linear-gradient(to right, transparent calc(20% + 1.5px), var(--surface-soft) 0 calc(100% - 1.5px), transparent 0), linear-gradient(to right, transparent 20%, var(--axis-line) 0); background-position: 0 50%, 0 0; background-size: 6px calc(100% - 3px), 6px 100%; }
 @supports (width: 1cqw) {
   .unit-grid { width: auto; }
   .unit-row { height: 3.2cqw; margin-bottom: .8cqw; background-size: 4cqw 100%; }
-  .unit-block.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
+  .unit-block .unit-pair.is-reference .unit-row { background-size: 4cqw calc(100% - 3px), 4cqw 100%; }
 }
-/* La chiave sta sopra i blocchi ed è un disegno anche lei: un quadrato pieno e uno vuoto, ciascuno con
-   il suo nome. */
-.unit-key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
-.unit-key-item { display: inline-flex; align-items: center; gap: 6px; }
-.unit-key-item::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid var(--axis-line); }
-.unit-key-item.is-filled::before { border-color: var(--aggregate-grey); background: var(--aggregate-grey); }
+/* Sotto i 360px accanto al nome resterebbero quadrati di tre pixel: il nome va sopra la sua striscia. */
+@media (max-width: 359px) {
+  .unit-pair { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-key-item::before { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2844,7 +2848,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-row { animation-delay: 120ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-row { animation-delay: 200ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-row { animation-delay: 280ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4), [data-reveal="in"] .unit-block:nth-child(5) .unit-row { animation-delay: 360ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
 }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
