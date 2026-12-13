@@ -118,8 +118,8 @@ void test("la pressione fiscale e l’IRPEF hanno risposte d’apertura distinte
   const incomeTax = readPage("le-mie-tasse.html");
   const burdenAnswer = /id="pressione-fiscale-intro-answer"[^>]*>([^<]*)</.exec(taxBurden)?.[1] ?? "";
   const incomeAnswer = /id="tasse-intro-answer"[^>]*>([^<]*)</.exec(incomeTax)?.[1] ?? "";
-  assert.match(burdenAnswer, /imposte e contributi sociali/);
-  assert.match(burdenAnswer, /prodotto interno lordo/);
+  assert.match(burdenAnswer, /tasse e contributi erano/);
+  assert.match(burdenAnswer, /ogni 100\u00a0euro che il paese produce in un anno \(il PIL\)/);
   assert.match(incomeAnswer, /IRPEF netta/);
   assert.notEqual(burdenAnswer, incomeAnswer);
 });

@@ -529,8 +529,8 @@ check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto 
 
 check(run, "SITO-13", "/pressione-fiscale: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/pressione-fiscale", { ...sizeFor(1280) });
-  const details = page.locator("#storia .chart-panel > details.card-details");
-  await details.locator("> summary").click();
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-tax-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
@@ -1163,13 +1163,14 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «PIL»", async ({ open }) => {
+// Su /pressione-fiscale la glossa è nella frase d'apertura, con parole di tutti i giorni («quello che
+// il paese produce in un anno (il PIL)»), e la riga subito sotto porta la sigla al vocabolario.
+check(run, "SITO-30", "/pressione-fiscale: la frase d'apertura spiega il PIL fra parentesi e la riga sotto lo collega al vocabolario", async ({ open }) => {
   const page = await open("/pressione-fiscale");
-  const text = await page
-    .locator(`a[href="/vocabolario#pil"]`)
-    .first()
-    .evaluate(anchor => (anchor.closest("p, div, li")?.textContent ?? "").replace(/\s+/g, " "));
-  assert.match(text, /PIL \(prodotto interno lordo/, `la glossa fra parentesi: «${text.slice(0, 160)}»`);
+  const copy = page.locator(".home-hero-copy", { has: page.locator(`a[href="/vocabolario#pil"]`) });
+  const lead = (await copy.locator(".home-lead").innerText()).replace(/\s+/g, " ");
+  assert.match(lead, /che il paese produce in un anno \(il PIL\)/, `la glossa fra parentesi: «${lead.slice(0, 160)}»`);
+  assert.equal((await copy.locator(`.home-source a[href="/vocabolario#pil"]`).innerText()).trim(), "PIL");
 });
 
 // Su /crescita la frase d'apertura (modello A2, 29 ottobre 2026) scioglie la sigla la prima volta che

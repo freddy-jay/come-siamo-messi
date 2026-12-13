@@ -1394,9 +1394,9 @@ function lastUntil(values: readonly (number | null)[], until: number): number {
 const TAX_COMMON = lastShared([TAX_IT, TAX_EU]);
 const TAX_ALL = lastShared([...TAX_COUNTRIES.map(geo => must(comeVa.taxes.series[geo], geo)), TAX_EU]);
 const taxAt = (values: readonly (number | null)[], index: number): number => must(values[index], `pressione fiscale all'anno ${String(index)}`);
-const prfPercent = (value: number, lang: Lang = "it"): string => `${FORMATS[lang].one.format(value)}%`;
-const prfThe = (value: number): string => `${["lo ", "l’", "il "][articleKind(value)] ?? "il "}${prfPercent(value)}`;
-const prfPoints = (value: number): string => (value === 0 ? "invariata" : `${signText(value)}${FORMATS.it.one.format(Math.abs(value))} punti`);
+// «42,9 €»: la percentuale del PIL pubblicata, detta in euro ogni 100 euro prodotti.
+const prfEuro = (value: number): string => `${FORMATS.it.one.format(value)} €`;
+const prfChange = (value: number): string => (value === 0 ? "nessun cambio" : `${signText(value)}${prfEuro(Math.abs(value))}`);
 const tenth = (value: number): number => Math.round(value * 10) / 10;
 
 // I paesi nell'anno comune a tutti, dal rapporto più alto (a parità, in ordine di sigla).
@@ -1419,17 +1419,48 @@ const TAX_PERIODS = GOVERNMENTS.map(government => {
   return { government, from, to, months, change: tenth(taxAt(TAX_IT, to) - taxAt(TAX_IT, from)) };
 });
 
-// La larghezza di una barra rispetto alla sua riga.
-async function barShare(bar: Locator, track: Locator): Promise<number> {
-  const width = must(await bar.boundingBox(), "barra").width;
-  const whole = must(await track.boundingBox(), "riga").width;
-  return width / whole;
-}
-
-// Il limite della scala da zero, letto dalla tacca a destra sotto le barre («50% del PIL»).
-async function scaleLimit(locator: Locator): Promise<number> {
-  const text = await readText(locator.locator(".bar-scale > span").last());
-  return Number(text.split("%")[0]?.replace(",", "."));
+// Una striscia a due punti (Italia e UE) su una scala che parte da zero: le scritte, il posto dei due
+// punti sulla riga, il tratto che li unisce e la distanza detta a parole sotto il tratto.
+async function checkTaxStrip(card: Locator, italy: number, eu: number): Promise<void> {
+  const strip = card.locator(".dot-strip");
+  assert.equal(await strip.count(), 1, "una striscia sola");
+  assert.deepEqual((await strip.locator(".dot-strip-label").allInnerTexts()).map(norm), [`Italia ${prfEuro(italy)}`, `UE ${prfEuro(eu)}`]);
+  const gap = tenth(italy - eu);
+  assert.equal(
+    norm(await strip.locator(".dot-strip-gap-label").innerText()),
+    gap === 0 ? "" : `${prfEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`,
+    "la distanza a parole, senza il solo segno e senza «punti»"
+  );
+  assert.equal((await strip.getAttribute("class")) ?? "", italy < eu ? "dot-strip has-gap-row is-below" : "dot-strip has-gap-row");
+  const ticks = (await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(norm);
+  assert.equal(ticks[0], "0", "la scala parte da zero");
+  const limit = Number(must(ticks.at(-1), "ultima tacca").split(" ")[0]?.replace(",", "."));
+  assert.ok(limit >= Math.max(italy, eu), `la scala (${String(limit)}) contiene i due valori`);
+  assert.ok(must(ticks.at(-1), "ultima tacca").endsWith("€"), "l'unità sull'ultima tacca");
+  const shape = await strip.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    const at = (selector: string): number => ((node.querySelector(selector)?.getBoundingClientRect().right ?? NaN) - box.left) / box.width;
+    const bar = node.querySelector(".dot-strip-gap-bar")?.getBoundingClientRect();
+    const labels = [...node.querySelectorAll(".dot-strip-label, .dot-strip-gap-label > b")].map(label => label.getBoundingClientRect());
+    return {
+      italy: at(".dot-strip-mark.is-answer") * 100,
+      eu: at(".dot-strip-mark.is-aggregate") * 100,
+      barLeft: bar ? ((bar.left - box.left) / box.width) * 100 : NaN,
+      barRight: bar ? ((bar.right - box.left) / box.width) * 100 : NaN,
+      inside: labels.every(label => label.left >= box.left - 1 && label.right <= box.right + 1),
+      apart: labels.every((label, a) =>
+        labels.every((other, b) => a >= b || label.right <= other.left || other.right <= label.left || label.bottom <= other.top || other.bottom <= label.top)
+      )
+    };
+  });
+  const share = (value: number): number => (value / limit) * 100;
+  assert.ok(Math.abs(shape.italy - share(italy)) < 0.5 && Math.abs(shape.eu - share(eu)) < 0.5, "i due punti stanno dove dicono i valori");
+  assert.ok(
+    Math.abs(shape.barLeft - share(Math.min(italy, eu))) < 0.5 && Math.abs(shape.barRight - share(Math.max(italy, eu))) < 0.5,
+    "il tratto va da un punto all'altro"
+  );
+  assert.ok(shape.inside, "le scritte restano dentro la striscia");
+  assert.ok(shape.apart, "le scritte non si sovrappongono");
 }
 
 check(run, "PRF-01", "l'h1 è «Quanto pesano tasse e contributi sul PIL?» e in inglese è la domanda del menu, nei due temi", async ({ open }) => {
@@ -1445,25 +1476,20 @@ check(run, "PRF-01", "l'h1 è «Quanto pesano tasse e contributi sul PIL?» e in
 check(
   run,
   "PRF-09",
-  "la prima frase dà la pressione fiscale dell'Italia e dell'UE-27 nello stesso anno, scioglie la sigla PIL e dice che non è un'aliquota personale",
+  "la prima frase dà la pressione fiscale dell'Italia e dell'UE nello stesso anno in euro ogni 100 euro prodotti, nomina il PIL, e la riga sotto dice che non è quanto paga ciascuno",
   async ({ open }) => {
     const year = must(TAX_YEARS[TAX_COMMON], "ultimo anno comune");
     const italy = taxAt(TAX_IT, TAX_COMMON);
     const eu = taxAt(TAX_EU, TAX_COMMON);
-    const italian = await readText((await open(PRF_PATH)).locator("#pressione-fiscale-intro-answer"));
-    assert.ok(
-      italian.startsWith(
-        `Nel ${year} imposte e contributi sociali erano ${prfThe(italy)} del prodotto interno lordo (PIL) in Italia e ${prfThe(eu)} nell’UE-27.`
-      ),
-      italian
+    const page = await open(PRF_PATH);
+    assert.equal(
+      await readText(page.locator("#pressione-fiscale-intro-answer")),
+      `Nel ${year} in Italia tasse e contributi erano ${FORMATS.it.one.format(italy)} euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) ${FORMATS.it.one.format(eu)} euro.`
     );
-    assert.match(italian, /non (?:l’aliquota pagata da una singola persona|le tasse pagate da ciascuno)/);
-    const english = await readText((await open(PRF_PATH, { lang: "en" })).locator("#pressione-fiscale-intro-answer"));
-    assert.ok(
-      english.startsWith(
-        `In ${year}, taxes and social contributions were ${prfPercent(italy, "en")} of gross domestic product (GDP) in Italy and ${prfPercent(eu, "en")} in the EU-27.`
-      ),
-      english
+    assert.match(await readText(page.locator("main .home-source")), /Non è quanto paga ciascuno\.$/);
+    assert.equal(
+      await readText((await open(PRF_PATH, { lang: "en" })).locator("#pressione-fiscale-intro-answer")),
+      `In ${year} taxes and contributions in Italy were ${FORMATS.en.one.format(italy)} euros per 100 euros the country produces in a year (its GDP). In the European Union (EU), ${FORMATS.en.one.format(eu)} euros.`
     );
   }
 );
@@ -1495,39 +1521,33 @@ check(run, "PRF-11", "in ordine le cinque domande, numerate, senza scheda scura,
     [1, 2, 3, 4, 5].map(n => `Domanda ${String(n)} di 5`)
   );
   assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), [
-    "È sempre stata sopra l’UE-27?",
+    "È sempre stata sopra l’UE?",
     "E negli altri paesi?",
     "Come cambia nei periodi dei governi?",
-    "Quanto pesano le imposte sui redditi delle società?"
+    "Quanto pesano le tasse sugli utili delle società?"
   ]);
   assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
+  // Una forma per domanda: nessuna riga di barre, nessun riquadro e nessuna didascalia sotto un disegno.
+  assert.equal(await page.locator("main :is(.bar-rows, .card-callout, .card-caption, .government-period)").count(), 0);
   assert.equal(await page.locator(".related-questions .next-chapter").count(), 1, "«Continua» in fondo, con le altre domande");
 });
 
 check(
   run,
   "PRF-12",
-  "domanda 1: la cifra è la pressione fiscale italiana; Italia e UE-27 nello stesso anno su una scala che parte da zero",
+  "domanda 1: la cifra è la pressione fiscale italiana in euro ogni 100 prodotti; Italia e UE nello stesso anno come due punti su una scala da zero",
   async ({ open }) => {
-    const page = await open(PRF_PATH, { width: 1280, height: 800 });
-    const card = page.locator("#livello");
-    const italy = taxAt(TAX_IT, TAX_COMMON);
-    const eu = taxAt(TAX_EU, TAX_COMMON);
-    assert.equal(await readText(card.locator(".playground-answer b")), prfPercent(italy));
-    assert.ok((await readText(card.locator(".playground-answer span"))).endsWith(must(TAX_YEARS[TAX_COMMON], "anno")));
-    assert.match(await readText(card.locator(".playground-answer small")), /punti percentuali/);
-    assert.deepEqual((await card.locator(".bar-row-name").allInnerTexts()).map(norm), ["Italia", "UE-27"]);
-    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm), [prfPercent(italy), prfPercent(eu)]);
-    const limit = await scaleLimit(card);
-    assert.ok(limit >= Math.max(italy, eu), `la scala (${String(limit)}) contiene i due valori`);
-    const tracks = card.locator(".bar-row-track");
-    const bars = card.locator(".bar-row-bar");
-    for (const [index, value] of [italy, eu].entries()) {
-      const share = await barShare(bars.nth(index), tracks.nth(index));
-      assert.ok(
-        Math.abs(share - value / limit) < 0.01,
-        `la barra ${String(index + 1)} è lunga ${share.toFixed(3)} della riga, il valore ${(value / limit).toFixed(3)}`
+    for (const width of [390, 1280]) {
+      const page = await open(PRF_PATH, { width, height: 844 });
+      const card = page.locator("#livello");
+      const italy = taxAt(TAX_IT, TAX_COMMON);
+      const eu = taxAt(TAX_EU, TAX_COMMON);
+      assert.equal(await readText(card.locator(".playground-answer b")), prfEuro(italy));
+      assert.equal(
+        await readText(card.locator(".playground-answer span")),
+        `Italia, ${must(TAX_YEARS[TAX_COMMON], "anno")}: tasse e contributi ogni 100 euro prodotti`
       );
+      await checkTaxStrip(card, italy, eu);
     }
   }
 );
@@ -1535,39 +1555,42 @@ check(
 check(
   run,
   "PRF-13",
-  "domanda 2: gli anni sotto l'UE-27 contati sui soli anni con tutti e due i dati; il grafico e la tabella hanno tutti gli anni, i buchi restano buchi",
+  "domanda 2: da quando l'Italia è sopra l'UE e prima in quanti anni era sotto, contati sui soli anni con tutti e due i dati; due linee da zero, i buchi restano buchi",
   async ({ open }) => {
     const both = TAX_YEARS.map((_, index) => index).filter(index => TAX_IT[index] != null && TAX_EU[index] != null);
     const below = both.filter(index => taxAt(TAX_IT, index) < taxAt(TAX_EU, index)).length;
+    // Il primo degli ultimi anni di fila strettamente sopra (alla pari interrompe); -1 se l'ultimo non lo è.
+    let since = -1;
+    for (const index of [...both].reverse()) {
+      if (!(taxAt(TAX_IT, index) > taxAt(TAX_EU, index))) break;
+      since = index;
+    }
+    const first = must(both[0], "primo anno comune");
+    const year = (index: number): string => must(TAX_YEARS[index], "anno");
     const page = await open(PRF_PATH, { width: 1280, height: 800 });
     const card = page.locator("#storia");
-    assert.equal(await readText(card.locator(".playground-answer b")), `${String(below)} su ${String(both.length)}`);
-    await page.locator("#tax-history-chart svg").waitFor();
-    const lines = await page.evaluate(() => {
-      const library: unknown = Reflect.get(window, "echarts");
-      const node = document.getElementById("tax-history-chart");
-      if (
-        node === null ||
-        typeof library !== "object" ||
-        library === null ||
-        !("getInstanceByDom" in library) ||
-        typeof library.getInstanceByDom !== "function"
-      )
-        return [];
-      const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
-      if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return [];
-      const option: unknown = Reflect.apply(instance.getOption, instance, []);
-      const series: unknown = typeof option === "object" && option !== null && "series" in option ? option.series : null;
-      if (!Array.isArray(series)) return [];
-      return series.map((item: unknown) => {
-        const id = typeof item === "object" && item !== null && "id" in item ? String(item.id) : "";
-        const raw: unknown = typeof item === "object" && item !== null && "data" in item ? item.data : [];
-        return { id, data: Array.isArray(raw) ? raw.map((value: unknown) => (typeof value === "number" ? value : null)) : [] };
-      });
-    });
+    const answer = await readText(card.locator(".playground-answer b"));
+    const note = norm(await card.locator(".playground-answer small").innerText());
+    if (since === -1) {
+      assert.equal(answer, `${String(below)} su ${String(both.length)}`);
+      assert.equal(note, "");
+    } else if (since === first) {
+      assert.equal(answer, "Sempre sopra l’UE");
+      assert.equal(note, "");
+    } else {
+      const before = both.filter(index => index < since);
+      assert.equal(answer, `Sopra l’UE dal ${year(since)}`);
+      const count = below === 1 ? "1 anno" : `${String(below)} anni`;
+      assert.equal(
+        note,
+        below === 0 ? "" : `Dal ${year(first)} al ${year(must(before.at(-1), "anno prima"))} era sotto in ${count} su ${String(before.length)}.`
+      );
+    }
+    const lines = await chartSeries(page, "tax-history-chart");
     const byId = new Map(lines.map(line => [line.id, line.data]));
     assert.deepEqual(byId.get("IT"), [...TAX_IT], "la linea dell'Italia è la serie Eurostat");
-    assert.deepEqual(byId.get("EU27_2020"), [...TAX_EU], "la linea dell'UE-27 ha i suoi buchi, non zeri");
+    assert.deepEqual(byId.get("EU27_2020"), [...TAX_EU], "la linea dell'UE ha i suoi buchi, non zeri");
+    assert.equal((await valueAxisRange(page, "tax-history-chart"))[0], 0, "l'asse dei valori parte da zero");
     const rows = card.locator('[data-tax-table="history"] tbody tr');
     assert.equal(await rows.count(), TAX_YEARS.length, "un anno per riga, tutti");
     const missing = TAX_YEARS.findIndex((_, index) => TAX_IT[index] != null && TAX_EU[index] == null);
@@ -1580,7 +1603,8 @@ check(
           .allTextContents()
       ).map(norm);
       assert.equal(cells[2], "n.d.", "l'anno senza UE-27 è «n.d.», non zero");
-      assert.ok((await readText(card.locator(".playground-answer small"))).includes(must(TAX_YEARS[missing], "anno")), "la nota dice quale anno manca");
+      const said = await card.locator('[data-lead="tax-history-missing"]').textContent();
+      assert.ok(norm(said ?? "").includes(must(TAX_YEARS[missing], "anno")), "i dettagli dicono quale anno manca");
     }
   }
 );
@@ -1588,104 +1612,134 @@ check(
 check(
   run,
   "PRF-14",
-  "domanda 3: otto paesi dal rapporto più alto con l'Italia in primario, la linea dell'UE-27 nello stesso anno e sulla stessa scala, i 27 nella tabella",
+  "domanda 3: il posto dell'Italia fra i 27 paesi; un quadratino per paese in ordine, quello dell'Italia in primario con il nome sotto, gli estremi scritti sopra, i 27 nella tabella",
   async ({ open }) => {
-    const page = await open(PRF_PATH, { width: 1280, height: 800 });
-    const card = page.locator("#paesi");
-    const italy = must(
-      TAX_RANKING.find(row => row.geo === "IT"),
-      "Italia"
-    );
-    assert.equal(await readText(card.locator(".playground-answer b")), `${String(TAX_RANKING.filter(row => row.value > italy.value).length)} su 26`);
-    const top = TAX_RANKING.slice(0, 8);
-    const shown = top.some(row => row.geo === "IT") ? top : [...TAX_RANKING.slice(0, 7), italy];
-    assert.deepEqual(
-      (await card.locator(".bar-row-figure").allInnerTexts()).map(norm),
-      shown.map(row => prfPercent(row.value))
-    );
-    assert.match(await readText(card.locator(".chart-panel h3")), new RegExp(`^8 paesi su 27, .*${must(TAX_YEARS[TAX_ALL], "anno")}$`));
-    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "una barra sola in primario");
-    const italyRow = card.locator(".bar-row", { has: page.locator(".bar-row-name", { hasText: /^Italia$/ }) });
-    assert.match((await italyRow.locator(".bar-row-bar").getAttribute("class")) ?? "", /is-answer/);
-    const limit = await scaleLimit(card);
-    const eu = taxAt(TAX_EU, TAX_ALL);
-    const shares = await card.locator(".bar-row-track").evaluateAll(tracks =>
-      tracks.map(track => {
-        const line = track.querySelector(".bar-row-reference");
-        return line === null ? -1 : line.getBoundingClientRect().width / track.getBoundingClientRect().width;
-      })
-    );
-    assert.equal(shares.length, 8);
-    for (const share of shares)
-      assert.ok(Math.abs(share - eu / limit) < 0.01, `la linea dell'UE-27 a ${share.toFixed(3)} della riga, attesa ${(eu / limit).toFixed(3)}`);
-    assert.ok((await readText(card.locator(".bar-reference-note"))).includes(prfPercent(eu)), "la frase nomina l'UE-27 e il suo valore");
-    const table = card.locator('[data-tax-table="countries"] tbody tr');
-    assert.equal(await table.count(), 27, "la tabella ha sempre tutti i 27 paesi");
+    const name = (geo: string): string => new Intl.DisplayNames(["it-IT"], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
+    const place = TAX_RANKING.findIndex(row => row.geo === "IT");
+    const italy = must(TAX_RANKING[place], "Italia");
+    const top = must(TAX_RANKING[0], "primo");
+    const bottom = must(TAX_RANKING.at(-1), "ultimo");
+    for (const width of [390, 1280]) {
+      const page = await open(PRF_PATH, { width, height: 844 });
+      const card = page.locator("#paesi");
+      await card.scrollIntoViewIfNeeded();
+      assert.equal(
+        await readText(card.locator(".playground-answer b")),
+        `${String(TAX_RANKING.filter(row => row.value > italy.value).length + 1)}º su ${String(TAX_RANKING.length)}`
+      );
+      assert.equal(await readText(card.locator(".playground-answer span")), `Posto dell’Italia fra i 27 paesi dell’UE, ${must(TAX_YEARS[TAX_ALL], "anno")}`);
+      assert.match(await readText(card.locator(".unit-key")), /^27 quadratini, uno per paese: a sinistra dove tasse e contributi pesano di più/);
+      const cells = card.locator(".rank-cell");
+      assert.equal(await cells.count(), TAX_RANKING.length, "un quadratino per paese");
+      const marked = await cells.evaluateAll(nodes => nodes.map(node => node.classList.contains("is-answer")));
+      assert.deepEqual(
+        marked.flatMap((answer, index) => (answer ? [index] : [])),
+        [place],
+        "solo il quadratino dell'Italia è in primario, al suo posto"
+      );
+      assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(norm), [
+        `${name(top.geo)} ${prfEuro(top.value)}`,
+        `${name(bottom.geo)} ${prfEuro(bottom.value)}`
+      ]);
+      assert.equal(norm(await card.locator(".rank-pick-label").innerText()), `Italia ${prfEuro(italy.value)}`);
+      // I quadratini sono tutti uguali; il nome dell'Italia parte dal suo quadratino (o ci finisce, nella
+      // metà destra) e resta dentro la fila.
+      const shape = await card.locator(".rank-strip").evaluate(node => {
+        const box = node.getBoundingClientRect();
+        const boxes = [...node.querySelectorAll(".rank-cell")].map(cell => cell.getBoundingClientRect());
+        const answer = node.querySelector(".rank-cell.is-answer")?.getBoundingClientRect();
+        const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
+        const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
+        return {
+          widths: boxes.map(cell => Math.round(cell.width * 10) / 10),
+          offset: answer && label ? (end ? label.right - answer.right : label.left - answer.left) : NaN,
+          inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false,
+          end
+        };
+      });
+      assert.ok(Math.max(...shape.widths) - Math.min(...shape.widths) <= 0.5, "quadratini tutti uguali: l'ordine è il dato");
+      assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto il suo quadratino (${String(shape.offset)} px)`);
+      assert.ok(shape.inside, "il nome resta dentro la fila");
+      assert.equal(shape.end, place + 0.5 > TAX_RANKING.length / 2);
+      const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
+      assert.match(details, /Primo vuol dire rapporto più alto, non migliore né peggiore/);
+      assert.equal(await card.locator('[data-tax-table="countries"] tbody tr').count(), 27, "la tabella ha sempre tutti i 27 paesi");
+    }
   }
 );
 
 check(
   run,
   "PRF-15",
-  "domanda 4: una scheda per governo in ordine di tempo, durata dalle date e anni confrontati distinti, ultimo periodo parziale, stessa scala",
+  "domanda 4: una riga per governo in ordine di tempo, con gli anni confrontati e il cambio con il segno sulla stessa scala attorno allo zero; durata e limiti nei dettagli",
   async ({ open }) => {
     const page = await open(PRF_PATH, { width: 1280, height: 800 });
-    const cards = (await page.locator("#governi .government-period").allInnerTexts()).map(norm);
-    assert.equal(cards.length, GOVERNMENTS.length);
+    const rows = page.locator("#governi .gap-row");
+    assert.equal(await rows.count(), GOVERNMENTS.length);
+    const names = (await rows.locator(".gap-row-name").allInnerTexts()).map(norm);
+    const figures = (await rows.locator(".gap-row-figure").allInnerTexts()).map(norm);
     TAX_PERIODS.forEach((item, index) => {
-      const text = must(cards[index], `scheda ${item.government.name}`);
-      assert.ok(text.startsWith(item.government.name), `in ordine di tempo: ${text.slice(0, 40)}`);
-      assert.ok(text.includes(`${String(item.months)} mesi`), `${item.government.name}: ${String(item.months)} mesi in «${text}»`);
-      assert.ok(
-        text.includes(`Confronto fra il ${must(TAX_YEARS[item.from], "da")} e il ${must(TAX_YEARS[item.to], "a")}`),
-        `${item.government.name}: gli anni confrontati`
-      );
-      // Nessuna annualizzazione: la variazione è la differenza fra i due anni, qualunque sia la durata.
-      assert.ok(text.includes(prfPoints(item.change)), `${item.government.name}: ${prfPoints(item.change)} in «${text}»`);
-      assert.equal(text.includes("in carica"), item.government.end === null, `${item.government.name}: in carica solo l'ultimo`);
-      assert.equal(text.includes("periodo parziale"), item.government.end === null, `${item.government.name}: parziale solo l'ultimo`);
+      // Nessuna annualizzazione: la variazione è la differenza fra i due anni scritti, qualunque sia la durata.
+      assert.equal(names[index], `${item.government.name} ${must(TAX_YEARS[item.from], "da")}-${must(TAX_YEARS[item.to], "a")}`, "in ordine di tempo");
+      assert.equal(figures[index], prfChange(item.change), `${item.government.name}: ${prfChange(item.change)}`);
     });
     const current = must(TAX_PERIODS.at(-1), "governo in carica");
-    assert.equal(await readText(page.locator("#governi .playground-answer b")), prfPoints(current.change));
-    const ticks = await page.locator("#governi .gap-scale-ticks").allInnerTexts();
-    assert.equal(new Set(ticks.map(norm)).size, 1, `le tacche: ${[...new Set(ticks)].join(" | ")}`);
-    const limit = Number(norm(must(ticks[0], "tacche")).split(" ").at(-1)?.replace("+", "").replace(",", "."));
-    const measured = await page.locator("#governi .gap-row").evaluateAll(rows =>
-      rows.map(row => {
-        const half = row.querySelector(".gap-row-half")?.getBoundingClientRect().width ?? 0;
-        const bars = [...row.querySelectorAll(".gap-row-bar")].map(bar => bar.getBoundingClientRect().width);
-        return { half, bar: Math.max(...bars) };
+    assert.equal(
+      await readText(page.locator("#governi .playground-answer span")),
+      `Governo ${current.government.name}, in carica: dal ${must(TAX_YEARS[current.from], "da")} al ${must(TAX_YEARS[current.to], "a")}`
+    );
+    assert.equal(
+      await readText(page.locator("#governi .playground-answer b")),
+      `Da ${FORMATS.it.one.format(taxAt(TAX_IT, current.from))} a ${prfEuro(taxAt(TAX_IT, current.to))}`
+    );
+    const ticks = (await page.locator("#governi .gap-scale-ticks > span").allInnerTexts()).map(norm);
+    assert.equal(ticks.length, 3, "una scala sola per tutte le righe");
+    assert.equal(ticks[1], "0");
+    const limit = Number(must(ticks[2], "tacca alta").replace("+", "").replace("€", "").trim().replace(",", "."));
+    assert.equal(ticks[0], `−${String(limit).replace(".", ",")}`);
+    const measured = await rows.evaluateAll(nodes =>
+      nodes.map(row => {
+        const halves = [...row.querySelectorAll(".gap-row-half")];
+        const half = halves[0]?.getBoundingClientRect().width ?? 0;
+        const [negative = 0, positive = 0] = halves.map(node => node.querySelector(".gap-row-bar")?.getBoundingClientRect().width ?? 0);
+        return { half, negative, positive };
       })
     );
     measured.forEach((row, index) => {
-      const value = Math.abs(must(TAX_PERIODS[index], "periodo").change);
+      const change = must(TAX_PERIODS[index], "periodo").change;
+      const bar = change < 0 ? row.negative : row.positive;
+      const other = change < 0 ? row.positive : row.negative;
       assert.ok(
-        Math.abs(row.bar - (value / limit) * row.half) <= 1.5,
-        `${String(value)}: ${String(row.bar)} px su ${String(row.half)} px, limite ${String(limit)}`
+        Math.abs(bar - (Math.abs(change) / limit) * row.half) <= 1.5,
+        `${String(change)}: ${String(bar)} px su ${String(row.half)} px, limite ${String(limit)}`
       );
+      assert.ok(other <= 0.5, `${String(change)}: nessuna barra dalla parte sbagliata dello zero`);
     });
-    const callout = page.locator("#governi .card-callout");
-    assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
-    assert.match(await readText(callout), /non (?:l’effetto di un governo|quanto dipenda dal governo)/);
+    // I limiti di lettura e la durata stanno nei dettagli della scheda, con la tabella.
+    const details = norm((await page.locator("#governi .card-details-body").textContent()) ?? "");
+    assert.match(details, /non quanto dipenda dal governo/);
+    assert.match(details, /nessun governo è messo in classifica/);
     const table = page.locator('#governi [data-tax-table="governments"] tbody tr');
     assert.equal(await table.count(), GOVERNMENTS.length);
+    const firstRow = norm((await table.first().textContent()) ?? "");
+    assert.ok(firstRow.includes(`${String(must(TAX_PERIODS[0], "primo periodo").months)} mesi`), `la durata in mesi nella tabella: ${firstRow}`);
   }
 );
 
-check(run, "PRF-06", "le variazioni della pressione fiscale sono in punti, non in percentuale", async ({ open }) => {
+check(run, "PRF-06", "un cambio della pressione fiscale è scritto in euro ogni 100 prodotti con il segno, mai in percentuale né in punti", async ({ open }) => {
   const page = await open(PRF_PATH);
   const figures = (await page.locator("#governi .gap-row-figure").allInnerTexts()).map(norm);
   assert.equal(figures.length, GOVERNMENTS.length);
-  for (const figure of [...figures, await readText(page.locator("#governi .playground-answer b"))])
-    assert.match(figure, /^([+−±][0-9]+,[0-9] punti|invariata)$/, `variazione «${figure}»`);
-  // «punti percentuali» per esteso dove la differenza compare la prima volta, nella domanda 1.
-  assert.match(await readText(page.locator("#livello .playground-answer small")), /punti percentuali/);
+  for (const figure of figures) assert.match(figure, /^([+−][0-9]+,[0-9] €|nessun cambio)$/, `variazione «${figure}»`);
+  assert.match(await readText(page.locator("#governi .playground-answer b")), /^Da [0-9]+,[0-9] a [0-9]+,[0-9] €$/);
+  // A dettagli chiusi, quello che si legge non dice «punti» né «% del PIL»: i termini restano nei dettagli.
+  assert.doesNotMatch(norm(await page.locator("main").innerText()), /\bpunti\b|% del PIL/);
 });
 
 check(
   run,
   "PRF-16",
-  "domanda 5: cinque paesi nello stesso anno, valori puliti nel grafico, provvisorietà spiegata e flag conservati nei dettagli",
+  "domanda 5: le tasse sugli utili delle società, Italia e UE nello stesso anno come due punti su una scala da zero; gli altri tre paesi, i flag e i limiti nei dettagli",
   async ({ open }) => {
     const block = comeVa.corporateTaxes;
     const geos = ["IT", "DE", "FR", "ES", "EU27_2020"] as const;
@@ -1694,11 +1748,12 @@ check(
     const year = must(block.years[index], "anno comune delle imposte societarie");
     const page = await open(PRF_PATH, { width: 1280, height: 800 });
     const card = page.locator("#imprese");
+    await card.scrollIntoViewIfNeeded();
     const italy = must(block.series.IT[index], "Italia");
-    assert.equal(await readText(card.locator(".playground-answer b")), `${prfPercent(italy)} del PIL`);
-    assert.ok((await readText(card.locator(".playground-answer span"))).endsWith(year));
-    const expected = geos.map(geo => FORMATS.it.one.format(must(block.series[geo][index], geo))).sort();
-    assert.deepEqual((await card.locator(".bar-row-figure").allInnerTexts()).map(norm).sort(), expected, "i cinque valori ufficiali senza flag nel grafico");
+    const eu = must(block.series.EU27_2020[index], "UE-27");
+    assert.equal(await readText(card.locator(".playground-answer b")), prfEuro(italy));
+    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, ${year}: tasse sugli utili delle società ogni 100 euro prodotti`);
+    await checkTaxStrip(card, italy, eu);
     const expectedDetailValues = geos
       .map(geo => {
         const value = must(block.series[geo][index], geo);
@@ -1707,27 +1762,23 @@ check(
         return flag ? `${figure} (${flag})` : figure;
       })
       .sort();
-    assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "una barra sola in primario");
     const provisional = geos.filter(geo => (block.flags[geo][year] ?? "").includes("p"));
-    const caption = await readText(card.locator(".card-caption"));
-    assert.ok(provisional.length ? caption.startsWith("Dato provvisorio secondo Eurostat:") : caption.startsWith("Nessuno dei"), caption);
+    const flags = norm((await card.locator('[data-lead="tax-corporate-flags"]').textContent()) ?? "");
+    assert.ok(provisional.length ? flags.startsWith("Per Eurostat il dato può ancora cambiare") : flags === "", flags);
     const countryNames = { IT: "Italia", DE: "Germania", FR: "Francia", ES: "Spagna", EU27_2020: "UE-27" };
-    for (const geo of provisional) assert.ok(caption.includes(countryNames[geo]), `la nota nomina ${countryNames[geo]}`);
-    assert.doesNotMatch(caption, /\([pde]\)/, "la qualità è spiegata senza flag tecnici");
-    const callout = card.locator(".card-callout");
-    assert.equal(await callout.isVisible(), true, "il limite di lettura si vede senza aprire nulla");
-    assert.doesNotMatch(await readText(callout), /D51B_C2/, "il codice della fonte resta nei dettagli");
-    assert.match(await readText(callout), /plusvalenze comprese/, "resta il perimetro delle imposte confrontate");
-    assert.match(await readText(callout), /non è l’aliquota/);
+    for (const geo of provisional) assert.ok(flags.includes(countryNames[geo]), `i dettagli nominano ${countryNames[geo]}`);
+    const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
+    assert.match(details, /plusvalenze comprese/, "resta il perimetro delle imposte confrontate");
+    assert.match(details, /non è l’aliquota/);
+    assert.match(details, /D51B_C2/, "il codice della fonte è consultabile nei dettagli");
     const table = card.locator('[data-tax-table="corporate"]');
     assert.equal(await table.locator("tbody tr").count(), 5);
     await card.locator("details > summary").click();
     assert.deepEqual(
       (await table.locator("tbody tr td:last-child").allInnerTexts()).map(norm).sort(),
       expectedDetailValues,
-      "la tabella conserva valori e flag ufficiali"
+      "la tabella conserva i cinque valori e i flag ufficiali"
     );
-    assert.match(await readText(table), /D51B_C2/, "il codice della fonte è consultabile nei dettagli");
   }
 );
 
@@ -1737,8 +1788,8 @@ check(run, "PRF-07", "Italia e UE-27 sullo stesso anno: l'anno con il solo dato 
   const page = await open(PRF_PATH);
   const lastItaly = lastUntil(TAX_IT, TAX_IT.length - 1);
   const label = await readText(page.locator("#livello .playground-answer span"));
-  assert.ok(label.endsWith(must(TAX_YEARS[TAX_COMMON], "ultimo anno comune")), label);
-  if (lastItaly > TAX_COMMON) assert.ok(!label.endsWith(must(TAX_YEARS[lastItaly], "ultimo anno italiano")), "la domanda 1 non va oltre l'ultimo anno comune");
+  assert.ok(label.startsWith(`Italia, ${must(TAX_YEARS[TAX_COMMON], "ultimo anno comune")}:`), label);
+  if (lastItaly > TAX_COMMON) assert.ok(!label.includes(must(TAX_YEARS[lastItaly], "ultimo anno italiano")), "la domanda 1 non va oltre l'ultimo anno comune");
 });
 
 check(run, "PRF-08", "la glossa della pressione fiscale sta sopra il grafico, a tutte le larghezze", async ({ open }) => {

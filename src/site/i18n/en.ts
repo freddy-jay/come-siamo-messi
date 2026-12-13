@@ -1419,43 +1419,17 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupate: "Unemployed",
   Inattive: "Inactive",
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
-  "Lo stesso rapporto all’inizio e alla fine: {0} del PIL.": "The same ratio at the start and at the end: {0} of GDP.",
-  "{0}{1} {2} del PIL.": "From {0}{1} to {2} of GDP.",
-  "Nel {0} imposte e contributi sociali erano {1} del prodotto interno lordo (PIL) in Italia e {2} nell’UE-27. Il confronto riguarda il paese, non le tasse pagate da ciascuno.":
-    "In {0}, taxes and social contributions were {1} of gross domestic product (GDP) in Italy and {2} in the EU-27. This comparison is about the country, not the taxes paid by each person.",
-  "Tasse e contributi in rapporto al PIL in Italia, {0}": "Taxes and contributions as a share of GDP in Italy, {0}",
   "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sopra.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points higher.",
   "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sotto.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points lower.",
-  "Nell’UE-27 lo stesso rapporto, {0}.": "In the EU-27, the same ratio, {0}.",
   "Nel {0} l’Italia era {1}\u00a0punti percentuali sopra.": "In {0} Italy was {1}\u00a0percentage points higher.",
   "Nel {0} l’Italia era {1}\u00a0punti percentuali sotto.": "In {0} Italy was {1}\u00a0percentage points lower.",
   "Nel {0} erano alla pari.": "In {0} they were level.",
   "{0}: Italia {1}": "{0}: Italy {1}",
   "L’UE-27 non ha ancora un dato dopo il {0} ({1}): sul grafico la sua linea si ferma, non scende a zero.":
     "The EU-27 has no value yet after {0} ({1}): on the chart its line stops, it does not drop to zero.",
-  "Anni in cui la pressione fiscale italiana era sotto quella dell’UE-27, dal {0} al {1}":
-    "Years in which the Italian tax burden was below the EU-27’s, from {0} to {1}",
-  "Più alto: {0}, {1}. Più basso: {2}, {3}.": "Highest: {0}, {1}. Lowest: {2}, {3}.",
   "Alla pari con l’Italia: {0}.": "Level with Italy: {0}.",
-  "Paesi UE con una pressione fiscale più alta di quella italiana, {0}": "EU countries with a higher tax burden than Italy, {0}",
-  "Più alto non vuol dire migliore né peggiore: è un rapporto, non un giudizio sui servizi o sulle politiche.":
-    "Higher does not mean better or worse: it is a ratio, not a judgement on services or policies.",
-  "{0} paesi su {1}, quelli con il rapporto più alto, {2}": "{0} countries out of {1}, those with the highest ratio, {2}",
-  "{0} paesi su {1}, quelli con il rapporto più alto, e l’Italia, {2}": "{0} countries out of {1}, those with the highest ratio, and Italy, {2}",
-  "La linea tratteggiata in ogni riga è l’UE-27: {0}. Italia meno UE-27: {1} di PIL.":
-    "The dashed line in every row is the EU-27: {0}. Italy minus EU-27: {1} of GDP.",
-  "{0}, in carica": "{0}, in office",
-  "{0}, in carica: dal {1} al {2}": "{0}, in office: from {1} to {2}",
   "Il periodo è troppo breve per un confronto fra due anni.": "The period is too short for a comparison between two years.",
-  "Il periodo è parziale: l’ultimo dato annuale è del {0}.": "The period is partial: the latest annual value is for {0}.",
-  "Periodo troppo breve per un confronto fra due anni.": "Period too short for a comparison between two years.",
-  "Imposte sui redditi delle società in Italia, {0}": "Taxes on company income in Italy, {0}",
-  "{0} del PIL": "{0} of GDP",
-  "Nell’UE-27 {0}: in Italia questa voce vale {1}\u00a0punti di PIL in meno.": "In the EU-27, {0}: in Italy this item is {1}\u00a0GDP points lower.",
-  "Nell’UE-27 {0}: in Italia questa voce vale {1}\u00a0punti di PIL in più.": "In the EU-27, {0}: in Italy this item is {1}\u00a0GDP points higher.",
-  "Imposte sui redditi delle società, % del PIL, {0}": "Taxes on company income, % of GDP, {0}",
 
-  "Nessuno dei {0} dati è segnato come provvisorio da Eurostat.": "None of the {0} values is marked as provisional by Eurostat.",
   "{0}% del PIL": "{0}% of GDP",
   "Pressione fiscale, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non ancora pubblicato.":
     "Tax burden, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not yet published.",
@@ -2140,5 +2114,26 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
   "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
   "Sono {0} inattive più {1} disoccupate.": "That is {0} inactive plus {1} unemployed.",
-  "In fondo: {0}": "At the bottom: {0}"
+  "In fondo: {0}": "At the bottom: {0}",
+  "Nel {0} in Italia tasse e contributi erano {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) {2}\u00a0euro.":
+    "In {0} taxes and contributions in Italy were {1}\u00a0euros per 100\u00a0euros the country produces in a year (its GDP). In the European Union (EU), {2}\u00a0euros.",
+  "Anni in cui l’Italia era sotto l’UE, dal {0} al {1}": "Years in which Italy was below the EU, from {0} to {1}",
+  "Governo {0}, in carica: dal {1} al {2}": "{0} government, in office: from {1} to {2}",
+  "Governo {0}, in carica": "{0} government, in office",
+  "+{0}\u00a0€": "+€{0}",
+  "nessun cambio": "no change",
+  "Per Eurostat il dato può ancora cambiare (provvisorio, «p»): {0}.": "According to Eurostat the figure may still change (provisional, «p»): {0}.",
+  "Italia, {0}: tasse e contributi ogni 100\u00a0euro prodotti": "Italy, {0}: taxes and contributions per 100\u00a0euros produced",
+  "{0} in più dell’UE": "{0} more than the EU",
+  "{0} in meno dell’UE": "{0} less than the EU",
+  "Italia e UE, dal {0} al {1}": "Italy and the EU, from {0} to {1}",
+  "Sempre sopra l’UE": "Always above the EU",
+  "Sopra l’UE dal {0}": "Above the EU since {0}",
+  "Dal {0} al {1} era sotto in {2} anni su {3}.": "From {0} to {1} it was below in {2} years out of {3}.",
+  "{0}º su {1}": "No.\u00a0{0} of {1}",
+  "Italia, {0}: tasse sugli utili delle società ogni 100\u00a0euro prodotti": "Italy, {0}: taxes on company profits per 100\u00a0euros produced",
+  "Posto dell’Italia fra i {0} paesi dell’UE, {1}": "Italy’s place among the {0} EU countries, {1}",
+  "{0} quadratini, uno per paese: a sinistra dove tasse e contributi pesano di più, a destra dove pesano di meno.":
+    "{0} squares, one per country: on the left where taxes and contributions weigh most, on the right where they weigh least.",
+  "Dal {0} al {1} era sotto in 1\u00a0anno su {2}.": "From {0} to {1} it was below in 1\u00a0year out of {2}."
 };

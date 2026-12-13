@@ -1532,20 +1532,11 @@ a.term-link { padding-block: 12px; }
 .gap-row-half:last-child .gap-row-bar { border-radius: 0 var(--radius) var(--radius) 0; }
 .gap-scale { color: var(--muted); font-size: 12px; line-height: 16px; }
 .gap-scale-ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
-/* /pressione-fiscale: la cifra di una scheda è una variazione in punti («+1,3 punti», «invariata»),
-   più larga della percentuale di /crescita: la colonna delle cifre si allarga, la tacca la segue. */
-.gap-rows-wide :is(.gap-row, .gap-scale) { grid-template-columns: 3.5rem minmax(0, 1fr) 5.5rem; }
-/* I confronti di quantità su una scala che parte da zero (/pressione-fiscale, consegna «Regole dei
-   grafici di confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con
-   l'unità; una linea tratteggiata in ogni riga per il riferimento (l'UE-27), larga quanto il suo
-   valore sulla stessa scala, e una riga sopra le barre che lo nomina. Il riferimento non è solo un
-   colore: la frase dice che cosa è e quanto vale. */
+/* I confronti di quantità su una scala che parte da zero (consegna «Regole dei grafici di
+   confronto»): sotto le barre gli estremi della scala, «0» e il limite arrotondato con l'unità, e
+   una riga sopra le barre che dice come leggerle. */
 .bar-scale { margin: -12px 0 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .bar-reference-note { max-width: var(--measure); margin: 0 0 4px; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
-.bar-row-track:has(> .bar-row-reference) { position: relative; }
-/* Il tratteggio nell'inchiostro con una striscia del colore della scheda accanto: si legge sulla barra
-   grigia come sul binario chiaro, nei due temi. */
-.bar-row-reference { position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; border-right: 2px dashed var(--ink); box-shadow: 2px 0 0 var(--card); pointer-events: none; }
 /* /ricchezza, lo schema della mediana (consegna «Mediana/media»: uno schema della definizione, non una
    distribuzione osservata): le famiglie in fila, due metà della stessa larghezza e in mezzo la mediana,
    con il tratteggio dei riferimenti. Nessuna cifra: le cifre stanno nelle barre sopra. */
@@ -2844,10 +2835,25 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .unit-fill { background-size: 4cqw 100%; }
 }
 
+/* La fila in ordine (/pressione-fiscale, domanda 3): un quadratino per paese, dal valore più alto al
+   più basso. Quello della risposta è in primario, con il nome sotto; i due estremi sono scritti sopra.
+   L'ordine è il dato: i quadratini sono tutti uguali e non dicono quanto distano i valori. */
+.rank-strip { margin-top: 12px; }
+.rank-strip-ends, .rank-strip-pick { display: flex; margin: 0; font-size: 14px; line-height: 20px; }
+.rank-strip-ends { justify-content: space-between; gap: 12px; }
+.rank-strip-ends b, .rank-pick-label b { font-variant-numeric: tabular-nums; }
+.rank-strip-cells { display: flex; gap: 2px; margin: 6px 0; padding: 0; list-style: none; }
+.rank-cell { flex: 1 1 0; aspect-ratio: 1; background: var(--aggregate-grey); }
+.rank-cell.is-answer { background: var(--primary); }
+.rank-strip-pick > span:first-child { flex: none; }
+.rank-strip-pick.is-end { flex-direction: row-reverse; }
+.rank-pick-label { color: var(--primary); font-weight: 700; white-space: nowrap; }
+.gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .rank-cell, .gap-row-bar { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2857,10 +2863,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
    tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] :is(.treemap-tile, .unit-fill), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .dot-strip-gap-bar { clip-path: inset(0 100% 0 0); animation: none; }
   [data-reveal="pending"] .dot-strip-mark.is-answer::after { opacity: 0; animation: none; }
-  [data-reveal="in"] :is(.treemap-tile, .unit-fill), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .9s; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: 120ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: 200ms; }
