@@ -2751,7 +2751,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .treemap-tile.treemap-lead { flex: none; padding: 12px; font-size: 14px; line-height: 20px; }
 /* In stampa il colore è il dato. */
 .treemap-tile, .treemap-area { print-color-adjust: exact; }
-#senza-casa .bar-rows { max-width: 560px; margin-inline: auto; }
+#senza-casa .bar-rows { max-width: 560px; margin: 0 auto; }
 #attivita :is(.treemap, .treemap-total) { max-width: none; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
