@@ -73,7 +73,7 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },
   journey: { file: "src/site/app.ts", fn: "initializeJourney" },
   static: { file: "src/site/app.ts", fn: null },
-  savings: { file: "src/site/app.ts", fn: null },
+  savings: { file: "src/site/app.ts", fn: "initializeSavings" },
   home: { file: "src/site/app.ts", fn: "initializeHome" },
   europeDebt: { file: "src/site/app.ts", fn: "initializeEuropeDebt" }
 };

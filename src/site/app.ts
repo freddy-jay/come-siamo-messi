@@ -517,6 +517,30 @@ async function initializePensions(context: AppContext): Promise<void> {
   }
 }
 
+// /risparmi: frasi, barre e tasselli sono già nell'HTML (scripts/build-leads.ts); il modulo della pagina
+// disegna la linea dei depositi tolta l'inflazione e scopre i disegni quando arrivano in vista.
+async function initializeSavings(context: AppContext): Promise<void> {
+  try {
+    const data = Promise.all([fetchJson("/data/wealth.json", isWealthSnapshot), fetchJson("/data/inflation.json", isInflationSnapshot)]);
+    const { createSavingsController } = await import("./savings-page.ts");
+    const [wealth, inflation] = await data;
+    const page = createSavingsController(wealth, inflation);
+    context.playgrounds.set("savings", page);
+    bindEvents(context);
+    page.bind();
+    void echartsReady().then(() => {
+      page.render();
+    });
+  } catch (error) {
+    for (const panel of document.querySelectorAll("main .chart-panel[aria-busy]")) {
+      const chart = panel.querySelector(".chart-panel-chart");
+      if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
+      panel.removeAttribute("aria-busy");
+    }
+    throw error;
+  }
+}
+
 // /debito-pubblico sul modello A2: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
 // modulo della pagina (import(), solo qui) disegna i quattro grafici a linee quando arrivano i dati.
 async function initializeDebt(context: AppContext): Promise<void> {
@@ -839,10 +863,11 @@ async function initialize(context: AppContext): Promise<void> {
         break;
       // Le pagine senza dati (static, la 404): menu, hamburger e tasti condivisi vivono in bindEvents,
       // senza questa riga il menu resta muto; menu e piè di pagina e basta.
-      // /risparmi: frasi e barre sono già nell'HTML (scripts/build-leads.ts), non c'è niente da caricare.
       case "static":
-      case "savings":
         bindEvents(context);
+        break;
+      case "savings":
+        await initializeSavings(context);
         break;
       case "home":
         await initializeHome(context);

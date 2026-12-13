@@ -92,9 +92,12 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   // /ricchezza sul modello A2, come /regioni: il modulo disegna la mediana dal 2010, scrive le tabelle e
   // accende la ricerca dell'intervallo; niente indice dei prezzi (la pagina non rivaluta euro).
   ["wealth", { selector: "#wealth-history-chart", data: ["/data/wealth.json", "/data/inflation.json"], later: [], charts: true, modules: ["/wealth-page.js"] }],
-  // /risparmi sul modello A2: frasi, cifre e barre sono tutte nell'HTML (scripts/build-leads.ts, da
-  // src/site/savings-model.ts), senza grafici né tabelle da scrivere: nessun dato e nessun modulo all'avvio.
-  ["savings", { selector: "#risparmi-depositi", data: [], later: [], charts: false, modules: [] }],
+  // /risparmi: frasi, cifre, barre e tasselli sono nell'HTML (scripts/build-leads.ts, da
+  // src/site/savings-model.ts); il modulo disegna la linea dei depositi tolta l'inflazione.
+  [
+    "savings",
+    { selector: "#savings-history-chart", data: ["/data/wealth.json", "/data/inflation.json"], later: [], charts: true, modules: ["/savings-page.js"] }
+  ],
   // /disuguaglianza sul modello A2, come /europa: il modulo disegna i quattro grafici e le tabelle.
   ["inequality", { selector: "#quinti", data: ["/data/inequality.json"], later: [], charts: true, modules: ["/inequality-page.js"] }],
   // /previsto-e-speso sul modello A2, come /debito-pubblico: il modulo disegna il grafico della seconda

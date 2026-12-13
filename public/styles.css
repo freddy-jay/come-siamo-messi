@@ -430,6 +430,9 @@
   --on-selected: var(--on-primary); /* su --selected 17,40:1: la stessa cosa sopra il colore della
                                        selezione, che è --ink. Ha un nome suo perché i due
                                        riempimenti sono due, e nel tema scuro restano due */
+  --on-aggregate: var(--on-primary); /* il testo dentro un tassello grigio (--aggregate-grey, i tasselli
+                                        di contesto di /pensioni): bianco su gray-32 nel tema chiaro,
+                                        gray-10 su gray-64 in quello scuro, dove segue --on-primary */
   --stack-1-text: var(--on-primary); /* su --stack-1 10,27:1 */
   --stack-2-text: var(--on-primary); /* su --stack-2  5,57:1 */
   --stack-3-text: var(--ink);        /* su --stack-3  5,33:1: il gradino chiaro vuole inchiostro scuro */
@@ -2705,6 +2708,68 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-scale .chart-axis-title { grid-column: 1 / -1; }
 .gap-scale .gap-scale-ticks { grid-column: 2; }
 .gap-rows-named .gap-scale .gap-scale-ticks { grid-column: 1; }
+
+/* ------------------------------------------------------------------ forme oltre la barra
+   «Il dato parla da sé» (PR 87): i tasselli di /risparmi, ripresi dal prototipo di /pensioni (PR 88). */
+/* Parti di un totale come tasselli: il riquadro intero è il totale (scritto sopra), il tassello più
+   grande a sinistra è largo quanto la sua parte, gli altri in colonna a destra sono alti quanto la
+   loro parte di quello che resta. L'area è il dato, quindi nessun tassello ha un'altezza minima: chi è
+   troppo basso per il suo nome (.is-unnamed) lo lascia alla riga sotto il disegno, e chi usa un
+   lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda. */
+.treemap-total { max-width: 880px; margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; }
+.treemap-total > span { font-weight: 700; }
+.treemap-total > b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.treemap { max-width: 880px; height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
+.treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; position: relative; color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
+/* Il colore del tassello è una foglia a sé, come il riempimento di una barra: è il segno che porta il numero. */
+.treemap-area { position: absolute; inset: 0; background: var(--aggregate-grey); }
+.treemap-tile.is-answer > .treemap-area { background: var(--primary); }
+.treemap-tile > :is(.treemap-name, .treemap-figure) { position: relative; }
+.treemap-tile.is-answer { flex: none; padding: 12px; color: var(--on-primary); font-size: 14px; line-height: 20px; }
+.treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
+.treemap-side > .treemap-tile { flex: none; }
+.treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
+.treemap-name { font-weight: 700; overflow-wrap: anywhere; }
+.treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.treemap-tile.is-unnamed { padding: 0; }
+.treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.treemap-key { max-width: var(--measure); margin: 8px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.5; }
+.treemap-key:empty { display: none; }
+/* Sotto i 360px la colonna di destra è larga poco più di «51,8 mld €»: il riquadro prende 6px per
+   parte dal margine della scheda e i tasselli di destra tengono solo il margine sinistro. */
+@media (max-width: 359px) {
+  .treemap, .treemap-total { margin-inline: -6px; }
+  .treemap-side > .treemap-tile { padding: 4px 0 4px 3px; }
+}
+@media (min-width: 768px) {
+  .treemap { height: 360px; }
+  .treemap-tile { padding: 8px 12px; font-size: 14px; line-height: 20px; }
+}
+
+/* Il tassello più grande, a sinistra, quando non è la risposta (/risparmi: le case, con i depositi in
+   primario nella colonna di destra): stessa misura e stesse scritte del tassello risposta, in grigio. */
+.treemap-tile.treemap-lead { flex: none; padding: 12px; font-size: 14px; line-height: 20px; }
+/* In stampa il colore è il dato. */
+.treemap-tile, .treemap-area { print-color-adjust: exact; }
+#senza-casa .bar-rows { max-width: 560px; }
+
+/* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
+   quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
+   disegno finito è già nella pagina: qui si scopre con un ritaglio da sinistra, una volta, senza
+   spostare nulla (la misura non cambia: la lunghezza e l'area sono il dato). Le regole valgono solo a
+   schermo e senza «riduci movimento»: in stampa, e per chi ha chiesto meno movimento, anche un
+   "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
+   tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] .treemap-tile, .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] .treemap-tile, .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  .stage-echart[data-reveal="in"] { animation-duration: .9s; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1) { animation-delay: 120ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2) { animation-delay: 200ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3) { animation-delay: 280ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
+}
+
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono
    QUESTA REGOLA RESTA L'ULTIMA DEL FOGLIO. iOS Safari ingrandisce la pagina quando il fuoco va su
