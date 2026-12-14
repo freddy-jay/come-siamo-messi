@@ -10,8 +10,8 @@
 #     lavoro finito e si toglie se servono altri commit;
 #   - a mano, da «Run workflow» o con `gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`,
 #     anche su un gruppo solo di file.
-# Il repository è privato e i minuti di GitHub Actions sono contati: i numeri stanno in
-# CLAUDE.md, «Minuti di GitHub Actions».
+# Il repository è pubblico dal 14 dicembre 2026 e i minuti non si pagano più, ma la suite dura
+# a lungo: i numeri e le regole stanno in CLAUDE.md, «Minuti di GitHub Actions».
 #
 # I gruppi sono quattro, con gli stessi file del glob di `npm run e2e`. La suite intera li esegue
 # in due lavori paralleli da due gruppi l’uno. I 25 e 22 minuti misurati prima della

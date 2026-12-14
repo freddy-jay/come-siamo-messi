@@ -86,7 +86,7 @@ HTML statico, TypeScript stretto compilato da `tsc` (l’unico passo di build), 
 
 ## Contribuire
 
-Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere [`AGENTS.md`](AGENTS.md) e [`analyses.md`](analyses.md).
+Segnalazioni e pull request sono benvenute. Il progetto è curato da una sola persona: ogni proposta viene letta, con i suoi tempi, e non tutte saranno accolte. Per una pagina o un’analisi nuova conviene aprire prima una issue e leggere [`AGENTS.md`](AGENTS.md) e [`analyses.md`](analyses.md). Una falla di sicurezza si segnala in privato: [`SECURITY.md`](SECURITY.md).
 
 ## Licenza
 
