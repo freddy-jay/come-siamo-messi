@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=349">
-    <link rel="stylesheet" href="/styles.css?v=349">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=351">
+    <link rel="stylesheet" href="/styles.css?v=351">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -39,6 +39,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How much money do Italian households have in the bank?","description":"In the first quarter of 2026 Italian households had €1,356.3 billion in deposits: on average €54,130 per household, €15,758 in the half with the least wealth and €234,357 in the 10% with the most. In the less wealthy half €15,758, in the richest 10% €234,357. And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.","url":"https://www.comesiamomessi.it/en/risparmi","inLanguage":"en","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Banca d’Italia","url":"https://www.bancaditalia.it"},{"@type":"Organization","name":"ISTAT","url":"https://www.istat.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/wealth.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/inflation.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
@@ -170,6 +171,8 @@
         <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">What the data measure</a>
+        <a href="/en/privacy">Privacy</a>
+        <a href="/en/note-legali">Legal notes</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the data on household savings. Reload the page to try again.</div>
@@ -208,7 +211,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=349" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=351" }));
     </script>
     <!-- caricatore:fine -->
   </body>

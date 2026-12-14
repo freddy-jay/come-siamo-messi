@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=349">
-    <link rel="stylesheet" href="/styles.css?v=349">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=351">
+    <link rel="stylesheet" href="/styles.css?v=351">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/debt.json" as="fetch" crossorigin>
@@ -40,6 +40,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"How much debt do we have, and who holds it?","description":"At the end of 2025 Italy’s public debt is €3,097.1 billion: 136.7 euros per 100 euros the country produces in a year (its GDP). Foreign investors: the largest part of the debt, end of 2025, €34.3 per 100 euros. Interest for one year, 2025: €87.2bn. The series since 1995 and the EU comparison, Eurostat data.","url":"https://www.comesiamomessi.it/en/debito-pubblico","inLanguage":"en","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"},{"@type":"Organization","name":"Ministero dell’Economia e delle Finanze, Ragioneria Generale dello Stato (BDAP)","url":"https://bdap-opendata.rgs.mef.gov.it"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/debt.json"},{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/state-account.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Skip to content</a>
@@ -240,6 +241,8 @@
         <a href="/en/catalogo">Data sources</a>
         <a href="/en/catalogo#atlante">Atlas of the systems</a>
         <a href="/en/catalogo#copertura">What the data measure</a>
+        <a href="/en/privacy">Privacy</a>
+        <a href="/en/note-legali">Legal notes</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Unable to load the public debt data. Reload the page to try again.</div>
@@ -286,7 +289,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=349" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=351" }));
     </script>
     <!-- caricatore:fine -->
   </body>

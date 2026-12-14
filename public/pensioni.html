@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Quanto pesano le pensioni in Italia: la spesa in % del PIL contro l’UE-27, come è cambiata nel tempo, quali pensioni formano il totale e quanti beneficiari ci sono ogni 100 occupati in Italia, Francia, Germania e Spagna. Dati Eurostat (ESSPROS).">
+    <meta name="description" content="Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare. Dati Eurostat (ESSPROS)." data-lead-content="pens-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/pensioni">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/pensioni">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/pensioni">
@@ -13,20 +13,20 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quanto pesano le pensioni? Spesa pensionistica in Italia e nell’UE · Come siamo messi?">
-    <meta property="og:description" content="Quanto pesano le pensioni in Italia: la spesa in % del PIL contro l’UE-27, come è cambiata nel tempo, quali pensioni formano il totale e quanti beneficiari ci sono ogni 100 occupati in Italia, Francia, Germania e Spagna. Dati Eurostat (ESSPROS).">
+    <meta property="og:title" content="Quanto pesano le pensioni? 15,85 € ogni 100 € di PIL in Italia, 12,57 € nell’UE-27 · Come siamo messi?" data-lead-content="pens-head-title">
+    <meta property="og:description" content="Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare. Dati Eurostat (ESSPROS)." data-lead-content="pens-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/pensioni">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta property="og:image:alt" content="Come siamo messi? Segui il denaro pubblico: i conti dello Stato con i dati del Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat e Banca d’Italia">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Quanto pesano le pensioni? Spesa pensionistica in Italia e nell’UE · Come siamo messi?</title>
+    <title data-lead="pens-head-title">Quanto pesano le pensioni? 15,85 € ogni 100 € di PIL in Italia, 12,57 € nell’UE-27 · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=349">
-    <link rel="stylesheet" href="/styles.css?v=349">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=351">
+    <link rel="stylesheet" href="/styles.css?v=351">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,6 +38,7 @@
       window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
+    <script type="application/ld+json" data-dataset>{"@context":"https://schema.org","@type":"Dataset","name":"Quanto pesano le pensioni?","description":"Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare. Dati Eurostat (ESSPROS).","url":"https://www.comesiamomessi.it/pensioni","inLanguage":"it","isAccessibleForFree":true,"creator":[{"@type":"Organization","name":"Eurostat","url":"https://ec.europa.eu/eurostat"}],"publisher":{"@type":"Organization","name":"Come siamo messi?","url":"https://www.comesiamomessi.it/"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://www.comesiamomessi.it/data/pensions.json"}]}</script>
   </head>
   <body>
     <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -186,6 +187,8 @@
         <a href="/catalogo">Fonti dei dati</a>
         <a href="/catalogo#atlante">Atlante dei sistemi</a>
         <a href="/catalogo#copertura">Che cosa misurano i dati</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/note-legali">Note legali</a>
       </nav>
     </footer>
     <div class="toast" id="error-toast" role="alert" hidden>Non è stato possibile caricare i dati sulle pensioni. Ricarica la pagina per riprovare.</div>
@@ -225,7 +228,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=349" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=351" }));
     </script>
     <!-- caricatore:fine -->
   </body>

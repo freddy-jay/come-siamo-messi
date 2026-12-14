@@ -1,0 +1,125 @@
+// Il blocco JSON-LD «Dataset» di ogni pagina di dati, in italiano e in inglese, per Google Dataset
+// Search (https://developers.google.com/search/docs/appearance/structured-data/dataset).
+// Nome = la domanda della pagina (h1), descrizione = la meta description (che build-leads.ts scrive
+// dallo snapshot), url = il canonical, chi ha prodotto i dati = le fonti ufficiali della pagina,
+// distribuzione = gli snapshot JSON che la pagina legge. Nessuna licenza: il portale non la
+// dichiara per conto delle fonti. Gira dopo build-leads.ts (npm run build:leads).
+//
+//   node scripts/build-datasets.ts          riscrive i blocchi
+//   node scripts/build-datasets.ts --check  esce con 1 se una pagina non è aggiornata
+import { readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+import { ScriptError } from "./errors.ts";
+
+const ORIGIN = "https://www.comesiamomessi.it";
+const SITE = "Come siamo messi?";
+
+interface Source {
+  readonly name: string;
+  readonly url: string;
+}
+
+const BDAP: Readonly<Source> = {
+  name: "Ministero dell’Economia e delle Finanze, Ragioneria Generale dello Stato (BDAP)",
+  url: "https://bdap-opendata.rgs.mef.gov.it"
+};
+const EUROSTAT: Readonly<Source> = { name: "Eurostat", url: "https://ec.europa.eu/eurostat" };
+const BANCA_ITALIA: Readonly<Source> = { name: "Banca d’Italia", url: "https://www.bancaditalia.it" };
+const FINANZE: Readonly<Source> = { name: "Ministero dell’Economia e delle Finanze, Dipartimento delle Finanze", url: "https://www1.finanze.gov.it" };
+const CPT: Readonly<Source> = { name: "Conti Pubblici Territoriali", url: "https://politichecoesione.governo.it" };
+const ISTAT: Readonly<Source> = { name: "ISTAT", url: "https://www.istat.it" };
+const COMMISSION: Readonly<Source> = { name: "Commissione europea, Weekly Oil Bulletin", url: "https://energy.ec.europa.eu" };
+
+interface DatasetPage {
+  readonly sources: readonly Source[];
+  readonly files: readonly string[];
+}
+
+// Le pagine di dati (senza la home, che dichiara WebSite e Organization) con le loro fonti e i
+// file che leggono (gli stessi di src/site/page-start.ts).
+export const DATASET_PAGES: Readonly<Record<string, DatasetPage>> = {
+  "previsto-e-speso": { sources: [BDAP], files: ["execution.json"] },
+  "le-mie-tasse": { sources: [FINANZE], files: ["irpef.json"] },
+  "debito-pubblico": { sources: [EUROSTAT, BDAP], files: ["debt.json", "state-account.json"] },
+  pensioni: { sources: [EUROSTAT], files: ["pensions.json"] },
+  crescita: { sources: [EUROSTAT], files: ["come-va.json"] },
+  lavoro: { sources: [EUROSTAT], files: ["come-va.json"] },
+  "pressione-fiscale": { sources: [EUROSTAT], files: ["come-va.json"] },
+  europa: { sources: [EUROSTAT], files: ["europe.json"] },
+  disuguaglianza: { sources: [EUROSTAT], files: ["inequality.json"] },
+  redditi: { sources: [FINANZE], files: ["income.json"] },
+  regioni: { sources: [CPT, EUROSTAT], files: ["territorial-accounts.json"] },
+  ricchezza: { sources: [BANCA_ITALIA], files: ["wealth.json"] },
+  risparmi: { sources: [BANCA_ITALIA, ISTAT], files: ["wealth.json", "inflation.json"] },
+  "viaggio-di-un-euro": { sources: [EUROSTAT, COMMISSION], files: ["euro-journey.json"] }
+};
+
+function decodeEntities(text: string): string {
+  return text
+    .replaceAll("&nbsp;", "\u00a0")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&amp;", "&");
+}
+
+function required(html: string, pattern: RegExp, page: string, what: string): string {
+  const found = pattern.exec(html)?.[1];
+  if (found === undefined) throw new ScriptError(`${page}: manca ${what}`);
+  return found;
+}
+
+// Il blocco per una pagina, come lo legge Google: un oggetto JSON su una riga.
+export function datasetBlock(page: string, html: string, entry: DatasetPage): string {
+  // Il testo dell'h1 senza markup: tolti i tag, decodificate le entità, poi via ogni < e > rimasto,
+  // così nel nome non può restare un pezzo di tag (e il JSON scritto sotto li escapa comunque).
+  const name = decodeEntities(required(html, /<h1[^>]*>([\s\S]*?)<\/h1>/, page, "l'h1").replace(/<[^>]*>/g, " "))
+    .replace(/[<>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const description = decodeEntities(required(html, /<meta name="description" content="([^"]+)"/, page, "la meta description"));
+  const url = required(html, /<link rel="canonical" href="([^"]+)">/, page, "il canonical");
+  const lang = required(html, /<html lang="([^"]+)"/, page, "l'attributo lang");
+  const dataset = {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name,
+    description,
+    url,
+    inLanguage: lang,
+    isAccessibleForFree: true,
+    creator: entry.sources.map(source => ({ "@type": "Organization", name: source.name, url: source.url })),
+    publisher: { "@type": "Organization", name: SITE, url: `${ORIGIN}/` },
+    distribution: entry.files.map(file => ({ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${ORIGIN}/data/${file}` }))
+  };
+  return `<script type="application/ld+json" data-dataset>${JSON.stringify(dataset).replaceAll("<", "\\u003c")}</script>`;
+}
+
+// La pagina con il blocco al suo posto: sostituito se c'è, altrimenti prima di </head>.
+export function withDataset(page: string, html: string, entry: DatasetPage): string {
+  const block = datasetBlock(page, html, entry);
+  const existing = /<script type="application\/ld\+json" data-dataset>[^<]*<\/script>/;
+  if (existing.test(html)) return html.replace(existing, block);
+  return html.replace("  </head>", `    ${block}\n  </head>`);
+}
+
+async function buildDatasets(check: boolean): Promise<void> {
+  const root = new URL("../", import.meta.url);
+  let stale = 0;
+  for (const [stem, entry] of Object.entries(DATASET_PAGES)) {
+    for (const page of [`${stem}.html`, `en/${stem}.html`]) {
+      const target = new URL(`public/${page}`, root);
+      const html = await readFile(target, "utf8");
+      const next = withDataset(page, html, entry);
+      if (next === html) continue;
+      stale += 1;
+      if (check) console.log(`${page}: Dataset da aggiornare`);
+      else await writeFile(target, next);
+    }
+  }
+  if (check && stale > 0) process.exitCode = 1;
+  else if (!check) console.log(`Dataset: ${String(stale)} pagine riscritte`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await buildDatasets(process.argv.includes("--check"));
