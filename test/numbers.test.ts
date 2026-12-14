@@ -8,19 +8,14 @@ import { readSiteModule, siteModules } from "../scripts/site-modules.ts";
 // posto solo. Intl.NumberFormat scrive il trattino ("-1,1 mld €"), e /lavoro scriveva già
 // "−804 mila" a mano: sulla stessa pagina convivevano due segni per la stessa cosa.
 
-// Il testo che resta togliendo commenti, script e tag. Si ripete finché la pagina non cambia più:
-// un solo passaggio lascerebbe un tag nato dall'unione di due pezzi tolti («<scr<script>…»).
+// Il testo che resta togliendo commenti, script e tag. Un «<» rimasto (da un tag nato dall'unione di
+// due pezzi tolti, «<scr<script>…») diventa uno spazio: qui si cercano cifre e unità, non markup.
 function visibleText(html: string): string {
-  let previous: string;
-  let text = html;
-  do {
-    previous = text;
-    text = text
-      .replace(/<!--[\s\S]*?--!?>/g, "")
-      .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, "")
-      .replace(/<[^>]+>/g, " ");
-  } while (text !== previous);
-  return text;
+  return html
+    .replace(/<!--[\s\S]*?--!?>/g, "")
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/</g, " ");
 }
 
 void test("numberFormat scrive il meno vero e lascia il resto alla lingua", () => {
