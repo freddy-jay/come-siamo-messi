@@ -82,7 +82,7 @@ async function readText(locator: Locator): Promise<string> {
 // modello serve solo per le frasi intere, tradotte.
 
 const PEN_PATH = "/pensioni";
-const PEN_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto pesano le pensioni?", en: "How much do pensions weigh?" };
+const PEN_QUESTION: Readonly<Record<Lang, string>> = { it: "Quanto pesano le pensioni?", en: "How much of GDP goes to pensions?" };
 const PEN_STEPS: Readonly<Record<Lang, readonly string[]>> = {
   it: ["Come è cambiato questo peso?", "Quali pensioni formano il totale?", "Quanti pensionati e quante persone che lavorano?"],
   en: ["How has this share changed?", "Which pensions make up the total?", "How many pensioners and how many people in work?"]

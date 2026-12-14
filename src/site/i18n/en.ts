@@ -1330,7 +1330,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Indagine (redditi)": "Survey (incomes)",
   "{0} (redditi {1})": "{0} ({1} incomes)",
   // /pensioni sul modello A2 (src/site/pensions-model.ts).
-  "Quanto pesano le pensioni?": "How much do pensions weigh?",
+  "Quanto pesano le pensioni?": "How much of GDP goes to pensions?",
   "La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.":
     "Pension spending as % of GDP against the EU-27, the pensions that make up the total and beneficiaries per 100 employed people in four countries. Eurostat data.",
   Vecchiaia: "Old age",
