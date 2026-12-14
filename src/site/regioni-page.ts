@@ -1,21 +1,23 @@
-// /regioni sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/regioni-model.ts per il territorio di partenza, e i dettagli si
-// aprono da soli (<details>). Qui resta quello che ha bisogno del browser: il menu del territorio, che
-// riscrive insieme risposta, barre, storia, tabelle e file (consegna: un aggiornamento solo, atomico);
-// il grafico della terza domanda; le tabelle e i file CSV dei dettagli; la scelta nell'indirizzo
-// (?regione=), così un link riapre lo stesso territorio. Tutte le cifre sono in euro correnti: la pagina
-// non rivaluta.
+// /regioni su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, larghezze e classi le
+// scrive scripts/build-leads.ts da src/site/regioni-model.ts per il territorio di partenza, e i dettagli
+// si aprono da soli (<details>). Qui resta quello che ha bisogno del browser: il menu del territorio, che
+// riscrive insieme risposta, punti, storia, tabelle e file (consegna: un aggiornamento solo, atomico);
+// il grafico della terza domanda; le tabelle e i file CSV dei dettagli; i disegni che entrano quando
+// arrivano sullo schermo; la scelta nell'indirizzo (?regione=), così un link riapre lo stesso territorio.
+// Tutte le cifre sono in euro correnti: la pagina non rivaluta.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
 import { moneyAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
+import { writeLeads } from "./lead-writer.ts";
 import {
   DEFAULT_TERRITORY,
   euroFigure,
   historySeries,
   rankingCsv,
+  regionsClasses,
   regionsTables,
   regionsTexts,
   regionsWidths,
@@ -24,6 +26,7 @@ import {
   territoryCsvName,
   type RegionsTable
 } from "./regioni-model.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.ts";
 
@@ -31,21 +34,15 @@ import type { PlaygroundController, TerritorialAccountsSnapshot } from "./types.
 // vecchi con ?regione= riaprono il territorio giusto.
 const PARAM = "regione";
 
-// Le scritte e le barre per il territorio scelto, con le stesse funzioni di scripts/build-leads.ts: se
-// l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che dice lo snapshot (SITO-03).
+// Le scritte, i punti e i quadratini per il territorio scelto, con le stesse funzioni di
+// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che
+// dice lo snapshot (SITO-03).
 function renderTexts(data: TerritorialAccountsSnapshot, code: string): void {
-  const texts = regionsTexts(t, LOCALE_TAG, data, code);
-  const widths = regionsWidths(data, code);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({
+    texts: regionsTexts(t, LOCALE_TAG, data, code),
+    widths: regionsWidths(data, code),
+    classes: regionsClasses(data, code)
+  });
 }
 
 // Una tabella dei dettagli, come su /previsto-e-speso: la prima colonna nomina la riga, le altre sono le
@@ -114,8 +111,8 @@ function renderHistory(ctx: AppContext, data: TerritorialAccountsSnapshot, state
     formatValue: figure,
     tableFormat: figure,
     axis: moneyAxis(points.map(point => point.value)),
-    ariaTitle: t`Residuo per abitante del territorio scelto, anno per anno`,
-    valueLabel: t`Residuo per abitante`,
+    ariaTitle: t`Entrate meno spese per abitante del territorio scelto, anno per anno`,
+    valueLabel: t`Entrate meno spese per abitante`,
     missingNote: () => t`abitanti non pubblicati da Eurostat per quell’anno`,
     anatomy: true,
     zeroBased: true
@@ -155,7 +152,7 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
   const state: RegionsState = { code: askedTerritory(data), year: null };
   let rankingWritten = false;
   let bound = false;
-  // Tutto quello che dipende dal territorio, insieme: frasi, barre, tabelle, file e storia.
+  // Tutto quello che dipende dal territorio, insieme: frasi, punti, tabelle, file e storia.
   const render = (): void => {
     renderTexts(data, state.code);
     renderTables(data, state.code, !rankingWritten);
@@ -168,6 +165,8 @@ export function createRegionsController(ctx: AppContext, data: TerritorialAccoun
     bind() {
       if (bound) return;
       bound = true;
+      // I disegni sotto il primo schermo si scoprono quando arrivano in vista, una volta sola.
+      bindReveals(document);
       const select = document.getElementById("regions-territory");
       if (!(select instanceof HTMLSelectElement)) return;
       select.value = state.code;

@@ -16,10 +16,10 @@
 //
 // Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
-// LEAD_WIDTHS con quel nome (il waterfall di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
+// LEAD_WIDTHS con quel nome (i quadratini di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
 // classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
 // seguito da class="…", scritta dalla voce di LEAD_CLASSES. E un'altezza che è un dato (i tasselli in
-// colonna di /risparmi): data-lead-height="<nome>" seguito da style="height:…", dalla voce di LEAD_HEIGHTS.
+// colonna di /pensioni): data-lead-height="<nome>" seguito da style="height:…", dalla voce di LEAD_HEIGHTS.
 //
 // Il risultato di ricerca di una pagina (SearchHead in src/site/leads.ts) viaggia allo stesso modo: il
 // <title> porta data-lead="<pagina>-head-title", e la meta description e i due og:* portano
@@ -27,7 +27,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { journeyClasses, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
+import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -72,19 +72,19 @@ import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
-import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
+import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
-import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { TEXT_HEAD_PAGES, textHead } from "../src/site/search-heads.ts";
 import { savingsClasses, savingsHead, savingsHeights, savingsTexts, savingsWidths } from "../src/site/savings-model.ts";
-import { wealthHead, wealthRealTexts, wealthClasses, wealthTexts, wealthWidths } from "../src/site/wealth-model.ts";
-import { homeTexts, homeWidths } from "../src/site/home-model.ts";
-import { debtHead, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
+import { wealthHead, wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
+import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
+import { debtClasses, debtHead, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourHead, labourTexts, labourWidths } from "../src/site/labour-model.ts";
 import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
-import { executionTexts, executionWidths } from "../src/site/execution-model.ts";
+import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
 
@@ -152,7 +152,7 @@ function europeLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /disuguaglianza sul modello A2, come /europa: frasi, cifre e larghezze delle barre da inequality.json,
+// /disuguaglianza sul modello A2, come /europa: frasi, cifre, larghezze, altezze e classi da inequality.json,
 // con le funzioni di src/site/inequality-model.ts, che usa anche il browser. Le chiavi si leggono in
 // italiano.
 function inequalityLeads(
@@ -174,9 +174,9 @@ function pensionsLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /redditi sul modello A2, come /pensioni: frasi, cifre, larghezze delle barre e degli intervalli per età
-// e classi del segno della media da income.json, con le funzioni di src/site/income-model.ts, che usa
-// anche il browser. Le chiavi si leggono in italiano.
+// /redditi sul modello A2, come /pensioni: frasi, cifre, altezze delle fasce, larghezze dei quadratini
+// per età e classi da income.json, con le funzioni di src/site/income-model.ts, che usa anche il
+// browser. Le chiavi si leggono in italiano.
 function incomeLeads(read: (t: Translate, locale: string, data: IncomeSnapshot) => Readonly<Record<string, string>> | null): Readonly<Record<string, Lead>> {
   const data = (): IncomeSnapshot => snapshot("income.json", isIncomeSnapshot);
   const keys = Object.keys(read(translator({}), "it-IT", data()) ?? {});
@@ -201,7 +201,7 @@ function executionLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e larghezze delle barre da
+// /regioni, come /previsto-e-speso: frasi, cifre, larghezze e classi da
 // territorial-accounts.json, con le funzioni di src/site/regioni-model.ts, che usa anche il browser, per il
 // territorio di partenza (il Piemonte). Le chiavi si leggono in italiano.
 function regionsLeads(
@@ -220,7 +220,7 @@ function wealthLeads(read: (t: Translate, locale: string, data: WealthSnapshot) 
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e larghezze delle barre da
+// /viaggio-di-un-euro, come /ricchezza: frasi, cifre, larghezze, altezze e classi da
 // euro-journey.json, con le funzioni di src/site/euro-journey-model.ts, che usa anche il browser. Le chiavi
 // si leggono in italiano.
 function journeyLeads(
@@ -285,6 +285,7 @@ export const LEADS: Readonly<Record<string, Lead>> = {
   ...europeLeads(europePageTexts),
   // /previsto-e-speso sul modello A2, come /europa: frasi, cifre e righe da src/site/execution-model.ts.
   ...executionLeads(executionTexts),
+  ...executionLeads(assessedTexts),
   // /le-mie-tasse sul modello A2, come /redditi: frasi, cifre e righe da src/site/taxes-model.ts.
   ...taxesLeads(taxesTexts),
   // /redditi sul modello A2, come /pensioni: frasi, cifre e righe da src/site/income-model.ts.
@@ -322,15 +323,20 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
   ...incomeLeads((_t, _locale, data) => incomeWidths(data)),
   ...taxesLeads((_t, _locale, data) => taxesWidths(data)),
   ...executionLeads((_t, _locale, data) => executionWidths(data)),
+  ...executionLeads((_t, _locale, data) => assessedWidths(data)),
   ...regionsLeads((_t, _locale, data) => regionsWidths(data)),
-  ...wealthLeads((_t, _locale, data) => wealthWidths(data)),
   ...wealthLeads((_t, _locale, data) => savingsWidths(data))
 };
 
-// Le altezze che sono un dato: i tasselli in colonna della terza domanda di /risparmi, alti quanto la
-// loro parte di quello che resta dopo il tassello più grande. L'elemento porta
+// Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
+// /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande, e le cinque fasce dei 100 euro di reddito di /disuguaglianza. L'elemento porta
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
+  ...homeLeads(homeHeights),
+  ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
+  ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
+  ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
+  ...journeyLeads((_t, _locale, data) => journeyHeights(data)),
   ...wealthLeads((_t, _locale, data) => savingsHeights(data))
 };
 
@@ -338,15 +344,19 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
 // dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
-  ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
+  ...homeLeads(homeClasses),
+  ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
   ...wealthLeads((_t, _locale, data) => savingsClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),
+  ...inequalityLeads((_t, _locale, data) => inequalityClasses(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),
+  ...debtLeads((t, formatters, _lang, data) => debtClasses(t, formatters, data)),
   ...incomeLeads((_t, _locale, data) => incomeClasses(data)),
-  ...taxesLeads((_t, _locale, data) => taxesClasses(data))
+  ...taxesLeads((_t, _locale, data) => taxesClasses(data)),
+  ...executionLeads((_t, _locale, data) => executionClasses(data))
 };
 
 // Le spese autorizzate dell'ultimo anno (state-account.json) e i residenti al 1° gennaio dello stesso

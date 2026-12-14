@@ -3,7 +3,10 @@
 // seguono (consegna in docs/design/developer-handoff, «Pensioni»): come è cambiato quel peso, quali
 // pensioni formano il totale, e quanti beneficiari di pensione ci sono per 100 occupati in Italia,
 // Francia, Germania e Spagna. In «Altre domande» resta da dove arrivano i soldi della protezione
-// sociale. Frasi, cifre, larghezze e classi delle barre escono da qui: le scrive nell'HTML
+// sociale. Dal 12 dicembre 2026 la pagina è il primo prototipo di «Il dato parla da sé»
+// (proposta nella PR 87): una forma diversa per ogni domanda (due punti su una scala, una linea, tasselli in
+// proporzione, quadrati che si contano) e una frase per scheda. Frasi, cifre, larghezze, altezze e
+// classi dei disegni escono da qui: le scrive nell'HTML
 // scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati (src/site/pensions-page.ts) e
 // test/pensions.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
 //
@@ -14,10 +17,12 @@
 // calcoli del portale, dichiarati dove compaiono: somma delle categorie pubblicate, differenza
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
-import { barWidths, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { dotStrip, gdpLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
+import { pairBarsClass, scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
+import { coinPiles, type CoinPile } from "./coin-piles.ts";
 import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
 
 // --- Domanda 1: il peso sul PIL, Italia e UE-27 -----------------------------------------------------
@@ -134,7 +139,41 @@ export function categoryLabels(t: Translate): Readonly<Record<SpendingCategory, 
   };
 }
 
+// I nomi scritti sotto le pile: parole di tutti i giorni, perché il disegno si legga senza una riga di
+// spiegazione sotto. I nomi di categoryLabels e quelli ufficiali restano nella tabella dei dettagli.
+export function tileLabels(t: Translate): Readonly<Record<SpendingCategory, string>> {
+  return {
+    ...categoryLabels(t),
+    oldAge: t`A chi ha raggiunto l’età della pensione`,
+    survivors: t`Ai familiari di chi è morto`,
+    anticipatedOldAge: t`A chi va in pensione prima dell’età`
+  };
+}
+
+// Il disegno della terza domanda: barre sulla stessa scala da 0 a 100 euro di pensioni (.scale-bars),
+// una per parte, dalla più grande. Hanno una barra loro le quattro categorie più grandi; le altre
+// pubblicate stanno insieme in «Altre pensioni», che somma solo importi pubblicati (calcolo del portale).
+// Una categoria non pubblicata non ha barra: non è uno zero, e lo dicono i dettagli. Le parti escono da
+// coinPiles (src/site/coin-piles.ts), che le sceglie come le pile: le monete di una pila sono gli euro
+// ogni 100 di pensioni. Fino al 14 dicembre 2026 erano pile di monete: una faccia di moneta intera in cima
+// a ogni pila faceva sembrare 0,6 € grande quasi come 3,9 € (revisione del 14 dicembre); una barra da
+// zero mostra una frazione per quello che è.
+export const MIX_PILES = 5;
+
+// Una categoria, o più d'una per «Altre pensioni».
+export type MixPile = CoinPile<SpendingCategory>;
+
+export function mixPiles(mix: MixFigures): readonly MixPile[] | null {
+  const published = SPENDING_CATEGORIES.flatMap(category => {
+    const value = mix.values[category];
+    return value !== null && value > 0 ? [{ key: category, value }] : [];
+  });
+  return coinPiles(published, Math.max(mix.total, mix.covered), MIX_PILES);
+}
+
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
+// Il disegno: una barra per paese su una scala da 0 a 100 (src/site/scale-bars.ts), lunga quanto i
+// beneficiari ogni 100 occupati.
 export const PEOPLE_COUNTRIES: readonly PensionCountry[] = ["IT", "FR", "DE", "ES"];
 
 export interface PeopleRow {
@@ -226,17 +265,15 @@ export interface PensionsWords {
   readonly two: NumberFormat;
   readonly integer: NumberFormat;
   readonly tick: NumberFormat;
-  // «15,85%», con due decimali: la quota sul PIL come Eurostat la pubblica.
-  readonly percent: (value: number) => string;
-  // «il 15,85%», con l'articolo che segue la pronuncia (in inglese niente articolo).
-  readonly thePercent: (value: number) => string;
-  // «dal 13,37%» e «al 15,85%»: la preposizione articolata italiana; in inglese «13.37%» e «to 15.85%»
-  // li mette la traduzione della frase.
-  readonly fromPercent: (value: number) => string;
-  readonly toPercent: (value: number) => string;
+  // «15,85 €»: la quota sul PIL che Eurostat pubblica (15,85%), detta in euro ogni 100 euro di PIL. È
+  // lo stesso numero: così la distanza dall'UE è in euro, e non servono i «punti percentuali».
+  readonly euros: (value: number) => string;
   // «l’88,9%»: una quota calcolata dal portale, con un decimale.
   readonly theShare: (value: number) => string;
   readonly money: (value: number) => string;
+  // «350,4 miliardi di euro»: la stessa cifra di money, con l'unità per esteso. La frase d'apertura e
+  // la risposta della domanda 3 la scrivono così una volta, e «mld €» sui tasselli si capisce da lì.
+  readonly longMoney: (value: number) => string;
   readonly preciseMoney: (value: number) => string;
 }
 
@@ -246,23 +283,15 @@ export function pensionsWords(t: Translate, locale: string): PensionsWords {
   const formatters = moneyFormatters(locale);
   const one = numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const three = numberFormat(locale, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
-  // L'articolo («il », «l’», «lo ») diventa la preposizione articolata: «dal», «dall’», «dallo».
-  const joined = (preposition: "da" | "a", value: number): string => {
-    const article = percentArticle(lang, value);
-    const merged = article === "il " ? `${preposition}l ` : article === "l’" ? `${preposition}ll’` : article === "lo " ? `${preposition}llo ` : "";
-    return `${merged}${two.format(value)}%`;
-  };
   return {
     one,
     two,
     integer: numberFormat(locale, { maximumFractionDigits: 0 }),
     tick: numberFormat(locale, { maximumFractionDigits: 1 }),
-    percent: value => `${two.format(value)}%`,
-    thePercent: value => `${percentArticle(lang, value)}${two.format(value)}%`,
-    fromPercent: value => joined("da", value),
-    toPercent: value => joined("a", value),
+    euros: value => t`${two.format(value)}\u00a0€`,
     theShare: value => `${percentArticle(lang, value)}${one.format(value)}%`,
     money: value => billions(t, formatters, value),
+    longMoney: value => t`${formatters.decimal.format(value / 1_000_000_000)}\u00a0miliardi di euro`,
     preciseMoney: value => t`${three.format(value / 1e9)}\u00a0mld\u00a0€`
   };
 }
@@ -282,73 +311,89 @@ export function pensionsLeadSentence(t: Translate, locale: string, data: Pension
   const weight = weightFigures(data);
   if (weight === null) return null;
   const words = pensionsWords(t, locale);
-  const provisional = weight.euFlag.includes("p") ? t` (dato provvisorio)` : "";
-  const euros = weight.euros === null ? "" : ` ${t`In Italia sono ${words.money(weight.euros)}.`}`;
-  return `${t`Nel ${weight.year} la spesa per pensioni vale ${words.thePercent(weight.italy)} del PIL in Italia, contro ${words.thePercent(weight.eu)} nell’UE-27${provisional}.`}${euros}`;
+  // La nota di Eurostat sul dato dell'UE-27, detta a parole accanto alla cifra: «provvisorio» diventa
+  // quello che vuol dire per chi legge (può ancora cambiare), «stimato» resta una stima.
+  const flag = weight.euFlag.includes("p") ? t`, dato che può ancora cambiare` : weight.euFlag.includes("e") ? t`, una stima` : "";
+  const total = weight.euros === null ? "" : t`${words.longMoney(weight.euros)}: `;
+  const amount = (value: number): string => t`${words.two.format(value)}\u00a0euro`;
+  return t`Nel ${weight.year} in Italia si spendono in pensioni ${total}${amount(weight.italy)} ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) ${amount(weight.eu)}${flag}.`;
 }
 
 function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures): Record<string, string> {
-  const provisional = weight.euFlag.includes("p") ? t`, dato provvisorio` : weight.euFlag.includes("e") ? t`, dato stimato` : "";
-  const euros = weight.euros === null ? "" : ` ${t`In euro, la spesa italiana è ${words.money(weight.euros)}.`}`;
+  // La distanza dall'UE la dice il disegno: l'ultimo pezzo della barra dell'Italia porta sotto la sua
+  // cifra a parole, la differenza fra le due quote pubblicate (calcolo del portale, detto nei dettagli).
+  // Un numero con il solo segno accanto al valore dell'UE si leggeva come una somma.
+  const gap = weight.italy - weight.eu;
+  const distance = t`${words.two.format(Math.abs(gap))}\u00a0€`;
+  const limit = weightLimit(weight);
   return {
-    "pens-weight-label": t`Spesa per pensioni in Italia, ${weight.year}, in % del PIL`,
-    "pens-weight-value": words.percent(weight.italy),
-    "pens-weight-note": `${t`Nell’UE-27 ${words.thePercent(weight.eu)}${provisional}.`}${euros}`,
-    "pens-weight-title": t`Spesa per pensioni in % del PIL, ${weight.year}`,
-    "pens-weight-it-value": words.percent(weight.italy),
-    "pens-weight-eu-value": words.percent(weight.eu),
-    "pens-weight-scale-high": `${words.tick.format(weightLimit(weight))}%`
+    // Sopra le due barre, che cosa misurano: la cifra dell'Italia la dicono già la frase d'apertura e la
+    // barra, e una terza volta nella scheda era di troppo (revisione del 14 dicembre 2026).
+    "pens-weight-key": t`${weight.year}: euro in pensioni ogni 100\u00a0euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.`,
+    "pens-weight-gap-value": gap === 0 ? "" : gap > 0 ? t`${distance} in più dell’UE` : t`${distance} in meno dell’UE`,
+    "pens-weight-it-value": words.euros(weight.italy),
+    "pens-weight-eu-value": words.euros(weight.eu),
+    "pens-weight-scale-mid": words.tick.format(limit / 2),
+    "pens-weight-scale-high": t`${words.tick.format(limit)}\u00a0€`
   };
 }
 
 function historyTexts(t: Translate, words: PensionsWords, history: HistoryFigures): Record<string, string> {
   const { first, last, peak } = history;
-  const direction =
-    last.value === first.value
-      ? t`In Italia il peso è ${words.thePercent(last.value)} del PIL sia nel ${first.year} sia nel ${last.year}.`
-      : t`In Italia il peso passa ${words.fromPercent(first.value)} del PIL nel ${first.year} ${words.toPercent(last.value)} nel ${last.year}.`;
-  const peakText =
-    peak.year === last.year ? t`Il ${last.year} è l’anno con la quota più alta.` : t`Il massimo è nel ${peak.year}: ${words.percent(peak.value)}.`;
+  // Le due cifre della risposta dicono già da dove a dove: la frase aggiunge il massimo e il confronto
+  // con l'UE, in poche parole.
+  const peakText = peak.year === last.year ? t`Il ${last.year} è l’anno più alto.` : t`Massimo nel ${peak.year}: ${words.euros(peak.value)}.`;
   const eu =
     history.euFirstYear === null
       ? ""
       : history.above === history.shared
-        ? ` ${t`Dal ${history.euFirstYear}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in tutti i ${history.shared} anni.`}`
-        : ` ${t`Dal ${history.euFirstYear}, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in ${history.above} anni su ${history.shared}.`}`;
+        ? ` ${t`Sempre sopra l’UE, che ha dati dal ${history.euFirstYear}.`}`
+        : ` ${t`Sopra l’UE in ${history.above} anni su ${history.shared} (dati UE dal ${history.euFirstYear}).`}`;
   return {
-    "pens-history-label": t`Spesa per pensioni in Italia, % del PIL, ${first.year} e ${last.year}`,
-    // Due cifre e una freccia, niente parole da tradurre: «{0} → {1}» in en.ts è già una chiave di un'altra
-    // pagina, con l'euro davanti.
-    "pens-history-value": `${words.two.format(first.value)} → ${words.percent(last.value)}`,
-    "pens-history-note": `${direction} ${peakText}${eu}`
+    "pens-history-label": t`Italia, in pensioni ogni 100\u00a0euro prodotti: dal ${first.year} al ${last.year}`,
+    // Due cifre e una freccia: l'unità una volta sola in italiano, davanti a tutte e due in inglese.
+    "pens-history-value": t`Da ${words.two.format(first.value)} a ${words.two.format(last.value)}\u00a0€`,
+    "pens-history-note": `${peakText}${eu}`
   };
 }
 
-function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures): Record<string, string> {
+function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, piles: readonly MixPile[]): Record<string, string> {
   const labels = categoryLabels(t);
+  const names = tileLabels(t);
   const missing = SPENDING_CATEGORIES.filter(category => mix.values[category] === null);
   const missingNote = missing.length ? t`Dato non disponibile: ${missing.map(category => labels[category]).join(", ")}.` : "";
   const flags = [...new Set(Object.values(mix.flags).flatMap(flag => flag.split("")))];
-  const flagNotes = flags.length ? t`Note Eurostat: ${flags.map(flag => flagWords(t, flag)).join("; ")}.` : "";
   const reconciliation =
     mix.rest === 0
       ? t`Le ${SPENDING_CATEGORIES.length - missing.length} categorie disponibili sommano il totale.`
       : t`La differenza fra il totale e la somma degli importi pubblicati è ${words.preciseMoney(mix.rest)}.`;
-  const texts: Record<string, string> = {
-    "pens-mix-label": t`Spesa totale per pensioni, ${mix.year}`,
-    "pens-mix-value": words.money(mix.total),
-    "pens-mix-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
-    "pens-mix-callout": flagNotes || t`Importi pubblicati da Eurostat.`,
-    "pens-mix-missing-note": missingNote,
-    "pens-mix-title": t`Spesa per pensioni in Italia, ${mix.year}, miliardi di euro`,
-    "pens-mix-total-value": words.preciseMoney(mix.total),
-    "pens-mix-scale-high": words.preciseMoney(mix.total)
+  // Il nome sotto la pila: la categoria, o «Altre pensioni» per quelle sommate (i loro nomi e importi
+  // sono nella tabella dei dettagli).
+  const shortName = (pile: MixPile): string => {
+    const [only] = pile.keys;
+    return only !== undefined && pile.keys.length === 1 ? names[only] : t`Altre pensioni`;
   };
-  SPENDING_CATEGORIES.forEach((category, index) => {
-    const value = mix.values[category];
-    texts[`pens-mix-${String(index + 1)}-name`] = labels[category];
-    texts[`pens-mix-${String(index + 1)}-value`] = value === null ? "" : words.preciseMoney(value);
-  });
+  const bare = (value: number): string => words.one.format(value / 1_000_000_000);
+  // «70,2 €»: le monete di una pila, cioè gli euro ogni 100 di pensioni, con un decimale.
+  const coins = (pile: MixPile): string => t`${words.one.format(pile.coins)}\u00a0€`;
+  const [lead] = piles;
+  const texts: Record<string, string> = {
+    "pens-mix-label": t`La parte più grande delle pensioni, ${mix.year}`,
+    "pens-mix-value": lead === undefined ? "" : coins(lead),
+    // La divisione è scritta per intero, così «calcolo» ha il suo conto accanto; le note di Eurostat
+    // dell'anno seguono in due o tre parole.
+    "pens-mix-note": [
+      t`ogni 100\u00a0euro di pensioni. Calcolo di questo sito: ${words.longMoney(lead?.value ?? 0)} su ${bare(mix.total)}.`,
+      ...flags.map(flag => dataFlagSentence(t, flag))
+    ].join(" "),
+    "pens-mix-sum-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
+    "pens-mix-missing-note": missingNote
+  };
+  for (let index = 0; index < MIX_PILES; index += 1) {
+    const pile = piles[index];
+    texts[`pens-mix-${String(index + 1)}-name`] = pile === undefined ? "" : shortName(pile);
+    texts[`pens-mix-${String(index + 1)}-value`] = pile === undefined ? "" : coins(pile);
+  }
   return texts;
 }
 
@@ -361,11 +406,23 @@ function flagWords(t: Translate, flag: string): string {
     case "e":
       return t`dato stimato`;
     case "p":
-      return t`dato provvisorio`;
+      return t`dato provvisorio (può ancora cambiare)`;
     case "b":
       return t`interruzione di serie`;
     default:
       return t`nota di Eurostat «${flag}»`;
+  }
+}
+
+// La nota di Eurostat sugli importi di un anno, in una frase di due o tre parole.
+function dataFlagSentence(t: Translate, flag: string): string {
+  switch (flag) {
+    case "p":
+      return t`Dati che possono ancora cambiare.`;
+    case "e":
+      return t`Dati stimati.`;
+    default:
+      return t`Nota Eurostat: ${flagWords(t, flag)}.`;
   }
 }
 
@@ -396,18 +453,17 @@ export function peopleFlagNote(t: Translate, locale: string, people: PeopleFigur
 }
 
 function peopleTexts(t: Translate, locale: string, words: PensionsWords, people: PeopleFigures): Record<string, string> {
-  const others = people.rows.filter(row => row.geo !== "IT").map(row => t`${words.one.format(row.perHundred)} in ${countryName(locale, row.geo)}`);
   const texts: Record<string, string> = {
-    "pens-people-label": t`Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, ${people.year}`,
+    "pens-people-label": t`Italia, ${people.year}: pensionati ogni 100 persone che lavorano`,
     "pens-people-value": words.one.format(people.italy.perHundred),
-    "pens-people-note": t`Il rapporto è ${listOf(t, others)}. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.`,
-    "pens-people-callout": `${t`I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi.`} ${peopleFlagNote(t, locale, people)}`,
-    "pens-people-title": t`Beneficiari di pensione ogni 100 occupati da 15 a 64 anni, ${people.year}`,
-    "pens-people-scale-high": words.tick.format(peopleLimit(people))
+    // I due gruppi si contano ciascuno per conto suo: un pensionato può anche lavorare, e il disegno non
+    // ne riempie uno dentro l'altro.
+    "pens-people-note": t`Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.`,
+    "pens-people-flags": peopleFlagNote(t, locale, people)
   };
   people.rows.forEach((row, index) => {
     texts[`pens-people-${String(index + 1)}-name`] = countryName(locale, row.geo);
-    texts[`pens-people-${String(index + 1)}-value`] = words.one.format(row.perHundred);
+    texts[`pens-people-${String(index + 1)}-value`] = t`${words.one.format(row.perHundred)}\u00a0pensionati`;
   });
   return texts;
 }
@@ -447,59 +503,55 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
-  if (lead === null || weight === null || history === null || mix === null || people === null || funding === null) return null;
+  const piles = mix === null ? null : mixPiles(mix);
+  if (lead === null || weight === null || history === null || mix === null || piles === null || people === null || funding === null) return null;
   return {
     "pens-lead": lead,
     ...weightTexts(t, words, weight),
     ...historyTexts(t, words, history),
-    ...mixTexts(t, words, mix),
+    ...mixTexts(t, words, mix, piles),
     ...peopleTexts(t, locale, words, people),
     ...fundingTexts(t, words, funding)
   };
 }
 
-// I limiti delle scale da zero: contengono tutte le righe mostrate, così nessuna barra è tagliata.
+// La scala della prima domanda: il binario da 0 a 100 euro di PIL, uguale su /pressione-fiscale e /europa.
 function weightLimit(weight: WeightFigures): number {
-  return roundedLimit([weight.italy, weight.eu]);
+  return gdpLimit([weight.italy, weight.eu]);
 }
 
-function peopleLimit(people: PeopleFigures): number {
-  return roundedLimit(people.rows.map(row => row.perHundred));
-}
-
-// Le larghezze delle barre, per nome di data-lead-width.
+// Le larghezze dei disegni, per nome di data-lead-width.
 export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const weight = weightFigures(data);
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
   if (weight === null || mix === null || people === null || funding === null) return null;
-  const [italy = 0, eu = 0] = barWidths([weight.italy, weight.eu], weightLimit(weight));
-  const widths: Record<string, string> = { "pens-weight-it": widthStyle(italy), "pens-weight-eu": widthStyle(eu) };
-  // Solo i valori pubblicati consumano una parte del totale. Per una categoria mancante
-  // la riga principale viene nascosta e la nota spiega la mancanza; nessuno zero entra nei dati o nella somma.
-  const published = SPENDING_CATEGORIES.flatMap(category => {
-    const value = mix.values[category];
-    return value === null ? [] : [{ category, value }];
-  });
-  const mixRows = waterfallRows(
-    mix.total,
-    published.map(item => item.value),
-    mix.total
-  );
-  widths["pens-mix-total"] = widthStyle(mixRows[0]?.width ?? 0);
-  SPENDING_CATEGORIES.forEach((category, index) => {
-    const position = published.findIndex(item => item.category === category);
-    const row = position < 0 ? undefined : mixRows[position + 1];
-    widths[`pens-mix-${String(index + 1)}`] = widthStyle(row?.width ?? 0);
-    widths[`pens-mix-gap-${String(index + 1)}`] = widthStyle(row?.offset ?? 0);
-  });
-  barWidths(
-    people.rows.map(row => row.perHundred),
-    peopleLimit(people)
-  ).forEach((width, index) => {
-    widths[`pens-people-${String(index + 1)}`] = widthStyle(width);
-  });
+  // Domanda 1: i due punti sulla stessa scala da zero, e il tratto fra i due. Il tratto comincia dove
+  // sta il punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia
+  // con i due punti.
+  const strip = dotStrip(weight.italy, weight.eu, weightLimit(weight));
+  const widths: Record<string, string> = {
+    "pens-weight-eu": widthStyle(strip.reference),
+    "pens-weight-gap-start": widthStyle(strip.gapStart),
+    "pens-weight-gap": widthStyle(strip.gap)
+  };
+  // Domanda 3: una barra per parte sulla scala da 0 a 100 euro di pensioni, lunga quanto le sue monete
+  // (gli euro ogni 100), senza minimo: 0,6 € resta 0,6 €. Una parte che non c'è vale zero.
+  const piles = mixPiles(mix);
+  if (piles === null) return null;
+  for (let index = 0; index < MIX_PILES; index += 1) {
+    const pile = piles[index];
+    const fill = pile === undefined ? "0%" : scaleBarWidth(pile.coins, 100);
+    if (fill === null) return null;
+    widths[`pens-mix-${String(index + 1)}-fill`] = fill;
+  }
+  // Domanda 4: una barra per paese sulla scala da 0 a 100 persone che lavorano.
+  for (const [index, row] of people.rows.entries()) {
+    const fill = scaleBarWidth(row.perHundred, 100);
+    if (fill === null) return null;
+    widths[`pens-people-${String(index + 1)}-fill`] = fill;
+  }
   const fundingRows = waterfallRows(
     funding.total,
     FUNDING_SOURCES.map(source => funding.values[source]),
@@ -514,21 +566,21 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   return widths;
 }
 
-// Le classi delle barre del confronto fra paesi, per nome di data-lead-class: l'Italia in primario (la
-// risposta), gli altri paesi in grigio. Dove sta ogni riga lo dice lo snapshot.
+// Le classi che dipendono dai dati, per nome di data-lead-class: il blocco dell'Italia in primario (la
+// risposta) e gli altri paesi in grigio; le parti, la più grande in primario, nascoste se non ci sono.
 export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
+  const weight = weightFigures(data);
   const people = peopleFigures(data);
-  if (people === null) return null;
-  const classes: Record<string, string> = {};
-  people.rows.forEach((row, index) => {
-    classes[`pens-people-${String(index + 1)}`] = `bar-row-bar ${row.geo === "IT" ? "is-answer" : "is-context"}`;
-  });
   const mix = mixFigures(data);
-  if (mix !== null)
-    SPENDING_CATEGORIES.forEach((category, index) => {
-      classes[`pens-mix-row-${String(index + 1)}`] = `bar-row bar-row-static${mix.values[category] === null ? " is-missing-row" : ""}`;
-      classes[`pens-mix-track-${String(index + 1)}`] = `bar-row-track waterfall-track${mix.values[category] === null ? " is-missing" : ""}`;
-    });
+  const piles = mix === null ? null : mixPiles(mix);
+  if (weight === null || people === null || piles === null) return null;
+  // La barra dell'Italia resta piena, con la linea tratteggiata dove finisce quella dell'UE (.has-marks).
+  const classes: Record<string, string> = { "pens-weight-strip": `${pairBarsClass(weight.italy, weight.eu)} has-marks` };
+  people.rows.forEach((row, index) => {
+    classes[`pens-people-${String(index + 1)}`] = row.geo === "IT" ? "scale-bar is-answer" : "scale-bar";
+  });
+  for (let index = 0; index < MIX_PILES; index += 1)
+    classes[`pens-mix-${String(index + 1)}`] = piles[index] === undefined ? "scale-bar is-missing-row" : `scale-bar${index === 0 ? " is-answer" : ""}`;
   return classes;
 }
 

@@ -1,10 +1,11 @@
-// /regioni sul modello A2 (CLAUDE.md, «Il modello A2»): «Quali territori versano più di quanto
-// ricevono?» risposto con il residuo per abitante dei 21 territori dei Conti Pubblici Territoriali,
-// poi due domande che seguono il territorio scelto: entrate e spese per abitante, e la storia del
-// residuo (consegna in docs/design/developer-handoff, «Regioni»). Frasi, cifre e larghezze delle barre
-// escono da qui: le scrive nell'HTML scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati
-// e a ogni scelta del territorio (src/site/regioni-page.ts), e test/territorial-accounts.test.ts
-// controlla che dicano quello che dice lo snapshot, territorio per territorio. Foglia senza DOM.
+// /regioni su «Il dato parla da sé» (CLAUDE.md): «Quali territori versano più di quanto ricevono?»
+// risposto con quanti dei 21 territori dei Conti Pubblici Territoriali hanno le entrate sopra le spese,
+// su una fila di 21 quadratini in ordine di residuo per abitante; poi due domande che seguono il
+// territorio scelto: entrate e spese per abitante come due punti su una scala, e la storia del residuo
+// su una linea. Frasi, cifre, larghezze e classi escono da qui: le scrive nell'HTML
+// scripts/build-leads.ts, le riscrive il browser all'arrivo dei dati e a ogni scelta del territorio
+// (src/site/regioni-page.ts), e test/territorial-accounts.test.ts controlla che dicano quello che dice
+// lo snapshot, territorio per territorio. Foglia senza DOM.
 //
 // Due fonti, una per grandezza: entrate, spese e interessi del settore PA consolidato dai CPT (milioni
 // di euro correnti, come pubblicati), abitanti al 1° gennaio da Eurostat (demo_r_d2jan, NUTS 2: Trento e
@@ -18,8 +19,10 @@
 // residuo non misura quanto pagano e ricevono i residenti, i trasferimenti fra regioni o la qualità dei
 // servizi: la pagina lo dice fuori dai dettagli.
 
-import { barWidths, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -151,11 +154,6 @@ export function componentLimit(accounts: TerritorialAccountsSnapshot, year: numb
   return roundedLimit(rankPerHead(accounts, year).flatMap(row => [row.revenue, row.spending]));
 }
 
-// La scala simmetrica della classifica.
-export function rankingLimit(rows: readonly PerHeadRow[]): number {
-  return symmetricLimit(rows.map(row => row.residual));
-}
-
 // --- Le parole ---------------------------------------------------------------------------------------
 
 interface Words {
@@ -163,10 +161,10 @@ interface Words {
   readonly million: NumberFormat;
   // «+6.966», «−4.213», «0»: un residuo con il segno sempre scritto.
   readonly signed: (value: number) => string;
-  // «6.966 euro», «−4.213 euro»: un residuo dentro una frase.
-  readonly euros: (value: number) => string;
-  // «+6.966 €»: la cifra della risposta.
+  // «+6.966 €»: il residuo con il segno, sul grafico e nel confronto fra due anni.
   readonly figure: (value: number) => string;
+  // «6.966 €»: una cifra senza segno, quando le parole accanto dicono già da che parte sta.
+  readonly amount: (value: number) => string;
 }
 
 function words(t: Translate, locale: string): Words {
@@ -176,8 +174,8 @@ function words(t: Translate, locale: string): Words {
     integer,
     million: numberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
     signed: value => `${sign(value)}${integer.format(Math.abs(value))}`,
-    euros: value => t`${value < 0 ? MINUS : ""}${integer.format(Math.abs(value))}\u00a0euro`,
-    figure: value => t`${sign(value)}${integer.format(Math.abs(value))}\u00a0€`
+    figure: value => t`${sign(value)}${integer.format(Math.abs(value))}\u00a0€`,
+    amount: value => t`${integer.format(Math.abs(value))}\u00a0€`
   };
 }
 
@@ -187,7 +185,7 @@ export function euroFigure(t: Translate, locale: string, value: number): string 
   return words(t, locale).figure(value);
 }
 
-// Quanti territori hanno un residuo positivo, negativo o nullo, per la frase d'apertura e la nota
+// Quanti territori hanno le entrate sopra le spese, sotto o pari, per la frase d'apertura e la risposta
 // della prima domanda.
 interface Balance {
   readonly above: number;
@@ -201,60 +199,80 @@ function balance(rows: readonly PerHeadRow[]): Balance {
   return { above, below, even: rows.length - above - below };
 }
 
-function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[]): Record<string, string> {
-  const top = must(rows[0], "primo territorio della classifica");
-  const bottom = must(rows.at(-1), "ultimo territorio della classifica");
-  const limit = rankingLimit(rows);
-  const count = balance(rows);
-  const answer =
-    count.above === 1
-      ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche attribuite superano le spese senza interessi.`
-      : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche attribuite superano le spese senza interessi.`;
-  const below = count.below === 1 ? t`In un territorio il residuo è negativo` : t`In ${count.below} territori il residuo è negativo`;
-  const even = count.even === 0 ? "" : count.even === 1 ? t`, in uno è zero` : t`, in ${count.even} è zero`;
-  const texts: Record<string, string> = {
-    "regions-lead": t`${answer} Il residuo per abitante, calcolo del portale, va da ${w.euros(top.residual)} (${top.name}) a ${w.euros(bottom.residual)} (${bottom.name}).`,
-    "regions-rank-label": t`Residuo per abitante più alto, ${top.name}, ${year}`,
-    "regions-rank-value": w.figure(top.residual),
-    "regions-rank-note": t`Il più basso: ${bottom.name}, ${w.euros(bottom.residual)}. ${below}${even}: lì le spese senza interessi superano le entrate attribuite.`,
-    "regions-rank-title": t`Residuo per abitante, tutti i ${rows.length} territori, ${year}, euro`,
-    "regions-rank-scale-low": `${MINUS}${w.integer.format(limit)}`,
-    "regions-rank-scale-high": `+${w.integer.format(limit)}`
-  };
-  rows.forEach((row, index) => {
-    texts[`regions-rank-${String(index + 1)}-name`] = row.name;
-    texts[`regions-rank-${String(index + 1)}-value`] = w.signed(row.residual);
-  });
-  return texts;
+// Il nome di un territorio nella classifica, dove la riga è stretta: le due province autonome con il nome
+// della città; il nome ufficiale resta nella tabella dei dettagli.
+export function shortName(t: Translate, name: string): string {
+  const province = /^Provincia Autonoma di (.+)$/.exec(name)?.[1];
+  return province === undefined ? name : t`Prov. ${province}`;
 }
 
+// La prima domanda: in quanti territori le entrate superano le spese, e la classifica dei 21 territori
+// per residuo per abitante, una riga per territorio con il suo nome e la sua cifra con il segno
+// (.rank-bars.is-signed, src/site/rank-bars.ts).
+function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[], chosen: PerHeadRow): Record<string, string> {
+  const count = balance(rows);
+  return {
+    "regions-lead":
+      count.above === 1
+        ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`
+        : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese pubbliche.`,
+    "regions-rank-axis": t`Entrate meno spese, euro per abitante, ${year}`,
+    "regions-rank-pick": t`In blu ${chosen.name}, il territorio della domanda 2.`,
+    ...Object.fromEntries(
+      rows.flatMap((row, index) => [
+        [`regions-rank-name-${String(index + 1)}`, shortName(t, row.name)],
+        [`regions-rank-value-${String(index + 1)}`, w.figure(row.residual)]
+      ])
+    )
+  };
+}
+
+// La seconda domanda: per il territorio scelto, di quanto le entrate per abitante superano le spese (o le
+// spese le entrate), e le due barre sulla scala comune a tutti i territori dell'anno, con la differenza
+// come ultimo pezzo della barra delle entrate, piena quando le entrate sono più alte e tratteggiata quando
+// sono più basse (.scale-bars.is-pair). La differenza è il residuo, arrotondato a parte: può scostarsi di 1
+// euro dalla sottrazione delle due cifre, e i dettagli lo dicono.
 function territoryTexts(t: Translate, w: Words, accounts: TerritorialAccountsSnapshot, row: PerHeadRow): Record<string, string> {
   const limit = componentLimit(accounts, row.year);
-  const difference = row.revenue - row.spending;
   return {
-    "regions-territory-label": t`Residuo per abitante, ${row.name}, ${row.year}`,
-    "regions-territory-value": w.figure(row.residual),
-    "regions-territory-note":
-      difference === row.residual
-        ? t`${row.name}, ${row.year}: i CPT attribuiscono ${w.euros(row.revenue)} di entrate e ${w.euros(row.spending)} di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale.`
-        : t`${row.name}, ${row.year}: i CPT attribuiscono ${w.euros(row.revenue)} di entrate e ${w.euros(row.spending)} di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale e arrotondata a parte: per questo si scosta di 1 euro dalla sottrazione delle due cifre.`,
-    "regions-territory-title": t`Entrate e spese per abitante, ${row.name}, ${row.year}, euro`,
-    "regions-territory-revenue": w.integer.format(row.revenue),
-    "regions-territory-spending": w.integer.format(row.spending),
-    "regions-territory-scale-high": t`${w.integer.format(limit)}\u00a0€`
+    "regions-territory-label":
+      row.residual > 0
+        ? t`${row.name}, ${row.year}: per ogni abitante, entrate più alte delle spese di`
+        : row.residual < 0
+          ? t`${row.name}, ${row.year}: per ogni abitante, spese più alte delle entrate di`
+          : t`${row.name}, ${row.year}: per ogni abitante, entrate e spese`,
+    "regions-territory-value": row.residual === 0 ? t`pari` : w.amount(row.residual),
+    "regions-territory-revenue": w.amount(row.revenue),
+    "regions-territory-spending": w.amount(row.spending),
+    "regions-territory-gap-value":
+      row.residual > 0 ? t`${w.amount(row.residual)} in più delle spese` : row.residual < 0 ? t`${w.amount(row.residual)} in meno delle spese` : "",
+    "regions-territory-scale-mid": w.integer.format(limit / 2),
+    "regions-territory-scale-high": t`${w.integer.format(limit)}\u00a0€`,
+    "regions-territory-axis": t`Euro per abitante, ${row.year}: la stessa scala per tutti i territori`
   };
 }
 
+// La terza domanda: il primo e l'ultimo anno della storia del territorio scelto. Se nei due anni le entrate
+// superano le spese, le parole lo dicono e le cifre vanno senza segno. Altrimenti la risposta porta i
+// segni, come il disegno: una cifra senza segno accanto a una linea sotto lo zero fermava i lettori. Se
+// in qualche anno la linea scende sotto lo zero, una riga sopra il disegno dice che cosa vuol dire;
+// altrimenti la riga resta vuota.
 function historyTexts(t: Translate, w: Words, history: readonly PerHeadRow[]): Record<string, string> {
   const first = must(history[0], "primo anno della storia");
   const last = must(history.at(-1), "ultimo anno della storia");
-  const highest = history.reduce((best, row) => (row.residual > best.residual ? row : best), first);
-  const lowest = history.reduce((best, row) => (row.residual < best.residual ? row : best), first);
+  const span = t`dal ${first.year} al ${last.year}`;
+  const mark = (value: number): string => (value > 0 ? "+" : value < 0 ? MINUS : "");
+  const key = history.some(row => row.residual < 0) ? t`Sotto lo zero: spese più alte delle entrate.` : "";
+  if (first.residual >= 0 && last.residual >= 0)
+    return {
+      "regions-history-key": key,
+      "regions-history-label": t`${last.name}, per abitante: entrate più alte delle spese, ${span}`,
+      "regions-history-value": t`Da ${w.integer.format(first.residual)} a ${w.integer.format(last.residual)}\u00a0€`
+    };
   return {
-    "regions-history-label": t`Residuo per abitante, ${last.name}, ${last.year}`,
-    "regions-history-value": w.figure(last.residual),
-    "regions-history-note": t`Nel ${first.year} era ${w.euros(first.residual)}. Dal ${first.year} al ${last.year} il valore più alto è del ${highest.year} (${w.euros(highest.residual)}), il più basso del ${lowest.year} (${w.euros(lowest.residual)}). Euro correnti, non rivalutati per l’inflazione.`,
-    "regions-history-title": t`Residuo per abitante, ${last.name}, dal ${first.year} al ${last.year}, euro correnti`
+    "regions-history-key": key,
+    "regions-history-label": t`${last.name}, per abitante: entrate meno spese, ${span}`,
+    "regions-history-value": t`Da ${mark(first.residual)}${w.integer.format(Math.abs(first.residual))} a ${mark(last.residual)}${w.integer.format(Math.abs(last.residual))}\u00a0€`
   };
 }
 
@@ -274,28 +292,44 @@ export function regionsTexts(
   const history = territoryHistory(accounts, code);
   if (row === undefined || !history.length) return null;
   const w = words(t, locale);
-  return { ...rankingTexts(t, w, year, rows), ...territoryTexts(t, w, accounts, row), ...historyTexts(t, w, history) };
+  return { ...rankingTexts(t, w, year, rows, row), ...territoryTexts(t, w, accounts, row), ...historyTexts(t, w, history) };
 }
 
-// Le larghezze delle barre, per nome di data-lead-width: la classifica sulla sua scala simmetrica, le
-// due componenti sulla scala comune a tutti i territori dell'anno.
+// Le larghezze, per nome di data-lead-width: le barre della classifica dei territori attorno allo zero
+// («regions-rank-…», src/site/rank-bars.ts) e le due barre del territorio scelto sulla scala comune a
+// tutti i territori dell'anno: la più corta intera, la differenza come ultimo pezzo della barra delle
+// entrate.
 export function regionsWidths(accounts: TerritorialAccountsSnapshot, asked: string = DEFAULT_TERRITORY): Readonly<Record<string, string>> | null {
   const year = latestYear(accounts);
   if (year === null) return null;
   const rows = rankPerHead(accounts, year);
   const row = rows.find(item => item.code === territoryCode(accounts, asked));
-  if (row === undefined) return null;
-  const limit = rankingLimit(rows);
-  const widths: Record<string, string> = {};
+  const bars = rankBars(rows.map(item => item.residual));
+  if (row === undefined || bars === null) return null;
+  const strip = dotStrip(row.revenue, row.spending, componentLimit(accounts, year));
+  return {
+    ...rankBarWidths("regions-rank", bars),
+    "regions-territory-gap-start": widthStyle(strip.gapStart),
+    "regions-territory-gap": widthStyle(strip.gap),
+    "regions-territory-reference": widthStyle(strip.reference)
+  };
+}
+
+// Le classi che dipendono dai dati, per nome di data-lead-class: nella classifica la riga del territorio
+// scelto in primario e le barre sotto lo zero a sinistra; le due barre del territorio, con la differenza
+// piena o tratteggiata secondo da che parte stanno le entrate.
+export function regionsClasses(accounts: TerritorialAccountsSnapshot, asked: string = DEFAULT_TERRITORY): Readonly<Record<string, string>> | null {
+  const year = latestYear(accounts);
+  if (year === null) return null;
+  const code = territoryCode(accounts, asked);
+  const rows = rankPerHead(accounts, year);
+  const chosen = rows.find(item => item.code === code);
+  if (chosen === undefined) return null;
+  const classes: Record<string, string> = { "regions-territory-strip": pairBarsClass(chosen.revenue, chosen.spending) };
   rows.forEach((item, index) => {
-    const half = halfWidths(item.residual, limit);
-    widths[`regions-rank-${String(index + 1)}-negative`] = widthStyle(half.negative);
-    widths[`regions-rank-${String(index + 1)}-positive`] = widthStyle(half.positive);
+    classes[`regions-rank-row-${String(index + 1)}`] = rankBarClass(item.residual, item.code === code);
   });
-  const [revenue = 0, spending = 0] = barWidths([row.revenue, row.spending], componentLimit(accounts, year));
-  widths["regions-territory-revenue"] = widthStyle(revenue);
-  widths["regions-territory-spending"] = widthStyle(spending);
-  return widths;
+  return classes;
 }
 
 // --- Le tabelle e i file dei dettagli --------------------------------------------------------------

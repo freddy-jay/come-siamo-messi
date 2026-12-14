@@ -160,7 +160,7 @@ function glossaryBodies(t: Translate, locale: string): Readonly<Record<GlossaryI
       group: "bilancio",
       term: t`Accertato`,
       official: "accertamenti",
-      definition: t`Il primo passo di un’entrata: lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto. È il diritto a incassare maturato nell’anno, non ancora l’incasso, e può superare la previsione.`,
+      definition: t`Lo Stato stabilisce che una somma gli è dovuta, da chi e per quanto: da quel momento ha il diritto di incassarla, ma non l’ha ancora incassata. La cifra può essere più alta di quella prevista nel bilancio.`,
       pages: ["/previsto-e-speso"],
       source: rgsSource("accertamento"),
       example: null
@@ -396,14 +396,9 @@ export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[])
   const examples = entries.filter(entry => entry.example !== null).length;
   const words =
     count === 1
-      ? t`Prima una parola in tre domande, poi la ${count} parola del sito: definizione, pagine dove la usiamo e fonte ufficiale.`
-      : t`Prima una parola in tre domande, poi tutte le ${count} parole del sito: definizione, pagine dove le usiamo e fonte ufficiale.`;
-  const withExamples =
-    examples === 0
-      ? ""
-      : examples === 1
-        ? ` ${t`Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`
-        : ` ${t`Per ${examples} c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.`}`;
+      ? t`Sotto, la ${count} parola del sito, con le pagine dove la usiamo e la fonte.`
+      : t`Sotto, tutte le ${count} parole del sito, con le pagine dove le usiamo e la fonte.`;
+  const withExamples = examples === 0 ? "" : examples === 1 ? ` ${t`Una ha un esempio da toccare.`}` : ` ${t`${examples} hanno un esempio da toccare.`}`;
   return escapeHtml(`${words}${withExamples}`);
 }
 
@@ -412,7 +407,7 @@ export function vocabularyCount(t: Translate, entries: readonly GlossaryEntry[])
 export function vocabularyIndex(t: Translate, locale: string): string {
   const entries = glossaryEntries(t, locale);
   const count = entries.length;
-  return `<details class="page-detail"><summary>${escapeHtml(t`Indice delle ${count} parole`)}</summary><nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${glossaryGroups(
+  return `<details class="page-detail" id="indice"><summary>${escapeHtml(t`Indice delle ${count} parole`)}</summary><nav class="vocabulary-index" aria-label="${escapeHtml(t`Indice delle parole`)}">${glossaryGroups(
     t
   )
     .map(
@@ -530,7 +525,42 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     root.querySelectorAll(".vocabulary-entry.is-target").forEach(node => {
       node.classList.remove("is-target");
     });
+    openIndexFor(window.location.hash);
   });
+
+  // «Indice delle parole» in fondo allo schermo (la pillola che resta mentre si scorrono le voci)
+  // porta a #indice: l'indice si apre, così la parola dopo è a un tocco.
+  const openIndexFor = (hash: string): void => {
+    if (hash !== "#indice") return;
+    const index = document.getElementById("indice");
+    if (index instanceof HTMLDetailsElement) index.open = true;
+  };
+  openIndexFor(window.location.hash);
+  document.addEventListener("click", event => {
+    const link = event.target instanceof Element ? event.target.closest('a[href="#indice"]') : null;
+    if (link) openIndexFor("#indice");
+  });
+
+  // Chi arriva da una parola sottolineata di un'altra pagina torna al grafico da cui è partito: sotto la
+  // voce, «Torna a Pensioni», che riporta indietro nella cronologia (la pagina ritrova lo scorrimento e la
+  // scheda aperta). Solo da una pagina del sito, nella lingua della pagina, e solo sulla voce richiesta.
+  if (target && root.contains(target) && target.classList.contains("vocabulary-entry")) {
+    const from = sameSiteReferrer(document.referrer);
+    if (from !== null && from.path !== "/vocabolario") {
+      const page = options.pages.find(item => item.href === from.path || (from.path === "/" && item.href === "/#conti"));
+      const label = page ? t`Torna a ${page.label}` : t`Torna alla pagina di prima`;
+      const back = document.createElement("p");
+      back.className = "vocabulary-back";
+      back.innerHTML = `<a href="${escapeHtml(from.href)}">← ${escapeHtml(label)}</a>`;
+      back.addEventListener("click", event => {
+        if (window.history.length > 1) {
+          event.preventDefault();
+          window.history.back();
+        }
+      });
+      target.append(back);
+    }
+  }
 
   // Gli esempi aperti: il disegno di ciascuno, dopo che i suoi dati sono arrivati. Vive qui
   // dentro, non a livello di modulo: è lo stato di questa pagina montata, non del file.
@@ -605,6 +635,19 @@ export function mountVocabulary(root: HTMLElement, options: VocabularyOptions): 
     must(panel.querySelector("[data-range-value]"), "valore del cursore").textContent = output.valueText;
     input.setAttribute("aria-valuetext", output.valueText);
   });
+}
+
+// La pagina del sito da cui si è arrivati, senza il prefisso della lingua: null se si arriva da fuori.
+function sameSiteReferrer(referrer: string): { readonly href: string; readonly path: string } | null {
+  if (referrer === "") return null;
+  try {
+    const url = new URL(referrer);
+    if (url.origin !== window.location.origin) return null;
+    const path = url.pathname.replace(/\.html$/, "").replace(/^\/en(?=\/|$)/, "") || "/";
+    return { href: url.pathname + url.search, path };
+  } catch {
+    return null;
+  }
 }
 
 const EXAMPLE_IDS = ["inflation", "irpef", "median", "collection"] as const satisfies readonly GlossaryExampleId[];

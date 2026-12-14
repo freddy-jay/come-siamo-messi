@@ -1,6 +1,8 @@
 // Scrive le voci del vocabolario dentro public/vocabolario.html e public/en/vocabolario.html, con
 // quello che nell'apertura A2 viene dal registro: la frase con i conteggi, l'indice delle parole e
-// la definizione della prima domanda. Il resto dell'apertura e delle tre domande è HTML statico.
+// la definizione della prima domanda. Il resto dell'apertura e delle tre domande è HTML statico,
+// tranne i numeri della seconda domanda (riscosso ogni 100 euro accertati), che scrive
+// scripts/build-leads.ts da execution.json.
 //
 // Le voci sono testo del portale e non dipendono da nessuno snapshot: se le disegnasse il
 // JavaScript, la pagina arriverebbe vuota, con il piè di pagina a metà schermo, e salterebbe di

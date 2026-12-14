@@ -46,10 +46,15 @@
 !/public/budget-totals.js
 !/public/chart-notes.js
 !/public/chart-theme.js
+!/public/class-position.js
+!/public/coin-piles.js
 !/public/context.js
 !/public/errors.js
+!/public/lead-writer.js
 !/public/page-start.js
 !/public/home-page.js
+!/public/budget-flow.js
+!/public/budget-sankey.js
 !/public/budget-items.js
 !/public/debt-model.js
 !/public/debt-page.js
@@ -57,6 +62,7 @@
 !/public/growth-page.js
 !/public/labour-model.js
 !/public/labour-page.js
+!/public/people-rows.js
 !/public/tax-burden-model.js
 !/public/tax-burden-page.js
 !/public/taxes-model.js
@@ -65,6 +71,12 @@
 !/public/answer-bars.js
 !/public/series-break.js
 !/public/leads.js
+!/public/scale-bars.js
+!/public/gap-columns.js
+!/public/rank-bars.js
+!/public/rank-columns.js
+!/public/treemap.js
+!/public/unit-grid.js
 !/public/types.js
 !/public/breakdown.js
 !/public/wealth-model.js
@@ -137,6 +149,7 @@
 !/public/pensioni.html
 !/public/pensions-model.js
 !/public/pensions-page.js
+!/public/reveal.js
 !/public/previsto-e-speso.html
 !/public/redditi.html
 !/public/ricchezza.html

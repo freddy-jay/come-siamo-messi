@@ -521,6 +521,10 @@ export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
         renderCatalog(ctx, { resetVisible: true });
         renderAtlas(ctx);
         bindCatalog(ctx, loaders.full);
+        // Arrivati con #catalogo o #atlante, la pagina era già scesa all'ancora prima che le schede
+        // arrivassero e la spingessero più giù: ci si torna, ora che il contenuto sopra è al suo posto.
+        const anchor = window.location.hash === "#atlante" ? atlas : window.location.hash === "#catalogo" ? outer : null;
+        if (anchor?.open) anchor.scrollIntoView({ block: "start" });
       },
       () => {
         // Si può riprovare richiudendo e riaprendo il dettaglio: la richiesta riparte.
@@ -534,18 +538,24 @@ export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
   outer.addEventListener("toggle", () => {
     if (outer.open) load();
   });
+  // Una riga di «Pagina per pagina» (#fonte-<pagina>, dalla tabella pagine × fonti in cima) si apre
+  // quando la si raggiunge: chi tocca «Pensioni» vede subito i dataset e il file della pagina.
   const openFor = (hash: string): void => {
     if (hash === "#atlante") {
       outer.open = true;
       atlas.open = true;
     } else if (hash === "#catalogo") outer.open = true;
+    else if (hash.startsWith("#fonte-")) {
+      const row = document.getElementById(hash.slice(1));
+      if (row instanceof HTMLDetailsElement && row.classList.contains("sources-page")) row.open = true;
+    }
   };
   openFor(window.location.hash);
   window.addEventListener("hashchange", () => {
     openFor(window.location.hash);
   });
   document.addEventListener("click", event => {
-    const link = event.target instanceof Element ? event.target.closest('a[href$="#atlante"], a[href$="#catalogo"]') : null;
+    const link = event.target instanceof Element ? event.target.closest('a[href$="#atlante"], a[href$="#catalogo"], a[href^="#fonte-"]') : null;
     if (link) openFor(new URL(link.getAttribute("href") ?? "", window.location.href).hash);
   });
   if (outer.open) load();

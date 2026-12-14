@@ -5,9 +5,11 @@ import {
   acceptSceneUrl,
   cardToScrollTo,
   readChartCompare,
+  readChartYear,
   readSceneUrl,
   writeCardUrl,
   writeChartCompare,
+  writeChartYear,
   writeSceneUrl,
   writeValueModeUrl,
   type PageCards,
@@ -152,4 +154,22 @@ void test("il comando «Come pubblicato / Rivalutato» passa dallo stesso punto 
   const apply = /function applyValueMode\([\s\S]*?\n\}/.exec(source)?.[0];
   assert.ok(apply, "applyValueMode non si trova più in src/site/app.ts");
   assert.match(apply, /writeValueModeUrl\(url\.searchParams, mode\)/);
+});
+
+void test("l'anno scelto su un grafico va nell'URL con la chiave del grafico, e solo se non è l'ultimo", () => {
+  const years = [2020, 2021, 2022, 2023, 2024];
+  const params = new URLSearchParams("da.debito=2020&a.debito=2022");
+  writeChartYear(params, "debito", years, 2022);
+  assert.equal(params.get("anno.debito"), "2022");
+  assert.equal(params.get("da.debito"), "2020", "il confronto resta");
+  assert.equal(readChartYear(params, "debito", years), 2022);
+  writeChartYear(params, "debito", years, 2024);
+  assert.equal(params.has("anno.debito"), false, "l'ultimo anno è quello con cui la pagina si apre: non si scrive");
+  writeChartYear(params, "debito", years, null);
+  assert.equal(params.has("anno.debito"), false);
+  writeChartYear(params, "debito", years, 1999);
+  assert.equal(params.has("anno.debito"), false, "un anno che la serie non ha non si scrive");
+  assert.equal(readChartYear(new URLSearchParams("anno.debito=1999"), "debito", years), null, "né si legge");
+  assert.equal(readChartYear(new URLSearchParams("anno.debito=22"), "debito", years), null);
+  assert.equal(readChartYear(new URLSearchParams("anno=2022"), "debito", years), null, "?anno= senza chiave è della pagina, non del grafico");
 });

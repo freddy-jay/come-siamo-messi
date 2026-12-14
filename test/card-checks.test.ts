@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { deadSpace, figureTokens, largestGap, repeatedFigures, type Box, type CardGeometry } from "../scripts/card-checks.ts";
+import { deadSpace, detailsGap, drawingFill, figureTokens, largestGap, repeatedFigures, type Box, type CardGeometry } from "../scripts/card-checks.ts";
 
 // La scheda del finanziamento delle pensioni com'era a 1440 px: colonna del testo a sinistra
 // (0-400), colonna del grafico a destra (450-1300) con grafico, legenda e riquadro in alto e
@@ -84,10 +84,85 @@ void test("anni, numeri nudi e percentuali intere che nominano un gruppo non son
   assert.deepEqual(figureTokens("il 10% più ricco, oltre il 40% del reddito, 7100 €"), []);
 });
 
+void test("i limiti di una fascia nominano un gruppo e non sono cifre; la cifra che li segue sì", () => {
+  assert.deepEqual(figureTokens("Oltre 50.000 €: 44,8 € di IRPEF"), ["44,8 €"]);
+  assert.deepEqual(figureTokens("Fino a 20.000 € · 35.000–50.000 €"), []);
+  assert.deepEqual(figureTokens("Over €50,000: €44.8 of IRPEF"), ["€44.8"]);
+  assert.deepEqual(figureTokens("Controllo 50.000 € ricevuti"), ["50.000 €"]);
+});
+
 void test("una cifra mostrata tre volte nella stessa scheda è segnalata, due volte no, con o senza spazi", () => {
   const blocks = ["319,3 mld € · 47,6%", "Contributi", "319,3 mld€ · 47,6%", "Contributi · 319,3 mld €", "Contributi 47,6%", "670,3 mld €", "670,3 mld €"];
   assert.deepEqual(repeatedFigures("article.analysis-playground", blocks), [
     { card: "article.analysis-playground", figure: "319,3 mld €", count: 3 },
     { card: "article.analysis-playground", figure: "47,6%", count: 3 }
   ]);
+});
+
+// /ricchezza, domanda 3, com'era a 1440 px: le tre pile larghe 640 px in una scheda di 1222, con la
+// risposta sopra (SITO-95). Accanto alla risposta (.is-beside) lo stesso disegno riempie la sua colonna.
+const PILES_CARD: Readonly<CardGeometry> = {
+  label: "article.analysis-card.step-card",
+  box: box(0, 700, 0, 1286),
+  innerTop: 24,
+  innerBottom: 700,
+  columns: [],
+  blocks: [],
+  content: [box(30, 120, 32, 400), box(160, 600, 32, 672), box(640, 680, 32, 220)]
+};
+
+void test("un disegno che dal computer riempie metà del suo posto non passa; accanto alla risposta sì", () => {
+  const narrow = drawingFill(PILES_CARD, 1222, {
+    label: "ol.coin-stacks",
+    box: box(160, 600, 32, 672),
+    extentLeft: 32,
+    extentRight: 672,
+    slotLeft: 32,
+    slotRight: 1254
+  });
+  assert.equal(narrow?.ok, false);
+  assert.equal(Math.round(narrow.share * 100), 52);
+  const beside: CardGeometry = { ...PILES_CARD, content: [box(300, 360, 32, 400), box(30, 600, 560, 1254)] };
+  const filled = drawingFill(beside, 1222, {
+    label: "ol.coin-stacks",
+    box: box(30, 600, 560, 1254),
+    extentLeft: 560,
+    extentRight: 1254,
+    slotLeft: 560,
+    slotRight: 1254
+  });
+  assert.equal(filled?.ok, true);
+});
+
+void test("la legenda accanto al disegno conta; il testo sopra no; sul telefono non si misura", () => {
+  const withKey: CardGeometry = { ...PILES_CARD, content: [box(30, 60, 32, 1254), box(160, 600, 32, 700), box(200, 400, 760, 1200)] };
+  assert.equal(
+    drawingFill(withKey, 1222, { label: "div.crowd-figure", box: box(160, 600, 32, 700), extentLeft: 32, extentRight: 700, slotLeft: 32, slotRight: 1254 })?.ok,
+    true
+  );
+  const textAbove: CardGeometry = { ...PILES_CARD, content: [box(30, 60, 32, 1254), box(160, 600, 32, 600)] };
+  assert.equal(
+    drawingFill(textAbove, 1222, { label: "ol.coin-stacks", box: box(160, 600, 32, 600), extentLeft: 32, extentRight: 600, slotLeft: 32, slotRight: 1254 })?.ok,
+    false
+  );
+  assert.equal(
+    drawingFill(PILES_CARD, 358, { label: "ol.coin-stacks", box: box(160, 600, 16, 300), extentLeft: 16, extentRight: 300, slotLeft: 16, slotRight: 374 }),
+    null
+  );
+});
+
+void test("i quadratini attaccati alla riga dei dettagli non passano, con 24 px sì (SITO-96)", () => {
+  const card: CardGeometry = { ...PILES_CARD, content: [box(30, 120, 32, 400), box(279, 321, 32, 600), box(331, 351, 50, 250)] };
+  assert.deepEqual(detailsGap(card, 321), { card: card.label, gap: 0, ok: false });
+  const spaced: CardGeometry = { ...card, content: [box(30, 120, 32, 400), box(279, 321, 32, 600), box(355, 375, 50, 250)] };
+  assert.deepEqual(detailsGap(spaced, 345), { card: card.label, gap: 24, ok: true });
+  const overlapping: CardGeometry = { ...card, content: [box(279, 322, 32, 600)] };
+  assert.equal(detailsGap(overlapping, 321)?.gap, -1);
+  assert.equal(detailsGap(card, null), null);
+});
+
+void test("il binario di una barra conta anche se ha figli: una barra corta su un binario largo riempie il posto", () => {
+  const bars: CardGeometry = { ...PILES_CARD, content: [box(160, 200, 32, 600)] };
+  const track = { label: "ol.scale-bars", box: box(160, 200, 32, 1254), extentLeft: 32, extentRight: 1254, slotLeft: 32, slotRight: 1254 };
+  assert.equal(drawingFill(bars, 1222, track)?.ok, true);
 });

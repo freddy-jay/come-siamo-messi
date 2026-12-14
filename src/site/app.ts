@@ -227,6 +227,17 @@ function bindEvents(context: AppContext): void {
     }
     if (target.closest("a")) closeNav();
   });
+  // Su schermo largo un gruppo aperto si chiude quando il fuoco ne esce (Tab oltre l'ultima pagina, o
+  // indietro oltre il pulsante): prima restava aperto sopra il grafico mentre il lettore era già oltre.
+  // Nel pannello del telefono no: lì i gruppi si piegano uno per uno e il pannello si chiude da sé.
+  elements.primaryNav?.addEventListener("focusout", event => {
+    if (must(elements.primaryNav, "#primary-nav").classList.contains("open")) return;
+    const group = event.target instanceof Element ? event.target.closest(".nav-group") : null;
+    const toggle = group?.querySelector(".nav-group-toggle");
+    if (toggle?.getAttribute("aria-expanded") !== "true") return;
+    if (event.relatedTarget instanceof Node && toggle.parentElement?.contains(event.relatedTarget)) return;
+    setNavGroup(toggle, false);
+  });
   // Il pannello esiste solo sotto i 992px: se la finestra si allarga con il menu aperto si chiude,
   // altrimenti la pagina resterebbe bloccata e i gruppi aperti finirebbero nella barra.
   window.matchMedia("(min-width: 992px)").addEventListener("change", event => {
@@ -239,7 +250,10 @@ function bindEvents(context: AppContext): void {
       must(elements.navToggle, ".nav-toggle").focus();
       return;
     }
-    closeGroups()?.focus();
+    // Il fuoco torna sul pulsante del gruppo solo se era dentro il gruppo: chi legge la pagina non
+    // viene riportato in cima.
+    const open = closeGroups();
+    if (open?.parentElement?.contains(document.activeElement)) open.focus();
   });
   document.addEventListener("click", event => {
     const target = mustBe(event.target, Element, "bersaglio del click sulla pagina");
@@ -424,6 +438,8 @@ async function initializeExecution(context: AppContext): Promise<void> {
   const page = createExecutionController(context, await data);
   context.playgrounds.set("execution", page);
   bindEvents(context);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
   page.render();
   restoreExecutionLocation();
   // Il grafico della storia arriva con ECharts: allora la pagina si ridisegna, e la tabella dei valori
@@ -501,6 +517,8 @@ async function initializePensions(context: AppContext): Promise<void> {
     bindEvents(context);
     page.render();
     restorePensionsLocation();
+    // Dopo l'eventuale salto a un'ancora: i disegni fuori dallo schermo aspettano di entrare in vista.
+    page.bind();
     void echartsReady().then(() => {
       page.render();
     });
@@ -562,30 +580,20 @@ async function initializeDebt(context: AppContext): Promise<void> {
 }
 
 // /crescita sul modello A2: frasi, barre e schede dei governi sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della seconda domanda e scrive le
-// tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+// il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli e i file CSV quando arrivano
+// i dati. La pagina non disegna grafici ECharts e non li scarica: se i dati non arrivano, frasi e disegni
+// restano quelli dell'HTML e il riquadro d'errore lo accende initialize().
 async function initializeGrowth(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
-    const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
-    const snapshot = await data;
-    const page = createGrowthController(snapshot);
-    context.playgrounds.set("growth", page);
-    bindEvents(context);
-    page.render();
-    restoreGrowthLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    const chart = document.getElementById("growth-recovery-chart");
-    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
-    throw error;
-  }
+  const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
+  const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
+  const snapshot = await data;
+  const page = createGrowthController(snapshot);
+  context.playgrounds.set("growth", page);
+  bindEvents(context);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
+  page.render();
+  restoreGrowthLocation();
 }
 
 // /lavoro sul modello A2, come /crescita: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
@@ -599,6 +607,8 @@ async function initializeLabour(context: AppContext): Promise<void> {
     const page = createLabourController(snapshot);
     context.playgrounds.set("labour", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreLabourLocation();
     void echartsReady().then(() => {
@@ -618,8 +628,8 @@ async function initializeLabour(context: AppContext): Promise<void> {
 }
 
 // /pressione-fiscale sul modello A2, come /crescita: frasi, barre e schede dei governi sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della storia e
-// scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) scrive le colonne della storia e
+// le tabelle dei dettagli quando arrivano i dati. La pagina non disegna grafici ECharts e non li scarica.
 async function initializeTaxBurden(context: AppContext): Promise<void> {
   try {
     const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
@@ -628,14 +638,13 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
     const page = createTaxBurdenController(snapshot);
     context.playgrounds.set("taxBurden", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreTaxBurdenLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
   } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro delle colonne non aspetta più e
+    // dice che il disegno non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
     const chart = document.getElementById("tax-history-chart");
     if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
@@ -645,8 +654,8 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
 }
 
 // /europa sul modello A2, come /pressione-fiscale: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della storia e scrive le tabelle dei
-// dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts. Il confronto europeo
+// il modulo della pagina (import(), solo qui) scrive le colonne della storia e le tabelle dei dettagli
+// quando arrivano i dati; la pagina non disegna grafici ECharts e non li scarica. Il confronto europeo
 // dentro /debito-pubblico resta di src/site/europe.ts (initializeEuropeDebt).
 async function initializeEurope(context: AppContext): Promise<void> {
   try {
@@ -656,14 +665,13 @@ async function initializeEurope(context: AppContext): Promise<void> {
     const page = createEuropeController(snapshot);
     context.playgrounds.set("europe", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreEuropeLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
   } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro delle colonne non aspetta più e
+    // dice che il disegno non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
     const chart = document.getElementById("europe-history-chart");
     if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
@@ -723,17 +731,18 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
-// /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: frasi, waterfall e barre dei panieri sono già
-// nell'HTML (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo
-// snapshot arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
-// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: le barre sono HTML sui token del foglio.
+// /viaggio-di-un-euro, come /le-mie-tasse: frasi, quadratini e fasce sono già nell'HTML
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo snapshot
+// arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
+// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: i disegni sono HTML sui token del foglio.
 async function initializeJourney(context: AppContext): Promise<void> {
   bindEvents(context);
   const pageModule = import("./euro-journey-page.ts");
   try {
     const data = fetchJson("/data/euro-journey.json", isEuroJourneySnapshot);
-    const { renderJourneyPage, restoreJourneyLocation } = await pageModule;
+    const { bindJourneyPage, renderJourneyPage, restoreJourneyLocation } = await pageModule;
     restoreJourneyLocation();
+    bindJourneyPage();
     renderJourneyPage(await data);
   } catch (error) {
     // Le tabelle dicono che non possono rispondere invece di restare vuote; il riquadro d'errore lo

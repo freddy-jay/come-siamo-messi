@@ -26,25 +26,25 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
   switch (page) {
     case "home":
       return {
-        title: t`Bilancio dello Stato: ${read("home-coverage-total-value")} di spese autorizzate, ${read("home-gap-value")} da finanziare`,
+        title: t`Bilancio dello Stato: ${read("home-cover-spending")} di spese autorizzate, ${read("home-flow-finance-billions")} da finanziare`,
         lead: read("home-lead"),
         source: t`Dati del bilancio dello Stato, MEF su BDAP.`
       };
     case "tax":
       return {
-        title: t`Quanto pesa l’IRPEF sui redditi dichiarati? ${read("tax-ratio-value")} ogni 100\u00a0€ di reddito`,
+        title: t`Quanto pesa l’IRPEF sui redditi dichiarati? Da ${read("tax-band-1-value")} a ${read("tax-band-5-value")} ogni 100\u00a0€ di reddito`,
         lead: read("tax-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "exec":
       return {
-        title: t`Quanto è stato pagato dell’autorizzato? ${read("exec-paid-value")} pagati su ${read("exec-paid-definitive-value")}\u00a0mld\u00a0€`,
+        title: t`Quanto è stato pagato dell’autorizzato? ${read("exec-paid-value")} ogni 100\u00a0€, su ${read("exec-paid-authorised")}`,
         lead: read("exec-lead"),
         source: t`Dati del rendiconto MEF su BDAP.`
       };
     case "pens":
       return {
-        title: t`Quanto pesano le pensioni? ${read("pens-weight-it-value")} del PIL in Italia, ${read("pens-weight-eu-value")} nell’UE-27`,
+        title: t`Quanto pesano le pensioni? ${read("pens-weight-it-value")} ogni 100\u00a0€ di PIL in Italia, ${read("pens-weight-eu-value")} nell’UE-27`,
         lead: read("pens-lead"),
         source: t`Dati Eurostat (ESSPROS).`
       };
@@ -56,37 +56,37 @@ function parts(t: Translate, page: TextHeadPage, read: (name: string) => string)
       };
     case "tax-burden":
       return {
-        title: t`Quanto pesano tasse e contributi sul PIL? ${read("tax-level-it-value")} in Italia, ${read("tax-level-eu-value")} nell’UE-27`,
+        title: t`Quanto pesano tasse e contributi sul PIL? ${read("tax-level-it-value")} ogni 100\u00a0€ in Italia, ${read("tax-level-eu-value")} nell’UE-27`,
         lead: read("tax-burden-lead"),
         source: t`Dati Eurostat.`
       };
     case "eu":
       return {
-        title: t`La spesa pubblica italiana è più alta che negli altri paesi UE? ${read("eu-level-value")} del PIL in Italia`,
+        title: t`La spesa pubblica italiana è più alta che negli altri paesi UE? ${read("eu-level-it-value")} ogni 100\u00a0€ di PIL, ${read("eu-level-eu-value")} nell’UE-27`,
         lead: read("eu-lead"),
         source: t`Dati Eurostat.`
       };
     case "ineq":
       return {
-        title: t`Quanto distano i redditi alti da quelli bassi? ${read("ineq-ratio-value")} in Italia, ${read("ineq-ratio-eu-value")} nell’UE-27`,
+        title: t`Quanto distano i redditi alti da quelli bassi? ${read("ineq-ratio-it-value")} a 1 in Italia, ${read("ineq-ratio-eu-value")} nell’UE-27`,
         lead: read("ineq-lead"),
         source: t`Dati Eurostat, indagine EU-SILC.`
       };
     case "inc":
       return {
-        title: t`Come si distribuiscono i redditi dichiarati? ${read("inc-share-value")} dei contribuenti fino a 20.000\u00a0€`,
+        title: t`Come si distribuiscono i redditi dichiarati? ${read("inc-band-1-value")} contribuenti su 100 fino a 20.000\u00a0€`,
         lead: read("inc-lead"),
         source: t`Dati MEF, Dipartimento delle Finanze.`
       };
     case "regions":
       return {
-        title: t`Residuo fiscale per abitante, territorio per territorio: il più alto è ${read("regions-rank-value")}`,
+        title: t`Quali territori versano più di quanto ricevono? In testa ${read("regions-rank-name-1")}, ${read("regions-rank-value-1")} per abitante`,
         lead: read("regions-lead"),
         source: t`Conti Pubblici Territoriali e abitanti Eurostat.`
       };
     case "journey":
       return {
-        title: t`Quanto resta nel carrello da 100 euro di costo del lavoro? ${read("journey-cart-value")}`,
+        title: t`Quanto resta nel carrello da 100 euro di costo del lavoro? ${read("journey-stage-4-value")}`,
         lead: read("journey-lead"),
         source: t`Dati Eurostat e Commissione europea.`
       };

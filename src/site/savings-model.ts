@@ -1,5 +1,5 @@
-// /risparmi, «Quanti soldi hanno in banca le famiglie italiane?»: tutte le frasi, le cifre e le larghezze
-// delle barre della pagina, dai Conti distributivi sulla ricchezza della Banca d'Italia (wealth.json, lo
+// /risparmi, «Quanti soldi hanno in banca le famiglie italiane?»: tutte le frasi, le cifre, le larghezze
+// delle barre e le altezze delle pile della pagina, dai Conti distributivi sulla ricchezza della Banca d'Italia (wealth.json, lo
 // stesso snapshot di /ricchezza). La pagina è HTML statico: le scrive scripts/build-leads.ts, e nessun
 // modulo le riscrive nel browser. Foglia senza DOM: la caricano Node e i test.
 //
@@ -8,7 +8,9 @@
 // - le quote di ogni voce sul totale delle attività e il patrimonio senza la casa (patrimonio netto meno
 //   abitazioni, per famiglia) sono calcoli del portale, e la pagina lo scrive accanto alla cifra;
 // - sono tutte medie: la fonte non pubblica la mediana dei depositi, e la pagina lo dice.
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { roundedLimit } from "./answer-bars.ts";
+import { pileHeight } from "./coin-piles.ts";
+import { scaleBarWidth } from "./scale-bars.ts";
 import { moneyFormatters, percentArticle, type SearchHead, wealthPartialQuarter, wealthPeriodLabel } from "./leads.ts";
 import { MINUS, numberFormat } from "./text.ts";
 import type { InflationSnapshot, Translate, WealthGroupKey, WealthGroupPerHousehold, WealthSeriesRow, WealthSnapshot } from "./types.ts";
@@ -46,27 +48,6 @@ function groupLabel(t: Translate, key: WealthGroupKey): string {
       return t`Dall’81ª alla 90ª`;
     case "d10":
       return t`Le 10 più ricche`;
-  }
-}
-
-function assetLabel(t: Translate, key: AssetKey): string {
-  switch (key) {
-    case "housing":
-      return t`Case`;
-    case "deposits":
-      return t`Depositi`;
-    case "financialBusiness":
-      return t`Quote di società fuori borsa`;
-    case "nonFinancialBusiness":
-      return t`Aziende di famiglia`;
-    case "fundShares":
-      return t`Fondi d’investimento`;
-    case "insurance":
-      return t`Polizze vita`;
-    case "debtSecurities":
-      return t`Titoli di Stato e obbligazioni`;
-    case "listedShares":
-      return t`Azioni in borsa`;
   }
 }
 
@@ -149,6 +130,8 @@ interface Words {
   readonly lang: string;
   // «54.130 €»
   readonly figure: (value: number) => string;
+  // «125.000», la tacca a metà di una scala che dice l'unità all'estremità.
+  readonly number: (value: number) => string;
   // «54.130 euro», dentro una frase.
   readonly euros: (value: number) => string;
   // «11,2%»
@@ -156,6 +139,8 @@ interface Words {
   // «l’11,2%», «il 46,3%»
   readonly share: (value: number) => string;
   readonly billions: (value: number) => string;
+  // «1.356,3», per una frase che dice l'unità una volta sola.
+  readonly billionsNumber: (value: number) => string;
   // «7,7»
   readonly decimal: (value: number) => string;
 }
@@ -170,10 +155,12 @@ function words(t: Translate, locale: string): Words {
   return {
     lang,
     figure: value => t`${minus(value)}${integer.format(Math.abs(Math.round(value)))}\u00a0€`,
+    number: value => `${minus(value)}${integer.format(Math.abs(Math.round(value)))}`,
     euros: value => t`${minus(value)}${integer.format(Math.abs(Math.round(value)))}\u00a0euro`,
     percent,
     share: value => `${percentArticle(lang, value)}${percent(value)}`,
     billions: value => t`${money.decimal.format(value / 1_000_000_000)}\u00a0miliardi di euro`,
+    billionsNumber: value => money.decimal.format(value / 1_000_000_000),
     decimal: value => decimal.format(value)
   };
 }
@@ -189,26 +176,40 @@ function capitalize(text: string): string {
 }
 
 // La frase d'apertura, che è anche l'inizio della descrizione per i motori di ricerca.
+// La frase d'apertura: il totale, la media di tutte le famiglie e, insieme, quella della metà con meno
+// patrimonio e del 10% con più patrimonio (revisione dell'anteprima, 14 dicembre 2026: la sola media si
+// leggeva come il conto di una famiglia qualsiasi). Quanto ha la famiglia tipica la fonte non lo dice, e
+// la riga sotto la frase lo scrive.
 function savingsLead(t: Translate, w: Words, data: WealthSnapshot, s: SavingsData): string {
   const total = s.row.deposits;
+  const period = capitalize(periodPhrase(t, data, s.row.year));
+  const lower = s.groups.find(([key]) => key === "b50")?.[1].deposits ?? null;
+  const top = s.groups.find(([key]) => key === "d10")?.[1].deposits ?? null;
+  const groups = lower === null || top === null ? "" : t`, ${w.euros(lower)} nella metà con meno patrimonio e ${w.euros(top)} nel 10% con più patrimonio`;
   return total === null
-    ? t`${capitalize(periodPhrase(t, data, s.row.year))} le famiglie italiane avevano in media ${w.euros(s.deposits)} di depositi.`
-    : t`${capitalize(periodPhrase(t, data, s.row.year))} le famiglie italiane avevano ${w.billions(total)} di depositi: in media ${w.euros(s.deposits)} per famiglia.`;
+    ? t`${period} le famiglie italiane avevano in media ${w.euros(s.deposits)} di depositi${groups}.`
+    : t`${period} le famiglie italiane avevano ${w.billions(total)} di depositi: in media ${w.euros(s.deposits)} per famiglia${groups}.`;
 }
 
-// I tasselli della terza domanda, in quattro gruppi di voci della fonte: le case, le imprese (quote di
-// società e aziende di famiglia), i depositi e «Altro» (le voci rimaste). Il più grande sta a sinistra,
-// largo quanto la sua parte del totale; gli altri in colonna a destra, alti quanto la loro parte di
-// quello che resta, «Altro» in fondo. Le aree sono i dati.
-type TileKey = "housing" | "business" | "deposits" | "other";
+// Le pile della terza domanda: tutto quello che le famiglie possiedono detto come 100 euro, in quattro
+// gruppi di voci della fonte: le case, le imprese (quote di società e aziende di famiglia), i depositi e
+// le altre voci (fondi, polizze, titoli, azioni). Una moneta è un euro ogni 100: le monete di una pila sono
+// la sua parte del totale delle attività, senza riscalare, dalla più alta alla più bassa.
+type PileKey = "housing" | "business" | "deposits" | "other";
 
-interface Tiles {
-  readonly lead: readonly [TileKey, number];
-  readonly side: readonly (readonly [TileKey, number])[];
-  readonly other: readonly AssetKey[];
+interface Pile {
+  readonly key: PileKey;
+  readonly value: number;
+  // La parte su 100 del totale, piena: l'altezza della pila.
+  readonly coins: number;
+  // La cifra scritta sopra la pila, con un decimale: quella delle altre voci è quello che resta di 100,
+  // così le cifre stampate sommano a 100 (entro un quarto di euro dalla parte piena).
+  readonly printed: number;
 }
 
-function tileOf(key: AssetKey): TileKey {
+const REST_TOLERANCE = 0.25;
+
+function pileOf(key: AssetKey): PileKey {
   switch (key) {
     case "housing":
     case "deposits":
@@ -224,52 +225,61 @@ function tileOf(key: AssetKey): TileKey {
   }
 }
 
-function tiles(s: SavingsData): Tiles | null {
-  const sums = new Map<TileKey, number>();
-  for (const [key, value] of s.assets) sums.set(tileOf(key), (sums.get(tileOf(key)) ?? 0) + value);
-  const ranked = [...sums.entries()].sort((a, b) => (a[0] === "other" ? 1 : b[0] === "other" ? -1 : b[1] - a[1]));
-  const [lead, ...side] = ranked;
-  if (lead === undefined) return null;
-  return { lead, side, other: s.assets.map(([key]) => key).filter(key => tileOf(key) === "other") };
+function piles(s: SavingsData): readonly Pile[] | null {
+  if (!(s.totalAssets > 0)) return null;
+  const sums = new Map<PileKey, number>();
+  for (const [key, value] of s.assets) sums.set(pileOf(key), (sums.get(pileOf(key)) ?? 0) + value);
+  const ranked = [...sums.entries()].sort((a, b) => b[1] - a[1]).map(([key, value]) => ({ key, value, coins: (value / s.totalAssets) * 100 }));
+  const tenths = ranked.map(pile => Math.round(pile.coins * 10));
+  const restIndex = ranked.findIndex(pile => pile.key === "other");
+  const covered = ranked.reduce((sum, pile) => sum + pile.value, 0);
+  const others = tenths.reduce((sum, value, index) => (index === restIndex ? sum : sum + value), 0);
+  const left = (1000 - others) / 10;
+  const fits =
+    restIndex >= 0 && Math.abs(covered - s.totalAssets) <= s.totalAssets / 2000 && Math.abs(left - (ranked[restIndex]?.coins ?? 0)) <= REST_TOLERANCE;
+  return ranked.map((pile, index) => ({ ...pile, printed: fits && index === restIndex ? left : (tenths[index] ?? 0) / 10 }));
 }
 
-function lowerFirst(text: string, locale: string): string {
-  return text.charAt(0).toLocaleLowerCase(locale) + text.slice(1);
-}
-
-function tileLabel(t: Translate, key: TileKey): string {
+function pileLabel(t: Translate, key: PileKey): string {
   switch (key) {
     case "housing":
       return t`Case`;
     case "business":
-      return t`Imprese`;
+      return t`Imprese di famiglia e quote di società`;
     case "deposits":
       return t`Depositi`;
     case "other":
-      return t`Altro`;
+      return t`Fondi, polizze, titoli e azioni`;
   }
+}
+
+// Le barre della prima e della quarta domanda: tutte le famiglie, poi i sei gruppi, sulla stessa scala da
+// zero. La scala finisce su un numero tondo sopra la barra più lunga (roundedLimit), con la tacca a metà.
+function barLimit(values: readonly number[]): number {
+  return roundedLimit(values);
 }
 
 // Tutte le scritte della pagina, per nome di data-lead.
 export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot, inflation: InflationSnapshot | null): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
   const real = realDeposits(data, inflation);
-  const map = s === null ? null : tiles(s);
-  if (s === null || real === null || map === null) return null;
+  const stack = s === null ? null : piles(s);
+  if (s === null || real === null || stack === null) return null;
   const w = words(t, locale);
   const period = wealthPeriodLabel(t, data.coverage, s.row.year);
-  const groupDeposits = Object.fromEntries(s.groups.map(([key, values]) => [key, values.deposits ?? 0]));
+  const groupDeposits = s.groups.map(([, values]) => values.deposits ?? 0);
+  const depositsLimit = barLimit([s.deposits, ...groupDeposits]);
   const texts: Record<string, string> = {
     "savings-lead": savingsLead(t, w, data, s),
-    "savings-deposits-label": t`Depositi per famiglia, media, ${period}`,
+    "savings-deposits-label": t`Depositi per famiglia, ${period}: media di tutte le famiglie`,
     "savings-deposits-value": w.figure(s.deposits),
-    "savings-deposits-title": t`Le famiglie più ricche tirano su la media`,
     "savings-deposits-all": w.figure(s.deposits),
-    "savings-deposits-scale-high": w.figure(roundedLimit([s.deposits, ...Object.values(groupDeposits)]))
+    "savings-deposits-scale-mid": w.number(depositsLimit / 2),
+    "savings-deposits-scale-high": w.figure(depositsLimit)
   };
-  for (const [key] of s.groups) {
+  for (const [key, values] of s.groups) {
     texts[`savings-group-${key}-name`] = groupLabel(t, key);
-    texts[`savings-group-${key}-deposits`] = w.figure(groupDeposits[key] ?? 0);
+    texts[`savings-group-${key}-deposits`] = w.figure(values.deposits ?? 0);
   }
 
   // Domanda 2: i depositi per famiglia a prezzi dell'ultimo anno ISTAT, dal primo anno all'ultimo.
@@ -281,32 +291,32 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
     t`Nel ${real.first.year} erano ${w.euros(real.first.nominal)} di allora, pari a ${w.euros(real.first.value)} del ${real.baseYear}.`;
   texts["savings-history-title"] = t`Depositi per famiglia, in euro del ${real.baseYear}`;
 
-  // Domanda 3: quanto pesano i depositi su tutto quello che le famiglie possiedono, in tasselli.
-  const share = (value: number): string => w.percent((value / s.totalAssets) * 100);
-  const depositsTotal = s.assets.find(([key]) => key === "deposits")?.[1] ?? 0;
-  texts["savings-assets-label"] = t`Depositi, quota di tutto quello che le famiglie possiedono, ${period}`;
-  texts["savings-assets-value"] = share(depositsTotal);
-  texts["savings-assets-total"] = w.billions(s.totalAssets);
-  texts["savings-tile-lead-name"] = tileLabel(t, map.lead[0]);
-  texts["savings-tile-lead-value"] = share(map.lead[1]);
-  map.side.forEach(([key, value], index) => {
+  // Domanda 3: tutto quello che le famiglie possiedono come 100 euro, in quattro pile; i depositi sono la
+  // risposta.
+  const deposits = stack.find(pile => pile.key === "deposits");
+  const depositsTotal = s.assets.find(([key]) => key === "deposits")?.[1];
+  if (deposits === undefined || depositsTotal === undefined) return null;
+  texts["savings-assets-label"] = t`Depositi, ${period}: su 100 euro di tutto quello che le famiglie possiedono`;
+  texts["savings-assets-value"] = t`${w.decimal(deposits.printed)}\u00a0€`;
+  texts["savings-assets-note"] = t`Calcolo di questo sito: ${w.billionsNumber(depositsTotal)}\u00a0miliardi di euro su ${w.billionsNumber(s.totalAssets)}.`;
+  stack.forEach((pile, index) => {
     const n = String(index + 1);
-    texts[`savings-tile-${n}-name`] = tileLabel(t, key);
-    texts[`savings-tile-${n}-value`] = share(value);
+    texts[`savings-pile-${n}-name`] = pileLabel(t, pile.key);
+    texts[`savings-pile-${n}-value`] = t`${w.decimal(pile.printed)}\u00a0€`;
   });
-  texts["savings-tiles-key"] = map.other.length
-    ? t`Imprese: quote di società e aziende di famiglia. Altro: ${map.other.map(key => lowerFirst(assetLabel(t, key), locale)).join(", ")}.`
-    : "";
 
   // Domanda 4: il patrimonio senza la casa e il suo mutuo, per famiglia.
   const all = s.netWealth - s.housing + s.mortgages;
+  const groupNoHouse = s.groups.map(([, values]) => withoutHome(values));
+  const noHouseLimit = barLimit([all, ...groupNoHouse]);
   texts["savings-nohouse-label"] = t`Ricchezza senza la casa e il suo mutuo, media, ${period}`;
   texts["savings-nohouse-value"] = w.figure(all);
   const richest = s.groups.find(([key]) => key === "d10")?.[1];
   const times = richest === undefined || all <= 0 ? null : withoutHome(richest) / all;
-  texts["savings-nohouse-title"] =
-    times === null ? t`Ricchezza senza la casa e il suo mutuo, media per famiglia` : t`Le 10 più ricche: ${w.decimal(times)} volte la media`;
+  texts["savings-nohouse-note"] = times === null ? t`per famiglia.` : t`per famiglia. Le 10 più ricche su 100: ${w.decimal(times)} volte la media.`;
   texts["savings-nohouse-all"] = w.figure(all);
+  texts["savings-nohouse-scale-mid"] = w.number(noHouseLimit / 2);
+  texts["savings-nohouse-scale-high"] = w.figure(noHouseLimit);
   for (const [key, values] of s.groups) {
     texts[`savings-nohouse-${key}-name`] = groupLabel(t, key);
     texts[`savings-nohouse-${key}-value`] = w.figure(withoutHome(values));
@@ -314,39 +324,37 @@ export function savingsTexts(t: Translate, locale: string, data: WealthSnapshot,
   return texts;
 }
 
-// Le larghezze, per nome di data-lead-width: i depositi dei gruppi su una scala da zero e il tassello
-// più grande della terza domanda, largo quanto la sua parte del totale.
+// Le larghezze, per nome di data-lead-width: le barre della prima e della quarta domanda, ognuna sulla
+// scala da zero della sua domanda.
 export function savingsWidths(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
-  const map = s === null ? null : tiles(s);
-  if (s === null || map === null) return null;
-  const groupValues = s.groups.map(([, values]) => values.deposits ?? 0);
-  const scale = roundedLimit([s.deposits, ...groupValues]);
-  const [all = 0, ...groups] = barWidths([s.deposits, ...groupValues], scale);
-  const widths: Record<string, string> = { "savings-deposits-all": widthStyle(all) };
-  s.groups.forEach(([key], index) => {
-    widths[`savings-group-${key}`] = widthStyle(groups[index] ?? 0);
-  });
-  widths["savings-tile-lead"] = widthStyle(barWidths([map.lead[1]], s.totalAssets)[0] ?? 0);
+  if (s === null) return null;
+  const widths: Record<string, string> = {};
+  const put = (name: string, value: number, limit: number): boolean => {
+    const width = scaleBarWidth(value, limit);
+    if (width === null) return false;
+    widths[name] = width;
+    return true;
+  };
+  const groupDeposits = s.groups.map(([key, values]) => [key, values.deposits ?? 0] as const);
+  const depositsLimit = barLimit([s.deposits, ...groupDeposits.map(([, value]) => value)]);
+  if (!put("savings-deposits-all", s.deposits, depositsLimit)) return null;
+  for (const [key, value] of groupDeposits) if (!put(`savings-group-${key}`, value, depositsLimit)) return null;
+  const all = s.netWealth - s.housing + s.mortgages;
+  const groupNoHouse = s.groups.map(([key, values]) => [key, withoutHome(values)] as const);
+  const noHouseLimit = barLimit([all, ...groupNoHouse.map(([, value]) => value)]);
+  if (!put("savings-nohouse-all", Math.max(0, all), noHouseLimit)) return null;
+  for (const [key, value] of groupNoHouse) if (!put(`savings-nohouse-${key}`, Math.max(0, value), noHouseLimit)) return null;
   return widths;
 }
 
-// Le altezze dei tasselli in colonna, per nome di data-lead-height: la loro parte di quello che resta
-// dopo il tassello più grande.
+// Le altezze delle quattro pile, per nome di data-lead-height: le monete di ognuna sono la sua parte, per
+// lo spessore di una moneta.
 export function savingsHeights(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
-  const map = s === null ? null : tiles(s);
-  if (s === null || map === null) return null;
-  const rest = s.totalAssets - map.lead[1];
-  const heights: Record<string, string> = {};
-  const values = barWidths(
-    map.side.map(([, value]) => value),
-    rest
-  );
-  values.forEach((value, index) => {
-    heights[`savings-tile-${String(index + 1)}`] = `${String(value)}%`;
-  });
-  return heights;
+  const stack = s === null ? null : piles(s);
+  if (stack === null) return null;
+  return Object.fromEntries(stack.map((pile, index) => [`savings-pile-${String(index + 1)}`, pileHeight(pile.coins)]));
 }
 
 // Il risultato di ricerca della pagina: la media dei depositi nel titolo, perché si cerca «quanti soldi
@@ -364,20 +372,10 @@ export function savingsHead(t: Translate, locale: string, data: WealthSnapshot):
   };
 }
 
-// Le classi che dipendono dai dati: il tassello dei depositi è la risposta (in primario), e un tassello
-// troppo basso per il suo nome lo lascia alla riga sotto il disegno.
+// Le classi che dipendono dai dati: la pila dei depositi è la risposta (in primario).
 export function savingsClasses(data: WealthSnapshot): Readonly<Record<string, string>> | null {
   const s = savingsData(data);
-  const map = s === null ? null : tiles(s);
-  if (s === null || map === null) return null;
-  const classes: Record<string, string> = {};
-  const rest = s.totalAssets - map.lead[1];
-  map.side.forEach(([key, value], index) => {
-    const names = ["treemap-tile"];
-    if (key === "deposits") names.push("is-answer");
-    if (value / rest < 0.08) names.push("is-unnamed");
-    classes[`savings-tile-${String(index + 1)}`] = names.join(" ");
-  });
-  classes["savings-tile-lead"] = map.lead[0] === "deposits" ? "treemap-tile treemap-lead is-answer" : "treemap-tile treemap-lead";
-  return classes;
+  const stack = s === null ? null : piles(s);
+  if (stack === null) return null;
+  return Object.fromEntries(stack.map((pile, index) => [`savings-pile-${String(index + 1)}`, pile.key === "deposits" ? "coin-stack is-answer" : "coin-stack"]));
 }
