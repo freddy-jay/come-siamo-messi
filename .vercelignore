@@ -53,6 +53,8 @@
 !/public/lead-writer.js
 !/public/page-start.js
 !/public/home-page.js
+!/public/budget-flow.js
+!/public/budget-sankey.js
 !/public/budget-items.js
 !/public/debt-model.js
 !/public/debt-page.js

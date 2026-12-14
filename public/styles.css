@@ -3341,6 +3341,70 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bars.is-cover .scale-bar-note > b { white-space: normal; text-align: right; }
 }
 .chart-panel > .scale-bar-aside { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+
+/* «Quali entrate si sommano e come si divide la spesa?», la scomposizione facoltativa sotto la domanda 1
+   della home (src/site/budget-flow.ts). Chiusa all'apertura: la domanda 1 basta. Dentro, due barre sulla
+   stessa scala, le entrate (imposte, altre entrate e, tratteggiato, quello che resta da finanziare) e le
+   spese autorizzate (correnti e in conto capitale), con i nomi e le cifre sotto ciascuna. Le parti hanno
+   la larghezza dei loro importi pieni. L'interruttore dell'unità cambia solo le scritte. Con ?prova=flusso
+   il diagramma di flusso (.flow-sankey) prende il posto delle barre, per la prova con i lettori. */
+.flow-more { margin: 20px 0 0; border-top: 1px solid var(--line); }
+.flow-more > summary { min-height: 44px; padding: 12px 0 0; display: flex; align-items: center; gap: 8px; color: var(--primary); font-size: 16px; font-weight: 700; line-height: 22px; cursor: pointer; list-style: none; }
+.flow-more > summary::-webkit-details-marker { display: none; }
+.flow-more > summary::after { content: "+"; flex: none; margin-left: auto; font-size: 20px; line-height: 1; }
+.flow-more[open] > summary::after { content: "−"; }
+.flow-body { min-width: 0; padding: 8px 0 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.flow-head, .flow-note { margin: 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+.flow-unit-switch { justify-self: start; }
+.flow-body[data-flow-unit="hundred"] .flow-billions, .flow-body[data-flow-unit="billions"] .flow-hundred { display: none; }
+.flow-simple { display: grid; gap: 16px; }
+.flow-simple[hidden] { display: none; }
+.flow-row-head { margin: 0 0 4px; display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; }
+.flow-row-name { font-weight: 700; }
+.flow-row-head > b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flow-track { height: 28px; display: flex; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; background: var(--track-fill); }
+.flow-part { flex: none; }
+.flow-part + .flow-part { border-left: 2px solid var(--card); }
+.flow-part.is-source { background: var(--primary); }
+.flow-part.is-source + .flow-part.is-source:not(.is-hatched) { background: var(--order-2); }
+.flow-part.is-use { background: var(--aggregate-grey); }
+.flow-part.is-use + .flow-part.is-use:not(.is-hatched) { background: var(--context-mark); }
+.flow-part.is-hatched { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
+.flow-keys { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; line-height: 18px; }
+.flow-key { min-width: 0; display: flex; }
+.flow-key-lead { flex: none; }
+.flow-key.is-end .flow-key-lead { order: 2; }
+.flow-key-text { min-width: 0; }
+.flow-key.is-end .flow-key-text { margin-left: auto; text-align: right; }
+.flow-key-text::before { content: ""; display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: 0; }
+.flow-key.is-source .flow-key-text::before { background: var(--primary); }
+.flow-key.is-source + .flow-key.is-source:not(.is-hatched) .flow-key-text::before { background: var(--order-2); }
+.flow-key.is-use .flow-key-text::before { background: var(--aggregate-grey); }
+.flow-key.is-use + .flow-key.is-use:not(.is-hatched) .flow-key-text::before { background: var(--context-mark); }
+.flow-key.is-hatched .flow-key-text::before { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
+.flow-key-name { font-weight: 700; }
+.flow-key-text > b { margin-left: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.flow-key-note { display: block; color: var(--muted); }
+.flow-key-note:empty, .flow-key.is-missing-row, .flow-part.is-missing-row { display: none; }
+.flow-current { margin: 0; font-size: 15px; font-weight: 700; line-height: 22px; }
+.flow-details { margin-top: 0; }
+.flow-details-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
+.flow-details-body p { margin: 0; }
+.flow-sankey-box { width: 100%; }
+.flow-sankey { display: block; max-width: 100%; height: auto; overflow: visible; }
+.flow-ribbon { fill: var(--primary); fill-opacity: .25; }
+.flow-ribbon.is-use { fill: var(--aggregate-grey); fill-opacity: .3; }
+.flow-ribbon.is-hatched { fill: url(#flow-hatch); fill-opacity: 1; stroke: var(--primary); stroke-width: 1.5; }
+.flow-hatch-line { fill: var(--primary); }
+.flow-pool { fill: var(--muted); }
+.flow-node.is-source { fill: var(--primary); }
+.flow-node.is-use { fill: var(--aggregate-grey); }
+.flow-node.is-hatched { fill: url(#flow-hatch); stroke: var(--primary); stroke-width: 1.5; }
+.flow-leader { fill: none; stroke: var(--muted); stroke-width: 1; }
+.flow-svg-name, .flow-svg-note, .flow-svg-figure { font-family: var(--font-sans); font-size: 13px; }
+.flow-svg-name { fill: var(--ink); font-weight: 700; }
+.flow-svg-note { fill: var(--muted); }
+.flow-svg-figure { fill: var(--ink); font-variant-numeric: tabular-nums; }
 .receipt.is-unpaid .receipt-head::before { content: ""; display: inline-block; width: 18px; height: 10px; margin-right: 8px; vertical-align: 0; background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
