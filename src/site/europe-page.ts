@@ -1,10 +1,10 @@
-// /europa sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, barre e classi delle barre le scrive
-// scripts/build-leads.ts da src/site/europe-page-model.ts, e i dettagli si aprono da soli (<details>).
-// Qui resta quello che ha bisogno del browser: il grafico della seconda domanda (Italia e UE-27 anno per
-// anno dal 2000), le tre tabelle dei dettagli e la riscrittura delle frasi dallo snapshot arrivato. Le
-// quote sono di Eurostat; differenze in punti, conteggi degli anni e la scelta delle righe sono calcoli
-// del portale, e la pagina lo dice dove li mostra. Il confronto europeo dentro /debito-pubblico resta
-// di src/site/europe.ts.
+// /europa sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, larghezze
+// e classi le scrive scripts/build-leads.ts da src/site/europe-page-model.ts, e i dettagli si aprono da
+// soli (<details>). Qui resta quello che ha bisogno del browser: il grafico della terza domanda (Italia
+// e UE anno per anno dal 2000, da zero), le tre tabelle dei dettagli, la riscrittura delle frasi dallo
+// snapshot arrivato e l'entrata dei disegni allo scorrimento. I valori sono di Eurostat; differenze,
+// conteggi degli anni e posto in fila sono calcoli del portale, e la pagina lo dice nei dettagli. Il
+// confronto europeo dentro /debito-pubblico resta di src/site/europe.ts.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
@@ -35,6 +35,7 @@ import {
   type EuropeTable,
   type HistorySeries
 } from "./europe-page-model.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme } from "./theme.ts";
 import type { EuropeWireSnapshot, PlaygroundController } from "./types.ts";
@@ -97,10 +98,10 @@ function endLabelRoom(labels: readonly string[]): number {
   return Math.max(...labels.map(label => label.length)) * 7 + 12;
 }
 
-// Il grafico della seconda domanda: le due linee anno per anno, l'Italia piena in primario, l'UE-27
-// tratteggiata in grigio, ognuna con il nome in fondo (nessuna legenda). Un anno senza dato è un buco:
-// la linea dell'UE-27 comincia dove comincia il suo dato, non sale da zero. Dove Eurostat segna una
-// discontinuità la linea si spezza e il punto resta.
+// Il grafico della terza domanda: le due linee anno per anno su una scala che parte da zero, l'Italia
+// piena in primario, l'UE tratteggiata in grigio, ognuna con il nome in fondo (nessuna legenda). Un anno
+// senza dato è un buco: la linea dell'UE comincia dove comincia il suo dato, non sale da zero. Dove
+// Eurostat segna una discontinuità la linea si spezza e il punto resta.
 function drawHistory(node: HTMLElement, series: HistorySeries): void {
   const instance = fittedChart(node);
   if (instance === null) {
@@ -114,15 +115,16 @@ function drawHistory(node: HTMLElement, series: HistorySeries): void {
   const words = comeVaWords(t, LOCALE_TAG);
   const last = series.years.length - 1;
   const italyName = t`Italia`;
-  const euName = t`UE-27`;
+  const euName = t`UE`;
   const right = endLabelRoom([italyName, euName]);
-  const axis: ValueAxisFormat = { unit: t`% del PIL`, tick: value => words.tick.format(value), value: value => words.percent(value) };
+  const euros = (value: number): string => t`${words.one.format(value)}\u00a0€`;
+  const axis: ValueAxisFormat = { unit: "€", tick: value => words.tick.format(value), value: euros };
   const plot = {
     width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
     height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
   };
   const known = [...series.italy, ...series.eu].filter((value): value is number => value !== null);
-  const scale = seriesScale(theme, series.italy, known, false, axis, plot, false);
+  const scale = seriesScale(theme, series.italy, known, true, axis, plot, false);
   const shownYears = yearLabels(
     theme,
     series.years.map((year, index) => ({ year: Number(year), at: index / Math.max(1, last) })),
@@ -161,7 +163,7 @@ function drawHistory(node: HTMLElement, series: HistorySeries): void {
           const index = params[0]?.dataIndex ?? 0;
           const value = (values: readonly (number | null)[]): string => {
             const point = values[index];
-            return point == null ? t`dato non disponibile` : words.percent(point);
+            return point == null ? t`dato non disponibile` : euros(point);
           };
           return `<b>${escapeHtml(series.years[index] ?? "")}</b><br>${escapeHtml(italyName)}: <b>${value(series.italy)}</b><br>${escapeHtml(euName)}: <b>${value(series.eu)}</b>`;
         }
@@ -210,19 +212,21 @@ export function createEuropeController(data: EuropeWireSnapshot): PlaygroundCont
       renderChart(data);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      // I dettagli sono <details>: si aprono da soli. I disegni entrano la prima volta che arrivano in vista.
+      bindReveals(document);
     }
   };
 }
 
 // I link della pagina di prima portano ancora alla domanda giusta: la scheda della spesa per funzione
-// (#europa-spesa, o una voce COFOG in ?voce=GF..) porta alle voci, la classifica (#europe-comparison,
-// #europe-comparison-classifica, ?voce=, ?misura=, ?anno=) alla prima domanda, la serie storica
-// (#europe-comparison-storia) alla seconda; l'indirizzo si riscrive con l'ancora nuova.
+// (#europa-spesa, o una voce COFOG in ?voce=GF..) porta alle voci, il confronto (#europe-comparison,
+// ?voce=, ?misura=, ?anno=) alla prima domanda, la classifica (#europe-comparison-classifica) ai 27
+// paesi, la serie storica (#europe-comparison-storia) alla storia; l'indirizzo si riscrive con l'ancora
+// nuova.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "europa-spesa": "funzioni",
   "europe-comparison": "spesa-ue",
-  "europe-comparison-classifica": "spesa-ue",
+  "europe-comparison-classifica": "paesi",
   "europe-comparison-storia": "storia"
 };
 

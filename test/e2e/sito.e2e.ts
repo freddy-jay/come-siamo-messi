@@ -521,8 +521,8 @@ check(run, "SITO-13", "/crescita: «I valori, trimestre per trimestre» aperto r
 
 check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/europa", { ...sizeFor(1280) });
-  const details = page.locator("#storia .chart-panel > details.card-details");
-  await details.locator("> summary").click();
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-europe-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");

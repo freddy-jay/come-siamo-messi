@@ -60,7 +60,6 @@ export const EN: Readonly<Record<string, string>> = {
     " The historical series reports {0} for the same year: it is a separate Eurostat publication from this breakdown.",
   "Caso Eurostat, {0}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.":
     "Eurostat case, {0}: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.",
-  "Dato provvisorio secondo Eurostat: {0}.": "Provisional data according to Eurostat: {0}.",
   "Reddito del quinto più ricco rispetto al più povero in Italia, {0}": "Income of the richest fifth relative to the poorest fifth in Italy, {0}",
   "Reddito del quinto più ricco rispetto al più povero, {0}": "Income of the richest fifth relative to the poorest fifth, {0}",
   "Dall’indagine {0} a quella {1} il rapporto fra i due quinti è sceso da {2} a {3}.":
@@ -1363,7 +1362,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} (in carica)": "{0} (in office)",
   "Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.": "The chart is not available right now. Reload the page to try again.",
   // /lavoro sul modello A2 (labour-model.ts, labour-page.ts).
-  "Nell’UE-27 la stessa quota, {0}.": "The EU-27 had the same share, {0}.",
   "(b): rottura di serie segnalata da Eurostat.": "(b): break in series flagged by Eurostat.",
   "Tasso di occupazione fra 15 e 64 anni, in % della popolazione della stessa età (Eurostat); la distanza, UE-27 meno Italia in punti, è un calcolo del portale. Dal trimestre più recente. {0}":
     "Employment rate of people aged 15 to 64, as a % of the population of the same age (Eurostat); the gap, EU-27 minus Italy in points, is a portal calculation. Most recent quarter first. {0}",
@@ -1381,18 +1379,12 @@ export const EN: Readonly<Record<string, string>> = {
   Disoccupate: "Unemployed",
   Inattive: "Inactive",
   "Il grafico non è disponibile: i valori sono nella tabella dei dettagli.": "The chart is not available: the values are in the details table.",
-  "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sopra.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points higher.",
-  "Nell’UE-27 {0}: l’Italia è {1}\u00a0punti percentuali sotto.": "In the EU-27, {0}: Italy is {1}\u00a0percentage points lower.",
-  "Nel {0} l’Italia era {1}\u00a0punti percentuali sopra.": "In {0} Italy was {1}\u00a0percentage points higher.",
-  "Nel {0} l’Italia era {1}\u00a0punti percentuali sotto.": "In {0} Italy was {1}\u00a0percentage points lower.",
-  "Nel {0} erano alla pari.": "In {0} they were level.",
   "{0}: Italia {1}": "{0}: Italy {1}",
   "L’UE-27 non ha ancora un dato dopo il {0} ({1}): sul grafico la sua linea si ferma, non scende a zero.":
     "The EU-27 has no value yet after {0} ({1}): on the chart its line stops, it does not drop to zero.",
   "Alla pari con l’Italia: {0}.": "Level with Italy: {0}.",
   "Il periodo è troppo breve per un confronto fra due anni.": "The period is too short for a comparison between two years.",
 
-  "{0}% del PIL": "{0}% of GDP",
   "Pressione fiscale, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non ancora pubblicato.":
     "Tax burden, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not yet published.",
   Differenza: "Gap",
@@ -1408,37 +1400,10 @@ export const EN: Readonly<Record<string, string>> = {
   "La spesa pubblica italiana è più alta che negli altri paesi UE?": "Is Italian public spending higher than in other EU countries?",
   "La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.":
     "Public spending as a share of GDP since 2000, Italy alongside the EU-27 and the other countries, and the functions that account for the difference. Eurostat data.",
-  "Nel {0} la spesa delle amministrazioni pubbliche era {1} del prodotto interno lordo (PIL) in Italia e {2} nell’UE-27. Stesso anno e stessa definizione per tutti i paesi.":
-    "In {0}, general government spending was {1} of gross domestic product (GDP) in Italy and {2} in the EU-27. Same year and same definition for every country.",
-  "Nessuno degli altri {0} paesi ha una quota più alta.": "None of the other {0} countries has a higher share.",
-  "Un solo paese su {0} ha una quota più alta.": "Only one country out of {0} has a higher share.",
-  "{0} degli altri {1} paesi hanno una quota più alta.": "{0} of the other {1} countries have a higher share.",
-  "Spesa pubblica in Italia in rapporto al PIL, {0}": "Public spending in Italy as a share of GDP, {0}",
-  "Spesa pubblica, % del PIL, {0}: {1} paesi su {2} e l’UE-27": "Public spending, % of GDP, {0}: {1} of {2} countries and the EU-27",
-  "Nel grafico: la quota più alta ({0}) e la più bassa ({1}), {2}, l’Italia": "In the chart: the highest share ({0}) and the lowest ({1}), {2}, Italy",
-  " e i paesi più vicini all’Italia in classifica ({0})": " and the countries closest to Italy in the ranking ({0})",
-  ", con l’UE-27 al suo posto. Tutti i {0} paesi sono nella tabella dei dettagli.":
-    ", with the EU-27 in its place. All {0} countries are in the details table.",
-  "Nessuno dei dati del grafico è segnato come provvisorio da Eurostat.": "None of the values in the chart is marked as provisional by Eurostat.",
   "L’UE-27 ha il dato dal {0}: prima c’è solo la linea dell’Italia, e quegli anni non entrano nel conto.":
     "The EU-27 has data from {0}: before that there is only Italy’s line, and those years are not counted.",
-  "Anni in cui la spesa pubblica italiana era sopra quella dell’UE-27, dal {0} al {1}":
-    "Years in which Italian public spending was above the EU-27’s, from {0} to {1}",
-  "Il valore italiano più alto della serie è del {0}: {1} del PIL.": "The highest Italian value in the series is from {0}: {1} of GDP.",
-  " ciascuna": " each",
-  "Poi {0}, {1}.": "Then {0}, {1}.",
-  "Nessuna voce sotto l’UE-27.": "No function below the EU-27.",
-  "Nessuna voce sopra l’UE-27.": "No function above the EU-27.",
-  "Sotto l’UE-27 soprattutto {0}, {1}{2}.": "Below the EU-27 above all {0}, {1}{2}.",
-  "Sopra l’UE-27 soprattutto {0}, {1}{2}.": "Above the EU-27 above all {0}, {1}{2}.",
-  "Differenze nella quota sul PIL, non nella qualità dei servizi.": "Differences in the share of GDP, not in the quality of services.",
-  "{0}, Italia meno UE-27, in punti di PIL, {1}": "{0}, Italy minus EU-27, in points of GDP, {1}",
-  "Italia meno UE-27, per voce, punti di PIL, {0}: le {1} differenze più grandi su {2}":
-    "Italy minus EU-27, by function, points of GDP, {0}: the {1} largest differences of {2}",
   "Spesa delle amministrazioni pubbliche dei 27 paesi UE nel {0}, % del PIL (Eurostat), dalla quota più alta: la prima è la più alta, non la migliore. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. (p): dato provvisorio.":
     "General government spending of the 27 EU countries in {0}, % of GDP (Eurostat), from the highest share: first means the highest, not the best. The EU-27, at the bottom, is an aggregate and is not ranked. (p): provisional value.",
-  "{0}\u00a0punti in più": "{0}\u00a0points more",
-  "{0}\u00a0punti in meno": "{0}\u00a0points less",
   "Spesa pubblica, % del PIL (Eurostat); la differenza, Italia meno UE-27 in punti, è un calcolo del portale. Dall’anno più recente; «n.d.»: dato non pubblicato.":
     "Public spending, % of GDP (Eurostat); the gap, Italy minus EU-27 in points, is a portal calculation. From the latest year; «n/a»: value not published.",
   "Spesa pubblica per voce (funzioni COFOG) nel {0}, % del PIL (Eurostat), e la differenza Italia meno UE-27 in punti: calcolo del portale. Dalla differenza più alta.":
@@ -2130,5 +2095,24 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} quadratini, uno per periodo di governo, dal più lontano al più recente.": "{0} squares, one per government’s term, from the earliest to the latest.",
   "Il tempo che ci è voluto per tornare.": "The time it took to get back.",
   "In tutti i periodi l’Italia è cresciuta meno.": "In every term Italy grew less.",
-  "L’eccezione è il periodo del governo {0}.": "The exception is the {0} government’s term."
+  "L’eccezione è il periodo del governo {0}.": "The exception is the {0} government’s term.",
+  "uffici dello Stato, interessi sul debito": "State offices, interest on the debt",
+  "trasporti, energia, agricoltura": "transport, energy, agriculture",
+  "pensioni, sussidi, assistenza": "pensions, benefits, welfare",
+  "Nel {0} in Italia la spesa pubblica era di {1}\u00a0euro ogni 100\u00a0euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) di {2}\u00a0euro.":
+    "In {0} public spending in Italy was {1}\u00a0euros for every 100\u00a0euros the country produces in a year (GDP). In the European Union (EU) it was {2}\u00a0euros.",
+  "Italia, {0}: spesa pubblica ogni 100\u00a0euro prodotti": "Italy, {0}: public spending per 100\u00a0euros produced",
+  "{0} quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più, a destra dove pesa di meno.":
+    "{0} squares, one per country: on the left where public spending weighs most, on the right where it weighs least.",
+  "Nel {0} era sotto.": "In {0} it was below.",
+  "Nel {0} e nel {1} era sotto.": "In {0} and in {1} it was below.",
+  "Dal {0} al {1} era sempre sotto.": "From {0} to {1} it was always below.",
+  "Italia dal {0} e UE dal {1}, fino al {2}": "Italy since {0} and the EU since {1}, up to {2}",
+  "La differenza più grande, {0}: {1}": "The largest difference, {0}: {1}",
+  "Come l’UE in ogni voce": "Same as the EU in every item",
+  "come l’UE": "same as the EU",
+  "polizia, tribunali, carceri": "police, courts, prisons",
+  "rifiuti, fognature, inquinamento": "waste, sewers, pollution",
+  "alloggi, acqua, illuminazione delle strade": "housing, water, street lighting",
+  "quasi come l’UE": "close to the EU"
 };

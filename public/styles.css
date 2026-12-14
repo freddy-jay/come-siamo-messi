@@ -2828,6 +2828,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-strip-pick.is-end { flex-direction: row-reverse; }
 .rank-pick-label { color: var(--primary); font-weight: 700; white-space: nowrap; }
 .gap-row-name small { margin-left: 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
+.gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
+/* E la colonna delle cifre tiene anche due parole («quasi come l'UE») senza uscire dalla riga. */
+.gap-rows.has-gloss :is(.gap-row, .gap-scale) { grid-template-columns: minmax(0, 1fr) 7rem; }
 
 /* I quadratini che crescono (/crescita): sotto le 100 unità di partenza, in grigio, le righe dei
    quadratini aggiunti, nel colore della risposta e senza i quadratini vuoti (una riga in più non ha
