@@ -2784,7 +2784,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    mostra i due colori. Un periodo senza dato non è né grigio né blu: resta un contorno. */
 .rank-strip.is-short { max-width: 26rem; }
 .rank-strip.is-short .rank-strip-ends small { display: block; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
-.rank-strip.is-short .rank-strip-ends > span:last-child { text-align: right; }
+.rank-strip:is(.is-short, .is-signed) .rank-strip-ends > span:last-child { text-align: right; }
 .rank-strip.is-short .rank-pick-label { color: var(--ink); }
 .rank-strip.is-short .rank-pick-label small { font-size: 12px; font-weight: 400; }
 .rank-strip-pick.is-empty { display: none; }
