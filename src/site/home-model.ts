@@ -11,6 +11,7 @@
 // pagamenti: la frase lo dice con i verbi («ha autorizzato», «prevede»), mai «ha speso».
 
 import { barWidths, widthStyle } from "./answer-bars.ts";
+import { budgetFlowClasses, budgetFlowTexts, budgetFlowWidths } from "./budget-flow.ts";
 import { pileHeight } from "./coin-piles.ts";
 import { hasCode, missionExamples, missionLabels, stateMissions, stateTaxes, taxLabels } from "./budget-items.ts";
 import { compactMoney, longBillions, type MoneyFormatters } from "./leads.ts";
@@ -394,7 +395,9 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
     "home-year": String(row.year),
     ...coverageTexts(t, formatters, coverage),
     "home-history-label": history.label,
-    "home-history-answer": history.answer
+    "home-history-answer": history.answer,
+    // La scomposizione facoltativa sotto la domanda 1 (src/site/budget-flow.ts).
+    ...budgetFlowTexts(t, formatters, row)
   };
   for (const [kind, prefix, breakdown] of [
     ["mission", "home-missions", missions],
@@ -455,7 +458,7 @@ export function homeWidths(t: Translate, formatters: MoneyFormatters, data: Stat
   const coverage = row === null ? null : homeCoverage(row);
   const missions = row === null ? null : homeMissions(t, formatters, row);
   if (coverage === null || missions === null) return null;
-  const widths: Record<string, string> = { ...shareBarWidths("home-cover", coverage.share) };
+  const widths: Record<string, string> = { ...shareBarWidths("home-cover", coverage.share), ...(row === null ? {} : budgetFlowWidths(row)) };
   const lines = missions.parts.filter(part => !part.summed);
   const top = Math.max(...lines.map(part => part.share));
   const bar = (part: HomePart | undefined): string => widthStyle(part === undefined ? 0 : (barWidths([part.share], top)[0] ?? 0));
@@ -481,7 +484,7 @@ export function homeClasses(t: Translate, formatters: MoneyFormatters, data: Sta
   const missions = row === null ? null : homeMissions(t, formatters, row);
   const taxes = row === null ? null : homeTaxes(t, formatters, row);
   if (missions === null || taxes === null) return null;
-  const classes: Record<string, string> = {};
+  const classes: Record<string, string> = row === null ? {} : { ...budgetFlowClasses(row) };
   const lines = missions.parts.filter(part => !part.summed);
   for (let index = 0; index < HOME_MISSIONS; index += 1) {
     classes[`home-line-${String(index + 1)}`] = lines[index] === undefined ? "receipt-line is-missing-row" : `receipt-line${index === 0 ? " is-answer" : ""}`;

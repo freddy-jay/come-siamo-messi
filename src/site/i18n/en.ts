@@ -2121,5 +2121,27 @@ export const EN: Readonly<Record<string, string>> = {
   "E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.":
     "And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.",
   "Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali":
-    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics"
+    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics",
+  Imposte: "Taxes",
+  "nuovi prestiti, non entrate": "new borrowing, not revenue",
+  "Spese correnti": "Current spending",
+  "Spese in conto capitale": "Capital spending",
+  "entrate oltre le spese": "revenue above spending",
+  "Le entrate previste, {0}, non bastano neanche per le spese correnti, {1}: mancano {2} ogni 100 euro di spese autorizzate, {3}. Calcolo del portale.":
+    "Expected revenue, {0}, does not cover even current spending, {1}: {2} per 100 euros of authorised spending is missing, {3}. A portal calculation.",
+  "Le entrate previste, {0}, coprono le spese correnti, {1}, e ne avanzano {2} per le spese in conto capitale: {3}. Calcolo del portale.":
+    "Expected revenue, {0}, covers current spending, {1}, and leaves {2} for capital spending: {3}. A portal calculation.",
+  "Quali entrate si sommano e come si divide la spesa?": "Which revenues add up, and how is spending divided?",
+  "{0}, euro ogni 100 euro di spese autorizzate. Previsioni definitive: somme previste e autorizzate, non incassi né pagamenti.":
+    "{0}, euros per 100 euros of authorised spending. Final forecasts: amounts expected and authorised, not receipts or payments.",
+  "Euro ogni 100 euro di spese autorizzate": "Euros per 100 euros of authorised spending",
+  "Nel {0} le parti delle entrate e delle spese non tornano con i totali del rendiconto: la scomposizione non si disegna.":
+    "In {0} the parts of revenue and spending do not add up to the totals of the State accounts: the breakdown is not drawn.",
+  "Imposte: entrate tributarie (titolo I). Altre entrate: entrate extratributarie (titolo II) e vendita di beni e riscossione di crediti (titolo III). Spese correnti: stipendi, acquisti, trasferimenti ad altri enti e alle famiglie, interessi sul debito; spese in conto capitale: investimenti e contributi agli investimenti. Le cifre ogni 100 euro sono calcoli del portale: ognuna arrotondata a un decimale, e l’ultima di ciascun lato è 100 meno le altre, così si sommano.":
+    "Taxes: tax revenue (title I). Other revenue: non-tax revenue (title II) and sales of assets and collection of loans (title III). Current spending: salaries, purchases, transfers to other bodies and to households, interest on the debt; capital spending: investment and investment grants. The figures per 100 euros are portal calculations: each is rounded to one decimal, and the last on each side is 100 minus the others, so they add up.",
+  "Il confronto con le spese correnti non è il «da finanziare» della domanda 1, che confronta le entrate con tutte le spese, e non è il risparmio pubblico del rendiconto ({0}), che lascia fuori dalle entrate la vendita di beni e la riscossione di crediti.":
+    "The comparison with current spending is not the “to be financed” amount of question 1, which compares revenue with all spending, and it is not the public saving of the State accounts ({0}), which leaves sales of assets and collection of loans out of revenue.",
+  "Bilancio dello Stato": "State budget",
+  "Diagramma di flusso: imposte, altre entrate e, a parte, quello che resta da finanziare entrano nel bilancio dello Stato; dal bilancio escono le spese correnti e in conto capitale. Non dice quale entrata paga quale spesa.":
+    "Flow diagram: taxes, other revenue and, apart, the amount still to be financed go into the State budget; current and capital spending come out of it. It does not say which revenue pays for which spending."
 };

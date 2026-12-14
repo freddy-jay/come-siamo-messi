@@ -126,16 +126,90 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
   });
 }
 
+// L'interruttore dell'unità della scomposizione facoltativa: cambia solo le scritte (euro ogni 100 o
+// miliardi), mai il disegno, che resta sugli importi pieni. Le due unità sono tutte e due nell'HTML e il
+// foglio di stile mostra quella scelta.
+function bindFlowUnits(): void {
+  const body = document.querySelector("main [data-flow-unit]");
+  if (!(body instanceof HTMLElement)) return;
+  const buttons = [...body.querySelectorAll("[data-flow-unit-choice]")].filter((node): node is HTMLButtonElement => node instanceof HTMLButtonElement);
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const unit = button.dataset["flowUnitChoice"] ?? "hundred";
+      body.dataset["flowUnit"] = unit;
+      for (const other of buttons) {
+        const pressed = other === button;
+        other.classList.toggle("active", pressed);
+        other.setAttribute("aria-pressed", String(pressed));
+      }
+    });
+  }
+}
+
+// La prova con i lettori (docs/prove-lettori/2026-12-entrate-e-spese.md): ?prova=barre apre la
+// scomposizione con le due barre (A), ?prova=flusso la apre con il diagramma di flusso (B) al posto delle
+// barre, stesse cifre e stesse parole. Senza il parametro la scomposizione è chiusa e ha le barre: il
+// diagramma non è adottato.
+type FlowTrial = "barre" | "flusso" | null;
+
+function flowTrial(): FlowTrial {
+  const value = new URLSearchParams(window.location.search).get("prova");
+  return value === "barre" || value === "flusso" ? value : null;
+}
+
+// Il diagramma B, alla larghezza del riquadro, dal suo modulo caricato solo per la prova. Se le etichette
+// non ci stanno (budgetSankeySvg dà null) restano le due barre.
+async function renderFlowTrial(ctx: AppContext): Promise<void> {
+  if (flowTrial() !== "flusso") return;
+  const drawing = document.querySelector("main [data-flow-drawing]");
+  const simple = drawing?.querySelector("[data-flow-simple]");
+  const row = homeRow(must(ctx.state.accounts, "state-account.json"));
+  if (!(drawing instanceof HTMLElement) || !(simple instanceof HTMLElement) || row === null) return;
+  const { budgetSankeySvg } = await import("./budget-sankey.ts");
+  const svg = budgetSankeySvg(t, moneyFormatters(LOCALE_TAG), row, drawing.clientWidth);
+  let holder = drawing.querySelector("[data-flow-sankey]");
+  if (svg === null) {
+    holder?.remove();
+    simple.hidden = false;
+    return;
+  }
+  if (!(holder instanceof HTMLElement)) {
+    holder = Object.assign(document.createElement("div"), { className: "flow-sankey-box" });
+    holder.setAttribute("data-flow-sankey", "");
+    drawing.append(holder);
+  }
+  if (holder.innerHTML !== svg) holder.innerHTML = svg;
+  simple.hidden = true;
+}
+
+function bindFlowTrial(ctx: AppContext): void {
+  const trial = flowTrial();
+  const more = document.getElementById("entrate-e-spese");
+  const drawing = document.querySelector("main [data-flow-drawing]");
+  if (trial === null || !(more instanceof HTMLDetailsElement) || !(drawing instanceof HTMLElement)) return;
+  more.open = true;
+  if (trial !== "flusso") return;
+  const draw = (): void => {
+    void renderFlowTrial(ctx);
+  };
+  more.addEventListener("toggle", draw);
+  if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(drawing);
+  draw();
+}
+
 export function createHomeController(ctx: AppContext): PlaygroundController {
   // L'anno scelto sul grafico della scheda scura vive qui, nel controllo della pagina.
   const selected: { year: number | null } = { year: null };
   return {
     render() {
       renderTexts(ctx);
+      void renderFlowTrial(ctx);
       renderHistory(ctx, selected);
     },
     bind() {
       renderSources(ctx);
+      bindFlowUnits();
+      bindFlowTrial(ctx);
       bindReveals(document);
     }
   };
