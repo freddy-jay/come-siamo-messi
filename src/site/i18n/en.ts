@@ -1017,13 +1017,8 @@ export const EN: Readonly<Record<string, string>> = {
   Media: "Average",
   // Il viaggio di un euro (/viaggio-di-un-euro)
   "Il viaggio di un euro": "The journey of a euro",
-  "con vestiti e telefono": "with clothes and a phone",
-  "al bar e al ristorante": "at bars and restaurants",
-  "con pane e latte": "with bread and milk",
-  "con la spesa media": "with average spending",
   "già nel {0}": "already in {0}",
   "Stipendio medio": "Average wage",
-  "Spesa media": "Average spending",
   "Pane e latte": "Bread and milk",
   "Bar e ristorante": "Café and restaurant",
   "Vestiti e telefono": "Clothes and a phone",
@@ -1525,63 +1520,27 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto resta nel carrello da 100 euro di costo del lavoro?": "How much of €100 in labour cost ends up in the basket?",
   "Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.":
     "From €100 of labour cost to the goods in the basket, in Eurostat’s average-wage case: contributions, income tax, VAT and excise, and five baskets compared. Eurostat and European Commission data.",
-  "Solo benzina": "Petrol only",
-  "con la sola benzina": "with petrol only",
   "Stipendio basso, 67% del medio": "Low wage, 67% of the average",
   "Stipendio alto, 167% del medio": "High wage, 167% of the average",
   "Coppia con due figli, un solo stipendio medio": "Couple with two children, one average wage",
-  "Nel {0}, nel caso Eurostat di una persona single senza figli con lo stipendio medio, di ogni 100 euro di costo del lavoro restano circa {1}\u00a0euro di beni e servizi nel carrello, dopo contributi, imposta sul reddito, IVA e accise.":
-    "In {0}, in Eurostat’s case of a single person without children on the average wage, every €100 of labour cost leaves about €{1} of goods and services in the basket, after contributions, income tax, VAT and excise.",
-  "Beni e servizi nel carrello per 100 euro di costo del lavoro, stipendio medio, {0}":
-    "Goods and services in the basket per €100 of labour cost, average wage, {0}",
   "Circa {0}": "About {0}",
-  "Da 100 euro si passa a {0} dopo i contributi del datore, a {1} dopo i contributi del lavoratore, a {2} dopo l’imposta sul reddito e a {3} dopo IVA e accise.":
-    "From €100 it falls to {0} after employer contributions, to {1} after employee contributions, to {2} after income tax and to {3} after VAT and excise.",
-  "Da 100 euro di costo del lavoro ai beni nel carrello, stipendio medio, {0}, euro arrotondati dal portale":
-    "From €100 of labour cost to the goods in the basket, average wage, {0}, euros rounded by the portal",
-  "Restano {0}, lo stipendio lordo": "{0} left: gross pay",
-  "Restano {0}": "{0} left",
-  "Restano {0}, lo stipendio netto": "{0} left: net pay",
-  "Salario lordo annuo del caso «stipendio medio», {0}": "Annual gross pay in the “average wage” case, {0}",
-  "Il costo per il datore di lavoro è {0} l’anno: il salario lordo più i contributi a suo carico. Sono importi annui, non mensili.":
-    "The cost to the employer is {0} a year: gross pay plus the employer’s own contributions. These are annual amounts, not monthly ones.",
 
-  "Con la spesa media {0}: è il carrello della prima domanda senza l’arrotondamento a euro interi.":
-    "With average spending, {0}: the basket of the first question without rounding to whole euros.",
   "Dato non disponibile per il {0}: {1}.": "No data for {0}: {1}.",
-  "Beni e servizi per 100 euro di costo del lavoro, stipendio medio, {0}, cinque panieri":
-    "Goods and services per €100 of labour cost, average wage, {0}, five baskets",
   "Da {0} a {1}": "From {0} to {1}",
-  "Il valore più alto {0}, il più basso {1}.{2}{3}": "The highest value {0}, the lowest {1}.{2}{3}",
-  "Beni e servizi rimasti per 100 euro di costo del lavoro, stipendio medio, {0}, dal valore più alto al più basso":
-    "Goods and services left per €100 of labour cost, average wage, {0}, from the highest value to the lowest",
   "Costo del lavoro": "Labour cost",
-  "Contributi del datore": "Employer contributions",
   "Salario lordo": "Gross pay",
-  "Contributi del lavoratore": "Employee contributions",
   "Imposta sul reddito": "Income tax",
   "Trasferimenti compresi nel netto": "Transfers included in net pay",
   "nel residuo": "in the remainder",
   "Salario netto": "Net pay",
-  "IVA e accise nel carrello, stima del portale": "VAT and excise in the basket, portal estimate",
   "Beni e servizi nel carrello": "Goods and services in the basket",
   "{0}, il residuo": "{0}, the remainder",
-  "Il viaggio dello stipendio medio, {0}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del grafico":
-    "The journey of the average wage, {0}: euros a year, shares per €100 of labour cost with one decimal and the chart’s figures",
   "La benzina paga l’IVA ordinaria": "Petrol pays the standard VAT rate",
   "L’IVA si calcola sul prezzo che comprende già l’accisa": "VAT is charged on a price that already includes excise",
   Passaggio: "Step",
   "Su 100": "Per 100",
-  "Nel grafico": "In the chart",
-  "I tre single del modello Eurostat, {0}: importi annui e beni e servizi per 100 euro di costo del lavoro con la spesa media":
-    "The three single workers in Eurostat’s model, {0}: annual amounts and goods and services per €100 of labour cost with average spending",
   Caso: "Case",
   "Beni su 100": "Goods per 100",
-  "I cinque panieri, stipendio medio, {0}: IVA e accise nel prezzo e quote su 100 euro di costo del lavoro":
-    "The five baskets, average wage, {0}: VAT and excise in the price and shares per €100 of labour cost",
-  Paniere: "Basket",
-  "IVA e accise nel prezzo": "VAT and excise in the price",
-  "IVA e accise su 100": "VAT and excise per 100",
   "Un litro di benzina nel {0} costava in media {1}, senza tasse {2}: accisa e IVA erano {3}, {4}{5} del prezzo, e {6} erano IVA pagata sull’accisa. Medie annue dei prezzi settimanali del Bollettino petrolifero; la divisione fra accisa e IVA è del portale.":
     "In {0} a litre of petrol cost {1} on average, {2} without taxes: excise and VAT came to {3}, {4}{5} of the price, and {6} of it was VAT paid on the excise. Annual averages of the Weekly Oil Bulletin’s prices; the split between excise and VAT is the portal’s.",
   "dal {0}": "from {0}",
@@ -2000,5 +1959,40 @@ export const EN: Readonly<Record<string, string>> = {
   "Le {0} imposte che rendono di più. Un quadratino: 1 euro dei 100 previsti. Pieno: riscosso.":
     "The {0} taxes that bring in the most. One square: 1 euro of the 100 forecast. Filled: collected.",
   "{0} su 100 previsti": "{0} of 100 forecast",
-  "Imposte di registro e di bollo": "Registration and stamp duties"
+  "Imposte di registro e di bollo": "Registration and stamp duties",
+  "In media, su tutti gli acquisti": "On average, across all purchases",
+  Benzina: "Petrol",
+  "Nel {0}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, circa {1} restano nel carrello.":
+    "In {0}, of 100 euros a company spends on an employee on the average wage, about {1} are left in the basket.",
+  "Beni e servizi nel carrello su 100 euro spesi dall’azienda, {0}": "Goods and services in the basket per 100 euros the company spends, {0}",
+  "{0} nel carrello": "{0} in the basket",
+  "Senza arrotondare le uscite, i beni nel carrello sono {0} su 100.": "Without rounding the outflows, the goods in the basket are {0} per 100.",
+  "Contributi versati dall’azienda": "Contributions paid by the company",
+  "Contributi versati dal dipendente": "Contributions paid by the employee",
+  "Imposta sul reddito del dipendente": "The employee’s income tax",
+  "Tasse dentro i prezzi, come l’IVA": "Taxes inside prices, such as VAT",
+  "Dove vanno gli altri {0}\u00a0euro?": "Where do the other {0}\u00a0euros go?",
+  "{0}: la parte più grande, {1}": "{0}: the largest part, {1}",
+  "Il riquadro intero: i {0}\u00a0euro che non restano nel carrello.": "The whole box: the {0}\u00a0euros that are not left in the basket.",
+  "Basso: {0} lordi l’anno": "Low: {0} gross a year",
+  "Medio: {0} lordi l’anno": "Average: {0} gross a year",
+  "Alto: {0} lordi l’anno": "High: {0} gross a year",
+  "Nel carrello su 100 euro spesi dall’azienda, {0}: dallo stipendio più basso al più alto":
+    "In the basket per 100 euros the company spends, {0}: from the lowest wage to the highest",
+  "Fra i tre casi cambia soprattutto l’imposta sul reddito: {0}\u00a0euro su 100 con lo stipendio basso, {1} con il medio, {2} con l’alto.":
+    "Among the three cases it is mostly income tax that changes: {0}\u00a0euros per 100 on the low wage, {1} on the average one, {2} on the high one.",
+  "Tasse dentro 100 euro spesi in negozio, in media, {0}": "Taxes inside 100 euros spent in a shop, on average, {0}",
+  "Tasse dentro i prezzi: IVA e accise, stima del portale": "Taxes inside prices: VAT and excise, portal estimate",
+  "Il viaggio dello stipendio medio, {0}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del disegno":
+    "The journey of the average wage, {0}: euros a year, shares per 100 euros of labour cost with one decimal and the figures in the drawing",
+  "Nel disegno": "In the drawing",
+  "I tre single del modello Eurostat, {0}: importi annui, imposta sul reddito e beni e servizi per 100 euro di costo del lavoro con la spesa media":
+    "The three single-person cases of the Eurostat model, {0}: annual amounts, income tax and goods and services per 100 euros of labour cost with average spending",
+  "Imposta sul reddito su 100": "Income tax per 100",
+  "Cinque tipi di spesa, {0}: IVA e accise dentro 100 euro spesi; poi, se tutto il netto dello stipendio medio andasse in quella spesa, IVA e accise e beni su 100 euro di costo del lavoro":
+    "Five kinds of spending, {0}: VAT and excise inside 100 euros spent; then, if all the net pay of the average wage went on that spending, VAT and excise and goods per 100 euros of labour cost",
+  "Che cosa si compra": "What is bought",
+  "Tasse su 100 euro spesi": "Taxes per 100 euros spent",
+  "Tasse su 100 di costo del lavoro": "Taxes per 100 of labour cost",
+  "Beni su 100 di costo del lavoro": "Goods per 100 of labour cost"
 };

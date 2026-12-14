@@ -16,14 +16,14 @@
 //
 // Una barra disegnata in HTML ha la sua larghezza nello stile, non nel testo: l'elemento porta
 // data-lead-width="<nome>" seguito da style="width:…", e la larghezza la scrive la voce di
-// LEAD_WIDTHS con quel nome (il waterfall di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
+// LEAD_WIDTHS con quel nome (i quadratini di /viaggio-di-un-euro, le barre di ogni pagina A2). Allo stesso modo una
 // classe che dipende dai dati (la barra dell'Italia fra i 27 paesi di /crescita): data-lead-class="<nome>"
 // seguito da class="…", scritta dalla voce di LEAD_CLASSES. E un'altezza che è un dato (i tasselli in
 // colonna di /pensioni): data-lead-height="<nome>" seguito da style="height:…", dalla voce di LEAD_HEIGHTS.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { EN } from "../src/site/i18n/en.ts";
-import { journeyClasses, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
+import { journeyClasses, journeyHeights, journeyTexts, journeyWidths } from "../src/site/euro-journey-model.ts";
 import {
   type MoneyFormatters,
   moneyFormatters,
@@ -213,7 +213,7 @@ function wealthLeads(read: (t: Translate, locale: string, data: WealthSnapshot) 
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /viaggio-di-un-euro sul modello A2, come /ricchezza: frasi, cifre e larghezze delle barre da
+// /viaggio-di-un-euro, come /ricchezza: frasi, cifre, larghezze, altezze e classi da
 // euro-journey.json, con le funzioni di src/site/euro-journey-model.ts, che usa anche il browser. Le chiavi
 // si leggono in italiano.
 function journeyLeads(
@@ -297,7 +297,8 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...incomeLeads((_t, _locale, data) => incomeHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
-  ...executionLeads((_t, _locale, data) => executionHeights(data))
+  ...executionLeads((_t, _locale, data) => executionHeights(data)),
+  ...journeyLeads((_t, _locale, data) => journeyHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga

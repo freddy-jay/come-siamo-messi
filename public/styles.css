@@ -685,16 +685,19 @@
    larghezza di Titillium, con ascendenti e discendenti di Titillium: lo scambio cambia il disegno
    delle lettere, non gli a capo. Rapporti misurati in Chromium sulla frase d’apertura di /pensioni
    (larghezza Titillium / larghezza del ripiego, peso per peso). local() trova il carattere solo se
-   c’è sul dispositivo, altrimenti la famiglia salta alla successiva di --font-sans. */
+   c’è sul dispositivo, altrimenti la famiglia salta alla successiva di --font-sans. Liberation Sans
+   ha le stesse larghezze di Arial, lettera per lettera, ed è quello che Linux mette al posto di
+   Arial: senza nominarlo, su Linux il ripiego restava senza misure e il titolo di
+   /viaggio-di-un-euro andava su quattro righe invece di tre finché il woff2 non arrivava. */
 @font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 400; src: local("Segoe UI"); size-adjust: 94.7%; ascent-override: 119.3%; descent-override: 41.2%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 600; src: local("Segoe UI Semibold"); size-adjust: 93.8%; ascent-override: 120.5%; descent-override: 41.6%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Segoe"; font-weight: 700; src: local("Segoe UI Bold"); size-adjust: 91.8%; ascent-override: 123.1%; descent-override: 42.5%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 400; src: local("Roboto"); size-adjust: 103.1%; ascent-override: 109.6%; descent-override: 37.8%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 600; src: local("Roboto Bold"); size-adjust: 99.8%; ascent-override: 113.3%; descent-override: 39.1%; line-gap-override: 0%; }
 @font-face { font-family: "Titillium Web ripiego Roboto"; font-weight: 700; src: local("Roboto Bold"); size-adjust: 101.1%; ascent-override: 111.8%; descent-override: 38.6%; line-gap-override: 0%; }
-@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 400; src: local("Arial"); size-adjust: 93.1%; ascent-override: 121.4%; descent-override: 41.9%; line-gap-override: 0%; }
-@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 600; src: local("Arial Bold"); size-adjust: 88.9%; ascent-override: 127.1%; descent-override: 43.9%; line-gap-override: 0%; }
-@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 700; src: local("Arial Bold"); size-adjust: 90.1%; ascent-override: 125.5%; descent-override: 43.3%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 400; src: local("Arial"), local("Liberation Sans"); size-adjust: 93.1%; ascent-override: 121.4%; descent-override: 41.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 600; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 88.9%; ascent-override: 127.1%; descent-override: 43.9%; line-gap-override: 0%; }
+@font-face { font-family: "Titillium Web ripiego Arial"; font-weight: 700; src: local("Arial Bold"), local("Liberation Sans Bold"); size-adjust: 90.1%; ascent-override: 125.5%; descent-override: 43.3%; line-gap-override: 0%; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -1302,7 +1305,7 @@ a.term-link { padding-block: 12px; }
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
+#viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
 /* /le-mie-tasse: cinque riquadri su una riga quando c'è posto; i due della terza domanda più larghi, con
    i quadratini alla stessa altezza anche se una scritta va a capo. */
 #rapporto .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
@@ -2412,15 +2415,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Il riepilogo di un importo nella colonna delle cifre: la quota in inchiostro, l'importo in grigio. */
 .bar-row-figure small { color: var(--muted); font-weight: 400; }
 
-/* Il waterfall (consegna in docs/design/developer-handoff, «Componenti da condividere»; /viaggio-di-un-euro):
-   le righe del sito (.bar-row) su una scala sola che parte da zero. Ogni uscita galleggia fra quello che
-   restava prima e quello che resta dopo: a sinistra un vuoto largo quanto il restante, poi la barra; tutte
-   e due le larghezze le scrive build-leads (data-lead-width). Sotto la barra «Restano …», perché il
-   passaggio si legga anche senza misurare. Grigio il percorso, primario quello che resta alla fine. */
+/* Il waterfall (consegna in docs/design/developer-handoff, «Componenti da condividere»; i dettagli di
+   /debito-pubblico): le righe del sito (.bar-row) su una scala sola che parte da zero. Ogni parte galleggia
+   fra quello che restava prima e quello che resta dopo: a sinistra un vuoto largo quanto il restante, poi
+   la barra; tutte e due le larghezze le scrive build-leads (data-lead-width). */
 .waterfall-track { display: flex; }
 .waterfall-track > * { flex: none; }
 .waterfall-gap { height: 100%; }
-.waterfall-left { grid-column: 1 / -1; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
 
 /* La scheda del caso usato (/viaggio-di-un-euro, seconda domanda): una tabella di quattro righe, scelta e
    caso, che va a capo invece di scorrere, perché le celle sono parole. */

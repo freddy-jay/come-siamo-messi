@@ -89,9 +89,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
   // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
   "/pensions-page.js": 9 * KB,
-  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026): euro-journey-page.js con euro-journey-model.js,
-  // answer-bars.js e chart-frame.js, 7,7 KB (prima euro-journey.js con il modello e i grafici dei dettagli,
-  // tetto 14 KB).
+  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026):
+  // euro-journey-page.js con euro-journey-model.js, answer-bars.js, unit-grid.js, treemap.js e reveal.js
+  // (prima euro-journey.js con il modello e i grafici dei dettagli, tetto 14 KB).
   "/euro-journey-page.js": 8 * KB,
   "/europe.js": 14 * KB,
   // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e

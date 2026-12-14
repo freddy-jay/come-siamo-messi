@@ -701,17 +701,18 @@ async function initializeWealth(context: AppContext): Promise<void> {
   }
 }
 
-// /viaggio-di-un-euro sul modello A2, come /le-mie-tasse: frasi, waterfall e barre dei panieri sono già
-// nell'HTML (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo
-// snapshot arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
-// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: le barre sono HTML sui token del foglio.
+// /viaggio-di-un-euro, come /le-mie-tasse: frasi, quadratini e fasce sono già nell'HTML
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) li riscrive se lo snapshot
+// arrivato dice altro e scrive le tabelle dei dettagli, il litro di benzina e le aliquote IVA.
+// Nessun grafico ECharts e nessun cambio di tema da ridisegnare: i disegni sono HTML sui token del foglio.
 async function initializeJourney(context: AppContext): Promise<void> {
   bindEvents(context);
   const pageModule = import("./euro-journey-page.ts");
   try {
     const data = fetchJson("/data/euro-journey.json", isEuroJourneySnapshot);
-    const { renderJourneyPage, restoreJourneyLocation } = await pageModule;
+    const { bindJourneyPage, renderJourneyPage, restoreJourneyLocation } = await pageModule;
     restoreJourneyLocation();
+    bindJourneyPage();
     renderJourneyPage(await data);
   } catch (error) {
     // Le tabelle dicono che non possono rispondere invece di restare vuote; il riquadro d'errore lo

@@ -1,12 +1,14 @@
-// /viaggio-di-un-euro sul modello A2. Tutto il disegno è già nell'HTML: frasi, cifre, il waterfall e le
-// barre dei panieri le scrive scripts/build-leads.ts da src/site/euro-journey-model.ts, e i dettagli si
-// aprono da soli (<details>). Qui resta quello che arriva con lo snapshot: le frasi e le barre riscritte se
-// lo snapshot arrivato dice altro, le tre tabelle dei dettagli, il litro di benzina e le aliquote IVA con
-// la loro norma. Nessun grafico ECharts: la pagina non ha linee né anni da scegliere.
+// /viaggio-di-un-euro su «Il dato parla da sé». Tutto il disegno è già nell'HTML: frasi, cifre, quadratini e
+// fasce li scrive scripts/build-leads.ts da src/site/euro-journey-model.ts, e i dettagli si aprono da soli
+// (<details>). Qui resta quello che arriva con lo snapshot: le frasi e i disegni riscritti se lo snapshot
+// arrivato dice altro, le tre tabelle dei dettagli, il litro di benzina e le aliquote IVA con la loro
+// norma, e i disegni che entrano quando arrivano in vista. Nessun grafico ECharts.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { journeyTables, journeyTexts, journeyClasses, journeyWidths, litreSentence, type JourneyTable } from "./euro-journey-model.ts";
+import { journeyClasses, journeyHeights, journeyTables, journeyTexts, journeyWidths, litreSentence, type JourneyTable } from "./euro-journey-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import { assertNever } from "./errors.ts";
 import type { EuroJourneyLawId, EuroJourneyRate, EuroJourneySnapshot } from "./types.ts";
@@ -23,27 +25,10 @@ function lawName(id: EuroJourneyLawId): string {
   }
 }
 
-// Le scritte e le barre riscritte dallo snapshot arrivato, con le stesse funzioni di scripts/build-leads.ts:
-// se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello che dice lo snapshot.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
+// funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: EuroJourneySnapshot): void {
-  const texts = journeyTexts(t, LOCALE_TAG, data);
-  const widths = journeyWidths(data);
-  const classes = journeyClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const value = classes?.[node.dataset["leadClass"] ?? ""];
-    if (value !== undefined) node.className = value;
-  }
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined && node.style.width !== width) node.style.width = width;
-  }
+  writeLeads({ texts: journeyTexts(t, LOCALE_TAG, data), widths: journeyWidths(data), heights: journeyHeights(data), classes: journeyClasses(data) });
 }
 
 // Una tabella dei dettagli, come su /ricchezza: la prima colonna nomina la riga, le altre sono le cifre; la
@@ -109,6 +94,12 @@ function renderLitre(data: EuroJourneySnapshot): void {
   node.textContent = litreSentence(t, LOCALE_TAG, data) ?? t`Il Bollettino petrolifero non ha ancora la media di quest’anno: la sola benzina non ha il dato.`;
 }
 
+// I disegni fuori dallo schermo entrano quando arrivano in vista (src/site/reveal.ts): non aspettano i
+// dati, perché sono già nell'HTML.
+export function bindJourneyPage(): void {
+  bindReveals(document);
+}
+
 export function renderJourneyPage(data: EuroJourneySnapshot): void {
   renderTexts(data);
   renderTables(data);
@@ -116,7 +107,7 @@ export function renderJourneyPage(data: EuroJourneySnapshot): void {
   renderLitre(data);
 }
 
-// Senza lo snapshot frasi e barre restano quelle scritte nell'HTML; le tabelle dei dettagli lo dicono nel
+// Senza lo snapshot frasi e disegni restano quelli scritti nell'HTML; le tabelle dei dettagli lo dicono nel
 // loro riquadro, invece di restare vuote senza spiegazione.
 export function showJourneyUnavailable(): void {
   for (const node of document.querySelectorAll("[data-journey-table], [data-journey-laws], [data-journey-litre]")) {
@@ -124,21 +115,26 @@ export function showJourneyUnavailable(): void {
   }
 }
 
-// I link della pagina di prima portano ancora alla domanda giusta: la scala dei 100 euro (#journey-coins,
-// #viaggio, le ancore del prototipo) alla prima domanda, i carrelli, il litro di benzina e le aliquote
-// (#journey-carts, #journey-fuel, #journey-laws-more) alla terza, che ne tiene i dati nei dettagli. ?anno=
-// era l'anno del litro, che la pagina non sceglie più: esce dall'indirizzo.
+// I link delle pagine di prima portano ancora alla domanda giusta: la scala dei 100 euro (#journey-coins,
+// le ancore del prototipo) alla prima domanda, che nei dettagli ha anche il caso dello stipendio medio; la
+// vecchia domanda sullo stipendio medio (#stipendio-medio) a quella sui tre stipendi; i carrelli, il litro
+// di benzina e le aliquote (#carrelli, #journey-carts, #journey-fuel, #journey-laws-more) alla quarta, sulle
+// tasse dentro i prezzi, che ne tiene i dati nei dettagli. ?anno= era l'anno del litro, che la pagina non sceglie più: esce dall'indirizzo.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "journey-coins": "viaggio",
   "journey-coins-details": "viaggio",
   journey: "viaggio",
-  assumptions: "stipendio-medio",
-  "journey-carts": "carrelli",
-  "journey-carts-details": "carrelli",
-  baskets: "carrelli",
-  "journey-fuel": "carrelli",
-  "journey-fuel-details": "carrelli",
-  "journey-laws-more": "carrelli"
+  assumptions: "viaggio",
+  "stipendio-medio": "stipendi",
+  "stipendio-medio-dettagli": "stipendi-dettagli",
+  carrelli: "prezzi",
+  "carrelli-dettagli": "prezzi-dettagli",
+  "journey-carts": "prezzi",
+  "journey-carts-details": "prezzi",
+  baskets: "prezzi",
+  "journey-fuel": "prezzi",
+  "journey-fuel-details": "prezzi",
+  "journey-laws-more": "prezzi"
 };
 
 export function restoreJourneyLocation(): void {
