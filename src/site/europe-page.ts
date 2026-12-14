@@ -8,7 +8,7 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { europePageClasses, europePageHeights, europePageTexts, europePageWidths, europeTables, historyGaps, type EuropeTable } from "./europe-page-model.ts";
+import { crossingYear, europePageClasses, europePageTexts, europePageWidths, europeTables, historyGaps, type EuropeTable } from "./europe-page-model.ts";
 import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
@@ -22,7 +22,6 @@ function renderTexts(data: EuropeWireSnapshot): void {
   writeLeads({
     texts: europePageTexts(t, LOCALE_TAG, data),
     widths: europePageWidths(data),
-    heights: europePageHeights(data),
     classes: europePageClasses(data)
   });
 }
@@ -61,7 +60,7 @@ function renderGaps(data: EuropeWireSnapshot): void {
   const node = document.getElementById("europe-history-chart");
   if (!(node instanceof HTMLElement)) return;
   node.innerHTML =
-    gapColumnsMarkup(historyGaps(data)) ?? `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
+    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ?? `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
   node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
 
