@@ -2048,9 +2048,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Le donne sono più lontane dall’UE degli uomini.": "Women are further behind the EU than men.",
   "Gli uomini sono più lontani dall’UE delle donne.": "Men are further behind the EU than women.",
   "Donne e uomini sono alla stessa distanza dall’UE.": "Women and men are the same distance from the EU.",
-  "Italia, {0}: su 100 persone fra 15 e 64 anni, non lavorano e non cercano lavoro":
-    "Italy, {0}: out of 100 people aged 15 to 64, neither working nor seeking work",
-  "Su {0} che non lavorano.": "Out of {0} not in work.",
+  "Italia, {0}: su 100 persone fra 15 e 64 anni, non lavorano": "Italy, {0}: out of 100 people aged 15 to 64, not in work",
+  "Di queste, {0} sono disoccupate e {1} inattive.": "Of these, {0} are unemployed and {1} inactive.",
   "Il tasso di disoccupazione ufficiale è un altro numero: divide le {0} persone che cercano lavoro per chi lavora o lo cerca ({1}), non per tutte le 100.":
     "The official unemployment rate is a different number: it divides the {0} people seeking work by those working or seeking work ({1}), not by all 100.",
   "Sono {0} contribuenti su 100.": "They are {0} taxpayers out of 100.",

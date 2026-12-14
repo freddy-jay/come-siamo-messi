@@ -205,9 +205,11 @@ void test("Domanda 4: occupate, in cerca e inattive su 100 persone, sulla stessa
   const mix = figures.composition.IT;
   const notWorking = Math.round((mix.looking + mix.inactive) * 10) / 10;
   const one = (value: number): string => value.toFixed(1).replace(".", ",");
-  // La risposta sono le persone che non lavorano e non cercano: la maggior parte di chi non lavora.
-  assert.equal(texts["labour-groups-value"], one(mix.inactive));
-  assert.equal(texts["labour-groups-note"], `Su ${one(notWorking)} che non lavorano.`, "da dove viene la cifra");
+  // La risposta sono tutte le persone che non lavorano (revisione dell'anteprima, 14 dicembre 2026), poi
+  // le due parti: chi cerca e può cominciare subito, e chi no.
+  assert.equal(texts["labour-groups-value"], one(notWorking));
+  assert.equal(texts["labour-groups-label"]?.endsWith("su 100 persone fra 15 e 64 anni, non lavorano"), true);
+  assert.equal(texts["labour-groups-note"], `Di queste, ${one(mix.looking)} sono disoccupate e ${one(mix.inactive)} inattive.`, "le due parti");
   assert.equal(texts["labour-groups-out-value"], one(notWorking));
   for (const group of ["employed", "inactive", "looking"] as const) assert.equal(texts[`labour-groups-${group}-value`], one(mix[group]), group);
   // Il tasso ufficiale è un'altra divisione, e la nota lo dice con il suo denominatore.

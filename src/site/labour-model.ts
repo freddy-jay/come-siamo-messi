@@ -285,9 +285,10 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-sex-men-it-value": words.percent(figures.menItaly),
     "labour-sex-men-eu-value": t`UE ${words.percent(figures.menEu)}`,
     "labour-sex-men-gap-value": gap(figures.menItaly, figures.menEu),
-    "labour-groups-label": t`Italia, ${quarter}: su 100 persone fra 15 e 64 anni, non lavorano e non cercano lavoro`,
-    "labour-groups-value": words.one.format(italyMix.inactive),
-    "labour-groups-note": t`Su ${words.one.format(notWorking)} che non lavorano.`,
+    // Revisione dell'anteprima, 14 dicembre 2026: la cifra grande è chi non lavora, tutti; poi le due parti.
+    "labour-groups-label": t`Italia, ${quarter}: su 100 persone fra 15 e 64 anni, non lavorano`,
+    "labour-groups-value": words.one.format(notWorking),
+    "labour-groups-note": t`Di queste, ${words.one.format(italyMix.looking)} sono disoccupate e ${words.one.format(italyMix.inactive)} inattive.`,
     "labour-groups-out-value": words.one.format(notWorking),
     "labour-groups-employed-value": words.one.format(italyMix.employed),
     "labour-groups-inactive-value": words.one.format(italyMix.inactive),

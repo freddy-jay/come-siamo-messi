@@ -906,17 +906,22 @@ check(
       const inactive = round1(100 - active);
       const one = (value: number): string => FORMATS.it.one.format(value);
       assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
-      // La cifra grande è chi non lavora e non cerca: la maggior parte di chi non lavora.
-      assert.equal(await readText(card.locator(".playground-answer b")), one(inactive));
-      assert.equal(await readText(card.locator(".playground-answer small")), `Su ${one(round1(looking + inactive))} che non lavorano.`);
+      // La cifra grande è chi non lavora, tutti; sotto, le due parti (revisione dell'anteprima, 14 dicembre 2026).
+      assert.equal(await readText(card.locator(".playground-answer b")), one(round1(looking + inactive)));
+      assert.equal(await readText(card.locator(".playground-answer small")), `Di queste, ${one(looking)} sono disoccupate e ${one(inactive)} inattive.`);
+      // Disoccupato vuol dire che cerca e può cominciare subito: chi non può cominciare subito è inattivo.
+      assert.deepEqual(
+        (await card.locator(".crowd-key li span").allInnerTexts()).map(norm),
+        ["lavorano", "disoccupate: cercano lavoro e possono iniziare subito", "inattive: non cercano lavoro, o non possono iniziare subito"]
+      );
       assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100, fra 15 e 64 anni.");
       assert.equal(await card.locator(".treemap, .crowd-groups").count(), 0, "nessun riquadro a fasce, nessun gruppo separato");
       const groups = await crowdGridShape(card.locator(".crowd-grid"));
       assertCrowdGrid(groups, [employed, looking, inactive], `/lavoro domanda 4 a ${String(width)} px`);
       assert.deepEqual(
         groups.map(group => group.kind),
-        ["tone-primary", "is-second tone-2", "is-answer tone-1"],
-        "da sinistra chi lavora (nel blu delle domande 1-3), chi cerca e chi non cerca, la risposta: ogni gruppo ha il suo colore fisso nella pagina"
+        ["tone-primary", "is-second tone-2", "tone-1"],
+        "da sinistra chi lavora (nel blu delle domande 1-3), chi cerca e chi non cerca: ogni gruppo ha il suo colore fisso nella pagina, e la risposta è la parentesi dei due a destra"
       );
       // La parentesi parte dove finiscono le figure di chi lavora e dice quanti non lavorano.
       assert.equal(norm(await card.locator(".crowd-bracket b").innerText()), `${one(round1(looking + inactive))} non lavorano`);
