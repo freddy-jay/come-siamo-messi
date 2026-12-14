@@ -179,6 +179,9 @@ const NAV_SOURCES = {
   }
 } as const satisfies Record<string, NavSource>;
 
+// Il repository del sito: codice MIT, testi e grafici CC BY 4.0 (LICENSE, LICENSE-CONTENT.md).
+const REPOSITORY_URL = "https://github.com/freddy-jay/come-siamo-messi";
+
 // Le fonti dichiarabili in data-source sono solo le chiavi della tabella qui sopra.
 export type NavSourceKey = keyof typeof NAV_SOURCES;
 
@@ -411,6 +414,7 @@ export function renderSiteFooter(): void {
       <a href="${localHref("/catalogo")}">${t`Fonti dei dati`}</a>
       <a href="${localHref("/catalogo#atlante")}">${t`Atlante dei sistemi`}</a>
       <a href="${localHref("/catalogo#copertura")}">${t`Che cosa misurano i dati`}</a>
+      <a href="${REPOSITORY_URL}" target="_blank" rel="noreferrer">${t`Codice su GitHub`} ↗</a>
       ${sourceLink}`
   );
 }

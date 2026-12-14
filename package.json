@@ -2,6 +2,7 @@
   "name": "come-siamo-messi",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Un catalogo leggibile dei dati pubblici BDAP del MEF.",
   "scripts": {
