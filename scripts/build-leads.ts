@@ -72,7 +72,7 @@ import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-le
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { wealthRealTexts, wealthClasses, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
-import { homeTexts, homeWidths } from "../src/site/home-model.ts";
+import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
 import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourClasses, labourHeights, labourTexts, labourWidths } from "../src/site/labour-model.ts";
@@ -291,6 +291,7 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 // gruppi su 100 persone di /lavoro, e le cinque fasce dei 100 euro di reddito di /disuguaglianza. L'elemento porta
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
+  ...homeLeads(homeHeights),
   ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
   ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
@@ -305,6 +306,7 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
 // dell'Italia (in primario) dipende dai dati. L'elemento porta data-lead-class="<nome>" seguito da
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
+  ...homeLeads(homeClasses),
   ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
   ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),

@@ -72,8 +72,6 @@ export const EN: Readonly<Record<string, string>> = {
     "The remainder is the difference from total authorised spending: a calculation by this site.",
   "Altre imposte, differenza dal totale tributario": "Other taxes, difference from the tax revenue total",
   "Altre entrate, escluse le imposte": "Other revenue, excluding taxes",
-  "Entrate oltre le spese autorizzate": "Revenue exceeding authorised spending",
-  "Da finanziare, calcolo del portale": "To be financed, calculated by this site",
   "Totale delle spese autorizzate": "Total authorised spending",
   "Totale delle entrate previste": "Total expected revenue",
   "Totale dei detentori": "Total held by all groups",
@@ -1232,20 +1230,13 @@ export const EN: Readonly<Record<string, string>> = {
     "In {0} the State authorised {1} of spending and expects {2} of revenue: {3} is left to finance.",
   "Nel {0} lo Stato ha autorizzato {1} di spese e prevede {2} di entrate: le entrate coprono le spese.":
     "In {0} the State authorised {1} of spending and expects {2} of revenue: revenue covers spending.",
-  "Da finanziare nel {0}": "Left to finance in {0}",
-  "le spese autorizzate che le entrate previste non coprono": "the authorised spending that expected revenue does not cover",
-  "{0} da finanziare": "{0} left to finance",
   "L’altra missione: {0}.": "The other spending area: {0}.",
   "Le altre {0} missioni insieme: {1}.": "The other {0} spending areas together: {1}.",
   "E dove vanno i {0}\u00a0miliardi?": "And where does the €{0}bn go?",
-  "Il capitolo più grande, {0}": "The largest item, {0}",
-  "L’entrata più grande, {0}": "The largest source, {0}",
-  "Le altre imposte insieme: {0}. Le altre entrate (multe, dividendi, rimborsi): {1}.":
-    "Other taxes together: {0}. Other revenue (fines, dividends, refunds): {1}.",
   "Fino al {0} restavano da finanziare fra {1} e {2} mld € l’anno.": "Until {0} between €{1}bn and €{2}bn a year was left to finance.",
   "Nel {0} {1}.": "In {0}, €{1}bn.",
   "Nel {0} {1}, e da allora mai meno di {2}.": "In {0}, €{1}bn, and never below €{2}bn since.",
-  "Da finanziare, dal {0} al {1}": "Left to finance, {0} to {1}",
+  "Da finanziare: spese meno entrate, dal {0} al {1}": "Left to finance: spending minus revenue, {0} to {1}",
   "No.": "No.",
   "Da finanziare, anno per anno": "Left to finance, year by year",
   "Le entrate bastano per le spese?": "Does revenue cover spending?",
@@ -1994,5 +1985,24 @@ export const EN: Readonly<Record<string, string>> = {
   "Che cosa si compra": "What is bought",
   "Tasse su 100 euro spesi": "Taxes per 100 euros spent",
   "Tasse su 100 di costo del lavoro": "Taxes per 100 of labour cost",
-  "Beni su 100 di costo del lavoro": "Goods per 100 of labour cost"
+  "Beni su 100 di costo del lavoro": "Goods per 100 of labour cost",
+  "{0}: coperti dalle entrate, ogni 100 euro di spese autorizzate": "{0}: covered by revenue, per 100 euros of authorised spending",
+  "{0} di spese autorizzate": "{0} of authorised spending",
+  "{0} di entrate previste": "{0} of expected revenue",
+  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: restano da finanziare {3}, la differenza. I quadratini pieni sono le entrate divise per le spese, per 100, arrotondate all’unità: calcolo del portale.":
+    "In {0} authorised spending is {1} and expected revenue {2}: {3} is left to finance, the difference. The filled squares are revenue divided by spending, times 100, rounded to the unit: a portal calculation.",
+  "Nel {0} le spese autorizzate sono {1} e le entrate previste {2}: le entrate superano le spese di {3}, e tutti i quadratini sono pieni. Calcolo del portale.":
+    "In {0} authorised spending is {1} and expected revenue {2}: revenue exceeds spending by {3}, and all the squares are filled. A portal calculation.",
+  "Gli altri {0} capitoli insieme": "The other {0} areas together",
+  "{0}: il capitolo più grande, {1}": "{0}: the largest area, {1}",
+  "Altre entrate: multe, dividendi, rimborsi": "Other revenue: fines, dividends, refunds",
+  "{0}: l’entrata più grande, {1}": "{0}: the largest revenue, {1}",
+  "Nel riquadro, «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale. Le entrate che non sono imposte sono multe, dividendi, rimborsi e vendite di beni.":
+    "In the box, “Other taxes” adds up every tax except the two with their own name: a portal calculation. Revenue that is not tax is fines, dividends, refunds and sales of assets.",
+  "Regioni e Comuni, con la sanità": "Regions and towns, with health",
+  "Unione europea e ambasciate": "European Union and embassies",
+  "Incentivi alle imprese": "Incentives for businesses",
+  "Pensioni: soldi dello Stato all’INPS": "Pensions: State money to INPS",
+  "Cassa integrazione e disoccupazione": "Short-time work and unemployment",
+  "Fisco e rimborsi d’imposta": "Tax administration and tax refunds"
 };

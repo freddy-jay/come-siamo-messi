@@ -1,21 +1,34 @@
-// La home sul modello A2 (CLAUDE.md, «Il modello A2»): «Come siamo messi?» risposto con il conto dello
-// Stato, poi quattro domande che si seguono, ognuna con la cifra della risposta prima. Tutte le frasi,
-// le cifre e le larghezze delle barre escono da qui: le scrive nell'HTML scripts/build-leads.ts (la
-// pagina si legge senza JavaScript e non si muove quando il JavaScript arriva) e test/leads.test.ts
-// controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
+// La home sul modello A2 (CLAUDE.md, «Il modello A2») e, dal 14 dicembre 2026, su «Il dato parla da
+// sé»: «Come siamo messi?» risposto con il conto dello Stato, poi quattro domande che si seguono, ognuna
+// con un disegno solo e senza righe di barre: 100 quadratini (le spese che le entrate coprono), due
+// riquadri a fasce (dove vanno le spese, da dove arrivano le entrate) e la linea della scheda scura.
+// Tutte le frasi, le cifre, le larghezze, le altezze e le classi escono da qui: le scrive nell'HTML
+// scripts/build-leads.ts (la pagina si legge senza JavaScript e non si muove quando il JavaScript
+// arriva) e test/leads.test.ts controlla che dicano quello che dice lo snapshot. Foglia senza DOM.
 //
 // Le cifre sono previsioni definitive del rendiconto (spese autorizzate, entrate previste), non
 // pagamenti: la frase lo dice con i verbi («ha autorizzato», «prevede»), mai «ha speso».
 
-import { barWidths, gapWidth, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { barWidths, widthStyle } from "./answer-bars.ts";
 import { hasCode, missionExamples, missionLabels, stateMissions, stateTaxes, taxLabels } from "./budget-items.ts";
-import { compactMoney, type MoneyFormatters } from "./leads.ts";
+import { compactMoney, longBillions, type MoneyFormatters } from "./leads.ts";
 import { seriesBreak } from "./series-break.ts";
 import { tidyLabel } from "./text.ts";
+import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapKey, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { StateAccountRow, StateAccountSnapshot, Translate } from "./types.ts";
+import { unitRowWidths } from "./unit-grid.ts";
 
-// Quante missioni hanno una riga sua nella domanda 2: le altre vanno in una frase sola.
+// Quante missioni hanno una riga sua nella tabella dei dettagli della domanda 2: le altre sono una
+// riga sola.
 export const HOME_MISSIONS = 8;
+
+// Quante fasce ha il riquadro della domanda 2 sotto la prima: tre missioni e, in fondo, tutte le altre
+// sommate. Con queste ogni fascia con un nome è alta almeno un decimo del riquadro.
+export const HOME_MISSION_SIDE_TILES = 4;
+
+// Le fasce del riquadro della domanda 3 sotto la prima: la seconda imposta, le altre imposte sommate e
+// le entrate che non sono imposte.
+export const HOME_TAX_SIDE_TILES = 3;
 
 // Le cinque imposte della domanda 3, per codice del rendiconto: le più grandi, ognuna con un nome
 // che si capisce. Le altre imposte e le altre entrate vanno nella didascalia.
@@ -46,71 +59,139 @@ export function homeLead(t: Translate, formatters: MoneyFormatters, row: StateAc
     : t`Nel ${row.year} lo Stato ha autorizzato ${spending} di spese e prevede ${revenue} di entrate: le entrate coprono le spese.`;
 }
 
-export interface HomeBar {
-  readonly label: string;
-  readonly value: string;
-  readonly width: number;
+export interface HomeCoverage {
+  readonly year: number;
+  readonly spending: number;
+  readonly revenue: number;
+  // Gli euro di entrate previste ogni 100 di spese autorizzate, al più 100: i quadratini pieni.
+  readonly share: number;
+  // Le spese che le entrate non coprono; sotto zero quando le entrate superano le spese.
+  readonly gap: number;
 }
 
-export interface HomeGap {
-  readonly label: string;
-  readonly value: string;
-  readonly note: string;
-  readonly spending: HomeBar;
-  readonly revenue: HomeBar;
-  // La larghezza del pezzo che le entrate non coprono, e la sua scritta.
-  readonly gapWidth: number;
-  readonly gapLabel: string;
-}
-
-// Domanda 1, «Le entrate bastano per le spese?»: la cifra da finanziare e le due barre sulla stessa
-// scala, con il pezzo che manca contornato.
-export function homeGap(t: Translate, formatters: MoneyFormatters, row: StateAccountRow): HomeGap {
+// Domanda 1, «Le entrate bastano per le spese?»: quanti euro di entrate previste ci sono ogni 100 di
+// spese autorizzate. Null senza spese: una quota su zero non si scrive.
+export function homeCoverage(row: StateAccountRow): HomeCoverage | null {
   const { finalSpending, finalRevenue } = row.actual;
-  const gap = Math.max(0, toFinance(row));
-  const [spendingWidth = 0, revenueWidth = 0] = barWidths([finalSpending, finalRevenue]);
+  if (!(finalSpending > 0) || !(finalRevenue >= 0)) return null;
+  return { year: row.year, spending: finalSpending, revenue: finalRevenue, share: Math.min(100, (finalRevenue / finalSpending) * 100), gap: toFinance(row) };
+}
+
+function coverageTexts(t: Translate, formatters: MoneyFormatters, coverage: HomeCoverage): Record<string, string> {
+  const money = (value: number): string => compactMoney(t, formatters, value);
   return {
-    label: t`Da finanziare nel ${row.year}`,
-    value: compactMoney(t, formatters, gap),
-    note: t`le spese autorizzate che le entrate previste non coprono`,
-    spending: { label: t`Spese autorizzate`, value: compactMoney(t, formatters, finalSpending), width: spendingWidth },
-    revenue: { label: t`Entrate previste`, value: compactMoney(t, formatters, finalRevenue), width: revenueWidth },
-    gapWidth: gapWidth(finalSpending, finalRevenue),
-    gapLabel: t`${compactMoney(t, formatters, gap)} da finanziare`
+    "home-gap-label": t`${coverage.year}: coperti dalle entrate, ogni 100 euro di spese autorizzate`,
+    "home-gap-value": t`${formatters.decimal.format(coverage.share)}\u00a0€`,
+    "home-cover-spending": t`${longBillions(t, formatters, coverage.spending)} di spese autorizzate`,
+    "home-cover-revenue": t`${billions(formatters, coverage.revenue)} di entrate previste`,
+    "home-cover-detail":
+      coverage.gap > 0
+        ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. I quadratini pieni sono le entrate divise per le spese, per 100, arrotondate all’unità: calcolo del portale.`
+        : t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: le entrate superano le spese di ${money(-coverage.gap)}, e tutti i quadratini sono pieni. Calcolo del portale.`
   };
 }
 
 export interface HomeItemRow {
   readonly code: string;
   readonly name: string;
-  // Il nome del rendiconto, scritto nella riga aperta («Nel rendiconto: …»).
+  // Il nome del rendiconto, scritto nella tabella dei dettagli («Nel rendiconto: …»).
   readonly official: string;
   readonly example: string;
   readonly value: string;
-  readonly width: number;
-  readonly offset: number;
+  // L'importo pieno: la tabella chiude sul totale ufficiale con questi, non con le cifre scritte.
+  readonly amount: number;
 }
 
 export interface HomeRemainder {
   readonly name: string;
   readonly value: string;
-  readonly width: number;
-  readonly offset: number;
+  readonly amount: number;
+}
+
+// Una fascia del riquadro: il nome, la cifra scritta e il valore pieno, da cui esce l'altezza.
+export interface HomeTile {
+  readonly name: string;
+  readonly figure: number;
+  readonly value: number;
 }
 
 export interface HomeBreakdown {
   readonly question: string;
   readonly label: string;
   readonly value: string;
-  readonly note: string;
+  // Le righe della tabella dei dettagli, dalla più grande, e quello che resta fino al totale.
   readonly rows: readonly HomeItemRow[];
   readonly total: number;
   readonly remainders: readonly HomeRemainder[];
   readonly rest: string;
+  // Le fasce del riquadro: la prima, poi le altre dall'alto.
+  readonly tiles: TreemapTiles<string>;
+  readonly lead: HomeTile;
+  readonly side: readonly HomeTile[];
+  readonly key: TreemapKey;
 }
 
-// Domanda 2, «E dove vanno i 941,6 miliardi?»: le otto missioni più grandi con il nome riscritto, la
-// più grande come risposta, le altre in una frase.
+// I nomi delle missioni dentro le fasce, quando quello di missionLabels non sta su una riga a 390 px:
+// la prima fascia è alta un sesto del riquadro e tiene un nome e una cifra. Le altre missioni tengono
+// il loro nome; la tabella dei dettagli ha sempre quello di missionLabels e quello del rendiconto.
+function missionTileLabels(t: Translate): Readonly<Record<string, string>> {
+  return {
+    "003": t`Regioni e Comuni, con la sanità`,
+    "004": t`Unione europea e ambasciate`,
+    "011": t`Incentivi alle imprese`,
+    "025": t`Pensioni: soldi dello Stato all’INPS`,
+    "026": t`Cassa integrazione e disoccupazione`,
+    "029": t`Fisco e rimborsi d’imposta`
+  };
+}
+
+// Le cifre scritte nelle fasce. Ognuna è il suo valore; quella che somma le voci più piccole è quello
+// che resta del totale scritto tolte le altre cifre scritte, così la somma che il lettore fa a mente
+// torna al totale sopra il riquadro. Vale solo se le fasce riempiono il riquadro e se quello che resta
+// dista dal valore pieno al più due decimi e mezzo di miliardo: altrimenti si scrive il valore pieno.
+// Le altezze restano sui valori pieni.
+const TENTH_OF_BILLION = 100_000_000;
+const REST_TOLERANCE = 2.5 * TENTH_OF_BILLION;
+
+function printedFigures(tiles: TreemapTiles<string>, restIndex: number): readonly number[] {
+  const values = tiles.side.map(tile => tile.value);
+  const rest = tiles.side[restIndex];
+  const covered = tiles.lead.value + values.reduce((sum, value) => sum + value, 0);
+  if (rest === undefined || Math.abs(covered - tiles.base) > TENTH_OF_BILLION / 2) return values;
+  const printed = (value: number): number => Math.round(value / TENTH_OF_BILLION) * TENTH_OF_BILLION;
+  const others = tiles.side.reduce((sum, tile, index) => (index === restIndex ? sum : sum + printed(tile.value)), printed(tiles.lead.value));
+  const left = printed(tiles.base) - others;
+  return Math.abs(left - rest.value) <= REST_TOLERANCE ? values.map((value, index) => (index === restIndex ? left : value)) : values;
+}
+
+function tilesOf(
+  t: Translate,
+  formatters: MoneyFormatters,
+  tiles: TreemapTiles<string>,
+  restIndex: number,
+  name: (tile: TreemapTile<string>) => string
+): { readonly lead: HomeTile; readonly side: readonly HomeTile[]; readonly key: TreemapKey } {
+  const figures = printedFigures(tiles, restIndex);
+  return {
+    lead: { name: name(tiles.lead), figure: tiles.lead.value, value: tiles.lead.value },
+    side: tiles.side.map((tile, index) => ({ name: name(tile), figure: figures[index] ?? tile.value, value: tile.value })),
+    key: treemapKey(
+      t,
+      tiles,
+      {
+        name,
+        money: value => compactMoney(t, formatters, value),
+        longMoney: value => longBillions(t, formatters, value),
+        bare: value => billions(formatters, value)
+      },
+      rowNamed
+    )
+  };
+}
+
+// Domanda 2, «E dove vanno i 941,6 miliardi?»: un riquadro a fasce con la missione più grande, le tre
+// che seguono e tutte le altre sommate in fondo; la più grande è la risposta. Le otto missioni più
+// grandi, con il nome del rendiconto e un esempio, sono la tabella dei dettagli.
 export function homeMissions(t: Translate, formatters: MoneyFormatters, row: StateAccountRow): HomeBreakdown | null {
   const missions = stateMissions(row);
   const shown = missions.slice(0, HOME_MISSIONS);
@@ -121,15 +202,14 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
   const total = row.actual.finalSpending;
   const remainder = total - shown.reduce((sum, item) => sum + item.value, 0);
   if (!(total > 0) || remainder < 0) return null;
-  const geometry = waterfallRows(total, [...shown.map(item => item.value), remainder], total);
-  const rows = shown.map((item, index) => ({
+  const nameOf = (code: string, official: string): string => (hasCode(labels, code) ? labels[code] : tidyLabel(official));
+  const rows = shown.map(item => ({
     code: item.code,
-    name: hasCode(labels, item.code) ? labels[item.code] : tidyLabel(item.label),
+    name: nameOf(item.code, item.label),
     official: tidyLabel(item.label),
     example: hasCode(examples, item.code) ? examples[item.code] : "",
     value: compactMoney(t, formatters, item.value),
-    width: geometry[index + 1]?.width ?? 0,
-    offset: geometry[index + 1]?.offset ?? 0
+    amount: item.value
   }));
   const others = missions.slice(HOME_MISSIONS);
   const othersTotal = others.reduce((sum, item) => sum + item.value, 0);
@@ -139,69 +219,105 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
       : others.length === 1
         ? t`L’altra missione: ${compactMoney(t, formatters, othersTotal)}.`
         : t`Le altre ${others.length} missioni insieme: ${compactMoney(t, formatters, othersTotal)}.`;
+  // Le fasce: ogni missione ha la sua posizione nell'elenco come chiave, così il nome si rilegge da lì.
+  const tiles = treemapTiles(
+    missions.map((item, index) => ({ key: String(index), value: item.value })),
+    total,
+    HOME_MISSION_SIDE_TILES
+  );
+  if (tiles === null) return null;
+  const short = missionTileLabels(t);
+  const tileName = (tile: TreemapTile<string>): string => {
+    const [first] = tile.keys;
+    const mission = tile.keys.length === 1 && first !== undefined ? missions[Number(first)] : undefined;
+    if (mission === undefined) return t`Gli altri ${tile.keys.length} capitoli insieme`;
+    return short[mission.code] ?? nameOf(mission.code, mission.label);
+  };
+  const restIndex = tiles.side.findIndex(tile => tile.keys.length > 1);
+  const drawn = tilesOf(t, formatters, tiles, restIndex, tileName);
   return {
     question: t`E dove vanno i ${billions(formatters, row.actual.finalSpending)}\u00a0miliardi?`,
-    label: t`Il capitolo più grande, ${row.year}`,
+    label: t`${drawn.lead.name}: il capitolo più grande, ${row.year}`,
     value: compactMoney(t, formatters, top.value),
-    note: rows[0]?.name ?? "",
     rows,
     total,
     remainders: [
       {
         name: t`Altre missioni, differenza dal totale`,
         value: compactMoney(t, formatters, remainder),
-        width: geometry[shown.length + 1]?.width ?? 0,
-        offset: geometry[shown.length + 1]?.offset ?? 0
+        amount: remainder
       }
     ],
-    rest: `${rest} ${t`Il resto è la differenza dal totale autorizzato: calcolo del portale.`}`
+    rest: `${rest} ${t`Il resto è la differenza dal totale autorizzato: calcolo del portale.`}`,
+    tiles,
+    ...drawn
   };
 }
 
-// Domanda 3, «E da dove arrivano i 754,6?»: le cinque imposte più grandi per codice, la più grande
-// come risposta; nella didascalia le altre imposte e le entrate che non sono imposte.
+// Domanda 3, «E da dove arrivano i 754,6?»: un riquadro a fasce con l'imposta più grande (la risposta),
+// la seconda, le altre imposte sommate e le entrate che non sono imposte. Le cinque imposte più grandi
+// per codice, con il nome del rendiconto, sono la tabella dei dettagli.
 export function homeTaxes(t: Translate, formatters: MoneyFormatters, row: StateAccountRow): HomeBreakdown | null {
   const labels = taxLabels(t);
   const taxes = stateTaxes(row);
   const shown = HOME_TAXES.flatMap(code => taxes.filter(item => item.code === code)).sort((a, b) => b.value - a.value);
-  const top = shown[0];
-  if (top === undefined) return null;
+  const [top, second] = shown;
+  if (top === undefined || second === undefined) return null;
   const total = row.actual.finalRevenue;
   const otherTaxes = row.actual.taxRevenue - shown.reduce((sum, item) => sum + item.value, 0);
   const otherRevenue = total - row.actual.taxRevenue;
   if (!(total > 0) || otherTaxes < 0 || otherRevenue < 0) return null;
-  const geometry = waterfallRows(total, [...shown.map(item => item.value), otherTaxes, otherRevenue], total);
-  const rows = shown.map((item, index) => ({
+  const nameOf = (code: string, official: string): string => (hasCode(labels, code) ? labels[code] : tidyLabel(official));
+  const rows = shown.map(item => ({
     code: item.code,
-    name: hasCode(labels, item.code) ? labels[item.code] : tidyLabel(item.label),
+    name: nameOf(item.code, item.label),
     official: tidyLabel(item.label),
     example: "",
     value: compactMoney(t, formatters, item.value),
-    width: geometry[index + 1]?.width ?? 0,
-    offset: geometry[index + 1]?.offset ?? 0
+    amount: item.value
   }));
+  // Le fasce in ordine fisso, non per grandezza: una somma («Altre imposte») non passa davanti a
+  // un'imposta con il suo nome.
+  const restOfTaxes = row.actual.taxRevenue - top.value - second.value;
+  const tiles: TreemapTiles<string> = {
+    lead: { keys: [top.code], value: top.value },
+    side: [
+      { keys: [second.code], value: second.value },
+      { keys: ["other-taxes"], value: restOfTaxes },
+      { keys: ["other-revenue"], value: otherRevenue }
+    ].filter(tile => tile.value > 0),
+    base: total
+  };
+  const tileName = (tile: TreemapTile<string>): string => {
+    const [code] = tile.keys;
+    if (code === "other-taxes") return t`Altre imposte`;
+    if (code === "other-revenue") return t`Altre entrate: multe, dividendi, rimborsi`;
+    const tax = shown.find(item => item.code === code);
+    return tax === undefined ? "" : nameOf(tax.code, tax.label);
+  };
+  const restIndex = tiles.side.findIndex(tile => tile.keys[0] === "other-taxes");
+  const drawn = tilesOf(t, formatters, tiles, restIndex, tileName);
   return {
     question: t`E da dove arrivano i ${billions(formatters, row.actual.finalRevenue)}\u00a0miliardi?`,
-    label: t`L’entrata più grande, ${row.year}`,
+    label: t`${drawn.lead.name}: l’entrata più grande, ${row.year}`,
     value: compactMoney(t, formatters, top.value),
-    note: rows[0]?.name ?? "",
     rows,
     total,
     remainders: [
       {
         name: t`Altre imposte, differenza dal totale tributario`,
         value: compactMoney(t, formatters, otherTaxes),
-        width: geometry[shown.length + 1]?.width ?? 0,
-        offset: geometry[shown.length + 1]?.offset ?? 0
+        amount: otherTaxes
       },
       {
         name: t`Altre entrate, escluse le imposte`,
         value: compactMoney(t, formatters, otherRevenue),
-        width: geometry[shown.length + 2]?.width ?? 0,
-        offset: geometry[shown.length + 2]?.offset ?? 0
+        amount: otherRevenue
       }
     ],
-    rest: t`Le altre imposte insieme: ${compactMoney(t, formatters, otherTaxes)}. Le altre entrate (multe, dividendi, rimborsi): ${compactMoney(t, formatters, otherRevenue)}.`
+    rest: t`Nel riquadro, «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale. Le entrate che non sono imposte sono multe, dividendi, rimborsi e vendite di beni.`,
+    tiles,
+    ...drawn
   };
 }
 
@@ -225,9 +341,24 @@ export function homeHistory(t: Translate, formatters: MoneyFormatters, data: Sta
       : t`Nel ${step.breakYear} ${billions(formatters, step.breakValue)}, e da allora mai meno di ${whole(step.afterMin)}.`;
   const shifted = step.afterMin !== null && step.afterMin > step.beforeMax;
   return {
-    label: t`Da finanziare, dal ${step.firstYear} al ${step.lastYear}`,
+    label: t`Da finanziare: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
     answer: shifted ? `${t`No.`} ${before} ${pivot}` : `${before} ${pivot}`
   };
+}
+
+// Le due scomposizioni della home con il prefisso dei loro nomi di data-lead e il numero di fasce
+// previste nell'HTML sotto la prima.
+type BreakdownKind = "mission" | "tax";
+
+function breakdowns(
+  t: Translate,
+  formatters: MoneyFormatters,
+  row: StateAccountRow
+): readonly (readonly [BreakdownKind, string, HomeBreakdown | null, number])[] {
+  return [
+    ["mission", "home-missions", homeMissions(t, formatters, row), HOME_MISSION_SIDE_TILES],
+    ["tax", "home-taxes", homeTaxes(t, formatters, row), HOME_TAX_SIDE_TILES]
+  ];
 }
 
 // Tutte le scritte della home, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -237,40 +368,34 @@ export function homeHistory(t: Translate, formatters: MoneyFormatters, data: Sta
 export function homeTexts(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
   const row = homeRow(data);
   if (row === null) return null;
-  const gap = homeGap(t, formatters, row);
-  const missions = homeMissions(t, formatters, row);
-  const taxes = homeTaxes(t, formatters, row);
+  const coverage = homeCoverage(row);
   const history = homeHistory(t, formatters, data);
-  if (missions === null || taxes === null || history === null) return null;
+  if (coverage === null || history === null) return null;
   const texts: Record<string, string> = {
     "home-lead": homeLead(t, formatters, row),
     "home-year": String(row.year),
-    "home-coverage-scale-high": compactMoney(t, formatters, Math.max(row.actual.finalSpending, row.actual.finalRevenue)),
-    "home-coverage-total-name": row.actual.finalSpending >= row.actual.finalRevenue ? t`Spese autorizzate` : t`Entrate previste`,
-    "home-coverage-total-value": compactMoney(t, formatters, Math.max(row.actual.finalSpending, row.actual.finalRevenue)),
-    "home-coverage-part-name": row.actual.finalSpending >= row.actual.finalRevenue ? t`Entrate previste` : t`Spese autorizzate`,
-    "home-coverage-part-value": compactMoney(t, formatters, Math.min(row.actual.finalSpending, row.actual.finalRevenue)),
-    "home-coverage-balance-name":
-      row.actual.finalSpending >= row.actual.finalRevenue ? t`Da finanziare, calcolo del portale` : t`Entrate oltre le spese autorizzate`,
-    "home-coverage-balance-value": compactMoney(t, formatters, Math.abs(row.actual.finalSpending - row.actual.finalRevenue)),
-    "home-gap-label": gap.label,
-    "home-gap-value": gap.value,
-    "home-gap-note": gap.note,
+    ...coverageTexts(t, formatters, coverage),
     "home-history-label": history.label,
     "home-history-answer": history.answer
   };
-  for (const [kind, prefix, breakdown] of [
-    ["mission", "home-missions", missions],
-    ["tax", "home-taxes", taxes]
-  ] as const) {
+  for (const [kind, prefix, breakdown, sideTiles] of breakdowns(t, formatters, row)) {
+    if (breakdown === null) return null;
     texts[`${prefix}-question`] = breakdown.question;
     texts[`${prefix}-label`] = breakdown.label;
     texts[`${prefix}-value`] = breakdown.value;
-    texts[`${prefix}-note`] = breakdown.note;
     texts[`${prefix}-rest`] = breakdown.rest;
+    texts[`${prefix}-total`] = longBillions(t, formatters, breakdown.total);
+    texts[`${prefix}-lead-name`] = breakdown.lead.name;
+    texts[`${prefix}-lead-value`] = compactMoney(t, formatters, breakdown.lead.figure);
+    texts[`${prefix}-key`] = breakdown.key.text;
+    texts[`${prefix}-key-value`] = breakdown.key.value;
+    for (let index = 0; index < sideTiles; index += 1) {
+      const tile = breakdown.side[index];
+      texts[`${prefix}-side-${String(index + 1)}-name`] = tile?.name ?? "";
+      texts[`${prefix}-side-${String(index + 1)}-value`] = tile === undefined ? "" : compactMoney(t, formatters, tile.figure);
+    }
     texts[`home-${kind}-total-name`] = kind === "mission" ? t`Totale delle spese autorizzate` : t`Totale delle entrate previste`;
     texts[`home-${kind}-total-value`] = compactMoney(t, formatters, breakdown.total);
-    texts[`home-${kind}-scale-high`] = compactMoney(t, formatters, breakdown.total);
     breakdown.remainders.forEach((remainder, index) => {
       const key = `home-${kind}-rest-${String(index + 1)}`;
       texts[`${key}-name`] = remainder.name;
@@ -287,33 +412,45 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
   return texts;
 }
 
-// Le larghezze di tutte le barre della home, per nome di data-lead-width (vedi homeTexts).
-export function homeWidths(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
+// Le larghezze della home, per nome di data-lead-width: le righe piene dei 100 quadratini della
+// domanda 1 (vedi homeTexts).
+export function homeWidths(_t: Translate, _formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
+  const row = homeRow(data);
+  const coverage = row === null ? null : homeCoverage(row);
+  return coverage === null ? null : unitRowWidths("home-cover", coverage.share);
+}
+
+// Le altezze delle fasce dei due riquadri, per nome di data-lead-height: la prima sulla base del
+// riquadro, le altre su quello che resta sotto la prima, tutte sui valori pieni.
+export function homeHeights(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
   const row = homeRow(data);
   if (row === null) return null;
-  const widths: Record<string, string> = {};
-  const coverageTotal = Math.max(row.actual.finalSpending, row.actual.finalRevenue);
-  const coverage = waterfallRows(coverageTotal, [Math.min(row.actual.finalSpending, row.actual.finalRevenue), Math.abs(toFinance(row))], coverageTotal);
-  widths["home-coverage-total"] = widthStyle(coverage[0]?.width ?? 0);
-  for (const [index, key] of ["part", "balance"].entries()) {
-    widths[`home-coverage-${key}`] = widthStyle(coverage[index + 1]?.width ?? 0);
-    widths[`home-coverage-${key}-gap`] = widthStyle(coverage[index + 1]?.offset ?? 0);
+  const heights: Record<string, string> = {};
+  for (const [, prefix, breakdown, sideTiles] of breakdowns(t, formatters, row)) {
+    if (breakdown === null) return null;
+    const { tiles } = breakdown;
+    heights[`${prefix}-lead`] = widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0);
+    for (let index = 0; index < sideTiles; index += 1) {
+      const tile = tiles.side[index];
+      heights[`${prefix}-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(tiles, tile)], 100)[0] ?? 0));
+    }
   }
-  for (const [kind, breakdown] of [
-    ["mission", homeMissions(t, formatters, row)],
-    ["tax", homeTaxes(t, formatters, row)]
-  ] as const) {
-    if (breakdown === null) continue;
-    widths[`home-${kind}-total`] = "100%";
-    breakdown.rows.forEach((item, index) => {
-      widths[`home-${kind}-${String(index + 1)}`] = widthStyle(item.width);
-      widths[`home-${kind}-${String(index + 1)}-gap`] = widthStyle(item.offset);
-    });
-    breakdown.remainders.forEach((item, index) => {
-      const key = `home-${kind}-rest-${String(index + 1)}`;
-      widths[key] = widthStyle(item.width);
-      widths[`${key}-gap`] = widthStyle(item.offset);
-    });
+  return heights;
+}
+
+// Le classi delle fasce sotto la prima, per nome di data-lead-class: senza nome dentro quando la fascia
+// è più bassa di un decimo del riquadro, nascosta quando non c'è.
+export function homeClasses(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
+  const row = homeRow(data);
+  if (row === null) return null;
+  const classes: Record<string, string> = {};
+  for (const [, prefix, breakdown, sideTiles] of breakdowns(t, formatters, row)) {
+    if (breakdown === null) return null;
+    for (let index = 0; index < sideTiles; index += 1) {
+      const tile = breakdown.tiles.side[index];
+      classes[`${prefix}-side-${String(index + 1)}`] =
+        tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${rowNamed(breakdown.tiles, tile) ? "" : " is-unnamed"}`;
+    }
   }
-  return widths;
+  return classes;
 }

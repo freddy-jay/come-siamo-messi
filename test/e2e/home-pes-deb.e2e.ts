@@ -864,10 +864,51 @@ check(run, "HOME-05", "all'apertura la home chiede solo state-account e inflatio
   assert.deepEqual([...new Set(requested)].sort(), ["/data/inflation.json", "/data/state-account.json"]);
 });
 
+// Le cifre scritte nelle fasce di un riquadro: ognuna è il suo valore, tranne la somma («resto»), che è
+// quello che resta del totale scritto tolte le altre cifre scritte, così chi somma torna al totale.
+const tenthsOf = (value: number): number => Math.round(value / 1e8);
+
+function printedRest(total: number, named: readonly number[], full: number): number {
+  const rest = (tenthsOf(total) - named.reduce((sum, value) => sum + tenthsOf(value), 0)) * 1e8;
+  assert.ok(Math.abs(rest - full) <= 0.25e9, `il resto scritto ${billions(rest)} dista troppo da ${billions(full)}`);
+  return rest;
+}
+
+// Le fasce di un riquadro della home: nome, cifra e altezza sul riquadro intero, dall'alto.
+async function homeBands(
+  card: Locator
+): Promise<readonly { readonly name: string; readonly figure: string; readonly share: number; readonly answer: boolean }[]> {
+  const box = await card.locator(".treemap").evaluate(node => node.getBoundingClientRect().height);
+  return card.locator(".treemap-tile:visible").evaluateAll(
+    (nodes, height) =>
+      nodes.map(node => ({
+        name: (node.querySelector(".treemap-name")?.textContent ?? "").trim(),
+        figure: (node.querySelector(".treemap-figure")?.textContent ?? "").trim(),
+        share: (node.getBoundingClientRect().height / height) * 100,
+        answer: node.classList.contains("is-answer")
+      })),
+    box
+  );
+}
+
+// Ogni fascia è alta quanto la sua parte del totale, sui valori pieni (entro i fili fra le fasce).
+function assertBandHeights(bands: readonly { readonly share: number }[], values: readonly number[], total: number): void {
+  assert.equal(bands.length, values.length);
+  bands.forEach((band, index) => {
+    const expected = (must(values[index], "valore della fascia") / total) * 100;
+    assert.ok(
+      Math.abs(band.share - expected) <= 1.5,
+      `fascia ${String(index + 1)}: alta ${band.share.toFixed(1)}% del riquadro, attesa ${expected.toFixed(1)}%`
+    );
+  });
+}
+
+const HOME_SHARE = (HOME_REVENUE / HOME_SPENDING) * 100;
+
 check(
   run,
   "HOME-46",
-  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra da finanziare; le due barre stanno sulla stessa scala",
+  "a 390×844 la prima schermata ha h1, frase, «Domanda 1 di 4» e la cifra; 100 quadratini, pieni gli euro di entrate ogni 100 di spese",
   async ({ open }) => {
     const page = await open("/", HOME_PHONE);
     const screen = await firstScreen(page);
@@ -875,17 +916,23 @@ check(
     const card = page.locator("#da-finanziare");
     assert.equal(await textOf(card.locator(".thread-question")), "Domanda 1 di 4");
     const value = card.locator('[data-lead="home-gap-value"]');
-    const figure = must(await value.boundingBox(), "la cifra da finanziare");
+    const figure = must(await value.boundingBox(), "la cifra della risposta");
     assert.ok(figure.y + figure.height <= HOME_PHONE.height, `la cifra finisce a ${Math.round(figure.y + figure.height)} px`);
-    assert.equal(await textOf(value), normalizeText(billions(HOME_GAP)));
-    const [spending, revenue] = await card.locator(".answer-bars .bar-row-bar").evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().width));
-    const track = await card
-      .locator(".answer-bars .bar-row-track")
-      .first()
-      .evaluate(node => node.getBoundingClientRect().width);
-    assert.ok(Math.abs(must(spending, "barra delle spese") - track) <= 1, "le spese sono la barra intera");
-    assert.ok(Math.abs(must(revenue, "barra delle entrate") - track * (HOME_REVENUE / HOME_SPENDING)) <= 1.5, "le entrate stanno sulla stessa scala");
-    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
+    assert.equal(await textOf(value), `${num(HOME_SHARE, 1)}${NBSP}€`);
+    assert.equal(
+      await textOf(card.locator('[data-lead="home-gap-label"]')),
+      `${String(HOME_ROW.year)}: coperti dalle entrate, ogni 100 euro di spese autorizzate`
+    );
+    assert.equal(await card.locator(".unit-block").count(), 1, "una sola griglia");
+    assert.deepEqual(await unitRowWidths(card.locator(".unit-block")), unitRowsOf(HOME_SHARE));
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-spending"]')), `${bn(HOME_SPENDING)}${NBSP}miliardi di euro di spese autorizzate`);
+    assert.equal(await textOf(card.locator('[data-lead="home-cover-revenue"]')), `${bn(HOME_REVENUE)} di entrate previste`);
+    assert.match(await textOf(card.locator(".unit-key")), /^Un quadratino: 1 euro dei 100 di spese autorizzate\. Pieno: coperto dalle entrate previste\.$/);
+    await openCardDetails(page, card);
+    const detail = await textOf(card.locator('[data-lead="home-cover-detail"]'));
+    for (const amount of [HOME_SPENDING, HOME_REVENUE, HOME_GAP]) assert.ok(detail.includes(normalizeText(billions(amount))), detail);
+    assert.match(detail, /calcolo del portale/);
+    assert.match(await textOf(card.locator("details.card-details")), /Non è il deficit di cui parlano i giornali/);
   }
 );
 
@@ -901,58 +948,90 @@ check(run, "HOME-47", "le domande 2, 3 e 4 seguono nell'ordine, e la 2 e la 3 ri
 check(
   run,
   "HOME-48",
-  "«E dove vanno»: otto missioni dalla più grande, la prima sola in primario; una riga si apre col nome del rendiconto, anche da tastiera",
+  "«E dove vanno»: un riquadro a fasce, la missione più grande in primario, tre con il loro nome e le altre sommate; la tabella dei dettagli ha le otto più grandi col nome del rendiconto",
   async ({ open }) => {
     const page = await open("/", HOME_PHONE);
     const card = page.locator("#dove-vanno");
-    const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
+    const named = HOME_MISSIONS.slice(0, 4);
+    const others = HOME_MISSIONS.slice(4).reduce((sum, value) => sum + value, 0);
+    const rest = printedRest(HOME_SPENDING, named, others);
+    assert.equal(await textOf(card.locator('[data-lead="home-missions-total"]')), `${bn(HOME_SPENDING)}${NBSP}miliardi di euro`);
+    const bands = await homeBands(card);
     assert.deepEqual(
-      figures,
-      [HOME_SPENDING, ...HOME_MISSIONS.slice(0, 8), HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)].map(value =>
-        Number((value / 1e9).toFixed(1))
-      ),
-      "totale, otto missioni più grandi nell'ordine e resto"
+      bands.map(band => normalizeText(band.figure)),
+      [...named, rest].map(value => normalizeText(billions(value))),
+      "le quattro missioni più grandi nell'ordine e il resto, che somma al totale scritto"
     );
-    await assertComposition(card.locator(".answer-bars"), HOME_SPENDING, [
-      ...HOME_MISSIONS.slice(0, 8),
-      HOME_SPENDING - HOME_MISSIONS.slice(0, 8).reduce((sum, value) => sum + value, 0)
-    ]);
-    assert.equal(await card.locator(".answer-bars .bar-row-bar.is-answer").count(), 1, "una sola barra in primario");
+    assert.deepEqual(
+      bands.map(band => band.answer),
+      [true, false, false, false, false],
+      "una sola fascia in primario, la prima"
+    );
+    assert.equal(must(bands.at(-1), "ultima fascia").name, `Gli altri ${String(HOME_MISSIONS.length - 4)} capitoli insieme`);
+    assertBandHeights(bands, [...named, HOME_SPENDING - named.reduce((sum, value) => sum + value, 0)], HOME_SPENDING);
     assert.equal(await textOf(card.locator('[data-lead="home-missions-value"]')), normalizeText(billions(must(HOME_MISSIONS[0], "prima missione"))));
-    const second = card.locator(".bar-row-more").nth(1);
-    await second.locator("> summary").click();
-    await settle(page);
-    assert.equal(await second.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "il tocco apre la riga");
-    assert.match(await textOf(second.locator(".bar-row-official")), /^Nel rendiconto: «[^»]+»\./);
-    await second.locator("> summary").focus();
-    await page.keyboard.press("Enter");
-    await settle(page);
-    assert.equal(await second.evaluate(node => node instanceof HTMLDetailsElement && node.open), false, "Invio la richiude");
+    await openCardDetails(page, card);
+    const rows = card.locator(".card-table tbody tr");
+    const top = HOME_MISSIONS.slice(0, 8);
+    const remainder = HOME_SPENDING - top.reduce((sum, value) => sum + value, 0);
+    assert.deepEqual(
+      (await rows.locator("td").allInnerTexts()).map(figureOf),
+      [...top, remainder, HOME_SPENDING].map(value => Number((value / 1e9).toFixed(1))),
+      "otto missioni dalla più grande, il resto e il totale ufficiale"
+    );
+    for (const official of await rows.locator("th small").allInnerTexts()) assert.match(normalizeText(official), /^Nel rendiconto: «[^»]+»\./);
+    assert.equal(await rows.locator("th small").count(), 8, "ogni missione ha il nome del rendiconto");
+    assert.match(await textOf(card.locator('[data-lead="home-missions-rest"]')), /calcolo del portale\.$/);
   }
 );
 
-check(run, "HOME-49", "«E da dove arrivano»: totale, cinque imposte, altre imposte e altre entrate, sui totali ufficiali", async ({ open }) => {
-  const page = await open("/", HOME_PHONE);
-  const card = page.locator("#da-dove-arrivano");
-  assert.equal(await card.locator(".answer-bars > li").count(), 8);
-  assert.match(await textOf(card.locator(".bar-row-name").nth(1)), /^IRPEF/);
-  const figures = (await card.locator(".answer-bars .bar-row-figure").allTextContents()).map(figureOf);
-  const selectedCodes = ["irpef", "iva", "ires", "sostitutive-redditi", "accise-energia"];
-  const taxes = stateTaxes(HOME_ROW)
-    .filter(row => selectedCodes.includes(row.code))
-    .map(row => row.value)
-    .sort((a, b) => b - a);
-  const otherTaxes = HOME_ROW.actual.taxRevenue - taxes.reduce((sum, value) => sum + value, 0);
-  const otherRevenue = HOME_REVENUE - HOME_ROW.actual.taxRevenue;
-  assert.deepEqual(
-    figures,
-    [HOME_REVENUE, ...taxes, otherTaxes, otherRevenue].map(value => Number((value / 1e9).toFixed(1)))
-  );
-  await assertComposition(card.locator(".answer-bars"), HOME_REVENUE, [...taxes, otherTaxes, otherRevenue]);
-  const rest = await textOf(card.locator('[data-lead="home-taxes-rest"]'));
-  assert.match(rest, /^Le altre imposte insieme: .+\. Le altre entrate \(multe, dividendi, rimborsi\): /);
-  assert.ok(rest.includes(normalizeText(billions(HOME_REVENUE - HOME_ROW.actual.taxRevenue))), rest);
-});
+check(
+  run,
+  "HOME-49",
+  "«E da dove arrivano»: un riquadro a fasce con l'IRPEF in primario, l'IVA, le altre imposte sommate e le altre entrate; la tabella chiude sui totali ufficiali",
+  async ({ open }) => {
+    const page = await open("/", HOME_PHONE);
+    const card = page.locator("#da-dove-arrivano");
+    const selectedCodes = ["irpef", "iva", "ires", "sostitutive-redditi", "accise-energia"];
+    const taxes = stateTaxes(HOME_ROW)
+      .filter(row => selectedCodes.includes(row.code))
+      .map(row => row.value)
+      .sort((a, b) => b - a);
+    const [first, second] = [must(taxes[0], "prima imposta"), must(taxes[1], "seconda imposta")];
+    const otherRevenue = HOME_REVENUE - HOME_ROW.actual.taxRevenue;
+    const restOfTaxes = HOME_ROW.actual.taxRevenue - first - second;
+    const rest = printedRest(HOME_REVENUE, [first, second, otherRevenue], restOfTaxes);
+    assert.equal(await textOf(card.locator('[data-lead="home-taxes-total"]')), `${bn(HOME_REVENUE)}${NBSP}miliardi di euro`);
+    const bands = await homeBands(card);
+    assert.deepEqual(
+      bands.map(band => normalizeText(band.figure)),
+      [first, second, rest, otherRevenue].map(value => normalizeText(billions(value)))
+    );
+    assert.match(must(bands[0], "prima fascia").name, /^IRPEF/);
+    assert.match(must(bands[1], "seconda fascia").name, /^IVA/);
+    assert.deepEqual(
+      bands.slice(2).map(band => band.name),
+      ["Altre imposte", "Altre entrate: multe, dividendi, rimborsi"]
+    );
+    assert.deepEqual(
+      bands.map(band => band.answer),
+      [true, false, false, false]
+    );
+    assertBandHeights(bands, [first, second, restOfTaxes, otherRevenue], HOME_REVENUE);
+    assert.equal(await textOf(card.locator('[data-lead="home-taxes-value"]')), normalizeText(billions(first)));
+    await openCardDetails(page, card);
+    const otherTaxes = HOME_ROW.actual.taxRevenue - taxes.reduce((sum, value) => sum + value, 0);
+    assert.deepEqual(
+      (await card.locator(".card-table tbody tr td").allInnerTexts()).map(figureOf),
+      [...taxes, otherTaxes, otherRevenue, HOME_REVENUE].map(value => Number((value / 1e9).toFixed(1))),
+      "cinque imposte, le altre imposte, le altre entrate e il totale ufficiale"
+    );
+    assert.match(
+      await textOf(card.locator('[data-lead="home-taxes-rest"]')),
+      /^Nel riquadro, «Altre imposte» somma tutte le imposte tranne le due con il loro nome: calcolo del portale\./
+    );
+  }
+);
 
 // La frase della scheda scura, rifatta qui: il passo più grande fra due anni, il campo prima e il minimo dopo.
 const HOME_HISTORY = ((): string => {
@@ -982,15 +1061,16 @@ check(
     assert.equal(await page.locator("main .analysis-card-dark").count(), 1, "una sola per pagina");
     const answer = card.locator('[data-lead="home-history-answer"]');
     const caption = card.locator("[data-home-history-caption]");
-    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
     assert.equal(await textOf(answer), normalizeText(HOME_HISTORY));
-    assert.doesNotMatch(await textOf(card), /covid|pandemia|crisi|guerra|crollo|perché|a causa/i, "cifre senza cause");
     const chart = card.locator("#home-history-chart");
     await chart.scrollIntoViewIfNeeded();
     await chart.locator("svg").first().waitFor({ state: "attached" });
     const label = await chart.getAttribute("aria-label");
+    // La didascalia sta in cima ai dettagli della scheda, non sotto il disegno.
     await card.locator(".card-details > summary").click();
     await settle(page);
+    assert.match(await textOf(caption), /Grafico e frase in cima in euro dell’anno, come pubblicati/);
+    assert.doesNotMatch(await textOf(card), /covid|pandemia|crisi|guerra|crollo|perché|a causa/i, "cifre senza cause");
     await toggleEuroSwitch(valueSwitch(page));
     await settle(page);
     assert.equal(await euroSwitchChecked(valueSwitch(page)), "true", "«Rivalutato a oggi» scelto");
@@ -1127,30 +1207,49 @@ check(run, "HOME-32", "sul grafico della scheda scura trascinare da un anno a un
   assert.equal(await panel.isVisible(), false, "Esc chiude il confronto");
 });
 
-check(run, "HOME-51", "senza JavaScript frase, cifre e larghezze delle barre sono già nell'HTML", async ({ open }) => {
+check(run, "HOME-51", "senza JavaScript frase, cifre, quadratini pieni e altezze delle fasce sono già nell'HTML", async ({ open }) => {
   const page = await open("/", { javaScript: false });
   assert.equal(await textOf(page.locator(".home-lead")), normalizeText(HOME_LEAD));
-  const labels = await page.locator(".answer-bars .bar-row-name:visible, .answer-bars .bar-row-figure:visible").allInnerTexts();
+  const labels = await page.locator(".treemap-name:visible, .treemap-figure:visible, .unit-name, .unit-count, .unit-key").allInnerTexts();
   assert.doesNotMatch(labels.join(" "), /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/);
-  assert.equal(await textOf(page.locator('[data-lead="home-gap-value"]')), normalizeText(billions(HOME_GAP)));
-  const widths = await page.locator(".answer-bars [data-lead-width]").evaluateAll(bars => bars.map(bar => bar.getAttribute("style") ?? ""));
-  assert.equal(widths.length, 5 + 19 + 15, "tre composizioni: totale, parti e spazi iniziali delle parti");
-  await assertComposition(page.locator("#da-finanziare .answer-bars"), HOME_SPENDING, [HOME_REVENUE, HOME_GAP]);
+  assert.equal(await textOf(page.locator('[data-lead="home-gap-value"]')), `${num(HOME_SHARE, 1)}${NBSP}€`);
+  assert.deepEqual(await unitRowWidths(page.locator("#da-finanziare .unit-block")), unitRowsOf(HOME_SHARE), "i quadratini pieni");
+  const heights = await page.locator(".treemap [data-lead-height]").evaluateAll(tiles => tiles.map(tile => tile.getAttribute("style") ?? ""));
+  assert.equal(heights.length, 5 + 4, "due riquadri: cinque fasce per le spese, quattro per le entrate");
   assert.ok(
-    widths.every(style => /^width:\d+(?:\.\d)?%$/.test(style)),
-    `larghezze scritte: ${widths.join(", ")}`
+    heights.every(style => /^height:\d+(?:\.\d)?%$/.test(style) && style !== "height:0%"),
+    `altezze scritte: ${heights.join(", ")}`
   );
-  assert.ok(
-    widths.some(style => style !== "width:0%"),
-    "le larghezze non sono a zero"
+  assert.equal(await textOf(page.locator('[data-lead="home-missions-lead-value"]')), normalizeText(billions(must(HOME_MISSIONS[0], "prima missione"))));
+  assert.equal(await page.locator("#dove-vanno .card-table tbody tr").count(), 10, "la tabella delle missioni è nell'HTML");
+  assert.equal(await page.locator("#da-dove-arrivano .card-table tbody tr").count(), 8, "la tabella delle entrate è nell'HTML");
+  assert.deepEqual(
+    await page.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
+    ["", "", ""],
+    "senza JavaScript nessun disegno aspetta nascosto"
   );
 });
 
-check(run, "HOME-52", "con «riduci movimento» le barre non si animano", async ({ open }) => {
-  const page = await open("/", { ...HOME_PHONE, prepare: async target => target.emulateMedia({ reducedMotion: "reduce" }) });
-  const animations = await page.locator(".answer-bars .bar-row-bar").evaluateAll(bars => bars.map(bar => getComputedStyle(bar).animationName));
-  assert.ok(animations.length > 0);
-  assert.deepEqual([...new Set(animations)], ["none"]);
+check(run, "HOME-52", "i riquadri sotto il primo schermo entrano una volta; con «riduci movimento» nessun disegno aspetta né si muove", async ({ open }) => {
+  const page = await open("/", HOME_PHONE);
+  const box = page.locator("#dove-vanno .treemap");
+  await page.locator('#dove-vanno .treemap[data-reveal="pending"]').waitFor({ state: "attached" });
+  const before = await page.locator("#dove-vanno").evaluate(node => node.getBoundingClientRect().height);
+  await box.scrollIntoViewIfNeeded();
+  await page.locator('#dove-vanno .treemap[data-reveal="in"]').waitFor();
+  await settle(page);
+  assert.equal(await page.locator("#dove-vanno").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
+  const calm = await open("/", { ...HOME_PHONE, reducedMotion: "reduce" });
+  assert.deepEqual(
+    await calm.locator("main [data-reveal]").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-reveal"))),
+    ["", "", ""],
+    "con «riduci movimento» nessun disegno aspetta"
+  );
+  const moving = await calm
+    .locator("main :is(.treemap-tile, .unit-fill)")
+    .evaluateAll(nodes => nodes.map(node => `${getComputedStyle(node).animationName} ${getComputedStyle(node).clipPath}`));
+  assert.ok(moving.length > 0);
+  assert.deepEqual([...new Set(moving)], ["none none"]);
 });
 
 check(run, "HOME-53", "niente carosello, diagramma di flusso, striscia del percorso né menu «Anno»", async ({ open }) => {

@@ -1,8 +1,8 @@
-// La home sul modello A2. Quasi tutto è già nell'HTML: frase, cifre, barre e righe delle missioni e
-// delle imposte le scrive scripts/build-leads.ts da src/site/home-model.ts, e le righe si aprono da
-// sole (<details>). Qui resta quello che ha bisogno del browser: il grafico della scheda scura «È sempre
-// stato così?» (la linea del sito, con tastiera, confronto fra due anni e tabella), che segue
-// «Come pubblicato / Rivalutato a oggi», e l'elenco delle fonti nei dettagli della domanda 1.
+// La home sul modello A2 e su «Il dato parla da sé». Quasi tutto è già nell'HTML: frase, cifre,
+// quadratini e fasce li scrive scripts/build-leads.ts da src/site/home-model.ts. Qui resta quello che ha
+// bisogno del browser: il grafico della scheda scura «È sempre stato così?» (la linea del sito, con
+// tastiera, confronto fra due anni e tabella), che segue «Come pubblicato / Rivalutato a oggi», l'elenco
+// delle fonti nei dettagli della domanda 1 e l'ingresso dei disegni quando arrivano in vista.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
 import { formatCompactMoney, moneyAxis } from "./app/format.ts";
@@ -10,8 +10,10 @@ import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { inflationFactor } from "./app/inflation.ts";
 import type { AppContext } from "./context.ts";
 import { must } from "./errors.ts";
-import { homeTexts, homeWidths } from "./home-model.ts";
+import { homeClasses, homeHeights, homeTexts, homeWidths } from "./home-model.ts";
+import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import type { PlaygroundController } from "./types.ts";
 
@@ -52,24 +54,18 @@ function renderSources(ctx: AppContext): void {
     .join("")}</ul></div>`;
 }
 
-// Le scritte e le barre della home riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dice lo snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, i quadratini e le fasce della home riscritti dallo snapshot arrivato, con le stesse
+// funzioni di scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina
+// dice quello che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(ctx: AppContext): void {
   const accounts = must(ctx.state.accounts, "state-account.json");
   const formatters = moneyFormatters(LOCALE_TAG);
-  const texts = homeTexts(t, formatters, accounts);
-  const widths = homeWidths(t, formatters, accounts);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({
+    texts: homeTexts(t, formatters, accounts),
+    widths: homeWidths(t, formatters, accounts),
+    heights: homeHeights(t, formatters, accounts),
+    classes: homeClasses(t, formatters, accounts)
+  });
 }
 
 // La scheda scura: quanto restava da finanziare ogni anno (spese autorizzate meno entrate previste),
@@ -120,6 +116,7 @@ export function createHomeController(ctx: AppContext): PlaygroundController {
     },
     bind() {
       renderSources(ctx);
+      bindReveals(document);
     }
   };
 }

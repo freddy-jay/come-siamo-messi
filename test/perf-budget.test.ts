@@ -79,8 +79,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
   // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
   "/app/home.js": 28 * KB,
-  // La home A2 (28 ottobre 2026): home-page.js con home-model.js, budget-items.js, answer-bars.js e
-  // series-break.js, 6,1 KB; il conto dello Stato di prima (app/home.js) resta solo su /analisi.
+  // La home A2 (28 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026): home-page.js con
+  // home-model.js, budget-items.js, answer-bars.js, unit-grid.js, treemap.js, reveal.js e series-break.js;
+  // il conto dello Stato di prima (app/home.js) resta solo su /analisi.
   "/home-page.js": 7 * KB,
   // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB

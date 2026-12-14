@@ -1305,9 +1305,12 @@ a.term-link { padding-block: 12px; }
    titolo, che altrimenti finisce a filo del bordo (o mezzo pixel oltre, con le altezze frazionarie). */
 #debt-instruments, #debt-maturity { scroll-margin-top: 16px; }
 /* /lavoro, /redditi: i quadrati della prima scheda non toccano la riga dei dettagli. */
-#viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
+#da-finanziare .unit-blocks, #viaggio .unit-blocks, #stipendi .unit-blocks, #prezzi .unit-blocks, #tasso-occupazione .unit-blocks, #italia-ue .unit-blocks, #eta .unit-blocks, #classe .unit-blocks, #rapporto .unit-blocks, #quote .unit-blocks, #pagato .unit-blocks, #entrate .unit-blocks, #imposte .unit-blocks { margin: 12px 0 20px; }
 /* /le-mie-tasse: cinque riquadri su una riga quando c'è posto; i due della terza domanda più larghi, con
    i quadratini alla stessa altezza anche se una scritta va a capo. */
+/* La home ha una griglia sola: una colonna, così il blocco prende i suoi 320 px e la riga delle due cifre
+   non va a capo a 820 e 1280 px. */
+#da-finanziare .unit-blocks { grid-template-columns: minmax(0, 1fr); }
 #rapporto .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 #quote .unit-blocks { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: end; }
 /* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */
@@ -1411,6 +1414,8 @@ a.term-link { padding-block: 12px; }
    destra non si legge come la sua colonna. Un nome lungo non va a capo («UE-/27»): la tabella scorre. */
 .card-table :is(td, thead th:not(:first-child)) { text-align: right; }
 .card-table td small { color: var(--muted); }
+/* Una riga della tabella con il nome riscritto e, sotto, quello della fonte (la home). */
+.card-table th small { display: block; margin-top: 2px; color: var(--muted); }
 
 /* L'elenco per voci della scheda leggera (categoryListStage in app/charts.ts): una riga per voce con
    nome, cifra e barra, e la riga è il pulsante. Prima del tocco tutte le barre nel
@@ -1462,7 +1467,7 @@ a.term-link { padding-block: 12px; }
 /* Una colonna sola, che non si allarga oltre la scheda: con la colonna automatica una tabella larga nei
    dettagli (i governi di /crescita, sei colonne) allargava tutta la scheda, e il bordo la tagliava. */
 .step-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.step-card-rest, .step-card-link { max-width: var(--measure); margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+.step-card-link { max-width: var(--measure); margin: 12px 0 0; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 .step-card-link a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
 .answer-bars { margin: 16px 0; }
 /* Una riga che si apre: il nome del rendiconto e l'esempio sotto la barra. <details> la apre da sé,
@@ -2601,7 +2606,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .step-card.has-side-visual { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 32px; align-items: start; }
   .has-side-visual > .step-intro { grid-column: 1; }
   .has-side-visual > .step-visual { grid-column: 2; }
-  .has-side-visual > :is(.card-details, .step-card-link, .step-card-rest) { grid-column: 1 / -1; }
+  .has-side-visual > :is(.card-details, .step-card-link) { grid-column: 1 / -1; }
 }
 .analysis-card-dark .chart-axis-title { color: var(--on-dark-label); }
 .analysis-card-dark .chart-scale { --axis-line: var(--on-dark-axis-line); }
