@@ -8,28 +8,16 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
-import { crossingYear, historyGaps, taxBurdenClasses, taxBurdenTexts, taxBurdenWidths, taxTables, type TaxTable } from "./tax-burden-model.ts";
-import { escapeHtml } from "./text.ts";
+import { crossingYear, historyGaps, taxBurdenClasses, taxBurdenTexts, taxBurdenWidths, taxTables } from "./tax-burden-model.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
   writeLeads({ texts: taxBurdenTexts(t, LOCALE_TAG, data), widths: taxBurdenWidths(data), classes: taxBurdenClasses(data) });
-}
-
-// Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
-// fuori dal riquadro che scorre e va a capo con la scheda (come su /lavoro); chi usa un lettore di
-// schermo trova la stessa frase come nome della tabella.
-function tableMarkup(table: TaxTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderTables(data: ComeVaSnapshot): void {
@@ -49,7 +37,7 @@ function renderTables(data: ComeVaSnapshot): void {
               ? tables.corporate
               : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more), come le tabelle di /crescita e /lavoro.
     const box = node.querySelector(".card-table");

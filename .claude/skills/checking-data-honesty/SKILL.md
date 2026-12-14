@@ -35,7 +35,7 @@ description: Use when a PR of "Come siamo messi?" shows a new number, rewrites a
 - Budget figures say "spese autorizzate", "entrate previste", "previsione definitiva"; never
   "ha speso" or "ha incassato".
 - A rewritten official name keeps the official one reachable ("Nel rendiconto: …",
-  `MISSION_LABELS`, `BUDGET_CATEGORY_LABELS`).
+  `missionLabels(t)`, `BUDGET_CATEGORY_LABELS`).
 - A new snapshot field is declared in `src/site/types.ts` first and covered by a test on the
   snapshot.
 

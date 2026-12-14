@@ -11,7 +11,8 @@
 // scorrimento né impulsi.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
-import { bindScrollEdge, cardTableMarkup, fittedChart } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
+import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
 import {
   axisLine,
   axisTicks,

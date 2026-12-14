@@ -6,6 +6,7 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import {
   DEFAULT_PICK,
   JOURNEY_PICKS,
@@ -15,8 +16,7 @@ import {
   journeyTexts,
   journeyWidths,
   litreSentence,
-  type JourneyPick,
-  type JourneyTable
+  type JourneyPick
 } from "./euro-journey-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
@@ -86,17 +86,6 @@ function bindPicker(): void {
   }
 }
 
-// Una tabella dei dettagli, come su /ricchezza: la prima colonna nomina la riga, le altre sono le cifre; la
-// didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: JourneyTable, whole: boolean): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table${whole ? " is-whole" : ""}" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
-}
-
 function renderTables(data: EuroJourneySnapshot): void {
   const tables = journeyTables(t, LOCALE_TAG, data);
   if (tables === null) return;
@@ -106,7 +95,7 @@ function renderTables(data: EuroJourneySnapshot): void {
     const table = kind === "steps" ? tables.steps : kind === "cases" ? tables.cases : kind === "baskets" ? tables.baskets : null;
     if (table === null) continue;
     // Il viaggio passaggio per passaggio si legge intero: la sua ultima riga chiude il conto.
-    node.innerHTML = tableMarkup(table, kind === "steps");
+    node.innerHTML = cardTableMarkup(table, kind === "steps");
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
     // altro da vedere (data-more).
     const box = node.querySelector(".card-table");

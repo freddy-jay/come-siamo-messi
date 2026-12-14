@@ -187,14 +187,13 @@ void test("la freccia del capitolo successivo resta attaccata all'ultima parola"
   assert.deepEqual(loose, [], `freccia finale staccata dall'ultima parola (scrivi "&nbsp;→"):\n${loose.join("\n")}`);
 });
 
-// Il numero più grande del sito è il titolo-cifra (--type-hero-figure, 48px): la risposta del
-// carosello, il risultato di /redditi, il totale di una scena. Solo il titolo della pagina, che è
-// testo, sale fino a 56px. Prima il risultato di /redditi arrivava a 72px e due totali a 56px.
+// Nessuna cifra va oltre i 48px: solo il titolo della pagina, che è testo, sale fino a 56px. Prima il
+// risultato di /redditi arrivava a 72px e due totali a 56px. Il gettone --type-hero-figure, che
+// scriveva i 48px, è uscito il 14 dicembre 2026 con l'ultima regola che lo leggeva (/analisi).
 const HERO_FIGURE = 48;
 
 void test("nessuna cifra supera il titolo-cifra da 48px", async () => {
   const css = await readText("public/styles.css");
-  assert.equal(declaration(rootBlock(css), "--type-hero-figure"), `${HERO_FIGURE}px`);
   const found: string[] = [];
   for (const { selector, body } of cssRules(css)) {
     if (selector.startsWith("@") || selector === ":root") continue;
@@ -204,5 +203,5 @@ void test("nessuna cifra supera il titolo-cifra da 48px", async () => {
       if (sizes.some(size => size > HERO_FIGURE)) found.push(`${selector} { ${must(match[1], "proprietà")}: ${value} }`);
     }
   }
-  assert.deepEqual(found, [], `misure sopra i ${HERO_FIGURE}px fuori dal titolo della pagina (usa var(--type-hero-figure)):\n${found.join("\n")}`);
+  assert.deepEqual(found, [], `misure sopra i ${HERO_FIGURE}px fuori dal titolo della pagina:\n${found.join("\n")}`);
 });

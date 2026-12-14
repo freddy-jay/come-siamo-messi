@@ -144,8 +144,6 @@ void test("ogni collegamento al vocabolario, nei moduli e nelle pagine statiche,
 // posto a cui non porta nessuno. Ogni pagina italiana ha il suo clone inglese con lo stesso link.
 void test("le glosse delle pagine principali portano alla loro parola, in italiano e in inglese", async () => {
   const modules: readonly (readonly [string, string])[] = [
-    ["app/home.ts", "previsione-definitiva"],
-    ["app/home.ts", "saldo-netto-da-finanziare"]
     // Con #40 la definizione del residuo fiscale non la scrive più regioni.ts: è statica in
     // regioni.html (e nel clone inglese), e la riga di regioni.html qui sotto la controlla.
   ];
@@ -227,12 +225,12 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
 });
 
 // «Sul sito:» dice dove si incontra la parola: ogni pagina pubblicata che porta a una voce con un link
-// deve essere fra le pagine della voce (la home è /#conti; /analisi non è pubblicata).
+// deve essere fra le pagine della voce (la home è /#conti).
 void test("ogni pagina che porta a una parola compare fra le pagine «Sul sito» di quella parola", async () => {
   const entries = new Map<string, readonly string[]>(glossaryEntries(it, "it-IT").map(entry => [entry.id, entry.pages]));
   let checked = 0;
   for (const page of await htmlPages()) {
-    if (page.startsWith("en/") || page === "analisi.html" || page === "vocabolario.html") continue;
+    if (page.startsWith("en/") || page === "vocabolario.html") continue;
     const path = page === "index.html" ? "/#conti" : `/${page.replace(/\.html$/, "")}`;
     for (const match of (await readText(`public/${page}`)).matchAll(/href="\/vocabolario#([\w-]+)"/g)) {
       const id = must(match[1], "ancora");

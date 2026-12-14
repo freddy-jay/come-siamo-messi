@@ -25,7 +25,6 @@ export type MainPageId =
   | "inequality"
   | "execution"
   | "regions"
-  | "analysis"
   | "taxes"
   | "catalog"
   | "vocabulary"
@@ -58,7 +57,7 @@ export interface StartEntry {
   // grafico. Misurato il 3 ottobre 2026 aprendo ogni pagina a 390 e 1280 px senza toccarla: la
   // chiedono la home, pensioni, debito, ricchezza, disuguaglianza, in un grafico, europa, regioni,
   // lavoro, pressione fiscale e previsto e speso; non la chiedono redditi, le mie tasse, il
-  // viaggio di un euro, catalogo, vocabolario, analisi e la 404.
+  // viaggio di un euro, catalogo, vocabolario e la 404.
   readonly charts: boolean;
   // I moduli caricati con import() dinamico, come li emette tsc sotto public/.
   readonly modules: readonly string[];
@@ -113,16 +112,6 @@ export const MAIN_PAGES: readonly (readonly [MainPageId, StartEntry])[] = [
   // /regioni sul modello A2, come /previsto-e-speso: il modulo riscrive frasi e barre per il territorio
   // scelto, disegna la storia e scrive tabelle e file. Una sola fonte: i CPT con gli abitanti Eurostat.
   ["regions", { selector: "#regions-history-chart", data: ["/data/territorial-accounts.json"], later: [], charts: true, modules: ["/regioni-page.js"] }],
-  [
-    "analysis",
-    {
-      selector: "#analysis-deck",
-      data: ["/data/state-account.json", "/data/inflation.json", "/data/households.json", "/data/analyses.json"],
-      later: [],
-      charts: false,
-      modules: ["/app/analyses.js", "/app/home.js"]
-    }
-  ],
   // /le-mie-tasse sul modello A2, come /redditi: il modulo scrive le tabelle e accende la ricerca della
   // classe; nessun grafico ECharts (le barre sono HTML).
   ["taxes", { selector: "#tax-search", data: ["/data/irpef.json"], later: [], charts: false, modules: ["/taxes-page.js"] }],

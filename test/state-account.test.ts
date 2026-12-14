@@ -183,8 +183,8 @@ void test("catalogo e atlante stanno nella pagina dedicata, non in home", async 
   assert.match(catalog, /id="dataset-dialog"/);
 });
 
-// Analisi e la sezione "Argomenti" non sono ancora pubblicate: le pagine restano nel
-// repository ma nessuna pagina deve linkarle, altrimenti tornano raggiungibili per sbaglio.
+// Analisi e la sezione "Argomenti" non sono mai state pubblicate (analisi.html è stata tolta il 14
+// dicembre 2026): nessuna pagina deve rimandarci.
 void test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti", async () => {
   for (const page of ["index.html", "pensioni.html", "debito-pubblico.html", "ricchezza.html", "le-mie-tasse.html", "catalogo.html"]) {
     const html = await readFile(new URL(`../public/${page}`, import.meta.url), "utf8");
@@ -192,18 +192,6 @@ void test("nessuna pagina pubblicata rimanda ad Analisi o alla sezione Argomenti
     assert.doesNotMatch(html, /href="[^"]*#temi"/, `${page} non deve linkare la sezione Argomenti`);
     assert.doesNotMatch(html, /id="temi"/, `${page} non deve contenere la sezione Argomenti`);
   }
-});
-
-void test("la pagina delle analisi espone il mazzo di domande e il pannello interattivo", async () => {
-  const html = await readFile(new URL("../public/analisi.html", import.meta.url), "utf8");
-  assert.match(html, /id="analisi"/);
-  assert.match(html, /id="analysis-year"/);
-  assert.match(html, /id="driver-measure"/);
-  assert.match(html, /id="driver-list"/);
-  assert.doesNotMatch(html, /id="pension-chart"/);
-  assert.doesNotMatch(html, /id="interest-chart"/);
-  assert.match(html, /id="analysis-deck"/);
-  assert.match(html, /id="analysis-playground"/);
 });
 
 void test("le prime analisi riconciliano variazioni, previdenza e interessi", async () => {

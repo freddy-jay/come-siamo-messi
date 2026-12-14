@@ -38,10 +38,7 @@ export function europeValueFormatter(t: Translate, locale: string): (value: numb
     isFiniteNumber(value) ? (unit === "perCapita" ? whole : tenths).format(value) + (unit === "perCapita" ? "\u00a0€" : "%") : t`Non disponibile`;
 }
 
-// Il nome di un paese nella lingua della pagina (la Grecia è EL per Eurostat, GR per Intl).
-export function countryName(locale: string, geo: string): string {
-  return new Intl.DisplayNames([locale], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
-}
+export { countryName } from "./country-name.ts";
 
 export interface EuropeLeadChoice {
   readonly metric: EuropeChartMetric;

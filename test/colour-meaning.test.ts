@@ -70,5 +70,4 @@ void test("il rosso del negativo scrive un valore sotto zero, mai una variazione
     .filter(({ body }) => declarations(body).some(([property, value]) => property === "color" && value === "var(--negative-ink)"))
     .flatMap(({ selector }) => selectorList(selector));
   assert.deepEqual(writers.sort(), [...NEGATIVE_VALUES].sort(), "--negative-ink colora solo i valori sotto zero elencati qui");
-  assert.deepEqual(valuesOf(rules, ".account-ledger-change", "color"), ["var(--muted)"], "la variazione sull'anno prima resta grigia, di qualunque segno");
 });

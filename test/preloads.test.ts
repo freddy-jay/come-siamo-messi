@@ -67,7 +67,6 @@ const SOURCES: Readonly<Record<MainPageId | SideFeatureId, { readonly file: stri
   inequality: { file: "src/site/app.ts", fn: "initializeInequality" },
   execution: { file: "src/site/app.ts", fn: "initializeExecution" },
   regions: { file: "src/site/app.ts", fn: "initializeRegionsPage" },
-  analysis: { file: "src/site/app.ts", fn: "initializeAnalysis" },
   taxes: { file: "src/site/app.ts", fn: "initializeTaxes" },
   catalog: { file: "src/site/app.ts", fn: "initializeCatalog" },
   vocabulary: { file: "src/site/app.ts", fn: "initializeVocabulary" },

@@ -30,18 +30,16 @@ export type Translate = (strings: TemplateStringsArray, ...values: readonly unkn
 // "Come pubblicato" contro "Rivalutato a oggi".
 export type ValueMode = "nominal" | "real";
 
-// L'interruttore euro/quota di una scheda. I due valori sono quelli scritti in
-// data-unit dai pulsanti disegnati da mountUnitSwitch, non nomi nuovi.
+// L'interruttore euro/quota di una scheda: i valori di data-unit. Nessuna pagina lo disegna più
+// dal modello A2 (mountUnitSwitch è stato tolto il 14 dicembre 2026); resta il registro in
+// AppContext che app.ts legge, da togliere con lui (docs/modularity-review/2026-12-14).
 export type UnitMode = "absolute" | "share";
 
 // Le schede che oggi hanno l'interruttore euro/quota.
 export type UnitKey = "pension";
 
-// Il denominatore dichiarato delle quote: sta in SHARE_BASES ed è nominato sul pulsante.
-export type ShareBaseId = "finalSpending";
-
 // Le grandezze del conto dello Stato: gli id di measures in state-account.json, gli
-// stessi che riempiono il menu "Scegli il dato" e SHARE_BASES/BALANCE_MEASURES.
+// stessi che riempiono il menu "Scegli il dato" e BALANCE_MEASURES.
 export type AccountMeasure = "finalRevenue" | "finalSpending" | "netBalance" | "primaryBalance" | "publicSaving";
 
 // Il menu "Scegli il conto" della scheda sui motori della variazione ha due sole voci.
