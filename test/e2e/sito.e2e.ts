@@ -664,7 +664,8 @@ check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva su
 
 // SITO-93: l'anno scelto su una linea nel tempo arriva sulla pagina dell'altra lingua anche dove la pagina
 // non lo scrive da sé (revisione del 14 dicembre 2026: home, debito, regioni e previsto tornavano all'ultimo
-// anno). Lo porta il grafico, con ?anno.<chiave>= (src/site/app/charts.ts), consumato all'arrivo.
+// anno). Lo porta il grafico, con ?anno.<chiave>= (src/site/app/charts.ts), che resta nell'indirizzo:
+// ricaricare la pagina inglese o aprirne l'indirizzo copiato riapre lo stesso anno.
 for (const entry of [
   { path: "/", card: "#sempre-cosi" },
   { path: "/debito-pubblico", card: "#sempre-cosi" },
@@ -690,7 +691,82 @@ for (const entry of [
     await english.scrollIntoViewIfNeeded();
     await settle(page);
     assert.equal(Number(await english.getAttribute("aria-valuenow")), picked, "la pagina inglese ha lo stesso anno");
-    assert.equal([...new URL(page.url()).searchParams.keys()].filter(key => key.startsWith("anno.")).length, 0, "il parametro si consuma all'arrivo");
+    const address = new URL(page.url());
+    assert.deepEqual(
+      [...address.searchParams.entries()].filter(([key]) => key.startsWith("anno.")).map(([, value]) => value),
+      [String(picked)],
+      `l'anno resta nell'indirizzo della pagina inglese: ${address.href}`
+    );
+    const yearAfter = async (target: Page, where: string): Promise<void> => {
+      await waitForData(target);
+      const slider = target.locator(`${entry.card} [role="slider"]`).first();
+      await slider.scrollIntoViewIfNeeded();
+      await settle(target);
+      assert.equal(Number(await slider.getAttribute("aria-valuenow")), picked, where);
+    };
+    await page.reload();
+    await yearAfter(page, "ricaricata, la pagina inglese ha ancora lo stesso anno");
+    await yearAfter(await open(`${address.pathname}${address.search}`, { ...sizeFor(1280) }), "l'indirizzo copiato riapre lo stesso anno");
+  });
+}
+
+// SITO-99: il territorio scelto e l'anno della sua linea passano all'altra lingua e restano dopo una
+// ricarica e in un indirizzo copiato; gli importi scritti nei tre campi personali non entrano mai
+// nell'indirizzo, in nessuna delle due lingue (revisione del 14 dicembre 2026).
+check(run, "SITO-99", "/regioni: territorio e anno passano all'inglese e restano ricaricando e copiando l'indirizzo", async ({ open }) => {
+  const page = await open("/regioni", { ...sizeFor(1280) });
+  await page.locator("#regions-territory").selectOption("15");
+  await settle(page);
+  const slider = page.locator('#storia [role="slider"]').first();
+  await slider.scrollIntoViewIfNeeded();
+  await settle(page);
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await settle(page);
+  const picked = Number(await slider.getAttribute("aria-valuenow"));
+  assert.ok(picked < Number(await slider.getAttribute("aria-valuemax")), "si è scelto un anno prima dell'ultimo");
+  await page.locator('.lang-toggle a[hreflang="en"]').click();
+  await page.waitForURL(url => url.pathname === "/en/regioni");
+  const same = async (target: Page, where: string): Promise<void> => {
+    await waitForData(target);
+    assert.equal(await target.locator("#regions-territory").inputValue(), "15", `${where}: il territorio`);
+    assert.match(await target.locator('[data-lead="regions-territory-label"]').innerText(), /^Campania/, `${where}: la risposta`);
+    const line = target.locator('#storia [role="slider"]').first();
+    await line.scrollIntoViewIfNeeded();
+    await settle(target);
+    assert.equal(Number(await line.getAttribute("aria-valuenow")), picked, `${where}: l'anno`);
+  };
+  await same(page, "pagina inglese");
+  const address = new URL(page.url());
+  assert.equal(address.searchParams.get("regione"), "15", `l'indirizzo: ${address.href}`);
+  await page.reload();
+  await same(page, "pagina inglese ricaricata");
+  await same(await open(`${address.pathname}${address.search}`, { ...sizeFor(1280) }), "indirizzo copiato");
+});
+
+for (const form of [
+  { path: "/redditi", field: "#income-amount", amount: "43000" },
+  { path: "/le-mie-tasse", field: "#tax-search-amount", amount: "43000" },
+  { path: "/ricchezza", field: "#wealth-amount", amount: "150000" }
+] as const) {
+  check(run, "SITO-99", `${form.path}: l'importo scritto non entra nell'indirizzo, neanche cambiando lingua`, async ({ open }) => {
+    const page = await open(form.path, { width: 390, height: 844 });
+    const field = page.locator(form.field);
+    await field.scrollIntoViewIfNeeded();
+    await field.fill(form.amount);
+    await field.press("Enter");
+    await settle(page);
+    const digits = (href: string): boolean => decodeURIComponent(href).replace(/[^\d]/g, "").includes(form.amount);
+    assert.equal(digits(page.url()), false, `l'indirizzo italiano: ${page.url()}`);
+    await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
+    const link = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
+    assert.equal(digits(link), false, `il link dell'altra lingua: ${link}`);
+    await page.locator('.lang-toggle a[hreflang="en"]').click();
+    await page.waitForURL(url => url.pathname === localizedPath(form.path, "en"));
+    await waitForData(page);
+    assert.equal(digits(page.url()), false, `l'indirizzo inglese: ${page.url()}`);
+    assert.equal(await page.locator(form.field).inputValue(), "", "il campo inglese parte vuoto");
   });
 }
 

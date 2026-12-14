@@ -496,18 +496,14 @@ export function renderEchartsTimeLine(
     ctx.chartTimeLines.set(container, chartState);
     // Un link (o il cambio di lingua) con ?anno.<chiave>= riapre l'anno scelto: la pagina si è appena
     // disegnata sull'ultimo anno, e la scelta le arriva come un tocco del lettore, dopo questo disegno.
-    // Il parametro si consuma alla lettura e si riscrive a ogni cattura dello stato (qui sotto): un
-    // grafico ricreato più tardi non torna così all'anno del link, scavalcando una scelta più recente.
+    // Il parametro resta nell'indirizzo, così ricaricare la pagina o copiarne l'indirizzo riapre lo
+    // stesso anno (revisione del 14 dicembre 2026: prima si consumava all'arrivo e la pagina tradotta,
+    // ricaricata, tornava all'ultimo anno). Un tocco o un tasto lo riscrivono subito (qui sotto).
     const asked = key && onSelectYear ? readChartYear(new URLSearchParams(window.location.search), key, years) : null;
-    if (asked !== null) {
-      const url = new URL(window.location.href);
-      writeChartYear(url.searchParams, key, years, null);
-      window.history.replaceState(window.history.state, "", url);
-      if (asked !== selectedYear)
-        queueMicrotask(() => {
-          chartState.binding.onSelectYear?.(asked);
-        });
-    }
+    if (asked !== null && asked !== selectedYear)
+      queueMicrotask(() => {
+        chartState.binding.onSelectYear?.(asked);
+      });
   }
   chartState.namesInKey = namesInKey;
   chartState.redraw = () => {

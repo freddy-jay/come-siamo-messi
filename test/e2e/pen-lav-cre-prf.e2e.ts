@@ -910,10 +910,11 @@ check(
       assert.equal(await readText(card.locator(".playground-answer b")), one(round1(looking + inactive)));
       assert.equal(await readText(card.locator(".playground-answer small")), `Di queste, ${one(looking)} sono disoccupate e ${one(inactive)} inattive.`);
       // Disoccupato vuol dire che cerca e può cominciare subito: chi non può cominciare subito è inattivo.
-      assert.deepEqual(
-        (await card.locator(".crowd-key li span").allInnerTexts()).map(norm),
-        ["lavorano", "disoccupate: cercano lavoro e possono iniziare subito", "inattive: non cercano lavoro, o non possono iniziare subito"]
-      );
+      assert.deepEqual((await card.locator(".crowd-key li span").allInnerTexts()).map(norm), [
+        "lavorano",
+        "disoccupate: cercano lavoro e possono iniziare subito",
+        "inattive: non cercano lavoro, o non possono iniziare subito"
+      ]);
       assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100, fra 15 e 64 anni.");
       assert.equal(await card.locator(".treemap, .crowd-groups").count(), 0, "nessun riquadro a fasce, nessun gruppo separato");
       const groups = await crowdGridShape(card.locator(".crowd-grid"));

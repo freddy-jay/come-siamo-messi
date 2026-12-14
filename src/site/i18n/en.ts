@@ -2101,7 +2101,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Depositi per famiglia, {0}: media di tutte le famiglie": "Deposits per household, {0}: mean of all households",
   ", {0} nella metà con meno patrimonio e {1} nel 10% con più patrimonio": ", {0} in the half with the least wealth and {1} in the 10% with the most",
   "{0} le famiglie italiane avevano in media {1} di depositi{2}.": "{0} Italian households had on average {1} in deposits{2}.",
-  "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia{3}.": "{0} Italian households had {1} in deposits: on average {2} per household{3}.",
+  "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia{3}.":
+    "{0} Italian households had {1} in deposits: on average {2} per household{3}.",
   "Imprese di famiglia e quote di società": "Family businesses and company shares",
   "Fondi, polizze, titoli e azioni": "Funds, insurance, bonds and shares",
   "Depositi, {0}: su 100 euro di tutto quello che le famiglie possiedono": "Deposits, {0}: out of 100 euros of everything households own",

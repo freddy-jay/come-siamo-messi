@@ -287,7 +287,22 @@ check(
       "/regioni, domanda 1"
     );
     assert.deepEqual((await bars.locator(".rank-bars-sides > span > span").allInnerTexts()).map(plain), ["← spese più alte", "entrate più alte →"]);
-    assert.equal(plain(await card.locator(".chart-axis-title").first().innerText()), `Entrate meno spese, euro per abitante, ${String(REG_YEAR)}`);
+    // L'unità per abitante e il territorio scelto stanno sopra la classifica, prima delle barre (revisione
+    // del 14 dicembre 2026: erano sotto, dopo 21 righe, e chi guardava le barre non sapeva che cosa misuravano).
+    const unit = card.locator('[data-lead="regions-rank-axis"]');
+    const pick = card.locator('[data-lead="regions-rank-pick"]');
+    assert.equal(plain(await unit.innerText()), `Entrate meno spese, euro per abitante, ${String(REG_YEAR)}`);
+    assert.match(plain(await pick.innerText()), /^In blu Piemonte/);
+    const order = await card.evaluate(root => {
+      const list = root.querySelector(".rank-bars");
+      const before = (selector: string): boolean => {
+        const node = root.querySelector(selector);
+        return node !== null && list !== null && (node.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      };
+      return { unit: before('[data-lead="regions-rank-axis"]'), pick: before('[data-lead="regions-rank-pick"]') };
+    });
+    assert.deepEqual(order, { unit: true, pick: true }, "l'unità e il territorio scelto sono sopra le barre");
+    assert.equal(await card.locator(".rank-bars ~ .chart-axis-title").count(), 0, "nessun titolo dell'asse sotto le barre");
     // Nomi e valori di tutti, con il segno, nella tabella dei dettagli.
     await openAllDetails(page);
     const rows = await card
