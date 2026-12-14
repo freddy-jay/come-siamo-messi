@@ -344,7 +344,7 @@ function words(t: Translate, locale: string): Words {
   };
 }
 
-// Il nome di un paniere sopra i suoi quadratini e nella tabella: quello che si compra.
+// Il nome di un paniere sopra la sua barra e nella tabella: quello che si compra.
 export function basketName(t: Translate, id: BasketId): string {
   switch (id) {
     case "average":
@@ -378,7 +378,7 @@ export function caseName(t: Translate, id: EuroJourneyCaseId): string {
   }
 }
 
-// I blocchi di quadratini dei panieri, uno per paniere, e quelli dei tre stipendi.
+// Le barre dei panieri, una per paniere, e quelle dei tre stipendi.
 export const BASKET_ROWS = BASKET_IDS.length;
 export const CASE_ROWS = TABLE_CASE_IDS.length;
 
@@ -447,8 +447,12 @@ function stageValues(rounded: RoundedJourney): readonly number[] {
 // l'altra. Il carrello è il residuo delle uscite arrotondate (roundedJourney): per questo «circa».
 function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
   const goods = f.rounded.residual;
+  const net = stageValues(f.rounded)[2] ?? 0;
   const texts: Record<string, string> = {
-    "journey-lead": t`Nel ${f.year}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, circa ${goods} restano nel carrello.`,
+    // La frase d'apertura mette accanto le due cifre che il lettore confonde: gli euro che arrivano in
+    // busta paga e i beni che restano nel carrello, tolte le tasse dentro i prezzi.
+    "journey-lead": t`Nel ${f.year}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, ${net} arrivano in busta paga e circa ${goods} restano nel carrello in beni e servizi.`,
+    ...pickTexts(t, w, f),
     "journey-cart-exact": t`Senza arrotondare le uscite, i beni nel carrello sono ${w.tenthsFigure((f.value.goods / f.value.labourCost) * 100)} su 100.`
   };
   stageValues(f.rounded).forEach((value, index) => {
@@ -460,6 +464,35 @@ function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string
   for (const id of OUTFLOW_IDS)
     texts[`journey-tick-${id}`] = `${f.rounded.outflows[id] < 0 ? "+" : MINUS}${w.integer.format(Math.abs(f.rounded.outflows[id]))}`;
   return texts;
+}
+
+// I quattro bottoni della prima domanda (Azienda, Lordo, Netto, Acquisti) scelgono una tappa del viaggio
+// e mostrano una frase sola che la spiega, con le cifre stampate sul disegno. Netto è la scelta di
+// partenza: è la risposta alla domanda della scheda. Sotto il disegno, il caso del modello: chi è, come
+// spende, gli arrotondamenti e i piccoli trasferimenti che il netto pubblicato porta.
+export const JOURNEY_PICKS = ["company", "gross", "net", "shopping"] as const;
+export type JourneyPick = (typeof JOURNEY_PICKS)[number];
+export const DEFAULT_PICK: JourneyPick = "net";
+
+function pickTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> {
+  const [cost, gross, net, goods] = stageValues(f.rounded).map(value => w.figure(value));
+  const out = (id: OutflowId): string => w.figure(f.rounded.outflows[id]);
+  const transfers = (f.value.transfers / f.value.labourCost) * 100;
+  const picks: Record<JourneyPick, string> = {
+    company: t`${cost ?? ""} è quello che spende l’azienda: lo stipendio lordo più ${out("employer")} di contributi che versa lei.`,
+    gross: t`${gross ?? ""} è lo stipendio lordo, quello del contratto: i ${out("employer")} di contributi dell’azienda non ne fanno parte.`,
+    net: t`${net ?? ""} arrivano in busta paga: dal lordo escono ${out("employee")} di contributi del dipendente e ${out("incomeTax")} di imposta sul reddito.`,
+    shopping: t`Spendendo tutti i ${net ?? ""} netti, ${out("consumption")} sono IVA e accise dentro i prezzi: restano beni e servizi per circa ${goods ?? ""}.`
+  };
+  return {
+    ...Object.fromEntries(JOURNEY_PICKS.map(id => [`journey-pick-${id}`, picks[id]])),
+    // La frase che il lettore vede: quella della scelta di partenza, riscritta dal browser a ogni scelta.
+    "journey-pick-note": picks[DEFAULT_PICK],
+    "journey-case-note":
+      Math.round(transfers * 10) <= 0
+        ? t`Caso modello Eurostat, ${f.year}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro.`
+        : t`Caso modello Eurostat, ${f.year}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro; il netto comprende ${w.tenthsFigure(transfers)} di piccoli trasferimenti.`
+  };
 }
 
 // Il nome di un'uscita nella risposta.
@@ -516,7 +549,7 @@ function outflowTexts(t: Translate, w: Words, f: PageFigures): Record<string, st
   return texts;
 }
 
-// Il nome di uno dei tre stipendi sopra i suoi quadratini, con il lordo annuo pubblicato.
+// Il nome di uno dei tre stipendi sopra la sua barra, con il lordo annuo pubblicato.
 function caseBlockName(t: Translate, w: Words, item: CaseCart): string {
   const gross = w.figure(item.gross);
   switch (item.id) {

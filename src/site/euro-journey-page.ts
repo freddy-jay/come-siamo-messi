@@ -6,7 +6,18 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { journeyClasses, journeyHeights, journeyTables, journeyTexts, journeyWidths, litreSentence, type JourneyTable } from "./euro-journey-model.ts";
+import {
+  DEFAULT_PICK,
+  JOURNEY_PICKS,
+  journeyClasses,
+  journeyHeights,
+  journeyTables,
+  journeyTexts,
+  journeyWidths,
+  litreSentence,
+  type JourneyPick,
+  type JourneyTable
+} from "./euro-journey-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
@@ -29,6 +40,50 @@ function lawName(id: EuroJourneyLawId): string {
 // funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: EuroJourneySnapshot): void {
   writeLeads({ texts: journeyTexts(t, LOCALE_TAG, data), widths: journeyWidths(data), heights: journeyHeights(data), classes: journeyClasses(data) });
+  // writeLeads rimette la frase della scelta di partenza: torna quella del bottone premuto.
+  showPick(pickedNow());
+}
+
+// ---------------------------------------------------------------------------
+// Azienda, Lordo, Netto, Acquisti: la scelta di una tappa nella prima domanda
+// ---------------------------------------------------------------------------
+
+const isPick = (value: string | undefined): value is JourneyPick => JOURNEY_PICKS.some(id => id === value);
+
+// La tappa scelta si legge dal bottone premuto: lo stato sta nella pagina, non in una variabile.
+function pickedNow(): JourneyPick {
+  const pressed = document.querySelector<HTMLElement>('[data-journey-picker] button[aria-pressed="true"]');
+  const value = pressed?.dataset["pick"];
+  return isPick(value) ? value : DEFAULT_PICK;
+}
+
+// Preme il bottone, evidenzia la sua tappa e mette la sua frase nella riga che il lettore di schermo
+// annuncia (aria-live="polite"). Le quattro frasi stanno già nell'HTML, scritte da scripts/build-leads.ts
+// e riscritte dallo snapshot arrivato: il bottone funziona anche prima dei dati. Una frase uguale non si
+// riscrive, così non la si annuncia due volte.
+function showPick(pick: JourneyPick): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-journey-picker] button[data-pick]")) {
+    const on = button.dataset["pick"] === pick;
+    button.setAttribute("aria-pressed", String(on));
+    button.classList.toggle("active", on);
+  }
+  for (const stage of document.querySelectorAll<HTMLElement>(".journey-flow [data-pick-stage]")) {
+    stage.classList.toggle("is-picked", stage.dataset["pickStage"] === pick);
+  }
+  const live = document.querySelector("[data-journey-pick-live]");
+  const source = document.querySelector(`[data-pick-note="${pick}"]`);
+  if (!(live instanceof HTMLElement) || source === null) return;
+  const text = source.textContent;
+  if (live.textContent !== text) live.textContent = text;
+}
+
+function bindPicker(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-journey-picker] button[data-pick]")) {
+    button.addEventListener("click", () => {
+      const value = button.dataset["pick"];
+      if (isPick(value)) showPick(value);
+    });
+  }
 }
 
 // Una tabella dei dettagli, come su /ricchezza: la prima colonna nomina la riga, le altre sono le cifre; la
@@ -98,13 +153,15 @@ function renderLitre(data: EuroJourneySnapshot): void {
 // dati, perché sono già nell'HTML.
 export function bindJourneyPage(): void {
   bindReveals(document);
+  bindPicker();
   bindReplay();
 }
 
-// «Rivedi il viaggio»: il viaggio della prima domanda sta quasi sempre nel primo schermo, e il disegno
-// in vista all'avvio resta fermo e finito. Il bottone lo fa ripartire dall'inizio: le tappe tornano una
-// dopo l'altra e in ognuna il pezzo che esce si stacca da quello che resta. Non compare per chi ha chiesto
-// meno movimento, né senza JavaScript (hidden nell'HTML).
+// «Rivedi il viaggio»: un comando secondario. Il viaggio della prima domanda sta quasi sempre nel primo
+// schermo, e il disegno in vista all'avvio resta fermo e finito. Il bottone rifà solo il distacco: tappa
+// dopo tappa il pezzo che esce è per un attimo del colore di quello che resta, poi torna tratteggiato. Le
+// tappe, le cifre e le lunghezze restano sempre in vista: il movimento non toglie mai i dati. Non compare
+// per chi ha chiesto meno movimento, né senza JavaScript (hidden nell'HTML).
 function bindReplay(): void {
   const row = document.querySelector("[data-journey-replay]");
   const flow = document.querySelector(".journey-flow[data-reveal]");
@@ -114,10 +171,10 @@ function bindReplay(): void {
   if (!(button instanceof HTMLButtonElement)) return;
   row.hidden = false;
   button.addEventListener("click", () => {
-    flow.dataset["reveal"] = "pending";
-    // Una lettura della misura fa applicare lo stato nascosto prima di ripartire.
+    delete flow.dataset["replay"];
+    // Una lettura della misura fa ripartire l'animazione dall'inizio.
     flow.getBoundingClientRect();
-    flow.dataset["reveal"] = "in";
+    flow.dataset["replay"] = "on";
   });
 }
 

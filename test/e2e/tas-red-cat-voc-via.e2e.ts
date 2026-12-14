@@ -1860,19 +1860,24 @@ check(
     const page = await open(JOURNEY);
     const sentence = await textOf(page, "#viaggio-intro-answer");
     const found = must(
-      /^Nel (\d{4}), di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, circa (\d+) restano nel carrello\.$/.exec(sentence),
+      /^Nel (\d{4}), di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, (\d+) arrivano in busta paga e circa (\d+) restano nel carrello in beni e servizi\.$/.exec(
+        sentence
+      ),
       `frase: ${sentence}`
     );
     assert.equal(Number(found[1]), journeyYear, "l'ultimo anno pubblicato");
-    assert.equal(Number(found[2]), expectedWaterfall.residual, "il carrello che resta, dal modello");
+    assert.equal(Number(found[2]), expectedStages[2], "il netto in busta paga, dal modello");
+    assert.equal(Number(found[3]), expectedWaterfall.residual, "il carrello che resta, dal modello");
     assert.ok(await page.locator(".home-lead > b#viaggio-intro-answer").isVisible(), "la risposta, in grassetto, apre la pagina");
     const source = await textOf(page, ".home-source");
     assert.match(source, /esempio calcolato dal portale su dati Eurostat/);
     assert.match(source, /non una busta paga vera/);
     // Che cos'è il costo del lavoro e che il carrello non è denaro ricevuto: sotto il nome della tappa.
     const notes = (await page.locator("#viaggio .journey-stage-note").allInnerTexts()).map(plain);
+    // Il netto e il carrello sono detti diversi dove sta il disegno: soldi ricevuti contro beni comprati.
     assert.deepEqual(notes, [
       "lo stipendio lordo più i contributi dell’azienda",
+      "i soldi che si ricevono, da spendere",
       "beni e servizi comprati, senza le tasse nei prezzi: non sono soldi che si ricevono"
     ]);
   }
@@ -1886,10 +1891,13 @@ check(run, "VIA-03", "il lettore non scrive nulla: un'unità sola, il solo coman
     const controls = await page
       .locator("main :is(button, select, [role='tab'], [role='radio'])")
       .evaluateAll(nodes => nodes.filter(node => node.closest("details") === null).map(node => node.textContent));
-    // Il solo comando rifà il movimento del viaggio: non cambia nessuna cifra.
+    // I quattro bottoni della prima domanda scelgono una tappa; «Rivedi» rifà il movimento. Nessuno
+    // cambia una cifra.
     assert.deepEqual(
       controls.map(plain),
-      [lang === "it" ? "Rivedi il viaggio dei 100 €" : "Replay the journey of the €100"],
+      lang === "it"
+        ? ["Azienda", "Lordo", "Netto", "Acquisti", "Rivedi il viaggio dei 100 €"]
+        : ["Company", "Gross", "Net", "Shopping", "Replay the journey of the €100"],
       `${lang}: comandi fuori dai dettagli`
     );
     if (lang === "it") {
@@ -2067,20 +2075,100 @@ for (const theme of THEMES_BOTH) {
   );
 }
 
-check(run, "VIA-34", "domanda 1: «Rivedi il viaggio» rifà il movimento e torna al disegno finito; con meno movimento non c'è", async ({ open }) => {
+check(run, "VIA-34", "domanda 1: «Rivedi il viaggio» rifà il distacco senza mai togliere i dati; con meno movimento non c'è", async ({ open }) => {
   const page = await open(JOURNEY, { width: 390, height: 844 });
   const button = page.locator("#viaggio .journey-replay");
   assert.ok(await button.isVisible(), "il bottone c'è");
   const size = must(await button.boundingBox(), "misura del bottone");
   assert.ok(size.height >= 44, `alto almeno 44 px (${size.height})`);
+  const before = await journeyStages(journeyCard(page, "viaggio"));
   await button.click();
-  assert.equal(await page.locator("#viaggio .journey-flow").getAttribute("data-reveal"), "in");
-  await page.waitForTimeout(2600);
-  const shown = await page.locator("#viaggio .journey-stage").evaluateAll(stages => stages.map(stage => getComputedStyle(stage).opacity));
-  assert.deepEqual(shown, ["1", "1", "1", "1"], "a movimento finito si vedono tutte le tappe");
+  assert.equal(await page.locator("#viaggio .journey-flow").getAttribute("data-replay"), "on");
+  // Durante il movimento le tappe, le cifre e le lunghezze restano in vista: cambia solo il colore.
+  for (const wait of [0, 300, 900]) {
+    await page.waitForTimeout(wait);
+    const shown = await page.locator("#viaggio .journey-stage").evaluateAll(stages => stages.map(stage => getComputedStyle(stage).opacity));
+    assert.deepEqual(shown, ["1", "1", "1", "1"], `dopo ${wait} ms si vedono tutte le tappe`);
+    const during = await journeyStages(journeyCard(page, "viaggio"));
+    assert.deepEqual(
+      during.map(stage => [stage.value, stage.keep.width, stage.pieces.map(piece => piece.width)]),
+      before.map(stage => [stage.value, stage.keep.width, stage.pieces.map(piece => piece.width)]),
+      "cifre e lunghezze non cambiano"
+    );
+  }
+  assert.equal(
+    plain(await textOf(page, "[data-journey-pick-live]")),
+    plain((await page.locator('[data-pick-note="net"]').textContent()) ?? ""),
+    "la scelta resta"
+  );
   const still = await open(JOURNEY, { width: 390, height: 844, reducedMotion: "reduce" });
   assert.equal(await still.locator("#viaggio .journey-replay").isVisible(), false, "con meno movimento il bottone non c'è");
 });
+
+// La prima domanda: Azienda, Lordo, Netto, Acquisti. Si parte da Netto; ogni scelta preme il suo
+// bottone, evidenzia la sua tappa e mette una frase sola nella riga che il lettore di schermo annuncia.
+// Bottoni veri, da 44 px, da tastiera, e anche con meno movimento.
+for (const lang of LANGS_BOTH) {
+  check(run, "VIA-35", `domanda 1: Azienda, Lordo, Netto e Acquisti scelgono una tappa e la spiegano (${lang})`, async ({ open }) => {
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      const page = await open(JOURNEY, { lang, width: 390, height: 844, reducedMotion });
+      const card = journeyCard(page, "viaggio");
+      assert.equal(
+        plain(await card.locator("#viaggio-step-title").innerText()),
+        lang === "it" ? "Dei 100 € iniziali, quanto arriva in busta paga?" : "Of the starting €100, how much reaches the payslip?"
+      );
+      const group = card.locator("[data-journey-picker]");
+      assert.equal(await group.getAttribute("role"), "group");
+      const buttons = group.locator("button[data-pick]");
+      assert.deepEqual(
+        (await buttons.allInnerTexts()).map(plain),
+        lang === "it" ? ["Azienda", "Lordo", "Netto", "Acquisti"] : ["Company", "Gross", "Net", "Shopping"]
+      );
+      const live = card.locator("[data-journey-pick-live]");
+      assert.equal(await live.getAttribute("aria-live"), "polite");
+      const state = async (): Promise<{ pressed: string[]; picked: string[]; text: string }> => ({
+        pressed: await buttons.evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-pressed") ?? "")),
+        picked: await card.locator(".journey-stage.is-picked").evaluateAll(nodes => nodes.map(node => node.getAttribute("data-pick-stage") ?? "")),
+        text: plain(await live.innerText())
+      });
+      const noteOf = async (pick: string): Promise<string> => plain(must(await card.locator(`[data-pick-note="${pick}"]`).textContent(), pick));
+      // Si parte da Netto, e la sua frase (con la cifra della tappa) sta nel primo schermo del telefono.
+      const start = await state();
+      assert.deepEqual(start.pressed, ["false", "false", "true", "false"], "Netto premuto");
+      assert.deepEqual(start.picked, ["net"]);
+      assert.equal(start.text, await noteOf("net"));
+      assert.ok(start.text.replace("€", "").startsWith(`${expectedStages[2]}`), `la frase di Netto comincia con la sua cifra: ${start.text}`);
+      const box = must(await live.boundingBox(), "frase");
+      assert.ok(box.y + box.height <= 844, `la prima risposta sta nel primo schermo a 390 × 844 (${box.y + box.height})`);
+      const picks = ["company", "gross", "net", "shopping"] as const;
+      for (const [index, pick] of picks.entries()) {
+        const button = buttons.nth(index);
+        const size = must(await button.boundingBox(), pick);
+        assert.ok(size.height >= 44 && size.width >= 44, `${pick}: bersaglio da 44 px (${size.width} × ${size.height})`);
+        assert.equal(await button.evaluate(node => node.tagName), "BUTTON");
+        await button.click();
+        const now = await state();
+        assert.deepEqual(
+          now.pressed,
+          picks.map(id => String(id === pick)),
+          `${pick}: aria-pressed`
+        );
+        assert.deepEqual(now.picked, [pick], `${pick}: la sua tappa evidenziata`);
+        assert.equal(now.text, await noteOf(pick), `${pick}: la sua frase`);
+        assert.ok(/\d/.test(now.text), `${pick}: la frase ha le cifre del disegno`);
+      }
+      // Da tastiera: Tab porta sui bottoni, Invio e spazio scelgono.
+      await buttons.nth(0).focus();
+      await page.keyboard.press("Enter");
+      assert.deepEqual((await state()).picked, ["company"], "Invio sceglie");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Space");
+      assert.deepEqual((await state()).picked, ["gross"], "Tab e spazio scelgono il bottone dopo");
+      // Le frasi nascoste tengono il posto ma restano fuori dal lettore di schermo.
+      assert.equal(await card.locator(".journey-pick-note[hidden]").count(), 4);
+    }
+  });
+}
 
 check(
   run,
