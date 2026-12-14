@@ -69,14 +69,14 @@ import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-mod
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
-import { europePageClasses, europePageHeights, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
-import { regionsClasses, regionsHeights, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
+import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { wealthRealTexts, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeClasses, homeHeights, homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
-import { growthClasses, growthHeights, growthTexts, growthWidths } from "../src/site/growth-model.ts";
+import { growthClasses, growthTexts, growthWidths } from "../src/site/growth-model.ts";
 import { labourTexts, labourWidths } from "../src/site/labour-model.ts";
-import { taxBurdenClasses, taxBurdenHeights, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
+import { taxBurdenClasses, taxBurdenTexts, taxBurdenWidths } from "../src/site/tax-burden-model.ts";
 import { assessedTexts, assessedWidths, executionClasses, executionTexts, executionWidths } from "../src/site/execution-model.ts";
 import { pageLanguage, sitePages, type PageLanguage } from "./build-preloads.ts";
 import { ScriptError, SnapshotShapeError } from "./errors.ts";
@@ -294,10 +294,6 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...homeLeads(homeHeights),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
-  ...comeVaLeads((_t, _locale, data) => growthHeights(data)),
-  ...comeVaLeads((_t, _locale, data) => taxBurdenHeights(data)),
-  ...europeLeads((_t, _locale, data) => europePageHeights(data)),
-  ...regionsLeads((_t, _locale, data) => regionsHeights(data)),
   ...inequalityLeads((_t, _locale, data) => inequalityHeights(data)),
   ...wealthLeads((_t, _locale, data) => wealthHeights(data)),
   ...journeyLeads((_t, _locale, data) => journeyHeights(data))

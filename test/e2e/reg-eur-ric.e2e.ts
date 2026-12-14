@@ -21,14 +21,13 @@ import {
   toConfirm,
   waitForData,
   assertPairBars,
-  assertRankColumns,
   coinPilesShape,
-  rankColumnsShape,
   scaleBarRows,
   signedColumnsShape
 } from "./harness.ts";
 import { assertCoinPilesAnswerAt } from "./harness-f.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
+import { assertRankBars, rankBarsShape } from "./harness-d.ts";
 import { E2EError } from "./services.ts";
 import {
   isEuropeWireSnapshot,
@@ -194,12 +193,8 @@ const regSigned = (value: number): string => (value === 0 ? "0" : `${value < 0 ?
 // «6.966 €»: una cifra senza segno, dove le parole accanto dicono da che parte sta.
 const regAmount = (value: number): string => `${italian(Math.abs(value), 0)} €`;
 const REG_ABOVE = REG_RANKING.filter(row => row.residual > 0).length;
-const REG_BELOW = REG_RANKING.filter(row => row.residual < 0).length;
-// La riga piccola a un capo della fila.
-const regEndNote = (value: number): string =>
-  value > 0 ? `entrate più alte di ${regAmount(value)} per abitante` : `spese più alte di ${regAmount(value)} per abitante`;
-// Quanti quadratini ha la misura delle due file della seconda domanda.
-const REG_ROW_SQUARES = 20;
+// Il nome di un territorio nella classifica: le due province autonome accorciate, come nel sito.
+const regShort = (name: string): string => name.replace(/^Provincia Autonoma di /, "Prov. ");
 
 check(run, "REG-01", "l'h1 è la domanda del menu, con l'occhiello della fonte sopra, in italiano e in inglese", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
@@ -266,51 +261,33 @@ check(run, "REG-24", "in ordine le tre domande, numerate, senza scheda scura e s
 check(
   run,
   "REG-25",
-  "domanda 1: 21 colonne in ordine sulla riga dello zero, alte quanto la differenza per abitante, colorate e sopra dove le entrate superano le spese, sotto le altre; i due capi con nome e cifra, tutti i valori nei dettagli",
+  "domanda 1: 21 righe con il nome in ordine, una barra per territorio da una sola riga dello zero, a destra dove le entrate superano le spese e a sinistra dove sono più basse, lunga quanto la differenza per abitante; il territorio scelto in primario; tutti i valori nei dettagli",
   async ({ open }) => {
     const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#residuo");
-    assert.equal(plain(await card.locator(".playground-answer b").innerText()), `${String(REG_ABOVE)} su 21`);
-    assert.ok(plain(await card.locator(".playground-answer span").first().innerText()).startsWith(`${String(REG_YEAR)}:`));
-    // Una colonna per territorio, nell'ordine della classifica: colorata dove le entrate superano le spese.
-    assert.deepEqual(
-      await card.locator(".rank-strip-cells.is-up > .rank-cell").evaluateAll(cells => cells.map(cell => cell.classList.contains("is-answer"))),
-      REG_RANKING.map(row => row.residual > 0)
-    );
-    // Le colonne stanno su una sola scala in euro per abitante: sopra la riga dello zero quelle dove le
-    // entrate superano le spese, sotto le altre, ognuna alta quanto la sua differenza (entro un pixel e mezzo).
-    await card.locator(".rank-columns").scrollIntoViewIfNeeded();
+    // La risposta è la frase d'apertura: nessuna cifra grande ripetuta sopra il disegno.
+    assert.equal(await card.locator(".playground-answer").count(), 0);
+    const bars = card.locator(".rank-bars");
+    assert.equal(await bars.getAttribute("class"), "rank-bars is-signed");
+    await bars.scrollIntoViewIfNeeded();
     await settle(page);
-    const heights = await card.locator(".rank-columns").evaluate(box => {
-      const of = (selector: string): number[] => [...box.querySelectorAll(selector)].map(cell => cell.getBoundingClientRect().height);
-      return { up: of(".rank-strip-cells.is-up > .rank-cell"), down: of(".rank-strip-cells.is-down > .rank-cell") };
-    });
-    assert.equal(heights.up.length, 21);
-    assert.equal(heights.down.length, 21);
-    const tallest = must(heights.up[0], "prima colonna");
-    const perEuro = tallest / must(REG_RANKING[0], "primo").residual;
-    REG_RANKING.forEach((row, index) => {
-      const up = must(heights.up[index], "colonna sopra");
-      const down = must(heights.down[index], "colonna sotto");
-      const expected = Math.abs(row.residual) * perEuro;
-      assert.ok(
-        Math.abs((row.residual > 0 ? up : down) - expected) <= 1.5,
-        `${row.name}: colonna alta ${String(row.residual > 0 ? up : down)} px, attesa ${expected.toFixed(1)}`
-      );
-      assert.ok((row.residual > 0 ? down : up) <= 0.5, `${row.name}: una sola colonna, dalla parte del suo segno`);
-    });
-    // La riga sopra il disegno dice che cosa è una colonna e conta i due colori.
-    const key = plain(await card.locator(".unit-key").innerText());
-    assert.ok(key.includes("Una colonna: un territorio."), key);
-    assert.ok(key.includes(`${String(REG_ABOVE)}: entrate più alte delle spese.`), key);
-    assert.ok(key.includes(`${String(REG_BELOW)}: spese più alte delle entrate.`), key);
-    // I due capi: il nome e di quanto, senza segno.
-    const top = must(REG_RANKING[0], "primo");
-    const bottom = must(REG_RANKING.at(-1), "ultimo");
-    assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(plain), [
-      `${top.name} ${regEndNote(top.residual)}`,
-      `${bottom.name} ${regEndNote(bottom.residual)}`
-    ]);
+    const shape = await rankBarsShape(bars);
+    // Un nome e una cifra con il segno per riga, nell'ordine della classifica.
+    assert.deepEqual(
+      shape.rows.map(row => [row.name, row.value]),
+      REG_RANKING.map(row => [regShort(row.name), `${regSigned(row.residual)} €`])
+    );
+    // In primario solo il territorio della domanda 2 (il Piemonte all'apertura): nessun colore per chi
+    // versa di più o di meno.
+    assertRankBars(
+      shape,
+      REG_RANKING.map(row => row.residual),
+      null,
+      REG_RANKING.findIndex(row => row.code === REG_DEFAULT),
+      "/regioni, domanda 1"
+    );
+    assert.deepEqual((await bars.locator(".rank-bars-sides > span > span").allInnerTexts()).map(plain), ["← spese più alte", "entrate più alte →"]);
+    assert.equal(plain(await card.locator(".chart-axis-title").first().innerText()), `Entrate meno spese, euro per abitante, ${String(REG_YEAR)}`);
     // Nomi e valori di tutti, con il segno, nella tabella dei dettagli.
     await openAllDetails(page);
     const rows = await card
@@ -327,34 +304,42 @@ check(
   }
 );
 
-check(run, "REG-07", "a 390 px le 21 colonne stanno in una fila dentro la scheda, tutte larghe uguale", async ({ open }) => {
+check(run, "REG-07", "a 390 px le 21 righe stanno dentro la scheda, ognuna con il nome e la cifra leggibili, senza scorrere di lato", async ({ open }) => {
   const page = await open(REG_PATH, FIRST_SCREEN);
   const card = page.locator("#residuo");
-  const boxes = await card.locator(".rank-strip-cells.is-up > .rank-cell").evaluateAll(cells =>
-    cells.map(cell => {
-      const box = cell.getBoundingClientRect();
-      return { bottom: Math.round(box.bottom), width: Math.round(box.width * 10) / 10, right: box.right };
+  const boxes = await card.locator(".rank-bars-list > .rank-bar").evaluateAll(rows =>
+    rows.map(row => {
+      const box = (selector: string): DOMRect | undefined => row.querySelector(selector)?.getBoundingClientRect();
+      const name = box(".rank-bar-name");
+      const value = box(".rank-bar-value");
+      const track = box(".rank-bar-track");
+      return { left: name?.left ?? 0, right: value?.right ?? 0, track: track?.width ?? 0, nameHeight: name?.height ?? 0 };
     })
   );
   assert.equal(boxes.length, 21);
-  assert.equal(new Set(boxes.map(box => box.bottom)).size, 1, "una sola fila, sulla riga dello zero");
-  assert.equal(new Set(boxes.map(box => box.width)).size, 1, "colonne larghe uguale");
-  assert.ok(must(boxes[0], "prima colonna").width >= 8, "colonne che si vedono");
-  const cardRight = await card.evaluate(node => node.getBoundingClientRect().right);
-  assert.ok(must(boxes.at(-1), "ultima colonna").right <= cardRight, "la fila sta dentro la scheda");
+  const cardBox = await card.evaluate(node => {
+    const box = node.getBoundingClientRect();
+    return { left: box.left, right: box.right };
+  });
+  for (const [index, box] of boxes.entries()) {
+    assert.ok(box.left >= cardBox.left && box.right <= cardBox.right + 0.5, `riga ${String(index + 1)} dentro la scheda`);
+    assert.ok(box.track >= 120, `riga ${String(index + 1)}: una barra che si legge (${String(box.track)} px)`);
+    assert.ok(box.nameHeight <= 40, `riga ${String(index + 1)}: il nome sta in due righe al più`);
+  }
+  assert.equal(new Set(boxes.map(box => Math.round(box.track))).size, 1, "tutte le barre sulla stessa larghezza");
   assert.equal((await horizontalOverflow(page)).overflows, false);
 });
 
 // Ogni territorio, scelto dal menu in italiano e in inglese: risposta, barre, titoli, storia, tabelle,
 // file e indirizzo seguono insieme, e la scala delle due barre non cambia.
-check(run, "REG-26", "scegliere ognuno dei 21 territori aggiorna insieme risposta, file di quadratini, storia, tabelle, file e indirizzo", async ({ open }) => {
+check(run, "REG-26", "scegliere ognuno dei 21 territori aggiorna insieme risposta, barre, classifica, storia, tabelle, file e indirizzo", async ({ open }) => {
   for (const lang of ["it", "en"] as const) {
     const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280], lang });
     await openAllDetails(page);
     const select = page.locator("#regions-territory");
     assert.equal(await select.isDisabled(), false, `${lang}: il menu si accende con i dati`);
-    const key = plain(await page.locator('#componenti [data-lead="regions-territory-key"]').innerText());
-    const square = parseItalian(must(/\d[\d.,]*/.exec(key)?.[0], "quanto vale un quadratino").replace(/,/g, "."));
+    const high = plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText());
+    const limit = parseItalian(high.replace(/,/g, "."));
     for (const region of territorial.regions) {
       const row = must(regionRow(region.code, REG_YEAR), region.code);
       await select.selectOption(region.code);
@@ -364,17 +349,23 @@ check(run, "REG-26", "scegliere ognuno dei 21 territori aggiorna insieme rispost
       const answer = plain(await page.locator('[data-lead="regions-territory-value"]').innerText());
       assert.doesNotMatch(answer, /[+−-]/, `${where}: la risposta non ha segno`);
       assert.equal(parseItalian(answer.replace(/,/g, ".")), Math.abs(row.residual), `${where}: di quanto`);
-      const figures = (await page.locator("#componenti .ratio-count").allInnerTexts()).map(text => parseItalian(text.replace(/,/g, ".")));
-      assert.deepEqual(figures, [row.revenue, row.spending], `${where}: entrate e spese per abitante`);
-      assert.equal(plain(await page.locator('#componenti [data-lead="regions-territory-key"]').innerText()), key, `${where}: il quadratino vale lo stesso`);
-      // Ogni fila è lunga quanto la sua cifra, sulla misura di venti quadratini uguale per tutti.
-      const shares = await page
-        .locator("#componenti .ratio-fill")
-        .evaluateAll(fills => fills.map(fill => fill.getBoundingClientRect().width / (fill.parentElement?.getBoundingClientRect().width ?? 1)));
-      [row.revenue, row.spending].forEach((value, index) => {
-        const share = must(shares[index], `fila ${String(index)}`);
-        assert.ok(Math.abs(share - value / (square * REG_ROW_SQUARES)) < 0.005, `${where}: fila ${String(index)} lunga ${share.toFixed(3)}`);
-      });
+      const bars = await scaleBarRows(page.locator("#componenti"));
+      assert.deepEqual(
+        bars.map(bar => parseItalian(bar.value.replace(/,/g, "."))),
+        [row.revenue, row.spending],
+        `${where}: entrate e spese per abitante`
+      );
+      assert.equal(plain(await page.locator('#componenti [data-lead="regions-territory-scale-high"]').innerText()), high, `${where}: la scala è la stessa`);
+      // Le due barre sulla scala comune: la parte comune fino al valore minore, la differenza come
+      // ultimo pezzo della barra delle entrate, e sotto di essa la differenza a parole.
+      assertPairBars(bars, row.revenue, row.spending, limit, where);
+      assert.equal(parseItalian(must(bars[0], "entrate").note.replace(/,/g, ".")), Math.abs(row.residual), `${where}: la differenza sotto la barra`);
+      // Nella classifica della domanda 1 è in primario il territorio scelto, e solo quello.
+      assert.deepEqual(
+        await page.locator("#residuo .rank-bar.is-answer .rank-bar-name").allInnerTexts(),
+        [regShort(region.name)],
+        `${where}: la classifica segue la scelta`
+      );
       assert.ok(plain(await page.locator('[data-lead="regions-history-label"]').innerText()).includes(region.name), `${where}: la storia`);
       assert.equal(await page.locator('[data-regions-table="history"] tbody tr').count(), regionHistory(region.code).length, `${where}: la tabella`);
       assert.ok(
@@ -480,10 +471,10 @@ check(run, "REG-18", "non c'è «← Tutte le regioni» né un mazzo di schede",
   assert.equal(await page.locator('main [role="tablist"], main .question-deck').count(), 0);
 });
 
-check(run, "REG-19", "il menu del territorio sta dopo la fila dei territori, non prima", async ({ open }) => {
+check(run, "REG-19", "il menu del territorio sta dopo la classifica dei territori, non prima", async ({ open }) => {
   const page = await open(REG_PATH);
   const after = await page.evaluate(() => {
-    const ranking = document.querySelector("#residuo .rank-strip");
+    const ranking = document.querySelector("#residuo .rank-bars");
     const menu = document.querySelector("#regions-territory");
     return ranking !== null && menu !== null && (ranking.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   });
@@ -497,16 +488,22 @@ check(run, "REG-20", "nessuna percentuale del residuo, che cambia segno", async 
     assert.doesNotMatch(plain(await page.locator(selector).innerText()), /residuo[^.]{0,40}\d+(,\d+)?\s?%/i, selector);
 });
 
-check(run, "REG-21", "a 390 px i due capi della fila hanno nome e cifra, in italiano e in inglese", async ({ open }) => {
-  for (const lang of ["it", "en"] as const) {
-    const page = await open(REG_PATH, { ...FIRST_SCREEN, lang });
-    const ends = (await page.locator("#residuo .rank-strip-ends > span").allInnerTexts()).map(plain);
-    assert.equal(ends.length, 2, lang);
-    for (const end of ends) assert.match(end, /^\S.*\d/, `${lang}: ${end}`);
-    assert.ok(ends[0]?.startsWith(must(REG_RANKING[0], "primo").name), lang);
-    assert.ok(ends[1]?.startsWith(must(REG_RANKING.at(-1), "ultimo").name), lang);
+check(
+  run,
+  "REG-21",
+  "a 390 px ogni riga della classifica ha il nome e la cifra, il primo e l'ultimo territorio ai due capi, in italiano e in inglese",
+  async ({ open }) => {
+    for (const lang of ["it", "en"] as const) {
+      const page = await open(REG_PATH, { ...FIRST_SCREEN, lang });
+      const names = (await page.locator("#residuo .rank-bar-name").allInnerTexts()).map(plain);
+      const values = (await page.locator("#residuo .rank-bar-value").allInnerTexts()).map(plain);
+      assert.equal(names.length, 21, lang);
+      for (const value of values) assert.match(value, /^[+−]?€?\d/, `${lang}: ${value}`);
+      assert.equal(names[0], regShort(must(REG_RANKING[0], "primo").name), lang);
+      assert.equal(names.at(-1), regShort(must(REG_RANKING.at(-1), "ultimo").name), lang);
+    }
   }
-});
+);
 
 check(run, "REG-22", "nessuna frase dice quanto pesa l'effetto delle sedi centrali sul Lazio", async ({ open }) => {
   const page = await open(REG_PATH);
@@ -640,7 +637,7 @@ check(
     ]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
     assert.equal(await page.locator("#spesa-ue .scale-bars.is-pair").count(), 1, "domanda 1: due barre da zero sulla stessa scala");
-    assert.equal(await page.locator("#paesi .rank-strip.is-columns").count(), 1, "domanda 2: una colonna per paese");
+    assert.equal(await page.locator("#paesi .rank-bars").count(), 1, "domanda 2: una riga con il nome per paese");
     assert.equal(await page.locator("#storia .rank-strip.is-columns.is-signed").count(), 1, "domanda 3: una colonna per anno attorno allo zero");
     assert.equal(await page.locator("#storia :is(.stage-echart, svg, canvas)").count(), 0, "nessun grafico a linee");
     assert.equal(await page.locator("#funzioni .gap-rows").count(), 1, "domanda 4: righe attorno allo zero");
@@ -652,13 +649,13 @@ check(
 check(
   run,
   "EUR-28",
-  "domanda 1: la spesa italiana in euro ogni 100 prodotti; Italia e UE nello stesso anno come due barre da zero sulla stessa scala, la distanza a parole sotto il suo tratto; i limiti di lettura nei dettagli",
+  "domanda 1: senza ripetere la cifra della frase, Italia e UE nello stesso anno come due barre da zero sulla stessa scala, la distanza a parole sotto il suo tratto; i limiti di lettura nei dettagli",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(EUR_PATH, { width, height: 844 });
       const card = page.locator("#spesa-ue");
-      assert.equal(plain(await card.locator(".playground-answer b").innerText()), eurEuro(EUR_ITALY));
-      assert.equal(plain(await card.locator(".playground-answer span").innerText()), `Italia, ${String(EUR_YEAR)}: spesa pubblica ogni 100 euro prodotti`);
+      // La cifra dell'Italia è detta una volta, nella frase d'apertura (EUR-26): la scheda non la ripete.
+      assert.equal(await card.locator(".playground-answer").count(), 0);
       const rows = await scaleBarRows(card);
       assert.deepEqual(
         rows.map(row => `${plain(row.name)} ${plain(row.value)}`),
@@ -701,11 +698,9 @@ check(
 check(
   run,
   "EUR-32",
-  "domanda 2: il posto dell'Italia fra i 27 paesi; una colonna per paese in ordine, alta quanto il suo valore, quella dell'Italia in primario con il nome sotto, la linea dell'UE, gli estremi scritti sopra, i 27 nella tabella",
+  "domanda 2: il posto dell'Italia fra i 27 paesi; una riga per paese in ordine con il nome, una barra da zero lunga quanto il suo valore, quella dell'Italia in primario, la linea dell'UE; i 27 nella tabella",
   async ({ open }) => {
     const place = EUR_RANKING.findIndex(row => row.geo === "IT");
-    const top = must(EUR_RANKING[0], "primo");
-    const bottom = must(EUR_RANKING.at(-1), "ultimo");
     for (const width of [390, 1280]) {
       const page = await open(EUR_PATH, { width, height: 844 });
       const card = page.locator("#paesi");
@@ -715,40 +710,23 @@ check(
         `${String(EUR_RANKING.filter(row => row.value > EUR_ITALY).length + 1)}º su ${String(EUR_RANKING.length)}`
       );
       assert.equal(plain(await card.locator(".playground-answer span").innerText()), `Posto dell’Italia fra i 27 paesi dell’UE, ${String(EUR_YEAR)}`);
-      assert.match(plain(await card.locator(".unit-key").innerText()), /^27 colonne, una per paese: più alta dove la spesa pubblica pesa di più\.$/);
-      assert.equal(await card.locator(".rank-strip").getAttribute("class"), "rank-strip is-columns");
-      assert.equal(await card.locator(".rank-cell").count(), EUR_RANKING.length, "una colonna per paese");
-      assert.equal(await card.locator(".rank-cell.is-answer").count(), 1, "solo la colonna dell'Italia è in primario");
+      const bars = card.locator(".rank-bars");
+      assert.equal(await bars.getAttribute("class"), "rank-bars has-reference");
       await settle(page);
-      assertRankColumns(
-        await rankColumnsShape(card.locator(".rank-strip")),
+      const shape = await rankBarsShape(bars);
+      assert.deepEqual(
+        shape.rows.map(row => [row.name, row.value]),
+        EUR_RANKING.map(row => [countryName(row.geo), eurEuro(row.value)]),
+        "ogni paese con il suo nome e la sua cifra"
+      );
+      assertRankBars(
+        shape,
         EUR_RANKING.map(row => row.value),
         EUR_EU,
         place,
         `/europa a ${String(width)} px`
       );
-      assert.equal(plain(await card.locator(".rank-reference > span").innerText()), `UE ${eurEuro(EUR_EU)}`);
-      assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(plain), [
-        `${countryName(top.geo)} ${eurEuro(top.value)}`,
-        `${countryName(bottom.geo)} ${eurEuro(bottom.value)}`
-      ]);
-      const atEnd: boolean = place === 0 || place === EUR_RANKING.length - 1;
-      assert.equal(plain(await card.locator(".rank-pick-label").innerText()), atEnd ? "" : `Italia ${eurEuro(EUR_ITALY)}`);
-      // Il nome dell'Italia parte dalla sua colonna (o ci finisce, nella metà destra) e resta dentro la fila.
-      const shape = await card.locator(".rank-strip").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const answer = node.querySelector(".rank-cell.is-answer")?.getBoundingClientRect();
-        const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
-        const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
-        return {
-          offset: answer && label ? (end ? label.right - answer.right : label.left - answer.left) : NaN,
-          inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false,
-          end
-        };
-      });
-      if (!atEnd) assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto la sua colonna (${String(shape.offset)} px)`);
-      assert.ok(shape.inside, "il nome resta dentro la fila");
-      assert.equal(shape.end, place + 0.5 > EUR_RANKING.length / 2);
+      assert.equal(plain(await bars.locator(".rank-bars-guide b").innerText()), `UE ${eurEuro(EUR_EU)}`);
       const details = plain((await card.locator(".card-details-body").textContent()) ?? "");
       assert.match(details, /Primo vuol dire rapporto più alto, non migliore né peggiore/);
       assert.equal(await card.locator('[data-europe-table="countries"] tbody tr').count(), 28, "i 27 paesi e, in fondo, l'UE-27");
@@ -830,9 +808,20 @@ check(
       close(shape.falls[at], low > 0 ? (Math.max(0, -(gap ?? 0)) / low) * 100 : 0, `${label}, sotto lo zero`);
     });
     // Sotto le colonne gli anni: il primo, l'ultimo e i decenni tondi; mai un anno che non è quello della colonna.
+    // L'anno della svolta è scritto e segnato sotto la sua colonna; il primo e l'ultimo anno restano scritti
+    // se non sono a meno di quattro colonne da lui.
     assert.equal(shape.years.length, span.length);
-    assert.equal(shape.years[0], String(first));
-    assert.equal(shape.years.at(-1), String(last));
+    const near = (year: number): boolean => since !== null && since !== first && Math.abs(year - since) < 4;
+    assert.equal(shape.years[0], near(first) ? "" : String(first));
+    assert.equal(shape.years.at(-1), near(last) ? "" : String(last));
+    if (since !== null && since !== first) {
+      assert.deepEqual(await strip.locator(".rank-year.is-mark").allInnerTexts(), [String(since)], "l'anno della svolta è segnato");
+      assert.equal(
+        await strip.locator(".rank-strip-cells.is-up > .rank-cell.is-before").count(),
+        span.indexOf(since),
+        "le colonne prima della svolta restano grigie"
+      );
+    }
     shape.years.forEach((text, at) => {
       if (text !== "") assert.equal(text, String(must(span[at], "anno")), "l'anno scritto è quello della sua colonna");
     });
@@ -959,17 +948,19 @@ check(run, "EUR-17", "fra l'h1 e la risposta non ci sono schede di argomento né
 check(
   run,
   "EUR-18",
-  "il nome dell'Italia ha lo stesso peso di quello dell'UE sulle due barre; nella fila i nomi dei due estremi hanno lo stesso peso",
+  "il nome dell'Italia ha lo stesso peso di quello dell'UE sulle due barre; nella classifica i nomi degli altri paesi hanno tutti lo stesso peso",
   async ({ open }) => {
     const page = await open(EUR_PATH);
     const strip = await page.locator("#spesa-ue .scale-bar-name").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
     assert.equal(strip.length, 2);
     assert.equal(new Set(strip).size, 1, `pesi sulle barre: ${strip.join(", ")}`);
-    // Nella fila il nome dell'Italia è la risposta della scheda, in primario come la sua colonna: i
-    // nomi degli altri paesi (i due estremi) hanno lo stesso peso fra loro.
-    const ends = await page.locator("#paesi .rank-strip-ends > span > span").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
-    assert.equal(ends.length, 2);
-    assert.equal(new Set(ends).size, 1, `pesi nella fila: ${ends.join(", ")}`);
+    // Nella classifica il nome dell'Italia è la risposta della scheda, in primario come la sua barra: i
+    // nomi degli altri paesi hanno lo stesso peso fra loro.
+    const others = await page
+      .locator("#paesi .rank-bar:not(.is-answer) .rank-bar-name")
+      .evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
+    assert.equal(others.length, 26);
+    assert.equal(new Set(others).size, 1, `pesi nella classifica: ${[...new Set(others)].join(", ")}`);
   }
 );
 

@@ -21,12 +21,10 @@ import {
   LANGS,
   THEMES,
   assertPairBars,
-  assertRankColumns,
   check,
   firstScreen,
   horizontalOverflow,
   openAllDetails,
-  rankColumnsShape,
   scaleBarRows,
   settle,
   signedColumnsShape,
@@ -34,6 +32,7 @@ import {
 } from "./harness.ts";
 import { assertCrowdGrid, assertRefBar, crowdGridShape, refBarsShape } from "./harness-c.ts";
 import type { Lang } from "./harness.ts";
+import { assertRankBars, rankBarsShape } from "./harness-d.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
 const run = await startE2E();
@@ -1157,8 +1156,14 @@ check(
     const values = [growthBetween(GDP_IT, PAIR_RANGE.start, PAIR_RANGE.end), growthBetween(GDP_EU, PAIR_RANGE.start, PAIR_RANGE.end)];
     const first = String(quarterPeriod(must(GDP_QUARTERS[PAIR_RANGE.start], "primo")).year);
     const last = String(quarterPeriod(must(GDP_QUARTERS[PAIR_RANGE.end], "ultimo")).year);
-    assert.equal(await readText(card.locator(".playground-answer b")), signedPercent(must(values[0], "Italia")));
-    assert.equal(await readText(card.locator(".playground-answer span")), `Italia, dal ${first} al ${last}`);
+    // La cifra dell'Italia è nella frase d'apertura: la scheda non la ripete in un riquadro. Sotto le barre
+    // la scala dice i due trimestri confrontati, con i loro mesi.
+    assert.equal(await card.locator(".playground-answer").count(), 0);
+    assert.ok((await readText(page.locator("#crescita-intro-answer"))).includes(`Dal ${first} al ${last}`));
+    assert.equal(
+      await readText(card.locator(".chart-axis-title")),
+      `Crescita fra ${lavMonths(must(GDP_QUARTERS[PAIR_RANGE.start], "primo"))} e ${lavMonths(must(GDP_QUARTERS[PAIR_RANGE.end], "ultimo"))}, tolti gli aumenti dei prezzi`
+    );
     const rows = await scaleBarRows(card);
     assert.deepEqual(
       rows.map(row => norm(row.name)),
@@ -1279,13 +1284,10 @@ check(
 check(
   run,
   "CRE-21",
-  "domanda 3: il posto dell'Italia fra i 27; una colonna per paese in ordine, alta quanto la sua crescita, quella dell'Italia in primario con il nome sotto, la linea dell'UE, gli estremi scritti sopra",
+  "domanda 3: il posto dell'Italia fra i 27; una riga per paese in ordine con il nome, una barra da zero lunga quanto la sua crescita, quella dell'Italia in primario, la linea dell'UE; l'estremo più lungo non è tagliato",
   async ({ open }) => {
     const name = (geo: string): string => new Intl.DisplayNames(["it-IT"], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
     const place = RANKING.findIndex(row => row.geo === "IT");
-    const italy = must(RANKING[place], "Italia");
-    const top = must(RANKING[0], "primo");
-    const bottom = must(RANKING.at(-1), "ultimo");
     assert.equal(RANKING.length, 27);
     for (const width of [390, 1280]) {
       const page = await open(CRE_PATH, { width, height: 844 });
@@ -1293,43 +1295,25 @@ check(
       await card.scrollIntoViewIfNeeded();
       assert.equal(await readText(card.locator(".playground-answer b")), `${String(place + 1)}º su 27`);
       assert.match(await readText(card.locator(".playground-answer span")), /^Posto dell’Italia per crescita fra i 27 paesi dell’UE, dal \d{4} al \d{4}$/);
-      assert.match(await readText(card.locator(".unit-key")), /^27 colonne, una per paese: più alta dove la produzione è cresciuta di più/);
-      assert.equal(await card.locator(".rank-strip").getAttribute("class"), "rank-strip is-columns");
-      assert.equal(await card.locator(".rank-cell").count(), 27, "una colonna per paese; l'UE non è una colonna");
-      assert.equal(await card.locator(".rank-cell.is-answer").count(), 1, "solo la colonna dell'Italia è in primario");
-      // Ogni colonna è alta quanto la sua crescita, tutte da zero sulla stessa scala; la linea tratteggiata è l'UE.
-      assertRankColumns(
-        await rankColumnsShape(card.locator(".rank-strip")),
+      const bars = card.locator(".rank-bars");
+      assert.equal(await bars.getAttribute("class"), "rank-bars has-reference has-wide-values");
+      await settle(page);
+      const shape = await rankBarsShape(bars);
+      assert.deepEqual(
+        shape.rows.map(row => [row.name, row.value]),
+        RANKING.map(row => [name(row.geo), signedPercent(row.value)]),
+        "ogni paese con il suo nome e la sua crescita; l'UE non è una riga"
+      );
+      // Ogni barra è lunga quanto la sua crescita, tutte da zero sulla stessa scala, anche la più lunga;
+      // la linea tratteggiata è l'UE.
+      assertRankBars(
+        shape,
         RANKING.map(row => row.value),
         RANKING_EU,
         place,
         `/crescita a ${String(width)} px`
       );
-      assert.equal(norm(await card.locator(".rank-reference > span").innerText()), `UE ${signedPercent(RANKING_EU)}`);
-      assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(norm), [
-        `${name(top.geo)} ${signedPercent(top.value)}`,
-        `${name(bottom.geo)} ${signedPercent(bottom.value)}`
-      ]);
-      // L'Italia a un estremo ha già nome e cifra sopra la fila: sotto la sua colonna non si ripetono.
-      const atEnd: boolean = place === 0 || place === RANKING.length - 1;
-      assert.equal(norm(await card.locator(".rank-pick-label").innerText()), atEnd ? "" : `Italia ${signedPercent(italy.value)}`);
-      const shape = await card.locator(".rank-strip").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const boxes = [...node.querySelectorAll(".rank-cell")].map(cell => cell.getBoundingClientRect());
-        const answer = node.querySelector(".rank-cell.is-answer")?.getBoundingClientRect();
-        const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
-        const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
-        return {
-          widths: boxes.map(cell => Math.round(cell.width * 10) / 10),
-          offset: answer && label ? (end ? label.right - answer.right : label.left - answer.left) : NaN,
-          inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false
-        };
-      });
-      assert.ok(Math.max(...shape.widths) - Math.min(...shape.widths) <= 0.5, "colonne tutte larghe uguali: il valore è l'altezza");
-      if (!atEnd) {
-        assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto la sua colonna (${String(shape.offset)} px)`);
-        assert.ok(shape.inside, "il nome resta dentro la fila");
-      }
+      assert.equal(norm(await bars.locator(".rank-bars-guide b").innerText()), `UE ${signedPercent(RANKING_EU)}`);
       const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
       assert.match(details, /non (?:il )?migliore/, "primo vuol dire crescita più alta, non migliore");
     }
@@ -1609,18 +1593,18 @@ check(run, "PRF-11", "in ordine le cinque domande, numerate, senza scheda scura,
 check(
   run,
   "PRF-12",
-  "domanda 1: la cifra è la pressione fiscale italiana in euro ogni 100 prodotti; Italia e UE nello stesso anno come due barre su una scala da zero, la distanza come tratto",
+  "domanda 1: la pressione fiscale italiana in euro ogni 100 prodotti è nella frase d'apertura; Italia e UE nello stesso anno come due barre su una scala da zero, la distanza come tratto",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(PRF_PATH, { width, height: 844 });
       const card = page.locator("#livello");
       const italy = taxAt(TAX_IT, TAX_COMMON);
       const eu = taxAt(TAX_EU, TAX_COMMON);
-      assert.equal(await readText(card.locator(".playground-answer b")), prfEuro(italy));
-      assert.equal(
-        await readText(card.locator(".playground-answer span")),
-        `Italia, ${must(TAX_YEARS[TAX_COMMON], "anno")}: tasse e contributi ogni 100 euro prodotti`
-      );
+      // La cifra è detta una volta, nella frase sopra il disegno, con l'anno.
+      assert.equal(await card.locator(".playground-answer").count(), 0);
+      const lead = await readText(page.locator("#pressione-fiscale-intro-answer"));
+      assert.ok(lead.startsWith(`Nel ${must(TAX_YEARS[TAX_COMMON], "anno")} in Italia`), lead);
+      assert.ok(lead.includes(`${prfEuro(italy).replace(/ €$/, "")} euro ogni 100 euro`), lead);
       await checkTaxBars(card, italy, eu, `/pressione-fiscale, domanda 1 a ${String(width)} px`);
     }
   }
@@ -1714,13 +1698,11 @@ check(
 check(
   run,
   "PRF-14",
-  "domanda 3: il posto dell'Italia fra i 27 paesi; una colonna per paese in ordine, alta quanto il suo valore, quella dell'Italia in primario con il nome sotto, la linea dell'UE, gli estremi scritti sopra, i 27 nella tabella",
+  "domanda 3: il posto dell'Italia fra i 27 paesi; una riga per paese in ordine con il nome, una barra da zero lunga quanto il suo valore, quella dell'Italia in primario, la linea dell'UE; i 27 nella tabella",
   async ({ open }) => {
     const name = (geo: string): string => new Intl.DisplayNames(["it-IT"], { type: "region" }).of(geo === "EL" ? "GR" : geo) ?? geo;
     const place = TAX_RANKING.findIndex(row => row.geo === "IT");
     const italy = must(TAX_RANKING[place], "Italia");
-    const top = must(TAX_RANKING[0], "primo");
-    const bottom = must(TAX_RANKING.at(-1), "ultimo");
     for (const width of [390, 1280]) {
       const page = await open(PRF_PATH, { width, height: 844 });
       const card = page.locator("#paesi");
@@ -1730,43 +1712,24 @@ check(
         `${String(TAX_RANKING.filter(row => row.value > italy.value).length + 1)}º su ${String(TAX_RANKING.length)}`
       );
       assert.equal(await readText(card.locator(".playground-answer span")), `Posto dell’Italia fra i 27 paesi dell’UE, ${must(TAX_YEARS[TAX_ALL], "anno")}`);
-      assert.match(await readText(card.locator(".unit-key")), /^27 colonne, una per paese: più alta dove tasse e contributi pesano di più/);
-      assert.equal(await card.locator(".rank-strip").getAttribute("class"), "rank-strip is-columns");
-      assert.equal(await card.locator(".rank-cell").count(), TAX_RANKING.length, "una colonna per paese");
-      assert.equal(await card.locator(".rank-cell.is-answer").count(), 1, "solo la colonna dell'Italia è in primario");
+      const bars = card.locator(".rank-bars");
+      assert.equal(await bars.getAttribute("class"), "rank-bars has-reference");
+      await settle(page);
+      const shape = await rankBarsShape(bars);
+      assert.deepEqual(
+        shape.rows.map(row => [row.name, row.value]),
+        TAX_RANKING.map(row => [name(row.geo), prfEuro(row.value)]),
+        "ogni paese con il suo nome e la sua cifra"
+      );
       const union = taxAt(TAX_EU, TAX_ALL);
-      assertRankColumns(
-        await rankColumnsShape(card.locator(".rank-strip")),
+      assertRankBars(
+        shape,
         TAX_RANKING.map(row => row.value),
         union,
         place,
         `/pressione-fiscale a ${String(width)} px`
       );
-      assert.equal(norm(await card.locator(".rank-reference > span").innerText()), `UE ${prfEuro(union)}`);
-      assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(norm), [
-        `${name(top.geo)} ${prfEuro(top.value)}`,
-        `${name(bottom.geo)} ${prfEuro(bottom.value)}`
-      ]);
-      assert.equal(norm(await card.locator(".rank-pick-label").innerText()), `Italia ${prfEuro(italy.value)}`);
-      // Le colonne sono larghe uguali; il nome dell'Italia parte dalla sua colonna (o ci finisce, nella
-      // metà destra) e resta dentro la fila.
-      const shape = await card.locator(".rank-strip").evaluate(node => {
-        const box = node.getBoundingClientRect();
-        const boxes = [...node.querySelectorAll(".rank-cell")].map(cell => cell.getBoundingClientRect());
-        const answer = node.querySelector(".rank-cell.is-answer")?.getBoundingClientRect();
-        const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
-        const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
-        return {
-          widths: boxes.map(cell => Math.round(cell.width * 10) / 10),
-          offset: answer && label ? (end ? label.right - answer.right : label.left - answer.left) : NaN,
-          inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false,
-          end
-        };
-      });
-      assert.ok(Math.max(...shape.widths) - Math.min(...shape.widths) <= 0.5, "colonne tutte larghe uguali: il valore è l'altezza");
-      assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto la sua colonna (${String(shape.offset)} px)`);
-      assert.ok(shape.inside, "il nome resta dentro la fila");
-      assert.equal(shape.end, place + 0.5 > TAX_RANKING.length / 2);
+      assert.equal(norm(await bars.locator(".rank-bars-guide b").innerText()), `UE ${prfEuro(union)}`);
       const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
       assert.match(details, /Primo vuol dire rapporto più alto, non migliore né peggiore/);
       assert.equal(await card.locator('[data-tax-table="countries"] tbody tr').count(), 27, "la tabella ha sempre tutti i 27 paesi");
@@ -1893,9 +1856,9 @@ check(
 check(run, "PRF-07", "Italia e UE-27 sullo stesso anno: l'anno con il solo dato italiano non entra nel confronto della domanda 1", async ({ open }) => {
   const page = await open(PRF_PATH);
   const lastItaly = lastUntil(TAX_IT, TAX_IT.length - 1);
-  const label = await readText(page.locator("#livello .playground-answer span"));
-  assert.ok(label.startsWith(`Italia, ${must(TAX_YEARS[TAX_COMMON], "ultimo anno comune")}:`), label);
-  if (lastItaly > TAX_COMMON) assert.ok(!label.includes(must(TAX_YEARS[lastItaly], "ultimo anno italiano")), "la domanda 1 non va oltre l'ultimo anno comune");
+  const lead = await readText(page.locator("#pressione-fiscale-intro-answer"));
+  assert.ok(lead.startsWith(`Nel ${must(TAX_YEARS[TAX_COMMON], "ultimo anno comune")} `), lead);
+  if (lastItaly > TAX_COMMON) assert.ok(!lead.includes(must(TAX_YEARS[lastItaly], "ultimo anno italiano")), "la domanda 1 non va oltre l'ultimo anno comune");
 });
 
 check(run, "PRF-08", "la glossa della pressione fiscale sta sopra il grafico, a tutte le larghezze", async ({ open }) => {

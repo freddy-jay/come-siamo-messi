@@ -11,13 +11,13 @@ import { bindScrollEdge } from "./chart-frame.ts";
 import { gapColumnsMarkup } from "./gap-columns.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
-import { historyGaps, taxBurdenClasses, taxBurdenHeights, taxBurdenTexts, taxBurdenWidths, taxTables, type TaxTable } from "./tax-burden-model.ts";
+import { crossingYear, historyGaps, taxBurdenClasses, taxBurdenTexts, taxBurdenWidths, taxTables, type TaxTable } from "./tax-burden-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato (src/site/lead-writer.ts).
 function renderTexts(data: ComeVaSnapshot): void {
-  writeLeads({ texts: taxBurdenTexts(t, LOCALE_TAG, data), widths: taxBurdenWidths(data), heights: taxBurdenHeights(data), classes: taxBurdenClasses(data) });
+  writeLeads({ texts: taxBurdenTexts(t, LOCALE_TAG, data), widths: taxBurdenWidths(data), classes: taxBurdenClasses(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -63,7 +63,8 @@ function renderGaps(data: ComeVaSnapshot): void {
   const node = document.getElementById("tax-history-chart");
   if (!(node instanceof HTMLElement)) return;
   node.innerHTML =
-    gapColumnsMarkup(historyGaps(data)) ?? `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
+    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ??
+    `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
   node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
 

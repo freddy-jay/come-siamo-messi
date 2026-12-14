@@ -18,7 +18,6 @@ import {
   historySeries,
   rankingCsv,
   regionsClasses,
-  regionsHeights,
   regionsTables,
   regionsTexts,
   regionsWidths,
@@ -42,8 +41,7 @@ function renderTexts(data: TerritorialAccountsSnapshot, code: string): void {
   writeLeads({
     texts: regionsTexts(t, LOCALE_TAG, data, code),
     widths: regionsWidths(data, code),
-    heights: regionsHeights(data),
-    classes: regionsClasses(data)
+    classes: regionsClasses(data, code)
   });
 }
 

@@ -15,12 +15,12 @@
 // fila sono calcoli del portale, e la pagina lo dice nei dettagli. Nessuna causa: una spesa più alta non
 // è un giudizio sulla qualità o sull'efficienza dei servizi.
 
-import { dotStrip, halfWidths, rankPlace, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, halfWidths, roundedLimit, symmetricLimit, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, type ComeVaWords } from "./come-va-model.ts";
 import { europeMetricNames } from "./europe-lead.ts";
 import { COUNTRIES } from "./europe-model.ts";
 import { yearGaps, type YearGap } from "./gap-columns.ts";
-import { rankColumns } from "./rank-columns.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS } from "./text.ts";
 import type { EuropeMetric, EuropeWireSeries, EuropeWireSnapshot, Translate } from "./types.ts";
@@ -114,11 +114,7 @@ export function levelFigures(snapshot: EuropeWireSnapshot): LevelFigures | null 
   return { year, rows, italy, eu, higher: rows.filter(item => item.value > italy.value).length };
 }
 
-// Dove sta l'Italia nella fila dei 27 paesi (posizione da zero) e quali paesi hanno il suo stesso valore.
-export function italyPlace(level: LevelFigures): number {
-  return level.rows.findIndex(row => row.geo === ITALY);
-}
-
+// Quali paesi hanno lo stesso valore dell'Italia.
 export function levelWith(level: LevelFigures): readonly string[] {
   return level.rows.filter(row => row.geo !== ITALY && row.value === level.italy.value).map(row => row.geo);
 }
@@ -297,8 +293,6 @@ function levelLimit(level: LevelFigures): number {
 function levelTexts(t: Translate, words: ComeVaWords, level: LevelFigures): Record<string, string> {
   const limit = levelLimit(level);
   return {
-    "eu-level-label": t`Italia, ${level.year}: spesa pubblica ogni 100\u00a0euro prodotti`,
-    "eu-level-value": euros(t, words, level.italy.value),
     "eu-level-it-value": euros(t, words, level.italy.value),
     "eu-level-eu-value": euros(t, words, level.eu.value),
     "eu-level-gap-value": gapWords(t, words, round1(level.italy.value - level.eu.value)),
@@ -307,27 +301,23 @@ function levelTexts(t: Translate, words: ComeVaWords, level: LevelFigures): Reco
   };
 }
 
-// La fila dei 27 paesi: il posto dell'Italia, i due estremi scritti sopra i capi, il nome dell'Italia
-// sotto il suo quadratino (tranne quando è già uno dei due estremi).
+// La classifica dei 27 paesi: il posto dell'Italia, e per ogni riga il nome del paese e la sua cifra,
+// dal rapporto più alto al più basso (.rank-bars, src/site/rank-bars.ts).
 function rankingTexts(t: Translate, locale: string, words: ComeVaWords, level: LevelFigures): Record<string, string> {
   const count = level.rows.length;
-  const top = level.rows[0];
-  const bottom = level.rows.at(-1);
-  const named = top?.geo !== ITALY && bottom?.geo !== ITALY;
   const name = (geo: string): string => countryName(t, locale, geo);
   const provisional = level.rows.filter(row => row.flag.includes("p")).map(row => name(row.geo));
   const same = levelWith(level);
   return {
     "eu-countries-label": t`Posto dell’Italia fra i ${count} paesi dell’UE, ${level.year}`,
     "eu-countries-value": t`${level.higher + 1}º su ${count}`,
-    "eu-rank-key": t`${count} colonne, una per paese: più alta dove la spesa pubblica pesa di più.`,
     "eu-rank-eu-label": t`UE ${euros(t, words, level.eu.value)}`,
-    "eu-rank-top-name": top === undefined ? "" : name(top.geo),
-    "eu-rank-top-value": top === undefined ? "" : euros(t, words, top.value),
-    "eu-rank-bottom-name": bottom === undefined ? "" : name(bottom.geo),
-    "eu-rank-bottom-value": bottom === undefined ? "" : euros(t, words, bottom.value),
-    "eu-rank-italy-name": named ? name(ITALY) : "",
-    "eu-rank-italy-value": named ? euros(t, words, level.italy.value) : "",
+    ...Object.fromEntries(
+      level.rows.flatMap((row, index) => [
+        [`eu-rank-name-${String(index + 1)}`, name(row.geo)],
+        [`eu-rank-value-${String(index + 1)}`, euros(t, words, row.value)]
+      ])
+    ),
     "eu-countries-level": same.length ? t`Alla pari con l’Italia: ${listNames(t, same.map(name))}.` : "",
     "eu-countries-flags": provisional.length ? t`Per Eurostat il dato può ancora cambiare (provvisorio, «p»): ${listNames(t, provisional)}.` : ""
   };
@@ -469,7 +459,7 @@ export function europePageWidths(snapshot: EuropeWireSnapshot): Readonly<Record<
     "eu-level-eu": widthStyle(strip.reference),
     "eu-level-gap-start": widthStyle(strip.gapStart),
     "eu-level-gap": widthStyle(strip.gap),
-    "eu-rank-pick-offset": widthStyle(rankPlace(italyPlace(level), level.rows.length).offset)
+    ...rankingWidths(level)
   };
   const limit = functionLimit(functions);
   functions.rows.forEach((row, index) => {
@@ -480,35 +470,25 @@ export function europePageWidths(snapshot: EuropeWireSnapshot): Readonly<Record<
   return widths;
 }
 
-// Le altezze delle colonne dei paesi e della linea dell'UE, per nome di data-lead-height: tutte sulla
-// stessa scala che parte da zero.
-export function europePageHeights(snapshot: EuropeWireSnapshot): Readonly<Record<string, string>> | null {
-  const level = levelFigures(snapshot);
-  const columns =
-    level &&
-    rankColumns(
-      level.rows.map(row => row.value),
-      level.eu.value
-    );
-  if (columns === null) return null;
-  return {
-    ...Object.fromEntries(columns.heights.map((height, index) => [`eu-rank-cell-${String(index + 1)}`, height])),
-    "eu-rank-eu": columns.reference ?? "0%"
-  };
+// Le barre della classifica dei paesi e la linea dell'UE, tutte sulla stessa scala che parte da zero.
+function rankingWidths(level: LevelFigures): Readonly<Record<string, string>> {
+  const bars = rankBars(
+    level.rows.map(row => row.value),
+    level.eu.value
+  );
+  return bars === null ? {} : rankBarWidths("eu-rank", bars);
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: da che parte dell'UE sta l'Italia sui due
-// punti, il quadratino dell'Italia nella fila dei paesi (dove sta lo dice lo snapshot) e da che parte sta
-// il suo nome.
+// Le classi che dipendono dai dati, per nome di data-lead-class: da che parte dell'UE sta l'Italia sulle due
+// barre e la riga dell'Italia nella classifica dei paesi (dove sta lo dice lo snapshot).
 export function europePageClasses(snapshot: EuropeWireSnapshot): Readonly<Record<string, string>> | null {
   const level = levelFigures(snapshot);
   if (level === null) return null;
   const classes: Record<string, string> = {
-    "eu-level-strip": pairBarsClass(level.italy.value, level.eu.value),
-    "eu-rank-pick": `rank-strip-pick${rankPlace(italyPlace(level), level.rows.length).end ? " is-end" : ""}`
+    "eu-level-strip": pairBarsClass(level.italy.value, level.eu.value)
   };
   level.rows.forEach((row, index) => {
-    classes[`eu-rank-cell-${String(index + 1)}`] = `rank-cell${row.geo === ITALY ? " is-answer" : ""}`;
+    classes[`eu-rank-row-${String(index + 1)}`] = rankBarClass(row.value, row.geo === ITALY);
   });
   return classes;
 }
@@ -575,6 +555,15 @@ export interface HistorySeries {
 export function historySeries(snapshot: EuropeWireSnapshot): HistorySeries | null {
   const history = historyFigures(snapshot);
   return history === null ? null : { years: history.years.map(String), italy: history.italy, eu: history.eu, breaks: history.breaks };
+}
+
+// L'anno da segnare sotto le colonne della terza domanda: il primo della corsa sopra l'UE-27 fino
+// all'ultimo anno comune, quando prima c'erano anni sotto o alla pari. null se non c'è una svolta.
+export function crossingYear(snapshot: EuropeWireSnapshot): string | null {
+  const history = historyFigures(snapshot);
+  const since = history?.aboveSince ?? null;
+  if (since === null || since === history?.first) return null;
+  return String(since);
 }
 
 // Le colonne della terza domanda: Italia meno UE-27, dal primo all'ultimo anno che hanno tutte e due.

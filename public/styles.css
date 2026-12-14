@@ -2734,12 +2734,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-columns { position: relative; height: 168px; margin: 6px 0; display: flex; flex-direction: column; border-bottom: 1px solid var(--axis-line); }
 .rank-strip.is-columns .rank-strip-cells { flex: 1 1 auto; min-height: 0; margin: 0; align-items: flex-end; }
 .rank-strip.is-columns .rank-cell { aspect-ratio: auto; }
-.rank-reference { position: absolute; right: 0; bottom: 0; left: 0; border-top: 2px dashed var(--ink); pointer-events: none; }
-.rank-reference > span { position: absolute; right: 0; bottom: 100%; font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
 .rank-strip.is-signed .rank-columns { border-bottom: 0; }
 .rank-strip.is-signed .rank-strip-cells.is-up { flex: none; border-bottom: 2px solid var(--ink); }
 .rank-strip.is-signed .rank-strip-cells.is-down { align-items: flex-start; }
-.rank-strip-ends.is-under { justify-content: flex-end; }
 .rank-strip.is-signed .rank-columns.has-years { margin-bottom: 26px; }
 .rank-strip.is-signed .rank-strip-cells.is-years { position: absolute; top: 100%; right: 0; left: 0; height: 16px; margin-top: 4px; align-items: flex-start; color: var(--ink-secondary); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .rank-year { position: relative; flex: 1 1 0; min-width: 0; }
@@ -2750,7 +2747,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* Quando sotto il nome c'è che cosa contiene la voce (/europa), la spiegazione ha la sua riga. */
 .gap-rows.has-gloss .gap-row-name small { display: block; margin-left: 0; }
 /* E la colonna delle cifre tiene anche due parole («quasi come l'UE») senza uscire dalla riga. */
-.gap-rows.has-gloss :is(.gap-row, .gap-scale) { grid-template-columns: minmax(0, 1fr) 7rem; }
+.gap-rows.has-gloss :is(.gap-row, .gap-scale) { grid-template-columns: minmax(0, 1fr) 4.75rem; }
+.gap-rows.has-gloss .gap-row-figure { white-space: normal; }
 
 /* I quadratini che crescono (/crescita): sotto le 100 unità di partenza, in grigio, le righe dei
    quadratini aggiunti, nel colore della risposta e senza i quadratini vuoti (una riga in più non ha
@@ -2797,9 +2795,81 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .has-side-visual.is-beside > .step-visual { grid-column: 2; }
   .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); align-self: center; }
 }
+.rank-strip.is-short .rank-cell.is-pick { position: relative; z-index: 1; box-shadow: 0 0 0 2px var(--surface-soft), 0 0 0 4px var(--ink); }
 .rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
 .rank-swatch.is-answer { background: var(--primary); }
+
+/* D · La classifica con i nomi (.rank-bars, src/site/rank-bars.ts): /europa, /pressione-fiscale,
+   /crescita e /regioni. Una riga per voce: il nome, una barra sulla scala comune, la cifra. La domanda
+   chiede «quali», quindi ogni barra ha il suo nome accanto; le lunghezze restano vere. Una guida sopra
+   tutte le righe porta la linea tratteggiata del riferimento (l'UE) o la linea piena dello zero, nello
+   stesso punto per tutte; con lo zero dentro il binario (.is-signed) le barre partono da lì e le due
+   scritte sopra dicono che cosa vuol dire ciascun lato. */
+.rank-bars { --rank-name: 5.75rem; --rank-value: 3rem; --rank-gap: 8px; margin: 12px 0 0; }
+.rank-bars-body { position: relative; }
+.rank-bars:is(.is-signed, .has-wide-values) { --rank-value: 3.75rem; }
+.rank-bars-list { margin: 0; padding: 0; list-style: none; display: grid; }
+.rank-bars.has-reference .rank-bars-list { padding-top: 20px; }
+.rank-bar, .rank-bars-sides { display: grid; grid-template-columns: var(--rank-name) minmax(0, 1fr) var(--rank-value); align-items: center; gap: var(--rank-gap); font-size: 13px; line-height: 16px; }
+.rank-bar { min-height: 22px; }
+.rank-bar-name { min-width: 0; overflow-wrap: anywhere; }
+.rank-bar-value { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-bar-track { display: flex; height: 12px; }
+.rank-bar-track > span:first-child { flex: none; }
+.rank-bar-fill { flex: none; background: var(--aggregate-grey); border-radius: 0 var(--radius) var(--radius) 0; }
+.rank-bar.is-negative .rank-bar-fill { border-radius: var(--radius) 0 0 var(--radius); }
+.rank-bar.is-answer :is(.rank-bar-name, .rank-bar-value) { color: var(--primary); font-weight: 700; }
+.rank-bar.is-answer .rank-bar-fill { background: var(--primary); }
+.rank-bars-guide { position: absolute; top: 0; bottom: 0; left: calc(var(--rank-name) + var(--rank-gap)); right: calc(var(--rank-value) + var(--rank-gap)); pointer-events: none; }
+.rank-bars-guide > span { position: absolute; top: 0; bottom: 0; left: 0; display: block; border-right: 2px dashed var(--ink); }
+.rank-bars-guide > span.is-zero { border-right: 2px solid var(--zero-line); }
+.rank-bars-guide b { position: absolute; top: 0; right: 4px; font-size: 12px; line-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-bars-sides { margin: 0 0 4px; color: var(--ink-secondary); font-size: 12px; }
+.rank-bars-sides > span { grid-column: 2; display: flex; }
+.rank-bars-sides > span > span { position: relative; flex: none; }
+.rank-bars-sides > span > span > span { position: absolute; right: 6px; white-space: nowrap; }
+.rank-bars-sides > span > span + span { flex: 1 1 auto; padding-left: 6px; white-space: nowrap; }
+@media (min-width: 768px) {
+  .rank-bars { --rank-name: 9rem; }
+  .rank-bar, .rank-bars-sides { font-size: 14px; line-height: 18px; }
+  .rank-bars-sides { font-size: 12px; }
+  .rank-bar { min-height: 24px; }
+}
+/* La scritta in fondo alla classifica (.rank-bars-foot): dove si trova il resto, in poche parole. */
+.rank-bars-foot { margin: 8px 0 0; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+/* Sotto tutta la scheda, quando la risposta e il disegno stanno affiancati (/crescita, domanda 4). */
+.has-side-visual > .rank-bars-foot.is-card-foot { grid-column: 1 / -1; margin: 0 0 12px; }
+
+/* D · L'anno in cui una serie passa sopra l'altra, segnato sulle colonne degli anni (.rank-strip.is-signed,
+   src/site/gap-columns.ts): le colonne della corsa senza interruzioni fino all'ultimo anno sono in
+   primario, quelle prima in grigio anche quando stanno sopra lo zero, e l'anno della svolta è scritto sotto
+   la sua colonna in grassetto, con un trattino che sale fino alla riga dello zero. */
+.rank-strip-cells.is-up .rank-cell.is-before { background: var(--aggregate-grey); }
+.rank-year.is-mark > span { color: var(--primary); font-weight: 700; }
+.rank-year.is-mark > span::before { content: ""; position: absolute; bottom: 100%; left: calc(50% - 1px); width: 2px; height: 6px; background: var(--primary); }
+.rank-year.is-first.is-mark > span::before { left: 0; }
+
+/* D · Lo zero che attraversa tutte le righe (.gap-rows.has-zero-line): una linea sola, dalla scala in alto
+   all'ultima riga, nel mezzo del binario; sopra, i due lati scritti con le loro parole (.gap-sides). */
+.gap-rows.has-zero-line { --gap-figure: 5.5rem; }
+.gap-rows.has-zero-line.has-gloss { --gap-figure: 4.75rem; }
+.gap-rows.has-zero-line .gap-row { position: relative; }
+.gap-rows.has-zero-line .gap-row::before { content: ""; position: absolute; z-index: 1; top: -4px; bottom: -4px; left: calc((100% - var(--gap-figure) - 12px) / 2 - 1px); border-left: 2px solid var(--zero-line); pointer-events: none; }
+.gap-rows.has-zero-line .gap-row-name > * { position: relative; z-index: 2; width: fit-content; background: var(--surface-soft); }
+.gap-rows.has-zero-line .gap-row-half:first-child { border-right: 0; }
+.gap-sides { display: grid; grid-template-columns: minmax(0, 1fr) var(--gap-figure); gap: 12px; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
+.gap-sides > span { display: grid; grid-template-columns: 1fr 1fr; }
+.gap-sides > span > span { white-space: nowrap; }
+.gap-sides > span > span:first-child { padding-right: 6px; text-align: right; }
+.gap-sides > span > span:last-child { padding-left: 6px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] .rank-bar-fill { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] .rank-bar.is-negative .rank-bar-fill { clip-path: inset(0 0 0 100%); }
+  [data-reveal="in"] .rank-bar-fill { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  [data-reveal="in"] .rank-bar.is-negative .rank-bar-fill { animation-name: bar-reveal-left; }
+}
+@keyframes bar-reveal-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 /* Un rapporto fra due gruppi come quadrati che si contano (/disuguaglianza): un quadrato è un euro. Il
    gruppo di partenza ne ha uno, l'altro quanti ne dice il rapporto, con l'ultimo quadrato tagliato al
@@ -2810,16 +2880,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    240px fissi, 30px a quadrato. */
 .ratio-blocks { max-width: 440px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 20px; }
 .ratio-name { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 700; }
-.ratio-head { margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
 .ratio-count { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ratio-track { width: 240px; margin-bottom: 8px; display: block; container-type: inline-size; }
 .ratio-fill { height: 28px; display: block; background: linear-gradient(to right, var(--aggregate-grey) calc(100% - 2px), transparent 0) 0 0 / 30px 100% repeat-x; }
 .ratio-block.is-answer .ratio-fill:not(.is-base) { background-image: linear-gradient(to right, var(--primary) calc(100% - 2px), transparent 0); }
-/* Due importi sulla stessa misura come file di quadratini (/regioni: entrate e spese per abitante): la
-   fila ha posto per venti quadratini (ROW_SQUARES in src/site/regioni-model.ts), 5cqw l'uno, 12px dove le
-   unità del contenitore non ci sono, ed è larga fino a 800px: dal computer i quadratini crescono con la
-   scheda, fino a 40px l'uno. */
-.ratio-blocks.is-fine { max-width: 800px; }
 /* Gruppo F (/disuguaglianza, domanda 1): Italia e UE una sotto l'altra, con lo stesso quadrato da un
    euro. Tre colonne comuni alle due righe: il nome con la cifra sotto, il quadrato del 20% più povero
    (il suo nome, sopra, finisce sul quadrato), i quadrati del 20% più ricco; i nomi delle due colonne stanno una volta sola, sopra. Il lato del
@@ -2834,11 +2898,9 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ratio-blocks.is-paired .ratio-track.is-base .ratio-fill { width: var(--sq); }
 .ratio-blocks.is-paired .ratio-fill { flex: none; height: calc(var(--sq) - 2px); background-size: var(--sq) 100%; }
 .ratio-blocks.is-paired .ratio-count { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; }
-.ratio-blocks.is-fine .ratio-fill { height: 10px; background-size: 12px 100%; }
 @supports (width: 1cqw) {
   .ratio-track { width: auto; }
   .ratio-fill { height: calc(12.5cqw - 2px); background-size: 12.5cqw 100%; }
-  .ratio-blocks.is-fine .ratio-fill { height: calc(5cqw - 2px); background-size: 5cqw 100%; }
 }
 
 /* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts): il totale sono 100

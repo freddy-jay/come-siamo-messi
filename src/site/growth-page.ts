@@ -7,7 +7,7 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
-import { growthClasses, growthCsvFiles, growthHeights, growthTables, growthTexts, growthWidths, type GrowthTable } from "./growth-model.ts";
+import { growthClasses, growthCsvFiles, growthTables, growthTexts, growthWidths, type GrowthTable } from "./growth-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
@@ -18,7 +18,7 @@ import type { ComeVaSnapshot, PlaygroundController } from "./types.ts";
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: ComeVaSnapshot): void {
-  writeLeads({ texts: growthTexts(t, LOCALE_TAG, data), widths: growthWidths(data), heights: growthHeights(data), classes: growthClasses(data) });
+  writeLeads({ texts: growthTexts(t, LOCALE_TAG, data), widths: growthWidths(data), classes: growthClasses(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre.

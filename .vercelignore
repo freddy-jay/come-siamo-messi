@@ -71,6 +71,7 @@
 !/public/leads.js
 !/public/scale-bars.js
 !/public/gap-columns.js
+!/public/rank-bars.js
 !/public/rank-columns.js
 !/public/treemap.js
 !/public/unit-grid.js

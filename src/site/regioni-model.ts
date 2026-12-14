@@ -19,9 +19,10 @@
 // residuo non misura quanto pagano e ricevono i residenti, i trasferimenti fra regioni o la qualità dei
 // servizi: la pagina lo dice fuori dai dettagli.
 
-import { barWidths, roundedLimit, widthStyle } from "./answer-bars.ts";
+import { dotStrip, roundedLimit, widthStyle } from "./answer-bars.ts";
 import { must } from "./errors.ts";
-import { signedColumns } from "./rank-columns.ts";
+import { rankBarClass, rankBarWidths, rankBars } from "./rank-bars.ts";
+import { pairBarsClass } from "./scale-bars.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
 import type { TerritorialAccountsSnapshot, TerritorialRegion, Translate } from "./types.ts";
 
@@ -198,44 +199,39 @@ function balance(rows: readonly PerHeadRow[]): Balance {
   return { above, below, even: rows.length - above - below };
 }
 
-// La riga piccola sotto il nome a un capo della fila: da che parte sta il territorio e di quanto.
-function endNote(t: Translate, w: Words, value: number): string {
-  if (value > 0) return t`entrate più alte di ${w.amount(value)} per abitante`;
-  if (value < 0) return t`spese più alte di ${w.amount(value)} per abitante`;
-  return t`entrate e spese pari`;
+// Il nome di un territorio nella classifica, dove la riga è stretta: le due province autonome con il nome
+// della città; il nome ufficiale resta nella tabella dei dettagli.
+export function shortName(t: Translate, name: string): string {
+  const province = /^Provincia Autonoma di (.+)$/.exec(name)?.[1];
+  return province === undefined ? name : t`Prov. ${province}`;
 }
 
-// La prima domanda: in quanti territori le entrate superano le spese, e i due capi della fila in ordine
-// di residuo per abitante. Nomi e valori di tutti i territori sono nella tabella dei dettagli.
-function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[]): Record<string, string> {
-  const top = must(rows[0], "primo territorio della classifica");
-  const bottom = must(rows.at(-1), "ultimo territorio della classifica");
+// La prima domanda: in quanti territori le entrate superano le spese, e la classifica dei 21 territori
+// per residuo per abitante, una riga per territorio con il suo nome e la sua cifra con il segno
+// (.rank-bars.is-signed, src/site/rank-bars.ts).
+function rankingTexts(t: Translate, w: Words, year: number, rows: readonly PerHeadRow[], chosen: PerHeadRow): Record<string, string> {
   const count = balance(rows);
   return {
     "regions-lead":
       count.above === 1
         ? t`Nel ${year}, in un territorio su ${rows.length} le entrate pubbliche superano le spese pubbliche.`
         : t`Nel ${year}, in ${count.above} territori su ${rows.length} le entrate pubbliche superano le spese pubbliche.`,
-    "regions-rank-label": t`${year}: territori dove le entrate superano le spese`,
-    "regions-rank-value": t`${count.above} su ${rows.length}`,
-    "regions-rank-key": count.even === 0 ? t`Una colonna: un territorio.` : t`Una colonna: un territorio. Entrate e spese pari in ${count.even}.`,
-    "regions-rank-above": t`${count.above}: entrate più alte delle spese.`,
-    "regions-rank-below": t`${count.below}: spese più alte delle entrate.`,
-    "regions-rank-first-name": top.name,
-    "regions-rank-first-note": endNote(t, w, top.residual),
-    "regions-rank-last-name": bottom.name,
-    "regions-rank-last-note": endNote(t, w, bottom.residual)
+    "regions-rank-axis": t`Entrate meno spese, euro per abitante, ${year}`,
+    "regions-rank-pick": t`In blu ${chosen.name}, il territorio della domanda 2.`,
+    ...Object.fromEntries(
+      rows.flatMap((row, index) => [
+        [`regions-rank-name-${String(index + 1)}`, shortName(t, row.name)],
+        [`regions-rank-value-${String(index + 1)}`, w.figure(row.residual)]
+      ])
+    )
   };
 }
 
-// Quanti quadratini ha la misura delle due file della seconda domanda: un quadratino vale la misura
-// comune a tutti i territori divisa per questo numero (oggi 40.000 : 20 = 2.000 euro).
-const ROW_SQUARES = 20;
-
 // La seconda domanda: per il territorio scelto, di quanto le entrate per abitante superano le spese (o le
-// spese le entrate), le due cifre sopra le loro file e quanto vale un quadratino. La differenza è il
-// residuo, arrotondato a parte: può scostarsi di 1 euro dalla sottrazione delle due cifre, e i dettagli
-// lo dicono.
+// spese le entrate), e le due barre sulla scala comune a tutti i territori dell'anno, con la differenza
+// come ultimo pezzo della barra delle entrate, piena quando le entrate sono più alte e tratteggiata quando
+// sono più basse (.scale-bars.is-pair). La differenza è il residuo, arrotondato a parte: può scostarsi di 1
+// euro dalla sottrazione delle due cifre, e i dettagli lo dicono.
 function territoryTexts(t: Translate, w: Words, accounts: TerritorialAccountsSnapshot, row: PerHeadRow): Record<string, string> {
   const limit = componentLimit(accounts, row.year);
   return {
@@ -246,9 +242,13 @@ function territoryTexts(t: Translate, w: Words, accounts: TerritorialAccountsSna
           ? t`${row.name}, ${row.year}: per ogni abitante, spese più alte delle entrate di`
           : t`${row.name}, ${row.year}: per ogni abitante, entrate e spese`,
     "regions-territory-value": row.residual === 0 ? t`pari` : w.amount(row.residual),
-    "regions-territory-key": t`Un quadratino: ${w.integer.format(limit / ROW_SQUARES)}\u00a0euro per abitante.`,
     "regions-territory-revenue": w.amount(row.revenue),
-    "regions-territory-spending": w.amount(row.spending)
+    "regions-territory-spending": w.amount(row.spending),
+    "regions-territory-gap-value":
+      row.residual > 0 ? t`${w.amount(row.residual)} in più delle spese` : row.residual < 0 ? t`${w.amount(row.residual)} in meno delle spese` : "",
+    "regions-territory-scale-mid": w.integer.format(limit / 2),
+    "regions-territory-scale-high": t`${w.integer.format(limit)}\u00a0€`,
+    "regions-territory-axis": t`Euro per abitante, ${row.year}: la stessa scala per tutti i territori`
   };
 }
 
@@ -292,44 +292,42 @@ export function regionsTexts(
   const history = territoryHistory(accounts, code);
   if (row === undefined || !history.length) return null;
   const w = words(t, locale);
-  return { ...rankingTexts(t, w, year, rows), ...territoryTexts(t, w, accounts, row), ...historyTexts(t, w, history) };
+  return { ...rankingTexts(t, w, year, rows, row), ...territoryTexts(t, w, accounts, row), ...historyTexts(t, w, history) };
 }
 
-// Le larghezze, per nome di data-lead-width: quanto sono lunghe le due file di quadratini del territorio
-// scelto, sulla misura comune a tutti i territori dell'anno.
+// Le larghezze, per nome di data-lead-width: le barre della classifica dei territori attorno allo zero
+// («regions-rank-…», src/site/rank-bars.ts) e le due barre del territorio scelto sulla scala comune a
+// tutti i territori dell'anno: la più corta intera, la differenza come ultimo pezzo della barra delle
+// entrate.
 export function regionsWidths(accounts: TerritorialAccountsSnapshot, asked: string = DEFAULT_TERRITORY): Readonly<Record<string, string>> | null {
   const year = latestYear(accounts);
   if (year === null) return null;
-  const row = rankPerHead(accounts, year).find(item => item.code === territoryCode(accounts, asked));
-  if (row === undefined) return null;
-  const [revenue = 0, spending = 0] = barWidths([row.revenue, row.spending], componentLimit(accounts, year));
-  return { "regions-territory-revenue": widthStyle(revenue), "regions-territory-spending": widthStyle(spending) };
-}
-
-// Le altezze delle colonne dei territori, per nome di data-lead-height: sopra la riga dello zero dove le
-// entrate superano le spese («regions-rise-N»), sotto dove sono le spese a superare le entrate
-// («regions-fall-N»), sulla stessa scala in euro per abitante; «regions-rank-up» è la parte del riquadro
-// sopra lo zero.
-export function regionsHeights(accounts: TerritorialAccountsSnapshot): Readonly<Record<string, string>> | null {
-  const year = latestYear(accounts);
-  if (year === null) return null;
-  const columns = signedColumns(rankPerHead(accounts, year).map(item => item.residual));
-  if (columns === null) return null;
+  const rows = rankPerHead(accounts, year);
+  const row = rows.find(item => item.code === territoryCode(accounts, asked));
+  const bars = rankBars(rows.map(item => item.residual));
+  if (row === undefined || bars === null) return null;
+  const strip = dotStrip(row.revenue, row.spending, componentLimit(accounts, year));
   return {
-    "regions-rank-up": columns.up,
-    ...Object.fromEntries(columns.rises.map((height, index) => [`regions-rise-${String(index + 1)}`, height])),
-    ...Object.fromEntries(columns.falls.map((height, index) => [`regions-fall-${String(index + 1)}`, height]))
+    ...rankBarWidths("regions-rank", bars),
+    "regions-territory-gap-start": widthStyle(strip.gapStart),
+    "regions-territory-gap": widthStyle(strip.gap),
+    "regions-territory-reference": widthStyle(strip.reference)
   };
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: le colonne della fila, colorate dove le
-// entrate superano le spese.
-export function regionsClasses(accounts: TerritorialAccountsSnapshot): Readonly<Record<string, string>> | null {
+// Le classi che dipendono dai dati, per nome di data-lead-class: nella classifica la riga del territorio
+// scelto in primario e le barre sotto lo zero a sinistra; le due barre del territorio, con la differenza
+// piena o tratteggiata secondo da che parte stanno le entrate.
+export function regionsClasses(accounts: TerritorialAccountsSnapshot, asked: string = DEFAULT_TERRITORY): Readonly<Record<string, string>> | null {
   const year = latestYear(accounts);
   if (year === null) return null;
-  const classes: Record<string, string> = {};
-  rankPerHead(accounts, year).forEach((item, index) => {
-    classes[`regions-cell-${String(index + 1)}`] = `rank-cell${item.residual > 0 ? " is-answer" : ""}`;
+  const code = territoryCode(accounts, asked);
+  const rows = rankPerHead(accounts, year);
+  const chosen = rows.find(item => item.code === code);
+  if (chosen === undefined) return null;
+  const classes: Record<string, string> = { "regions-territory-strip": pairBarsClass(chosen.revenue, chosen.spending) };
+  rows.forEach((item, index) => {
+    classes[`regions-rank-row-${String(index + 1)}`] = rankBarClass(item.residual, item.code === code);
   });
   return classes;
 }

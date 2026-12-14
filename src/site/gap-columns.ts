@@ -32,31 +32,50 @@ export function yearGaps(years: readonly string[], answer: readonly (number | nu
 const YEAR_TICK_CLEARANCE = 4;
 
 // Gli anni scritti sotto le colonne: il primo, l'ultimo e i decenni tondi in mezzo, così un anno si
-// trova senza contare le colonne. Gli altri posti restano vuoti (stringa vuota).
-export function yearTicks(gaps: readonly YearGap[]): readonly string[] {
+// trova senza contare le colonne. Con `mark` (l'anno della svolta, «sopra l'UE dal 2006») anche
+// quell'anno, e i decenni troppo vicini a lui restano senza scritta. Gli altri posti restano vuoti
+// (stringa vuota).
+export function yearTicks(gaps: readonly YearGap[], mark: string | null = null): readonly string[] {
   const last = gaps.length - 1;
+  const marked = mark === null ? -1 : gaps.findIndex(item => item.year === mark);
   return gaps.map((item, index) => {
-    if (index === 0 || index === last) return item.year;
+    if (index === marked) return item.year;
+    // Il primo e l'ultimo anno restano scritti, tranne quando l'anno della svolta è così vicino che le
+    // due scritte si toccherebbero: allora resta solo la svolta.
+    if (index === 0 || index === last) return marked < 0 || Math.abs(index - marked) >= YEAR_TICK_CLEARANCE ? item.year : "";
     const round = /^\d{4}$/.test(item.year) && Number(item.year) % 10 === 0;
-    return round && index >= YEAR_TICK_CLEARANCE && index <= last - YEAR_TICK_CLEARANCE ? item.year : "";
+    const clear = marked < 0 || Math.abs(index - marked) >= YEAR_TICK_CLEARANCE;
+    return round && clear && index >= YEAR_TICK_CLEARANCE && index <= last - YEAR_TICK_CLEARANCE ? item.year : "";
   });
 }
 
 // Le due file di colonne, sopra e sotto lo zero, e sotto la fila degli anni: i valori di tutti gli anni
-// stanno nella tabella dei dettagli. null se non c'è nessuna distanza da disegnare.
-export function gapColumnsMarkup(gaps: readonly YearGap[]): string | null {
+// stanno nella tabella dei dettagli. Con `since` (il primo anno della corsa sopra lo zero fino all'ultimo
+// anno) le colonne sopra lo zero degli anni prima restano grigie (.is-before) e l'anno della svolta è
+// scritto e segnato sotto la sua colonna (.is-mark): il blu resta per il fatto che la pagina insegna.
+// null se non c'è nessuna distanza da disegnare.
+export function gapColumnsMarkup(gaps: readonly YearGap[], since: string | null = null): string | null {
   const columns = signedColumns(gaps.map(item => item.gap));
   if (columns === null) return null;
-  const cells = (heights: readonly string[], name: string): string => heights.map(height => `<li class="${name}" style="height:${height}"></li>`).join("");
+  const from =
+    since === null
+      ? 0
+      : Math.max(
+          0,
+          gaps.findIndex(item => item.year === since)
+        );
+  const cells = (heights: readonly string[], name: string, early = ""): string =>
+    heights.map((height, index) => `<li class="${index < from && early !== "" ? `${name} ${early}` : name}" style="height:${height}"></li>`).join("");
   const last = gaps.length - 1;
-  const years = yearTicks(gaps)
+  const years = yearTicks(gaps, since)
     .map((year, index) => {
       const place = index === 0 ? " is-first" : index === last ? " is-last" : "";
-      return `<li class="rank-year${place}">${year === "" ? "" : `<span>${escapeHtml(year)}</span>`}</li>`;
+      const mark = since !== null && year === since ? " is-mark" : "";
+      return `<li class="rank-year${place}${mark}">${year === "" ? "" : `<span>${escapeHtml(year)}</span>`}</li>`;
     })
     .join("");
   return (
-    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer")}</ol>` +
+    `<ol class="rank-strip-cells is-up" style="height:${columns.up}" aria-hidden="true">${cells(columns.rises, "rank-cell is-answer", "is-before")}</ol>` +
     `<ol class="rank-strip-cells is-down" aria-hidden="true">${cells(columns.falls, "rank-cell")}</ol>` +
     `<ol class="rank-strip-cells is-years" aria-hidden="true">${years}</ol>`
   );
