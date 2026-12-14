@@ -124,7 +124,7 @@ void test("buildSnapshot copre il periodo dichiarato, cita Eurostat e scarica i 
     assert.doesNotMatch(dataset.apiUrl, /rgs\.mef\.gov\.it/);
   }
   const keys = SOURCE_DATASETS.map(item => `${item.code}/${item.key}`);
-  // Le chiavi verificate sull'API e sulle evidenze della consegna (mockups/arena-a2/evidence/social).
+  // Le chiavi verificate sull'API e sulle evidenze della consegna (mockups/arena-a2/evidence/social, nella storia git al commit 7c437415).
   assert.ok(keys.includes("spr_exp_pens/A.TOTAL.TOTAL.PC_GDP.IT"));
   assert.ok(keys.includes("spr_exp_pens/A.TOTAL.TOTAL.PC_GDP.EU27_2020"));
   for (const geo of PENSION_COUNTRIES) {
@@ -252,7 +252,7 @@ async function readPensionsSnapshot(): Promise<PensionsSnapshot> {
 }
 
 // I casi della consegna (acceptance.md, «Pensioni»): con i conteggi 2024 delle evidenze
-// (mockups/arena-a2/evidence/social/pension-comparison-2024.json: i file si chiamano «2023» ma
+// (mockups/arena-a2/evidence/social/pension-comparison-2024.json al commit 7c437415: i file si chiamano «2023» ma
 // contengono il 2024) il rapporto è IT 68,3, FR 73,3, DE 57,7, ES 48,7 per 100 occupati. Uno snapshot
 // costruito con quei numeri deve dare quelle cifre, nello stesso anno per tutti.
 void test("beneficiari per 100 occupati: i casi 2024 della consegna, stesso anno, THS_PER convertito", () => {

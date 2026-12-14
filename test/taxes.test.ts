@@ -35,7 +35,7 @@ const en = translator(EN);
 
 // Il CSV ufficiale scaricato il 29 ottobre 2026 (dichiarazioni 2025), conservato con la consegna: lo
 // stesso testo che legge la sincronizzazione.
-const FIXTURE = "mockups/arena-a2/evidence/mef-irpef-classes-2025.csv";
+const FIXTURE = "test/fixtures/mef-irpef-classes-2025.csv";
 
 async function fixture(): Promise<string> {
   return readFile(new URL(`../${FIXTURE}`, import.meta.url), "utf8");
