@@ -32,13 +32,14 @@ export const ITALY = "IT";
 export const EU = "EU27_2020";
 export const QUINTILES: readonly InequalityQuintile[] = ["QU1", "QU2", "QU3", "QU4", "QU5"];
 
-// Le fasce della terza domanda, dall'alto: dal quinto più ricco al più povero.
-export const TILE_ORDER: readonly InequalityQuintile[] = ["QU5", "QU4", "QU3", "QU2", "QU1"];
+// Le pile della terza domanda, da sinistra: dal quinto più povero al più ricco, nello stesso verso dei
+// quadrati della prima domanda (prima il 20% più povero, poi il più ricco).
+export const TILE_ORDER: readonly InequalityQuintile[] = ["QU1", "QU2", "QU3", "QU4", "QU5"];
 
 // Quanti quadrati entrano in una fila della prima domanda (.ratio-track in public/styles.css, che
 // divide la fila per lo stesso numero): un quadrato è un euro. Oltre, la pagina non taglia in silenzio:
 // inequalityWidths non restituisce niente.
-export const RATIO_SQUARES = 8;
+export const RATIO_SQUARES = 7;
 
 // L'anno di una serie, o null se Eurostat quell'anno non lo pubblica (mai uno zero).
 export function pointAt(points: readonly InequalityPoint[], year: number): InequalityPoint | null {
@@ -139,6 +140,8 @@ export interface HistoryFigures {
   // dell'indagine; i redditi sono dell'anno prima.
   readonly from: { readonly year: number; readonly value: number };
   readonly to: { readonly year: number; readonly value: number };
+  // Il valore più alto dell'Italia fra i due capi (il primo in ordine di tempo, a parità).
+  readonly peak: { readonly year: number; readonly value: number };
 }
 
 export function historyFigures(data: InequalitySnapshot): HistoryFigures | null {
@@ -149,7 +152,10 @@ export function historyFigures(data: InequalitySnapshot): HistoryFigures | null 
   const from = valueAt(data.ratio.italy, first);
   const to = valueAt(data.ratio.italy, last);
   if (from === null || to === null) return null;
-  return { from: { year: first, value: from }, to: { year: last, value: to } };
+  const peak = data.ratio.italy
+    .filter(point => point.year >= first && point.year <= last)
+    .reduce((best, point) => (point.value > best.value ? { year: point.year, value: point.value } : best), { year: first, value: from });
+  return { from: { year: first, value: from }, to: { year: last, value: to }, peak };
 }
 
 // --- Domanda 3: le quote dei cinque quinti ---------------------------------------------------------
@@ -250,27 +256,30 @@ function ratioTexts(t: Translate, locale: string, words: InequalityWords, ratio:
   const position = ratio.italy.tied
     ? t`L’Italia è ${ordinal(locale, ratio.italy.rank)} a pari merito su ${ratio.rows.length} paesi UE, dal rapporto più alto: posizione calcolata dal portale.`
     : t`L’Italia è ${ordinal(locale, ratio.italy.rank)} su ${ratio.rows.length} paesi UE, dal rapporto più alto: posizione calcolata dal portale.`;
+  // La frase d'apertura dice già il rapporto: la scheda non lo ripete sopra i quadrati, che hanno la
+  // loro cifra accanto.
   return {
-    "ineq-ratio-label": t`In Italia nel ${ratio.year - 1}, al 20% più ricco per ogni euro al 20% più povero`,
-    "ineq-ratio-value": words.ratio(ratio.italy.value),
     "ineq-ratio-it-value": words.ratio(ratio.italy.value),
     "ineq-ratio-eu-value": words.ratio(ratio.eu.value),
     "ineq-ratio-rank": `${position} ${t`Prima vuol dire rapporto più alto, non peggiore.`}`
   };
 }
 
+// I due capi della linea non dicono che cosa c'è in mezzo: la nota sotto la risposta dice il punto più
+// alto, così si vede che la distanza è salita e scesa prima di arrivare all'ultimo valore.
 function historyTexts(t: Translate, words: InequalityWords, history: HistoryFigures): Record<string, string> {
   return {
     "ineq-history-label": t`In Italia, nel ${history.from.year - 1} e nel ${history.to.year - 1}`,
-    "ineq-history-value": t`Da ${words.two.format(history.from.value)} a ${words.ratio(history.to.value)}`
+    "ineq-history-value": t`Da ${words.two.format(history.from.value)} a ${words.ratio(history.to.value)}`,
+    "ineq-history-note": t`In mezzo è salita e scesa: il valore più alto è ${words.ratio(history.peak.value)}, nel ${history.peak.year - 1}.`
   };
 }
 
-// I nomi delle pile della terza domanda: sotto ogni pila ci sono due figure, dieci persone ciascuna, e
-// il nome dice quante sono e quali. I nomi di Eurostat (i quinti) restano nella tabella dei dettagli
-// (quintileLabels).
+// I nomi delle pile della terza domanda: sotto ogni pila ci sono venti figure, una per persona, e il nome
+// dice quali sono: le due ai capi con il loro numero, le tre in mezzo rispetto alla metà della fila. I nomi di Eurostat (i quinti)
+// restano nella tabella dei dettagli (quintileLabels).
 export function tileLabels(t: Translate): Readonly<Record<InequalityQuintile, string>> {
-  return { QU1: t`Le 20 più povere`, QU2: t`20 persone`, QU3: t`20 persone`, QU4: t`20 persone`, QU5: t`Le 20 più ricche` };
+  return { QU1: t`Le 20 più povere`, QU2: t`Sotto la metà`, QU3: t`A metà`, QU4: t`Sopra la metà`, QU5: t`Le 20 più ricche` };
 }
 
 function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures): Record<string, string> {
@@ -287,6 +296,28 @@ function sharesTexts(t: Translate, words: InequalityWords, shares: SharesFigures
   return texts;
 }
 
+// La distanza fra l'Italia e l'UE, scritta fra le due griglie: la differenza fra le due quote
+// pubblicate a un decimale, quindi esatta a un decimale (calcolo del portale, lo dicono i dettagli).
+// Le quote dei quinti sono pubblicate a un decimale: il rapporto fra la più ricca e la più povera non
+// rifà esattamente quello della prima domanda, che Eurostat calcola sui redditi. La pagina lo dice, così
+// nessuno crede che le monete arrotondate riproducano il rapporto pubblicato.
+function sharesRounding(t: Translate, words: InequalityWords, ratio: RatioFigures, shares: SharesFigures): string {
+  const top = shares.values.QU5;
+  const bottom = shares.values.QU1;
+  if (!(bottom > 0)) return "";
+  const rebuilt = words.two.format(top / bottom);
+  const published = words.two.format(ratio.italy.value);
+  if (ratio.year !== shares.year || rebuilt === published) return t`Le quote sono pubblicate con un decimale.`;
+  return t`Le quote sono pubblicate con un decimale: ${words.one.format(top)} diviso ${words.one.format(bottom)} fa ${rebuilt}, non il ${published} della prima domanda, che Eurostat calcola sui redditi non arrotondati.`;
+}
+
+function povertyGap(t: Translate, words: InequalityWords, poverty: PovertyFigures): string {
+  const tenths = Math.round(poverty.italy * 10) - Math.round(poverty.eu * 10);
+  if (tenths === 0) return t`come l’UE`;
+  const gap = words.one.format(Math.abs(tenths) / 10);
+  return tenths > 0 ? t`${gap} su 100 in più dell’UE` : t`${gap} su 100 in meno dell’UE`;
+}
+
 function povertyTexts(t: Translate, words: InequalityWords, poverty: PovertyFigures): Record<string, string> {
   const single = words.money(poverty.single);
   const thresholds =
@@ -299,6 +330,7 @@ function povertyTexts(t: Translate, words: InequalityWords, poverty: PovertyFigu
     "ineq-poverty-note": t`Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di ${single} l’anno.`,
     "ineq-poverty-it-value": t`${words.one.format(poverty.italy)} su 100`,
     "ineq-poverty-eu-value": t`${words.one.format(poverty.eu)} su 100`,
+    "ineq-poverty-gap": povertyGap(t, words, poverty),
     "ineq-threshold-family": thresholds
   };
 }
@@ -318,6 +350,7 @@ export function inequalityTexts(t: Translate, locale: string, data: InequalitySn
     ...ratioTexts(t, locale, words, ratio),
     ...historyTexts(t, words, history),
     ...sharesTexts(t, words, shares),
+    "ineq-shares-rounding": sharesRounding(t, words, ratio, shares),
     ...povertyTexts(t, words, poverty)
   };
 }
@@ -330,12 +363,11 @@ export function inequalityWidths(data: InequalitySnapshot): Readonly<Record<stri
   const poverty = povertyFigures(data);
   if (ratio === null || poverty === null) return null;
   if (Math.max(ratio.italy.value, ratio.eu.value) > RATIO_SQUARES) return null;
-  const [base, italy, eu] = barWidths([1, ratio.italy.value, ratio.eu.value], RATIO_SQUARES);
+  const [italy, eu] = barWidths([ratio.italy.value, ratio.eu.value], RATIO_SQUARES);
   const povertyItaly = unitRowWidths("ineq-poverty-it", poverty.italy);
   const povertyEu = unitRowWidths("ineq-poverty-eu", poverty.eu);
   if (povertyItaly === null || povertyEu === null) return null;
   return {
-    "ineq-ratio-base": widthStyle(base ?? 0),
     "ineq-ratio-it": widthStyle(italy ?? 0),
     "ineq-ratio-eu": widthStyle(eu ?? 0),
     ...povertyItaly,

@@ -200,13 +200,9 @@ function medianTexts(t: Translate, w: Words, data: WealthSnapshot, row: WealthSe
     quarter === null
       ? t`A fine ${row.year}, metà delle famiglie italiane aveva un patrimonio netto fino a ${w.euros(median)}, l’altra metà da lì in su.`
       : t`Nel ${quarter} trimestre ${row.year}, metà delle famiglie italiane aveva un patrimonio netto fino a ${w.euros(median)}, l’altra metà da lì in su.`;
-  return {
-    "wealth-lead": lead,
-    "wealth-median-label":
-      quarter === null ? t`Fine ${row.year}: metà delle famiglie aveva fino a` : t`${w.period(row.year)}: metà delle famiglie aveva fino a`,
-    "wealth-median-value": w.figure(median),
-    "wealth-median-low": t`fino a ${w.figure(median)}`
-  };
+  // La cifra della prima domanda sta sul confine fra il quinto e il sesto quadratino della fila: la frase
+  // d'apertura la dice già, la scheda non la ripete sopra il disegno.
+  return { "wealth-lead": lead, "wealth-median-value": w.figure(median) };
 }
 
 // La seconda domanda: il primo anno della serie pubblicata e l'anno scelto sulla linea (di partenza
@@ -229,9 +225,10 @@ function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], a
   };
 }
 
-// I tre gruppi dei 100 euro, dalle 10 famiglie più ricche su 100 alle 50 meno ricche: ognuno ha la sua
-// pila di monete e sotto una casa per ogni famiglia.
-const SHARE_TILES = ["top", "middle", "bottom"] as const;
+// I tre gruppi dei 100 euro, dalle 50 famiglie meno ricche su 100 alle 10 più ricche, nello stesso verso
+// della fila delle 100 famiglie della prima e della quarta domanda (da sinistra, meno patrimonio): ognuno
+// ha la sua pila di monete e sotto una casa per ogni famiglia.
+const SHARE_TILES = ["bottom", "middle", "top"] as const;
 type ShareTile = (typeof SHARE_TILES)[number];
 
 function tileShare(shares: Concentration, tile: ShareTile): number {
@@ -317,8 +314,18 @@ export function wealthPanel(data: WealthSnapshot, inflation: InflationSnapshot |
 
 // --- La ricerca, in parole ------------------------------------------------------------------------------
 
+// Un tratto della fila delle 100 famiglie sotto i quadratini: quante famiglie e se sono quelle con meno,
+// quelle dell'intervallo scritto o quelle con più. Le larghezze sono le famiglie su 100.
+export interface PlacementSegment {
+  readonly kind: "less" | "band" | "more";
+  readonly count: number;
+  readonly label: string;
+}
+
 export interface PlacementText {
   readonly title: string;
+  // I tratti scritti sotto la fila, da sinistra: sommano 100.
+  readonly segments: readonly PlacementSegment[];
   readonly lines: readonly string[];
   // I quadratini della fila (da 1 a 10, dieci famiglie l'uno) che contengono l'intervallo; null quando
   // l'importo è esattamente una soglia, il confine fra due gruppi.
@@ -332,12 +339,16 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
   if (row === null) return null;
   const w = words(t, locale, data);
   const place = placeWealth(row, value);
+  const less = (count: number): PlacementSegment => ({ kind: "less", count, label: t`con meno` });
+  const band = (count: number): PlacementSegment => ({ kind: "band", count, label: t`con la tua` });
+  const more = (count: number): PlacementSegment => ({ kind: "more", count, label: t`con più` });
   switch (place.kind) {
     case "below": {
       const count = thresholdPercent(place.upper);
       return {
         title: t`${100 - count} famiglie su 100 hanno di più.`,
         lines: [t`La tua è fra le altre ${count}: hanno fino a ${w.euros(row[place.upper])}.`],
+        segments: [band(count), more(100 - count)],
         cells: [1, count / 10]
       };
     }
@@ -346,6 +357,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
       return {
         title: t`${count} famiglie su 100 hanno fino a questa cifra. Le altre ${100 - count} hanno di più.`,
         lines: [],
+        segments: [{ kind: "less", count, label: t`fino a questa cifra` }, more(100 - count)],
         cells: null
       };
     }
@@ -355,6 +367,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
       return {
         title: t`${lower} famiglie su 100 hanno meno. ${100 - upper} hanno di più.`,
         lines: [t`In mezzo ce ne sono ${upper - lower}, con la tua: hanno da ${w.integer.format(row[place.lower])} a ${w.euros(row[place.upper])}.`],
+        segments: [less(lower), band(upper - lower), more(100 - upper)],
         cells: [lower / 10 + 1, upper / 10]
       };
     }
@@ -363,6 +376,7 @@ export function placementText(t: Translate, locale: string, data: WealthSnapshot
       return {
         title: t`${100 - count} famiglie su 100 hanno meno.`,
         lines: [t`La tua è fra le altre ${count}: hanno oltre ${w.euros(row[place.lower])}.`],
+        segments: [less(100 - count), band(count)],
         cells: [thresholdPercent(place.lower) / 10 + 1, 10]
       };
     }

@@ -1798,7 +1798,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Soglie italiane sui redditi {0} (indagine {1}): {2} l’anno per una persona sola, {3} per due adulti con due figli sotto i 14 anni, per tutta la famiglia.":
     "Italian thresholds on {0} incomes ({1} survey): {2} a year for a single adult, {3} for two adults with two children under 14, for the whole household.",
   "{0} su 100": "{0} out of 100",
-  "In Italia nel {0}, al 20% più ricco per ogni euro al 20% più povero": "In Italy in {0}, to the richest 20% for each euro to the poorest 20%",
   "In Italia, nel {0} e nel {1}": "In Italy, in {0} and in {1}",
   "Su 100 persone in Italia nel {0}, a rischio di povertà": "Out of 100 people in Italy in {0}, at risk of poverty",
   "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di {0} l’anno.":
@@ -1840,8 +1839,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Chi ha dichiarato oltre {0}\u00a0euro": "People who reported over {0}\u00a0euros",
   "Chi ha dichiarato tra {0} e {1}\u00a0euro": "People who reported between {0} and {1}\u00a0euros",
   "{0} vengono da loro": "{0} come from them",
-  "Fine {0}: metà delle famiglie aveva fino a": "End of {0}: half of households had up to",
-  "{0}: metà delle famiglie aveva fino a": "{0}: half of households had up to",
   "Metà delle famiglie aveva fino a: dal {0} al {1}": "Half of households had up to: from {0} to {1}",
   "Patrimonio netto a metà delle famiglie (mediana), {0}, dal più recente, in euro correnti come pubblicati dalla Banca d’Italia.":
     "Net wealth at the middle of households (median), {0}, most recent first, in current euros as published by Banca d’Italia.",
@@ -2005,7 +2002,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nel {0} {1} categorie su {2} hanno pagato più della loro autorizzazione definitiva: non hanno una riga nello scontrino.":
     "In {0}, {1} categories out of {2} paid more than their final authorisation: they have no line on the receipt.",
   "Le 20 più povere": "The 20 poorest",
-  "20 persone": "20 people",
   "Le 20 più ricche": "The 20 richest",
   "In Italia nel {0}, alle 20 persone più ricche su 100": "In Italy in {0}, to the 20 richest people out of 100",
   "ogni 100\u00a0euro di reddito.": "in every 100\u00a0euros of income.",
@@ -2016,5 +2012,16 @@ export const EN: Readonly<Record<string, string>> = {
   "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth.",
   "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
   "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
-  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
+  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised",
+  "In mezzo è salita e scesa: il valore più alto è {0}, nel {1}.": "In between it rose and fell: the highest value was {0}, in {1}.",
+  "Sotto la metà": "Below the middle",
+  "A metà": "In the middle",
+  "Sopra la metà": "Above the middle",
+  "Le quote sono pubblicate con un decimale.": "The shares are published to one decimal.",
+  "Le quote sono pubblicate con un decimale: {0} diviso {1} fa {2}, non il {3} della prima domanda, che Eurostat calcola sui redditi non arrotondati.":
+    "The shares are published to one decimal: {0} divided by {1} makes {2}, not the {3} of the first question, which Eurostat computes on unrounded incomes.",
+  "con meno": "with less",
+  "con la tua": "with yours",
+  "con più": "with more",
+  "fino a questa cifra": "up to this amount"
 };

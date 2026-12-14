@@ -76,12 +76,12 @@
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
           <p class="thread-question">Question 1 of 4</p>
-          <div class="playground-answer"><div><span data-lead="wealth-median-label">Q1 2026: half of households had up to</span><b data-lead="wealth-median-value">€178,262</b></div></div>
           <div class="chart-panel">
-            <p class="unit-key">100 households lined up by wealth. Each square: 10 households.</p>
-            <div class="rank-strip is-short" data-reveal>
-              <p class="rank-strip-ends"><span><span class="rank-swatch is-answer" aria-hidden="true"></span> The 50 with least<small data-lead="wealth-median-low">up to €178,262</small></span><span><span class="rank-swatch" aria-hidden="true"></span> The 50 with most</span></p>
-              <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, ten per square: the five squares of the 50 households with least wealth are coloured"><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+            <p class="unit-key">One house per household, lined up by wealth.</p>
+            <div class="rank-strip is-short is-homes" data-reveal>
+              <p class="rank-strip-ends"><span><span class="rank-swatch is-answer" aria-hidden="true"></span> The 50 with least</span><span><span class="rank-swatch" aria-hidden="true"></span> The 50 with most</span></p>
+              <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, one house per household: the 50 with least wealth are coloured; the figure under the row is the boundary between the two halves"><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+              <p class="rank-strip-mid"><b data-lead="wealth-median-value">€178,262</b></p>
             </div>
           </div>
           <details class="card-details" id="mediana-dettagli">
@@ -98,7 +98,7 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Half of households had up to: from 2010 to Q1 2026</span><b data-lead="wealth-history-value">From €200,104 to €178,262</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3>Half of households had up to (euros)</h3>
+              <h3>Half of households had up to: euros as published, not adjusted for inflation</h3>
               <div class="stage-echart chart-panel-chart" id="wealth-history-chart" data-reveal role="img" aria-label="The amount half of households stay under, year by year since 2010, in euros as published, on a scale starting at zero. The values are in the table below the chart."></div>
               <details class="card-details">
                 <summary>The values, year by year</summary>
@@ -118,15 +118,15 @@
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Q1 2026: to the 10 richest households out of 100</span><b data-lead="wealth-top-value">€60.4</b><small data-lead="wealth-top-note">in every 100 euros of wealth.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key">One coin: 1&nbsp;euro in every 100 of wealth.</p>
-              <ol class="coin-stacks is-tall has-who" data-reveal aria-label="100 euros of net wealth divided among three groups of households, from the 10 richest out of 100 to the 50 least wealthy: three piles of coins, each as tall as the group’s part">
-                <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">€60.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">The 10 richest households</span></li>
-                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">€32.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">The 40 households in the middle</span></li>
+              <ol class="coin-stacks is-tall has-who" data-reveal aria-label="100 euros of net wealth divided among three groups of households, from the 50 least wealthy out of 100 to the 10 richest: three piles of coins, each as tall as the group’s part">
                 <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-bottom-value">€7.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-bottom" style="height:calc(7.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-bottom-name">The 50 least wealthy households</span></li>
+                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">€32.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">The 40 households in the middle</span></li>
+                <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">€60.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">The 10 richest households</span></li>
               </ol>
             </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: share of the net wealth of all households held by the 10% of households with the highest net wealth and by the half with the lowest, published to one decimal. The middle 40%, the households between the median and the richest-tenth threshold, has no published share: the portal computes it as 100 minus the two published shares, so it carries their rounding. It is not 100 euros per household: it is all household wealth expressed as 100 euros. In the drawing one house is ten households out of 100 and there are 100 coins, all of the same thickness.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: share of the net wealth of all households held by the 10% of households with the highest net wealth and by the half with the lowest, published to one decimal. The middle 40%, the households between the median and the richest-tenth threshold, has no published share: the portal computes it as 100 minus the two published shares, so it carries their rounding. It is not 100 euros per household: it is all household wealth expressed as 100 euros. In the drawing one house is one household out of 100 and there are 100 coins, all of the same thickness.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional Wealth Accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -139,10 +139,11 @@
             </form>
             <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Enter your household’s net wealth, zero or negative too. It stays on this page: it is not sent or saved.</p></div>
             <div class="chart-panel">
-              <p class="unit-key">100 households lined up by wealth. Each square: 10 households.</p>
-              <div class="rank-strip is-short" id="wealth-line" data-reveal>
+              <p class="unit-key">One house per household, lined up by wealth.</p>
+              <div class="rank-strip is-short is-homes" id="wealth-line" data-reveal>
                 <p class="rank-strip-ends"><span>Less wealth</span><span>More wealth</span></p>
-                <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, ten per square; once an amount is entered, the squares of its interval are coloured"><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+                <ol class="rank-strip-cells" aria-label="100 households lined up by net wealth, one house per household; once an amount is entered, the households of its interval are coloured"><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+                <p class="rank-strip-split" id="wealth-line-split" aria-hidden="true" hidden></p>
               </div>
             </div>
             <details class="card-details">

@@ -23,6 +23,7 @@ import {
   sharesFigures
 } from "../src/site/inequality-model.ts";
 import { isInequalitySnapshot, type InequalityPoint, type InequalitySnapshot } from "../src/site/types.ts";
+import { numberFormat } from "../src/site/text.ts";
 import { unitRows } from "../src/site/unit-grid.ts";
 
 // /disuguaglianza sul modello A2, nella direzione di «Il dato parla da sé»: ogni cifra, larghezza,
@@ -67,8 +68,9 @@ void test("domanda 1: l'ultima indagine di tutti i 27 paesi e dell'UE-27, detta 
     texts["ineq-lead"],
     `Nel ${String(ratio.year - 1)} in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti ${two(italy)}. Nell’Unione europea (UE) ${two(eu)}.`
   );
-  assert.equal(texts["ineq-ratio-label"], `In Italia nel ${String(ratio.year - 1)}, al 20% più ricco per ogni euro al 20% più povero`);
-  assert.equal(texts["ineq-ratio-value"], `${two(italy)}\u00a0€`);
+  // La scheda non ripete la frase d'apertura sopra i quadrati: le cifre stanno accanto ai nomi.
+  assert.equal(texts["ineq-ratio-label"], undefined);
+  assert.equal(texts["ineq-ratio-value"], undefined);
   assert.equal(texts["ineq-ratio-it-value"], `${two(italy)}\u00a0€`);
   assert.equal(texts["ineq-ratio-eu-value"], `${two(eu)}\u00a0€`);
   // La posizione fra i 27 sta nei dettagli, detta calcolo del portale e senza giudizio.
@@ -77,13 +79,13 @@ void test("domanda 1: l'ultima indagine di tutti i 27 paesi e dell'UE-27, detta 
   for (const text of Object.values(texts)) assert.doesNotMatch(text, /percentile/);
 });
 
-void test("domanda 1: un quadrato è un euro, su una fila di otto; il rapporto che non ci entra non si taglia", async () => {
+void test("domanda 1: un quadrato è un euro, su una fila di sette; il rapporto che non ci entra non si taglia", async () => {
   const data = await snapshot();
   const ratio = must(ratioFigures(data), "classifica");
   const widths = must(inequalityWidths(data), "larghezze");
   const share = (value: number): string => `${String(Math.round((value / RATIO_SQUARES) * 1000) / 10)}%`;
-  assert.equal(RATIO_SQUARES, 8);
-  assert.equal(widths["ineq-ratio-base"], "12.5%", "un quadrato intero al gruppo più povero");
+  assert.equal(RATIO_SQUARES, 7);
+  assert.equal(widths["ineq-ratio-base"], undefined, "il quadrato del gruppo più povero ha la sua colonna, sempre intero");
   assert.equal(widths["ineq-ratio-it"], share(ratio.italy.value));
   assert.equal(widths["ineq-ratio-eu"], share(ratio.eu.value));
   const high: InequalitySnapshot = {
@@ -96,7 +98,7 @@ void test("domanda 1: un quadrato è un euro, su una fila di otto; il rapporto c
       )
     }
   };
-  assert.equal(inequalityWidths(high), null, "oltre gli otto quadrati la pagina non disegna una fila tagliata");
+  assert.equal(inequalityWidths(high), null, "oltre i sette quadrati la pagina non disegna una fila tagliata");
 });
 
 void test("domanda 1: a pari valore la stessa posizione, detta «a pari merito»", async () => {
@@ -154,17 +156,17 @@ void test("domanda 2: i due capi della linea dell'Italia, dalla prima indagine E
   assert.equal(historyFigures({ ...data, ratio: { ...data.ratio, italy: [first] } }), null);
 });
 
-void test("domanda 3: cinque fasce dall'alto, dal 20% più ricco al più povero, alte quanto le quote pubblicate", async () => {
+void test("domanda 3: cinque pile da sinistra, dal 20% più povero al più ricco, alte quanto le quote pubblicate", async () => {
   const data = await snapshot();
   const shares = must(sharesFigures(data), "quote");
   assert.ok(Math.abs(shares.sum - 100) <= 0.3, `${shares.sum}`);
-  assert.deepEqual(TILE_ORDER, ["QU5", "QU4", "QU3", "QU2", "QU1"]);
+  assert.deepEqual(TILE_ORDER, ["QU1", "QU2", "QU3", "QU4", "QU5"]);
   const texts = must(inequalityTexts(italian, "it-IT", data), "testi");
   const heights = must(inequalityHeights(data), "altezze");
   const classes = must(inequalityClasses(data), "classi");
   assert.equal(texts["ineq-shares-label"], `In Italia nel ${String(shares.year - 1)}, alle 20 persone più ricche su 100`);
   assert.equal(texts["ineq-shares-value"], `${one(shares.values.QU5)}\u00a0€`);
-  const names = ["Le 20 più ricche", "20 persone", "20 persone", "20 persone", "Le 20 più povere"];
+  const names = ["Le 20 più povere", "Sotto la metà", "A metà", "Sopra la metà", "Le 20 più ricche"];
   TILE_ORDER.forEach((code, index) => {
     const key = String(index + 1);
     assert.equal(texts[`ineq-share-${key}-name`], names[index]);
@@ -172,9 +174,12 @@ void test("domanda 3: cinque fasce dall'alto, dal 20% più ricco al più povero,
     assert.equal(heights[`ineq-pile-${key}`], `calc(${String(shares.values[code])} * var(--coin))`, code);
   });
   // La risposta è la sola pila in primario.
-  assert.equal(classes["ineq-pile-1"], "coin-stack is-answer");
+  assert.equal(classes["ineq-pile-5"], "coin-stack is-answer");
   assert.equal(classes["ineq-pile-3"], "coin-stack");
-  assert.equal(classes["ineq-pile-5"], "coin-stack");
+  assert.equal(classes["ineq-pile-1"], "coin-stack");
+  // Le quote arrotondate non rifanno il rapporto pubblicato: i dettagli lo dicono con le cifre.
+  const rebuilt = numberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(shares.values.QU5 / shares.values.QU1);
+  assert.match(must(texts["ineq-shares-rounding"], "arrotondamento"), new RegExp(`fa ${rebuilt}`));
   assert.equal(texts["ineq-shares-note"], "ogni 100\u00a0euro di reddito.");
   const table = must(inequalityTables(italian, "it-IT", data), "tabelle").shares;
   assert.equal(table.rows.length, 6, "i cinque quinti e la somma");
@@ -280,11 +285,11 @@ void test("quinti: arrotondamento pubblicato sopra e sotto 100, zero e dato manc
   // Sotto e sopra 100 le pile tengono le monete delle quote pubblicate: mai una rinormalizzazione a 100.
   const under = withShare(latest.values.QU1 - 0.1);
   assert.equal(must(sharesFigures(under), "quote").sum, 99.9);
-  assert.equal(must(inequalityHeights(under), "altezze")["ineq-pile-1"], `calc(${String(latest.values.QU5)} * var(--coin))`);
+  assert.equal(must(inequalityHeights(under), "altezze")["ineq-pile-5"], `calc(${String(latest.values.QU5)} * var(--coin))`);
   const over = withShare(latest.values.QU1 + 0.1);
   assert.equal(must(sharesFigures(over), "quote").sum, 100.1);
-  assert.equal(must(inequalityHeights(over), "altezze")["ineq-pile-1"], `calc(${String(latest.values.QU5)} * var(--coin))`);
-  assert.equal(must(inequalityHeights(withShare(0)), "altezze")["ineq-pile-5"], "calc(0 * var(--coin))", "zero non inventa una pila minima");
+  assert.equal(must(inequalityHeights(over), "altezze")["ineq-pile-5"], `calc(${String(latest.values.QU5)} * var(--coin))`);
+  assert.equal(must(inequalityHeights(withShare(0)), "altezze")["ineq-pile-1"], "calc(0 * var(--coin))", "zero non inventa una pila minima");
   const missing = { ...data, shares: { ...data.shares, QU1: [] } };
   assert.equal(inequalityHeights(missing), null, "una quota mancante impedisce la composizione");
   assert.equal(inequalityTexts(italian, "it-IT", missing), null);
@@ -295,7 +300,8 @@ void test("la pagina servita ha i quattro disegni e nessuna barra, in italiano e
     const html = await readFile(new URL(path, import.meta.url), "utf8");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     assert.equal(main.match(/class="ratio-block /g)?.length, 2, path);
-    assert.equal(main.match(/class="ratio-track"/g)?.length, 4, path);
+    assert.equal(main.match(/class="ratio-track"/g)?.length, 2, path);
+    assert.equal(main.match(/class="ratio-track is-base"/g)?.length, 2, path);
     assert.equal(main.match(/data-lead-class="ineq-pile-\d"/g)?.length, 5, path);
     assert.equal(main.match(/class="unit-block /g)?.length, 2, path);
     assert.equal(main.match(/ data-reveal[ >]/g)?.length, 4, path);
