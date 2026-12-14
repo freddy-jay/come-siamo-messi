@@ -495,7 +495,7 @@ check(run, "PES-14", "il non pagato compare una volta sola nella scheda della te
 check(run, "PES-24", "scarti mai chiamati risparmio, spreco o evasione se non per dire che non lo sono", async ({ open }) => {
   const page = await open(PES_PATH);
   const sentences = (await pageText(page)).split(/(?<=[.:;])\s+/).filter(sentence => /risparmi|spreco|evasion/i.test(sentence));
-  for (const sentence of sentences) assert.match(sentence, /\bnon\b/, sentence);
+  for (const sentence of sentences) assert.match(sentence, /\bnon\b/i, sentence);
 });
 
 // ─── /debito-pubblico ────────────────────────────────────────────────────────────────────────
@@ -1311,9 +1311,9 @@ check(
       .allInnerTexts();
     assert.doesNotMatch(labels.join(" "), /n\.d\.|n\/a|\((?:p|e|d|b)\)|\b(?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|D51B_C2|P1_NCH_AW100|[pP][1-9]0)\b|S80\/S20/);
     assert.equal(await textOf(page.locator('[data-lead="home-gap-value"]')), `${num(HOME_SHARE, 1)}${NBSP}€`);
-    assertShareBar((await scaleBarRows(page.locator("#da-finanziare")))[0], HOME_SHARE, "la barra già scritta nell'HTML");
+    assertShareBar((await scaleBarRows(page.locator("#da-finanziare")))[1], HOME_SHARE, "la barra già scritta nell'HTML");
     const bars = await page.locator(".receipt [data-lead-width]").evaluateAll(lines => lines.map(line => line.getAttribute("style") ?? ""));
-    assert.equal(bars.length, 9, "lo scontrino delle spese: otto righe e quella che somma le altre");
+    assert.equal(bars.length, 8, "lo scontrino delle spese: le otto righe con la barretta; quella che somma le altre non ne ha");
     assert.ok(
       bars.every(style => /^width:\d+(?:\.\d)?%$/.test(style) && style !== "width:0%"),
       `barrette scritte: ${bars.join(", ")}`
