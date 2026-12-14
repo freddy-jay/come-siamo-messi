@@ -2053,8 +2053,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Il tasso di disoccupazione ufficiale è un altro numero: divide le {0} persone che cercano lavoro per chi lavora o lo cerca ({1}), non per tutte le 100.":
     "The official unemployment rate is a different number: it divides the {0} people seeking work by those working or seeking work ({1}), not by all 100.",
   "Sono {0} contribuenti su 100.": "They are {0} taxpayers out of 100.",
-  "{0} persone": "{0} people",
   "{0} di IRPEF": "{0} of IRPEF",
+  "{0}: {1} persone": "{0}: {1} people",
+  "{0}: {1} di IRPEF": "{0}: {1} of IRPEF",
   "Media di {0}": "Average for {0}",
   "L’IRPEF media non si può calcolare": "The average IRPEF cannot be calculated",
   "Crescita fra {0} e {1}, tolti gli aumenti dei prezzi": "Growth between {0} and {1}, with price increases removed",

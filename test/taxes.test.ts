@@ -260,8 +260,10 @@ void test("da chi viene l'IRPEF: su 100 persone e su 100 euro di IRPEF, la parte
   assert.equal(texts["tax-shares-value"], "44,8\u00a0€");
   // La stessa persona di gruppo in due griglie allineate: 100 contribuenti e 100 euro di IRPEF.
   assert.equal(plain(texts["tax-shares-note"]), "Sono 7,7 contribuenti su 100.");
-  assert.equal(plain(texts["tax-top-people-value"]), "7,7 persone");
-  assert.equal(plain(texts["tax-top-tax-value"]), "44,8 € di IRPEF");
+  // Tutte e due le parentesi portano il nome del gruppo, lo stesso della chiave.
+  assert.equal(plain(texts["tax-top-people-value"]), "Oltre 50.000 €: 7,7 persone");
+  assert.equal(plain(texts["tax-top-tax-value"]), "Oltre 50.000 €: 44,8 € di IRPEF");
+  assert.ok(plain(texts["tax-top-people-value"] ?? "").startsWith(plain(texts["tax-pair-4-name"] ?? "-")), "lo stesso nome della chiave");
   // Quattro gruppi, gli stessi nelle due griglie e nella chiave: le tre fasce basse e il gruppo più alto,
   // ognuno con le sue due quote sui totali ufficiali; le quote di ogni griglia fanno 100.
   const groups = pairGroups(figures);

@@ -264,8 +264,10 @@ function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
     "tax-shares-label": t`Su 100\u00a0euro di IRPEF nel ${figures.taxYear}, vengono da chi ha dichiarato ${rangePhrase(t, words, top)}`,
     "tax-shares-value": words.euros100(top.taxShare),
     "tax-shares-note": t`Sono ${words.one.format(top.taxpayerShare)} contribuenti su 100.`,
-    "tax-top-people-value": t`${words.one.format(top.taxpayerShare)} persone`,
-    "tax-top-tax-value": t`${words.euros100(top.taxShare)} di IRPEF`,
+    // Le due parentesi dicono lo stesso gruppo, con lo stesso nome della chiave: sono le stesse persone,
+    // 7,7 su 100 contribuenti e 44,8 euro su 100 di IRPEF (revisione dell'anteprima, 14 dicembre 2026).
+    "tax-top-people-value": t`${rangeShort(t, words, top)}: ${words.one.format(top.taxpayerShare)} persone`,
+    "tax-top-tax-value": t`${rangeShort(t, words, top)}: ${words.euros100(top.taxShare)} di IRPEF`,
     "tax-shares-totals": t`Totali MEF: ${words.one.format(figures.total.taxpayers / 1_000_000)}\u00a0milioni di contribuenti · ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta dichiarata.`,
     "tax-shares-rounding":
       figures.classTaxSum === figures.total.netTax
