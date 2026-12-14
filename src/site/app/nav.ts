@@ -149,6 +149,14 @@ export const NAV_LINKS = [
     blurb: t`Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.`
   },
   {
+    // Accanto a ricchezza, sullo stesso snapshot: la domanda che le ricerche fanno di più sui soldi in banca.
+    href: "/risparmi",
+    group: "tu",
+    label: t`Risparmi`,
+    question: t`Quanti soldi hanno in banca le famiglie italiane?`,
+    blurb: t`I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.`
+  },
+  {
     // Accanto a redditi e ricchezza: chi si chiede dove si colloca chiede anche quanto sono lontani
     // gli altri. Il confronto europeo c'è, ma la domanda della pagina è sulla distanza in Italia.
     href: "/disuguaglianza",
@@ -249,11 +257,22 @@ export function renderSiteHeader(): void {
     if (!(event.target instanceof Element) || !event.target.closest(".lang-toggle a")) return;
     document.dispatchEvent(new CustomEvent("capturepagestate"));
     const link = header.querySelector(".lang-toggle a");
-    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + window.location.hash;
+    if (link instanceof HTMLAnchorElement) link.href = otherLanguageHref(languagePath()) + window.location.search + readingAnchor();
   };
   header.addEventListener("click", updateLanguageLink, { capture: true });
   header.addEventListener("auxclick", updateLanguageLink, { capture: true });
   header.addEventListener("contextmenu", updateLanguageLink, { capture: true });
+}
+
+// La domanda che il lettore sta leggendo, come ancora per la pagina dell'altra lingua: la scheda con un
+// id che attraversa la metà dello schermo. Le pagine gemelle hanno gli stessi id (test/i18n.test.ts),
+// quindi la stessa ancora porta alla stessa domanda. Sulla prima scheda, o più su, resta l'ancora
+// dell'URL, se c'è: la pagina gemella si apre dall'inizio, con il titolo.
+function readingAnchor(): string {
+  const middle = window.innerHeight / 2;
+  const cards = [...document.querySelectorAll("main :is(.thread-card, .thread-step, .step-card)[id]")];
+  const reading = cards.filter(card => card.getBoundingClientRect().top <= middle).at(-1);
+  return reading && reading !== cards[0] ? `#${encodeURIComponent(reading.id)}` : window.location.hash;
 }
 
 // Il pulsante che dice «Link copiato»: basta il testo e il posto dove ricordare quello di prima.

@@ -624,8 +624,15 @@ export interface NoteMarks {
   readonly leader: EChartsMarkLineSegment | null;
 }
 
-export function noteMarks(theme: Theme, coord: readonly [number, number], color: string, text: string, placement: NotePlacement): NoteMarks {
-  const label = { show: true, ...chartName(theme), ...textHalo(theme), formatter: () => text };
+export function noteMarks(theme: Theme, coord: readonly [number, number], color: string, text: string, placement: NotePlacement, dark = false): NoteMarks {
+  // Sui pannelli scuri il testo è chiaro e l'alone è del pannello: con l'inchiostro e l'alone della
+  // scheda chiara la nota sembrava barrata.
+  const label = {
+    show: true,
+    ...chartName(theme, false, dark ? theme.onDark : theme.ink),
+    ...textHalo(theme, dark ? theme.surfaceDark : theme.card),
+    formatter: () => text
+  };
   const point = { coord, symbol: "circle", symbolSize: theme.chart.pointFocus, itemStyle: { color } };
   switch (placement.kind) {
     case "side":

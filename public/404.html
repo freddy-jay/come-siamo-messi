@@ -11,8 +11,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=346">
+    <link rel="stylesheet" href="/styles.css?v=346">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,6 +36,7 @@
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
+        <a href="/risparmi">Risparmi</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
@@ -45,31 +46,25 @@
     </header>
 
     <main id="contenuto" data-static-page>
-      <section class="analysis-section">
+      <section class="analysis-section not-found">
         <div class="section-heading">
           <div>
             <p class="eyebrow"><span></span> Errore 404</p>
             <h1>Questa pagina non c’è</h1>
           </div>
-          <p>L’indirizzo che hai aperto non porta a nessuna pagina del sito: forse è scritto male, o la pagina ha cambiato nome. <a href="/">Torna alla pagina iniziale</a>, oppure scegli una domanda qui sotto: sono le stesse del menu in alto.<br><span lang="en">Page not found. <a href="/en" hreflang="en">Go to the English home page</a>.</span></p>
+          <p>L’indirizzo è scritto male, oppure la pagina ha cambiato nome.</p>
         </div>
-        <div class="next-grid">
-          <a href="/#conti"><span>I conti</span><h3>Le entrate bastano per le spese?</h3><p>Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.</p></a>
-          <a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3><p>Bilancio iniziale, spese autorizzate e pagamenti, poi entrate previste e riscosse, imposta per imposta.</p></a>
-          <a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3><p>Quanto è, in che forma, chi lo detiene e quanto costa in interessi, con i dati Eurostat.</p></a>
-          <a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3><p>La spesa pensionistica in % del PIL contro l’UE-27, le pensioni che formano il totale e i beneficiari per 100 occupati in quattro paesi. Dati Eurostat.</p></a>
-          <a href="/regioni"><span>Regioni</span><h3>Quali territori versano più di quanto ricevono?</h3><p>Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.</p></a>
-          <a href="/europa"><span>Europa</span><h3>La spesa pubblica italiana è più alta che negli altri paesi UE?</h3><p>La spesa pubblica in rapporto al PIL dal 2000, l’Italia accanto all’UE-27 e agli altri paesi, e le voci in cui si concentra la differenza. Dati Eurostat.</p></a>
-          <a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3><p>Il tasso di occupazione dal 2009, l’Italia accanto all’UE-27, donne e uomini, e chi non lavora su 100 persone. Dati Eurostat.</p></a>
-          <a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3><p>Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.</p></a>
-          <a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3><p>Tasse e contributi in rapporto al PIL dal 1995, l’Italia accanto all’UE-27 e agli altri paesi, nei periodi dei governi, e le imposte sulle società. Dati Eurostat.</p></a>
-          <a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Quanto pesa l’IRPEF sui redditi dichiarati?</h3><p>L’IRPEF netta dichiarata ogni 100&nbsp;euro di reddito, nelle cinque fasce e nella classe di un reddito. Dati MEF, Dipartimento delle Finanze.</p></a>
-          <a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>Quanto resta nel carrello da 100 euro di costo del lavoro?</h3><p>Da 100 euro di costo del lavoro ai beni nel carrello, nel caso Eurostat dello stipendio medio: contributi, imposta sul reddito, IVA e accise, e cinque panieri a confronto. Dati Eurostat e Commissione europea.</p></a>
-          <a href="/redditi"><span>Redditi</span><h3>Come si distribuiscono i redditi dichiarati?</h3><p>Cinque fasce del reddito complessivo dichiarato, le classi per età con la media dove si può calcolare e la classe ufficiale di un reddito. Dati MEF, Dipartimento delle Finanze.</p></a>
-          <a href="/ricchezza"><span>Ricchezza</span><h3>Quanto possiede una famiglia italiana?</h3><p>Il patrimonio netto mediano e medio, la mediana dal 2010, la quota del 10% più ricco e fra quali soglie cade la tua famiglia. Dati Banca d’Italia.</p></a>
-          <a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto distano i redditi alti da quelli bassi?</h3><p>Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).</p></a>
-          <a href="/vocabolario"><span>Vocabolario</span><h3>Che cosa vuol dire?</h3><p>Le parole dei conti pubblici che incontri sul sito, ognuna spiegata secondo una fonte ufficiale.</p></a>
-        </div>
+        <nav class="not-found-routes" aria-label="Da dove ripartire">
+          <a class="button is-primary" href="/">Torna alla pagina iniziale</a>
+          <a class="button" href="#domande">Sfoglia le domande</a>
+        </nav>
+        <p class="language-note" lang="en">Page not found. <a href="/en" hreflang="en">Go to the English home page</a>.</p>
+        <section class="not-found-groups" id="domande" aria-label="Tutte le domande del sito, per gruppo">
+          <details class="page-detail" id="gruppo-stato"><summary>Lo Stato <small>5 domande</small></summary><div class="next-grid is-compact"><a href="/#conti"><span>I conti</span><h3>Le entrate bastano per le spese?</h3></a><a href="/previsto-e-speso"><span>Previsto e speso</span><h3>Quanto è stato pagato dell’autorizzato?</h3></a><a href="/debito-pubblico"><span>Debito pubblico</span><h3>Quanto debito abbiamo e chi lo possiede?</h3></a><a href="/pensioni"><span>Pensioni</span><h3>Quanto pesano le pensioni?</h3></a><a href="/lavoro"><span>Lavoro</span><h3>Quante persone lavorano in Italia?</h3></a></div></details>
+          <details class="page-detail" id="gruppo-confronti"><summary>E rispetto agli altri? <small>4 domande</small></summary><div class="next-grid is-compact"><a href="/regioni"><span>Regioni</span><h3>Quali territori versano più di quanto ricevono?</h3></a><a href="/europa"><span>Europa</span><h3>La spesa pubblica italiana è più alta che negli altri paesi UE?</h3></a><a href="/crescita"><span>Crescita</span><h3>Cresciamo quanto gli altri?</h3></a><a href="/pressione-fiscale"><span>Pressione fiscale</span><h3>Quanto pesano tasse e contributi sul PIL?</h3></a></div></details>
+          <details class="page-detail" id="gruppo-tu"><summary>Dove ti collochi? <small>6 domande</small></summary><div class="next-grid is-compact"><a href="/le-mie-tasse"><span>Le mie tasse</span><h3>Quanto pesa l’IRPEF sui redditi dichiarati?</h3></a><a href="/viaggio-di-un-euro"><span>Il viaggio di un euro</span><h3>Quanto resta nel carrello da 100 euro di costo del lavoro?</h3></a><a href="/redditi"><span>Redditi</span><h3>Come si distribuiscono i redditi dichiarati?</h3></a><a href="/ricchezza"><span>Ricchezza</span><h3>Quanto possiede una famiglia italiana?</h3></a><a href="/risparmi"><span>Risparmi</span><h3>Quanti soldi hanno in banca le famiglie italiane?</h3></a><a href="/disuguaglianza"><span>Disuguaglianza</span><h3>Quanto distano i redditi alti da quelli bassi?</h3></a></div></details>
+          <details class="page-detail" id="gruppo-riferimenti"><summary>Le parole e le fonti <small>2 domande</small></summary><div class="next-grid is-compact"><a href="/vocabolario"><span>Vocabolario</span><h3>Che cosa vuol dire?</h3></a><a href="/catalogo"><span>Fonti dei dati</span><h3>Da dove vengono i numeri?</h3></a></div></details>
+        </section>
       </section>
     </main>
 
@@ -108,7 +103,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=346" }));
     </script>
     <!-- caricatore:fine -->
   </body>

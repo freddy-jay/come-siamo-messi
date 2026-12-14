@@ -79,8 +79,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /analisi (non pubblicata) chiede home.js e analyses.js e somma i due margini, anche se analyses.js
   // e budget.js arrivano una volta sola: lì il tetto è più largo del 3%, e va bene così.
   "/app/home.js": 28 * KB,
-  // La home A2 (28 ottobre 2026): home-page.js con home-model.js, budget-items.js, answer-bars.js e
-  // series-break.js, 6,1 KB; il conto dello Stato di prima (app/home.js) resta solo su /analisi.
+  // La home A2 (28 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026): home-page.js con
+  // home-model.js, budget-items.js, answer-bars.js, unit-grid.js, treemap.js, reveal.js e series-break.js;
+  // il conto dello Stato di prima (app/home.js) resta solo su /analisi.
   "/home-page.js": 7 * KB,
   // /disuguaglianza sul modello A2 (29 ottobre 2026): inequality-page.js con inequality-model.js,
   // europe-model.js (l'elenco dei 27 paesi), come-va-model.js, chart-frame.js e answer-bars.js, 10,5 KB
@@ -89,9 +90,9 @@ const PAGE_MODULE_ALLOWANCE: Readonly<Record<string, number>> = {
   // /pensioni sul modello A2 (29 ottobre 2026): pensions-page.js con pensions-model.js, chart-frame.js
   // e answer-bars.js, 8,7 KB (prima app/pensions-workers.js con pensions.js, tetto 16 KB).
   "/pensions-page.js": 9 * KB,
-  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026): euro-journey-page.js con euro-journey-model.js,
-  // answer-bars.js e chart-frame.js, 7,7 KB (prima euro-journey.js con il modello e i grafici dei dettagli,
-  // tetto 14 KB).
+  // /viaggio-di-un-euro sul modello A2 (29 ottobre 2026) e poi su «Il dato parla da sé» (14 dicembre 2026):
+  // euro-journey-page.js con euro-journey-model.js, answer-bars.js, treemap.js e reveal.js
+  // (prima euro-journey.js con il modello e i grafici dei dettagli, tetto 14 KB).
   "/euro-journey-page.js": 8 * KB,
   "/europe.js": 14 * KB,
   // /europa sul modello A2 (29 ottobre 2026): europe-page.js con europe-page-model.js, europe-lead.js e

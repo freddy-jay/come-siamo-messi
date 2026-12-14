@@ -1,9 +1,11 @@
-// /disuguaglianza sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/inequality-model.ts, e i dettagli si aprono da soli (<details>).
-// Qui resta quello che ha bisogno del browser: i quattro grafici a linee (il rapporto S80/S20 e le medie
-// stimate dei due quinti estremi, il rischio di povertà e la soglia in euro), le sei tabelle dei
-// dettagli e la riscrittura delle frasi dallo snapshot arrivato. I valori sono di Eurostat (EU-SILC);
-// posizioni, variazioni e medie stimate sono calcoli del portale, e la pagina lo dice dove li mostra.
+// /disuguaglianza sul modello A2, nella direzione di «Il dato parla da sé». Quasi tutto è già
+// nell'HTML: frasi, cifre, quadrati e fasce li scrive scripts/build-leads.ts da
+// src/site/inequality-model.ts, e i dettagli si aprono da soli (<details>). Qui resta quello che ha
+// bisogno del browser: la linea della seconda domanda (il rapporto S80/S20, Italia e UE, da zero), i due
+// grafici nei dettagli della quarta (il rischio di povertà e la soglia in euro), le sei tabelle dei
+// dettagli, la riscrittura delle frasi dallo snapshot arrivato e l'entrata dei disegni allo scorrimento
+// (src/site/reveal.ts). I valori sono di Eurostat (EU-SILC); posizioni e medie stimate sono calcoli del
+// portale, e la pagina lo dice nei dettagli.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge, fittedChart, lineKey } from "./chart-frame.ts";
@@ -23,6 +25,8 @@ import {
 } from "./chart-theme.ts";
 import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
 import {
+  inequalityClasses,
+  inequalityHeights,
   inequalityPanels,
   inequalityTables,
   inequalityTexts,
@@ -32,26 +36,21 @@ import {
   type InequalityPanel,
   type InequalityTable
 } from "./inequality-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { siteTheme, type Theme } from "./theme.ts";
 import type { InequalitySnapshot, PlaygroundController } from "./types.ts";
 
-// Le scritte e le larghezze riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dice lo snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
+// funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: InequalitySnapshot): void {
-  const texts = inequalityTexts(t, LOCALE_TAG, data);
-  const widths = inequalityWidths(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({
+    texts: inequalityTexts(t, LOCALE_TAG, data),
+    widths: inequalityWidths(data),
+    heights: inequalityHeights(data),
+    classes: inequalityClasses(data)
+  });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -96,7 +95,7 @@ function renderTables(data: InequalitySnapshot): void {
 }
 
 // Una linea del grafico con il suo nome e il suo ruolo: la risposta piena in primario, il termine di
-// confronto (l'UE-27, il quinto più ricco) in grigio tratteggiato, ognuna con il nome in fondo.
+// confronto (l'UE) in grigio tratteggiato, ognuna con il nome in fondo.
 interface PanelLine {
   readonly line: InequalityLine;
   readonly name: string;
@@ -108,9 +107,10 @@ interface PanelSpec {
   readonly panel: InequalityPanel;
   readonly lines: readonly PanelLine[];
   readonly axis: ValueAxisFormat;
-  // L'anno sull'asse e nel riquadro: «2025» o «redditi 2024».
-  readonly yearLabel: (year: number) => string;
   readonly zeroBased: boolean;
+  // I nomi in fondo alle linee anche sul telefono: «Italia» e «UE» sono corti e ci stanno, e una
+  // legenda sopra il grafico costringe a guardare due volte.
+  readonly namesAtEnd: boolean;
 }
 
 // La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
@@ -152,9 +152,8 @@ function lineSeries(theme: Theme, spec: PanelLine, named: boolean): readonly ECh
   }));
 }
 
-// Un grafico: le linee anno per anno, con i nomi in fondo alle linee. Su una tela più stretta di
-// --chart-narrow i nomi («Quinto più ricco») si prendevano metà del disegno: lì vanno nella legenda HTML
-// sopra il grafico (endNames, lineKey). Un anno senza dato è un buco: la linea dell'UE-27 comincia dove
+// Un grafico: le linee per anno del reddito, con i nomi in fondo alle linee. Su una tela più stretta di
+// --chart-narrow i nomi vanno nella legenda HTML sopra il grafico (endNames, lineKey). Un anno senza dato è un buco: la linea dell'UE comincia dove
 // comincia il suo dato, non sale da zero.
 function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void {
   const instance = fittedChart(node, redraw);
@@ -169,7 +168,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
   const years = spec.panel.years;
   const last = years.length - 1;
   const names = spec.lines.map(item => item.name);
-  const inKey = endNames(theme, names, instance.getWidth()).inKey;
+  const inKey = !spec.namesAtEnd && endNames(theme, names, instance.getWidth()).inKey;
   const right = endLabelRoom(inKey ? [] : names);
   lineKey(node, inKey ? spec.lines.map(item => ({ name: item.name, reference: !item.focus })) : []);
   const plot = {
@@ -197,11 +196,11 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
             return `${escapeHtml(item.name)}: <b>${escapeHtml(value == null ? t`dato non disponibile` : spec.axis.value(value))}</b>`;
           });
           const year = years[index];
-          return `<b>${escapeHtml(year === undefined ? "" : spec.yearLabel(year))}</b><br>${rows.join("<br>")}`;
+          return `<b>${escapeHtml(year === undefined ? "" : String(year))}</b><br>${rows.join("<br>")}`;
         }
       },
       xAxis: {
-        ...timeAxisName(theme, spec.id === "inequality-estimates-chart" ? t`Anno del reddito` : t`Anno d’indagine`),
+        ...timeAxisName(theme, t`Anno`),
         type: "category",
         data: years.map(String),
         boundaryGap: false,
@@ -225,42 +224,33 @@ function panelSpecs(data: InequalitySnapshot): readonly PanelSpec[] {
   const panels = inequalityPanels(data);
   const named = (panel: InequalityPanel, names: readonly string[], focus: readonly boolean[]): readonly PanelLine[] =>
     panel.lines.map((line, index) => ({ line, name: names[index] ?? line.id, focus: focus[index] ?? false }));
-  const survey = (year: number): string => t`indagine ${year}`;
-  const ratioAxis: ValueAxisFormat = { unit: t`rapporto`, tick: value => words.tick.format(value), value: value => words.two.format(value) };
+  const ratioAxis: ValueAxisFormat = { unit: "€", tick: value => words.tick.format(value), value: value => words.ratio(value) };
   const percentAxis: ValueAxisFormat = { unit: "%", tick: value => words.tick.format(value), value: value => words.percent(value) };
   const euroAxis: ValueAxisFormat = { unit: "€", tick: value => words.euros.format(value), value: value => words.money(value) };
   return [
     {
       id: "inequality-ratio-chart",
       panel: panels.ratio,
-      lines: named(panels.ratio, [t`Italia`, t`UE-27`], [true, false]),
+      lines: named(panels.ratio, [t`Italia`, t`UE`], [true, false]),
       axis: ratioAxis,
-      yearLabel: survey,
-      zeroBased: false
-    },
-    {
-      id: "inequality-estimates-chart",
-      panel: panels.estimates,
-      lines: named(panels.estimates, [t`Quinto più povero`, t`Quinto più ricco`], [true, false]),
-      axis: euroAxis,
-      yearLabel: year => t`redditi ${year}`,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: true
     },
     {
       id: "inequality-poverty-chart",
       panel: panels.poverty,
-      lines: named(panels.poverty, [t`Italia`, t`UE-27`], [true, false]),
+      lines: named(panels.poverty, [t`Italia`, t`UE`], [true, false]),
       axis: percentAxis,
-      yearLabel: survey,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: false
     },
     {
       id: "inequality-threshold-chart",
       panel: panels.threshold,
       lines: named(panels.threshold, [t`Persona sola`], [true]),
       axis: euroAxis,
-      yearLabel: survey,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: false
     }
   ];
 }
@@ -294,6 +284,7 @@ export function createInequalityController(data: InequalitySnapshot): Playground
       renderCharts(data);
     },
     bind() {
+      bindReveals(document);
       document.getElementById("poverty-history")?.addEventListener("toggle", () => {
         renderCharts(data);
       });

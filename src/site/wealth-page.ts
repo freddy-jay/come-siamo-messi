@@ -1,30 +1,31 @@
-// /ricchezza sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/wealth-model.ts, e i dettagli si aprono da soli (<details>). Qui resta
-// quello che ha bisogno del browser: il grafico della seconda domanda (la mediana dal 2010), la cui
-// risposta segue l'anno scelto sulla linea; le tabelle dei dettagli; la ricerca dell'intervallo fra le
-// soglie pubblicate. Tutte le cifre sono come pubblicate dalla Banca d'Italia, in euro correnti: la
-// pagina affianca la rivalutazione con l’indice annuo ISTAT, entro gli anni disponibili.
+// /ricchezza su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, altezze e classi le
+// scrive scripts/build-leads.ts da src/site/wealth-model.ts, e i dettagli si aprono da soli (<details>).
+// Qui resta quello che ha bisogno del browser: la linea della seconda domanda (la cifra a metà delle
+// famiglie dal 2010, come pubblicata, con l'anno che si sceglie), le tabelle dei dettagli, i disegni che
+// entrano quando arrivano sullo schermo e la ricerca dell'intervallo fra le soglie pubblicate, che colora
+// i quadratini della fila delle 100 famiglie.
 //
 // La ricerca dice fra quali soglie cade il patrimonio scritto, mai una posizione dentro l'intervallo.
 // L'importo resta nella pagina: non va nell'indirizzo, non si salva e non parte verso nessun server.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
-import { moneyAxis } from "./app/format.ts";
+import { plainAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
 import { parseIncomeInput } from "./income-classes.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
 import {
-  realHistory,
-  wealthRealTexts,
   historySeries,
   placementText,
+  wealthHeights,
+  wealthRealTexts,
   wealthTables,
   wealthTexts,
-  wealthClasses,
-  wealthWidths,
+  type PlacementSegment,
   type WealthTable
 } from "./wealth-model.ts";
 
@@ -37,28 +38,16 @@ interface WealthState {
   year: number | null;
 }
 
-// Le scritte e le barre riscritte dallo snapshot arrivato e dall'anno scelto, con le stesse funzioni di
+// Le scritte e i disegni riscritti dallo snapshot arrivato e dall'anno scelto, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03).
 function renderTexts(data: WealthSnapshot, year: number | null, inflation: InflationSnapshot | null): void {
-  const texts = { ...wealthTexts(t, LOCALE_TAG, data, year), ...wealthRealTexts(t, LOCALE_TAG, data, inflation) };
-  const widths = wealthWidths(data);
-  const classes = wealthClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const value = classes?.[node.dataset["leadClass"] ?? ""];
-    if (value !== undefined) node.className = value;
-  }
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  const texts = wealthTexts(t, LOCALE_TAG, data, year);
+  if (texts === null) return;
+  writeLeads({
+    texts: { ...texts, ...wealthRealTexts(t, LOCALE_TAG, data, inflation) },
+    heights: wealthHeights(data) ?? {}
+  });
 }
 
 // Una tabella dei dettagli, come su /regioni: la prima colonna nomina la riga, le altre sono le cifre; la
@@ -72,13 +61,22 @@ function tableMarkup(table: WealthTable): string {
   return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
-function renderTables(data: WealthSnapshot): void {
-  const tables = wealthTables(t, LOCALE_TAG, data);
+function renderTables(data: WealthSnapshot, inflation: InflationSnapshot | null): void {
+  const tables = wealthTables(t, LOCALE_TAG, data, inflation);
   if (tables === null) return;
   for (const node of document.querySelectorAll("[data-wealth-table]")) {
     if (!(node instanceof HTMLElement)) continue;
     const kind = node.dataset["wealthTable"];
-    const table = kind === "median" ? tables.median : kind === "shares" ? tables.shares : kind === "thresholds" ? tables.thresholds : null;
+    const table =
+      kind === "median"
+        ? tables.median
+        : kind === "history"
+          ? tables.history
+          : kind === "shares"
+            ? tables.shares
+            : kind === "thresholds"
+              ? tables.thresholds
+              : null;
     if (table === null) continue;
     node.innerHTML = tableMarkup(table);
     // Una tabella più larga del telefono scorre nel suo riquadro, e il bordo destro sfuma finché c'è
@@ -95,9 +93,11 @@ function writeYear(year: number, last: number | undefined): void {
   window.history.replaceState(window.history.state, "", url);
 }
 
-// Il grafico della seconda domanda: la mediana anno per anno, sulla linea del sito con «Tutti gli anni»,
-// «Confronta due anni» e la tabella dei valori nei dettagli del suo riquadro (ctx.cardDetails). Scegliere
-// un anno cambia anche la risposta sopra il grafico.
+// Il grafico della seconda domanda: la cifra a metà delle famiglie, anno per anno, da zero, come
+// pubblicata, sulla linea del sito con «Tutti gli anni», «Confronta due anni» e la tabella dei valori nei
+// dettagli del suo riquadro (ctx.cardDetails). Scegliere un anno cambia anche la risposta sopra il
+// grafico. La stessa serie tolti gli aumenti dei prezzi è una colonna della tabella dei dettagli della
+// scheda, non una seconda linea.
 function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState, inflation: InflationSnapshot | null): void {
   const chart = document.getElementById("wealth-history-chart");
   if (!chart) return;
@@ -105,7 +105,6 @@ function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState
   const details = panel?.querySelector(":scope > .card-details > .card-details-body");
   if (panel && details instanceof HTMLElement) ctx.cardDetails.set(panel, details);
   const points = historySeries(data);
-  const real = realHistory(data, inflation);
   const years = points.flatMap(point => (point.value === null ? [] : [point.year]));
   const last = years.at(-1);
   const selected = state.year !== null && years.includes(state.year) ? state.year : (last ?? null);
@@ -120,21 +119,48 @@ function renderHistory(ctx: AppContext, data: WealthSnapshot, state: WealthState
     },
     formatValue: figure,
     tableFormat: figure,
-    axis: moneyAxis([...points, ...(real?.points ?? [])].map(point => point.value)),
-    seriesName: t`Euro dell’anno`,
-    ...(real === null
-      ? {}
-      : {
-          reference: { name: t`Euro del ${real.baseYear}`, points: real.points, missingNote: () => t`Indice annuo dei prezzi non disponibile per questo anno.` }
-        }),
-    ariaTitle: t`Patrimonio netto mediano per famiglia, anno per anno`,
-    valueLabel: t`Mediana`,
+    // In euro interi, come nella risposta sopra il grafico: la stessa cifra non si legge in due modi.
+    axis: plainAxis(t`€`, 1, integer),
+    ariaTitle: t`La cifra sotto cui sta metà delle famiglie, anno per anno`,
+    valueLabel: t`Metà delle famiglie aveva fino a`,
     missingNote: () => t`mediana non pubblicata dalla Banca d’Italia per quell’anno`,
     anatomy: true,
     zeroBased: true
   });
   const box = panel?.querySelector(":scope > .card-details .card-table");
   if (box instanceof HTMLElement) bindScrollEdge(box);
+}
+
+// I quadratini della fila delle 100 famiglie che contengono l'intervallo scritto: da `first` a `last`
+// compresi, contati da 1. Senza intervallo restano tutti grigi.
+function lightCells(cells: readonly [number, number] | null): void {
+  document.querySelectorAll("#wealth-line .rank-cell").forEach((cell, index) => {
+    cell.classList.toggle("is-answer", cells !== null && index + 1 >= cells[0] && index + 1 <= cells[1]);
+  });
+}
+
+// Le classi dei tratti scritte per intero, così il test del foglio di stile le trova nel modulo.
+function splitClass(kind: PlacementSegment["kind"]): string {
+  switch (kind) {
+    case "less":
+      return "rank-split is-less";
+    case "band":
+      return "rank-split is-band";
+    case "more":
+      return "rank-split is-more";
+  }
+}
+
+// Sotto la fila, i tratti con le loro famiglie: quante hanno meno, quante stanno nell'intervallo
+// scritto, quante hanno di più, ognuno largo quanto le sue famiglie su 100. Senza importo la riga sparisce.
+function writeSegments(segments: readonly PlacementSegment[]): void {
+  const node = document.getElementById("wealth-line-split");
+  if (!(node instanceof HTMLElement)) return;
+  node.hidden = segments.length === 0;
+  node.style.gridTemplateColumns = segments.map(segment => `${String(segment.count)}fr`).join(" ");
+  node.innerHTML = segments
+    .map(segment => `<span class="${splitClass(segment.kind)}"><b>${String(segment.count)}</b> ${escapeHtml(segment.label)}</span>`)
+    .join("");
 }
 
 // La ricerca dell'intervallo. Campo vuoto: un invito, nessun calcolo. Testo che non è un importo: una
@@ -151,16 +177,27 @@ function bindSearch(data: WealthSnapshot): void {
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il patrimonio netto della tua famiglia, anche zero o negativo, per vedere fra quali soglie pubblicate cade.`)}</p>`;
+        lightCells(null);
+        writeSegments([]);
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 150.000 oppure −5.000.`)}</p>`;
+        lightCells(null);
+        writeSegments([]);
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 150000 oppure −5000.`
+        )}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
         if (result === null) return;
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
-          .map(line => `<li>${escapeHtml(line)}</li>`)
+        lightCells(result.cells);
+        writeSegments(result.segments);
+        // La riga sotto il titolo comincia con il quadratino colorato: dice che cosa sono quelli accesi nella fila.
+        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines is-keyed">${result.lines
+          .map(line => `<li><span class="rank-swatch is-answer" aria-hidden="true"></span> ${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;
       }
@@ -203,21 +240,22 @@ function askedYear(data: WealthSnapshot): number | null {
 export function createWealthController(ctx: AppContext, data: WealthSnapshot, inflation: InflationSnapshot | null = null): PlaygroundController {
   const state: WealthState = { year: askedYear(data) };
   let tablesWritten = false;
-  let searchBound = false;
+  let bound = false;
   return {
     render() {
       renderTexts(data, state.year, inflation);
       // Le tabelle non dipendono dal tema: si scrivono una volta, così chi le ha fatte scorrere resta dov'era.
       if (!tablesWritten) {
-        renderTables(data);
+        renderTables(data, inflation);
         tablesWritten = true;
       }
       renderHistory(ctx, data, state, inflation);
     },
     bind() {
-      if (searchBound) return;
+      if (bound) return;
+      bindReveals(document);
       bindSearch(data);
-      searchBound = true;
+      bound = true;
     }
   };
 }

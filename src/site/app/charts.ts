@@ -47,7 +47,7 @@ import { inflationCoverageNote, realFactor, samePriceBasis } from "./inflation.t
 import { drawWhenEchartsArrives, echartsLibrary } from "../echarts.ts";
 import { bindScrollEdge, lineKey } from "../chart-frame.ts";
 import { appendYearControls, createYearControls, detailsTools, mountYearControls } from "./chart-controls.ts";
-import { readChartCompare, writeChartCompare } from "./chart-state.ts";
+import { readChartCompare, readChartYear, writeChartCompare, writeChartYear } from "./chart-state.ts";
 import type { ChartNote } from "../chart-notes.ts";
 import type {
   EChartsAxisTooltipParams,
@@ -96,6 +96,9 @@ export interface TimeLineOptions {
   readonly dark?: boolean | undefined;
   readonly money?: boolean | undefined;
   readonly share?: boolean | undefined;
+  // Una quota detta in euro ogni 100 euro (il debito ogni 100 euro di PIL): il confronto fra due anni
+  // scrive la differenza con formatValue, nella stessa unità della linea, e non in «punti».
+  readonly perHundred?: boolean | undefined;
   readonly breakLabel?: string | undefined;
   // L'anatomia condivisa delle schede: la fila degli anni con «Confronta due anni» sopra la tela,
   // e il confronto scritto nell'URL (?da.<chiave>=, ?a.<chiave>=) così un link lo riapre. Oggi
@@ -141,6 +144,7 @@ export interface CompareSummaryOptions {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly perHundred: boolean;
   readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
 }
@@ -155,6 +159,7 @@ interface TimeLineBinding {
   readonly formatValue: (value: number) => string;
   readonly money: boolean;
   readonly share: boolean;
+  readonly perHundred: boolean;
   readonly index: boolean;
   readonly missingNote: ((year: number) => string) | null;
   readonly dark: boolean;
@@ -238,7 +243,7 @@ function compareSummary(
   points: readonly TimeLinePoint[],
   fromIndex: number,
   toIndex: number,
-  { formatValue, money, share, index, missingNote }: CompareSummaryOptions
+  { formatValue, money, share, perHundred, index, missingNote }: CompareSummaryOptions
 ): string | null {
   const [start, end] = fromIndex <= toIndex ? [points[fromIndex], points[toIndex]] : [points[toIndex], points[fromIndex]];
   if (!start || !end) return null;
@@ -263,6 +268,13 @@ function compareSummary(
     return (
       `<b>${start.year} → ${end.year}</b><span>${escapeHtml(t`${sign}${decimalFormatter.format(delta)}\u00a0punti`)}</span>` +
       `<small>${t`L’indice passa da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}: la differenza è in punti dell’indice, calcolo del portale.`}</small>`
+    );
+  }
+  if (share && perHundred) {
+    return (
+      `<b>${start.year} → ${end.year}</b><span>${escapeHtml(`${sign}${formatValue(delta)}`)}</span>` +
+      `<small>${t`Da ${escapeHtml(formatValue(start.value))} a ${escapeHtml(formatValue(end.value))}, ogni 100\u00a0euro prodotti dal paese: la differenza è un calcolo del portale.`}</small>` +
+      projectedNote
     );
   }
   if (share) {
@@ -397,6 +409,7 @@ export function renderEchartsTimeLine(
     dark = false,
     money = false,
     share = false,
+    perHundred = false,
     breakLabel = t`interruzione di serie`,
     anatomy = false,
     missingNote = null,
@@ -437,7 +450,7 @@ export function renderEchartsTimeLine(
   // Cambiando misura o scena la serie non è più la stessa: un confronto ereditato
   // punterebbe ad anni che non ci sono più.
   const signature = years.join(",");
-  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, index, missingNote, dark };
+  const binding: TimeLineBinding = { years, selectedYear, onSelectYear, points, formatValue, money, share, perHundred, index, missingNote, dark };
   // La serie di contesto sugli anni della serie principale: un anno che non ha resta un buco.
   const referenceValue = (year: number): number | null => {
     const value = reference?.points.find(point => point.year === year)?.value;
@@ -479,7 +492,19 @@ export function renderEchartsTimeLine(
     namesInKey,
     redraw: () => undefined
   };
-  if (!existing) ctx.chartTimeLines.set(container, chartState);
+  if (!existing) {
+    ctx.chartTimeLines.set(container, chartState);
+    // Un link (o il cambio di lingua) con ?anno.<chiave>= riapre l'anno scelto: la pagina si è appena
+    // disegnata sull'ultimo anno, e la scelta le arriva come un tocco del lettore, dopo questo disegno.
+    // Il parametro resta nell'indirizzo, così ricaricare la pagina o copiarne l'indirizzo riapre lo
+    // stesso anno (revisione del 14 dicembre 2026: prima si consumava all'arrivo e la pagina tradotta,
+    // ricaricata, tornava all'ultimo anno). Un tocco o un tasto lo riscrivono subito (qui sotto).
+    const asked = key && onSelectYear ? readChartYear(new URLSearchParams(window.location.search), key, years) : null;
+    if (asked !== null && asked !== selectedYear)
+      queueMicrotask(() => {
+        chartState.binding.onSelectYear?.(asked);
+      });
+  }
   chartState.namesInKey = namesInKey;
   chartState.redraw = () => {
     renderEchartsTimeLine(ctx, container, points, selectedYear, options);
@@ -534,7 +559,8 @@ export function renderEchartsTimeLine(
           [noteIndex, noteValue],
           palette.line,
           annotation.text,
-          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) }
+          zeroBased ? { kind: "below", at: noteValue / 2, align: noteAlign(notePosition) } : { kind: "side", side: noteSide(notePosition) },
+          dark
         )
       : null;
   const markLines: readonly (EChartsMarkLineItem | EChartsMarkLineSegment)[] = [...breakLines, ...(notes?.leader ? [notes.leader] : [])];
@@ -630,12 +656,19 @@ export function renderEchartsTimeLine(
     return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
   };
   // Il primo valore della serie scritto sulla linea, sotto il suo punto (che non si disegna); sopra,
-  // quando sotto non c'è posto prima degli anni. Non c'è quando il punto scelto è proprio quello.
+  // quando sotto non c'è posto prima degli anni, e quando la linea scende subito dopo il primo punto e
+  // sotto passerebbe sulla cifra (il «76,6» della home), sempre che sopra non ci sia l'unità dell'asse.
+  // Non c'è quando il punto scelto è proprio quello.
   const firstMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => isFiniteValue(item.value));
     const value = points[index]?.value;
     if (index < 0 || !isFiniteValue(value) || points[index]?.year === selectedYear) return [];
-    const above = plotHeight > 0 && plotHeight - at(index, value)[1] < theme.chart.labelBelow + theme.chart.labelGap;
+    const [, y] = at(index, value);
+    const next = points[index + 1]?.value;
+    const falls = isFiniteValue(next) && next < value;
+    const unit = unitBox(theme, scale, axis, { width: plotWidth, height: plotHeight });
+    const onUnit = unit !== null && y - theme.chart.labelAbove - theme.chart.fontSize < unit.bottom && y > unit.top;
+    const above = plotHeight > 0 && (plotHeight - y < theme.chart.labelBelow + theme.chart.labelGap || (falls && !onUnit));
     return [{ coord: [index, value], symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, axis.value(value), dark, "left", above) }];
   };
   const markAreas = (): EChartsMarkArea | undefined => {
@@ -835,6 +868,18 @@ export function renderEchartsTimeLine(
   renderCompare(false);
   if (!chartState.bound) {
     chartState.bound = true;
+    // Prima di un cambio di lingua, di Condividi o dopo un tocco la pagina chiede alle schede di
+    // scrivere il loro stato: il grafico scrive l'anno che mostra (readChartYear, qui sopra, lo rilegge).
+    if (chartState.key && onSelectYear)
+      document.addEventListener("capturepagestate", () => {
+        if (!container.isConnected) return;
+        const meta = chartState.binding;
+        const url = new URL(window.location.href);
+        // Una pagina che scrive già l'anno col suo ?anno= (/ricchezza) non lo ritrova ripetuto.
+        const own = url.searchParams.get("anno") === String(meta.selectedYear);
+        writeChartYear(url.searchParams, chartState.key, meta.years, own ? null : meta.selectedYear);
+        if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+      });
     // Trascinando da un punto all'altro si confrontano due anni; mentre il dito o il mouse
     // sono giù la selezione dell'anno resta ferma, altrimenti il grafico farebbe due cose
     // insieme e l'anno finirebbe sempre sull'estremo del trascinamento.

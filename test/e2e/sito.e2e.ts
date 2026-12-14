@@ -275,8 +275,7 @@ const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[
   // La storia sta nella scheda sempre scura; gli interessi seguono invece il tema della pagina.
   { path: "/debito-pubblico", scope: "#debt-interest-pa" },
   { path: "/lavoro", scope: "#labour-total-chart" },
-  { path: "/regioni", scope: "#regions-history-chart" },
-  { path: "/europa", scope: "#europe-history-chart" }
+  { path: "/regioni", scope: "#regions-history-chart" }
 ];
 
 for (const chart of THEMED_CHARTS) {
@@ -508,20 +507,21 @@ check(run, "SITO-13", "/lavoro: la tabella dei valori aperta resta aperta dopo u
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
-// /crescita (modello A2): la scelta del lettore è l'elenco dei 27 paesi aperto, un <details> che il
-// cambio di tema non tocca (si ridisegna solo il grafico).
-check(run, "SITO-13", "/crescita: l'elenco dei 27 paesi aperto resta aperto dopo un cambio di tema", async ({ open }) => {
+// /crescita: la scelta del lettore è «I valori, trimestre per trimestre» aperto, un <details> che il
+// cambio di tema non tocca (la pagina non ha grafici da ridisegnare).
+check(run, "SITO-13", "/crescita: «I valori, trimestre per trimestre» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/crescita", { ...sizeFor(1280) });
-  await page.locator("#paesi-tutti > summary").click();
+  const details = page.locator("#recupero-2008 details.card-details", { has: page.locator('[data-growth-table="recovery"]') });
+  await details.locator("> summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
-  assert.equal(await page.locator("#paesi-tutti").evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "l'elenco resta aperto");
+  assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
 });
 
 check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/europa", { ...sizeFor(1280) });
-  const details = page.locator("#storia .chart-panel > details.card-details");
-  await details.locator("> summary").click();
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-europe-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
@@ -529,8 +529,8 @@ check(run, "SITO-13", "/europa: «I valori, anno per anno» aperto resta aperto 
 
 check(run, "SITO-13", "/pressione-fiscale: «I valori, anno per anno» aperto resta aperto dopo un cambio di tema", async ({ open }) => {
   const page = await open("/pressione-fiscale", { ...sizeFor(1280) });
-  const details = page.locator("#storia .chart-panel > details.card-details");
-  await details.locator("> summary").click();
+  const details = page.locator("#storia details.card-details", { has: page.locator('[data-tax-table="history"]') });
+  await details.locator(":scope > summary").click();
   await pressThemeToggle(page);
   await waitForData(page);
   assert.equal(await details.evaluate(node => node instanceof HTMLDetailsElement && node.open), true, "la tabella resta aperta");
@@ -660,6 +660,134 @@ check(run, "SITO-17", "/ricchezza: l'anno scelto nella seconda domanda arriva su
   assert.equal(await answerYearOf(page.locator("#storia")), "2022", "e la cifra grande della pagina inglese è quella del 2022");
   const scrollY = await page.evaluate(() => window.scrollY);
   assert.ok(scrollY < 200, `la pagina inglese resta sul titolo (scrollY ${scrollY})`);
+});
+
+// SITO-93: l'anno scelto su una linea nel tempo arriva sulla pagina dell'altra lingua anche dove la pagina
+// non lo scrive da sé (revisione del 14 dicembre 2026: home, debito, regioni e previsto tornavano all'ultimo
+// anno). Lo porta il grafico, con ?anno.<chiave>= (src/site/app/charts.ts), che resta nell'indirizzo:
+// ricaricare la pagina inglese o aprirne l'indirizzo copiato riapre lo stesso anno.
+for (const entry of [
+  { path: "/", card: "#sempre-cosi" },
+  { path: "/debito-pubblico", card: "#sempre-cosi" },
+  { path: "/regioni", card: "#storia" },
+  { path: "/previsto-e-speso", card: "#storia" }
+] as const) {
+  check(run, "SITO-93", `${entry.path}: l'anno scelto sulla linea arriva sulla pagina inglese`, async ({ open }) => {
+    const page = await open(entry.path, { ...sizeFor(1280) });
+    const slider = page.locator(`${entry.card} [role="slider"]`).first();
+    await slider.scrollIntoViewIfNeeded();
+    await settle(page);
+    const last = Number(await slider.getAttribute("aria-valuemax"));
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await settle(page);
+    const picked = Number(await slider.getAttribute("aria-valuenow"));
+    assert.ok(picked < last, `si è scelto un anno prima dell'ultimo (${picked} su ${last})`);
+    await page.locator('.lang-toggle a[hreflang="en"]').click();
+    await page.waitForURL(url => url.pathname === localizedPath(entry.path, "en") || url.pathname === "/en/");
+    await waitForData(page);
+    const english = page.locator(`${entry.card} [role="slider"]`).first();
+    await english.scrollIntoViewIfNeeded();
+    await settle(page);
+    assert.equal(Number(await english.getAttribute("aria-valuenow")), picked, "la pagina inglese ha lo stesso anno");
+    const address = new URL(page.url());
+    assert.deepEqual(
+      [...address.searchParams.entries()].filter(([key]) => key.startsWith("anno.")).map(([, value]) => value),
+      [String(picked)],
+      `l'anno resta nell'indirizzo della pagina inglese: ${address.href}`
+    );
+    const yearAfter = async (target: Page, where: string): Promise<void> => {
+      await waitForData(target);
+      const slider = target.locator(`${entry.card} [role="slider"]`).first();
+      await slider.scrollIntoViewIfNeeded();
+      await settle(target);
+      assert.equal(Number(await slider.getAttribute("aria-valuenow")), picked, where);
+    };
+    await page.reload();
+    await yearAfter(page, "ricaricata, la pagina inglese ha ancora lo stesso anno");
+    await yearAfter(await open(`${address.pathname}${address.search}`, { ...sizeFor(1280) }), "l'indirizzo copiato riapre lo stesso anno");
+  });
+}
+
+// SITO-99: il territorio scelto e l'anno della sua linea passano all'altra lingua e restano dopo una
+// ricarica e in un indirizzo copiato; gli importi scritti nei tre campi personali non entrano mai
+// nell'indirizzo, in nessuna delle due lingue (revisione del 14 dicembre 2026).
+check(run, "SITO-99", "/regioni: territorio e anno passano all'inglese e restano ricaricando e copiando l'indirizzo", async ({ open }) => {
+  const page = await open("/regioni", { ...sizeFor(1280) });
+  await page.locator("#regions-territory").selectOption("15");
+  await settle(page);
+  const slider = page.locator('#storia [role="slider"]').first();
+  await slider.scrollIntoViewIfNeeded();
+  await settle(page);
+  await slider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await settle(page);
+  const picked = Number(await slider.getAttribute("aria-valuenow"));
+  assert.ok(picked < Number(await slider.getAttribute("aria-valuemax")), "si è scelto un anno prima dell'ultimo");
+  await page.locator('.lang-toggle a[hreflang="en"]').click();
+  await page.waitForURL(url => url.pathname === "/en/regioni");
+  const same = async (target: Page, where: string): Promise<void> => {
+    await waitForData(target);
+    assert.equal(await target.locator("#regions-territory").inputValue(), "15", `${where}: il territorio`);
+    assert.match(await target.locator('[data-lead="regions-territory-label"]').innerText(), /^Campania/, `${where}: la risposta`);
+    const line = target.locator('#storia [role="slider"]').first();
+    await line.scrollIntoViewIfNeeded();
+    await settle(target);
+    assert.equal(Number(await line.getAttribute("aria-valuenow")), picked, `${where}: l'anno`);
+  };
+  await same(page, "pagina inglese");
+  const address = new URL(page.url());
+  assert.equal(address.searchParams.get("regione"), "15", `l'indirizzo: ${address.href}`);
+  await page.reload();
+  await same(page, "pagina inglese ricaricata");
+  await same(await open(`${address.pathname}${address.search}`, { ...sizeFor(1280) }), "indirizzo copiato");
+});
+
+for (const form of [
+  { path: "/redditi", field: "#income-amount", amount: "43000" },
+  { path: "/le-mie-tasse", field: "#tax-search-amount", amount: "43000" },
+  { path: "/ricchezza", field: "#wealth-amount", amount: "150000" }
+] as const) {
+  check(run, "SITO-99", `${form.path}: l'importo scritto non entra nell'indirizzo, neanche cambiando lingua`, async ({ open }) => {
+    const page = await open(form.path, { width: 390, height: 844 });
+    const field = page.locator(form.field);
+    await field.scrollIntoViewIfNeeded();
+    await field.fill(form.amount);
+    await field.press("Enter");
+    await settle(page);
+    const digits = (href: string): boolean => decodeURIComponent(href).replace(/[^\d]/g, "").includes(form.amount);
+    assert.equal(digits(page.url()), false, `l'indirizzo italiano: ${page.url()}`);
+    await page.locator('.lang-toggle a[hreflang="en"]').dispatchEvent("contextmenu");
+    const link = (await page.locator('.lang-toggle a[hreflang="en"]').getAttribute("href")) ?? "";
+    assert.equal(digits(link), false, `il link dell'altra lingua: ${link}`);
+    await page.locator('.lang-toggle a[hreflang="en"]').click();
+    await page.waitForURL(url => url.pathname === localizedPath(form.path, "en"));
+    await waitForData(page);
+    assert.equal(digits(page.url()), false, `l'indirizzo inglese: ${page.url()}`);
+    assert.equal(await page.locator(form.field).inputValue(), "", "il campo inglese parte vuoto");
+  });
+}
+
+// SITO-94: sotto i 992 px l'intestazione riappare scorrendo verso l'alto, quindi si cambia lingua a metà
+// pagina: la pagina inglese si apre sulla domanda che si stava leggendo, non in cima.
+check(run, "SITO-94", "a 390 px, cambiando lingua a metà pagina, la pagina inglese si apre sulla domanda che si stava leggendo", async ({ open }) => {
+  const page = await open("/pensioni", { width: 390, height: 844 });
+  const card = page.locator("#composizione");
+  await card.evaluate(element => {
+    element.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await page.mouse.wheel(0, 200);
+  await settle(page);
+  await page.mouse.wheel(0, -120);
+  await settle(page);
+  await page.locator('.lang-toggle a[hreflang="en"]').click();
+  await page.waitForURL(url => url.pathname === "/en/pensioni");
+  await waitForData(page);
+  assert.equal(new URL(page.url()).hash, "#composizione", `l'indirizzo porta la domanda: ${page.url()}`);
+  const top = await page.locator("#composizione").evaluate(element => element.getBoundingClientRect().top);
+  assert.ok(top >= -2 && top < 200, `la domanda è in cima allo schermo (${Math.round(top)} px)`);
 });
 
 // SITO-18 (?scene= della scheda della distribuzione nel link dell'altra lingua) è ritirato: dal modello A2 di
@@ -862,6 +990,23 @@ for (const group of [
         await toggle.click();
         await page.mouse.click(width - 6, 700);
         assert.equal(await toggle.getAttribute("aria-expanded"), "false", "un clic fuori la chiude");
+        // Da tastiera: Tab oltre l'ultima voce chiude la tendina, e il fuoco resta dove è andato.
+        await toggle.focus();
+        await page.keyboard.press("Enter");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "true", "Invio apre");
+        for (let index = 0; index <= count; index += 1) await page.keyboard.press("Tab");
+        assert.equal(await toggle.getAttribute("aria-expanded"), "false", "uscire col fuoco chiude la tendina");
+        assert.equal(
+          await page.evaluate((id: string) => document.getElementById(id)?.contains(document.activeElement) ?? true, group.id),
+          false,
+          "il fuoco è oltre la tendina"
+        );
+        await page.keyboard.press("Escape");
+        assert.equal(
+          await page.evaluate((id: string) => document.activeElement?.getAttribute("aria-controls") === id, group.id),
+          false,
+          "Esc a tendina chiusa non riporta il fuoco nel menu"
+        );
       }
     }
   );
@@ -883,6 +1028,109 @@ check(run, "SITO-24", "sotto i 992 px scorrendo verso il basso l'intestazione si
     .catch(() => undefined);
   assert.ok((await headerBottom()) > 20, `scorrendo in alto riappare (bordo inferiore a ${await headerBottom()} px)`);
 });
+
+// SITO-97: aprire il menu a metà pagina, dopo essere risaliti quanto basta perché l'hamburger torni.
+// Con <html> bloccato e il corpo a overflow-x: hidden l'intestazione sticky saltava in cima alla pagina,
+// sopra lo schermo, con il pulsante per chiudere, e chiudendo si tornava in cima (14 dicembre 2026, 74
+// casi su 74 a 390 e 820 px). Ogni pagina, al tocco: il pulsante resta nello schermo, il pannello si
+// apre sotto la barra, la pagina non scorre, e chiudendo si resta dove si era.
+for (const width of [390, 820] as const) {
+  for (const entry of SITE_PAGES) {
+    check(run, "SITO-97", `${entry.path} a ${String(width)} px: il menu aperto a metà pagina resta nello schermo e chiudendo si resta lì`, async ({ open }) => {
+      const page = await open(entry.path, { width, height: 844, touch: true });
+      const middle = await page.evaluate(() => Math.round(Math.max(0, document.documentElement.scrollHeight * 0.6 - innerHeight)));
+      await page.evaluate((y: number) => {
+        window.scrollTo({ top: y, behavior: "instant" });
+      }, middle + 300);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(150);
+      await page.mouse.wheel(0, -150);
+      await page
+        .waitForFunction(() => (document.querySelector("header.site-header")?.getBoundingClientRect().bottom ?? 0) > 20, undefined, { timeout: 3000 })
+        .catch(() => undefined);
+      // Lo scorrimento con la rotella è animato: la posizione si legge quando è ferma da cinque fotogrammi.
+      const still = async (): Promise<number> =>
+        page.evaluate(
+          () =>
+            new Promise<number>(resolve => {
+              let last = -1;
+              let same = 0;
+              const tick = (): void => {
+                const y = Math.round(window.scrollY);
+                same = y === last ? same + 1 : 0;
+                last = y;
+                if (same >= 5) resolve(y);
+                else requestAnimationFrame(tick);
+              };
+              tick();
+            })
+        );
+      await page.waitForTimeout(600);
+      const before = await still();
+      const toggle = page.locator(".nav-toggle");
+      await toggle.tap();
+      await page.waitForFunction(() => document.querySelector("#primary-nav")?.classList.contains("open") ?? false);
+      const opened = await page.evaluate(() => {
+        const button = document.querySelector(".nav-toggle")?.getBoundingClientRect();
+        const nav = document.querySelector("#primary-nav")?.getBoundingClientRect();
+        return { top: button?.top ?? -1, bottom: button?.bottom ?? -1, navTop: nav?.top ?? -1, height: innerHeight, y: Math.round(window.scrollY) };
+      });
+      assert.ok(
+        opened.top >= 0 && opened.bottom <= opened.height,
+        `il pulsante per chiudere è nello schermo (da ${String(opened.top)} a ${String(opened.bottom)} px)`
+      );
+      assert.ok(opened.navTop >= opened.bottom - 1 && opened.navTop < opened.height / 2, `il pannello si apre sotto la barra (a ${String(opened.navTop)} px)`);
+      assert.ok(Math.abs(opened.y - before) <= 2, `a menu aperto la pagina resta dov'era (${String(opened.y)} invece di ${String(before)})`);
+      assert.equal(await toggle.getAttribute("aria-label"), "Chiudi il menu");
+      await toggle.tap();
+      await page.waitForFunction(() => !(document.querySelector("#primary-nav")?.classList.contains("open") ?? true));
+      const after = await still();
+      assert.ok(Math.abs(after - before) <= 2, `chiudendo si resta dove si era (${String(after)} invece di ${String(before)})`);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("nav-locked")), false, "la pagina torna a scorrere");
+    });
+  }
+}
+
+// SITO-98: un disegno si vede dal primo pixel che entra nello schermo. Fino al 14 dicembre 2026 un
+// disegno sotto il primo schermo aspettava nascosto (clip-path, opacity 0) finché non si poteva leggere
+// tutto: fermandosi a metà, su /europa domanda 2 con 440 px su 614 si vedevano 19 nomi e nessuna
+// barra, su /debito-pubblico domanda 2 un grafico vuoto con 210 px su 240. A ogni fermata dello
+// scorrimento, ogni segno dei disegni che toccano lo schermo è visibile: nessun ritaglio e nessuna
+// opacità a zero, movimento o no.
+for (const entry of SITE_PAGES) {
+  check(run, "SITO-98", `${entry.path} a 390 px: a ogni fermata dello scorrimento i disegni in vista mostrano i loro dati`, async ({ open }) => {
+    const page = await open(entry.path, { width: 390, height: 844, reducedMotion: "no-preference" });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const hidden: string[] = [];
+    for (let y = 0; y < height; y += 300) {
+      await page.evaluate((top: number) => {
+        window.scrollTo({ top, behavior: "instant" });
+      }, y);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const found = await page.evaluate(() => {
+        const problems: string[] = [];
+        for (const drawing of document.querySelectorAll("main [data-reveal]")) {
+          const box = drawing.getBoundingClientRect();
+          if (box.bottom <= 0 || box.top >= window.innerHeight || box.height === 0) continue;
+          // I ritagli interni dei grafici SVG (la griglia di ECharts) sono disegno, non attesa: si
+          // guardano solo gli elementi HTML.
+          for (const node of [drawing, ...drawing.querySelectorAll("*")]) {
+            if (!(node instanceof HTMLElement)) continue;
+            const style = getComputedStyle(node);
+            if (style.clipPath !== "none" || style.opacity === "0") {
+              const name = node.getAttribute("class") ?? node.tagName.toLowerCase();
+              problems.push(`${drawing.closest("[id]")?.id ?? "?"} ${name}: clip-path ${style.clipPath}, opacity ${style.opacity}`);
+              break;
+            }
+          }
+        }
+        return problems;
+      });
+      for (const problem of found) hidden.push(`a ${String(y)} px: ${problem}`);
+    }
+    assert.deepEqual([...new Set(hidden)], [], "nessun segno nascosto in un disegno in vista");
+  });
+}
 
 const SOURCE_HOSTS: Readonly<Record<string, RegExp>> = {
   mef: /(^|\.)rgs\.mef\.gov\.it$/,
@@ -971,7 +1219,7 @@ for (const lang of ALL_LANGS) {
   const prefix = lang === "en" ? "/en" : "";
   const expectedGroups = [
     ["/#conti", "/previsto-e-speso", "/debito-pubblico", "/pensioni", "/lavoro"],
-    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/disuguaglianza"],
+    ["/le-mie-tasse", "/viaggio-di-un-euro", "/redditi", "/ricchezza", "/risparmi", "/disuguaglianza"],
     ["/regioni", "/europa", "/crescita", "/pressione-fiscale"]
   ].map(group => group.map(path => (prefix !== "" && path.startsWith("/#") ? `${prefix}${path.slice(1)}` : `${prefix}${path}`)));
   for (const entry of SITE_PAGES) {
@@ -993,7 +1241,7 @@ for (const lang of ALL_LANGS) {
         .evaluateAll(groups => groups.map(group => [...group.querySelectorAll("a")].map(anchor => anchor.getAttribute("href") ?? "")));
       assert.equal(nav.length, 3, "tre gruppi nel piè di pagina");
       assert.deepEqual(nav, expectedGroups, "le pagine del menu, per gruppo e in ordine");
-      assert.equal(expectedGroups.flat().length, 14);
+      assert.equal(expectedGroups.flat().length, 15);
       const headerQuestions = await page
         .locator("#primary-nav .nav-group-links a")
         .evaluateAll(anchors => anchors.map(anchor => (anchor.querySelector("span")?.textContent ?? "").trim()));
@@ -1163,23 +1411,24 @@ for (const lang of ALL_LANGS) {
   }
 }
 
-check(run, "SITO-30", "/pressione-fiscale: nel testo di partenza la glossa fra parentesi resta accanto al collegamento «PIL»", async ({ open }) => {
+// Su /pressione-fiscale la glossa è nella frase d'apertura, con parole di tutti i giorni («quello che
+// il paese produce in un anno (il PIL)»), e la riga subito sotto porta la sigla al vocabolario.
+check(run, "SITO-30", "/pressione-fiscale: la frase d'apertura spiega il PIL fra parentesi e la riga sotto lo collega al vocabolario", async ({ open }) => {
   const page = await open("/pressione-fiscale");
-  const text = await page
-    .locator(`a[href="/vocabolario#pil"]`)
-    .first()
-    .evaluate(anchor => (anchor.closest("p, div, li")?.textContent ?? "").replace(/\s+/g, " "));
-  assert.match(text, /PIL \(prodotto interno lordo/, `la glossa fra parentesi: «${text.slice(0, 160)}»`);
+  const copy = page.locator(".home-hero-copy", { has: page.locator(`a[href="/vocabolario#pil"]`) });
+  const lead = (await copy.locator(".home-lead").innerText()).replace(/\s+/g, " ");
+  assert.match(lead, /che il paese produce in un anno \(il PIL\)/, `la glossa fra parentesi: «${lead.slice(0, 160)}»`);
+  assert.equal((await copy.locator(`.home-source a[href="/vocabolario#pil"]`).innerText()).trim(), "PIL");
 });
 
-// Su /crescita la frase d'apertura (modello A2, 29 ottobre 2026) scioglie la sigla la prima volta che
-// compare: «il prodotto interno lordo (PIL) reale italiano».
-check(run, "SITO-30", "/crescita: la frase d'apertura scioglie la sigla PIL la prima volta che compare", async ({ open }) => {
+// Su /crescita la frase d'apertura dice il PIL con parole di tutti i giorni e mette la sigla fra parentesi
+// la prima volta che compare: «quello che l’Italia produce in un anno (il PIL)».
+check(run, "SITO-30", "/crescita: la frase d'apertura spiega il PIL a parole la prima volta che compare", async ({ open }) => {
   const page = await open("/crescita");
   const text = (await page.locator("#crescita-intro-answer").innerText()).replace(/\s+/g, " ");
   const first = text.indexOf("PIL");
   assert.ok(first >= 0, `la frase nomina il PIL: «${text.slice(0, 160)}»`);
-  assert.ok(text.slice(0, first).endsWith("prodotto interno lordo ("), `la sigla sciolta alla prima volta: «${text.slice(0, 200)}»`);
+  assert.ok(text.slice(0, first).endsWith("quello che l’Italia produce in un anno (il "), `la sigla spiegata alla prima volta: «${text.slice(0, 200)}»`);
 });
 
 check(run, "SITO-90", "a 390 px, se i dati non arrivano, il riquadro d'errore compare e il menu si apre lo stesso", async ({ open }) => {

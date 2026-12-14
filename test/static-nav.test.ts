@@ -33,13 +33,20 @@ function navTargets(): string[] {
   return [...list.matchAll(/href: "([^"]+)"/g)].map(entry => must(entry[1], "href in NAV_LINKS"));
 }
 
-function discoveryLinks(): readonly { readonly href: string; readonly label: string; readonly question: string; readonly blurb: string }[] {
+function discoveryLinks(): readonly {
+  readonly href: string;
+  readonly group: string;
+  readonly label: string;
+  readonly question: string;
+  readonly blurb: string;
+}[] {
   const block = must(/export const NAV_LINKS = \[([\s\S]*?)\] as const/.exec(siteSource())?.[1], "NAV_LINKS nel sorgente");
-  return [...block.matchAll(/href: "([^"]+)",\s*group: "[^"]+",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
+  return [...block.matchAll(/href: "([^"]+)",\s*group: "([^"]+)",\s*label: t`([^`]+)`,\s*question: t`([^`]+)`,\s*blurb: t`([^`]+)`/g)].map(match => ({
     href: must(match[1], "destinazione"),
-    label: must(match[2], "etichetta"),
-    question: must(match[3], "domanda"),
-    blurb: must(match[4], "presentazione").replaceAll("\\u00a0", "\u00a0")
+    group: must(match[2], "gruppo"),
+    label: must(match[3], "etichetta"),
+    question: must(match[4], "domanda"),
+    blurb: must(match[5], "presentazione").replaceAll("\\u00a0", "\u00a0")
   }));
 }
 
@@ -65,7 +72,16 @@ void test("le schede statiche di home e 404 promettono la domanda e la misura co
         const translated = (source: string): string => (lang === "it" ? source : must(EN[source], `traduzione: ${source}`));
         assert.equal(decodedText(must(card[2], "etichetta")), translated(link.label), `${path}: etichetta ${href}`);
         assert.equal(decodedText(must(card[3], "domanda")), translated(link.question), `${path}: domanda ${href}`);
-        if (page === "404") assert.equal(decodedText(must(card[4], "presentazione")), translated(link.blurb), `${path}: misura ${href}`);
+        // La 404 serve a ripartire: le domande stanno nei gruppi del menu, senza la riga di presentazione
+        // (14 dicembre 2026, revisione grafica: la pagina era lunga 4.400 px sul telefono).
+        if (page === "404") {
+          assert.equal(card[4], undefined, `${path}: ${href} senza presentazione`);
+          const section = must(
+            new RegExp(`<details class="page-detail" id="gruppo-${link.group}">([\\s\\S]*?)</details>`).exec(html)?.[1],
+            `${path}: gruppo ${link.group}`
+          );
+          assert.ok(section.includes(`<a href="${href}">`), `${path}: ${href} nel gruppo ${link.group}`);
+        }
       }
     }
   }
@@ -153,7 +169,7 @@ void test("il conto della home si apre con la domanda del menu, in italiano e in
     const html = await readFile(new URL(file, import.meta.url), "utf8");
     const section = must(/<section class="home-hero" id="conti">([\s\S]*?)<\/section>/.exec(html)?.[1], `${file}: la sezione #conti`);
     assert.equal(/<h2 id="da-finanziare-title">([^<]*)<\/h2>/.exec(section)?.[1], expected, `${file}: la prima domanda della home è quella del menu`);
-    assert.match(section, /<b data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
+    assert.match(section, /<b[^>]* data-lead="home-gap-value">[^<]*\d/, `${file}: sotto la domanda la cifra (scripts/build-leads.ts)`);
   }
 });
 

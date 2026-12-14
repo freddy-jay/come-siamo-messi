@@ -1,66 +1,29 @@
-// /europa sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, barre e classi delle barre le scrive
-// scripts/build-leads.ts da src/site/europe-page-model.ts, e i dettagli si aprono da soli (<details>).
-// Qui resta quello che ha bisogno del browser: il grafico della seconda domanda (Italia e UE-27 anno per
-// anno dal 2000), le tre tabelle dei dettagli e la riscrittura delle frasi dallo snapshot arrivato. Le
-// quote sono di Eurostat; differenze in punti, conteggi degli anni e la scelta delle righe sono calcoli
-// del portale, e la pagina lo dice dove li mostra. Il confronto europeo dentro /debito-pubblico resta
-// di src/site/europe.ts.
+// /europa sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, larghezze
+// e classi le scrive scripts/build-leads.ts da src/site/europe-page-model.ts, e i dettagli si aprono da
+// soli (<details>). Qui resta quello che ha bisogno del browser: le colonne della terza domanda (Italia
+// meno UE, una per anno, quante ne ha lo snapshot), le tre tabelle dei dettagli, la riscrittura delle frasi dallo
+// snapshot arrivato e l'entrata dei disegni allo scorrimento. I valori sono di Eurostat; differenze,
+// conteggi degli anni e posto in fila sono calcoli del portale, e la pagina lo dice nei dettagli. Il
+// confronto europeo dentro /debito-pubblico resta di src/site/europe.ts.
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
-import { bindScrollEdge, fittedChart } from "./chart-frame.ts";
-import {
-  axisLine,
-  timeChartGrid,
-  timeAxisName,
-  chartLine,
-  chartName,
-  chartTooltip,
-  seriesScale,
-  valueAxis,
-  type ValueAxisFormat,
-  yearAxisLabel,
-  yearLabels
-} from "./chart-theme.ts";
-import { comeVaWords } from "./come-va-model.ts";
-import { echartsFailed, type EChartsAxisTooltipParams, type EChartsSeries } from "./echarts.ts";
-import {
-  EU,
-  ITALY,
-  europePageClasses,
-  europePageTexts,
-  europePageWidths,
-  europeTables,
-  historySeries,
-  lineSegments,
-  type EuropeTable,
-  type HistorySeries
-} from "./europe-page-model.ts";
+import { bindScrollEdge } from "./chart-frame.ts";
+import { crossingYear, europePageClasses, europePageTexts, europePageWidths, europeTables, historyGaps, type EuropeTable } from "./europe-page-model.ts";
+import { gapColumnsMarkup } from "./gap-columns.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
-import { siteTheme } from "./theme.ts";
 import type { EuropeWireSnapshot, PlaygroundController } from "./types.ts";
 
 // Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: EuropeWireSnapshot): void {
-  const texts = europePageTexts(t, LOCALE_TAG, data);
-  const widths = europePageWidths(data);
-  const classes = europePageClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const name = classes?.[node.dataset["leadClass"] ?? ""];
-    if (name !== undefined && node.className !== name) node.className = name;
-  }
+  writeLeads({
+    texts: europePageTexts(t, LOCALE_TAG, data),
+    widths: europePageWidths(data),
+    classes: europePageClasses(data)
+  });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -91,110 +54,15 @@ function renderTables(data: EuropeWireSnapshot): void {
   }
 }
 
-// La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
-// lo stacco dalla linea (come in /pressione-fiscale).
-function endLabelRoom(labels: readonly string[]): number {
-  return Math.max(...labels.map(label => label.length)) * 7 + 12;
-}
-
-// Il grafico della seconda domanda: le due linee anno per anno, l'Italia piena in primario, l'UE-27
-// tratteggiata in grigio, ognuna con il nome in fondo (nessuna legenda). Un anno senza dato è un buco:
-// la linea dell'UE-27 comincia dove comincia il suo dato, non sale da zero. Dove Eurostat segna una
-// discontinuità la linea si spezza e il punto resta.
-function drawHistory(node: HTMLElement, series: HistorySeries): void {
-  const instance = fittedChart(node);
-  if (instance === null) {
-    if (echartsFailed()) {
-      node.innerHTML = `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
-      node.classList.add("is-empty");
-    }
-    return;
-  }
-  const theme = siteTheme();
-  const words = comeVaWords(t, LOCALE_TAG);
-  const last = series.years.length - 1;
-  const italyName = t`Italia`;
-  const euName = t`UE-27`;
-  const right = endLabelRoom([italyName, euName]);
-  const axis: ValueAxisFormat = { unit: t`% del PIL`, tick: value => words.tick.format(value), value: value => words.percent(value) };
-  const plot = {
-    width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
-    height: Math.max(0, instance.getHeight() - theme.chart.inset.top - 2 * theme.chart.labelGap - theme.chart.fontSize)
-  };
-  const known = [...series.italy, ...series.eu].filter((value): value is number => value !== null);
-  const scale = seriesScale(theme, series.italy, known, false, axis, plot, false);
-  const shownYears = yearLabels(
-    theme,
-    series.years.map((year, index) => ({ year: Number(year), at: index / Math.max(1, last) })),
-    plot.width
-  );
-  // Ogni linea è uno o più tratti; il nome in fondo sta sull'ultimo, che ha l'id della serie.
-  const lines = (id: string, name: string, values: readonly (number | null)[], breaks: readonly number[], focus: boolean): EChartsSeries[] => {
-    const segments = lineSegments(series.years, values, breaks);
-    const color = focus ? theme.primary : theme.aggregateGrey;
-    return segments.map((data, index) => ({
-      id: index === segments.length - 1 ? id : `${id}-${String(index)}`,
-      name,
-      type: "line",
-      z: focus ? 3 : 2,
-      showSymbol: false,
-      symbol: "circle",
-      connectNulls: false,
-      data: [...data],
-      lineStyle: focus ? chartLine(theme, color, "focus") : chartLine(theme, color, "peer", "dashed"),
-      itemStyle: { color },
-      ...(index === segments.length - 1
-        ? {
-            endLabel: { show: true, distance: 6, formatter: name, ...chartName(theme, focus, focus ? theme.ink : theme.muted) },
-            labelLayout: { moveOverlap: "shiftY" }
-          }
-        : {})
-    }));
-  };
-  instance.setOption(
-    {
-      animation: false,
-      grid: timeChartGrid(theme, { right }),
-      tooltip: {
-        ...chartTooltip(theme, "axis"),
-        formatter: (params: readonly EChartsAxisTooltipParams[]): string => {
-          const index = params[0]?.dataIndex ?? 0;
-          const value = (values: readonly (number | null)[]): string => {
-            const point = values[index];
-            return point == null ? t`dato non disponibile` : words.percent(point);
-          };
-          return `<b>${escapeHtml(series.years[index] ?? "")}</b><br>${escapeHtml(italyName)}: <b>${value(series.italy)}</b><br>${escapeHtml(euName)}: <b>${value(series.eu)}</b>`;
-        }
-      },
-      xAxis: {
-        ...timeAxisName(theme, t`Anno`),
-        type: "category",
-        data: [...series.years],
-        boundaryGap: false,
-        axisLine: axisLine(theme),
-        axisTick: { show: false },
-        axisLabel: {
-          ...yearAxisLabel(theme),
-          interval: (index: number) => shownYears.has(index),
-          formatter: (value: string) => value
-        }
-      },
-      yAxis: valueAxis(theme, scale, { unit: axis.unit, tick: axis.tick }),
-      series: [...lines(EU, euName, series.eu, series.breaks.eu, false), ...lines(ITALY, italyName, series.italy, series.breaks.italy, true)]
-    },
-    { notMerge: true }
-  );
-}
-
-// Il riquadro del grafico tiene il posto (aria-busy) finché il grafico non c'è o non si sa che non
-// arriverà: lo dice la pagina, non uno spinner senza fine.
-function renderChart(data: EuropeWireSnapshot): void {
+// Le colonne della terza domanda: una per anno, Italia meno UE, sopra o sotto la riga dello zero
+// (src/site/gap-columns.ts). Il riquadro tiene il posto (aria-busy) finché non ci sono.
+function renderGaps(data: EuropeWireSnapshot): void {
   const node = document.getElementById("europe-history-chart");
-  const series = historySeries(data);
-  if (!(node instanceof HTMLElement) || series === null) return;
-  drawHistory(node, series);
-  const panel = node.closest(".chart-panel");
-  if (panel instanceof HTMLElement && (node.querySelector("svg") !== null || node.classList.contains("is-empty"))) panel.removeAttribute("aria-busy");
+  if (!(node instanceof HTMLElement)) return;
+  node.innerHTML =
+    gapColumnsMarkup(historyGaps(data), crossingYear(data)) ??
+    `<p class="playground-empty">${t`Il grafico non è disponibile: i valori sono nella tabella qui sotto.`}</p>`;
+  node.closest(".chart-panel")?.removeAttribute("aria-busy");
 }
 
 export function createEuropeController(data: EuropeWireSnapshot): PlaygroundController {
@@ -207,22 +75,24 @@ export function createEuropeController(data: EuropeWireSnapshot): PlaygroundCont
         renderTables(data);
         tablesWritten = true;
       }
-      renderChart(data);
+      renderGaps(data);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      // I dettagli sono <details>: si aprono da soli. I disegni entrano la prima volta che arrivano in vista.
+      bindReveals(document);
     }
   };
 }
 
 // I link della pagina di prima portano ancora alla domanda giusta: la scheda della spesa per funzione
-// (#europa-spesa, o una voce COFOG in ?voce=GF..) porta alle voci, la classifica (#europe-comparison,
-// #europe-comparison-classifica, ?voce=, ?misura=, ?anno=) alla prima domanda, la serie storica
-// (#europe-comparison-storia) alla seconda; l'indirizzo si riscrive con l'ancora nuova.
+// (#europa-spesa, o una voce COFOG in ?voce=GF..) porta alle voci, il confronto (#europe-comparison,
+// ?voce=, ?misura=, ?anno=) alla prima domanda, la classifica (#europe-comparison-classifica) ai 27
+// paesi, la serie storica (#europe-comparison-storia) alla storia; l'indirizzo si riscrive con l'ancora
+// nuova.
 const LEGACY_ANCHORS: Readonly<Record<string, string>> = {
   "europa-spesa": "funzioni",
   "europe-comparison": "spesa-ue",
-  "europe-comparison-classifica": "spesa-ue",
+  "europe-comparison-classifica": "paesi",
   "europe-comparison-storia": "storia"
 };
 

@@ -1,8 +1,9 @@
-// /le-mie-tasse sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/taxes-model.ts, e le righe che si aprono sono <details>. Qui resta
-// quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le quattro
-// tabelle dei dettagli e la ricerca della classe. Contribuenti e ammontari sono del MEF; rapporti,
-// fasce, quote e medie di classe sono calcoli del portale, e la pagina lo dice dove li mostra.
+// /le-mie-tasse sul modello A2, nella direzione di «Il dato parla da sé». Quasi tutto è già nell'HTML:
+// frasi, cifre, quadratini e riquadri li scrive scripts/build-leads.ts da src/site/taxes-model.ts. Qui
+// resta quello che ha bisogno del browser: la riscrittura dallo snapshot arrivato, le quattro tabelle dei
+// dettagli, l'entrata dei disegni allo scorrimento e la ricerca della classe. Contribuenti e ammontari
+// sono del MEF; rapporti, fasce, gruppi, quote e medie di classe sono calcoli del portale, e la pagina lo
+// dice nei dettagli di ogni scheda.
 //
 // La ricerca non calcola l'imposta di nessuno: dice la classe ufficiale che contiene il reddito scritto,
 // quanti contribuenti ha e la sua IRPEF netta media. Il reddito scritto dal lettore resta nella pagina:
@@ -11,31 +12,17 @@
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import { parseIncomeInput } from "./income-classes.ts";
-import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxClassTexts, taxPlacementText, type TaxTable } from "./taxes-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
+import { classPositionMarkup } from "./class-position.ts";
+import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText, type TaxTable } from "./taxes-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
 
-// Le scritte, le larghezze e le classi riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
+// funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IrpefSnapshot): void {
-  const texts = taxesTexts(t, LOCALE_TAG, data);
-  const widths = taxesWidths(data);
-  const classes = taxesClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const name = classes?.[node.dataset["leadClass"] ?? ""];
-    if (name !== undefined && node.className !== name) node.className = name;
-  }
+  writeLeads({ texts: taxesTexts(t, LOCALE_TAG, data), widths: taxesWidths(data), classes: taxesClasses(data) });
 }
 
 // Una tabella dei dettagli, come su /redditi: la prima colonna nomina la riga, le altre sono le cifre; la
@@ -68,39 +55,38 @@ function renderTables(data: IrpefSnapshot): void {
 // importo: una richiesta comprensibile, e il campo dice aria-invalid. Importo: la classe e le sue cifre.
 // Il risultato vive in aria-live: durante la scrittura si aspetta una pausa, Invio o l'uscita dal campo
 // rispondono subito.
-function renderClassAnswer(data: IrpefSnapshot, value: number | undefined): void {
-  const answer = document.getElementById("tax-class-answer");
-  if (!(answer instanceof HTMLElement)) return;
-  const texts = value === undefined ? undefined : taxClassTexts(t, LOCALE_TAG, data, value, "search");
-  for (const node of answer.querySelectorAll("[data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    node.textContent = texts?.[node.dataset["lead"] ?? ""] ?? "";
-  }
-  answer.hidden = value === undefined;
-}
-
 function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
   const form = document.getElementById("tax-search");
   const input = document.getElementById("tax-search-amount");
   const output = document.getElementById("tax-search-result");
   if (!(form instanceof HTMLFormElement) || !(input instanceof HTMLInputElement) || !(output instanceof HTMLElement)) return;
-  let edited = false;
   const render = (): void => {
     const parsed = parseIncomeInput(input.value, LOCALE_TAG);
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        if (edited) renderClassAnswer(data, undefined);
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene e la sua IRPEF netta media.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
-        renderClassAnswer(data, undefined);
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.`
+        )}</p>`;
         return;
       case "value": {
-        renderClassAnswer(data, parsed.value);
         const result = taxPlacementText(t, LOCALE_TAG, data, parsed.value);
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
+        // Prima di chi è la media, poi la cifra, poi dove sta quella classe fra 100 contribuenti.
+        const position =
+          result.position === null
+            ? ""
+            : classPositionMarkup(t, LOCALE_TAG, result.position, {
+                title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
+                band: result.band,
+                official: result.official,
+                description: result.description
+              });
+        output.innerHTML = `<p class="income-search-label">${escapeHtml(result.label)}</p><p class="income-search-title">${escapeHtml(result.title)}</p>${position}<ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;
@@ -109,7 +95,6 @@ function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
   };
   let pending: ReturnType<typeof setTimeout> | undefined;
   const now = (): void => {
-    edited = true;
     clearTimeout(pending);
     render();
   };
@@ -119,14 +104,12 @@ function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
   });
   input.addEventListener("change", now);
   input.addEventListener("input", () => {
-    edited = true;
     clearTimeout(pending);
     pending = setTimeout(render, 400);
   });
   input.disabled = false;
   form.removeAttribute("aria-busy");
-  // Il controller richiama la ricerca anche dopo un cambio di tema. Un campo mai toccato e vuoto
-  // mantiene l'esempio dichiarato; dopo una modifica, svuotarlo non rimette una vecchia risposta.
+  // Il controller richiama la ricerca anche dopo un cambio di tema.
   return render;
 }
 
@@ -145,6 +128,7 @@ export function createTaxesController(data: IrpefSnapshot): PlaygroundController
     },
     bind() {
       if (renderSearch !== undefined) return;
+      bindReveals(document);
       renderSearch = bindSearch(data);
       // Anche un importo ripristinato dal browser riceve subito la sua risposta.
       renderSearch?.();
@@ -153,7 +137,7 @@ export function createTaxesController(data: IrpefSnapshot): PlaygroundController
 }
 
 // Senza lo snapshot la ricerca non può rispondere: lo dice nel suo riquadro invece di restare spenta.
-// Frasi e barre restano quelle scritte nell'HTML.
+// Frasi e disegni restano quelli scritti nell'HTML.
 export function showTaxesUnavailable(): void {
   const form = document.getElementById("tax-search");
   const output = document.getElementById("tax-search-result");
