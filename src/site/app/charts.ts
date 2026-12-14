@@ -644,12 +644,19 @@ export function renderEchartsTimeLine(
     return [{ coord: [index, value], symbol: "circle", symbolSize: pointSize(theme, "selected"), itemStyle: selectedPoint(theme, dark), label }];
   };
   // Il primo valore della serie scritto sulla linea, sotto il suo punto (che non si disegna); sopra,
-  // quando sotto non c'è posto prima degli anni. Non c'è quando il punto scelto è proprio quello.
+  // quando sotto non c'è posto prima degli anni, e quando la linea scende subito dopo il primo punto e
+  // sotto passerebbe sulla cifra (il «76,6» della home), sempre che sopra non ci sia l'unità dell'asse.
+  // Non c'è quando il punto scelto è proprio quello.
   const firstMarker = (): readonly EChartsMarkPointItem[] => {
     const index = points.findIndex(item => isFiniteValue(item.value));
     const value = points[index]?.value;
     if (index < 0 || !isFiniteValue(value) || points[index]?.year === selectedYear) return [];
-    const above = plotHeight > 0 && plotHeight - at(index, value)[1] < theme.chart.labelBelow + theme.chart.labelGap;
+    const [, y] = at(index, value);
+    const next = points[index + 1]?.value;
+    const falls = isFiniteValue(next) && next < value;
+    const unit = unitBox(theme, scale, axis, { width: plotWidth, height: plotHeight });
+    const onUnit = unit !== null && y - theme.chart.labelAbove - theme.chart.fontSize < unit.bottom && y > unit.top;
+    const above = plotHeight > 0 && (plotHeight - y < theme.chart.labelBelow + theme.chart.labelGap || (falls && !onUnit));
     return [{ coord: [index, value], symbol: "circle", symbolSize: 0, label: firstValueLabel(theme, axis.value(value), dark, "left", above) }];
   };
   const markAreas = (): EChartsMarkArea | undefined => {

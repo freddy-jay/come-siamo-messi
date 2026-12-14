@@ -19,7 +19,14 @@ import {
   settle,
   startE2E,
   toConfirm,
-  waitForData
+  waitForData,
+  assertCoinPiles,
+  assertPairBars,
+  assertRankColumns,
+  coinPilesShape,
+  rankColumnsShape,
+  scaleBarRows,
+  signedColumnsShape
 } from "./harness.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { E2EError } from "./services.ts";
@@ -259,20 +266,42 @@ check(run, "REG-24", "in ordine le tre domande, numerate, senza scheda scura e s
 check(
   run,
   "REG-25",
-  "domanda 1: una fila di 21 quadratini in ordine, colorati dove le entrate superano le spese, i due capi con nome e cifra, tutti i valori nei dettagli",
+  "domanda 1: 21 colonne in ordine sulla riga dello zero, alte quanto la differenza per abitante, colorate e sopra dove le entrate superano le spese, sotto le altre; i due capi con nome e cifra, tutti i valori nei dettagli",
   async ({ open }) => {
     const page = await open(REG_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#residuo");
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), `${String(REG_ABOVE)} su 21`);
     assert.ok(plain(await card.locator(".playground-answer span").first().innerText()).startsWith(`${String(REG_YEAR)}:`));
-    // Un quadratino per territorio, nell'ordine della classifica: colorato dove le entrate superano le spese.
+    // Una colonna per territorio, nell'ordine della classifica: colorata dove le entrate superano le spese.
     assert.deepEqual(
-      await card.locator(".rank-strip-cells > .rank-cell").evaluateAll(cells => cells.map(cell => cell.classList.contains("is-answer"))),
+      await card.locator(".rank-strip-cells.is-up > .rank-cell").evaluateAll(cells => cells.map(cell => cell.classList.contains("is-answer"))),
       REG_RANKING.map(row => row.residual > 0)
     );
-    // La riga sopra la fila dice che cosa è un quadratino e conta i due colori.
+    // Le colonne stanno su una sola scala in euro per abitante: sopra la riga dello zero quelle dove le
+    // entrate superano le spese, sotto le altre, ognuna alta quanto la sua differenza (entro un pixel e mezzo).
+    await card.locator(".rank-columns").scrollIntoViewIfNeeded();
+    await settle(page);
+    const heights = await card.locator(".rank-columns").evaluate(box => {
+      const of = (selector: string): number[] => [...box.querySelectorAll(selector)].map(cell => cell.getBoundingClientRect().height);
+      return { up: of(".rank-strip-cells.is-up > .rank-cell"), down: of(".rank-strip-cells.is-down > .rank-cell") };
+    });
+    assert.equal(heights.up.length, 21);
+    assert.equal(heights.down.length, 21);
+    const tallest = must(heights.up[0], "prima colonna");
+    const perEuro = tallest / must(REG_RANKING[0], "primo").residual;
+    REG_RANKING.forEach((row, index) => {
+      const up = must(heights.up[index], "colonna sopra");
+      const down = must(heights.down[index], "colonna sotto");
+      const expected = Math.abs(row.residual) * perEuro;
+      assert.ok(
+        Math.abs((row.residual > 0 ? up : down) - expected) <= 1.5,
+        `${row.name}: colonna alta ${String(row.residual > 0 ? up : down)} px, attesa ${expected.toFixed(1)}`
+      );
+      assert.ok((row.residual > 0 ? down : up) <= 0.5, `${row.name}: una sola colonna, dalla parte del suo segno`);
+    });
+    // La riga sopra il disegno dice che cosa è una colonna e conta i due colori.
     const key = plain(await card.locator(".unit-key").innerText());
-    assert.ok(key.includes("Un quadratino: un territorio."), key);
+    assert.ok(key.includes("Una colonna: un territorio."), key);
     assert.ok(key.includes(`${String(REG_ABOVE)}: entrate più alte delle spese.`), key);
     assert.ok(key.includes(`${String(REG_BELOW)}: spese più alte delle entrate.`), key);
     // I due capi: il nome e di quanto, senza segno.
@@ -298,21 +327,21 @@ check(
   }
 );
 
-check(run, "REG-07", "a 390 px i 21 quadratini stanno in una fila dentro la scheda, tutti larghi uguale", async ({ open }) => {
+check(run, "REG-07", "a 390 px le 21 colonne stanno in una fila dentro la scheda, tutte larghe uguale", async ({ open }) => {
   const page = await open(REG_PATH, FIRST_SCREEN);
   const card = page.locator("#residuo");
-  const boxes = await card.locator(".rank-strip-cells > .rank-cell").evaluateAll(cells =>
+  const boxes = await card.locator(".rank-strip-cells.is-up > .rank-cell").evaluateAll(cells =>
     cells.map(cell => {
       const box = cell.getBoundingClientRect();
-      return { top: Math.round(box.top), width: Math.round(box.width * 10) / 10, right: box.right };
+      return { bottom: Math.round(box.bottom), width: Math.round(box.width * 10) / 10, right: box.right };
     })
   );
   assert.equal(boxes.length, 21);
-  assert.equal(new Set(boxes.map(box => box.top)).size, 1, "una sola fila");
-  assert.equal(new Set(boxes.map(box => box.width)).size, 1, "quadratini larghi uguale");
-  assert.ok(must(boxes[0], "primo quadratino").width >= 8, "quadratini che si vedono");
+  assert.equal(new Set(boxes.map(box => box.bottom)).size, 1, "una sola fila, sulla riga dello zero");
+  assert.equal(new Set(boxes.map(box => box.width)).size, 1, "colonne larghe uguale");
+  assert.ok(must(boxes[0], "prima colonna").width >= 8, "colonne che si vedono");
   const cardRight = await card.evaluate(node => node.getBoundingClientRect().right);
-  assert.ok(must(boxes.at(-1), "ultimo quadratino").right <= cardRight, "la fila sta dentro la scheda");
+  assert.ok(must(boxes.at(-1), "ultima colonna").right <= cardRight, "la fila sta dentro la scheda");
   assert.equal((await horizontalOverflow(page)).overflows, false);
 });
 
@@ -588,7 +617,7 @@ check(run, "EUR-04", "in inglese a 390 px la risposta sta nella prima schermata"
 check(
   run,
   "EUR-27",
-  "in ordine le quattro domande, numerate, ognuna con la sua forma, senza scheda scura, barre o riquadri sotto i disegni; poi «Continua» e le altre domande del gruppo",
+  "in ordine le quattro domande, numerate, ognuna con la sua forma, senza scheda scura, righe di barre o riquadri sotto i disegni; poi «Continua» e le altre domande del gruppo",
   async ({ open }) => {
     const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
     const order = ["#europa-intro-answer", "#spesa-ue", "#paesi", "#storia", "#funzioni", ".related-questions"];
@@ -610,11 +639,12 @@ check(
       "Dove spende più dell’UE, e dove meno?"
     ]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
-    assert.equal(await page.locator("#spesa-ue .dot-strip").count(), 1, "domanda 1: due punti su una scala");
-    assert.equal(await page.locator("#paesi .rank-strip").count(), 1, "domanda 2: una fila di quadratini");
-    assert.equal(await page.locator("#storia .stage-echart").count(), 1, "domanda 3: una linea");
+    assert.equal(await page.locator("#spesa-ue .scale-bars.is-pair").count(), 1, "domanda 1: due barre da zero sulla stessa scala");
+    assert.equal(await page.locator("#paesi .rank-strip.is-columns").count(), 1, "domanda 2: una colonna per paese");
+    assert.equal(await page.locator("#storia .rank-strip.is-columns.is-signed").count(), 1, "domanda 3: una colonna per anno attorno allo zero");
+    assert.equal(await page.locator("#storia :is(.stage-echart, svg, canvas)").count(), 0, "nessun grafico a linee");
     assert.equal(await page.locator("#funzioni .gap-rows").count(), 1, "domanda 4: righe attorno allo zero");
-    assert.equal(await page.locator("main [data-reveal]").count(), 3, "i tre disegni sotto la prima schermata entrano allo scorrimento");
+    assert.equal(await page.locator("main [data-reveal]").count(), 4, "i quattro disegni entrano allo scorrimento");
     assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption, .bar-reference-note)").count(), 0);
   }
 );
@@ -622,54 +652,41 @@ check(
 check(
   run,
   "EUR-28",
-  "domanda 1: la spesa italiana in euro ogni 100 prodotti; Italia e UE nello stesso anno come due punti su una scala da zero, la distanza a parole; i limiti di lettura nei dettagli",
+  "domanda 1: la spesa italiana in euro ogni 100 prodotti; Italia e UE nello stesso anno come due barre da zero sulla stessa scala, la distanza a parole sotto il suo tratto; i limiti di lettura nei dettagli",
   async ({ open }) => {
     for (const width of [390, 1280]) {
       const page = await open(EUR_PATH, { width, height: 844 });
       const card = page.locator("#spesa-ue");
       assert.equal(plain(await card.locator(".playground-answer b").innerText()), eurEuro(EUR_ITALY));
       assert.equal(plain(await card.locator(".playground-answer span").innerText()), `Italia, ${String(EUR_YEAR)}: spesa pubblica ogni 100 euro prodotti`);
-      const strip = card.locator(".dot-strip");
-      assert.deepEqual((await strip.locator(".dot-strip-label").allInnerTexts()).map(plain), [`Italia ${eurEuro(EUR_ITALY)}`, `UE ${eurEuro(EUR_EU)}`]);
+      const rows = await scaleBarRows(card);
+      assert.deepEqual(
+        rows.map(row => `${plain(row.name)} ${plain(row.value)}`),
+        [`Italia ${eurEuro(EUR_ITALY)}`, `UE ${eurEuro(EUR_EU)}`]
+      );
       const gap = tenths(EUR_ITALY - EUR_EU);
       assert.equal(
-        plain(await strip.locator(".dot-strip-gap-label").innerText()),
+        plain(must(rows[0], "Italia").note),
         gap === 0 ? "" : `${eurEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`,
         "la distanza a parole, senza il solo segno e senza «punti»"
       );
-      assert.equal((await strip.getAttribute("class")) ?? "", EUR_ITALY < EUR_EU ? "dot-strip has-gap-row is-below" : "dot-strip has-gap-row");
+      assert.equal(await card.locator(".bar-row, .dot-strip").count(), 0, "due barre da zero, non punti");
       const ticks = (await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain);
       assert.equal(ticks[0], "0", "la scala parte da zero");
       const last = must(ticks.at(-1), "ultima tacca");
       const limit = Number(last.split(" ")[0]?.replace(",", "."));
       assert.ok(limit >= Math.max(EUR_ITALY, EUR_EU), `la scala (${String(limit)}) contiene i due valori`);
       assert.ok(last.endsWith("€"), "l'unità sull'ultima tacca");
-      const shape = await strip.evaluate(node => {
+      assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
+      // La barra dell'UE è lunga il suo valore; quella dell'Italia arriva al più basso dei due e il tratto
+      // che segue è la distanza, sulla stessa scala.
+      assertPairBars(rows, EUR_ITALY, EUR_EU, limit, `/europa a ${String(width)} px, domanda 1`);
+      const label = await card.locator(".scale-bar-note > b").evaluate(node => {
+        const track = node.closest(".scale-bar")?.querySelector(".scale-bar-track")?.getBoundingClientRect();
         const box = node.getBoundingClientRect();
-        const at = (selector: string): number => ((node.querySelector(selector)?.getBoundingClientRect().right ?? NaN) - box.left) / box.width;
-        const bar = node.querySelector(".dot-strip-gap-bar")?.getBoundingClientRect();
-        const labels = [...node.querySelectorAll(".dot-strip-label, .dot-strip-gap-label > b")].map(label => label.getBoundingClientRect());
-        return {
-          italy: at(".dot-strip-mark.is-answer") * 100,
-          eu: at(".dot-strip-mark.is-aggregate") * 100,
-          barLeft: bar ? ((bar.left - box.left) / box.width) * 100 : NaN,
-          barRight: bar ? ((bar.right - box.left) / box.width) * 100 : NaN,
-          inside: labels.every(label => label.left >= box.left - 1 && label.right <= box.right + 1),
-          apart: labels.every((label, a) =>
-            labels.every(
-              (other, b) => a >= b || label.right <= other.left || other.right <= label.left || label.bottom <= other.top || other.bottom <= label.top
-            )
-          )
-        };
+        return track === undefined ? null : { inside: box.left >= track.left - 0.5 && box.right <= track.right + 0.5 };
       });
-      const share = (value: number): number => (value / limit) * 100;
-      assert.ok(Math.abs(shape.italy - share(EUR_ITALY)) < 0.5 && Math.abs(shape.eu - share(EUR_EU)) < 0.5, "i due punti stanno dove dicono i valori");
-      assert.ok(
-        Math.abs(shape.barLeft - share(Math.min(EUR_ITALY, EUR_EU))) < 0.5 && Math.abs(shape.barRight - share(Math.max(EUR_ITALY, EUR_EU))) < 0.5,
-        "il tratto va da un punto all'altro"
-      );
-      assert.ok(shape.inside, `a ${String(width)} px le scritte restano dentro la striscia`);
-      assert.ok(shape.apart, `a ${String(width)} px le scritte non si sovrappongono`);
+      assert.ok(label?.inside, `a ${String(width)} px la cifra della distanza resta dentro la barra`);
     }
     const page = await open(EUR_PATH, { width: 1280, height: HEIGHTS[1280] });
     await openCardDetails(page, "#spesa-ue");
@@ -684,7 +701,7 @@ check(
 check(
   run,
   "EUR-32",
-  "domanda 2: il posto dell'Italia fra i 27 paesi; un quadratino per paese in ordine, quello dell'Italia in primario con il nome sotto, gli estremi scritti sopra, i 27 nella tabella",
+  "domanda 2: il posto dell'Italia fra i 27 paesi; una colonna per paese in ordine, alta quanto il suo valore, quella dell'Italia in primario con il nome sotto, la linea dell'UE, gli estremi scritti sopra, i 27 nella tabella",
   async ({ open }) => {
     const place = EUR_RANKING.findIndex(row => row.geo === "IT");
     const top = must(EUR_RANKING[0], "primo");
@@ -698,41 +715,38 @@ check(
         `${String(EUR_RANKING.filter(row => row.value > EUR_ITALY).length + 1)}º su ${String(EUR_RANKING.length)}`
       );
       assert.equal(plain(await card.locator(".playground-answer span").innerText()), `Posto dell’Italia fra i 27 paesi dell’UE, ${String(EUR_YEAR)}`);
-      assert.match(
-        plain(await card.locator(".unit-key").innerText()),
-        /^27 quadratini, uno per paese: a sinistra dove la spesa pubblica pesa di più, a destra dove pesa di meno\.$/
+      assert.match(plain(await card.locator(".unit-key").innerText()), /^27 colonne, una per paese: più alta dove la spesa pubblica pesa di più\.$/);
+      assert.equal(await card.locator(".rank-strip").getAttribute("class"), "rank-strip is-columns");
+      assert.equal(await card.locator(".rank-cell").count(), EUR_RANKING.length, "una colonna per paese");
+      assert.equal(await card.locator(".rank-cell.is-answer").count(), 1, "solo la colonna dell'Italia è in primario");
+      await settle(page);
+      assertRankColumns(
+        await rankColumnsShape(card.locator(".rank-strip")),
+        EUR_RANKING.map(row => row.value),
+        EUR_EU,
+        place,
+        `/europa a ${String(width)} px`
       );
-      const cells = card.locator(".rank-cell");
-      assert.equal(await cells.count(), EUR_RANKING.length, "un quadratino per paese");
-      const marked = await cells.evaluateAll(nodes => nodes.map(node => node.classList.contains("is-answer")));
-      assert.deepEqual(
-        marked.flatMap((answer, index) => (answer ? [index] : [])),
-        [place],
-        "solo il quadratino dell'Italia è in primario, al suo posto"
-      );
+      assert.equal(plain(await card.locator(".rank-reference > span").innerText()), `UE ${eurEuro(EUR_EU)}`);
       assert.deepEqual((await card.locator(".rank-strip-ends > span").allInnerTexts()).map(plain), [
         `${countryName(top.geo)} ${eurEuro(top.value)}`,
         `${countryName(bottom.geo)} ${eurEuro(bottom.value)}`
       ]);
       const atEnd: boolean = place === 0 || place === EUR_RANKING.length - 1;
       assert.equal(plain(await card.locator(".rank-pick-label").innerText()), atEnd ? "" : `Italia ${eurEuro(EUR_ITALY)}`);
-      // I quadratini sono tutti uguali; il nome dell'Italia parte dal suo quadratino (o ci finisce, nella
-      // metà destra) e resta dentro la fila.
+      // Il nome dell'Italia parte dalla sua colonna (o ci finisce, nella metà destra) e resta dentro la fila.
       const shape = await card.locator(".rank-strip").evaluate(node => {
         const box = node.getBoundingClientRect();
-        const boxes = [...node.querySelectorAll(".rank-cell")].map(cell => cell.getBoundingClientRect());
         const answer = node.querySelector(".rank-cell.is-answer")?.getBoundingClientRect();
         const label = node.querySelector(".rank-pick-label")?.getBoundingClientRect();
         const end = node.querySelector(".rank-strip-pick")?.classList.contains("is-end") ?? false;
         return {
-          widths: boxes.map(cell => Math.round(cell.width * 10) / 10),
           offset: answer && label ? (end ? label.right - answer.right : label.left - answer.left) : NaN,
           inside: label ? label.left >= box.left - 1 && label.right <= box.right + 1 : false,
           end
         };
       });
-      assert.ok(Math.max(...shape.widths) - Math.min(...shape.widths) <= 0.5, "quadratini tutti uguali: l'ordine è il dato");
-      if (!atEnd) assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto il suo quadratino (${String(shape.offset)} px)`);
+      if (!atEnd) assert.ok(Math.abs(shape.offset) <= 2, `a ${String(width)} px il nome dell'Italia sta sotto la sua colonna (${String(shape.offset)} px)`);
       assert.ok(shape.inside, "il nome resta dentro la fila");
       assert.equal(shape.end, place + 0.5 > EUR_RANKING.length / 2);
       const details = plain((await card.locator(".card-details-body").textContent()) ?? "");
@@ -745,7 +759,7 @@ check(
 check(
   run,
   "EUR-30",
-  "domanda 3: da quale anno l'Italia è sopra l'UE, contando dove ci sono tutti e due i dati; la linea parte da zero e quella dell'UE comincia dove comincia il suo dato",
+  "domanda 3: da quale anno l'Italia è sopra l'UE, contando dove ci sono tutti e due i dati; una colonna per anno, sopra la riga dello zero di quanto l'Italia supera l'UE e sotto di quanto è sotto",
   async ({ open }) => {
     const years = Object.keys(europe.series.TOTAL?.PC_GDP?.["IT"] ?? {})
       .map(Number)
@@ -787,61 +801,51 @@ check(
       years.find(year => totalShare("IT", year) !== null),
       "primo anno italiano"
     );
-    if (since !== null)
-      assert.equal(
-        plain(await card.locator(".playground-answer span").innerText()),
-        start < first
-          ? `Italia dal ${String(start)} e UE dal ${String(first)}, fino al ${String(last)}`
-          : `Italia e UE, dal ${String(first)} al ${String(last)}`
-      );
+    assert.equal(plain(await card.locator(".playground-answer span").innerText()), `Italia e UE, dal ${String(first)} al ${String(last)}`);
+    // Una colonna per anno, dal primo all'ultimo anno che hanno tutti e due: sopra la riga dello zero di
+    // quanto l'Italia supera l'UE, sotto di quanto è sotto; un anno senza uno dei due dati resta vuoto.
     await card.scrollIntoViewIfNeeded();
-    await page.locator("#europe-history-chart svg").waitFor();
-    const chart = await page.evaluate(() => {
-      const library: unknown = Reflect.get(window, "echarts");
-      const node = document.getElementById("europe-history-chart");
-      const none = { lines: [], min: NaN };
-      if (
-        node === null ||
-        typeof library !== "object" ||
-        library === null ||
-        !("getInstanceByDom" in library) ||
-        typeof library.getInstanceByDom !== "function"
-      )
-        return none;
-      const instance: unknown = Reflect.apply(library.getInstanceByDom, library, [node]);
-      if (typeof instance !== "object" || instance === null || !("getOption" in instance) || typeof instance.getOption !== "function") return none;
-      const option: unknown = Reflect.apply(instance.getOption, instance, []);
-      const series: unknown = typeof option === "object" && option !== null && "series" in option ? option.series : null;
-      const axes: unknown = typeof option === "object" && option !== null && "yAxis" in option ? option.yAxis : null;
-      const axis: unknown = Array.isArray(axes) ? axes[0] : null;
-      const min: unknown = typeof axis === "object" && axis !== null && "min" in axis ? axis.min : null;
-      if (!Array.isArray(series)) return none;
-      return {
-        lines: series.map((item: unknown) => {
-          const id = typeof item === "object" && item !== null && "id" in item ? String(item.id) : "";
-          const raw: unknown = typeof item === "object" && item !== null && "data" in item ? item.data : [];
-          return { id, data: Array.isArray(raw) ? raw.map((value: unknown) => (typeof value === "number" ? value : null)) : [] };
-        }),
-        min: typeof min === "number" ? min : NaN
-      };
+    const strip = card.locator(".rank-strip");
+    assert.equal(await strip.getAttribute("class"), "rank-strip is-columns is-signed");
+    await strip.locator(".rank-strip-cells.is-years").waitFor({ state: "attached" });
+    await settle(page);
+    const span = years.filter(year => year >= first && year <= last);
+    const gaps = span.map(year => {
+      const italy = totalShare("IT", year);
+      const union = totalShare(EU27, year);
+      return italy === null || union === null ? null : tenths(italy - union);
     });
-    assert.equal(chart.min, 0, "la scala del grafico parte da zero");
-    const byId = new Map(chart.lines.map(line => [line.id, line.data]));
-    assert.deepEqual(
-      byId.get("IT"),
-      years.map(year => totalShare("IT", year))
-    );
-    assert.deepEqual(
-      byId.get(EU27),
-      years.map(year => totalShare(EU27, year)),
-      "la linea dell'UE ha i suoi buchi, non zeri"
-    );
+    const high = Math.max(0, ...gaps.map(gap => gap ?? 0));
+    const low = Math.max(0, ...gaps.map(gap => -(gap ?? 0)));
+    const shape = await signedColumnsShape(strip);
+    assert.equal(shape.rises.length, span.length, "una colonna per anno sopra lo zero");
+    assert.equal(shape.falls.length, span.length, "e una sotto");
+    const close = (drawn: number | undefined, expected: number, what: string): void => {
+      assert.ok(drawn !== undefined && Math.abs(drawn - expected) <= 1.5, `${what}: ${String(drawn)}%, atteso ${expected.toFixed(1)}%`);
+    };
+    close(shape.up, (high / (high + low)) * 100, "la parte del riquadro sopra lo zero");
+    gaps.forEach((gap, at) => {
+      const label = String(must(span[at], "anno"));
+      close(shape.rises[at], high > 0 ? (Math.max(0, gap ?? 0) / high) * 100 : 0, `${label}, sopra lo zero`);
+      close(shape.falls[at], low > 0 ? (Math.max(0, -(gap ?? 0)) / low) * 100 : 0, `${label}, sotto lo zero`);
+    });
+    // Sotto le colonne gli anni: il primo, l'ultimo e i decenni tondi; mai un anno che non è quello della colonna.
+    assert.equal(shape.years.length, span.length);
+    assert.equal(shape.years[0], String(first));
+    assert.equal(shape.years.at(-1), String(last));
+    shape.years.forEach((text, at) => {
+      if (text !== "") assert.equal(text, String(must(span[at], "anno")), "l'anno scritto è quello della sua colonna");
+    });
+    const words = (gap: number | null | undefined): string =>
+      gap == null ? "" : gap === 0 ? "come l’UE" : `${eurEuro(Math.abs(gap))} in ${gap < 0 ? "meno" : "più"} dell’UE`;
+    assert.deepEqual((await strip.locator(".rank-strip-ends > span").allInnerTexts()).map(plain), [words(gaps[0]), words(gaps.at(-1))]);
+    assert.ok(plain(await card.locator(".chart-axis-title").innerText()).length > 0, "la scala dice che cosa misura");
     await card.locator("details.card-details > summary").first().click();
     assert.equal(await card.locator('[data-europe-table="history"] tbody tr').count(), years.length, "un anno per riga, tutti");
     await openCardDetails(page, "#storia");
     const details = plain((await card.locator(".card-details-body").last().textContent()) ?? "");
-    assert.match(details, /dove manca un dato la linea si ferma, non scende a zero/);
-    if (start < first) assert.match(details, new RegExp(`L’UE-27 ha il dato dal ${String(first)}: prima c’è solo la linea dell’Italia`));
+    assert.match(details, /dove manca un dato non c’è una colonna, e la tabella scrive «n\.d\.»/);
+    if (start < first) assert.match(details, new RegExp(`L’UE-27 ha il dato dal ${String(first)}: gli anni prima hanno solo il dato dell’Italia`));
   }
 );
 
@@ -955,13 +959,13 @@ check(run, "EUR-17", "fra l'h1 e la risposta non ci sono schede di argomento né
 check(
   run,
   "EUR-18",
-  "il nome dell'Italia ha lo stesso peso di quello dell'UE sulla scala; nella fila i nomi dei due estremi hanno lo stesso peso",
+  "il nome dell'Italia ha lo stesso peso di quello dell'UE sulle due barre; nella fila i nomi dei due estremi hanno lo stesso peso",
   async ({ open }) => {
     const page = await open(EUR_PATH);
-    const strip = await page.locator("#spesa-ue .dot-strip-name").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
+    const strip = await page.locator("#spesa-ue .scale-bar-name").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
     assert.equal(strip.length, 2);
-    assert.equal(new Set(strip).size, 1, `pesi sulla scala: ${strip.join(", ")}`);
-    // Nella fila il nome dell'Italia è la risposta della scheda, in primario come il suo quadratino: i
+    assert.equal(new Set(strip).size, 1, `pesi sulle barre: ${strip.join(", ")}`);
+    // Nella fila il nome dell'Italia è la risposta della scheda, in primario come la sua colonna: i
     // nomi degli altri paesi (i due estremi) hanno lo stesso peso fra loro.
     const ends = await page.locator("#paesi .rank-strip-ends > span > span").evaluateAll(names => names.map(name => getComputedStyle(name).fontWeight));
     assert.equal(ends.length, 2);
@@ -1101,25 +1105,57 @@ check(
 check(
   run,
   "RIC-06",
-  "su 100 euro di patrimonio, la parte del 10% più ricco è la stessa nella risposta e nella sua fascia; le tre fasce sommano 100 e sono alte quanto la loro parte",
+  "su 100 euro di patrimonio, la parte del 10% più ricco è la stessa nella risposta e nella sua pila; le tre pile hanno 100 monete e sotto ognuna le sue famiglie, una casa per famiglia",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
     const answer = plain(await page.locator('[data-lead="wealth-top-value"]').innerText());
     assert.equal(answer, `${italian(WEALTH_TOP, 1)} €`);
     const middle = Math.round((100 - WEALTH_TOP - WEALTH_BOTTOM) * 10) / 10;
-    const shares = { top: WEALTH_TOP, middle, bottom: WEALTH_BOTTOM } as const;
-    const box = page.locator("#concentrazione .treemap-side");
-    await box.scrollIntoViewIfNeeded();
-    await settle(page);
-    const total = await box.evaluate(node => node.getBoundingClientRect().height);
-    for (const tile of ["top", "middle", "bottom"] as const) {
-      assert.equal(plain(await page.locator(`[data-lead="wealth-tile-${tile}-value"]`).innerText()), `${italian(shares[tile], 1)} €`, tile);
-      const height = await page.locator(`[data-lead-height="wealth-tile-${tile}"]`).evaluate(node => node.getBoundingClientRect().height);
-      assert.ok(Math.abs((height / total) * 100 - shares[tile]) < 1.5, `${tile}: alta ${Math.round((height / total) * 100)} su 100, attesa ${shares[tile]}`);
-    }
+    const shares = [WEALTH_TOP, middle, WEALTH_BOTTOM];
     assert.ok(Math.abs(WEALTH_TOP + middle + WEALTH_BOTTOM - 100) < 0.05, "le tre parti sommano 100");
-    assert.equal(await page.locator("#concentrazione .treemap-tile.is-answer").count(), 1, "una sola fascia nel colore della risposta");
-    assert.match(plain(await page.locator("#concentrazione .treemap-total").innerText()), /^Il riquadro intero sono 100 euro/);
+    const card = page.locator("#concentrazione");
+    await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
+    await settle(page);
+    const piles = await coinPilesShape(card.locator(".coin-stacks"));
+    assertCoinPiles(piles, shares, "RIC-06");
+    assert.deepEqual(
+      piles.map(pile => plain(pile.figure)),
+      shares.map(share => `${italian(share, 1)} €`)
+    );
+    assert.deepEqual(
+      piles.map(pile => plain(pile.name)),
+      ["Le 10 famiglie più ricche", "Le 40 famiglie in mezzo", "Le 50 famiglie meno ricche"]
+    );
+    // Sotto ogni pila le sue famiglie, una casa per ciascuna: righe da dieci, dentro la colonna della pila.
+    const homes = await card.locator(".coin-stack").evaluateAll(stacks =>
+      stacks.map(stack => {
+        const box = stack.getBoundingClientRect();
+        const rows = [...stack.querySelectorAll(".coin-who.is-homes > i")].map(row => {
+          const rect = row.getBoundingClientRect();
+          const size = parseFloat(getComputedStyle(row).maskSize);
+          return {
+            perRow: size > 0 ? Math.round(100 / size) : 0,
+            inside: rect.left >= box.left - 0.5 && rect.right <= box.right + 0.5,
+            square: rect.width / rect.height
+          };
+        });
+        return {
+          houses: rows.reduce((sum, row) => sum + row.perRow, 0),
+          inside: rows.every(row => row.inside),
+          square: rows.every(row => Math.abs(row.square - 10) < 0.5)
+        };
+      })
+    );
+    assert.deepEqual(
+      homes.map(group => group.houses),
+      [10, 40, 50],
+      "una casa per famiglia: 10, 40 e 50"
+    );
+    assert.ok(
+      homes.every(group => group.inside && group.square),
+      "le case stanno nella colonna della pila, dieci per riga"
+    );
+    assert.doesNotMatch(plain(await card.locator(".unit-key").innerText()), /10 famiglie/, "nessuna casa vale dieci famiglie");
     // Che il 40% in mezzo è un calcolo del portale lo dicono i dettagli della scheda.
     assert.match(
       plain((await page.locator("#concentrazione .card-details-body").first().textContent()) ?? ""),

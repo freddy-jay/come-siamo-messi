@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
-    <link rel="stylesheet" href="/styles.css?v=335">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=337">
+    <link rel="stylesheet" href="/styles.css?v=337">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -117,7 +117,7 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="concentrazione-title">
             <div class="step-intro"><div class="playground-answer"><div><span data-lead="wealth-top-label">Q1 2026: to the 10 richest households out of 100</span><b data-lead="wealth-top-value">€60.4</b><small data-lead="wealth-top-note">in every 100 euros of wealth.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="unit-key">One house: 10&nbsp;households out of 100. One coin: 1&nbsp;euro in every 100 of wealth.</p>
+              <p class="unit-key">One coin: 1&nbsp;euro in every 100 of wealth.</p>
               <ol class="coin-stacks is-tall has-who" data-reveal aria-label="100 euros of net wealth divided among three groups of households, from the 10 richest out of 100 to the 50 least wealthy: three piles of coins, each as tall as the group’s part">
                 <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">€60.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">The 10 richest households</span></li>
                 <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">€32.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">The 40 households in the middle</span></li>
@@ -203,7 +203,7 @@
         "/wealth-model.js",
         "/wealth-page.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=337" }));
     </script>
     <!-- caricatore:fine -->
   </body>

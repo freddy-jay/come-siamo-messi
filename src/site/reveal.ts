@@ -14,7 +14,7 @@
 // Un disegno entra quando il suo bordo alto supera di questo tratto il fondo dello schermo: abbastanza
 // da vederne l'inizio. È un margine sullo schermo e non una parte dell'elemento, così entra anche un
 // disegno più alto dello schermo.
-const REVEAL_MARGIN = "0px 0px -15% 0px";
+const REVEAL_MARGIN = "0px 0px -8% 0px";
 
 function revealNodes(root: ParentNode): readonly HTMLElement[] {
   return [...root.querySelectorAll("[data-reveal]")].filter((node): node is HTMLElement => node instanceof HTMLElement);

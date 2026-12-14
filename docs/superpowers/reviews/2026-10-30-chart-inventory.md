@@ -15,6 +15,8 @@ Read-only source audit, 30 Oct 2026. Covers every public user page, including le
 
 ## Per-page inventory
 
+Update, 14 December 2026 (after the owner's «now we have a lot of these boxes everywhere» and four rounds of blind readings on a gallery of alternatives): the boxes of stacked bands (`.treemap.is-rows`) named in the updates below are gone from all ten cards, and the `.treemap` rules left the stylesheet. Parts of a total are now coin piles (`.coin-stacks`, 100 coins in all) on `/pensioni` Q3, `/debito-pubblico` Q3, the home Q3, `/disuguaglianza` Q3 (over groups of people), `/ricchezza` Q3 (over houses) and `/viaggio-di-un-euro` Q2 (four outflows plus the basket); 100 people in groups of person icons (`.crowd-groups`) on `/lavoro` Q4 and `/redditi` Q1; a receipt (`.receipt`) on the home Q2 and `/previsto-e-speso` Q3. They stay declared exceptions to «total first, components below»: the totals are in the answer or in the details, a gap between the total and the published sum is never spread over the drawing, and the summed line or pile prints what is left of the printed total. Coin, person, house and paper edge were drawn for the site (`docs/design/graphics/`). Where an update below says «stacked tiles», «stacked bands» or «treemap», read the form named here.
+
 ### `/` — `public/index.html`, `home-model.ts`
 
 1. Q1 budget coverage (`index.html:81`, `home-model.ts:72`): spending = revenue + amount to finance for current deficit. Convert to full spending total plus distinct revenue and funding-gap rows. Current second row embeds dashed remainder on revenue track. Guard surplus years: revenue can exceed spending; do not clamp into a false composition. Unit mld €, year and authorization/forecast basis.

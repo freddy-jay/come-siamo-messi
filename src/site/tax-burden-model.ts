@@ -521,7 +521,7 @@ export function taxBurdenHeights(snapshot: ComeVaSnapshot): Readonly<Record<stri
   };
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: il quadratino dell'Italia nella fila dei
+// Le classi che dipendono dai dati, per nome di data-lead-class: la colonna dell'Italia nella fila dei
 // paesi (dove sta lo dice lo snapshot), da che parte sta il suo nome, e le righe dei governi senza due
 // anni da confrontare, che non si disegnano.
 export function taxBurdenClasses(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {

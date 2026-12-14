@@ -24,8 +24,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
-    <link rel="stylesheet" href="/styles.css?v=335">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=337">
+    <link rel="stylesheet" href="/styles.css?v=337">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -64,8 +64,8 @@
     <main id="contenuto">
       <!-- /crescita sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da
            sé» (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna
-           con la sua forma (quadratini che si contano, due strisce nel tempo con la loro scala di
-           anni, una fila di quadratini in ordine per i paesi e una per i periodi di governo) e una
+           con la sua forma (due barre sulla stessa scala, due strisce nel tempo con la loro scala di
+           anni, 27 colonne in ordine per i paesi e una fila di quadratini per i periodi di governo) e una
            frase sola. Frasi, cifre, larghezze e classi le scrive scripts/build-leads.ts da
            src/site/growth-model.ts: la pagina si legge senza JavaScript e non ha grafici ECharts; le
            tabelle dei dettagli, i CSV e l'entrata dei disegni allo scorrimento sono di
@@ -208,7 +208,7 @@
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=337" }));
     </script>
     <!-- caricatore:fine -->
   </body>

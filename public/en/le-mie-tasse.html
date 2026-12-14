@@ -22,8 +22,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
-    <link rel="stylesheet" href="/styles.css?v=335">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=337">
+    <link rel="stylesheet" href="/styles.css?v=337">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/irpef.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,8 +46,8 @@
     <main id="contenuto">
       <!-- /le-mie-tasse sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
            (14 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la sua
-           forma (100 quadratini, 100 quadratini per fascia, due riquadri di 100 quadratini, un campo) e una frase
-           sola; nei disegni i redditi più alti stanno per primi, accanto alla cifra della scheda. Frasi, cifre, larghezze, altezze e classi le scrive scripts/build-leads.ts da
+           forma (100 quadratini, una barra per fascia, due barre da 0 a 100, un campo) e una frase
+           sola. Frasi, cifre, larghezze, altezze e classi le scrive scripts/build-leads.ts da
            src/site/taxes-model.ts: la pagina si legge senza JavaScript; le tabelle dei dettagli, la ricerca
            della classe e l'entrata dei disegni allo scorrimento sono di src/site/taxes-page.ts. Dati
            osservati MEF, non il simulatore a scaglioni. -->
@@ -92,7 +92,7 @@
             </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Portal calculation for each band: the total «Imposta netta» of its classes divided by their total «Reddito complessivo al netto della cedolare secca», times 100. The five bands group official MEF classes that do not overlap: up to 20,000 euros; over 20,000 up to 35,000; over 35,000 up to 50,000; over 50,000 up to 100,000; over 100,000. The names in the drawing are shortened (the lower limit of a band is excluded, the upper one included).</p><p>These bands group tax returns: they are not the statutory tax <a href="/en/vocabolario#scaglione">brackets</a>. Each box divides the band’s total net IRPEF by its total income, so it includes the effects of allowances and tax credits. It is not the average rate of the people in the band, nor an estimate of anyone’s tax.</p><p data-lead="tax-bands-missing"></p><div data-irpef-table="bands"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">IRPEF calculation by income class: original CSV&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">The same table on the MEF website&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">MEF definitions and analysis (PDF)&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Portal calculation for each band: the total «Imposta netta» of its classes divided by their total «Reddito complessivo al netto della cedolare secca», times 100. The five bands group official MEF classes that do not overlap: up to 20,000 euros; over 20,000 up to 35,000; over 35,000 up to 50,000; over 50,000 up to 100,000; over 100,000. The names in the drawing are shortened (the lower limit of a band is excluded, the upper one included).</p><p>These bands group tax returns: they are not the statutory tax <a href="/en/vocabolario#scaglione">brackets</a>. Each bar divides the band’s total net IRPEF by its total income, so it includes the effects of allowances and tax credits. It is not the average rate of the people in the band, nor an estimate of anyone’s tax.</p><p data-lead="tax-bands-missing"></p><div data-irpef-table="bands"></div><p><a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=3&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">IRPEF calculation by income class: original CSV&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?export=0&amp;media=no&amp;page=3&amp;personalizza=no&amp;tree=2025AAPFTOT020602" target="_blank" rel="noreferrer">The same table on the MEF website&nbsp;↗</a> · <a href="https://www1.finanze.gov.it/finanze/analisi_stat/public/v_4_0_0/contenuti/analisi_dati_2024_irpef.pdf" target="_blank" rel="noreferrer">MEF definitions and analysis (PDF)&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -172,7 +172,7 @@
         "/types.js",
         "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=337" }));
     </script>
     <!-- caricatore:fine -->
   </body>

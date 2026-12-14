@@ -16,7 +16,7 @@ import {
   SHOWN_TAXES,
   UNPAID_SIDE_TILES,
   unpaidOthers,
-  unpaidSideFigures,
+  unpaidFigures,
   assessedFigures,
   assessedTexts,
   assessedWidths,
@@ -239,24 +239,39 @@ void test("la terza domanda: il non pagato entro l’anno per categoria, tutte t
   const tiled = categories.tiles.lead.value + categories.tiles.side.reduce((sum, tile) => sum + tile.value, 0);
   assert.ok(Math.abs(tiled - unpaid) < 1, "le righe sommano tutto il non pagato, senza riproporzionare");
   const texts = must(executionTexts(it, "it-IT", data), "frasi");
-  assert.equal(texts["exec-unpaid-value"], "37,4\u00a0mld\u00a0€");
-  assert.equal(texts["exec-unpaid-total"], "97,7\u00a0mld\u00a0€");
+  // Lo scontrino è in euro ogni 100 autorizzati, la misura della prima domanda: il totale è quello che lì manca a 100.
+  assert.equal(texts["exec-unpaid-value"], "4,0\u00a0€");
+  assert.equal(texts["exec-unpaid-note"], "ogni 100\u00a0euro autorizzati. Sono 37,4\u00a0miliardi di euro.");
+  assert.equal(texts["exec-unpaid-total"], "10,4\u00a0€");
+  assert.equal(texts["exec-paid-rest"], "10,4\u00a0€ non pagati entro l’anno");
   assert.equal(texts["exec-unpaid-line-6-name"], "Altre 15 categorie insieme");
   assert.equal(texts["exec-unpaid-more"], "Apri le altre 15 categorie");
   // Le cifre scritte tornano al totale scritto: la riga che somma le altre è quello che resta.
   assert.deepEqual(
     [1, 2, 3, 4, 5, 6].map(line => texts[`exec-unpaid-line-${String(line)}-value`]),
-    ["37,4", "20,2", "12,2", "9,6", "5,0", "13,3"]
+    ["4,0", "2,1", "1,3", "1,0", "0,5", "1,5"]
   );
-  const figures = unpaidSideFigures(categories, spending.unspent);
-  const tenths = (value: number): number => Math.round(value / 1e8);
-  assert.equal(tenths(categories.tiles.lead.value) + figures.reduce((sum, value) => sum + tenths(value), 0), tenths(spending.unspent));
+  const figures = unpaidFigures(categories, spending);
+  const tenths = (value: number): number => Math.round(value * 10);
+  assert.equal(
+    figures.reduce((sum, value) => sum + tenths(value), 0),
+    104
+  );
   const rest = must(categories.tiles.side.at(-1), "altre categorie");
-  assert.ok(Math.abs(must(figures.at(-1), "resto") - rest.value) <= 0.25e9, "il resto dista dal valore pieno al più due decimi e mezzo");
-  // Con un totale lontano dalla somma delle righe il resto non assorbe niente: si scrive il valore pieno.
-  assert.deepEqual(
-    unpaidSideFigures(categories, spending.unspent + 5e9),
-    categories.tiles.side.map(tile => tile.value)
+  assert.ok(
+    Math.abs(must(figures.at(-1), "resto") - (rest.value / spending.definitive) * 100) <= 0.25,
+    "il resto dista dal valore pieno al più un quarto di euro"
+  );
+  // Ogni altra riga è il suo non pagato sul totale autorizzato, al decimo.
+  for (const [index, tile] of [categories.tiles.lead, ...categories.tiles.side.slice(0, -1)].entries()) {
+    assert.equal(figures[index], Math.round((tile.value / spending.definitive) * 1000) / 10);
+  }
+  // Con una categoria sopra la sua autorizzazione lo scontrino non contiene tutto il non pagato: il resto
+  // non assorbe niente, si scrive il valore arrotondato.
+  const over = must(categories.rows.at(-1), "una categoria");
+  assert.equal(
+    must(unpaidFigures({ ...categories, overDefinitive: [over] }, spending).at(-1), "resto pieno"),
+    Math.round((rest.value / spending.definitive) * 1000) / 10
   );
   assert.equal(texts["exec-unpaid-over"], "Nel 2025 nessuna delle 20 categorie ha pagato più della sua autorizzazione definitiva.");
   // Le barrette: ognuna lunga quanto il suo valore pieno sulla riga più lunga, la prima.

@@ -430,9 +430,6 @@
   --on-selected: var(--on-primary); /* su --selected 17,40:1: la stessa cosa sopra il colore della
                                        selezione, che è --ink. Ha un nome suo perché i due
                                        riempimenti sono due, e nel tema scuro restano due */
-  --on-aggregate: var(--on-primary); /* il testo dentro un tassello grigio (--aggregate-grey, i tasselli
-                                        di contesto di /pensioni): bianco su gray-32 nel tema chiaro,
-                                        gray-10 su gray-64 in quello scuro, dove segue --on-primary */
   --stack-1-text: var(--on-primary); /* su --stack-1 10,27:1 */
   --stack-2-text: var(--on-primary); /* su --stack-2  5,57:1 */
   --stack-3-text: var(--ink);        /* su --stack-3  5,33:1: il gradino chiaro vuole inchiostro scuro */
@@ -1309,7 +1306,6 @@ a.term-link { padding-block: 12px; }
 /* /vocabolario, prima domanda: sotto la definizione non c'è un disegno, e la riga dei dettagli non la tocca. */
 #significato > .card-details { margin-top: 20px; }
 /* /redditi: la riga sotto le fasce non tocca la riga dei dettagli. */
-#redditi .treemap-key { margin: 2px 0 20px; }
 .playground-split .playground-controls:empty { display: none; }
 /* Il piede su una riga dove ci sta: «Metodo e limiti», la fonte e «Condividi». Aperto, il metodo
    prende tutta la riga, e la fonte e Condividi scendono sotto il suo testo; sul telefono le tre
@@ -1495,7 +1491,6 @@ a.term-link { padding-block: 12px; }
 .analysis-card-dark .view-switch { border-color: var(--on-dark-border); background: var(--on-dark-fill); }
 .analysis-card-dark .view-switch button { color: var(--on-dark-soft); }
 .analysis-card-dark .view-switch button.active { color: var(--on-dark-accent-ink); background: var(--on-dark-accent); }
-.home-history-chart { margin-top: 16px; }
 /* Due grafici della stessa domanda, ognuno con la sua scala: due misure non si mettono mai su due assi
    della stessa tela (/debito-pubblico: euro e % del PIL; interessi della PA e dello Stato). Uno sotto
    l'altro sul telefono, affiancati da 992px. Ogni riquadro ha la sua tabella nei dettagli. */
@@ -2109,7 +2104,7 @@ dialog h3 { margin-top: 32px; }
 }
 
 /* /redditi: la ricerca della classe (e /ricchezza, che usa lo stesso riquadro del risultato). Le
-   fasce di reddito sono .treemap.is-rows, i quadratini per età .unit-blocks. */
+   fasce di reddito sono .crowd-groups, le età .scale-bars. */
 .income-search { max-width: 420px; margin: 8px 0 0; }
 .income-search-result { max-width: var(--measure); min-height: 44px; }
 .income-search-title { margin: 12px 0 8px; color: var(--primary); font: 700 var(--type-title-4)/1.25 var(--font-display); }
@@ -2691,61 +2686,11 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* All'apertura il tratto si scopre dal riferimento alla risposta, poi compare il punto della risposta:
    prima da dove si parte, poi la distanza. Le scritte non si muovono. */
 @keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes receipt-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes pile-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-16px 0 0 0); } }
 .dot-strip-gap-bar { animation: bar-reveal .6s var(--ease-out) .2s both; }
 .dot-strip-mark.is-answer::after { animation: mark-in .3s ease-out .6s both; }
 @media (prefers-reduced-motion: reduce) {
   .dot-strip-gap-bar, .dot-strip-mark.is-answer::after { animation: none; }
-}
-
-/* Parti di un totale come tasselli: il riquadro intero è il totale (scritto sopra), il tassello più
-   grande a sinistra è largo quanto la sua parte, gli altri in colonna a destra sono alti quanto la
-   loro parte di quello che resta. L'area è il dato, quindi nessun tassello ha un'altezza minima: chi è
-   troppo basso per il suo nome (.is-unnamed) lo lascia alla riga sotto il disegno, e chi usa un
-   lettore di schermo lo trova comunque nel tassello. I fili fra i tasselli sono del colore della scheda.
-   Il riquadro è largo quanto la scheda a ogni larghezza: più stretto, lasciava un vuoto alla sua destra. */
-.treemap-total { margin: 0 0 6px; font-size: 14px; line-height: 20px; }
-.treemap-total > b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.treemap { height: 420px; display: flex; overflow: hidden; border-radius: var(--radius); }
-.treemap-tile { min-width: 0; min-height: 0; padding: 6px; overflow: hidden; display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 8px; position: relative; color: var(--on-aggregate); font-size: 12px; line-height: 16px; }
-/* Il colore del tassello è una foglia a sé, come il riempimento di una barra: è il segno che porta il numero. */
-.treemap-area { position: absolute; inset: 0; background: var(--aggregate-grey); }
-.treemap-tile.is-answer > .treemap-area { background: var(--primary); }
-.treemap-tile > :is(.treemap-name, .treemap-figure) { position: relative; }
-.treemap-tile.is-answer { flex: none; padding: 12px; color: var(--on-primary); font-size: 14px; line-height: 20px; }
-.treemap-tile.is-answer > .treemap-figure { white-space: normal; }
-.treemap-side { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 2px solid var(--surface-soft); }
-.treemap-side > .treemap-tile { flex: none; }
-.treemap-side > .treemap-tile + .treemap-tile { border-top: 2px solid var(--surface-soft); }
-/* Quando la parte più grande è sotto la metà del totale, il suo tassello a sinistra sarebbe una colonna
-   troppo stretta per il nome su un telefono: .is-rows lo mette sopra, largo quanto il riquadro e alto
-   quanto la sua parte, e gli altri sotto, ciascuno alto quanto la sua. L'area resta il dato. */
-.treemap.is-rows { flex-direction: column; }
-.treemap.is-rows > .treemap-side { border-left: 0; border-top: 2px solid var(--surface-soft); }
-.treemap-name { font-weight: 700; overflow-wrap: anywhere; }
-.treemap-figure { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.treemap-tile.is-unnamed { padding: 0; }
-.treemap-tile.is-unnamed > :is(.treemap-name, .treemap-figure) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Il nome del tassello troppo basso per contenerlo sta subito sotto di lui, sotto la colonna di
-   destra, scritto come i nomi dentro i tasselli: il primo elemento è largo quanto il tassello più grande. */
-.treemap-key { margin: 2px 0 0; display: flex; font-size: 12px; line-height: 16px; }
-.treemap-key > span:first-child { flex: none; }
-.treemap-key-label { min-width: 0; padding-left: 8px; }
-.treemap-key-label > b { font-weight: 700; overflow-wrap: anywhere; }
-.treemap-key-label > span { font-weight: 600; font-variant-numeric: tabular-nums; }
-.treemap-key-label > b:empty, .treemap-key-label > span:empty { display: none; }
-/* Sotto i 360px la colonna di destra è larga poco più di «51,8 mld €»: il riquadro prende 6px per
-   parte dal margine della scheda e i tasselli di destra tengono solo il margine sinistro. */
-@media (max-width: 359px) {
-  .treemap, .treemap-total { margin-inline: -6px; }
-  .treemap-side > .treemap-tile { padding: 4px 0 4px 3px; }
-}
-@media (min-width: 768px) {
-  .treemap { height: 360px; }
-  .treemap-tile { padding: 8px 12px; font-size: 14px; line-height: 20px; }
-  .treemap-key { font-size: 14px; line-height: 20px; }
-  .treemap-key-label { padding-left: 12px; }
 }
 
 /* I quadrati che si contano (domanda 4 di /pensioni). Ogni paese ha un solo riquadro di 25 colonne
@@ -2795,7 +2740,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .scale-bar-rest, .scale-bar-gap { background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 .scale-bar-rest, .scale-bar-gap { flex: none; }
 .scale-bars.is-pair:not(.is-below) .scale-bar-gap { border-left: 3px solid var(--surface-soft); background: var(--primary); box-shadow: none; }
-.scale-bar-mark { position: absolute; top: 0; bottom: 0; left: 0; border-right: 2px dashed var(--ink); pointer-events: none; }
 .scale-bar-note { margin: 4px 0 0; display: flex; color: var(--primary); font-size: 14px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
 .scale-bar-note:empty { display: none; }
 .scale-bar-note > span { flex: 0 1 auto; }
@@ -2889,7 +2833,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 1100px) {
   .step-card.has-side-visual.is-beside { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .has-side-visual.is-beside > .step-visual { grid-column: 2; }
-  .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); }
+  .is-beside > .step-intro { grid-template-columns: minmax(0, 1fr); align-self: center; }
 }
 .rank-cell.is-missing { box-sizing: border-box; border: 1px dashed var(--axis-line); background: none; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
@@ -2948,24 +2892,23 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .coin-stacks.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 4px; }
 @media (max-width: 767px) {
   .coin-stacks.is-five .coin-count { font-size: 14px; }
-  .coin-stacks.is-five .coin-name { font-size: 12px; line-height: 16px; }
+  .coin-stacks:is(.is-four, .is-five) .coin-name { font-size: 12px; line-height: 16px; }
 }
-/* Chi sta sotto la pila (.has-who): fra la pila e il nome una riga di figure, una ogni dieci persone o
-   dieci famiglie del gruppo, sopra una linea che fa da terra. Le figure si contano: non hanno misura.
-   La porta della casa lascia vedere lo sfondo. */
+/* Chi sta sotto la pila (.has-who): fra la pila e il nome le persone o le famiglie del gruppo, una figura
+   per ciascuna, sopra una linea che fa da terra: venti persone in quattro righe da cinque, le famiglie
+   in righe da dieci case. Ogni <i> è una riga, una maschera che si ripete. Le figure si contano: non
+   hanno misura. La porta della casa lascia vedere lo sfondo. */
 .coin-stacks.has-who > .coin-stack { grid-row: span 4; }
-.coin-who { width: 100%; margin-top: 10px; padding-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-content: start; gap: 2px; border-top: 2px solid var(--line-strong); }
-.coin-who > i { width: 15px; aspect-ratio: 20 / 28; background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") center / contain no-repeat; }
-.coin-who.is-homes > i { width: 26px; aspect-ratio: 1; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); }
+.coin-who { --who: 9px; width: 100%; margin-top: 10px; padding-top: 10px; display: grid; justify-content: center; align-content: start; row-gap: 2px; border-top: 2px solid var(--line-strong); }
+.coin-who > i { width: calc(5 * var(--who)); height: calc(1.4 * var(--who)); background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") 0 0 / var(--who) 100% repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 28'%3E%3Ccircle cx='10' cy='5' r='3'/%3E%3Cpath d='M10 9.5C6 9.5 4.25 10.4 3.75 13.5L3 17.5C2.7 19 4.8 19.5 5.25 18L6.5 13.5 6 24.5a1.5 1.5 0 0 0 3 0L9.15 19.25Q10 18 10.85 19.25L11 24.5a1.5 1.5 0 0 0 3 0L13.5 13.5 14.75 18C15.2 19.5 17.3 19 17 17.5L16.25 13.5C15.75 10.4 14 9.5 10 9.5Z'/%3E%3C/svg%3E") 0 0 / var(--who) 100% repeat-x; }
+.coin-who.is-homes { grid-template-columns: minmax(0, 130px); }
+.coin-who.is-homes > i { width: 100%; height: auto; aspect-ratio: 10 / 1; -webkit-mask-size: 10% 100%; mask-size: 10% 100%; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); }
 .coin-stack.is-answer .coin-who > i { background: var(--primary); }
-/* L'ultima pila di un percorso (/viaggio-di-un-euro, quello che resta): nel colore del testo. */
-.coin-stack.is-end { --coin-fill: var(--ink); --coin-line: var(--muted); }
 @media (min-width: 768px) {
   .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }
   .coin-name { font-size: 14px; line-height: 20px; }
-  .coin-who > i { width: 28px; }
-  .coin-who.is-homes > i { width: 26px; }
+  .coin-who { --who: 16px; }
 }
 /* Dal computer il disegno sta sotto la risposta, largo quanto la scheda: le monete crescono e le pile si
    distribuiscono su tutta la riga, senza un vuoto alla loro destra. Una pila molto più alta delle altre
@@ -3040,7 +2983,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-full, .crowd-rest, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-full, .crowd-rest, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -3050,54 +2993,44 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
    tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  /* Un disegno finisce di entrare entro circa mezzo secondo da quando arriva in vista: chi scorre
+     non deve aspettarlo. Le durate stanno in due variabili, i ritardi fra un pezzo e l'altro in una. */
+  [data-reveal] { --reveal: .35s; --reveal-step: 40ms; }
+  [data-reveal="pending"] :is(.unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .dot-strip-gap-bar { clip-path: inset(0 100% 0 0); animation: none; }
   [data-reveal="pending"] .scale-bar-fill { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { opacity: 0; }
-  [data-reveal="in"] .scale-bar-fill { animation: bar-reveal .6s var(--ease-out) both; }
-  [data-reveal="in"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { animation: mark-in .3s ease-out .6s both; }
-  [data-reveal="in"] .scale-bar:nth-child(2) .scale-bar-fill { animation-delay: 120ms; }
-  [data-reveal="in"] .scale-bar:nth-child(3) .scale-bar-fill { animation-delay: 200ms; }
-  [data-reveal="in"] .scale-bar:nth-child(4) .scale-bar-fill { animation-delay: 280ms; }
-  [data-reveal="in"] .scale-bar:nth-child(5) .scale-bar-fill { animation-delay: 360ms; }
+  [data-reveal="in"] .scale-bar-fill { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  [data-reveal="in"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { animation: mark-in .2s ease-out var(--reveal) both; }
+  [data-reveal="in"] .scale-bar:nth-child(2) .scale-bar-fill { animation-delay: calc(1 * var(--reveal-step)); }
+  [data-reveal="in"] .scale-bar:nth-child(3) .scale-bar-fill { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="in"] .scale-bar:nth-child(4) .scale-bar-fill { animation-delay: calc(3 * var(--reveal-step)); }
+  [data-reveal="in"] .scale-bar:nth-child(5) .scale-bar-fill { animation-delay: calc(4 * var(--reveal-step)); }
   [data-reveal="pending"] .dot-strip-mark.is-answer::after { opacity: 0; animation: none; }
-  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
-  .stage-echart[data-reveal="in"] { animation-duration: .9s; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: 120ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: 200ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: 280ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
-  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(5) { animation-delay: 440ms; }
-  [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: 160ms; }
+  [data-reveal="in"] :is(.unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  .stage-echart[data-reveal="in"] { animation-duration: .5s; }
+  [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: calc(1 * var(--reveal-step)); }
+  [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: calc(3 * var(--reveal-step)); }
+  [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="pending"] .crowd-figures { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] .crowd-figures { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  [data-reveal="in"] .crowd-group:nth-child(2) .crowd-figures { animation-delay: calc(1 * var(--reveal-step)); }
+  [data-reveal="in"] .crowd-group:nth-child(3) .crowd-figures { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="in"] .crowd-group:nth-child(4) .crowd-figures { animation-delay: calc(3 * var(--reveal-step)); }
+  [data-reveal="in"] .crowd-group:nth-child(5) .crowd-figures { animation-delay: calc(4 * var(--reveal-step)); }
   /* Le pile salgono dal basso, una dopo l'altra: il ritaglio finisce 16px sopra la pila, dove sta la
      faccia della moneta in cima, e non sposta né scala niente. */
-  [data-reveal="pending"] .crowd-figures { clip-path: inset(0 100% 0 0); }
-  [data-reveal="in"] .crowd-figures { animation: bar-reveal .7s var(--ease-out) both; }
-  [data-reveal="in"] .crowd-group:nth-child(2) .crowd-figures { animation-delay: 90ms; }
-  [data-reveal="in"] .crowd-group:nth-child(3) .crowd-figures { animation-delay: 180ms; }
-  [data-reveal="in"] .crowd-group:nth-child(4) .crowd-figures { animation-delay: 270ms; }
-  [data-reveal="in"] .crowd-group:nth-child(5) .crowd-figures { animation-delay: 360ms; }
   [data-reveal="pending"] .coin-pile { clip-path: inset(100% 0 0 0); }
-  [data-reveal="in"] .coin-pile { animation: pile-rise .8s var(--ease-out) both; }
-  [data-reveal="in"] .coin-stack:nth-child(2) .coin-pile { animation-delay: 70ms; }
-  [data-reveal="in"] .coin-stack:nth-child(3) .coin-pile { animation-delay: 140ms; }
-  [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: 210ms; }
-  [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: 280ms; }
-  [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: 350ms; }
-  /* Lo scontrino esce dall'alto, come stampato, e le barrette crescono una dopo l'altra. */
-  .receipt[data-reveal="pending"] { clip-path: inset(0 0 100% 0); }
-  .receipt[data-reveal="in"] { animation: receipt-print .9s var(--ease-out) both; }
+  [data-reveal="in"] .coin-pile { animation: pile-rise var(--reveal) var(--ease-out) both; }
+  [data-reveal="in"] .coin-stack:nth-child(2) .coin-pile { animation-delay: calc(1 * var(--reveal-step)); }
+  [data-reveal="in"] .coin-stack:nth-child(3) .coin-pile { animation-delay: calc(2 * var(--reveal-step)); }
+  [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: calc(3 * var(--reveal-step)); }
+  [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: calc(4 * var(--reveal-step)); }
+  [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: calc(5 * var(--reveal-step)); }
+  /* Lo scontrino è testo: resta fermo e leggibile da subito. Crescono solo le barrette, insieme. */
   .receipt[data-reveal="pending"] .receipt-bar { clip-path: inset(0 100% 0 0); }
-  .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal .6s var(--ease-out) both; animation-delay: 300ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(2) > .receipt-bar { animation-delay: 360ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(3) > .receipt-bar { animation-delay: 420ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(4) > .receipt-bar { animation-delay: 480ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(5) > .receipt-bar { animation-delay: 540ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(6) > .receipt-bar { animation-delay: 600ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(7) > .receipt-bar { animation-delay: 660ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(8) > .receipt-bar { animation-delay: 720ms; }
-  .receipt[data-reveal="in"] .receipt-line:nth-child(9) > .receipt-bar { animation-delay: 780ms; }
-  /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
+  .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal var(--reveal) var(--ease-out) both; }
 }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

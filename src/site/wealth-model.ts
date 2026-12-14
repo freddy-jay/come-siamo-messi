@@ -230,7 +230,7 @@ function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], a
 }
 
 // I tre gruppi dei 100 euro, dalle 10 famiglie più ricche su 100 alle 50 meno ricche: ognuno ha la sua
-// pila di monete e sotto una casa ogni dieci famiglie.
+// pila di monete e sotto una casa per ogni famiglia.
 const SHARE_TILES = ["top", "middle", "bottom"] as const;
 type ShareTile = (typeof SHARE_TILES)[number];
 

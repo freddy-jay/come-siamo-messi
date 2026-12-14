@@ -9,7 +9,7 @@ import { inequalityTexts } from "../../src/site/inequality-model.ts";
 import { translator } from "../../src/site/leads.ts";
 import { isInequalitySnapshot } from "../../src/site/types.ts";
 import type { InequalityPoint, InequalitySnapshot, Translate } from "../../src/site/types.ts";
-import { check, firstScreen, openAllDetails, settle, startE2E } from "./harness.ts";
+import { assertCoinPiles, check, coinPilesShape, firstScreen, openAllDetails, settle, startE2E } from "./harness.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -213,10 +213,10 @@ for (const lang of LANG_LIST) {
     );
     assert.deepEqual((await page.locator("main .thread-step > h2").allInnerTexts()).map(norm), DIS_STEPS[lang]);
     assert.equal(await page.locator("main .analysis-card-dark").count(), 0, "nessuna scheda scura");
-    // Una forma per domanda: quadrati che si contano, una linea, fasce in proporzione, 100 quadratini.
+    // Una forma per domanda: quadrati che si contano, una linea, pile di monete sopra le persone, 100 quadratini.
     assert.equal(await page.locator("#distanza .ratio-blocks").count(), 1);
     assert.equal(await page.locator("#storia #inequality-ratio-chart").count(), 1);
-    assert.equal(await page.locator("#quinti .treemap.is-rows").count(), 1);
+    assert.equal(await page.locator("#quinti .coin-stacks.is-five.has-who").count(), 1);
     assert.equal(await page.locator("#poverta .unit-blocks").count(), 1);
     assert.equal(await page.locator("main [data-reveal]").count(), 4, "i quattro disegni entrano allo scorrimento");
     assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption)").count(), 0, "nessuna barra, riquadro o didascalia");
@@ -303,7 +303,7 @@ for (const width of [390, 1280] as const) {
   check(
     run,
     "DIS-23",
-    `/disuguaglianza a ${String(width)} px: domanda 3, cinque fasce alte quanto le quote, dal 20% più ricco al più povero, la più ricca è la risposta`,
+    `/disuguaglianza a ${String(width)} px: domanda 3, cinque pile di monete alte quanto le quote sopra venti persone ciascuna, dalle 20 più ricche alle 20 più povere, la più ricca è la risposta`,
     async ({ open }) => {
       const page = await open(DIS_PATH, { width, height: 900 });
       const card = page.locator("#quinti");
@@ -312,31 +312,40 @@ for (const width of [390, 1280] as const) {
       const sum = values.reduce((total, value) => total + value, 0);
       assert.ok(Math.abs(sum - 100) <= 0.3, String(sum));
       assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${oneDecimal("it", must(values[0], "QU5"))} €`);
+      await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
+      await settle(page);
+      // Le quote pubblicate, senza riproporzionarle: ogni pila ha tante monete quanta è la sua quota.
+      const piles = await coinPilesShape(card.locator(".coin-stacks"));
+      assertCoinPiles(piles, values, "DIS-23");
       assert.deepEqual(
-        (await card.locator(".treemap-figure").allTextContents()).map(norm),
+        piles.map(pile => norm(pile.figure)),
         values.map(value => `${oneDecimal("it", value)} €`)
       );
-      assert.deepEqual((await card.locator(".treemap-name").allTextContents()).map(norm), [
-        "20% più ricco",
-        "20% medio-alto",
-        "20% di mezzo",
-        "20% medio-basso",
-        "20% più povero"
-      ]);
-      await card.locator(".treemap").scrollIntoViewIfNeeded();
-      await settle(page);
-      const heights = await card.locator(".treemap").evaluate(box => {
-        const whole = box.getBoundingClientRect().height;
-        return [...box.querySelectorAll(".treemap-tile")].map(tile => tile.getBoundingClientRect().height / whole);
-      });
-      values.forEach((value, index) => {
-        assert.ok(Math.abs(must(heights[index], "fascia") - value / Math.max(100, sum)) < 0.01, `fascia ${String(index + 1)}`);
-      });
-      assert.equal(await card.locator(".treemap-tile.is-answer").count(), 1);
-      assert.equal(await card.locator(".treemap-tile:first-child.is-answer").count(), 1, "il 20% più ricco in primario");
-      // La fascia più bassa del suo nome lo ha scritto sotto il riquadro.
-      const lowest = must(values[4], "QU1");
-      if (lowest < 10) assert.equal(norm(await card.locator(".treemap-key").innerText()), `In fondo: 20% più povero ${oneDecimal("it", lowest)} €`);
+      assert.deepEqual(
+        piles.map(pile => norm(pile.name)),
+        ["Le 20 più ricche", "20 persone", "20 persone", "20 persone", "Le 20 più povere"]
+      );
+      // Sotto ogni pila le sue venti persone, una figura per ciascuna: quattro righe da cinque, larghe
+      // cinque figure e dentro la colonna della pila.
+      const people = await card.locator(".coin-stack").evaluateAll(stacks =>
+        stacks.map(stack => {
+          const who = stack.querySelector(".coin-who");
+          const rows = [...(who?.querySelectorAll("i") ?? [])].map(row => row.getBoundingClientRect());
+          const figure = who ? parseFloat(getComputedStyle(who).getPropertyValue("--who")) : 0;
+          const box = stack.getBoundingClientRect();
+          return {
+            rows: rows.length,
+            perRow: rows.map(row => (figure > 0 ? Math.round(row.width / figure) : 0)),
+            inside: rows.every(row => row.left >= box.left - 0.5 && row.right <= box.right + 0.5)
+          };
+        })
+      );
+      for (const [index, group] of people.entries()) {
+        assert.equal(group.rows, 4, `gruppo ${String(index + 1)}: quattro righe`);
+        assert.deepEqual(group.perRow, [5, 5, 5, 5], `gruppo ${String(index + 1)}: cinque figure per riga, venti in tutto`);
+        assert.ok(group.inside, `gruppo ${String(index + 1)}: le figure stanno nella colonna della pila`);
+      }
+      assert.doesNotMatch(norm(await card.locator(".unit-key").innerText()), /10 persone/, "nessuna figura vale dieci persone");
       await card.locator("details.card-details > summary").click();
       assert.match(norm(await card.locator(".card-details-body").innerText()), /Non sono 100 euro a testa/);
       assert.equal(await card.locator('[data-inequality-table="shares"] tbody tr').count(), 6, "i cinque quinti e la somma");

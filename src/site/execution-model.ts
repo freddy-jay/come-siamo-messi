@@ -316,6 +316,8 @@ interface Words {
   readonly money: MoneyFormatters;
   readonly one: NumberFormat;
   readonly tick: NumberFormat;
+  // «0,33»: i centesimi di euro delle categorie più piccole dello scontrino.
+  readonly cents: NumberFormat;
   readonly euros: NumberFormat;
   // «843,9», senza unità: le tabelle e le frasi, con l'unità scritta accanto.
   readonly bn: (value: number) => string;
@@ -334,6 +336,7 @@ function words(t: Translate, locale: string): Words {
     money,
     one,
     tick: numberFormat(locale, { maximumFractionDigits: 1 }),
+    cents: numberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     euros: numberFormat(locale, { minimumFractionDigits: 0, maximumFractionDigits: 2 }),
     bn: value => (value < 0 ? `${MINUS}${bn(value)}` : bn(value)),
     signedBn: value => {
@@ -405,25 +408,27 @@ function unpaidTileName(t: Translate, categories: CategoryFigures, tile: Treemap
   return row === undefined ? t`Altre ${tile.keys.length} categorie insieme` : categoryName(t, row);
 }
 
-// Le cifre scritte nelle righe sotto la prima, in ordine. Ognuna è il suo valore; l'ultima, quando somma
-// le categorie più piccole, è quello che resta del totale scritto tolte le altre righe scritte, così la
-// somma che il lettore fa a mente torna (37,4 + 20,2 + 12,2 + 9,6 + 5,0 + 13,3 = 97,7), come la
-// sottrazione della prima domanda (budget-totals.ts). Vale solo se lo scontrino contiene tutto il non
-// pagato (nessuna categoria sopra la sua autorizzazione) e se quello che resta dista dal valore pieno al
-// più due decimi e mezzo di miliardo: altrimenti si scrive il valore pieno. Le barrette restano sui
-// valori pieni.
-const TENTH_OF_BILLION = 100_000_000;
-const REST_TOLERANCE = 2.5 * TENTH_OF_BILLION;
+// Le cifre scritte nelle righe dello scontrino, la prima compresa, in euro ogni 100 autorizzati: sono la
+// stessa misura della prima domanda, che di 100 euro autorizzati ne scrive 10,4 non pagati. Ognuna è il
+// non pagato della riga sul totale autorizzato, arrotondato al decimo; l'ultima, quando somma le
+// categorie più piccole, è quello che resta del totale scritto tolte le altre cifre scritte, così la
+// somma che il lettore fa a mente torna (4,0 + 2,1 + 1,3 + 1,0 + 0,5 + 1,5 = 10,4). Vale solo se lo
+// scontrino contiene tutto il non pagato (nessuna categoria sopra la sua autorizzazione) e se quello che
+// resta dista dal valore pieno al più un quarto di euro: altrimenti si scrive il valore arrotondato. Le
+// barrette restano sui valori pieni.
+const REST_TOLERANCE = 0.25;
 
-export function unpaidSideFigures(categories: CategoryFigures, unspent: number): readonly number[] {
+export function unpaidFigures(categories: CategoryFigures, spending: SpendingFigures): readonly number[] {
   const { lead, side } = categories.tiles;
+  const lines = [lead, ...side];
+  const shares = lines.map(tile => (tile.value / spending.definitive) * 100);
+  const tenths = shares.map(value => Math.round(value * 10));
   const last = side.at(-1);
-  const values = side.map(tile => tile.value);
-  if (last === undefined || last.keys.length < 2 || categories.overDefinitive.length > 0) return values;
-  const printed = (value: number): number => Math.round(value / TENTH_OF_BILLION) * TENTH_OF_BILLION;
-  const named = side.slice(0, -1).reduce((sum, tile) => sum + printed(tile.value), printed(lead.value));
-  const rest = unspent - named;
-  return Math.abs(rest - last.value) <= REST_TOLERANCE ? [...values.slice(0, -1), rest] : values;
+  const rest = shares.at(-1);
+  if (last === undefined || rest === undefined || last.keys.length < 2 || categories.overDefinitive.length > 0) return tenths.map(value => value / 10);
+  const named = tenths.slice(0, -1).reduce((sum, value) => sum + value, 0);
+  const left = (Math.round(missing(spending.share) * 10) - named) / 10;
+  return Math.abs(left - rest) <= REST_TOLERANCE ? [...tenths.slice(0, -1).map(value => value / 10), left] : tenths.map(value => value / 10);
 }
 
 // Le categorie sommate nell'ultima riga dello scontrino, una per una con il loro non pagato: la pagina
@@ -439,7 +444,12 @@ export function unpaidOthers(t: Translate, locale: string, data: ExecutionSnapsh
   const w = words(t, locale);
   const last = categories.tiles.side.at(-1);
   if (last === undefined || last.keys.length < 2) return [];
-  return categories.rows.filter(row => last.keys.includes(row.code)).map(row => ({ name: categoryName(t, row), value: w.bn(row.unpaid) }));
+  const spending = spendingFigures(data);
+  if (spending === null) return null;
+  // Le categorie più piccole valgono centesimi di euro ogni 100: due decimali, nella stessa misura delle righe.
+  return categories.rows
+    .filter(row => last.keys.includes(row.code))
+    .map(row => ({ name: categoryName(t, row), value: t`${w.cents.format((row.unpaid / spending.definitive) * 100)}\u00a0€` }));
 }
 
 function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spending: SpendingFigures): Record<string, string> {
@@ -447,14 +457,16 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spen
   const over = categories.overDefinitive;
   const { lead, side } = categories.tiles;
   const last = side.at(-1);
+  const figures = unpaidFigures(categories, spending);
   const texts: Record<string, string> = {
     "exec-unpaid-label": t`${categoryName(t, categories.headline)}: la parte più grande del non pagato, ${categories.year}`,
-    "exec-unpaid-value": w.amount(lead.value),
-    "exec-unpaid-head": t`${categories.year} · autorizzato e non pagato entro l’anno, in miliardi di euro`,
-    "exec-unpaid-total": w.amount(spending.unspent),
+    "exec-unpaid-value": perHundred(t, w, figures[0] ?? 0),
+    "exec-unpaid-note": t`ogni 100\u00a0euro autorizzati. Sono ${w.bn(lead.value)}\u00a0miliardi di euro.`,
+    "exec-unpaid-head": t`${categories.year} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati`,
+    "exec-unpaid-total": perHundred(t, w, missing(spending.share)),
     "exec-unpaid-foot": t`Non pagato non vuol dire risparmiato`,
     "exec-unpaid-line-1-name": unpaidTileName(t, categories, lead),
-    "exec-unpaid-line-1-value": w.bn(lead.value),
+    "exec-unpaid-line-1-value": w.one.format(figures[0] ?? 0),
     "exec-unpaid-more": last === undefined || last.keys.length < 2 ? "" : t`Apri le altre ${last.keys.length} categorie`,
     "exec-unpaid-over":
       over.length === 0
@@ -464,12 +476,11 @@ function categoryTexts(t: Translate, w: Words, categories: CategoryFigures, spen
           : t`Nel ${categories.year} ${over.length} categorie su ${total} hanno pagato più della loro autorizzazione definitiva: non hanno una riga nello scontrino.`
   };
   // Le righe sotto la prima: l'ultima del disegno sta sempre nell'ultimo posto dell'HTML, quello che si apre.
-  const figures = unpaidSideFigures(categories, spending.unspent);
   for (let index = 0; index < UNPAID_SIDE_TILES; index += 1) {
     const tile = side[index];
-    const figure = figures[index];
+    const figure = figures[index + 1];
     texts[`exec-unpaid-line-${String(index + 2)}-name`] = tile === undefined ? "" : unpaidTileName(t, categories, tile);
-    texts[`exec-unpaid-line-${String(index + 2)}-value`] = figure === undefined ? "" : w.bn(figure);
+    texts[`exec-unpaid-line-${String(index + 2)}-value`] = tile === undefined || figure === undefined ? "" : w.one.format(figure);
   }
   return texts;
 }

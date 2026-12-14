@@ -1664,8 +1664,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nota Eurostat: {0}.": "Eurostat note: {0}.",
   UE: "EU",
   ", una stima": ", an estimate",
-  "La fascia più sottile: {0}, {1}.": "The thinnest band: {0}, {1}.",
-  "Le fasce più sottili, dall’alto, in miliardi di euro: {0}.": "The thinnest bands, from the top, in billions of euros: {0}.",
   "dato provvisorio (può ancora cambiare)": "provisional figure (it can still change)",
   "Dati che possono ancora cambiare.": "Figures that can still change.",
   "occupati: {0}, {1}": "employment: {0}, {1}",
@@ -1815,7 +1813,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Type an annual income, even zero or negative. It stays on this page: it is not sent or saved.",
   "Nel {0} in questa classe: {1} contribuenti, di tutte le età.": "In {0} in this class: {1} taxpayers, of all ages.",
   "Nel {0} in questa classe: fra {1} e {2} contribuenti, di tutte le età.": "In {0} in this class: between {1} and {2} taxpayers, of all ages.",
-  "Le fasce più sottili, dall’alto: {0}.": "The thinnest bands, from the top: {0}.",
   "da «{0}» a «{1}» ({2} classi)": "from «{0}» to «{1}» ({2} classes)",
   "{0}: classe «{1}»": "{0}: class «{1}»",
   "fino a {0}": "up to {0}",
@@ -1927,7 +1924,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Tasse dentro i prezzi, come l’IVA": "Taxes inside prices, such as VAT",
   "Dove vanno gli altri {0}\u00a0euro?": "Where do the other {0}\u00a0euros go?",
   "{0}: la parte più grande, {1}": "{0}: the largest part, {1}",
-  "Il riquadro intero: i {0}\u00a0euro che non restano nel carrello.": "The whole box: the {0}\u00a0euros that are not left in the basket.",
   "Basso: {0} lordi l’anno": "Low: {0} gross a year",
   "Medio: {0} lordi l’anno": "Average: {0} gross a year",
   "Alto: {0} lordi l’anno": "High: {0} gross a year",
@@ -2002,7 +1998,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Lo Stato, {0} · ogni 100 euro di spese autorizzate": "The State, {0} · every 100 euros of authorised spending",
   "In tutto {0}": "{0} in all",
   "Altre {0} categorie insieme": "The other {0} categories together",
-  "{0} · autorizzato e non pagato entro l’anno, in miliardi di euro": "{0} · authorised and not paid within the year, in billions of euros",
   "Non pagato non vuol dire risparmiato": "Not paid does not mean saved",
   "Apri le altre {0} categorie": "Open the other {0} categories",
   "Nel {0} una sola categoria su {1} ha pagato più della sua autorizzazione definitiva: non ha una riga nello scontrino.":
@@ -2018,5 +2013,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Le 40 famiglie in mezzo": "The 40 households in the middle",
   "Le 50 famiglie meno ricche": "The 50 least wealthy households",
   "{0}: alle 10 famiglie più ricche su 100": "{0}: to the 10 richest households out of 100",
-  "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth."
+  "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth.",
+  "Tasse dentro i prezzi": "Taxes inside prices",
+  "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
+  "Contributi azienda": "Company contributions",
+  "Contributi dipendente": "Employee contributions",
+  "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
+  "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
 };

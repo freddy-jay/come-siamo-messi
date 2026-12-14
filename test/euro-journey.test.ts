@@ -420,24 +420,23 @@ void test("la pagina: stipendio medio, ultimo anno, i quadratini del carrello e 
   // I quadratini pieni sono il carrello: le quattro righe del riquadro, in colonne da quattro.
   const filled = [1, 2, 3, 4].reduce((sum, row) => sum + (Number.parseFloat(must(widths[`journey-cart-row-${row}`], "riga")) / 100) * UNIT_COLUMNS, 0);
   assert.equal(Math.round(filled), residual);
-  // Le fasce: le quattro uscite stampate, dalla più grande, alte quanto la loro parte; con il carrello fanno 100.
-  const printed = [1, 2, 3, 4].map(index => Number.parseInt(must(texts[`journey-out-${index}-value`], "cifra della fascia"), 10));
+  // Le quattro uscite stampate, dalla più grande; con il carrello fanno 100.
+  const printed = [1, 2, 3, 4].map(index => Number.parseInt(must(texts[`journey-out-${index}-value`], "cifra della pila"), 10));
   assert.deepEqual(
     printed,
     OUTFLOW_IDS.map(id => outflows[id]).sort((left, right) => right - left)
   );
   const total = printed.reduce((sum, amount) => sum + amount, 0);
-  assert.equal(total + residual, 100, "le fasce e il carrello fanno 100");
+  assert.equal(total + residual, 100, "le pile e il carrello fanno 100");
   assert.equal(texts["journey-out-title"], `Dove vanno gli altri ${total}\u00a0euro?`);
-  assert.equal(texts["journey-out-total"], `Il riquadro intero: i ${total}\u00a0euro che non restano nel carrello.`);
   assert.equal(texts["journey-out-value"], `${printed[0]}\u00a0€`);
-  const tall = [1, 2, 3, 4].map(index => Number.parseFloat(must(heights[`journey-out-${index}`], "altezza")));
-  assert.ok(Math.abs(tall.reduce((sum, height) => sum + height, 0) - 100) < 0.5, "le fasce riempiono il riquadro");
+  assert.equal(texts["journey-out-note"], "ogni 100\u00a0euro spesi dall’azienda.");
+  // Le pile: ognuna ha tante monete quanti i suoi euro stampati.
   printed.forEach((amount, index) => {
-    assert.ok(Math.abs(must(tall[index], "altezza") - (amount / total) * 100) < 0.1);
+    assert.equal(heights[`journey-out-${index + 1}`], `calc(${amount} * var(--coin))`);
   });
-  assert.equal(classes["journey-out-1"], "treemap-tile is-answer");
-  assert.equal(texts["journey-out-key"], "", "nessuna fascia sotto un decimo del riquadro, oggi");
+  assert.equal(classes["journey-out-1"], "coin-stack is-answer");
+  assert.equal(classes["journey-out-2"], "coin-stack");
   // Il caso Eurostat in importi annui, come pubblicati, nei dettagli.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
   assert.equal(texts["journey-pay-gross"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);

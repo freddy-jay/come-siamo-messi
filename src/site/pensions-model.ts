@@ -169,8 +169,8 @@ export function mixPiles(mix: MixFigures): readonly MixPile[] | null {
 }
 
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
-// Il disegno: quadrati che si contano (src/site/unit-grid.ts): un riquadro sono 100 occupati, i
-// beneficiari di ogni paese sono i quadrati pieni, arrotondati all'unità.
+// Il disegno: una barra per paese su una scala da 0 a 100 (src/site/scale-bars.ts), lunga quanto i
+// beneficiari ogni 100 occupati.
 export const PEOPLE_COUNTRIES: readonly PensionCountry[] = ["IT", "FR", "DE", "ES"];
 
 export interface PeopleRow {

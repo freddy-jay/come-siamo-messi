@@ -540,30 +540,18 @@ async function initializeDebt(context: AppContext): Promise<void> {
 }
 
 // /crescita sul modello A2: frasi, barre e schede dei governi sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della seconda domanda e scrive le
-// tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+// il modulo della pagina (import(), solo qui) scrive le tabelle dei dettagli e i file CSV quando arrivano
+// i dati. La pagina non disegna grafici ECharts e non li scarica: se i dati non arrivano, frasi e disegni
+// restano quelli dell'HTML e il riquadro d'errore lo accende initialize().
 async function initializeGrowth(context: AppContext): Promise<void> {
-  try {
-    const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
-    const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
-    const snapshot = await data;
-    const page = createGrowthController(snapshot);
-    context.playgrounds.set("growth", page);
-    bindEvents(context);
-    page.render();
-    restoreGrowthLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
-  } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
-    // accende initialize().
-    const chart = document.getElementById("growth-recovery-chart");
-    if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
-    chart?.closest(".chart-panel")?.removeAttribute("aria-busy");
-    throw error;
-  }
+  const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
+  const { createGrowthController, restoreGrowthLocation } = await import("./growth-page.ts");
+  const snapshot = await data;
+  const page = createGrowthController(snapshot);
+  context.playgrounds.set("growth", page);
+  bindEvents(context);
+  page.render();
+  restoreGrowthLocation();
 }
 
 // /lavoro sul modello A2, come /crescita: frasi e barre sono già nell'HTML (scripts/build-leads.ts); il
@@ -596,8 +584,8 @@ async function initializeLabour(context: AppContext): Promise<void> {
 }
 
 // /pressione-fiscale sul modello A2, come /crescita: frasi, barre e schede dei governi sono già nell'HTML
-// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) disegna il grafico della storia e
-// scrive le tabelle dei dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts.
+// (scripts/build-leads.ts); il modulo della pagina (import(), solo qui) scrive le colonne della storia e
+// le tabelle dei dettagli quando arrivano i dati. La pagina non disegna grafici ECharts e non li scarica.
 async function initializeTaxBurden(context: AppContext): Promise<void> {
   try {
     const data = fetchJson("/data/come-va.json", isComeVaSnapshot);
@@ -608,12 +596,9 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
     bindEvents(context);
     page.render();
     restoreTaxBurdenLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
   } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro delle colonne non aspetta più e
+    // dice che il disegno non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
     const chart = document.getElementById("tax-history-chart");
     if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;
@@ -623,8 +608,8 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
 }
 
 // /europa sul modello A2, come /pressione-fiscale: frasi e barre sono già nell'HTML (scripts/build-leads.ts);
-// il modulo della pagina (import(), solo qui) disegna il grafico della storia e scrive le tabelle dei
-// dettagli quando arrivano i dati, e ridisegna il grafico quando arriva ECharts. Il confronto europeo
+// il modulo della pagina (import(), solo qui) scrive le colonne della storia e le tabelle dei dettagli
+// quando arrivano i dati; la pagina non disegna grafici ECharts e non li scarica. Il confronto europeo
 // dentro /debito-pubblico resta di src/site/europe.ts (initializeEuropeDebt).
 async function initializeEurope(context: AppContext): Promise<void> {
   try {
@@ -636,12 +621,9 @@ async function initializeEurope(context: AppContext): Promise<void> {
     bindEvents(context);
     page.render();
     restoreEuropeLocation();
-    void echartsReady().then(() => {
-      page.render();
-    });
   } catch (error) {
-    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro del grafico non aspetta più e
-    // dice che il grafico non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
+    // Le frasi e le barre restano quelle scritte nell'HTML; il riquadro delle colonne non aspetta più e
+    // dice che il disegno non c'è, invece di tenere il posto per sempre. Il riquadro d'errore lo
     // accende initialize().
     const chart = document.getElementById("europe-history-chart");
     if (chart) chart.textContent = t`Il grafico non è disponibile in questo momento. Riprova ricaricando la pagina.`;

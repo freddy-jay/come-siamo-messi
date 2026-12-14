@@ -101,7 +101,8 @@ function renderHistory(ctx: AppContext, selected: { year: number | null }): void
         ? t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico in euro del ${ctx.state.inflationBaseYear}, rivalutazione del portale con l’indice ISTAT dei prezzi. La frase in cima resta in euro dell’anno, come pubblicati.`
         : t`Saldo netto da finanziare, previsioni definitive del rendiconto. Grafico e frase in cima in euro dell’anno, come pubblicati.`;
   const stage = chart.parentElement;
-  const details = stage?.querySelector(":scope > .card-details > .card-details-body");
+  // Il grafico sta in un riquadro con il suo titolo; i dettagli sono quelli della scheda.
+  const details = chart.closest("article")?.querySelector(":scope > .card-details > .card-details-body");
   if (stage && details instanceof HTMLElement) ctx.cardDetails.set(stage, details);
   // Scegliere un anno sposta solo il punto segnato: la frase in cima dice la serie intera.
   renderEchartsTimeLine(ctx, chart, points, selected.year, {

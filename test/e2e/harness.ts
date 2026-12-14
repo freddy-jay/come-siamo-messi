@@ -438,8 +438,8 @@ export function normalizeText(text: string): string {
 
 // Una riga di .scale-bars (src/site/scale-bars.ts) come la vede chi guarda: il nome, la cifra, se è la
 // risposta, la riga sotto la barra, e le lunghezze misurate sul binario in % con un decimale: la parte
-// piena, il resto tratteggiato (.scale-bar-rest), la distanza dal riferimento (.scale-bar-gap) e la riga
-// di riferimento (.scale-bar-mark); 0 dove il pezzo non c'è.
+// piena, il resto tratteggiato (.scale-bar-rest) e la distanza dal riferimento (.scale-bar-gap); 0 dove il
+// pezzo non c'è.
 export interface ScaleBarRow {
   readonly name: string;
   readonly value: string;
@@ -448,7 +448,6 @@ export interface ScaleBarRow {
   readonly fill: number;
   readonly rest: number;
   readonly gap: number;
-  readonly mark: number;
 }
 
 // Le righe visibili delle barre dentro `scope`, nell'ordine in cui si leggono.
@@ -468,8 +467,7 @@ export async function scaleBarRows(scope: Locator): Promise<readonly ScaleBarRow
         note: text(".scale-bar-note"),
         fill: part(".scale-bar-fill"),
         rest: part(".scale-bar-rest"),
-        gap: part(".scale-bar-gap"),
-        mark: part(".scale-bar-mark")
+        gap: part(".scale-bar-gap")
       };
     })
   );
@@ -507,8 +505,14 @@ export async function signedColumnsShape(strip: Locator): Promise<SignedColumnsS
     const up = node.querySelector(".rank-strip-cells.is-up");
     const down = node.querySelector(".rank-strip-cells.is-down");
     const share = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0);
+    // L'altezza utile della fila, senza i bordi e senza arrotondarla al pixel (clientHeight la arrotonda, e
+    // su una fila bassa mezzo pixel vale due punti).
+    const inner = (list: Element): number => {
+      const style = getComputedStyle(list);
+      return list.getBoundingClientRect().height - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+    };
     const heights = (list: Element | null): number[] =>
-      list === null ? [] : [...list.querySelectorAll(".rank-cell")].map(cell => share(cell.getBoundingClientRect().height, list.clientHeight));
+      list === null ? [] : [...list.querySelectorAll(".rank-cell")].map(cell => share(cell.getBoundingClientRect().height, inner(list)));
     return {
       up: box && up ? share(up.getBoundingClientRect().height, box.clientHeight) : 0,
       rises: heights(up),
@@ -539,6 +543,45 @@ export async function rankColumnsShape(strip: Locator): Promise<RankColumnsShape
       answer: cells.findIndex(cell => cell.classList.contains("is-answer")),
       widths: cells.map(cell => cell.getBoundingClientRect().width)
     };
+  });
+}
+
+// Le righe visibili di uno scontrino (.receipt), dall'alto: nome, cifra e la barretta in percentuale della
+// riga, com'è misurata nella pagina.
+export interface ReceiptLine {
+  readonly name: string;
+  readonly figure: string;
+  readonly bar: number;
+  readonly answer: boolean;
+  readonly rest: boolean;
+}
+
+export async function receiptLines(receipt: Locator): Promise<readonly ReceiptLine[]> {
+  return receipt.locator(".receipt-line:visible").evaluateAll(lines =>
+    lines.map(line => {
+      const text = (selector: string): string => (line.querySelector(selector)?.textContent ?? "").replace(/[ \t\r\n]+/g, " ").trim();
+      const full = line.getBoundingClientRect().width;
+      const bar = line.querySelector(".receipt-bar")?.getBoundingClientRect().width ?? 0;
+      return {
+        name: text(".receipt-name"),
+        figure: text(":scope > b"),
+        bar: full > 0 ? (bar / full) * 100 : 0,
+        answer: line.classList.contains("is-answer"),
+        rest: line.classList.contains("is-rest")
+      };
+    })
+  );
+}
+
+// Le barrette di uno scontrino sono lunghe quanto i valori pieni sulla riga più lunga, entro un punto e mezzo.
+export function assertReceiptBars(lines: readonly ReceiptLine[], values: readonly number[], what: string): void {
+  if (lines.length !== values.length) throw new E2EError(`${what}: ${String(lines.length)} righe, attese ${String(values.length)}`);
+  const longest = Math.max(...values);
+  values.forEach((value, index) => {
+    const expected = (value / longest) * 100;
+    const bar = lines[index]?.bar ?? -1;
+    if (Math.abs(bar - expected) > 1.5)
+      throw new E2EError(`${what}: barretta ${String(index + 1)} al ${bar.toFixed(1)}% della riga, attesa al ${expected.toFixed(1)}%`);
   });
 }
 

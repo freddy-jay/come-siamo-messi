@@ -275,8 +275,7 @@ const THEMED_CHARTS: readonly { readonly path: string; readonly scope: string }[
   // La storia sta nella scheda sempre scura; gli interessi seguono invece il tema della pagina.
   { path: "/debito-pubblico", scope: "#debt-interest-pa" },
   { path: "/lavoro", scope: "#labour-total-chart" },
-  { path: "/regioni", scope: "#regions-history-chart" },
-  { path: "/europa", scope: "#europe-history-chart" }
+  { path: "/regioni", scope: "#regions-history-chart" }
 ];
 
 for (const chart of THEMED_CHARTS) {

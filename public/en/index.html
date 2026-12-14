@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=335">
-    <link rel="stylesheet" href="/styles.css?v=335">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=337">
+    <link rel="stylesheet" href="/styles.css?v=337">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -156,7 +156,10 @@
           <h2 id="sempre-cosi-title">Has it always been like this?</h2>
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
             <div class="playground-answer"><div><span data-lead="home-history-label">Left to finance: spending minus revenue, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019 between €18bn and €78bn a year was left to finance. In 2020, €337.7bn, and never below €178bn since.</b></div></div>
-            <div class="stage-echart home-history-chart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
+            <div class="chart-panel">
+              <h3>The State’s spending minus revenue, billions of euros</h3>
+              <div class="stage-echart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
+            </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body">
@@ -241,7 +244,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=335" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=337" }));
     </script>
     <!-- caricatore:fine -->
   </body>

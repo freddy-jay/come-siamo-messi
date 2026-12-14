@@ -15,11 +15,11 @@
 //
 // È un caso modellato, non la busta paga osservata di una persona: un single senza figli con il salario
 // medio (codice Eurostat P1_NCH_AW100), che spende tutto il netto in un paniere.
-import { barWidths, waterfallRows, widthStyle, type WaterfallRow } from "./answer-bars.ts";
+import { waterfallRows, type WaterfallRow } from "./answer-bars.ts";
+import { pileHeight } from "./coin-piles.ts";
 import { assertNever, PortalError } from "./errors.ts";
 import { percentArticle } from "./leads.ts";
 import { MINUS, numberFormat, type NumberFormat } from "./text.ts";
-import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
 import { scaleBarWidth } from "./scale-bars.ts";
 import { unitRowWidths } from "./unit-grid.ts";
 import type {
@@ -444,7 +444,7 @@ function journeyStepTexts(t: Translate, w: Words, f: PageFigures): Record<string
   };
 }
 
-// Il nome di un'uscita sulla sua fascia.
+// Il nome di un'uscita nella risposta.
 function outflowName(t: Translate, id: OutflowId): string {
   switch (id) {
     case "employer":
@@ -460,8 +460,25 @@ function outflowName(t: Translate, id: OutflowId): string {
   }
 }
 
-// Le fasce della seconda domanda: le uscite arrotondate all'euro, dalla più grande (a pari cifra,
-// nell'ordine del viaggio). Un'uscita nulla o negativa non ha fascia.
+// Il nome di un'uscita sotto la sua pila: più corto, perché sul telefono le pile sono tre per riga.
+function outflowPileName(t: Translate, id: OutflowId): string {
+  switch (id) {
+    case "employer":
+      return t`Contributi azienda`;
+    case "employee":
+      return t`Contributi dipendente`;
+    case "incomeTax":
+      return t`Imposta sul reddito`;
+    case "consumption":
+      return t`Tasse dentro i prezzi`;
+    default:
+      return assertNever(id, "outflowPileName");
+  }
+}
+
+// Le pile della seconda domanda: le uscite arrotondate all'euro, dalla più grande (a pari cifra,
+// nell'ordine del viaggio). Un'uscita nulla o negativa non ha pila. Quello che resta nel carrello non ha
+// pila: la domanda chiede degli altri euro, e le pile fanno quella cifra.
 interface OutflowTile {
   readonly id: OutflowId;
   readonly value: number;
@@ -479,29 +496,21 @@ function outflowBox(rounded: RoundedJourney): OutflowBox {
   return { tiles, total: tiles.reduce((sum, tile) => sum + tile.value, 0) };
 }
 
-// Una fascia tiene il proprio nome se è alta almeno TILE_NAME_MIN_SHARE del riquadro (src/site/treemap.ts).
-function outflowNamed(box: OutflowBox, tile: OutflowTile): boolean {
-  return box.total > 0 && (tile.value / box.total) * 100 >= TILE_NAME_MIN_SHARE;
-}
-
 // La seconda domanda: dove vanno gli euro che non restano nel carrello. Il titolo ha la cifra, 100 meno
-// il carrello della prima domanda; le fasce sono le uscite stampate, e la loro somma è quella cifra.
+// il carrello della prima domanda; le pile sono le uscite stampate, e la loro somma è quella cifra.
 function outflowTexts(t: Translate, w: Words, f: PageFigures): Record<string, string> | null {
   const box = outflowBox(f.rounded);
   const [largest] = box.tiles;
   if (largest === undefined) return null;
-  const thin = box.tiles.filter(tile => !outflowNamed(box, tile));
   const texts: Record<string, string> = {
     "journey-out-title": t`Dove vanno gli altri ${100 - f.rounded.residual}\u00a0euro?`,
     "journey-out-label": t`${outflowName(t, largest.id)}: la parte più grande, ${f.year}`,
     "journey-out-value": w.figure(largest.value),
-    "journey-out-total": t`Il riquadro intero: i ${box.total}\u00a0euro che non restano nel carrello.`,
-    "journey-out-key":
-      thin.length === 0 ? "" : t`Le fasce più sottili, dall’alto: ${thin.map(tile => `${outflowName(t, tile.id)} ${w.figure(tile.value)}`).join("; ")}.`
+    "journey-out-note": t`ogni 100\u00a0euro spesi dall’azienda.`
   };
   for (let index = 0; index < OUTFLOW_TILES; index += 1) {
     const tile = box.tiles[index];
-    texts[`journey-out-${index + 1}-name`] = tile === undefined ? "" : outflowName(t, tile.id);
+    texts[`journey-out-${index + 1}-name`] = tile === undefined ? "" : outflowPileName(t, tile.id);
     texts[`journey-out-${index + 1}-value`] = tile === undefined ? "" : w.figure(tile.value);
   }
   return texts;
@@ -595,18 +604,14 @@ export function journeyTexts(t: Translate, locale: string, data: EuroJourneySnap
   return { ...journeyStepTexts(t, w, f), ...outflows, ...cases, ...baskets, ...payTexts(t, w, f) };
 }
 
-// Le classi che dipendono dai dati, per nome di data-lead-class: le fasce delle uscite (la più grande nel
-// colore della risposta, senza nome quella troppo bassa) e i blocchi di quadratini; una fascia, uno
-// stipendio o un paniere senza dato non si disegna.
+// Le classi che dipendono dai dati, per nome di data-lead-class: le pile delle uscite (la più grande nel
+// colore della risposta) e i blocchi di quadratini; una pila, uno stipendio o un paniere senza dato non
+// si disegna.
 export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;
   const box = outflowBox(f.rounded);
-  const tile = (index: number): string => {
-    const one = box.tiles[index];
-    if (one === undefined) return "treemap-tile is-missing-row";
-    return `treemap-tile${index === 0 ? " is-answer" : ""}${outflowNamed(box, one) ? "" : " is-unnamed"}`;
-  };
+  const tile = (index: number): string => (box.tiles[index] === undefined ? "coin-stack is-missing-row" : `coin-stack${index === 0 ? " is-answer" : ""}`);
   const block = (present: boolean): string => (present ? "scale-bar is-answer" : "scale-bar is-missing-row");
   // Nella quarta domanda «pieno» sono le tasse, non quello che resta nel carrello: i quadratini cambiano
   // colore con il significato, tutti nello stesso.
@@ -618,18 +623,15 @@ export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<strin
   return classes;
 }
 
-// Le altezze delle fasce delle uscite, per nome di data-lead-height: la parte del riquadro, cioè della
-// somma delle uscite stampate.
+// Le altezze delle pile, per nome di data-lead-height: le monete di ognuna sono i suoi euro stampati, per
+// lo spessore di una moneta.
 export function journeyHeights(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;
   const box = outflowBox(f.rounded);
-  return Object.fromEntries(
-    Array.from({ length: OUTFLOW_TILES }, (_unused, index) => [
-      `journey-out-${index + 1}`,
-      widthStyle(barWidths([box.tiles[index]?.value ?? 0], box.total)[0] ?? 0)
-    ])
-  );
+  const heights: Record<string, string> = {};
+  for (let index = 0; index < OUTFLOW_TILES; index += 1) heights[`journey-out-${index + 1}`] = pileHeight(box.tiles[index]?.value ?? 0);
+  return heights;
 }
 
 // Le righe piene dei quadratini, per nome di data-lead-width (src/site/unit-grid.ts): il carrello della
@@ -651,9 +653,6 @@ export function journeyWidths(data: EuroJourneySnapshot): Readonly<Record<string
   };
   for (let index = 0; index < CASE_ROWS; index += 1) bar(`journey-case-${index + 1}`, f.cases[index]?.goods);
   for (let index = 0; index < BASKET_ROWS; index += 1) bar(`journey-basket-${index + 1}`, Math.round((priced[index]?.taxShare ?? 0) * 1000) / 10);
-  // La media di tutti gli acquisti (la prima riga) torna come riga tratteggiata sulle altre barre, così
-  // ogni spesa si confronta con la media senza tornare su con gli occhi.
-  widths["journey-basket-average"] = widths["journey-basket-1-fill"] ?? "0%";
   return widths;
 }
 
