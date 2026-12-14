@@ -84,6 +84,13 @@ void test("anni, numeri nudi e percentuali intere che nominano un gruppo non son
   assert.deepEqual(figureTokens("il 10% più ricco, oltre il 40% del reddito, 7100 €"), []);
 });
 
+void test("i limiti di una fascia nominano un gruppo e non sono cifre; la cifra che li segue sì", () => {
+  assert.deepEqual(figureTokens("Oltre 50.000 €: 44,8 € di IRPEF"), ["44,8 €"]);
+  assert.deepEqual(figureTokens("Fino a 20.000 € · 35.000–50.000 €"), []);
+  assert.deepEqual(figureTokens("Over €50,000: €44.8 of IRPEF"), ["€44.8"]);
+  assert.deepEqual(figureTokens("Controllo 50.000 € ricevuti"), ["50.000 €"]);
+});
+
 void test("una cifra mostrata tre volte nella stessa scheda è segnalata, due volte no, con o senza spazi", () => {
   const blocks = ["319,3 mld € · 47,6%", "Contributi", "319,3 mld€ · 47,6%", "Contributi · 319,3 mld €", "Contributi 47,6%", "670,3 mld €", "670,3 mld €"];
   assert.deepEqual(repeatedFigures("article.analysis-playground", blocks), [

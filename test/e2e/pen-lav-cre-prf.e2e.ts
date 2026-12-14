@@ -473,18 +473,17 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
   );
   assert.equal(await page.locator("#peso .scale-bars").isVisible(), true, "il primo disegno, in vista, non aspetta");
   const mixFill = page.locator("#composizione .scale-bar.is-answer .scale-bar-fill");
-  const hidden = await mixFill.evaluate(node => getComputedStyle(node).clipPath);
-  assert.notEqual(hidden, "none", "in attesa la barra è ritagliata, non tolta dalla pagina");
+  // Revisione del 14 dicembre 2026: un disegno che aspetta si vede già intero, dal primo pixel che entra
+  // nello schermo (SITO-98); l'entrata è solo un accento breve sul segno della risposta.
+  const waiting = await mixFill.evaluate(node => ({ clip: getComputedStyle(node).clipPath, opacity: getComputedStyle(node).opacity }));
+  assert.deepEqual(waiting, { clip: "none", opacity: "1" }, "in attesa la barra si vede già intera");
   const before = await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height);
   await page.locator("#composizione .scale-bars").scrollIntoViewIfNeeded();
   await page.locator('#composizione .scale-bars[data-reveal="in"]').waitFor();
   await settle(page);
   assert.equal(await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
-  assert.match(
-    await mixFill.evaluate(node => getComputedStyle(node).clipPath),
-    /^(?:none|inset\(0(?:px|%)?(?: 0(?:px|%)?){0,3}\))$/,
-    "finita l'entrata la barra è intera"
-  );
+  assert.equal(await mixFill.evaluate(node => getComputedStyle(node).clipPath), "none", "entrata, la barra resta intera");
+  assert.equal(await mixFill.evaluate(node => getComputedStyle(node).animationName), "mark-emphasis", "l'entrata è un accento sulla barra della risposta");
   await page.locator("#persone .scale-bars").scrollIntoViewIfNeeded();
   await page.locator('#persone .scale-bars[data-reveal="in"]').waitFor();
   const calm = await open(PEN_PATH, { width: 390, height: 844, reducedMotion: "reduce" });

@@ -1142,7 +1142,8 @@ export interface RepeatedFigure {
 // casella. Conta una cifra scritta come dato: con la sua unità (€, %, punti, mld, mln, mila, milioni,
 // miliardi, bn, m, k, million, billion, thousand) e con la virgola decimale, il separatore delle
 // migliaia o una scala. Anni, numeri nudi e percentuali intere che nominano un gruppo («il 10% più
-// ricco», «oltre il 40% del reddito») non contano.
+// ricco», «oltre il 40% del reddito») non contano, e nemmeno i limiti di una fascia, che nominano un
+// gruppo («Oltre 50.000 €», «Fino a 20.000 €», «35.000–50.000 €»): BAND_LIMIT di scripts/card-checks.ts.
 function measureRepeatedFigures(args: { readonly cardSelector: string; readonly maxRepeats: number }): RepeatedFigure[] {
   const visible = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const describe = (element: Element): string => {
@@ -1172,6 +1173,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     /(?<![\p{L}\p{N}.,])[-+−]?(?:€ ?)?\d+(?:[.,]\d+)*(?: ?(?:mld|mln|mila|milioni|miliardi|bn|m|k|million|billion|thousand)(?!\p{L}))?(?: ?(?:€|%|punti(?!\p{L})|points(?!\p{L})|pp(?!\p{L})))?/gu;
   const hasUnit = /€|%|\p{L}/u;
   const isDatum = /\d[.,]\d|\p{L}/u;
+  const bandLimit = /(?:(?:^|[^\p{L}])(?:oltre|fino a|over|up to)\s|\d\s?[–-]\s?)$/iu;
   const results: RepeatedFigure[] = [];
   for (const card of document.querySelectorAll(args.cardSelector)) {
     if (!visible(card)) continue;
@@ -1188,6 +1190,7 @@ function measureRepeatedFigures(args: { readonly cardSelector: string; readonly 
     for (const text of blocks.values()) {
       const normalized = text.replace(/\s+/g, " ");
       for (const match of normalized.matchAll(figure)) {
+        if (bandLimit.test(normalized.slice(0, match.index))) continue;
         const found = match[0].trim();
         if (!hasUnit.test(found) || !isDatum.test(found)) continue;
         const key = found.replace(/\s+/g, "").replaceAll("−", "-");

@@ -6,7 +6,7 @@
 // SITO-73, fascia vuota: in ogni colonna di una scheda, il tratto verticale più alto senza nulla
 //   (dentro il bordo interno della scheda) resta entro il 20% dell'altezza della scheda e 200 px.
 // SITO-74, cifra ripetuta: la stessa cifra scritta come dato compare al massimo due volte nella
-//   stessa scheda (la risposta e il grafico).
+//   stessa scheda (la risposta e il grafico). I limiti di una fascia («Oltre 50.000 €») sono nomi.
 
 // Le schede che falliscono: quelle con la serie o le barre, le schede di /lavoro, /crescita,
 // /pressione-fiscale, del bilancio e del viaggio, quelle di /previsto-e-speso e i pannelli di
@@ -270,10 +270,18 @@ const FIGURE: Readonly<RegExp> =
 const HAS_UNIT: Readonly<RegExp> = /€|%|\p{L}/u;
 const IS_DATUM: Readonly<RegExp> = /\d[.,]\d|\p{L}/u;
 
+// Un limite di fascia nomina un gruppo, come «il 10% più ricco»: «Oltre 50.000 €», «Fino a 20.000 €»,
+// «35.000–50.000 €», «Over €50,000». Non è un dato, e lo stesso nome può stare sotto due disegni e nella
+// chiave (revisione del 14 dicembre 2026: /le-mie-tasse scrive «Oltre 50.000 €» sotto le due griglie).
+const BAND_LIMIT: Readonly<RegExp> = /(?:(?:^|[^\p{L}])(?:oltre|fino a|over|up to)\s|\d\s?[–-]\s?)$/iu;
+
 // Le cifre di un blocco di testo, come compaiono (spazi ridotti a uno).
 export function figureTokens(text: string): string[] {
   const normalized = text.replace(/\s+/g, " ");
-  return [...normalized.matchAll(FIGURE)].map(match => match[0].trim()).filter(found => HAS_UNIT.test(found) && IS_DATUM.test(found));
+  return [...normalized.matchAll(FIGURE)]
+    .filter(match => !BAND_LIMIT.test(normalized.slice(0, match.index)))
+    .map(match => match[0].trim())
+    .filter(found => HAS_UNIT.test(found) && IS_DATUM.test(found));
 }
 
 // "319,3 mld €" e "319,3mld€", il meno e il trattino: la stessa cifra.
