@@ -11,11 +11,12 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { cardTableMarkup } from "./card-table.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { classPositionMarkup } from "./class-position.ts";
-import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText, type TaxTable } from "./taxes-model.ts";
+import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText } from "./taxes-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
 
@@ -23,17 +24,6 @@ import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
 // funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IrpefSnapshot): void {
   writeLeads({ texts: taxesTexts(t, LOCALE_TAG, data), widths: taxesWidths(data), classes: taxesClasses(data) });
-}
-
-// Una tabella dei dettagli, come su /redditi: la prima colonna nomina la riga, le altre sono le cifre; la
-// didascalia sta fuori dal riquadro che scorre, e chi usa un lettore di schermo la trova come nome.
-function tableMarkup(table: TaxTable): string {
-  const head = table.head.map(cell => `<th scope="col">${escapeHtml(cell)}</th>`).join("");
-  const rows = table.rows
-    .map(row => `<tr>${row.map((cell, index) => (index === 0 ? `<th scope="row">${escapeHtml(cell)}</th>` : `<td>${escapeHtml(cell)}</td>`)).join("")}</tr>`)
-    .join("");
-  const caption = escapeHtml(table.caption);
-  return `<p class="scroll-table-caption" aria-hidden="true">${caption}</p><div class="card-table" tabindex="0" role="region" aria-label="${caption}"><table aria-label="${caption}"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderTables(data: IrpefSnapshot): void {
@@ -45,7 +35,7 @@ function renderTables(data: IrpefSnapshot): void {
     const table =
       kind === "totals" ? tables.totals : kind === "bands" ? tables.bands : kind === "shares" ? tables.shares : kind === "classes" ? tables.classes : null;
     if (table === null) continue;
-    node.innerHTML = tableMarkup(table);
+    node.innerHTML = cardTableMarkup(table);
     const box = node.querySelector(".card-table");
     if (box instanceof HTMLElement) bindScrollEdge(box);
   }

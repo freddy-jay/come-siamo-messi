@@ -16,9 +16,11 @@ function pruneEnglish(): void {
   const kept: string[] = [];
   for (let at = 0; at < lines.length; at += 1) {
     const line = lines[at] ?? "";
-    const match = /^\s*("(?:[^"\\]|\\.)*"|[A-Za-z_$][\w$]*):( |$)/.exec(line);
+    // Prettier scrive la chiave fra apici singoli quando contiene virgolette doppie (un href).
+    const match = /^\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_$][\w$]*):( |$)/.exec(line);
     const rawKey = match?.[1];
-    const key: unknown = rawKey === undefined ? null : rawKey.startsWith('"') ? JSON.parse(rawKey) : rawKey;
+    const key: unknown =
+      rawKey === undefined ? null : rawKey.startsWith('"') ? JSON.parse(rawKey) : rawKey.startsWith("'") ? rawKey.slice(1, -1).replace(/\\(.)/g, "$1") : rawKey;
     if (typeof key === "string" && stale.has(key)) {
       if (match?.[2] === "") at += 1;
       continue;

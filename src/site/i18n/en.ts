@@ -19,21 +19,10 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.":
     "The total includes {0} taxpayers whom we cannot allocate precisely to the bands. This is the difference calculated by the portal between the official total and the published counts, not a sixth income band.",
 
-  "Rapporto non calcolabile": "Ratio cannot be calculated",
-  "Il totale dei costi della sanità regionale, seguito dalle voci che lo compongono.":
-    "Total regional healthcare costs, followed by the items that make them up.",
-
-  "Variazione rispetto all’anno di confronto ({0})": "Change from the comparison year ({0})",
-  "Posizione fra Comuni della stessa fascia di popolazione (percentile)": "Position among municipalities in the same population band (percentile)",
-
   " La serie storica riporta {0} per lo stesso anno: è una pubblicazione Eurostat distinta da questa composizione.":
     " The historical series reports {0} for the same year: it is a separate Eurostat publication from this breakdown.",
   "Caso Eurostat, {0}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.":
     "Eurostat case, {0}: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.",
-  "Confronto precedente non disponibile": "Previous comparison unavailable",
-  "Variazione non disponibile": "Change unavailable",
-  "Quota non disponibile": "Share unavailable",
-  "Data non disponibile": "Date unavailable",
   "Spesa per pensioni in Italia, {0}, milioni di euro (Eurostat, ESSPROS). (p): dato provvisorio. Le ultime due righe sono calcoli del portale.":
     "Pension spending in Italy, {0}, million euros (Eurostat, ESSPROS). (p): provisional. The last two rows are portal calculations.",
   "Non pubblicato": "Not published",
@@ -82,11 +71,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quote sul totale ufficiale della composizione: calcolo del portale. Dati {0} provvisori (Eurostat).":
     "Shares of the official composition total: calculated by this site. Provisional {0} data (Eurostat).",
   "Quote sul totale ufficiale della composizione: calcolo del portale.": "Shares of the official composition total: calculated by this site.",
-  "Il totale viene prima delle imposte che lo compongono. Tocca una voce per vedere quanto porta allo Stato e come sta cambiando.":
-    "The total comes before the taxes that make it up. Tap an item to see how much it brings in and how it is changing.",
-  "Totale entrate tributarie": "Total tax revenue",
-  "Totale spese finali": "Total final expenditure",
-  "Totale costi regionali": "Total regional costs",
   "Quota del totale (%)": "Share of the total (%)",
   "Importo (euro)": "Amount (euros)",
   "Quote e differenza dal totale sono calcoli del portale. Gli importi mostrati sono arrotondati. Tocca una voce per leggerne il dettaglio.":
@@ -98,8 +82,6 @@ export const EN: Readonly<Record<string, string>> = {
 
   "Alcuni dettagli non sono disponibili perché il file MEF contiene importi mancanti. I totali pubblicati restano disponibili; le lacune sono indicate nel file del portale e non valgono zero.":
     "Some breakdowns are unavailable because the MEF file has missing amounts. Published totals remain available; gaps are marked in the portal’s file and are not zero.",
-  "Dettaglio non disponibile: il file MEF contiene importi mancanti. Il totale della voce resta quello pubblicato.":
-    "Breakdown unavailable: the MEF file has missing amounts. The published total for this item is unchanged.",
   "Scarica tutti i valori della tabella (CSV)": "Download all table values (CSV)",
   "Codice paese": "Country code",
   "Dal trimestre": "From quarter",
@@ -158,74 +140,12 @@ export const EN: Readonly<Record<string, string>> = {
   Dati: "Data",
   "serie non disponibile": "series not available",
   "euro rivalutati a oggi ({0}), corretti per l’inflazione": "euros revalued to today’s value ({0}), adjusted for inflation",
-  "euro come pubblicati dal MEF, senza rivalutazione": "euros as published by the MEF, not revalued",
   "Entrate previste": "Expected revenue",
   "Spese autorizzate": "Authorised spending",
-  "{0} rispetto al {1}": "{0} vs {1}",
   "Da finanziare": "To be financed",
   Avanzo: "Surplus",
-  "Entrate tributarie": "Tax revenue",
   "Altre entrate": "Other revenue",
-  "Spesa corrente": "Current spending",
-  "Spesa in conto capitale": "Capital spending",
-  "Conto dello Stato": "State account",
-  "Rendiconto {0}": "Final accounts {0}",
-  "← Torna alle categorie": "← Back to categories",
-  "× Chiudi dettaglio": "× Close detail",
-  "Importi rivalutati a euro {0}.": "Amounts revalued to {0}\u00a0euros.",
-  "Nel {0}, {1} di entrate finali e {2} da finanziare coprono {3} di spese finali.":
-    "In {0}, {1} of final revenue and {2} to be financed cover {3} of final spending.",
-  "al netto dell’inflazione": "net of inflation",
-  "Imposte e tasse che finanziano la parte più grande del conto dello Stato.": "Taxes and duties that fund the largest share of the State account.",
-  "Entrate non tributarie, recuperi, rimborsi, contributi e proventi del patrimonio pubblico.":
-    "Non-tax revenue, recoveries, refunds, contributions and income from public assets.",
-  "È la distanza tra entrate finali e spese finali. Indica quanto del conto non è coperto dalle entrate dell’anno.":
-    "It’s the gap between final revenue and final spending. It shows how much of the account isn’t covered by the year’s revenue.",
-  "La gestione ordinaria dello Stato: stipendi e funzionamento della macchina pubblica, interventi economici e sociali, spese comuni a più amministrazioni e interessi sul debito.":
-    "The State’s day-to-day running: salaries and running the public administration, economic and social measures, spending shared across several bodies, and interest on the debt.",
-  "Risorse destinate a investimenti e ad altre operazioni che incidono sul patrimonio pubblico.":
-    "Resources set aside for investments and other operations that affect public assets.",
-  "Il totale delle spese finali: spesa corrente più spesa in conto capitale, senza i rimborsi dei prestiti.":
-    "The total of final spending: current spending plus capital spending, excluding loan repayments.",
-  "La parte delle entrate finali che supera le spese finali nell’anno selezionato.":
-    "The part of final revenue that exceeds final spending in the selected year.",
-  "Un’altra voce": "One other item",
-  "Altre {0} voci": "{0} other items",
-  "Questa missione fa parte di “{0}”. Il grafico mostra solo la sua evoluzione.": "This mission is part of “{0}”. The chart shows only its trend.",
-  "Questa classificazione fa parte di “{0}”. Il grafico mostra solo la sua evoluzione.":
-    "This classification is part of “{0}”. The chart shows only its trend.",
-  "Dentro “{0}”, questa voce è distribuita tra le missioni dello Stato.": "Within “{0}”, this item is spread across the State’s budget missions.",
-  "Dentro “{0}”, questa voce è distribuita nelle classificazioni di entrata più specifiche.":
-    "Within “{0}”, this item is spread across more specific revenue classifications.",
-  "Andamento di {0}": "Trend of {0}",
-  "Entrate finali": "Final revenue",
-  "Spese finali": "Final spending",
-  "rivalutato a oggi": "in today’s euros",
-  "{0} · rendiconto": "{0} · final accounts",
-  "Dato non disponibile": "Data not available",
-  "Nessun dato per il {0}": "No data for {0}",
-  "Apri i dati MEF": "Open MEF data",
-  "Questo è il costo di un anno solo. Quanto debito abbiamo in tutto?": "This is the cost of a single year. How much debt do we have in total?",
-  "Torna al livello precedente": "Back to the previous level",
-  "Chiudi approfondimento": "Close detail view",
-  "{0} nel {1} e {2} nel {3}, una variazione di {4}.": "{0} in {1} and {2} in {3}, a change of {4}.",
-  "serie disponibile dal {0}; dato non disponibile per il {1}.": "series available from {0}; no data for {1}.",
-  "Dentro i {0}": "Inside {0}",
-  "Il confronto": "The comparison",
-  raccordo: "reconciliation",
-  "Sono gli importi definitivi autorizzati per l’anno, non i pagamenti effettivamente usciti.":
-    "These are the final amounts authorised for the year, not the payments actually made.",
-  "La riga “raccordo” la aggiungiamo noi per far quadrare il totale: non è pubblicata così dal MEF.":
-    "We add the “reconciliation” row ourselves to make the total add up: it isn’t published this way by the MEF.",
-  "andamento dal {0} al {1}": "trend from {0} to {1}",
-  "Serie in euro {0}, corretta per l’inflazione.": "Series in {0}\u00a0euros, adjusted for inflation.",
-  "{0} nel {1} e {2} nel {3}.": "{0} in {1} and {2} in {3}.",
-  "nessun confronto": "no comparison",
   "dato non disponibile": "data not available",
-  "previsione definitiva meno legge di bilancio": "final forecast minus budget law",
-  "Rispetto al {0}": "Compared to {0}",
-  "Rispetto alla legge": "Compared to the budget law",
-  "Entrate extra-tributarie e patrimoniali": "Non-tax and property revenue",
   "Presidenza, Parlamento e organi dello Stato": "The Presidency, Parliament and State bodies",
   "Prefetture e uffici dello Stato sul territorio": "Prefectures and local State offices",
   "Soldi a Regioni e Comuni (dentro c’è la sanità)": "Money for Regions and Municipalities (health is included)",
@@ -317,7 +237,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Reserves not yet distributed: for example, funds set aside for public-sector contract renewals, waiting to be allocated to the ministries.",
   "Le voci più piccole del bilancio messe insieme. Dentro ci sono anche polizia e carabinieri, tribunali e università, che da sole non entrano nelle prime dodici righe. Le maggiori sono elencate sotto con il loro importo.":
     "The smallest budget items put together. They include police and carabinieri, courts and universities, which on their own do not make the top twelve lines. The largest ones are listed below with their amount.",
-  "Nel rendiconto: “{0}”": "In the final accounts: “{0}”",
   "Dettagli, metodo e fonte": "Details, method and source",
   Quota: "Share",
   "Le {0} pubblicazioni stanno arrivando dal catalogo BDAP…": "The {0} publications are on their way from the BDAP catalogue…",
@@ -343,59 +262,11 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}: dato non disponibile": "{0}: figure not available",
   "previsione, non dato osservato": "forecast, not an observed figure",
   "Azzera il confronto": "Clear the comparison",
-  "Scegli un anno · trascina da un anno all’altro per confrontarli": "Pick a year · drag from one year to another to compare them",
-  "Tutte le altre voci": "All other items",
-  aumentate: "increased",
-  diminuite: "decreased",
-  saliti: "rose",
-  scesi: "fell",
-  " Tra il {0} e il {1} i prezzi sono {2} del {3}% (indice ISTAT): i valori qui sotto sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.":
-    " Between {0} and {1} prices {2} by {3}% (ISTAT index): the values below are already in today’s euros, so the comparison is at equal purchasing power.",
-  "Impatto maggiore": "Biggest impact",
-  "{0} sulla voce": "{0} on the item",
-  "base precedente non confrontabile": "previous base not comparable",
-  "Dal {0}": "Since {0}",
-  "Anno precedente ({0})": "Previous year ({0})",
-  'Fonte comune: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Valori in {2}.':
-    'Common source: Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">{1} ↗</a>. Values in {2}.',
-  "Fonte comune: Rendiconto generale dello Stato. Valori in {0}.": "Common source: Rendiconto generale dello Stato. Values in {0}.",
-  "Previsto o incassato?": "Forecast or collected?",
-  "Lo Stato ha speso quanto aveva previsto?": "Did the State spend what it had planned?",
-  "Seguiamo i soldi dal piano di inizio anno fino ai pagamenti effettivi.":
-    "We follow the money from the plan at the start of the year to the actual payments.",
-  "Quali imposte?": "Which taxes?",
-  "Quali imposte sostengono le entrate?": "Which taxes support revenue?",
 
-  "Spese rigide": "Rigid spending",
-  "Quali spese sono meno modificabili nel breve?": "Which spending is harder to change in the short term?",
-  "Dividiamo la spesa tra ciò che è difficile toccare e ciò che si può cambiare, e proviamo uno scenario sulla carta.":
-    "We split spending into what is hard to touch and what can be changed, and try a scenario on paper.",
-  "Confronta periodi": "Compare periods",
-  "Come si confrontano due periodi di governo?": "How do two periods of government compare?",
-  "Confrontiamo i numeri di due periodi di governo, senza dare pagelle.":
-    "We compare the numbers from two periods of government, without handing out report cards.",
-  "Come stanno le famiglie?": "How are households doing?",
-  "Come stanno famiglie, occupazione e redditi?": "How are households, employment and income doing?",
-  "Reddito, occupazione e rischio di povertà arrivano da Eurostat, non da BDAP: stipendi individuali e patrimoni restano fuori.":
-    "Income, employment and the risk of poverty come from Eurostat, not BDAP: individual salaries and wealth are not included.",
   "Opere pubbliche": "Public works",
-  "Le opere finanziate vengono realizzate e pagate?": "Are funded public works actually built and paid for?",
-  "Dal finanziamento al pagamento: seguiamo ogni opera attraverso il suo codice di progetto (CUP).":
-    "From funding to payment: we follow each project through its unique project code (CUP).",
-  "Il mio Comune": "My Municipality",
-  "Il tuo Comune spende più o meno dei suoi pari?": "Does your Municipality spend more or less than similar ones?",
-  "Confrontiamo il tuo Comune solo con Comuni di dimensioni simili.": "We compare your Municipality only with Municipalities of a similar size.",
-  "Costi della sanità": "Healthcare costs",
-  "Come sono composti i costi della sanità?": "What makes up healthcare costs?",
 
   "{0}{1}\u00a0mln\u00a0€": "{0}€{1}m",
   "{0}{1}\u00a0€": "{0}€{1}",
-  "In % delle spese finali": "In % of final spending",
-  "delle spese finali dello Stato": "of the State’s final spending",
-  "La quota mette a rapporto due importi dello stesso anno: non cambia se scegli “Rivalutato a oggi”. E può scendere anche quando la spesa in euro sale, se il resto del bilancio cresce di più: è successo nel 2020.":
-    "The share sets two amounts from the same year against each other: it doesn’t change if you choose “In today’s euros”. And it can fall even when spending in euros rises, if the rest of the budget grows more: that happened in 2020.",
-  "In euro": "In euros",
-  "Unità di misura del grafico: in euro o in quota {0}": "Chart unit: in euros or as a share {0}",
   "Fonte: BDAP · Ragioneria Generale dello Stato": "Source: BDAP · Ragioneria Generale dello Stato",
   "apri la pubblicazione ↗": "open the publication ↗",
   " Questa scheda resta come pubblicata, senza rivalutazione.": " This card stays as published, not revalued.",
@@ -422,18 +293,10 @@ export const EN: Readonly<Record<string, string>> = {
   "Fondi non ancora assegnati (investimenti)": "Funds not yet allocated (investment)",
   "Acquisto di partecipazioni e crediti": "Purchase of equity stakes and loans",
   "Rimborso di prestiti in scadenza": "Repayment of maturing loans",
-  "Imposte e tasse": "Taxes and duties",
-  "Entrate non tributarie": "Non-tax revenue",
-  "Vendita di beni pubblici e crediti riscossi": "Sale of public assets and collected receivables",
-  "Nuovi prestiti accesi dallo Stato": "New borrowing by the State",
   "Legge di bilancio": "Budget law",
-  "incassato davvero nell’anno": "actually collected during the year",
   Pagato: "Paid",
   Accertato: "Assessed",
-  "il diritto a incassare maturato nell’anno": "the right to collect that accrued in the year",
   Riscosso: "Collected",
-  Ambito: "Scope",
-  Spesa: "Spending",
   Entrate: "Revenue",
   Anno: "Year",
   Voce: "Item",
@@ -447,178 +310,21 @@ export const EN: Readonly<Record<string, string>> = {
   "… altri {0} paesi …": "… {0} more countries …",
   "Valori come li pubblica Eurostat oggi; l’UE-27 è tratteggiata.": "Values as Eurostat publishes them today; the EU-27 is dashed.",
   "I punti vuoti sono segnalati dalla fonte ({0}).": "Hollow points are flagged by the source ({0}).",
-  Entrata: "Revenue item",
-  "Tutte le spese finali": "All final spending",
-  "Tutte le entrate finali": "All final revenue",
-  "tutte le spese finali": "all final spending",
-  "tutte le entrate finali": "all final revenue",
-  " Scarti e totali sono fatti sulle cifre mostrate, così una sottrazione a mente torna; le percentuali sui valori pieni.":
-    " Gaps and totals are worked out on the figures shown, so a mental subtraction adds up; percentages on the full values.",
-  "Previsione iniziale": "Initial forecast",
-  "votata dal Parlamento": "voted by Parliament",
-  Variazioni: "Changes",
-  "aggiunte durante l’anno": "added during the year",
-  "riduzioni durante l’anno": "reduced during the year",
   "Previsione definitiva": "Final forecast",
-  "Spendere meno del previsto non significa automaticamente risparmiare: può indicare efficienza, rinvio o mancata attuazione.":
-    "Spending less than forecast doesn’t automatically mean savings: it can point to efficiency, delay, or the plan simply not being carried out.",
-  " “Tutte le spese finali” lascia fuori il rimborso dei prestiti in scadenza, che trovi come voce a sé: sono le stesse spese finali del resto del sito.":
-    " “All final spending” leaves out the repayment of maturing loans, which you find as an item of its own: it is the same final spending as in the rest of the site.",
-  "Lo Stato ha incassato quanto aveva previsto?": "Did the State collect what it had forecast?",
-  "Accertato, riscosso, versato: quanto resta sulla carta a ogni passaggio.": "Assessed, collected, transferred: how much stays on paper at every step.",
-  "quanto il bilancio prevedeva a fine anno": "what the budget expected by year end",
-  "arrivato in Tesoreria": "arrived at the Treasury",
-  "Quota riscossa · {0}": "Share collected · {0}",
-  "riscosso diviso accertato su {0}: calcolo del portale": "collected divided by assessed on {0}: a portal calculation",
-  "Accertato ma non riscosso · {0}": "Assessed but not collected · {0}",
-  "maturato nell’anno e non ancora entrato in cassa": "accrued during the year and not yet come in",
-  "Riscosso ma non versato · {0}": "Collected but not transferred · {0}",
-  "già incassato, non ancora in Tesoreria (il conto dello Stato in Banca d’Italia)":
-    "already collected, not yet at the Treasury (the State’s account at the Bank of Italy)",
-  "Di {0} accertati ne sono stati riscossi {1}: {2}\u00a0euro ogni 100 non sono stati riscossi nell’anno. ":
-    "Of {0} assessed, {1} was collected: {2}\u00a0euros in every 100 were not collected during the year. ",
-  "L’accertato supera di {0} la previsione definitiva: il diritto a incassare maturato nell’anno non è un tetto di bilancio, quindi il primo passaggio del percorso può salire. ":
-    "The assessed amount is {0} above the final forecast: the right to collect that accrued during the year is not a budget ceiling, so the first step of the path can go up. ",
-  "L’accertato resta {0} sotto la previsione definitiva. ": "The assessed amount stays {0} below the final forecast. ",
-  "Fonte: BDAP · Ragioneria Generale dello Stato; il riscosso è la somma di versato e rimasto da versare, e la quota riscossa è un calcolo del portale":
-    "Source: BDAP · Ragioneria Generale dello Stato; the collected figure is the sum of what was transferred and what is still to be transferred, and the share collected is a calculation made by the portal",
   Versato: "Transferred",
-  "Le somme da riscuotere non coincidono con l’evasione: contano tempi, residui e regole di contabilizzazione.":
-    "The amounts still to be collected are not the same as tax evasion: timing, carry-overs and accounting rules all play a part.",
-  " “Tutte le entrate finali” lascia fuori i nuovi prestiti accesi dallo Stato, che trovi come voce a sé: sono le stesse entrate finali del resto del sito.":
-    " “All final revenue” leaves out the new loans taken out by the State, which you find as an item of its own: it is the same final revenue as in the rest of the site.",
-  "La principale imposta sul reddito delle persone: si paga a scaglioni su stipendi, pensioni e altri redditi individuali.":
-    "The main tax on personal income: paid in brackets on salaries, pensions and other individual income.",
-  "L’imposta sul reddito delle società: colpisce l’utile di imprese e altri enti, non i redditi delle persone fisiche.":
-    "The tax on company income: it applies to the profits of businesses and other bodies, not the income of individuals.",
-  "Imposte che sostituiscono l’IRPEF o l’IRES ordinarie per specifici redditi, come cedolari secche o regimi agevolati.":
-    "Taxes that replace ordinary IRPEF or IRES for specific types of income, such as flat-rate tax on rental income or other preferential schemes.",
-  "Altre imposte dirette minori su patrimonio e reddito, raggruppate perché singolarmente di peso ridotto.":
-    "Other minor direct taxes on wealth and income, grouped together because individually they carry little weight.",
-  "Gettito da sanatorie e condoni fiscali su imposte dirette: un’entrata straordinaria, non strutturale.":
-    "Revenue from tax amnesties and settlements on direct taxes: a one-off item, not a structural source of revenue.",
-  "L’imposta sul valore aggiunto: si paga sulla maggior parte degli acquisti di beni e servizi, non solo sui redditi.":
-    "Value added tax: paid on most purchases of goods and services, not just on income.",
-  "Imposte su atti, contratti e documenti: registrazione di compravendite, bolli su conti e documenti ufficiali.":
-    "Taxes on deeds, contracts and documents: registration of property sales, stamp duty on accounts and official documents.",
-  "Altre imposte indirette minori sugli scambi economici, raggruppate perché singolarmente di peso ridotto.":
-    "Other minor indirect taxes on economic transactions, grouped together because individually they carry little weight.",
-  "Gettito da sanatorie e condoni fiscali su imposte indirette: un’entrata straordinaria, non strutturale.":
-    "Revenue from tax amnesties and settlements on indirect taxes: a one-off item, not a structural source of revenue.",
-  "Accise su benzina, gasolio e altri prodotti energetici: incluse nel prezzo pagato alla pompa o in bolletta.":
-    "Excise duties on petrol, diesel and other energy products: included in the price paid at the pump or on the bill.",
-  "Altre accise su produzione e consumi (es. tabacchi, alcolici), raggruppate perché singolarmente di peso ridotto.":
-    "Other excise duties on production and consumption (e.g. tobacco, alcohol), grouped together because individually they carry little weight.",
-  "Gettito dai monopoli di Stato, storicamente legato a tabacchi e gestioni riservate.":
-    "Revenue from State monopolies, historically linked to tobacco and other reserved activities.",
-  "Prelievo su scommesse, lotterie e apparecchi da intrattenimento.": "Levy on betting, lotteries and entertainment machines.",
   "Altre imposte": "Other taxes",
-  "Voce scelta": "Selected item",
-  Peso: "Weight",
-  "delle entrate tributarie": "of tax revenue",
-  "non confrontabile": "not comparable",
-  "La composizione del gettito non dice chi sostiene davvero il carico fiscale: per famiglie e imprese servirebbero dati più dettagliati, che qui non ci sono.":
-    "The breakdown of tax revenue doesn’t say who really bears the tax burden: that would need more detailed data on households and businesses, which isn’t available here.",
-  "Rendiconto generale dello Stato": "Rendiconto generale dello Stato",
-  Funzionamento: "Running costs",
-  Trasferimenti: "Transfers",
   Interessi: "Interest",
   Investimenti: "Investment",
-  "Altre voci": "Other items",
-  "Scenario: −{0}%": "Scenario: −{0}% cut",
-  "Meno flessibili": "Less flexible",
-  "già impegnati in funzionamento, interessi e trasferimenti, prima di ogni decisione":
-    "already committed to running costs, interest and transfers, before any decision is made",
-  "Blocco scelto": "Selected block",
-  "Effetto dello scenario": "Effect of the scenario",
-  "tagliando solo la spesa flessibile ({0}% del totale)": "cutting only flexible spending ({0}% of the total)",
-  "È una lente contabile, non un elenco di spese buone o cattive. Lo scenario applica la stessa percentuale al blocco restante e non è una proposta di taglio. Quanto costeranno in futuro pensioni e interessi non è stimabile con questi soli dati: servirebbero demografia, occupazione e regole non presenti nel rendiconto.":
-    "This is an accounting lens, not a list of good or bad spending. The scenario applies the same percentage to the rest of the block and isn’t a proposed cut. How much pensions and interest will cost in future can’t be estimated from this data alone: that would need demographics, employment trends and rules that aren’t in the final accounts.",
-  "Elaborazione sul Rendiconto generale dello Stato": "Portal analysis of the Rendiconto generale dello Stato",
-  "{0} medio annuo": "{0} average annual change",
-  "un solo anno fiscale": "just one fiscal year",
-  "Primo periodo": "First period",
-  "Secondo periodo": "Second period",
   Misura: "Measure",
-  "variazione media annua": "average annual change",
-  "Differenza finale": "Final difference",
-  " Valori corretti per l’inflazione: periodi lontani nel tempo restano confrontabili a parità di potere d’acquisto.":
-    " Values adjusted for inflation: periods far apart in time remain comparable in terms of purchasing power.",
-  " Sono euro come pubblicati: per periodi con inflazione molto diversa, prova “Rivalutato a oggi” qui sopra.":
-    " These are euros as published: for periods with very different inflation, try “In today’s euros” above.",
-  "Ogni anno è assegnato al governo in carica per più giorni. Il primo bilancio può essere ereditato; shock esterni e composizione del Parlamento non sono attribuiti automaticamente al governo.{0}":
-    "Each year is assigned to whichever government was in office for the most days. The first budget may be inherited; external shocks and the make-up of Parliament aren’t automatically attributed to the government.{0}",
-  'Rendiconto generale dello Stato · <a href="{0}" target="_blank" rel="noreferrer">cronologia ufficiale dei governi ↗</a>':
-    'General final accounts of the State · <a href="{0}" target="_blank" rel="noreferrer">official chronology of governments ↗</a>',
   Territorio: "Territory",
-  Opera: "Project",
-  "Tutte le opere": "All projects",
-  Finanziamenti: "Funding",
-  "Costo pianificato": "Planned cost",
-  Realizzato: "Completed",
 
-  Avanzamento: "Progress",
-  "quota già realizzata sul totale dell’opera (fatto più da fare)": "share already completed out of the project’s total (done, plus what’s left)",
   Fine: "End",
-  "data effettiva": "actual date",
-  "data prevista": "expected date",
-  "Progetti collegati": "Related projects",
-  "tramite CUP": "via CUP code",
-  Conclusi: "Completed",
-  "Oltre la data prevista": "Past the expected date",
-  "senza fine effettiva registrata": "with no actual end date recorded",
-  "Gli aggregati collegano programmazione, avanzamento e pagamenti. Una data superata non basta a dire che il ritardo sia colpa dell’amministrazione.":
-    "These aggregates link planning, progress and payments. A date that has passed doesn’t by itself mean the delay is the administration’s fault.",
-  "Monitoraggio opere pubbliche": "Public works monitoring",
-  "Regione {0}": "Region {0}",
-  Regione: "Region",
-  Comune: "Municipality",
-  "pagamenti per abitante nel {0}": "payments per inhabitant in {0}",
-  "meno dei pari": "below peers",
-  "più dei pari": "above peers",
-  Pagamenti: "Payments",
-  "{0} abitanti": "{0} inhabitants",
   Posizione: "Position",
-  "{0} percentile": "{0} percentile",
-  "; escluse per dati di dicembre o popolazione mancanti: {0}": "; excluded for missing December data or population figures: {0}",
-  "Il confronto usa Comuni della stessa fascia di popolazione. Più spesa non significa automaticamente servizi migliori; qui osserviamo solo i pagamenti di cassa. Copertura {0}/{1} regioni{2}.":
-    "The comparison uses Municipalities in the same population group. More spending doesn’t automatically mean better services; here we’re only looking at cash payments. Coverage: {0}/{1} regions{2}.",
-  "SIOPE · pagamenti dei Comuni": "SIOPE · payments by Municipalities",
   Personale: "Staff",
-  Servizi: "Services",
-  Farmaci: "Medicines",
-  Ammortamenti: "Depreciation",
-  "Altri costi": "Other costs",
-  "{0}% dei costi regionali": "{0}% of regional costs",
-  "Totale regionale": "Regional total",
-  "valore contabile, non pro capite": "accounting value, not per capita",
-  "Italia {0}–{1}": "Italy {0}-{1}",
-  "Sono costi contabili del Servizio sanitario: da soli, senza dati su popolazione, bisogni ed esiti clinici, non dicono nulla sull’efficienza o sulla qualità delle cure.":
-    "These are accounting costs of the health service: on their own, without data on population, needs and clinical outcomes, they say nothing about the efficiency or quality of care.",
-  "Conti economici degli enti sanitari": "Financial statements of health bodies",
-  "punti indice": "index points",
-  punti: "points",
-  "{0}{1} {2}": "{0}{1} {2}",
-  Indicatore: "Indicator",
-  "{0} dal {1} al {2}": "{0} from {1} to {2}",
-  "interruzione di serie segnalata da Eurostat": "series break flagged by Eurostat",
-  "dato Eurostat": "Eurostat data",
-  "Dal {0} al {1}": "From {0} to {1}",
-  "attraversa una o più interruzioni di serie segnalate da Eurostat": "crosses one or more series breaks flagged by Eurostat",
-  "{0} è il primo anno pubblicato per questo indicatore": "{0} is the first year published for this indicator",
   Copertura: "Coverage",
   anno: "year",
-  anni: "years",
-  "dato più recente con {0} {1} di ritardo rispetto al conto dello Stato": "latest figure, {0} {1} behind the State account",
-  "aggiornato all’ultimo anno del conto": "up to date with the account’s latest year",
-  "{0} Non misura salari individuali né patrimonio delle famiglie: servirebbero rispettivamente dati INPS e l’indagine sui bilanci delle famiglie di Banca d’Italia, fonti diverse da questa e non ancora integrate.":
-    "{0} It doesn’t measure individual wages or household wealth: that would take INPS data and Banca d’Italia’s household wealth survey respectively, sources different from this one that aren’t yet integrated.",
-  'Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT · <a href="{0}" target="_blank" rel="noreferrer">apri la serie ↗</a>':
-    'Source: Eurostat, data transmitted by Italy via ISTAT · <a href="{0}" target="_blank" rel="noreferrer">open the series ↗</a>',
-  "Fonte: Eurostat, dati trasmessi dall’Italia tramite ISTAT.": "Source: Eurostat, data transmitted by Italy via ISTAT.",
   "{0} e {1}": "{0} and {1}",
   Altro: "Other",
-  " · dato provvisorio, Eurostat può ancora rivederlo": " · provisional figure, Eurostat may still revise it",
   "Titoli di Stato": "Government bonds",
   "BTP, BOT, CCT e altri titoli negoziabili emessi sul mercato: la grande maggioranza del debito italiano.":
     "BTP, BOT, CCT and other tradeable bonds issued on the market: the large majority of Italy’s debt.",
@@ -659,8 +365,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Metà meno ricca": "Less wealthy half",
   "10% più ricco": "Richest 10%",
   "{0}° trimestre {1}": "Q{0} {1}",
-  "l’{0}%": "{0}%",
-  "il {0}%": "{0}%",
   "{0}\u00a0milioni": "{0}\u00a0million",
   "100\u00a0€": "€100",
   "prezzo di riferimento": "reference price",
@@ -828,13 +532,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Entrate previste e spese autorizzate del bilancio dello Stato, voce per voce, con i dati del MEF.":
     "Expected revenue and authorised spending of the State budget, item by item, with MEF data.",
   "Quanto è stato pagato dell’autorizzato?": "How much of the authorised amount was paid?",
-  "previsione iniziale più variazioni: il tetto di spesa di fine anno": "initial forecast plus changes: the year-end spending ceiling",
-  "Previsione definitiva · {0}": "Final forecast · {0}",
-  "variazioni in corso d’anno divise per la previsione iniziale su {0}: calcolo del portale":
-    "in-year changes divided by the initial forecast for {0}: portal calculation",
-  "Variazioni sulla legge di bilancio · {0}": "Changes to the budget law · {0}",
-  "Legge di bilancio e variazioni in corso d’anno, dal rendiconto MEF; la percentuale è un calcolo del portale.":
-    "Budget law and in-year changes, from the MEF final accounts; the percentage is a portal calculation.",
   "Bilancio iniziale, spese autorizzate e pagamenti, poi entrate previste e riscosse, imposta per imposta.":
     "Initial budget, authorised spending and payments, then forecast and collected revenue, tax by tax.",
   "Quanto debito abbiamo e chi lo possiede?": "How much debt do we have, and who holds it?",
@@ -851,8 +548,6 @@ export const EN: Readonly<Record<string, string>> = {
   Regioni: "Regions",
   "Catalogo open dei Conti Pubblici Territoriali": "Open catalogue of the Territorial Public Accounts",
   "mld €": "bn €",
-  indice: "index",
-  "%": "%",
   "mln €": "m €",
   "mila €": "thousand €",
   "€": "€",
@@ -913,60 +608,8 @@ export const EN: Readonly<Record<string, string>> = {
   "Quanto pesano tasse e contributi sul PIL?": "How much do taxes and contributions weigh on GDP?",
   invariata: "unchanged",
   "Altre domande": "Other questions",
-  "passa da sopra zero a sotto zero": "moves from above zero to below zero",
-  "passa da sotto zero a sopra zero": "moves from below zero to above zero",
-  "resta sotto zero, ma più vicino al pareggio": "still below zero, but closer to break even",
-  "resta sotto zero, e più lontano dal pareggio": "still below zero, and further from break even",
-  "resta sotto zero, allo stesso livello": "still below zero, at the same level",
-  "resta sopra zero, ma è calato": "still above zero, but lower",
-  "resta sopra zero, ed è cresciuto": "still above zero, and higher",
-  "resta sopra zero, allo stesso livello": "still above zero, at the same level",
-  "Barre in proporzione al totale del conto: le due colonne si leggono sulla stessa scala.":
-    "Bars in proportion to the account total: the two columns read on the same scale.",
-  "importi rivalutati a euro {0}": "amounts revalued to {0}\u00a0euros",
-  "{0}, spese autorizzate dal bilancio dello Stato": "{0}, spending authorised by the State budget",
-  "una parte": "part",
-  "da finanziare": "to be financed",
-  "Le entrate previste coprono {0} delle spese autorizzate: restano {1} “{2}”.": "Expected revenue covers {0} of authorised spending: {1} remain “{2}”.",
-  "Le entrate previste superano le spese autorizzate: l’avanzo è di {0}.": "Expected revenue exceeds authorised spending: the surplus is {0}.",
-  "Scegli una voce di spesa per vedere che cosa c’è dentro.": "Pick a spending item to see what is inside.",
-  "“{0}” è la differenza tra {1} ed entrate previste: non è un’entrata e non è automaticamente nuovo debito.":
-    "“{0}” is the difference between {1} and expected revenue: it is not revenue and it does not automatically become new debt.",
-  "Le entrate previste superano le spese autorizzate: la differenza è l’avanzo.":
-    "Expected revenue exceeds authorised spending: the difference is the surplus.",
-  "Quanto passa\ndal conto": "What flows\nthrough the account",
-  "Flusso dalle entrate alle spese dello Stato nel {0}. Frecce per scorrere le voci, Invio per aprire il dettaglio.":
-    "Flow from the State’s revenue to its spending in {0}. Arrow keys to move through the items, Enter to open the detail.",
-  "Com’è divisa la spesa": "How the spending is split",
-  "Spese autorizzate, entrate previste e differenza": "Authorised spending, expected revenue and the difference",
-  "Le quote sono calcolate dal portale sul totale della voce aperta.": "The shares are calculated by this site on the total of the item you opened.",
-  "riga minore accorpata": "smaller line merged",
-  "righe minori accorpate": "smaller lines merged",
-  "“{0}” è una somma che facciamo noi: {1}, non una categoria del rendiconto.": "“{0}” is a sum we build ourselves: {1}, not a category of the final accounts.",
-  "Abbiamo tolto {0}: il MEF pubblica lo stesso importo in due file diversi. È un calcolo del portale, nel rendiconto quella riga c’è.":
-    "We removed {0}: the MEF publishes the same amount in two different files. It is a calculation of this site; in the final accounts that line is there.",
-  "Questa voce non è scomposta oltre nel rendiconto: l’unica riga pubblicata è “{0}” e vale l’intero importo.":
-    "This item is not broken down any further in the final accounts: the only published line is “{0}” and it is worth the whole amount.",
-  somma: "sum",
-  "Scegli un anno sul grafico, oppure trascina da un anno all’altro per confrontarli.":
-    "Pick a year on the chart, or drag from one year to another to compare them.",
-  "nessuna differenza": "no difference",
-  "scarto di {0}, sotto la soglia di 50\u00a0milioni che usiamo noi": "a gap of {0}, below the 50\u00a0million threshold we use",
-  "rendiconto MEF · in euro {0}": "MEF final accounts · in {0}\u00a0euros",
-  "rendiconto MEF, competenza": "MEF final accounts, accruals",
-  "sotto zero": "below zero",
-  "{0}, previsione definitiva": "{0}, final forecast",
-  "I due confronti sono calcoli del portale sulle cifre del rendiconto: differenza con l’anno prima e con la legge di bilancio.":
-    "The two comparisons are calculations by this site on the final accounts figures: the difference from the year before and from the budget law.",
-  "Funzionamento dello Stato": "Running the State",
-  "Interventi e trasferimenti": "Support measures and transfers",
-  "Oneri comuni di parte corrente": "Common current charges",
-  "Interessi e oneri sul debito": "Interest and charges on the debt",
-  "Altre spese in conto capitale": "Other capital spending",
-  "Oneri comuni in conto capitale": "Common capital charges",
   "Le fonti di questa scheda": "The sources for this card",
   "scheda del dataset in formato JSON": "dataset record in JSON format",
-  "variazione della quota sul PIL, calcolo del portale": "change in the share of GDP, calculated by this site",
 
   // Interruttore del tema: un bottone solo, che dice dove porta.
   "Passa alla pagina chiara": "Switch to the light page",
@@ -1136,7 +779,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Final revenue from the State’s final accounts (BDAP, State General Accounting Department), excluding new borrowing, as on the rest of the site. Dividing by €100 is a portal calculation. What was not collected is not the same as evasion: timing and accounting rules matter.",
   "Il percorso voce per voce è in «Previsto e speso»": "The item-by-item path is in “Planned vs spent”",
   "non raggiunto": "not reached",
-  "spese autorizzate": "authorised spending",
   "Il primo passo di una spesa: lo Stato si obbliga a pagare una somma, per esempio con un contratto, entro il limite autorizzato. Se a fine anno non è ancora pagata, resta fra i residui (spese impegnate e non pagate: un debito dello Stato).":
     "The first step of spending: the State binds itself to pay a sum, for example with a contract, within the authorised limit. If it is still unpaid at year end, it stays among the residui (spending committed but not paid: a debt of the State).",
   "I soldi usciti davvero dalle casse dello Stato. Il «pagato nell’anno» del sito riguarda le spese di quell’anno; quanto si paga sui residui (impegni degli anni precedenti non ancora saldati) è indicato a parte.":
@@ -1148,13 +790,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Portal calculation on the ISTAT consumer price index (NIC), with {0}, the index’s latest year, as the base: it is the country’s average basket, not your household’s spending. It is the same formula as the “In today’s euros” button, which brings figures to the euros of the latest year of the final accounts.",
   "Oltre {0} delle famiglie possiede meno della media.": "More than {0} of households own less than the average.",
   "Al massimo {0} delle famiglie possiede meno della media.": "At most {0} of households own less than the average.",
-  "In Debito pubblico gli interessi del {0} sono {1}: è la riga «Spese per interessi» dei saldi del bilancio, mentre qui «Interessi e oneri sul debito» è la voce «Oneri del debito pubblico» della spesa corrente. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
-    "On the Public debt page, interest for {0} is {1}: that is the “Spese per interessi” line of the budget balances, while here “Interest and charges on the debt” is the item “Oneri del debito pubblico” of current spending. They are two tables of the same final accounts that classify items differently, both final appropriations: they are not Eurostat data.",
-  "Nella home «Interessi e oneri sul debito» del {0} vale {1}: è la voce «Oneri del debito pubblico» della spesa corrente, mentre qui c’è la riga «Spese per interessi» dei saldi del bilancio. Sono due tabelle dello stesso rendiconto che classificano le voci in modo diverso, tutte e due previsioni definitive: non sono dati Eurostat.":
-    "On the home page, “Interest and charges on the debt” for {0} is {1}: that is the item “Oneri del debito pubblico” of current spending, while here it is the “Spese per interessi” line of the budget balances. They are two tables of the same final accounts that classify items differently, both final appropriations: they are not Eurostat data.",
-  "La cifra è come pubblicata, senza rivalutazione.": "The figure is as published, not revalued.",
-  "{0}, debito in % del PIL": "{0}, debt as a % of GDP",
-  "{0}, spesa per interessi nel bilancio dello Stato": "{0}, interest spending in the State budget",
   "{0}, {1}: il gruppo più grande": "{0}, {1}: the largest group",
   primo: "first",
   secondo: "second",
@@ -1200,7 +835,6 @@ export const EN: Readonly<Record<string, string>> = {
   "L’indice passa da {0} a {1}: la differenza è in punti dell’indice, calcolo del portale.":
     "The index goes from {0} to {1}: the difference is in index points, a portal calculation.",
   "Dove andare adesso": "Where to go next",
-  "Dal {0} al {1}, debito in % del PIL": "{0} to {1}, debt as % of GDP",
   "Le pubblicazioni della famiglia non sono disponibili in questo momento. Riprova ricaricando la pagina.":
     "This family’s publications are not available right now. Reload the page to try again.",
   "Le pubblicazioni non sono disponibili in questo momento. Riprova ricaricando la pagina.":
@@ -1634,20 +1268,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Percorso sul bilancio. Continua: {0}": "Budget guide. Continue: {0}",
   "Il PIL italiano a confronto con il totale UE-27 e gli altri paesi dal 2000, nei periodi dei governi. Dati Eurostat.":
     "Italian GDP compared with the EU-27 aggregate and other countries since 2000, across government periods. Eurostat data.",
-  "Quota pagata in conto competenza · {0}": "Share paid against current-year appropriations · {0}",
-  "pagato in conto competenza ({0}) diviso autorizzazioni definitive: calcolo del portale":
-    "payments against current-year appropriations ({0}) divided by definitive authorisations: a portal calculation",
-  "Autorizzato meno pagato in conto competenza · {0}": "Authorised minus paid against current-year appropriations · {0}",
-  "autorizzazioni definitive meno pagamenti in conto competenza: calcolo del portale. La differenza non indica da sola risparmi o spese abbandonate.":
-    "definitive authorisations minus payments against current-year appropriations: a portal calculation. The difference alone does not show savings or abandoned spending.",
-  "Pagamenti per impegni degli anni precedenti · {0}": "Payments for prior-year commitments · {0}",
-  "Pagamenti in conto residui: riguardano impegni degli anni precedenti, non necessariamente pagamenti in ritardo.":
-    "Payments in conto residui concern commitments from previous years, not necessarily overdue payments.",
-  "Di {0} autorizzati in via definitiva, {1} sono stati pagati in conto competenza. La differenza è {2}: calcolo del portale. ":
-    "Of {0} definitively authorised, {1} was paid against current-year appropriations. The difference is {2}: a portal calculation. ",
-  "La differenza è pari al {0}% delle autorizzazioni definitive. ": "The difference is {0}% of definitive authorisations. ",
-  "Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata in conto competenza e differenza rispetto alle autorizzazioni definitive sono calcoli del portale":
-    "Source: BDAP · Ragioneria Generale dello Stato; the share paid against current-year appropriations and the difference from definitive authorisations are portal calculations",
   "{0}\u00a0miliardi di euro": "€{0}\u00a0billion",
   "Ai familiari di chi è morto": "To relatives of someone who died",
   "Il {0} è l’anno più alto.": "{0} is the highest year.",
@@ -2012,10 +1632,6 @@ export const EN: Readonly<Record<string, string>> = {
   "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.": "of what was not paid within the year, per 100\u00a0euros authorised.",
   "{0}: più del previsto": "{0}: more than forecast",
   "{0} non riscossi: {1}": "{0} not collected: {1}",
-  "Spese finali autorizzate": "Authorised final spending",
-  "Entrate finali previste": "Expected final revenue",
-  "{0} {1} di {2} nella previsione definitiva. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.{3}":
-    "{0} {1} by {2} in the final forecast. The bars show which items pushed the change up or down.{3}",
   "MEF · BDAP": "MEF · BDAP",
   "MEF · Finanze": "MEF · Finance",
   CPT: "CPT",
