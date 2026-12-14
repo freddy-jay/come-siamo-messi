@@ -20,9 +20,9 @@ Un sito che risponde alle domande che chiunque si fa sui soldi pubblici, con i n
 
 <table>
   <tr>
-    <td width="33%"><a href="https://www.comesiamomessi.it/debito-pubblico#chi-lo-detiene"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/debito-dark.png"><img alt="Chi detiene il debito: sei pile di monete, una moneta per ogni euro su 100 di debito." src="docs/readme/debito-light.png"></picture></a></td>
-    <td width="33%"><a href="https://www.comesiamomessi.it/ricchezza#concentrazione"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/ricchezza-dark.png"><img alt="Quanto patrimonio ha il 10% più ricco: tre pile di monete sopra 50, 40 e 10 case." src="docs/readme/ricchezza-light.png"></picture></a></td>
-    <td width="33%"><a href="https://www.comesiamomessi.it/viaggio-di-un-euro#uscite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/viaggio-dark.png"><img alt="Dove vanno 55 euro di ogni 100 spesi da un’azienda per un dipendente: contributi e imposte in quattro pile." src="docs/readme/viaggio-light.png"></picture></a></td>
+    <td width="33%" valign="top"><a href="https://www.comesiamomessi.it/debito-pubblico#chi-lo-detiene"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/debito-dark.png"><img alt="Chi detiene il debito: sei file di monete, una moneta per ogni euro su 100 di debito." src="docs/readme/debito-light.png"></picture></a></td>
+    <td width="33%" valign="top"><a href="https://www.comesiamomessi.it/ricchezza#concentrazione"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/ricchezza-dark.png"><img alt="Quanto patrimonio ha il 10% più ricco: tre pile di monete sopra 50, 40 e 10 case." src="docs/readme/ricchezza-light.png"></picture></a></td>
+    <td width="33%" valign="top"><a href="https://www.comesiamomessi.it/viaggio-di-un-euro#uscite"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/viaggio-dark.png"><img alt="Dove vanno 55 euro di ogni 100 spesi da un’azienda per un dipendente: contributi e imposte in quattro pile." src="docs/readme/viaggio-light.png"></picture></a></td>
   </tr>
   <tr>
     <td align="center"><b>Chi possiede il debito?</b></td>
