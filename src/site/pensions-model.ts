@@ -22,7 +22,7 @@ import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { pairBarsClass, scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
+import { coinPiles, type CoinPile } from "./coin-piles.ts";
 import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
 
 // --- Domanda 1: il peso sul PIL, Italia e UE-27 -----------------------------------------------------
@@ -150,11 +150,14 @@ export function tileLabels(t: Translate): Readonly<Record<SpendingCategory, stri
   };
 }
 
-// Il disegno della terza domanda: pile di monete, 100 in tutto (src/site/coin-piles.ts). Hanno una pila
-// loro le quattro categorie più grandi; le altre pubblicate stanno insieme in «Altre pensioni», che somma
-// solo importi pubblicati (calcolo del portale). Una categoria non pubblicata non ha pila: non è uno
-// zero, e lo dicono i dettagli. Fino al 14 dicembre 2026 erano tasselli in proporzione: nelle letture
-// alla cieca le pile sono state capite al primo colpo da 12 lettori su 14.
+// Il disegno della terza domanda: barre sulla stessa scala da 0 a 100 euro di pensioni (.scale-bars),
+// una per parte, dalla più grande. Hanno una barra loro le quattro categorie più grandi; le altre
+// pubblicate stanno insieme in «Altre pensioni», che somma solo importi pubblicati (calcolo del portale).
+// Una categoria non pubblicata non ha barra: non è uno zero, e lo dicono i dettagli. Le parti escono da
+// coinPiles (src/site/coin-piles.ts), che le sceglie come le pile: le monete di una pila sono gli euro
+// ogni 100 di pensioni. Fino al 14 dicembre 2026 erano pile di monete: una faccia di moneta intera in cima
+// a ogni pila faceva sembrare 0,6 € grande quasi come 3,9 € (revisione del 14 dicembre); una barra da
+// zero mostra una frazione per quello che è.
 export const MIX_PILES = 5;
 
 // Una categoria, o più d'una per «Altre pensioni».
@@ -324,8 +327,9 @@ function weightTexts(t: Translate, words: PensionsWords, weight: WeightFigures):
   const distance = t`${words.two.format(Math.abs(gap))}\u00a0€`;
   const limit = weightLimit(weight);
   return {
-    "pens-weight-label": t`Italia, ${weight.year}: in pensioni ogni 100\u00a0euro prodotti`,
-    "pens-weight-value": words.euros(weight.italy),
+    // Sopra le due barre, che cosa misurano: la cifra dell'Italia la dicono già la frase d'apertura e la
+    // barra, e una terza volta nella scheda era di troppo (revisione del 14 dicembre 2026).
+    "pens-weight-key": t`${weight.year}: euro in pensioni ogni 100\u00a0euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.`,
     "pens-weight-gap-value": gap === 0 ? "" : gap > 0 ? t`${distance} in più dell’UE` : t`${distance} in meno dell’UE`,
     "pens-weight-it-value": words.euros(weight.italy),
     "pens-weight-eu-value": words.euros(weight.eu),
@@ -387,8 +391,8 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, piles: re
   };
   for (let index = 0; index < MIX_PILES; index += 1) {
     const pile = piles[index];
-    texts[`pens-pile-${String(index + 1)}-name`] = pile === undefined ? "" : shortName(pile);
-    texts[`pens-pile-${String(index + 1)}-value`] = pile === undefined ? "" : coins(pile);
+    texts[`pens-mix-${String(index + 1)}-name`] = pile === undefined ? "" : shortName(pile);
+    texts[`pens-mix-${String(index + 1)}-value`] = pile === undefined ? "" : coins(pile);
   }
   return texts;
 }
@@ -452,7 +456,9 @@ function peopleTexts(t: Translate, locale: string, words: PensionsWords, people:
   const texts: Record<string, string> = {
     "pens-people-label": t`Italia, ${people.year}: pensionati ogni 100 persone che lavorano`,
     "pens-people-value": words.one.format(people.italy.perHundred),
-    "pens-people-note": t`Numero calcolato da questo sito. Non dice chi paga le pensioni.`,
+    // I due gruppi si contano ciascuno per conto suo: un pensionato può anche lavorare, e il disegno non
+    // ne riempie uno dentro l'altro.
+    "pens-people-note": t`Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.`,
     "pens-people-flags": peopleFlagNote(t, locale, people)
   };
   people.rows.forEach((row, index) => {
@@ -530,6 +536,16 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
     "pens-weight-gap-start": widthStyle(strip.gapStart),
     "pens-weight-gap": widthStyle(strip.gap)
   };
+  // Domanda 3: una barra per parte sulla scala da 0 a 100 euro di pensioni, lunga quanto le sue monete
+  // (gli euro ogni 100), senza minimo: 0,6 € resta 0,6 €. Una parte che non c'è vale zero.
+  const piles = mixPiles(mix);
+  if (piles === null) return null;
+  for (let index = 0; index < MIX_PILES; index += 1) {
+    const pile = piles[index];
+    const fill = pile === undefined ? "0%" : scaleBarWidth(pile.coins, 100);
+    if (fill === null) return null;
+    widths[`pens-mix-${String(index + 1)}-fill`] = fill;
+  }
   // Domanda 4: una barra per paese sulla scala da 0 a 100 persone che lavorano.
   for (const [index, row] of people.rows.entries()) {
     const fill = scaleBarWidth(row.perHundred, 100);
@@ -550,31 +566,21 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   return widths;
 }
 
-// Le altezze delle pile, per nome di data-lead-height: le monete di ciascuna per lo spessore di una
-// moneta. Una pila che non c'è vale zero ed è nascosta dalla classe.
-export function pensionsHeights(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
-  const mix = mixFigures(data);
-  const piles = mix === null ? null : mixPiles(mix);
-  if (piles === null) return null;
-  const heights: Record<string, string> = {};
-  for (let index = 0; index < MIX_PILES; index += 1) heights[`pens-pile-${String(index + 1)}`] = pileHeight(piles[index]?.coins ?? 0);
-  return heights;
-}
-
 // Le classi che dipendono dai dati, per nome di data-lead-class: il blocco dell'Italia in primario (la
-// risposta) e gli altri paesi in grigio; le pile, la più grande in primario, nascoste se non ci sono.
+// risposta) e gli altri paesi in grigio; le parti, la più grande in primario, nascoste se non ci sono.
 export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const weight = weightFigures(data);
   const people = peopleFigures(data);
   const mix = mixFigures(data);
   const piles = mix === null ? null : mixPiles(mix);
   if (weight === null || people === null || piles === null) return null;
-  const classes: Record<string, string> = { "pens-weight-strip": pairBarsClass(weight.italy, weight.eu) };
+  // La barra dell'Italia resta piena, con la linea tratteggiata dove finisce quella dell'UE (.has-marks).
+  const classes: Record<string, string> = { "pens-weight-strip": `${pairBarsClass(weight.italy, weight.eu)} has-marks` };
   people.rows.forEach((row, index) => {
     classes[`pens-people-${String(index + 1)}`] = row.geo === "IT" ? "scale-bar is-answer" : "scale-bar";
   });
   for (let index = 0; index < MIX_PILES; index += 1)
-    classes[`pens-pile-${String(index + 1)}`] = piles[index] === undefined ? "coin-stack is-missing-row" : `coin-stack${index === 0 ? " is-answer" : ""}`;
+    classes[`pens-mix-${String(index + 1)}`] = piles[index] === undefined ? "scale-bar is-missing-row" : `scale-bar${index === 0 ? " is-answer" : ""}`;
   return classes;
 }
 

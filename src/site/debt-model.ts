@@ -45,9 +45,6 @@ const euros = (t: Translate, formatters: MoneyFormatters, value: number): string
 // Domanda 1, «Quanto debito abbiamo?»: il debito ogni 100 euro di PIL dell'Italia e dell'UE-27, due
 // punti sulla stessa scala da zero e nello stesso anno, con la distanza fra i due (calcolo del portale).
 export interface DebtStock {
-  readonly label: string;
-  readonly value: string;
-  readonly note: string;
   readonly year: number;
   readonly italy: number;
   readonly eu: number;
@@ -55,9 +52,16 @@ export interface DebtStock {
   readonly limit: number;
   // «+55,2 €», con il segno; vuota se le due quote coincidono.
   readonly gap: string;
+  // Sopra le due barre, che cosa misurano e di chi è il debito: la cifra dell'Italia la dicono già la
+  // frase d'apertura e la barra (revisione del 14 dicembre 2026: tre volte la stessa cifra).
+  readonly key: string;
   // «Nell’Unione europea (UE) 81,5 euro.»: la seconda frase dell'apertura.
   readonly union: string;
 }
+
+// Il riferimento della prima domanda: 100 euro di debito ogni 100 euro di PIL, cioè un debito pari a
+// tutto quello che il paese produce in un anno.
+export const YEAR_OF_GDP = 100;
 
 export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtPageData): DebtStock | null {
   const row = data.debt.stock.at(-1);
@@ -74,13 +78,13 @@ export function debtStock(t: Translate, formatters: MoneyFormatters, data: DebtP
   // Due quote con un decimale: la differenza si arrotonda a un decimale.
   const gap = Math.round((italy - eu) * 10) / 10;
   return {
-    label: t`Italia, fine ${choice.year}: debito ogni 100\u00a0euro prodotti`,
-    value: euros(t, formatters, italy),
-    note: t`Il debito di tutti gli enti pubblici, non solo dello Stato.`,
     year: choice.year,
     italy,
     eu,
-    limit: roundedLimit([italy, eu]),
+    // La scala arriva sempre almeno a 100: lì il debito è pari a un anno di PIL, la linea che il disegno
+    // segna su tutte e due le barre.
+    limit: roundedLimit([italy, eu, YEAR_OF_GDP]),
+    key: t`Fine ${choice.year}, euro di debito ogni 100\u00a0euro di PIL. Il debito di tutti gli enti pubblici, non solo dello Stato.`,
     gap: gap === 0 ? "" : gap > 0 ? t`${euros(t, formatters, Math.abs(gap))} in più dell’UE` : t`${euros(t, formatters, Math.abs(gap))} in meno dell’UE`,
     // La frase d'apertura nomina l'UE per esteso e dice la sua cifra: i due punti del disegno si leggono da lì.
     union: t`Nell’Unione europea (UE) ${formatters.decimal.format(eu)}\u00a0euro${flag}.`
@@ -214,6 +218,17 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
   };
 }
 
+// Sul telefono le sei pile andavano a capo tre e tre, su due linee di base diverse (revisione del 14
+// dicembre 2026): lì ogni gruppo diventa una fila di monete stese da sinistra, tutte sulla stessa linea,
+// una moneta per euro ogni 100 di debito (.coin-stacks.has-rolls). La fila più lunga deve stare nella
+// scheda: il foglio di stile ne fa stare ROLL_COINS; oltre, restano le pile.
+export const ROLL_COINS = 40;
+
+// La lunghezza di una fila, per data-lead-width: le sue monete per la larghezza di una moneta (--coin-w).
+export function rollWidth(coins: number): string {
+  return `calc(${String(Math.round(Math.max(coins, 0) * 100) / 100)} * var(--coin-w))`;
+}
+
 // Il nome sotto una pila: il gruppo, o «Altri detentori» se più gruppi sono sommati (con sei gruppi e
 // sei pile non succede: resta per uno snapshot con più voci).
 function pileName(t: Translate, pile: CoinPile<DebtHolderKey>): string {
@@ -233,20 +248,28 @@ export interface DebtInterest {
   readonly state: string;
 }
 
+function stockNote(t: Translate, formatters: MoneyFormatters, data: DebtSnapshot, year: number): string {
+  const stock = data.stock.find(item => item.year === year);
+  const scope = t`Pagati da tutti gli enti pubblici, non solo dallo Stato.`;
+  return stock === undefined ? scope : `${scope} ${t`Il debito accumulato negli anni, a fine ${year}: ${compactMoney(t, formatters, stock.euro)}.`}`;
+}
+
 export function debtInterest(t: Translate, formatters: MoneyFormatters, data: DebtPageData): DebtInterest | null {
   const row = data.debt.interest.at(-1);
   const state = data.account.series.filter(item => Number.isFinite(item.actual.interestSpending) && item.actual.interestSpending > 0).at(-1);
   if (row === undefined || state === undefined) return null;
   const breakYears = data.debt.interest.filter(item => item.flags?.["euro"] === "b").map(item => item.year);
   return {
-    label: t`Interessi sul debito nel ${row.year}`,
+    label: t`Interessi di un anno, ${row.year}`,
     value: compactMoney(t, formatters, row.euro),
-    note: t`Di tutti gli enti pubblici, non solo dello Stato.`,
+    // Il debito è quello accumulato in tutti gli anni; gli interessi sono il costo di un anno solo. La
+    // nota mette le due cifre una accanto all'altra, senza dividerle (revisione del 14 dicembre 2026).
+    note: stockNote(t, formatters, data.debt, row.year),
     breaks:
       breakYears.length === 0
         ? ""
         : t`Nel ${breakYears.join(", ")} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.`,
-    state: t`Il solo Stato centrale autorizza ${compactMoney(t, formatters, state.actual.interestSpending)} per interessi e altri oneri finanziari nel ${state.year}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.`
+    state: t`Un altro perimetro: il solo Stato centrale autorizza ${compactMoney(t, formatters, state.actual.interestSpending)} per interessi e altri oneri finanziari nel ${state.year}: è una previsione definitiva, non un pagamento. Eurostat conta invece tutti gli enti pubblici, con regole diverse: le due cifre non si sottraggono.`
   };
 }
 
@@ -418,13 +441,11 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
   const texts: Record<string, string> = {
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
     debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
-    "debt-stock-label": stock.label,
-    "debt-stock-value": stock.value,
-    "debt-stock-note": stock.note,
+    "debt-stock-key": stock.key,
     "debt-ratio-it-value": euros(t, formatters, stock.italy),
     "debt-ratio-eu-value": euros(t, formatters, stock.eu),
     "debt-ratio-gap-value": stock.gap,
-    "debt-ratio-scale-mid": formatters.integer.format(stock.limit / 2),
+    "debt-ratio-scale-mid": formatters.integer.format(YEAR_OF_GDP),
     "debt-ratio-scale-high": t`${formatters.integer.format(stock.limit)}\u00a0€`,
     "debt-holder-scale-high": compactMoney(t, formatters, holders.total),
     "debt-instrument-scale-high": compactMoney(t, formatters, instruments.total),
@@ -477,10 +498,12 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
     "debt-ratio-eu": widthStyle(strip.reference),
     "debt-ratio-gap-start": widthStyle(strip.gapStart),
     "debt-ratio-gap": widthStyle(strip.gap),
+    "debt-ratio-year": widthStyle(Math.round((YEAR_OF_GDP / stock.limit) * 1000) / 10),
     "debt-holder-total": "100%",
     "debt-instrument-total": "100%",
     "debt-maturity-total": "100%"
   };
+  for (let index = 0; index < HOLDER_PILES; index += 1) widths[`debt-roll-${String(index + 1)}`] = rollWidth(holders.piles[index]?.coins ?? 0);
   for (const [prefix, bars] of [
     ["debt-holder", holders.bars],
     ["debt-instrument", instruments.bars],
@@ -509,7 +532,11 @@ export function debtClasses(t: Translate, formatters: MoneyFormatters, data: Deb
   const stock = debtStock(t, formatters, data);
   const holders = debtHolders(t, formatters, data.debt);
   if (stock === null || holders === null) return null;
-  const classes: Record<string, string> = { "debt-ratio-strip": pairBarsClass(stock.italy, stock.eu) };
+  const longest = Math.max(0, ...holders.piles.map(pile => pile.coins));
+  const classes: Record<string, string> = {
+    "debt-ratio-strip": `${pairBarsClass(stock.italy, stock.eu)} has-marks`,
+    "debt-piles": longest <= ROLL_COINS ? "coin-stacks has-rolls" : "coin-stacks"
+  };
   for (let index = 0; index < HOLDER_PILES; index += 1)
     classes[`debt-pile-${String(index + 1)}`] =
       holders.piles[index] === undefined ? "coin-stack is-missing-row" : `coin-stack${index === 0 ? " is-answer" : ""}`;

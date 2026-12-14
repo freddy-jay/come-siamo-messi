@@ -56,19 +56,19 @@ void test("ogni altezza dichiarata in LEAD_HEIGHTS è usata nelle due lingue, e 
       `data-lead-height="${name}" deve stare sia nella pagina italiana sia nel clone inglese`
     );
   }
-  for (const page of ["pensioni.html", "en/pensioni.html"]) {
+  for (const page of ["debito-pubblico.html", "en/debito-pubblico.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    const height = /data-lead-height="pens-pile-2" style="height:(calc\([\d.]+ \* var\(--coin\)\))"/.exec(html)?.[1];
+    const height = /data-lead-height="debt-pile-2" style="height:(calc\([\d.]+ \* var\(--coin\)\))"/.exec(html)?.[1];
     assert.ok(height, `${page}: l'altezza della seconda pila`);
-    const written = `data-lead-height="pens-pile-2" style="height:${height}"`;
+    const written = `data-lead-height="debt-pile-2" style="height:${height}"`;
     assert.equal(
-      withLeads(html.replace(written, 'data-lead-height="pens-pile-2" style="height:1%"'), lang),
+      withLeads(html.replace(written, 'data-lead-height="debt-pile-2" style="height:1%"'), lang),
       html,
       `${page}: l'altezza torna quella dello snapshot`
     );
-    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="pens-pile-2"'), lang), /data-lead-height senza style/);
-    assert.throws(() => withLeads(html.replace('data-lead-height="pens-pile-2"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
+    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="debt-pile-2"'), lang), /data-lead-height senza style/);
+    assert.throws(() => withLeads(html.replace('data-lead-height="debt-pile-2"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
   }
 });
 

@@ -30,7 +30,6 @@ import {
   historyFigures,
   historyPanel,
   pensionsClasses,
-  pensionsHeights,
   pensionsTables,
   pensionsTexts,
   pensionsWidths,
@@ -48,7 +47,6 @@ function renderTexts(data: PensionsSnapshot): void {
   writeLeads({
     texts: pensionsTexts(t, LOCALE_TAG, data),
     widths: pensionsWidths(data),
-    heights: pensionsHeights(data),
     classes: pensionsClasses(data)
   });
 }
@@ -85,6 +83,9 @@ interface PanelLine {
   readonly name: string;
   readonly focus: boolean;
   readonly peak: PeakMark | null;
+  // Il primo punto di una linea che comincia più tardi (l'UE), con l'anno scritto sotto: senza, la linea
+  // tratteggiata sembrava partire da un dato e non dal primo anno pubblicato (revisione del 14 dicembre).
+  readonly start: PeakMark | null;
 }
 
 // La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
@@ -118,6 +119,21 @@ function lineSeries(theme: Theme, spec: PanelLine): readonly EChartsSeries[] {
     data: [...data],
     lineStyle: spec.focus ? chartLine(theme, color, "focus") : chartLine(theme, color, "peer", "dashed"),
     itemStyle: { color },
+    ...(index === 0 && spec.start !== null
+      ? {
+          markPoint: {
+            data: [
+              {
+                coord: [spec.start.index, spec.start.value] as const,
+                symbol: "circle",
+                symbolSize: pointSize(theme, "peer"),
+                itemStyle: markedPoint(theme, color),
+                label: pickedLabel(theme, spec.start.text, labelAlign(spec.start.at), true)
+              }
+            ]
+          }
+        }
+      : {}),
     ...(index === parts.length - 1
       ? {
           endLabel: { show: true, distance: 6, formatter: spec.name, ...chartName(theme, spec.focus, spec.focus ? theme.ink : theme.muted) },
@@ -172,12 +188,21 @@ function drawHistory(node: HTMLElement, data: PensionsSnapshot, redraw: () => vo
           text: `${String(figures.peak.year)} · ${words.euros(figures.peak.value)}`,
           at: peakIndex / Math.max(1, last)
         };
-  const lines: readonly PanelLine[] = panel.lines.map(line => ({
-    line,
-    name: line.id === "IT" ? t`Italia` : t`UE`,
-    focus: line.id === "IT",
-    peak: line.id === "IT" ? peak : null
-  }));
+  const lines: readonly PanelLine[] = panel.lines.map(line => {
+    const first = line.values.findIndex(value => value !== null);
+    const value = first < 0 ? null : (line.values[first] ?? null);
+    return {
+      line,
+      name: line.id === "IT" ? t`Italia` : t`UE`,
+      focus: line.id === "IT",
+      peak: line.id === "IT" ? peak : null,
+      // Solo una linea che comincia dopo il primo anno del grafico: lì il lettore si chiede dov'è il resto.
+      start:
+        first > 0 && value !== null
+          ? { index: first, value, text: t`${line.id === "IT" ? t`Italia` : t`UE`}: dati dal ${String(years[first] ?? "")}`, at: first / Math.max(1, last) }
+          : null
+    };
+  });
   const right = endLabelRoom(lines.map(item => item.name));
   const plot = {
     width: Math.max(0, instance.getWidth() - right - 2 * theme.chart.labelGap - theme.chart.fontSize * 2),
