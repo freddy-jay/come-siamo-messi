@@ -14,6 +14,7 @@ import { bindScrollEdge } from "./chart-frame.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
+import { classPositionMarkup } from "./class-position.ts";
 import { taxesClasses, taxesTables, taxesTexts, taxesWidths, taxPlacementText, type TaxTable } from "./taxes-model.ts";
 import { escapeHtml } from "./text.ts";
 import type { IrpefSnapshot, PlaygroundController } from "./types.ts";
@@ -71,7 +72,16 @@ function bindSearch(data: IrpefSnapshot): (() => void) | undefined {
         return;
       case "value": {
         const result = taxPlacementText(t, LOCALE_TAG, data, parsed.value);
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
+        // Prima di chi è la media, poi la cifra, poi dove sta quella classe fra 100 contribuenti.
+        const position =
+          result.position === null
+            ? ""
+            : classPositionMarkup(t, LOCALE_TAG, result.position, {
+                title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
+                band: result.band,
+                description: result.description
+              });
+        output.innerHTML = `<p class="income-search-label">${escapeHtml(result.label)}</p><p class="income-search-title">${escapeHtml(result.title)}</p>${position}<ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;

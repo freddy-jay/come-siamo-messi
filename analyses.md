@@ -141,6 +141,8 @@ La pagina `/redditi` mostra la distribuzione dei redditi complessivi dichiarati 
 
 **/redditi su «Il dato parla da sé» (14 dicembre 2026).** Una forma per domanda e una frase sola: 100 contribuenti in cinque gruppi di figure che si contano (il primo, fino a 20.000 euro, è la risposta), per ogni età una barra su una scala da 0 a 100, lunga quanti hanno dichiarato più di 20.000 euro (calcolo del portale sui conteggi pubblicati), e la ricerca della classe che comincia dal campo. Le classi dei quantili per età e le medie non sono più disegnate: stanno nella tabella dei dettagli. Tre giri di sette letture cieche, il terzo 7 su 7.
 
+**/redditi, /le-mie-tasse e /lavoro: insegnare con i disegni (14 dicembre 2026, gruppo C).** I gruppi separati di figure diventano una griglia sola di 100 (`src/site/people-rows.ts`, resti più grandi, celle nascoste come tratto vuoto); /lavoro confronta l’Italia con una linea dell’UE e una parentesi della distanza, e la griglia delle 100 persone distingue chi cerca lavoro dal tasso di disoccupazione ufficiale; /le-mie-tasse mette persone ed euro di IRPEF in due griglie allineate; /redditi conta per età chi sta fino a 20.000 euro, come la prima domanda, e dice il ribaltamento; i risultati delle due ricerche disegnano la classe fra 100 contribuenti (`src/site/class-position.ts`, classi intere, mai un percentile). Non ancora letti alla cieca.
+
 ## Pagina dedicata: regioni e residuo fiscale
 
 **Quali territori versano più di quanto ricevono?**

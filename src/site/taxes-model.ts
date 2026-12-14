@@ -24,6 +24,8 @@ import { scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
 import type { IrpefClass, IrpefFigures, IrpefSnapshot, Translate } from "./types.ts";
 import { unitRowWidths } from "./unit-grid.ts";
+import { apportion, gridOffset, gridWidths } from "./people-rows.ts";
+import { classPosition, type ClassPosition } from "./class-position.ts";
 
 // Il gruppo della terza domanda: le due fasce più alte riunite (oltre 50.000 euro), senza dividere
 // nessuna classe MEF.
@@ -215,8 +217,6 @@ function totalsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record
   const { total } = figures;
   return {
     "tax-lead": leadSentence(t, words, figures),
-    "tax-ratio-label": t`Su 100\u00a0euro di reddito dichiarato nel ${figures.taxYear}, IRPEF`,
-    "tax-ratio-value": words.euros100(figures.ratio),
     "tax-totals-note": t`Nelle dichiarazioni presentate nel ${figures.declarationYear} l’IRPEF netta è ${words.billions(total.netTax)}\u00a0miliardi di euro, su ${words.billions(total.incomeNetOfFlatTax)}\u00a0miliardi di reddito complessivo al netto della cedolare secca.`,
     "tax-totals-rounding":
       figures.classTaxSum === total.netTax
@@ -244,20 +244,41 @@ function bandsTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<
   return texts;
 }
 
+// Domanda 3: le fasce in quattro gruppi, le tre più basse una per una e le due più alte insieme (TOP_BANDS):
+// le stesse quattro nelle due griglie, persone ed euro di IRPEF, nello stesso ordine e con lo stesso segno.
+export interface PairGroup {
+  readonly lower: number | null;
+  readonly upper: number | null;
+  readonly taxpayerShare: number;
+  readonly taxShare: number;
+}
+
+export function pairGroups(figures: TaxFigures): readonly PairGroup[] {
+  const low = figures.bands.filter((_band, index) => !TOP_BANDS.includes(index));
+  return [...low.map(band => ({ lower: band.range.lower, upper: band.range.upper, taxpayerShare: band.taxpayerShare, taxShare: band.taxShare })), figures.top];
+}
+
 function sharesTexts(t: Translate, words: TaxWords, figures: TaxFigures): Record<string, string> {
   const { top } = figures;
-  return {
+  const texts: Record<string, string> = {
     "tax-shares-label": t`Su 100\u00a0euro di IRPEF nel ${figures.taxYear}, vengono da chi ha dichiarato ${rangePhrase(t, words, top)}`,
     "tax-shares-value": words.euros100(top.taxShare),
-    // Ogni barra dice da sé che cosa è la sua parte piena: prima le persone, poi la loro imposta.
-    "tax-top-people-value": `${words.one.format(top.taxpayerShare)} ${rangePhrase(t, words, top)}`,
-    "tax-top-tax-value": t`${words.euros100(top.taxShare)} vengono da loro`,
+    "tax-shares-note": t`Sono ${words.one.format(top.taxpayerShare)} contribuenti su 100.`,
+    "tax-top-people-value": t`${words.one.format(top.taxpayerShare)} persone`,
+    "tax-top-tax-value": t`${words.euros100(top.taxShare)} di IRPEF`,
     "tax-shares-totals": t`Totali MEF: ${words.one.format(figures.total.taxpayers / 1_000_000)}\u00a0milioni di contribuenti · ${words.billions(figures.total.netTax)}\u00a0miliardi di euro di IRPEF netta dichiarata.`,
     "tax-shares-rounding":
       figures.classTaxSum === figures.total.netTax
         ? t`Le imposte delle cinque fasce sommano il totale ufficiale MEF.`
         : t`Le imposte delle cinque fasce sommano ${words.integer.format(Math.abs(figures.classTaxSum - figures.total.netTax) * THOUSAND)}\u00a0euro ${figures.classTaxSum < figures.total.netTax ? t`in meno` : t`in più`} del totale ufficiale: gli importi MEF sono arrotondati alle migliaia. Le quote usano il totale ufficiale, senza correzioni.`
   };
+  pairGroups(figures).forEach((group, index) => {
+    const n = String(index + 1);
+    texts[`tax-pair-${n}-name`] = rangeShort(t, words, group);
+    texts[`tax-pair-${n}-people`] = words.one.format(group.taxpayerShare);
+    texts[`tax-pair-${n}-tax`] = words.one.format(group.taxShare);
+  });
+  return texts;
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -289,12 +310,17 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
     if (fill === null) return null;
     widths[`tax-band-${String(index + 1)}-fill`] = fill;
   }
-  // Terza domanda: su 100 contribuenti e su 100 euro di IRPEF, la parte del gruppo più alto, come due
-  // barre sulla stessa scala da 0 a 100.
-  const tax = scaleBarWidth(figures.top.taxShare, 100);
-  const people = scaleBarWidth(figures.top.taxpayerShare, 100);
-  if (tax === null || people === null) return null;
-  return { ...widths, "tax-top-tax-fill": tax, "tax-top-people-fill": people };
+  // Domanda 3: le stesse quattro parti come 100 persone e come 100 euro di IRPEF, ognuna con i resti più
+  // grandi (people-rows.ts), così le due griglie hanno 100 segni ciascuna; il gruppo più alto è l'ultimo,
+  // a destra in tutte e due, e le parentesi sotto partono dove finiscono i gruppi prima di lui.
+  const groups = pairGroups(figures);
+  const people = apportion(groups.map(group => group.taxpayerShare));
+  const tax = apportion(groups.map(group => group.taxShare));
+  const peopleGrid = people === null ? null : gridWidths("tax-people", people);
+  const taxGrid = tax === null ? null : gridWidths("tax-euro", tax);
+  if (people === null || tax === null || peopleGrid === null || taxGrid === null) return null;
+  const before = (counts: readonly number[]): number => counts.slice(0, -1).reduce((sum, count) => sum + count, 0);
+  return { ...widths, ...peopleGrid, ...taxGrid, "tax-people-top-start": gridOffset(before(people)), "tax-euro-top-start": gridOffset(before(tax)) };
 }
 
 // Le classi delle barre delle fasce, per nome di data-lead-class: la fascia con il rapporto più alto
@@ -388,20 +414,42 @@ export function taxesTables(t: Translate, locale: string, data: IrpefSnapshot): 
 
 // --- Il risultato della ricerca ---------------------------------------------------------------------
 export interface TaxPlacementText {
+  // Sopra la cifra: di quale gruppo è la media, «Media di chi ha dichiarato tra 40.000 e 50.000 euro».
+  readonly label: string;
   readonly title: string;
   readonly lines: readonly string[];
+  readonly position: ClassPosition | null;
+  readonly band: string;
+  readonly description: string;
 }
 
-// Il titolo dice chi sta nella classe e la sua media; due righe dicono quante persone sono e che la media
-// non è il calcolo di nessuno. Che la media conta anche chi non ha imposta sta nei dettagli della scheda.
+// La media della classe è la cifra, e sopra la cifra c'è il gruppo di cui è la media: chi legge non la
+// prende per la propria imposta. Sotto, la classe fra 100 contribuenti (class-position.ts), dentro la sua
+// fascia della seconda domanda; due righe dicono quante persone sono e che la media non è il calcolo di
+// nessuno. Che la media conta anche chi non ha imposta sta nei dettagli della scheda.
 export function taxPlacementText(t: Translate, locale: string, data: IrpefSnapshot, value: number): TaxPlacementText {
   const words = taxWords(t, locale);
   const place = placeTaxIncome(data, value);
   const { item } = place;
-  const who = classPhrase(t, words.integer, item);
+  const groups = rangeClasses(data.classes);
+  const members = groups?.find(group => group.includes(place.classIndex)) ?? null;
+  const range = members === null || groups === null ? null : (INCOME_RANGES[groups.indexOf(members)] ?? null);
+  const taxpayers = (indices: readonly number[]): number => indices.reduce((sum, index) => sum + (data.classes[index]?.taxpayers ?? 0), 0);
+  const position =
+    members === null
+      ? null
+      : classPosition(data.classes.length, place.classIndex, members, data.total.taxpayers, {
+          bounds: indices => [taxpayers(indices), taxpayers(indices)],
+          known: taxpayers
+        });
+  const band = range === null ? "" : t`Fascia ${rangeShort(t, words, range).toLowerCase()}`;
   return {
-    title: place.mean === null ? t`${who}: l’IRPEF media non si può calcolare` : t`${who}: in media ${words.money(place.mean)} di IRPEF`,
-    lines: [t`Nel ${data.taxYear} sono ${words.integer.format(item.taxpayers)} persone.`, t`È una media: non è il calcolo della tua imposta.`]
+    label: t`Media di ${classPhrase(t, words.integer, item).toLowerCase()}`,
+    title: place.mean === null ? t`L’IRPEF media non si può calcolare` : t`${words.money(place.mean)} di IRPEF`,
+    lines: [t`Nel ${data.taxYear} sono ${words.integer.format(item.taxpayers)} persone.`, t`È una media: non è il calcolo della tua imposta.`],
+    position,
+    band,
+    description: t`100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe di chi ha un reddito come quello scritto, dentro la ${band.toLowerCase()}.`
   };
 }
 

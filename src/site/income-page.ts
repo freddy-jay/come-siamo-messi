@@ -11,8 +11,9 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { classPositionMarkup } from "./class-position.ts";
 import { parseIncomeInput } from "./income-classes.ts";
-import { incomeClasses, incomeHeights, incomeTables, incomeTexts, incomeWidths, placementText, type IncomeTable } from "./income-model.ts";
+import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText, type IncomeTable } from "./income-model.ts";
 import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
@@ -22,7 +23,7 @@ import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IncomeSnapshot): void {
-  writeLeads({ texts: incomeTexts(t, LOCALE_TAG, data), widths: incomeWidths(data), heights: incomeHeights(data), classes: incomeClasses(data) });
+  writeLeads({ texts: incomeTexts(t, LOCALE_TAG, data), widths: incomeWidths(data), classes: incomeClasses(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -75,7 +76,21 @@ function bindSearch(data: IncomeSnapshot): void {
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
+        // La classe come intervallo di euro (il limite di sinistra escluso, quello di destra incluso) e poi
+        // come tratto fra 100 contribuenti in ordine di reddito, dentro la fascia della prima domanda.
+        const limits =
+          result.limits === null
+            ? ""
+            : `<p class="class-range"><i aria-hidden="true"></i><span>${escapeHtml(result.limits[0])}</span><span>${escapeHtml(result.limits[1])}</span></p>`;
+        const position =
+          result.position === null
+            ? ""
+            : classPositionMarkup(t, LOCALE_TAG, result.position, {
+                title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
+                band: result.band,
+                description: result.description
+              });
+        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p>${limits}${position}<ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;

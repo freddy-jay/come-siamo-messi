@@ -1,30 +1,68 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fullRowsHeight, PEOPLE_PER_ROW, peopleShape, restWidth } from "../src/site/people-rows.ts";
+import { apportion, GRID_COLUMNS, GRID_ROWS, gridOffset, gridRuns, gridWidths } from "../src/site/people-rows.ts";
 import { must } from "../src/site/errors.ts";
 
-void test("le figure di un gruppo: le persone su 100 arrotondate all'unità, venti per riga", () => {
-  assert.equal(PEOPLE_PER_ROW, 20);
-  const group = must(peopleShape(47.1), "gruppo");
-  assert.deepEqual(group, { count: 47, fullRows: 2, rest: 7 });
-  assert.equal(fullRowsHeight(group), "calc(2 * var(--person-row))");
-  assert.equal(restWidth(group), "35%", "sette figure su venti, senza decimali sporchi");
-  // Meno di una riga: nessuna riga piena. Una riga esatta: nessuna figura nell'ultima.
-  assert.deepEqual(peopleShape(3.9), { count: 4, fullRows: 0, rest: 4 });
-  assert.deepEqual(peopleShape(60), { count: 60, fullRows: 3, rest: 0 });
-  assert.equal(restWidth(must(peopleShape(60), "sessanta")), "0%");
-  // Sotto la mezza persona non c'è figura: lo dice la cifra del gruppo, non un'icona inventata.
-  assert.deepEqual(peopleShape(0.4), { count: 0, fullRows: 0, rest: 0 });
-  assert.deepEqual(peopleShape(100), { count: 100, fullRows: 5, rest: 0 });
+void test("cento figure divise con i resti più grandi: sempre 100, nessun gruppo lontano più di una figura dal suo valore", () => {
+  assert.deepEqual(apportion([63.2, 3.9, 32.9]), [63, 4, 33]);
+  // 47,13 + 34,09 + 11,12 + 5,90 + 1,75: le parti intere fanno 98, le due figure in più vanno ai resti più grandi.
+  assert.deepEqual(apportion([47.13, 34.09, 11.12, 5.9, 1.75, 0]), [47, 34, 11, 6, 2, 0]);
+  // A pari resto la figura va al gruppo che viene prima.
+  assert.deepEqual(apportion([50.5, 49.5]), [51, 49]);
+  for (const values of [
+    [33.4, 33.3, 33.3],
+    [99.6, 0.4],
+    [10, 20, 30, 40]
+  ]) {
+    const counts = must(apportion(values), values.join());
+    assert.equal(
+      counts.reduce((sum, count) => sum + count, 0),
+      100
+    );
+    counts.forEach((count, index) => {
+      assert.ok(Math.abs(count - (values[index] ?? 0)) < 1, `${values.join()}: ${String(index)}`);
+    });
+  }
 });
 
-void test("fuori da 0–100 il gruppo non ha disegno", () => {
-  assert.equal(peopleShape(-1), null);
-  assert.equal(peopleShape(100.6), null);
-  assert.equal(peopleShape(Number.NaN), null);
-  for (let count = 0; count <= 100; count += 1) {
-    const shape = must(peopleShape(count), String(count));
-    assert.equal(shape.fullRows * PEOPLE_PER_ROW + shape.rest, count);
-    assert.ok(Number.isInteger(parseFloat(restWidth(shape))), `${String(count)}: ${restWidth(shape)}`);
-  }
+void test("valori che non fanno 100, o negativi, non si disegnano: il disegno non allarga né stringe in silenzio", () => {
+  assert.equal(apportion([60, 30]), null);
+  assert.equal(apportion([101, -1]), null);
+  assert.equal(apportion([Number.NaN, 100]), null);
+  assert.equal(apportion([]), null);
+});
+
+void test("la griglia si riempie per colonne: ogni gruppo occupa colonne vicine, e la metà è a metà larghezza", () => {
+  assert.equal(GRID_COLUMNS * GRID_ROWS, 100);
+  const runs = must(gridRuns([47, 34, 11, 6, 2]), "griglia");
+  assert.equal(runs.length, GRID_ROWS);
+  // Ogni riga ha 20 figure, e ogni gruppo ha in tutto le sue figure.
+  for (const row of runs)
+    assert.equal(
+      row.reduce((sum, cells) => sum + cells, 0),
+      GRID_COLUMNS
+    );
+  [47, 34, 11, 6, 2].forEach((count, group) => {
+    assert.equal(
+      runs.reduce((sum, row) => sum + (row[group] ?? 0), 0),
+      count
+    );
+  });
+  // 47 figure: 9 colonne piene e 2 figure della decima, nelle prime due righe; nessuna oltre la metà.
+  assert.deepEqual(
+    runs.map(row => row[0]),
+    [10, 10, 9, 9, 9]
+  );
+  assert.equal(gridOffset(47), "47%");
+  assert.equal(gridOffset(50), "50%");
+  const widths = must(gridWidths("g", [47, 34, 11, 6, 2]), "larghezze");
+  assert.equal(widths["g-1-1"], "50%");
+  assert.equal(widths["g-3-1"], "45%");
+  assert.equal(Object.keys(widths).length, GRID_ROWS * 5);
+});
+
+void test("una griglia che non ha 100 figure intere non si disegna", () => {
+  assert.equal(gridRuns([50, 49]), null);
+  assert.equal(gridRuns([50.5, 49.5]), null);
+  assert.equal(gridWidths("g", [101, -1]), null);
 });
