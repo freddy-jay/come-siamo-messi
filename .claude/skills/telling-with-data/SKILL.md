@@ -1,0 +1,114 @@
+---
+name: telling-with-data
+description: Use when adding or changing a page, a question card, a chart or reader-facing copy of "Come siamo messi?" (anything under public/*.html, src/site/ or public/styles.css that a reader sees), before writing the markup. How much text a page may carry, which chart form fits which data, how the form is checked with blind readers, and how a page leads the reader from one question to the next.
+---
+
+# Telling with data (show first, say once, guide by scroll)
+
+Owner's rule, 12 December 2026, for all work on the site and not for one task: too much text,
+the data should speak for itself, the page should guide the reader, and bars are not the only
+chart. On 14 December 2026 every data page and the home were rebuilt on it («Il dato parla da
+sé», PR 90). `AGENTS.md`, principle 11, is the short form; this is the working detail. Data
+honesty (principles 2 and 3) always wins: a caveat the reader needs to avoid a wrong
+conclusion stays visible, in few words.
+
+## 1. Text budget
+
+Count words in visible paragraphs with every `details` closed (headings, labels, figures and
+tables do not count).
+
+| Where | Budget |
+|---|---|
+| First screen at 390×844 | the `h1`, one answer sentence, one line under it, and the start of a drawing |
+| A question card | «Domanda n di N», the question, one figure, one sentence, one drawing |
+| A whole data page | about 150 words of prose; above 200 the PR body says why |
+
+- **No callout and no caption under a drawing.** What the reader needs to read it (the unit,
+  the scale, the names, the distance in words such as «3,28 € in più dell'UE») is in the
+  drawing; source, method, definitions, rounding, flags and coverage are in «Dettagli, metodo e
+  fonte».
+- Say a figure once in words. The drawing's own label is its second home; a third appearance
+  is a repeat (`checking-readability`, «cifra ripetuta»).
+- Everyday words first: «15,85 euro ogni 100 euro che il paese produce in un anno (il PIL)»,
+  not «15,85% del PIL»; «UE», not «UE-27»; «può ancora cambiare», not «provvisorio (p)».
+  «% del PIL», «punti», Eurostat codes and official names stay in the details and tables.
+- Never describe the drawing in a sentence («le barre partono da zero»). If it needs a
+  paragraph to be read, the form is wrong.
+- A caveat is visible only when without it the reader would conclude something false
+  («previsioni, non pagamenti», «Non è quanto paga ciascuno.», «Non è il reddito.»), as one
+  short line under the answer, never as a callout.
+
+## 2. One form per question, chosen for what the data says
+
+All of these are plain HTML written by `scripts/build-leads.ts` from the page's pure model
+(`data-lead-width`, `data-lead-height`, `data-lead-class`); ECharts only draws lines.
+
+| The data says | Form | Where it lives |
+|---|---|---|
+| Italy and the EU, one value each | two bars on one zero scale, the distance as the last piece of Italy's bar and in words under it | `.scale-bars.is-pair`, `src/site/scale-bars.ts` |
+| A part of 100 (paid of authorised, revenue of spending) | one bar of 100 on a 0–100 scale, the rest hatched with its figure | `.scale-bars.is-share` |
+| The same part for a few groups | one bar each on the same 0–100 scale | `.scale-bars.is-share.is-tight` |
+| A value against its own reference (women and men, each against the EU) | bars with the reference as a line and the distance in words | `.ref-bars` |
+| A ratio («per ogni euro del 20% più povero») | countable squares, one per euro | `.ratio-blocks` |
+| A duration (when did we get back to 2008) | time strips on one scale of years | `.time-strips` |
+| Parts of a total, up to six | piles of coins, 100 coins in all, the largest in primary | `.coin-stacks`, `src/site/coin-piles.ts` |
+| Parts of a total that are people or households | coin piles over one icon per person or per household | `.coin-stacks.has-who` |
+| 100 people in groups | person icons, twenty per row, one icon per person | `.crowd-groups`, `src/site/people-rows.ts` |
+| Many parts with long names | a receipt: one line per item, figure per 100, a small bar, «Altri … insieme» that opens | `.receipt` |
+| A part of 100 counted once | 100 unit squares | `.unit-blocks`, `src/site/unit-grid.ts` |
+| One country or territory among many | ranked bars with names and the EU as a dashed reference | `.rank-bars`, `src/site/rank-bars.ts` |
+| Above or below the EU, year by year | columns above and below a zero line | `.rank-strip.is-columns.is-signed`, `src/site/gap-columns.ts` |
+| A change per government or per function | signed rows on one symmetric scale | `.gap-rows-named` |
+| Level over time | one line from zero, the EU dashed, the largest step as the one note | `renderEchartsTimeLine` |
+
+Rules that go with the table:
+
+- One drawing per card and one form per question. Never two drawings of the same figures.
+- Lengths, heights and coin counts are proportional to the full values; the printed figure of
+  a summed part may be 100 minus the other printed figures (`printedShares`), so the figures add
+  up for a reader. A gap between the total and the published sum is never spread over the parts:
+  the drawing holds fewer than 100 and the details say the difference.
+- A missing value is not drawn and is not zero: a sentence in the details says it is missing.
+  A series break flagged `b` is not drawn as a dashed line: a sentence in the details names the
+  year.
+- Colour keeps one meaning (`CLAUDE.md`, «One colour, one meaning»): the answer in
+  `--primary`, the rest in ink or grey, the part left over hatched, never a new tint per
+  category.
+- Every drawing keeps the full table and a CSV behind «Dettagli», and an `aria-label` that says
+  what it shows.
+- Forms tried and dropped because readers did not understand them: boxes of stacked bands,
+  treemaps, two grids of 100 squares side by side, dots on a strip for two values, diverging
+  bars, one icon worth ten people, a dashed mark of the average on every bar, columns without
+  names for a ranking. Do not bring one back without a new blind reading.
+
+## 3. Guide the reader
+
+- The opening answers. The reader who stops after one screen leaves with the answer and its
+  drawing.
+- Each question picks up the figure the previous one ended on («E dove vanno i 941,6
+  miliardi?»).
+- Scrolling is the only interaction a page relies on. A field («E la tua famiglia, dove si
+  colloca?») is optional, comes last, sends and stores nothing, and never puts the amount in the
+  URL (SITO-99).
+- A page ends once: «Altre domande», then the related questions from `NAV_LINKS`.
+- Motion follows `animating-the-site`: the drawing is whole from its first visible pixel.
+
+## 4. The blind reading
+
+A new or changed drawing is read blind before it ships:
+
+1. Seven readers, run as agents that do **not** receive `CLAUDE.md`, `AGENTS.md` or this skill
+   (readers who could read them overstated the counts before 14 December 2026).
+2. Each gets only the 390 px screenshot of the card (or of the whole page, for the story) and
+   is asked what the drawing says, which figure answers the question, and whether they
+   understood it at once.
+3. A drawing passes when all seven read the fact right and none rates it «did not
+   understand». If it fails, change the drawing or its labels: adding a sentence is not a fix.
+4. The PR body gives the count per drawing, and names the drawings that were not read blind.
+
+## Check before calling it done
+
+1. Words of prose per page and on the first screen at 390 px, on `main` and on the branch.
+2. One drawing per card, its form from the table, no callout or caption under it.
+3. The blind reading above.
+4. `checking-readability`, `verifying-visuals` and `checking-data-honesty` as usual.
