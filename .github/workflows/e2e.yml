@@ -10,8 +10,8 @@
 #     lavoro finito e si toglie se servono altri commit;
 #   - a mano, da «Run workflow» o con `gh workflow run e2e --ref <ramo> -f gruppo=<gruppo>`,
 #     anche su un gruppo solo di file.
-# Il repository è privato e i minuti di GitHub Actions sono contati: i numeri stanno in
-# CLAUDE.md, «Minuti di GitHub Actions».
+# Il repository è pubblico dal 14 dicembre 2026 e i minuti non si pagano più, ma la suite dura
+# a lungo: i numeri e le regole stanno in CLAUDE.md, «Minuti di GitHub Actions».
 #
 # I gruppi sono quattro, con gli stessi file del glob di `npm run e2e`. La suite intera li esegue
 # in due lavori paralleli da due gruppi l’uno. I 25 e 22 minuti misurati prima della
@@ -94,7 +94,7 @@ jobs:
             case "$1" in
               sito) echo "test/e2e/sito.e2e.ts" ;;
               sito-formato-schede) echo "test/e2e/sito-formato.e2e.ts test/e2e/sito-schede.e2e.ts test/e2e/semplice.e2e.ts" ;;
-              home-pes-deb-pen-lav-cre-prf) echo "test/e2e/home-pes-deb.e2e.ts test/e2e/home-history.e2e.ts test/e2e/budget-guide.e2e.ts test/e2e/derived-csv.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts" ;;
+              home-pes-deb-pen-lav-cre-prf) echo "test/e2e/home-pes-deb.e2e.ts test/e2e/home-history.e2e.ts test/e2e/home-flow.e2e.ts test/e2e/budget-guide.e2e.ts test/e2e/derived-csv.e2e.ts test/e2e/pen-lav-cre-prf.e2e.ts test/e2e/smoke.e2e.ts test/e2e/layout.e2e.ts test/e2e/funzioni-nuove.e2e.ts" ;;
               reg-eur-ric-tas-red-cat-voc-via) echo "test/e2e/reg-eur-ric.e2e.ts test/e2e/tas-red-cat-voc-via.e2e.ts test/e2e/tax-answer-state.e2e.ts test/e2e/nuove-pagine.e2e.ts test/e2e/assi.e2e.ts" ;;
               *) echo "::error::gruppo sconosciuto: $1" >&2; return 1 ;;
             esac

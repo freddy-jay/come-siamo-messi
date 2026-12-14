@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Quante persone fra 15 e 64 anni lavorano in Italia rispetto all’UE-27, come è cambiato dal 2009, la distanza fra donne e uomini e chi non lavora su 100 persone. Dati Eurostat, differenze in punti calcolate dal portale.">
+    <meta name="description" content="Nel trimestre aprile-giugno 2026 in Italia lavorava il 63,2% delle persone fra 15 e 64 anni. Nell’Unione europea (UE) il 71,2%. Com’è cambiato dal primo trimestre 2009, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat." data-lead-content="labour-head-description">
     <link rel="canonical" href="https://www.comesiamomessi.it/lavoro">
     <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/lavoro">
     <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/lavoro">
@@ -13,19 +13,19 @@
     <meta property="og:site_name" content="Come siamo messi?">
     <meta property="og:locale" content="it_IT">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Quante persone lavorano in Italia? Il tasso di occupazione, l’UE-27, donne e uomini · Come siamo messi?">
-    <meta property="og:description" content="Quante persone fra 15 e 64 anni lavorano in Italia rispetto all’UE-27, come è cambiato dal 2009, la distanza fra donne e uomini e chi non lavora su 100 persone. Dati Eurostat, differenze in punti calcolate dal portale.">
+    <meta property="og:title" content="Quante persone lavorano in Italia? Tasso di occupazione 63,2%, UE-27 71,2% · Come siamo messi?" data-lead-content="labour-head-title">
+    <meta property="og:description" content="Nel trimestre aprile-giugno 2026 in Italia lavorava il 63,2% delle persone fra 15 e 64 anni. Nell’Unione europea (UE) il 71,2%. Com’è cambiato dal primo trimestre 2009, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat." data-lead-content="labour-head-description">
     <meta property="og:url" content="https://www.comesiamomessi.it/lavoro">
     <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
     <meta property="og:image:width" content="2400">
     <meta property="og:image:height" content="1260">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Quante persone lavorano in Italia? Il tasso di occupazione, l’UE-27, donne e uomini · Come siamo messi?</title>
+    <title data-lead="labour-head-title">Quante persone lavorano in Italia? Tasso di occupazione 63,2%, UE-27 71,2% · Come siamo messi?</title>
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=348">
+    <link rel="stylesheet" href="/styles.css?v=348">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/come-va.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,6 +51,7 @@
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
+        <a href="/risparmi">Risparmi</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a>
         <a href="/lavoro">Lavoro</a>
@@ -63,30 +64,31 @@
     </header>
 
     <main id="contenuto">
-      <!-- /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
-           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Lavoro»).
-           Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/labour-model.ts:
-           la pagina si legge senza JavaScript; i grafici a linee e le tabelle dei dettagli li disegna
+      <!-- /lavoro sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla da sé»
+           (13 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna con la
+           sua forma (una barra con la linea dell'UE, una linea, due barre con la loro linea UE, 100
+           persone in una griglia sola) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
+           scripts/build-leads.ts da src/site/labour-model.ts: la pagina si legge senza JavaScript; il
+           grafico a linee, le tabelle dei dettagli e l'entrata dei disegni allo scorrimento sono di
            src/site/labour-page.ts. -->
       <section class="home-hero" id="lavoro">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · Italia e UE-27, dal 2009, ogni trimestre</p>
+          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="lavoro-title">Quante persone lavorano in Italia?</h1>
-          <p class="home-lead"><b id="lavoro-intro-answer" data-lead="labour-lead">Nel secondo trimestre 2026 in Italia lavorava il 63,2% delle persone fra 15 e 64 anni; nell’UE-27 il 71,2%.</b></p>
-          <p class="home-source">Eurostat, indagine sulle forze di lavoro. Il tasso di occupazione è la quota di persone fra 15 e 64 anni che lavorano (<a href="/vocabolario#occupati">chi conta come occupato</a>). T1, T2, T3 e T4 sono i trimestri dell’anno: il T1 va da gennaio a marzo.</p>
+          <p class="home-lead"><b id="lavoro-intro-answer" data-lead="labour-lead">Nel trimestre aprile-giugno 2026 in Italia lavorava il 63,2% delle persone fra 15 e 64 anni. Nell’Unione europea (UE) il 71,2%.</b></p>
         </div>
         <article class="analysis-card thread-card" id="tasso-occupazione" aria-labelledby="lavoro-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="labour-level-label">Persone fra 15 e 64 anni che lavorano in Italia, T2 2026</span><b data-lead="labour-level-value">63,2%</b><small data-lead="labour-level-note">Nell’UE-27 il 71,2%: 8,0 punti percentuali in più.</small></div></div>
-          <ol class="bar-rows answer-bars" aria-label="Tasso di occupazione dell’Italia e dell’UE-27 nello stesso trimestre, su una riga che va da 0 a 100 persone su 100">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Italia</span><span class="bar-row-figure" data-lead="labour-level-it-value">63,2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-level-it" style="width:63.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">UE-27</span><span class="bar-row-figure" data-lead="labour-level-eu-value">71,2%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-level-eu" style="width:71.2%"></span></span></li>
-          </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Occupati su 100 persone della stessa età</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-rate-scale-high">100%</span></p></div>
-          <p class="card-caption">La riga intera sono tutte le persone fra 15 e 64 anni: le barre vanno da 0 a 100%. Stesso trimestre e stessa età per tutte e due; la differenza in punti è un calcolo del portale.</p>
+          <div class="chart-panel">
+            <ol class="ref-bars" data-reveal aria-label="Persone che lavorano su 100 fra 15 e 64 anni: la barra dell’Italia e la linea tratteggiata dell’Unione europea nello stesso trimestre, su una scala da 0 a 100">
+              <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Italia</span> <b class="ref-bar-value" data-lead="labour-level-it-value">63,2%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-level-eu" style="width:71.2%"><b data-lead="labour-level-eu-value">UE 71,2%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-level-it" style="width:63.2%"></span><span class="ref-bar-line" data-lead-width="labour-level-eu" style="width:71.2%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-level-span" style="width:71.2%"><i data-lead-width="labour-level-gap" style="width:11.2%"></i><b data-lead="labour-level-gap-value">8,0 in meno dell’UE</b></span></p></li>
+            </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">Persone che lavorano ogni 100 fra 15 e 64 anni</p></div>
+            <p class="crowd-note">Lavora chi nella settimana dell’indagine ha fatto almeno un’ora di lavoro pagato (<a href="/vocabolario#occupati">gli occupati</a>).</p>
+          </div>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Eurostat, lfsi_emp_q: tasso di occupazione (EMP_LFS) delle persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato. Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente. Il portale prende l’ultimo trimestre in cui tutte le serie della pagina hanno il dato; la differenza fra i due tassi è in punti percentuali, non in percentuale. UE-27 sono i 27 Stati di oggi, anche per gli anni in cui l’Unione ne contava meno.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Fonte: Eurostat, indagine sulle forze di lavoro (lfsi_emp_q): tasso di occupazione (EMP_LFS) delle persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), corretto per gli effetti stagionali. Occupato è chi nella settimana dell’indagine ha lavorato almeno un’ora, o aveva un lavoro da cui era solo assente. Il portale prende l’ultimo trimestre in cui tutte le serie della pagina hanno il dato. L’UE sono i 27 Stati di oggi (UE-27), anche per gli anni in cui l’Unione ne contava meno. La cifra sotto la barra dell’Italia è la differenza fra i due tassi: calcolo del portale.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -95,59 +97,41 @@
         <li class="thread-step" id="storia">
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="storia-title">È sempre stato così?</h2>
-          <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="labour-history-label">Tasso di occupazione in Italia, dal T1 2009 al T2 2026</span><b data-lead="labour-history-value">+5,8 punti</b><small data-lead="labour-history-note">Dal T1 2009 al T2 2026 il tasso italiano è passato dal 57,4% al 63,2%. UE-27 meno Italia: 5,9 punti nel T1 2009, 8,0 punti nel T2 2026.</small></div></div>
-            <div class="chart-panels">
-              <div class="chart-panel" aria-busy="true">
-                <h3>Tasso di occupazione fra 15 e 64 anni</h3>
-                <div class="stage-echart chart-panel-chart" id="labour-total-chart" role="img" aria-label="Tasso di occupazione dell’Italia e dell’UE-27 trimestre per trimestre dal 2009, in percentuale delle persone fra 15 e 64 anni. I valori sono nella tabella dei dettagli."></div>
-              </div>
-              <div class="chart-panel" aria-busy="true">
-                <h3>Distanza: UE-27 meno Italia</h3>
-                <div class="stage-echart chart-panel-chart" id="labour-gap-chart" role="img" aria-label="Distanza fra il tasso di occupazione dell’UE-27 e quello dell’Italia, trimestre per trimestre, in punti percentuali: calcolo del portale. I valori sono nella tabella dei dettagli."></div>
-              </div>
-            </div>
-            <p class="card-caption" data-lead="labour-history-caption">Tassi Eurostat corretti per gli effetti stagionali. Variazioni e differenze in punti percentuali: calcoli del portale. Nel T1 2018 la serie italiana ha una rottura segnalata da Eurostat: la linea si interrompe lì e il valore resta.</p>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-history-label">Italia, persone fra 15 e 64 anni che lavorano: dal 2009 al 2026</span><b data-lead="labour-history-value">Da 57,4 a 63,2%</b><small data-lead="labour-history-note">L’UE è sopra l’Italia in ogni trimestre.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
+              <h3>Persone che lavorano su 100, fra 15 e 64 anni</h3>
+              <div class="stage-echart chart-panel-chart" id="labour-total-chart" data-reveal role="img" aria-label="Tasso di occupazione dell’Italia e dell’Unione europea trimestre per trimestre dal 2009, in percentuale delle persone fra 15 e 64 anni, su una scala che parte da zero. I valori sono nella tabella dei dettagli."></div>
+            </div></div>
             <details class="card-details">
               <summary>I valori, trimestre per trimestre</summary>
               <div class="card-details-body" data-labour-table="history"></div>
             </details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Stessa serie Eurostat (lfsi_emp_q, EMP_LFS, destagionalizzata, 15-64 anni, PC_POP), per l’Italia e l’UE-27 dal primo trimestre che hanno tutte e due. La variazione è la differenza fra due tassi, in punti percentuali: non è una crescita in percentuale del tasso. La distanza è il tasso dell’UE-27 meno quello italiano, trimestre per trimestre: calcolo del portale. Eurostat segnala con «b» una rottura di serie, un cambio nel modo in cui l’indagine è condotta: il grafico interrompe la linea in quel trimestre e il valore resta, nella tabella con il suo segno.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p data-lead="labour-history-break">Nel T1 2018 Eurostat segnala un’interruzione di serie (b) per l’Italia: i valori prima e dopo non sono del tutto confrontabili.</p><p>Stessa serie Eurostat (lfsi_emp_q, EMP_LFS, destagionalizzata, 15-64 anni, PC_POP), per l’Italia e l’UE-27 dal primo trimestre che hanno tutte e due. Nella tabella la distanza è il tasso dell’UE-27 meno quello italiano, in punti percentuali: calcolo del portale. Eurostat segnala con «b» un’interruzione di serie, un cambio nel modo in cui l’indagine è condotta: il grafico non la disegna, la tabella la riporta accanto al valore.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="donne-uomini">
           <p class="thread-question">Domanda 3 di 4</p>
-          <h2 id="donne-uomini-title">Dove si concentra la distanza?</h2>
-          <article class="analysis-card step-card" aria-labelledby="donne-uomini-title">
-            <div class="playground-answer"><div><span data-lead="labour-sex-label">Donne, T2 2026: Italia sotto l’UE-27 di</span><b data-lead="labour-sex-value">12,5 punti</b><small data-lead="labour-sex-note">Uomini: Italia sotto l’UE-27 di 3,7 punti. Ognuno è confrontato con il dato UE-27 dello stesso sesso.</small></div></div>
-            <ol class="bar-rows answer-bars" aria-label="Tasso di occupazione di donne e uomini in Italia e nell’UE-27, nello stesso trimestre, su una riga che va da 0 a 100">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Donne, Italia</span><span class="bar-row-figure" data-lead="labour-sex-women-it-value">54,5%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-sex-women-it" style="width:54.5%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Donne, UE-27</span><span class="bar-row-figure" data-lead="labour-sex-women-eu-value">67,0%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Uomini, Italia</span><span class="bar-row-figure" data-lead="labour-sex-men-it-value">71,7%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="labour-sex-men-it" style="width:71.7%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Uomini, UE-27</span><span class="bar-row-figure" data-lead="labour-sex-men-eu-value">75,4%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span></li>
-            </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Occupati su 100 persone della stessa età</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-rate-scale-high">100%</span></p></div>
-            <div class="chart-panels">
-              <div class="chart-panel" aria-busy="true">
-                <h3>Donne</h3>
-                <div class="stage-echart chart-panel-chart" id="labour-women-chart" role="img" aria-label="Tasso di occupazione delle donne fra 15 e 64 anni, Italia e UE-27, trimestre per trimestre dal 2009. I valori sono nella tabella dei dettagli."></div>
-              </div>
-              <div class="chart-panel" aria-busy="true">
-                <h3>Uomini</h3>
-                <div class="stage-echart chart-panel-chart" id="labour-men-chart" role="img" aria-label="Tasso di occupazione degli uomini fra 15 e 64 anni, Italia e UE-27, trimestre per trimestre dal 2009. I valori sono nella tabella dei dettagli."></div>
-              </div>
-            </div>
-            <p class="card-caption">Ogni tasso è sulle persone dello stesso sesso fra 15 e 64 anni (Eurostat); le distanze in punti sono calcoli del portale. I due grafici hanno la stessa scala.</p>
+          <h2 id="donne-uomini-title">E fra donne e uomini?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="donne-uomini-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-sex-label">Italia, aprile-giugno 2026: donne e uomini fra 15 e 64 anni che lavorano</span><b data-lead="labour-sex-value">54,5 e 71,7%</b><small data-lead="labour-sex-note">Le donne sono più lontane dall’UE degli uomini.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <ol class="ref-bars" data-reveal aria-label="Donne e uomini che lavorano su 100 della stessa età e dello stesso sesso, fra 15 e 64 anni: la barra dell’Italia e la linea tratteggiata dell’Unione europea, su una scala da 0 a 100">
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Donne, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-women-it-value">54,5%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-women-eu" style="width:67%"><b data-lead="labour-sex-women-eu-value">UE 67,0%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-women-it" style="width:54.5%"></span><span class="ref-bar-line" data-lead-width="labour-sex-women-eu" style="width:67%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-women-span" style="width:67%"><i data-lead-width="labour-sex-women-gap" style="width:18.7%"></i><b data-lead="labour-sex-women-gap-value">12,5 in meno dell’UE</b></span></p></li>
+                <li class="ref-bar"><p class="ref-bar-head"><span class="ref-bar-name">Uomini, Italia</span> <b class="ref-bar-value" data-lead="labour-sex-men-it-value">71,7%</b></p><p class="ref-bar-ref"><span data-lead-width="labour-sex-men-eu" style="width:75.4%"><b data-lead="labour-sex-men-eu-value">UE 75,4%</b></span></p><span class="ref-bar-track" aria-hidden="true"><span class="ref-bar-fill" data-lead-width="labour-sex-men-it" style="width:71.7%"></span><span class="ref-bar-line" data-lead-width="labour-sex-men-eu" style="width:75.4%"></span></span><p class="ref-bar-gap"><span data-lead-width="labour-sex-men-span" style="width:75.4%"><i data-lead-width="labour-sex-men-gap" style="width:4.9%"></i><b data-lead="labour-sex-men-gap-value">3,7 in meno dell’UE</b></span></p></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-rate-scale-mid">50</span><span data-lead="labour-rate-scale-high">100%</span></p><p class="chart-axis-title">Su 100 donne, o su 100 uomini, quanti lavorano</p></div>
+            </div></div>
             <details class="card-details">
               <summary>I valori, trimestre per trimestre</summary>
               <div class="card-details-body" data-labour-table="sex"></div>
             </details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, lfsi_emp_q: tasso di occupazione (EMP_LFS) di donne e di uomini da 15 a 64 anni, ognuno in percentuale della popolazione dello stesso sesso e della stessa età (PC_POP), destagionalizzato. Le donne italiane si confrontano con le donne dell’UE-27 e gli uomini con gli uomini, nello stesso trimestre. La rottura di serie del 2018 riguarda anche queste due serie italiane.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, lfsi_emp_q: tasso di occupazione (EMP_LFS) di donne e di uomini da 15 a 64 anni, ognuno in percentuale della popolazione dello stesso sesso e della stessa età (PC_POP), destagionalizzato. Le donne italiane si confrontano con le donne dell’UE-27 e gli uomini con gli uomini, nello stesso trimestre. La distanza scritta sotto il tratto fra i due cerchi è la differenza fra il tasso italiano e quello dell’UE-27, in punti percentuali: calcolo del portale. L’interruzione di serie del 2018 riguarda anche queste due serie italiane.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -155,19 +139,25 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="chi-non-lavora-title">E chi non lavora?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="chi-non-lavora-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-groups-label">Su 100 persone fra 15 e 64 anni in Italia, T2 2026, non lavorano</span><b data-lead="labour-groups-value">36,8</b><small data-lead="labour-groups-note">3,9 sono disoccupate e 32,9 sono fuori dalle forze di lavoro (inattive); le altre 63,2 lavorano.</small></div></div></div>
-            <div class="step-visual"><ol class="bar-rows answer-bars" aria-label="Totale di 100 persone fra 15 e 64 anni e tre gruppi distinti">
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="labour-groups-total-name">Tutte le persone fra 15 e 64 anni</span><span class="bar-row-figure" data-lead="labour-groups-total-value">100</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="labour-groups-total" style="width:100%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Occupate</span><span class="bar-row-figure" data-lead="labour-groups-employed-value">63,2</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="labour-groups-employed-gap" style="width:36.8%"></span><span class="bar-row-bar is-context" data-lead-width="labour-groups-employed" style="width:63.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Disoccupate</span><span class="bar-row-figure" data-lead="labour-groups-looking-value">3,9</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="labour-groups-looking-gap" style="width:32.9%"></span><span class="bar-row-bar is-answer" data-lead-width="labour-groups-looking" style="width:3.9%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Inattive</span><span class="bar-row-figure" data-lead="labour-groups-inactive-value">32,9</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="labour-groups-inactive-gap" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="labour-groups-inactive" style="width:32.9%"></span></span></li>
-            </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Persone su 100, fra 15 e 64 anni</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="labour-groups-scale-high">100 persone</span></p></div>
-            <p class="card-callout">Questa quota di disoccupate è calcolata su tutte le persone fra 15 e 64 anni. Il tasso di disoccupazione usa invece le sole forze di lavoro: occupate più disoccupate.</p>
-            <p class="card-caption">Occupate: tasso Eurostat. Disoccupate e inattive: calcoli del portale sui tassi Eurostat dello stesso trimestre, sulla stessa base di 100 persone.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="labour-groups-label">Italia, aprile-giugno 2026: su 100 persone fra 15 e 64 anni, non lavorano</span><b data-lead="labour-groups-value">36,8</b><small data-lead="labour-groups-note">Di queste, 3,9 sono disoccupate e 32,9 inattive.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">Una figura: una persona su 100, fra 15 e 64 anni.</p>
+              <div class="crowd-layout">
+              <div class="crowd-figure" data-reveal role="img" aria-label="Le stesse 100 persone fra 15 e 64 anni in Italia, in una griglia sola: a sinistra chi lavora, poi chi cerca lavoro, a destra chi non lavora e non cerca">
+                <p class="crowd-bracket tone-ink" aria-hidden="true"><span data-lead-width="labour-grid-out-start" style="width:63%"></span><b><span><span data-lead="labour-groups-out-value">36,8</span> non lavorano</span></b></p>
+                <span class="crowd-grid" aria-hidden="true"><span class="crowd-line"><span class="crowd-run tone-primary" data-lead-width="labour-grid-1-1" style="width:65%"></span><span class="crowd-run is-second tone-2" data-lead-width="labour-grid-1-2" style="width:5%"></span><span class="crowd-run tone-1" data-lead-width="labour-grid-1-3" style="width:30%"></span></span><span class="crowd-line"><span class="crowd-run tone-primary" data-lead-width="labour-grid-2-1" style="width:65%"></span><span class="crowd-run is-second tone-2" data-lead-width="labour-grid-2-2" style="width:5%"></span><span class="crowd-run tone-1" data-lead-width="labour-grid-2-3" style="width:30%"></span></span><span class="crowd-line"><span class="crowd-run tone-primary" data-lead-width="labour-grid-3-1" style="width:65%"></span><span class="crowd-run is-second tone-2" data-lead-width="labour-grid-3-2" style="width:0%"></span><span class="crowd-run tone-1" data-lead-width="labour-grid-3-3" style="width:35%"></span></span><span class="crowd-line"><span class="crowd-run tone-primary" data-lead-width="labour-grid-4-1" style="width:60%"></span><span class="crowd-run is-second tone-2" data-lead-width="labour-grid-4-2" style="width:5%"></span><span class="crowd-run tone-1" data-lead-width="labour-grid-4-3" style="width:35%"></span></span><span class="crowd-line"><span class="crowd-run tone-primary" data-lead-width="labour-grid-5-1" style="width:60%"></span><span class="crowd-run is-second tone-2" data-lead-width="labour-grid-5-2" style="width:5%"></span><span class="crowd-run tone-1" data-lead-width="labour-grid-5-3" style="width:35%"></span></span></span>
+              </div>
+              <ul class="crowd-key">
+                <li class="tone-primary"><i></i><b data-lead="labour-groups-employed-value">63,2</b><span>lavorano</span></li>
+                <li class="is-second tone-2"><i></i><b data-lead="labour-groups-looking-value">3,9</b><span>disoccupate: cercano lavoro e possono iniziare subito</span></li>
+                <li class="tone-1"><i></i><b data-lead="labour-groups-inactive-value">32,9</b><span>inattive: non cercano lavoro, o non possono iniziare subito</span></li>
+              </ul>
+              <p class="crowd-note" data-lead="labour-groups-rate-note">Il tasso di disoccupazione ufficiale è un altro numero: divide le 3,9 persone che cercano lavoro per chi lavora o lo cerca (67,1), non per tutte le 100.</p>
+              </div>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè occupati più disoccupati. Il portale calcola disoccupate = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. È disoccupato chi non lavora, cerca attivamente lavoro ed è disponibile a iniziare entro due settimane; conta anche chi ha già trovato un lavoro che inizierà entro tre mesi ed è disponibile. È inattivo chi non è né occupato né disoccupato: può anche cercare lavoro, ma non essere disponibile a iniziare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Le disoccupate qui sono contate su tutte le persone fra 15 e 64 anni. Il tasso di disoccupazione usa invece le sole forze di lavoro, occupate più disoccupate: è un altro numero.</p><p>Eurostat, lfsi_emp_q, persone da 15 a 64 anni, in percentuale della popolazione della stessa età (PC_POP), destagionalizzato: occupati (EMP_LFS) e forze di lavoro (ACT), cioè occupati più disoccupati. Il portale calcola disoccupate = forze di lavoro meno occupati, inattive = 100 meno forze di lavoro. Le tre quote sommano a 100. Nel disegno ogni gruppo ha tante figure quante sono le sue persone su 100, arrotondate all’unità. È disoccupato chi non lavora, cerca attivamente lavoro ed è disponibile a iniziare entro due settimane; conta anche chi ha già trovato un lavoro che inizierà entro tre mesi ed è disponibile. È inattivo chi non è né occupato né disoccupato: può anche cercare lavoro, ma non essere disponibile a iniziare. La tabella mette accanto l’UE-27 nello stesso trimestre.</p><div data-labour-table="groups"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_q/default/table" target="_blank" rel="noreferrer">Eurostat, lfsi_emp_q&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -212,13 +202,16 @@
         "/errors.js",
         "/labour-model.js",
         "/labour-page.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/people-rows.js",
+        "/reveal.js",
         "/text.js",
         "/theme.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=348" }));
     </script>
     <!-- caricatore:fine -->
   </body>

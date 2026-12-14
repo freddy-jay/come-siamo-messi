@@ -231,7 +231,10 @@ function officialUrl(value: string | null | undefined): string | null {
   if (!value) return null;
   try {
     const url = new URL(value);
-    if (!OFFICIAL_HOST.test(url.hostname)) return null;
+    // Solo http e https: assegnare "https:" a un indirizzo javascript: o data: non cambia lo schema
+    // (la specifica URL lo vieta), e javascript://bdap-opendata.rgs.mef.gov.it/%0a… passerebbe il
+    // controllo dell'host per finire in un href del catalogo.
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !OFFICIAL_HOST.test(url.hostname)) return null;
     url.protocol = "https:";
     return url.href;
   } catch {

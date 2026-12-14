@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=348">
+    <link rel="stylesheet" href="/styles.css?v=348">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,6 +52,7 @@
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
+        <a href="/risparmi">Risparmi</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
@@ -61,34 +62,32 @@
     </header>
 
     <main id="contenuto">
-      <!-- /pensioni sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
-           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Pensioni»).
-           Frasi, cifre, larghezze e classi delle barre le scrive scripts/build-leads.ts da
-           src/site/pensions-model.ts: la pagina si legge senza JavaScript; il grafico a linee e le tabelle
-           dei dettagli li disegna src/site/pensions-page.ts. -->
+      <!-- /pensioni sul modello A2 (CLAUDE.md, «Il modello A2»), primo prototipo di «Il dato parla da sé»
+           (proposta nella PR 87): la domanda, la risposta in una frase, poi quattro domande, ognuna
+           con una forma diversa (due barre sulla stessa scala, una linea, barre da 0 a 100 euro, quattro barre
+           da 0 a 100) e una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive
+           scripts/build-leads.ts da src/site/pensions-model.ts: la pagina si legge senza JavaScript; il
+           grafico a linee, le tabelle dei dettagli e l'entrata dei disegni allo scorrimento sono di
+           src/site/pensions-page.ts. -->
       <section class="home-hero" id="pensioni">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · ESSPROS, Italia e UE-27</p>
+          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="pensioni-title">Quanto pesano le pensioni?</h1>
-          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">Nel 2024 la spesa per pensioni vale il 15,85% del PIL in Italia, contro il 12,57% nell’UE-27 (dato provvisorio). In Italia sono 350,4 mld €.</b></p>
-          <p class="home-source">Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. Stessa definizione per l’Italia e per l’UE-27.</p>
+          <p class="home-lead"><b id="pensioni-intro-answer" data-lead="pens-lead">Nel 2024 in Italia si spendono in pensioni 350,4 miliardi di euro: 15,85 euro ogni 100 euro che il paese produce in un anno (il PIL). Nell’Unione europea (UE) 12,57 euro, dato che può ancora cambiare.</b></p>
         </div>
         <article class="analysis-card thread-card" id="peso" aria-labelledby="pensioni-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="pens-weight-label">Spesa per pensioni in Italia, 2024, in % del PIL</span><b data-lead="pens-weight-value">15,85%</b><small data-lead="pens-weight-note">Nell’UE-27 il 12,57%, dato provvisorio. In euro, la spesa italiana è 350,4 mld €.</small></div></div>
-          <p class="card-callout">Sono tutte le pensioni contate da ESSPROS, pagate dall’INPS e dagli altri enti di previdenza, non solo quelle che passano dal bilancio dello Stato: la voce «Politiche previdenziali» del bilancio è un’altra misura, più piccola.</p>
+          <p class="unit-key" data-lead="pens-weight-key">2024: euro in pensioni ogni 100 euro di PIL. Tutte le pensioni, non solo quelle pagate dallo Stato.</p>
           <div class="chart-panel">
-            <h3 data-lead="pens-weight-title">Spesa per pensioni in % del PIL, 2024</h3>
-            <ol class="bar-rows answer-bars" aria-label="Spesa per pensioni in percentuale del PIL dell’Italia e dell’UE-27 nello stesso anno, su una scala che parte da zero">
-              <li class="bar-row bar-row-static"><span class="bar-row-name">Italia</span><span class="bar-row-figure" data-lead="pens-weight-it-value">15,85%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="pens-weight-it" style="width:79.3%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name">UE-27</span><span class="bar-row-figure" data-lead="pens-weight-eu-value">12,57%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="pens-weight-eu" style="width:62.9%"></span></span></li>
+            <ol data-lead-class="pens-weight-strip" class="scale-bars is-pair has-marks" data-reveal aria-label="Euro spesi in pensioni ogni 100 euro di PIL: Italia e Unione europea nello stesso anno, su una scala che parte da zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Italia</span> <span class="scale-bar-value" data-lead="pens-weight-it-value">15,85 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><span class="scale-bar-gap" data-lead-width="pens-weight-gap" style="width:3.3%"></span></span><p class="scale-bar-note"><span data-lead-width="pens-weight-gap-start" style="width:12.6%"></span><b data-lead="pens-weight-gap-value">3,28 € in più dell’UE</b></p></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name">UE</span> <span class="scale-bar-value" data-lead="pens-weight-eu-value">12,57 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-weight-eu" style="width:12.6%"></span></span></li>
             </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Spesa per pensioni (% del PIL)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-high">20%</span></p></div>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-weight-scale-mid">50</span><span data-lead="pens-weight-scale-high">100 €</span></p><p class="chart-axis-title">Euro in pensioni ogni 100 euro prodotti dal paese</p></div>
           </div>
-          <p class="card-caption">Le barre partono da zero, con la stessa scala per le due righe. L’UE-27, a righe, è il valore europeo pubblicato da Eurostat, non la media dei paesi.</p>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Fonte: Eurostat, statistiche europee sulla protezione sociale (ESSPROS, il sistema con cui i paesi dell’Unione contano pensioni, sanità e sussidi allo stesso modo). Per l’Italia i dati li trasmette ISTAT. La voce «Politiche previdenziali» del bilancio dello Stato è un’altra misura, più piccola. L’UE è il valore dei 27 paesi di oggi (UE-27) pubblicato da Eurostat, non la media dei paesi. Gli «euro ogni 100 euro prodotti» sono la quota del PIL (prodotto interno lordo) che Eurostat pubblica in percentuale (PC_GDP), detta in euro. La cifra sotto la barra dell’Italia è la differenza fra le due quote: calcolo del portale.</p><p>Eurostat, spr_exp_pens: spesa per pensioni, tutte le prestazioni (spdepb=TOTAL) e tutti i regimi (spdepm=TOTAL), in percentuale del PIL (PC_GDP) e in milioni di euro (MIO_NAC, per l’Italia). La stessa definizione vale per l’Italia e per l’UE-27; l’anno è l’ultimo che hanno tutte e due. Il PIL è quello dello stesso anno e dello stesso paese. Eurostat può ancora rivedere i dati provvisori.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/spr_esms.htm" target="_blank" rel="noreferrer">Metodologia ESSPROS&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -98,20 +97,18 @@
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="storia-title">Come è cambiato questo peso?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Spesa per pensioni in Italia, % del PIL, 1995 e 2024</span><b data-lead="pens-history-value">13,37 → 15,85%</b><small data-lead="pens-history-note">In Italia il peso passa dal 13,37% del PIL nel 1995 al 15,85% nel 2024. Il massimo è nel 2020: 17,57%. Dal 2008, il primo anno con il dato dell’UE-27, l’Italia è sopra l’UE-27 in tutti i 17 anni.</small></div></div>
-            <p class="card-callout">Una quota del PIL sale quando crescono le pensioni, ma anche quando il PIL scende: da solo il rapporto non separa le due cose.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-history-label">Italia, in pensioni ogni 100 euro prodotti: dal 1995 al 2024</span><b data-lead="pens-history-value">Da 13,37 a 15,85 €</b><small data-lead="pens-history-note">Massimo nel 2020: 17,57 €. Sempre sopra l’UE, che ha dati dal 2008.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel" aria-busy="true">
-              <h3>Spesa per pensioni in % del PIL, Italia e UE-27</h3>
-              <div class="stage-echart chart-panel-chart" id="pensions-history-chart" role="img" aria-label="Spesa per pensioni in percentuale del PIL dell’Italia e dell’UE-27, anno per anno; il dato dell’UE-27 comincia più tardi. I valori sono nella tabella sotto il grafico."></div>
+              <h3>In pensioni ogni 100 euro prodotti, Italia e UE</h3>
+              <div class="stage-echart chart-panel-chart" id="pensions-history-chart" data-reveal role="img" aria-label="Spesa per pensioni in percentuale del PIL dell’Italia e dell’UE-27, anno per anno, con l’anno del massimo italiano segnato; il dato dell’UE-27 comincia più tardi. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
                 <summary>I valori, anno per anno</summary>
                 <div class="card-details-body" data-pensions-table="history"></div>
               </details>
-            </div>
-            <p class="card-caption">Dati annuali Eurostat, senza stimare gli anni mancanti. La serie UE-27 inizia più tardi: i vuoti non sono zeri. L’asse parte da zero; il grafico non spiega le cause dei cambiamenti.</p></div>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, spr_exp_pens, spdepb=TOTAL e spdepm=TOTAL, PC_GDP: la stessa serie della prima domanda, per tutti gli anni pubblicati. Le quote dell’UE-27 sono stimate o provvisorie in quasi tutti gli anni (le note sono nella tabella). Il conto degli anni con l’Italia sopra l’UE-27 e l’anno con la quota più alta sono letture del portale sulla serie pubblicata.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>È una quota del PIL: cambia quando cambia la spesa, ma anche quando cambia il PIL.</p><p>Eurostat, spr_exp_pens, spdepb=TOTAL e spdepm=TOTAL, PC_GDP: la stessa serie della prima domanda, per tutti gli anni pubblicati, senza stimare quelli mancanti. La serie dell’UE-27 comincia più tardi: prima non c’è un dato, non uno zero. L’asse parte da zero. Le quote dell’UE-27 sono stimate o provvisorie in quasi tutti gli anni (le note sono nella tabella). Il conto degli anni con l’Italia sopra l’UE-27 e l’anno con la quota più alta sono letture del portale sulla serie pubblicata; il grafico non dice le cause dei cambiamenti.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -119,49 +116,40 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="composizione-title">Quali pensioni formano il totale?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">Spesa totale per pensioni, 2024</span><b data-lead="pens-mix-value">350,4 mld €</b><small data-lead="pens-mix-note">Le 6 categorie disponibili sommano il totale. Somma e differenza sono calcoli del portale.</small></div></div>
-            <p class="card-callout" data-lead="pens-mix-callout">Note Eurostat: dato provvisorio.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">La parte più grande delle pensioni, 2024</span><b data-lead="pens-mix-value">70,2 €</b><small data-lead="pens-mix-note">ogni 100 euro di pensioni. Calcolo di questo sito: 246,1 miliardi di euro su 350,4. Dati che possono ancora cambiare.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="pens-mix-title">Spesa per pensioni in Italia, 2024, miliardi di euro</h3>
-              <ol class="bar-rows answer-bars" aria-label="Spesa per pensioni in Italia: totale e sette categorie ufficiali, in miliardi di euro">
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Totale pensioni</span><span class="bar-row-figure" data-lead="pens-mix-total-value">350,367 mld €</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="pens-mix-total" style="width:100%"></span></span></li>
-                <li data-lead-class="pens-mix-row-1" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-1-name">Vecchiaia</span><span class="bar-row-figure" data-lead="pens-mix-1-value">246,052 mld €</span><span data-lead-class="pens-mix-track-1" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-1" style="width:29.8%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-1" style="width:70.2%"></span></span></li>
-                <li data-lead-class="pens-mix-row-2" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-2-name">Superstiti</span><span class="bar-row-figure" data-lead="pens-mix-2-value">51,839 mld €</span><span data-lead-class="pens-mix-track-2" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-2" style="width:15%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-2" style="width:14.8%"></span></span></li>
-                <li data-lead-class="pens-mix-row-3" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-3-name">Pensioni anticipate</span><span class="bar-row-figure" data-lead="pens-mix-3-value">37,027 mld €</span><span data-lead-class="pens-mix-track-3" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-3" style="width:4.4%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-3" style="width:10.6%"></span></span></li>
-                <li data-lead-class="pens-mix-row-4" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-4-name">Invalidità</span><span class="bar-row-figure" data-lead="pens-mix-4-value">13,503 mld €</span><span data-lead-class="pens-mix-track-4" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-4" style="width:0.6%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-4" style="width:3.8%"></span></span></li>
-                <li data-lead-class="pens-mix-row-5" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-5-name">Anticipo per motivi di lavoro</span><span class="bar-row-figure" data-lead="pens-mix-5-value">1,504 mld €</span><span data-lead-class="pens-mix-track-5" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-5" style="width:0.1%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-5" style="width:0.5%"></span></span></li>
-                <li data-lead-class="pens-mix-row-6" class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-mix-6-name">Anticipo per capacità lavorativa ridotta</span><span class="bar-row-figure" data-lead="pens-mix-6-value">0,442 mld €</span><span data-lead-class="pens-mix-track-6" class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-6" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-6" style="width:0.1%"></span></span></li>
-                <li data-lead-class="pens-mix-row-7" class="bar-row bar-row-static is-missing-row"><span class="bar-row-name" data-lead="pens-mix-7-name">Pensioni parziali</span><span class="bar-row-figure" data-lead="pens-mix-7-value"></span><span data-lead-class="pens-mix-track-7" class="bar-row-track waterfall-track is-missing" aria-hidden="true"><span class="waterfall-gap" data-lead-width="pens-mix-gap-7" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="pens-mix-7" style="width:0%"></span></span></li>
+              <ol class="scale-bars is-tight" data-reveal aria-label="Spesa per pensioni in Italia per categoria, in euro ogni 100 euro di pensioni: una barra per parte, dalla più grande, su una scala da 0 a 100">
+                <li data-lead-class="pens-mix-1" class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-mix-1-name">A chi ha raggiunto l’età della pensione</span> <span class="scale-bar-value" data-lead="pens-mix-1-value">70,2 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-mix-1-fill" style="width:70.2%"></span></span></li>
+                <li data-lead-class="pens-mix-2" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-mix-2-name">Ai familiari di chi è morto</span> <span class="scale-bar-value" data-lead="pens-mix-2-value">14,8 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-mix-2-fill" style="width:14.8%"></span></span></li>
+                <li data-lead-class="pens-mix-3" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-mix-3-name">A chi va in pensione prima dell’età</span> <span class="scale-bar-value" data-lead="pens-mix-3-value">10,6 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-mix-3-fill" style="width:10.6%"></span></span></li>
+                <li data-lead-class="pens-mix-4" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-mix-4-name">Invalidità</span> <span class="scale-bar-value" data-lead="pens-mix-4-value">3,9 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-mix-4-fill" style="width:3.9%"></span></span></li>
+                <li data-lead-class="pens-mix-5" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-mix-5-name">Altre pensioni</span> <span class="scale-bar-value" data-lead="pens-mix-5-value">0,6 €</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-mix-5-fill" style="width:0.6%"></span></span></li>
               </ol>
-              <div class="chart-scale"><p class="chart-axis-title">Spesa per pensioni (miliardi di euro)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-mix-scale-high">350,367 mld €</span></p></div>
-            </div>
-            <p class="card-caption">La prima riga mostra il totale; le righe successive le sue parti, sulla stessa scala. Importi in euro dell’anno.</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euro ogni 100 euro di pensioni</p></div>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, spr_exp_pens: il totale (TOTAL) e tutte le sette categorie pensionistiche ESSPROS, con verifica dei redditi TOTAL. MIO_NAC indica milioni di moneta nazionale: per l’Italia euro, con gli anni della lira convertiti al cambio fisso. Le categorie dividono la spesa; i conteggi dei beneficiari possono invece sovrapporsi. La somma usa solo gli importi pubblicati; i dati mancanti restano n.d.</p><p>Nomi ufficiali della fonte: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-missing-note">Dato non disponibile: Pensioni parziali.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, spr_exp_pens: il totale (TOTAL) e tutte le sette categorie pensionistiche ESSPROS, con verifica dei redditi TOTAL. MIO_NAC indica milioni di moneta nazionale: per l’Italia euro, con gli anni della lira convertiti al cambio fisso. Le categorie dividono la spesa; i conteggi dei beneficiari possono invece sovrapporsi. La somma usa solo gli importi pubblicati; i dati mancanti restano n.d.</p><p>Nel disegno ogni barra è lunga quanto gli euro della sua parte ogni 100 euro di pensioni, sulla stessa scala da zero, anche quando la parte è meno di un euro; gli importi sono nella tabella. Le cifre arrotondate a un decimale possono sommare 100,1 o 99,9. Fino a cinque categorie hanno ciascuna la sua barra; quando sono di più, le più piccole sono sommate in «Altre pensioni», e la tabella le riporta una per una. Nel disegno i nomi dicono chi riceve la pensione: «A chi ha raggiunto l’età della pensione» sono le pensioni di vecchiaia (OLD), «Ai familiari di chi è morto» le pensioni ai superstiti (SRV), «A chi va in pensione prima dell’età» le pensioni di vecchiaia anticipate (AOLD). «Possono ancora cambiare» traduce la nota «provvisorio» (p) di Eurostat. La parte del totale scritta nella risposta è un calcolo del portale.</p><p>Nomi ufficiali della fonte: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-sum-note">Le 6 categorie disponibili sommano il totale. Somma e differenza sono calcoli del portale.</p><p data-lead="pens-mix-missing-note">Dato non disponibile: Pensioni parziali.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="persone">
           <p class="thread-question">Domanda 4 di 4</p>
-          <h2 id="persone-title">Quanti pensionati e quanti occupati?</h2>
+          <h2 id="persone-title">Quanti pensionati e quante persone che lavorano?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="persone-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Beneficiari di pensione in Italia ogni 100 occupati da 15 a 64 anni, 2024</span><b data-lead="pens-people-value">68,3</b><small data-lead="pens-people-note">Il rapporto è 73,3 in Francia, 57,7 in Germania e 48,7 in Spagna. Rapporto calcolato dal portale fra due conteggi diversi: non dice chi finanzia le pensioni.</small></div></div>
-            <p class="card-callout" data-lead="pens-people-callout">I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi. Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-people-label">Italia, 2024: pensionati ogni 100 persone che lavorano</span><b data-lead="pens-people-value">68,3</b><small data-lead="pens-people-note">Numero calcolato da questo sito. Pensionati e lavoratori sono contati a parte: chi riceve una pensione può anche lavorare. Non dice chi paga le pensioni.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="pens-people-title">Beneficiari di pensione ogni 100 occupati da 15 a 64 anni, 2024</h3>
-              <ol class="bar-rows answer-bars" aria-label="Beneficiari di pensione ogni 100 occupati da 15 a 64 anni in Italia, Francia, Germania e Spagna nello stesso anno, dal rapporto più alto, su una scala che parte da zero">
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-1-name">Francia</span><span class="bar-row-figure" data-lead="pens-people-1-value">73,3</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-1" class="bar-row-bar is-context" data-lead-width="pens-people-1" style="width:91.6%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-2-name">Italia</span><span class="bar-row-figure" data-lead="pens-people-2-value">68,3</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-2" class="bar-row-bar is-answer" data-lead-width="pens-people-2" style="width:85.4%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-3-name">Germania</span><span class="bar-row-figure" data-lead="pens-people-3-value">57,7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-3" class="bar-row-bar is-context" data-lead-width="pens-people-3" style="width:72.1%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="pens-people-4-name">Spagna</span><span class="bar-row-figure" data-lead="pens-people-4-value">48,7</span><span class="bar-row-track" aria-hidden="true"><span data-lead-class="pens-people-4" class="bar-row-bar is-context" data-lead-width="pens-people-4" style="width:60.9%"></span></span></li>
+              <ol class="scale-bars is-share is-tight" data-reveal aria-label="Pensionati ogni 100 persone che lavorano, da 15 a 64 anni, in quattro paesi nello stesso anno, dal rapporto più alto: una barra per paese su una scala da 0 a 100">
+                <li data-lead-class="pens-people-1" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-people-1-name">Francia</span> <span class="scale-bar-value" data-lead="pens-people-1-value">73,3 pensionati</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-people-1-fill" style="width:73.3%"></span></span></li>
+                <li data-lead-class="pens-people-2" class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-people-2-name">Italia</span> <span class="scale-bar-value" data-lead="pens-people-2-value">68,3 pensionati</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-people-2-fill" style="width:68.3%"></span></span></li>
+                <li data-lead-class="pens-people-3" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-people-3-name">Germania</span> <span class="scale-bar-value" data-lead="pens-people-3-value">57,7 pensionati</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-people-3-fill" style="width:57.7%"></span></span></li>
+                <li data-lead-class="pens-people-4" class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="pens-people-4-name">Spagna</span> <span class="scale-bar-value" data-lead="pens-people-4-value">48,7 pensionati</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="pens-people-4-fill" style="width:48.7%"></span></span></li>
               </ol>
-              <div class="chart-scale"><p class="chart-axis-title">Beneficiari ogni 100 occupati di 15–64 anni</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="pens-people-scale-high">80</span></p></div>
-            </div>
-            <p class="card-caption">Le barre partono da zero, con la stessa scala per i quattro paesi, dal rapporto più alto: il primo è il più alto, non il migliore né il peggiore. Beneficiari e occupati sono pubblicati da Eurostat; il rapporto per 100 occupati è un calcolo del portale.</p></div>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></p><p class="chart-axis-title">Pensionati ogni 100 persone che lavorano, da 15 a 64 anni</p></div>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Calcolo del portale: beneficiari di pensione (spr_pns_ben, spdepm=TOTAL, spscheme=TOTAL, spdepb=TOTAL, sex=T, unit=PER) divisi per gli occupati (lfsi_emp_a, indic_em=EMP_LFS, sex=T, age=Y15-64, unit=THS_PER), per 100. Gli occupati sono pubblicati in migliaia e il portale li moltiplica per 1.000 prima del rapporto. L’anno è l’ultimo che hanno tutti e quattro i paesi per tutte e due le serie. Il rapporto confronta due conteggi: non dice quanto paga ciascun occupato né come sono finanziate le pensioni.</p><div data-pensions-table="people"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table" target="_blank" rel="noreferrer">Beneficiari: Eurostat, spr_pns_ben&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table" target="_blank" rel="noreferrer">Occupati: Eurostat, lfsi_emp_a&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p data-lead="pens-people-flags">Note di Eurostat per il 2024: occupati: Francia e Spagna, definizione diversa da quella europea; beneficiari: Germania, dato stimato.</p><p>Nel disegno «pensionati» sono i beneficiari di almeno una pensione e «persone che lavorano» gli occupati da 15 a 64 anni. Calcolo del portale: beneficiari di pensione (spr_pns_ben, spdepm=TOTAL, spscheme=TOTAL, spdepb=TOTAL, sex=T, unit=PER) divisi per gli occupati (lfsi_emp_a, indic_em=EMP_LFS, sex=T, age=Y15-64, unit=THS_PER), per 100. Gli occupati sono pubblicati in migliaia e il portale li moltiplica per 1.000 prima del rapporto. L’anno è l’ultimo che hanno tutti e quattro i paesi per tutte e due le serie. Il rapporto confronta due conteggi: non dice quanto paga ciascun occupato né come sono finanziate le pensioni.</p><p>I beneficiari ricevono almeno una pensione al 31 dicembre, anche all’estero: ogni persona conta una volta. Gli occupati hanno da 15 a 64 anni e sono la media dei quattro trimestri. Chi lavora e prende una pensione può comparire in entrambi; oltre i 64 anni può essere fra i beneficiari, ma non fra gli occupati. Il totale UE non è usato come riferimento: può contare due volte chi riceve pensioni da due paesi.</p><p>Nel disegno i pensionati sono misurati sulla scala delle 100 persone che lavorano solo per confrontare i due numeri: non vuol dire che siano fra chi lavora. I beneficiari sono arrotondati all’unità, e i blocchi vanno dal rapporto più alto: il primo è il più alto, non il migliore né il peggiore.</p><div data-pensions-table="people"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_pns_ben/default/table" target="_blank" rel="noreferrer">Beneficiari: Eurostat, spr_pns_ben&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/lfsi_emp_a/default/table" target="_blank" rel="noreferrer">Occupati: Eurostat, lfsi_emp_a&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -219,18 +207,23 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
         "/pensions-model.js",
         "/pensions-page.js",
+        "/reveal.js",
+        "/scale-bars.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=348" }));
     </script>
     <!-- caricatore:fine -->
   </body>

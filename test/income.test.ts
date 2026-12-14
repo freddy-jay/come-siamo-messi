@@ -4,10 +4,12 @@ import { readFile } from "node:fs/promises";
 import { INCOME_RANGES, locateIncome, parseIncomeInput, rangeClasses, rangeOf } from "../src/site/income-classes.ts";
 import {
   ageRows,
+  ageShares,
   classMean,
   distributionFigures,
   groupMean,
   incomeClasses,
+  incomeFigures,
   incomeTables,
   incomeTexts,
   incomeWidths,
@@ -16,6 +18,7 @@ import {
   quantileSpan
 } from "../src/site/income-model.ts";
 import { countBounds, nationalBounds } from "../src/site/income-counts.ts";
+import { GRID_COLUMNS, gridRuns } from "../src/site/people-rows.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { AMOUNT_COLUMN, parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, officialFinanceUrl, SOURCES } from "../scripts/sync-income.ts";
@@ -113,7 +116,26 @@ void test("il campo: vuoto, testo che non è un importo, separatori della lingua
   assert.deepEqual(parseIncomeInput("-0", "it-IT"), { kind: "value", value: 0 });
   assert.deepEqual(parseIncomeInput("20,000", "en-GB"), { kind: "value", value: 20_000 });
   assert.deepEqual(parseIncomeInput("€20,000.50", "en-GB"), { kind: "value", value: 20_000.5 });
-  assert.deepEqual(parseIncomeInput("20.000", "en-GB"), { kind: "value", value: 20 });
+  // Oltre i centesimi non è un importo in euro, e così si fermano le cifre scritte con i separatori
+  // dell'altra lingua: «40.000» in inglese non diventa quaranta euro, «40,000» in italiano neppure.
+  assert.deepEqual(parseIncomeInput("20.000", "en-GB"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40.000", "en-GB"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40000,001", "it-IT"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("40,000", "it-IT"), { kind: "invalid", reason: "cents" });
+  assert.deepEqual(parseIncomeInput("abc", "it-IT"), { kind: "invalid", reason: "format" });
+  assert.deepEqual(parseIncomeInput("40000,01", "it-IT"), { kind: "value", value: 40_000.01 });
+  assert.deepEqual(parseIncomeInput("40000.5", "en-GB"), { kind: "value", value: 40_000.5 });
+  // Gli importi della consegna di revisione si leggono tutti, in tutte e due le lingue.
+  for (const [text, value] of [
+    ["−1500", -1500],
+    ["0", 0],
+    ["40000", 40_000],
+    ["43000", 43_000],
+    ["400000", 400_000]
+  ] as const) {
+    assert.deepEqual(parseIncomeInput(text, "it-IT"), { kind: "value", value }, text);
+    assert.deepEqual(parseIncomeInput(text, "en-GB"), { kind: "value", value }, text);
+  }
 });
 
 void test("ricerca della classe: ogni confine della consegna cade nella classe e nella fascia giuste", async () => {
@@ -139,10 +161,26 @@ void test("ricerca della classe: ogni confine della consegna cade nella classe e
     assert.equal(place.band.label, label, text);
     assert.equal(place.range, range, `${text}: fascia della prima domanda`);
     const result = placementText(it, "it-IT", data, parsed.value);
-    assert.ok(result.title.endsWith(`classe MEF «${label}»`), result.title);
+    assert.ok(result.title.endsWith(`classe «${label}»`), result.title);
     // Nessuna posizione dentro la classe, nessun percentile.
     for (const line of [result.title, ...result.lines]) assert.doesNotMatch(line, /%|su 10|meno di te|percentil/, line);
+    // La posizione disegnata: classi intere, le tre parti fanno 100 entro le celle nascoste, la classe
+    // dentro la fascia della prima domanda.
+    const position = must(result.position, `${text}: posizione`);
+    assert.ok(position.below.drawn <= position.below.low + 1e-9 && position.inside.drawn <= position.inside.low + 1e-9);
+    assert.ok(
+      Math.abs(position.below.low + position.inside.low + position.above.low - 100) < 0.01 ||
+        position.below.low + position.inside.low + position.above.low <= 100
+    );
+    assert.ok(position.below.high + position.inside.high + position.above.high >= 100 - 1e-9);
+    assert.ok(
+      position.bandStart <= position.below.drawn + 1e-9 && position.bandStart + position.bandWidth >= position.below.drawn + position.inside.drawn - 1e-9
+    );
+    assert.ok(result.band.startsWith("Fascia "), result.band);
   }
+  // L'intervallo disegnato: il limite basso escluso e l'alto incluso, come nei nomi MEF.
+  assert.deepEqual(placementText(it, "it-IT", data, 45_000).limits, ["40.000\u00a0€ escluso", "50.000\u00a0€ incluso"]);
+  assert.equal(placementText(it, "it-IT", data, 1_000_000).limits, null, "la classe aperta non ha un intervallo");
   // I limiti inclusivi e esclusivi come nei nomi MEF: lo stesso confine apre e chiude due classi diverse.
   assert.equal(rangeOf(20_000), 0);
   assert.equal(rangeOf(20_000.01), 1);
@@ -249,31 +287,95 @@ void test("P10, quartili, mediana e P90 in ordine per ogni età; la media solo d
   }
 });
 
-void test("le frasi, le larghezze e le classi della pagina vengono dallo snapshot, in italiano e in inglese", async () => {
+void test("le frasi, le altezze, le larghezze e le classi della pagina vengono dallo snapshot, in italiano e in inglese", async () => {
   const data = await readIncomeSnapshot();
   const texts = must(incomeTexts(it, "it-IT", data), "testi");
   const english = must(incomeTexts(en, "en-GB", data), "testi inglesi");
   assert.deepEqual(Object.keys(english).sort(), Object.keys(texts).sort());
   const figures = must(distributionFigures(data), "figure");
   const first = must(figures.rows[0], "prima fascia");
-  const share = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(first.share[0]);
-  assert.match(must(texts["inc-lead"], "frase"), new RegExp(`^Nel ${String(data.taxYear)} (circa|fra) ${share}`));
-  assert.match(must(texts["inc-lead"], "frase"), new RegExp(`presentate nel ${String(data.declarationYear)}\\.$`));
-  assert.match(must(english["inc-lead"], "frase inglese"), /^In \d{4}, (about|between) [\d.]+ /);
-  assert.equal(texts["inc-share-value"], `${share}%`);
-  for (const [key, value] of Object.entries(english)) assert.doesNotMatch(value, /\b(contribuenti|anni|classi|fascia|mediana|calcolo)\b/, key);
-  const widths = must(incomeWidths(data), "larghezze");
-  assert.equal(widths["inc-band-1"], "47.1%", "published counts on the full taxpayer total");
-  for (const value of Object.values(widths)) assert.match(value, /^\d+(\.\d)?%$/);
-  const classes = must(incomeClasses(data), "classi");
-  const rows = must(ageRows(data), "età");
-  rows.forEach((row, index) => {
-    assert.equal(classes[`inc-age-${String(index + 1)}-mean`]?.includes("is-missing"), row.mean === null);
+  const one = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const share = one.format(first.share[0]);
+  assert.match(must(texts["inc-lead"], "frase"), new RegExp(`^Nel ${String(data.taxYear)}, su 100 contribuenti, (fra )?${share} `));
+  assert.match(must(texts["inc-lead"], "frase"), /hanno dichiarato fino a 20\.000\u00a0euro di reddito\.$/);
+  assert.match(must(english["inc-lead"], "frase inglese"), /^In \d{4}, out of 100 taxpayers, (between )?[\d.]+ /);
+  // L'anno delle dichiarazioni sta nei dettagli, con il totale ufficiale dei contribuenti.
+  assert.ok(must(texts["inc-total-note"], "totale").includes(String(data.declarationYear)));
+  assert.ok(must(texts["inc-total-note"], "totale").includes(new Intl.NumberFormat("it-IT").format(data.total)));
+  for (const [key, value] of Object.entries(english)) assert.doesNotMatch(value, /\b(contribuenti|anni|classi|fascia|fasce|mediana|calcolo)\b/, key);
+
+  // Una griglia di 100 figure: ogni fascia ha i suoi conteggi pubblicati su 100 del totale ufficiale, con
+  // i resti più grandi, e le celle nascoste sono un sesto tratto vuoto, mai assegnato a una fascia.
+  const counts = must(incomeFigures(figures), "figure");
+  assert.equal(
+    counts.reduce((sum, count) => sum + count, 0),
+    100
+  );
+  figures.rows.forEach((row, index) => {
+    assert.ok(Math.abs((counts[index] ?? 0) - (row.known / data.total) * 100) < 1, `fascia ${String(index + 1)}`);
   });
+  const groupWidths = must(incomeWidths(data), "larghezze");
+  must(gridRuns(counts), "righe").forEach((row, line) => {
+    row.forEach((cells, group) => {
+      assert.equal(groupWidths[`inc-grid-${String(line + 1)}-${String(group + 1)}`], `${String((cells * 100) / GRID_COLUMNS)}%`);
+    });
+  });
+  // Ogni fascia ha la sua cifra con un decimale e la fascia a parole; la prima è la risposta della frase.
+  const one1 = (value: number): string => one.format(value);
+  if (first.share[0].toFixed(1) === first.share[1].toFixed(1)) assert.equal(texts["inc-band-1-value"], one1(first.share[0]));
+  if (data.taxYear === 2024) {
+    assert.equal(texts["inc-band-1-name"], "fino a 20.000\u00a0€");
+    assert.equal(texts["inc-band-2-name"], "fra 20.000 e 35.000\u00a0€");
+    assert.equal(texts["inc-band-5-name"], "oltre 100.000\u00a0€");
+    assert.equal(texts["inc-band-4-value"], "5,9");
+  }
+
+  // Le età: su 100 contribuenti di ogni età, quanti hanno dichiarato più della soglia della prima fascia.
+  const shares = must(ageShares(data), "quote per età");
+  assert.equal(shares.length, data.groups.length);
+  const above = must(rangeClasses(data.bands), "fasce").slice(1).flat();
+  const widths = must(incomeWidths(data), "larghezze");
+  const below = must(rangeClasses(data.bands), "fasce")[0] ?? [];
+  shares.forEach((row, index) => {
+    const group = must(data.groups[index], "età");
+    const [low, high] = countBounds(group, above);
+    assert.deepEqual(row.share, [(low / group.total) * 100, (high / group.total) * 100]);
+    const [lowBelow, highBelow] = countBounds(group, below);
+    assert.deepEqual(row.below, [(lowBelow / group.total) * 100, (highBelow / group.total) * 100]);
+    // Una barra per età: da sinistra chi ha dichiarato fino alla soglia, da destra chi oltre, ognuno sui
+    // soli conteggi pubblicati arrotondati all'unità; quello che il MEF nasconde resta un tratto vuoto.
+    assert.equal(widths[`inc-age-${String(index + 1)}-fill`], `${String(Math.round(row.belowKnown))}%`, row.key);
+    assert.equal(widths[`inc-age-${String(index + 1)}-rest`], `${String(Math.round(row.known))}%`, row.key);
+    assert.ok(Math.round(row.belowKnown) + Math.round(row.known) <= 101, `${row.key}: le due parti non si sovrappongono`);
+    assert.ok(row.known <= row.share[0] + 1e-9 && row.belowKnown <= row.below[0] + 1e-9, row.key);
+    assert.match(must(texts[`inc-age-${String(index + 1)}-value`], "cifra"), /^\d+(–\d+)? su 100$/);
+  });
+  for (const value of Object.values(widths)) assert.match(value, /^\d+(\.\d+)?%$/);
+  // Una sola età ha il colore della risposta: quella con più contribuenti oltre la soglia, cioè con meno
+  // contribuenti fino alla soglia, e la cifra grande è quanti stanno fino alla soglia (il segno del ribaltamento).
+  const best = shares.reduce((top, row) => (row.known > top.known ? row : top));
+  const classes = must(incomeClasses(data), "classi");
+  shares.forEach((row, index) => {
+    assert.equal(classes[`inc-age-${String(index + 1)}-block`], row === best ? "split-bar is-answer" : "split-bar");
+  });
+  assert.equal(texts["inc-age-value"], must(texts[`inc-age-${String(shares.indexOf(best) + 1)}-value`], "cifra").replace(" su 100", ""));
+  assert.match(must(texts["inc-age-label"], "etichetta"), /hanno dichiarato fino a 20\.000\u00a0€$/);
+  assert.match(must(texts["inc-age-note"], "nota"), best.below[1] < 50 ? /^Meno della metà: / : /^È l’età /);
+  if (data.taxYear === 2024) {
+    assert.deepEqual(
+      shares.map((_, index) => texts[`inc-age-${String(index + 1)}-value`]),
+      ["99 su 100", "87 su 100", "51 su 100", "40 su 100", "45 su 100"]
+    );
+  }
+  // Senza le classi (una soglia che ne taglia una) la pagina non scrive le quote per età.
+  assert.equal(ageShares({ ...data, bands: [...data.bands.slice(0, 17), { ...must(data.bands[17], "classe"), lower: 19_000, upper: 21_000 }] }), null);
+
   const tables = must(incomeTables(it, "it-IT", data), "tabelle");
   assert.equal(tables.cells.rows.length, data.bands.length + 1);
   assert.equal(tables.classes.rows.length, data.bands.length);
-  // I nomi ufficiali delle classi restano quelli della fonte, anche nella tabella inglese.
+  // I nomi ufficiali delle classi restano quelli della fonte: nella tabella delle fasce e, anche in
+  // inglese, in quella delle classi.
+  assert.equal(must(tables.bands.rows[0], "prima fascia")[1], "da «minore di -1.000» a «da 15.000 a 20.000» (17 classi)");
   const englishTables = must(incomeTables(en, "en-GB", data), "tabelle inglesi");
   assert.deepEqual(
     englishTables.classes.rows.map(row => row[0]),

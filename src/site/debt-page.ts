@@ -1,37 +1,33 @@
-// /debito-pubblico sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/debt-model.ts, e le righe si aprono da sole (<details>). Qui
-// resta quello che ha bisogno del browser: i quattro grafici a linee (il debito in euro e in
-// percentuale del PIL nella scheda scura, gli interessi della PA e quelli autorizzati dallo Stato),
-// ognuno con la tabella dei valori nel suo riquadro chiuso, e la riscrittura delle frasi dagli
-// snapshot arrivati. Tutte le cifre sono come pubblicate dalla fonte: la pagina non rivaluta.
+// /debito-pubblico sul modello A2, nella direzione di «Il dato parla da sé» (13 dicembre 2026). Quasi
+// tutto è già nell'HTML: frasi, cifre, i due punti della prima domanda, i tasselli della terza e le
+// righe dei dettagli li scrive scripts/build-leads.ts da src/site/debt-model.ts. Qui resta quello che ha
+// bisogno del browser: i due grafici a linee (il debito ogni 100 euro di PIL nella scheda scura, gli
+// interessi di tutta la PA), ognuno con la tabella dei valori nel suo riquadro chiuso, l'entrata dei
+// disegni allo scorrimento e la riscrittura delle frasi dagli snapshot arrivati. Tutte le cifre sono
+// come pubblicate dalla fonte: la pagina non rivaluta.
 
 import { renderEchartsTimeLine, type TimeLinePoint } from "./app/charts.ts";
 import { decimalFormatter, formatCompactMoney, moneyAxis, plainAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { debtShareNote, type ChartNote } from "./chart-notes.ts";
 import type { AppContext } from "./context.ts";
-import { debtTexts, debtWidths, type DebtPageData } from "./debt-model.ts";
+import { bindScrollEdge, cardTableMarkup } from "./chart-frame.ts";
+import { debtClasses, debtHeights, debtStockTable, debtTexts, debtWidths, type DebtPageData } from "./debt-model.ts";
+import { writeLeads } from "./lead-writer.ts";
 import { moneyFormatters } from "./leads.ts";
+import { bindReveals } from "./reveal.ts";
 import type { PlaygroundController } from "./types.ts";
 
-// Le scritte e le barre riscritte dagli snapshot arrivati, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dicono gli snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dagli snapshot arrivati (src/site/lead-writer.ts).
 function renderTexts(data: DebtPageData): void {
   const formatters = moneyFormatters(LOCALE_TAG);
   const lang = document.documentElement.lang === "en" ? "en" : "it";
-  const texts = debtTexts(t, formatters, lang, data);
-  const widths = debtWidths(t, formatters, data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({
+    texts: debtTexts(t, formatters, lang, data),
+    widths: debtWidths(t, formatters, data),
+    heights: debtHeights(t, formatters, data),
+    classes: debtClasses(t, formatters, data)
+  });
 }
 
 interface LineSpec {
@@ -48,37 +44,22 @@ interface LineSpec {
 function lineSpecs(data: DebtPageData): readonly LineSpec[] {
   return [
     {
-      id: "debt-history-euro",
-      points: data.debt.stock.map(row => ({ year: row.year, value: row.euro, flag: row.flags?.["euro"] ?? null })),
-      ariaTitle: t`Debito pubblico in euro, anno per anno`,
-      valueLabel: t`Debito`,
-      kind: "money",
-      dark: true,
-      annotation: null
-    },
-    {
       id: "debt-history-ratio",
       points: data.debt.stock.map(row => ({ year: row.year, value: row.gdpShare, flag: row.flags?.["gdpShare"] ?? null })),
-      ariaTitle: t`Debito pubblico in percentuale del PIL, anno per anno`,
-      valueLabel: t`% del PIL`,
+      ariaTitle: t`Debito pubblico ogni 100 euro di PIL, anno per anno`,
+      valueLabel: t`Debito ogni 100\u00a0€ prodotti`,
       kind: "share",
       dark: true,
       annotation: debtShareNote(t, moneyFormatters(LOCALE_TAG), data.debt)
     },
     {
       id: "debt-interest-pa",
-      points: data.debt.interest.map(row => ({ year: row.year, value: row.euro, flag: row.flags?.["euro"] ?? null })),
+      // L'interruzione di serie che Eurostat segnala sugli interessi non si disegna: una linea
+      // tratteggiata con «cambia il modo di contare» fermava chi legge senza poter dire che cosa
+      // cambia (letture alla cieca del 13 dicembre 2026). La dice la frase nei dettagli della scheda.
+      points: data.debt.interest.map(row => ({ year: row.year, value: row.euro })),
       ariaTitle: t`Interessi passivi di tutta la pubblica amministrazione, anno per anno`,
       valueLabel: t`Interessi della PA`,
-      kind: "money",
-      dark: false,
-      annotation: null
-    },
-    {
-      id: "debt-interest-state",
-      points: data.account.series.map(row => ({ year: row.year, value: row.actual.interestSpending })),
-      ariaTitle: t`Interessi autorizzati dal bilancio dello Stato, anno per anno`,
-      valueLabel: t`Autorizzati dallo Stato`,
       kind: "money",
       dark: false,
       annotation: null
@@ -101,28 +82,48 @@ function renderLine(ctx: AppContext, spec: LineSpec, selected: Map<string, numbe
       selected.set(spec.id, picked);
       renderLine(ctx, spec, selected);
     },
-    formatValue: spec.kind === "money" ? value => formatCompactMoney(value) : value => `${decimalFormatter.format(value)}%`,
-    axis: spec.kind === "money" ? moneyAxis(values) : plainAxis(t`% del PIL`),
+    // La quota sul PIL si legge in euro di debito ogni 100 euro prodotti, come nel resto della pagina.
+    formatValue: spec.kind === "money" ? value => formatCompactMoney(value) : value => t`${decimalFormatter.format(value)}\u00a0€`,
+    axis: spec.kind === "money" ? moneyAxis(values) : plainAxis(t`€`),
     ariaTitle: spec.ariaTitle,
     valueLabel: spec.valueLabel,
     dark: spec.dark,
     share: spec.kind === "share",
+    perHundred: spec.kind === "share",
     annotation: spec.annotation,
     anatomy: true,
     zeroBased: true
   });
 }
 
+// Il debito di ogni anno in euro, nei dettagli della seconda domanda: la linea disegna gli euro ogni
+// 100 euro di PIL, gli importi pubblicati restano a un tocco.
+function renderStockTable(data: DebtPageData): void {
+  const node = document.querySelector('[data-debt-table="stock"]');
+  if (!(node instanceof HTMLElement)) return;
+  node.innerHTML = cardTableMarkup(debtStockTable(t, moneyFormatters(LOCALE_TAG), data.debt));
+  const box = node.querySelector(".card-table");
+  if (box instanceof HTMLElement) bindScrollEdge(box);
+}
+
 export function createDebtController(ctx: AppContext, data: DebtPageData): PlaygroundController {
   // L'anno scelto su ogni grafico vive qui, nel controllo della pagina.
   const selected = new Map<string, number>();
+  let tableWritten = false;
   return {
     render() {
       renderTexts(data);
+      // La tabella non dipende dal tema: si scrive una volta, così chi l'ha fatta scorrere resta dov'era.
+      if (!tableWritten) {
+        renderStockTable(data);
+        tableWritten = true;
+      }
       for (const spec of lineSpecs(data)) renderLine(ctx, spec, selected);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      // Le righe e i dettagli sono <details>: si aprono da soli. I disegni sotto il primo schermo si
+      // scoprono quando arrivano in vista, una volta sola.
+      bindReveals(document);
     }
   };
 }

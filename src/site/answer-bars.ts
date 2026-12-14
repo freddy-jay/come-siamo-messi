@@ -25,6 +25,32 @@ export function gapWidth(total: number, part: number): number {
   return percent(Math.max(0, whole - piece));
 }
 
+// Due valori sulla stessa scala da zero disegnati come due punti (.dot-strip in public/styles.css): la
+// posizione della risposta e del riferimento, e il tratto fra i due. Il tratto comincia dove sta il
+// punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia con i
+// due punti.
+export interface DotStrip {
+  readonly answer: number;
+  readonly reference: number;
+  readonly gapStart: number;
+  readonly gap: number;
+}
+
+export function dotStrip(answer: number, reference: number, limit: number): DotStrip {
+  const [first = 0, second = 0] = barWidths([answer, reference], limit);
+  return { answer: first, reference: second, gapStart: Math.min(first, second), gap: percent(Math.abs(first - second)) };
+}
+
+// Dove va il nome sotto una fila di quadratini in ordine (.rank-strip): allineato al bordo sinistro del
+// quadratino scelto, o al suo bordo destro quando il quadratino sta nella metà destra della fila (il nome
+// non esce dalla scheda). place è la posizione da zero, count i quadratini; offset è lo spazio vuoto
+// prima del nome (o dopo, se end), in % della larghezza della fila.
+export function rankPlace(place: number, count: number): { readonly offset: number; readonly end: boolean } {
+  const at = Math.max(0, place);
+  const end = at + 0.5 > count / 2;
+  return { offset: Math.round(((end ? count - at - 1 : at) / count) * 1000) / 10, end };
+}
+
 // Il valore di «style="width:…"» di una barra.
 export function widthStyle(width: number): string {
   return `${String(width)}%`;
@@ -67,7 +93,7 @@ export function waterfallRows(start: number, outflows: readonly number[], scale:
 // /pressione-fiscale) e per tutte le righe di ogni scheda:
 // il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo
 // multiplo del passo che contiene il valore più lontano dallo zero (la regola del prototipo,
-// mockups/arena-a2/review_charts.py). Nessun valore tagliato.
+// mockups/arena-a2/review_charts.py al commit 7c437415). Nessun valore tagliato.
 export function symmetricLimit(values: readonly number[]): number {
   const largest = Math.max(0, ...values.map(value => Math.abs(value)));
   const target = (2 * largest) / 6;
@@ -85,9 +111,20 @@ export function halfWidths(value: number | null, limit: number): { readonly nega
   return value < 0 ? { negative: width, positive: 0 } : { negative: 0, positive: value > 0 ? width : 0 };
 }
 
+// La scala delle quote del PIL (revisione dell'anteprima, 14 dicembre 2026): gli euro ogni 100 euro
+// prodotti si disegnano sullo stesso binario da 0 a 100 su /pensioni, /pressione-fiscale e /europa, così
+// 15,85 € di pensioni e 42,9 € di tasse si vedono per quello che sono, una parte dei 100 euro, e le pagine
+// si confrontano fra loro. Un valore oltre 100 (il debito) allunga la scala con la regola di sempre, e la
+// pagina segna dove sta il PIL.
+export const GDP_SCALE = 100;
+
+export function gdpLimit(values: readonly number[]): number {
+  return Math.max(GDP_SCALE, roundedLimit(values));
+}
+
 // Il limite destro di una scala che parte da zero (i confronti di quantità: «0–50% del PIL»): il passo
 // è 1, 2 o 5 per una potenza di dieci, circa un quinto del valore più alto, e il limite è il primo
-// multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py,
+// multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py al commit 7c437415,
 // nice_step). Nessun valore tagliato; senza valori positivi la scala va da 0 a 1.
 export function roundedLimit(values: readonly number[]): number {
   const largest = Math.max(0, ...values.filter(value => Number.isFinite(value)));

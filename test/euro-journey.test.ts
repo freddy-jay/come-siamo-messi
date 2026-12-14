@@ -25,6 +25,8 @@ import {
 } from "../scripts/sync-euro-journey.ts";
 import {
   BASKET_IDS,
+  DEFAULT_PICK,
+  JOURNEY_PICKS,
   OUTFLOW_IDS,
   PAGE_CASE,
   TABLE_CASE_IDS,
@@ -38,11 +40,13 @@ import {
   journeyTables,
   journeyTexts,
   journeyClasses,
+  journeyHeights,
   journeyWidths,
   litreBreakdown,
   litreIn,
   litreSentence,
   outflowAmounts,
+  outflowTone,
   rateOn,
   roundedJourney,
   taxShareInYear
@@ -399,40 +403,170 @@ void test("waterfallRows: un'uscita nulla non ha barra, e una scala più larga d
   );
 });
 
-// La pagina: il caso dello stipendio medio, l'ultimo anno, e le frasi scritte con le cifre del waterfall.
-void test("la pagina: stipendio medio, ultimo anno, il waterfall da 100 al carrello, e le cifre della seconda domanda dalla fonte", async () => {
+// La pagina: il caso dello stipendio medio, l'ultimo anno, e le frasi e i disegni scritti con le cifre
+// arrotondate del modello (roundedJourney).
+void test("la pagina: stipendio medio, ultimo anno, le quattro tappe dei 100 euro e le pile delle uscite che con il carrello fanno 100", async () => {
   const data = await snapshot();
   const year = data.coverage.latestYear;
   const item = findCase(data, PAGE_CASE);
   assert.equal(item.code, "P1_NCH_AW100", "il caso della consegna: single senza figli, 100% del salario medio");
   const value = must(journey(data, PAGE_CASE, "average", year), "ultimo anno");
-  const { outflows, residual, rows } = roundedJourney(value);
+  const { outflows, residual } = roundedJourney(value);
   const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi della pagina");
   const widths = must(journeyWidths(data), "larghezze della pagina");
-  const left = rows.slice(1, 5).map(row => row.after);
-  assert.match(must(texts["journey-lead"], "frase"), new RegExp(`^Nel ${year}, .* restano circa ${residual}\u00a0euro di beni e servizi nel carrello`));
-  assert.equal(texts["journey-cart-value"], `Circa ${residual}\u00a0€`);
-  assert.equal(
-    texts["journey-cart-note"],
-    `Da 100 euro si passa a ${left[0]} dopo i contributi del datore, a ${left[1]} dopo i contributi del lavoratore, a ${left[2]} dopo l’imposta sul reddito e a ${left[3]} dopo IVA e accise.`
+  const heights = must(journeyHeights(data), "altezze della pagina");
+  const classes = must(journeyClasses(data), "classi della pagina");
+  const net = 100 - outflows.employer - outflows.employee - outflows.incomeTax;
+  // L'apertura mette accanto le due cifre: quella in busta paga e quella nel carrello.
+  assert.match(
+    must(texts["journey-lead"], "frase"),
+    new RegExp(`^Nel ${year}, di 100 euro spesi da un’azienda .*, ${net} arrivano in busta paga e circa ${residual} restano nel carrello in beni e servizi\\.$`)
   );
+  // Le quattro tappe: 100, il lordo, il netto e il carrello, ognuna la precedente meno le uscite stampate.
+  const stages = [100, 100 - outflows.employer, 100 - outflows.employer - outflows.employee - outflows.incomeTax, residual];
+  stages.forEach((stage, index) => {
+    assert.equal(texts[`journey-stage-${index + 1}-value`], `${stage}\u00a0€`, `tappa ${index + 1}`);
+  });
+  for (const id of OUTFLOW_IDS) assert.equal(texts[`journey-step-${id}`], `\u2212${outflows[id]}\u00a0€`, id);
+  // Ogni binario è largo 100: quello che resta più le uscite già tolte, ognuna larga quanto la sua cifra.
+  const stageIds = [[], ["employer"], ["employer", "employee", "incomeTax"], [...OUTFLOW_IDS]] as const;
+  stageIds.forEach((ids, index) => {
+    const keep = Number.parseFloat(must(widths[`journey-stage-${index + 1}-keep`], "resta"));
+    assert.equal(keep, stages[index], `tappa ${index + 1}: quello che resta`);
+    const pieces = ids.map(id => Number.parseFloat(must(widths[`journey-stage-${index + 1}-${id}`], id)));
+    ids.forEach((id, at) => {
+      assert.equal(pieces[at], outflows[id], `tappa ${index + 1}: ${id}`);
+    });
+    assert.equal(keep + pieces.reduce((sum, piece) => sum + piece, 0), 100, `tappa ${index + 1}: il binario fa 100`);
+  });
+  // Le quattro pile, nell'ordine del viaggio; con il carrello fanno 100. I due gruppi le sommano.
+  const printed = OUTFLOW_IDS.map(id => Number.parseInt(must(texts[`journey-out-${id}-value`], "cifra della pila"), 10));
+  assert.deepEqual(
+    printed,
+    OUTFLOW_IDS.map(id => outflows[id])
+  );
+  const total = printed.reduce((sum, amount) => sum + amount, 0);
+  assert.equal(total + residual, 100, "le pile e il carrello fanno 100");
+  assert.equal(texts["journey-group-contributions"], `${outflows.employer + outflows.employee}\u00a0€`);
+  assert.equal(texts["journey-group-taxes"], `${outflows.incomeTax + outflows.consumption}\u00a0€`);
+  assert.equal(texts["journey-out-title"], `Dove vanno gli altri ${total}\u00a0euro?`);
+  const largest = Math.max(...printed);
+  assert.equal(texts["journey-out-value"], `${largest}\u00a0€`);
+  assert.equal(texts["journey-out-note"], "ogni 100\u00a0euro spesi dall’azienda.");
+  // Le pile: ognuna ha tante monete quanti i suoi euro stampati; la più grande è la risposta.
   for (const id of OUTFLOW_IDS) {
-    assert.equal(texts[`journey-step-${id}`], `−${outflows[id]}\u00a0€`);
-    assert.equal(widths[`journey-bar-${id}`], `${outflows[id]}%`);
+    assert.equal(heights[`journey-out-${id}`], `calc(${outflows[id]} * var(--coin))`);
+    assert.equal(classes[`journey-out-${id}`], `${outflows[id] === largest ? "coin-stack is-answer" : "coin-stack"} ${outflowTone(id)}`, id);
   }
-  assert.equal(texts["journey-step-goods"], `${residual}\u00a0€`);
-  assert.equal(widths["journey-bar-goods"], `${residual}%`);
-  assert.equal(widths["journey-gap-consumption"], `${residual}%`);
-  // Il caso Eurostat in importi annui, come pubblicati.
+  // Il caso Eurostat in importi annui, come pubblicati, nei dettagli.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
-  assert.equal(texts["journey-pay-value"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);
+  assert.equal(texts["journey-pay-gross"], `${integer.format(earningsFor(item, year).gross)}\u00a0€`);
   assert.doesNotMatch(must(texts["journey-pay-caption"], "didascalia"), /P1_NCH_AW100/);
+  const tenths = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  assert.ok(must(texts["journey-cart-exact"], "senza arrotondare").includes(`${tenths.format((value.goods / value.labourCost) * 100)}\u00a0€`));
   // In inglese le stesse cifre, con la frase tradotta.
   const english = must(journeyTexts(translator(EN), "en-GB", data), "frasi in inglese");
-  assert.match(must(english["journey-lead"], "frase inglese"), new RegExp(`about €${residual} of goods and services`));
+  assert.match(
+    must(english["journey-lead"], "frase inglese"),
+    new RegExp(`${net} reach the payslip and about ${residual} are left in the basket as goods and services\\.$`)
+  );
 });
 
-void test("le tabelle dei dettagli: importi annui, quote con un decimale e cifre del grafico, i tre single e i cinque panieri", async () => {
+// La prima domanda: Azienda, Lordo, Netto, Acquisti. Ogni bottone ha una frase sola con le cifre
+// stampate sul disegno; Netto è la scelta di partenza ed è la frase che il lettore vede; sotto il disegno
+// il caso del modello, con i piccoli trasferimenti del netto. Le cifre vengono dallo snapshot: se cambia
+// il costo del lavoro cambiano le frasi.
+void test("la prima domanda: quattro tappe da scegliere, ognuna con le sue cifre, Netto per primo, e il caso del modello", async () => {
+  const data = await snapshot();
+  const year = data.coverage.latestYear;
+  const pickOf = (texts: Readonly<Record<string, string>>, id: string): string => must(texts[`journey-pick-${id}`], id);
+  const check = (source: EuroJourneySnapshot): void => {
+    const value = must(journey(source, PAGE_CASE, "average", year), "ultimo anno");
+    const { outflows, residual } = roundedJourney(value);
+    const gross = 100 - outflows.employer;
+    const net = gross - outflows.employee - outflows.incomeTax;
+    const texts = must(journeyTexts(translator({}), "it-IT", source), "frasi");
+    assert.deepEqual([...JOURNEY_PICKS], ["company", "gross", "net", "shopping"]);
+    assert.equal(DEFAULT_PICK, "net", "si parte da Netto");
+    assert.equal(
+      pickOf(texts, "company"),
+      `100\u00a0€ è quello che spende l’azienda: lo stipendio lordo più ${outflows.employer}\u00a0€ di contributi che versa lei.`
+    );
+    assert.equal(
+      pickOf(texts, "gross"),
+      `${gross}\u00a0€ è lo stipendio lordo, quello del contratto: i ${outflows.employer}\u00a0€ di contributi dell’azienda non ne fanno parte.`
+    );
+    assert.equal(
+      pickOf(texts, "net"),
+      `${net}\u00a0€ arrivano in busta paga: dal lordo escono ${outflows.employee}\u00a0€ di contributi del dipendente e ${outflows.incomeTax}\u00a0€ di imposta sul reddito.`
+    );
+    assert.equal(
+      pickOf(texts, "shopping"),
+      `Spendendo tutti i ${net}\u00a0€ netti, ${outflows.consumption}\u00a0€ sono IVA e accise dentro i prezzi: restano beni e servizi per circa ${residual}\u00a0€.`
+    );
+    assert.equal(texts["journey-pick-note"], pickOf(texts, "net"), "la frase in vista è quella di Netto");
+    assert.equal(texts["journey-stage-3-value"], `${net}\u00a0€`, "la frase di Netto ha la cifra della sua tappa");
+    const transfers = Math.round((value.transfers / value.labourCost) * 1000) / 10;
+    const note = must(texts["journey-case-note"], "caso");
+    assert.match(
+      note,
+      new RegExp(
+        `^Caso modello Eurostat, ${year}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio\\. Cifre arrotondate all’euro`
+      )
+    );
+    if (transfers > 0) assert.ok(note.includes(`il netto comprende ${String(transfers).replace(".", ",")}\u00a0€ di piccoli trasferimenti`), note);
+    else assert.ok(!note.includes("trasferimenti"), note);
+    const english = must(journeyTexts(translator(EN), "en-GB", source), "inglese");
+    for (const id of JOURNEY_PICKS) assert.notEqual(english[`journey-pick-${id}`], texts[`journey-pick-${id}`], `${id}: tradotta`);
+  };
+  check(data);
+  // Un costo del lavoro più alto con lo stesso lordo: più contributi dell'azienda, frasi diverse.
+  const richer: EuroJourneySnapshot = {
+    ...data,
+    cases: data.cases.map(item =>
+      item.id === PAGE_CASE ? { ...item, years: item.years.map(row => (row.year === year ? { ...row, labourCost: row.labourCost * 1.2 } : row)) } : item
+    )
+  };
+  check(richer);
+  const before = must(journeyTexts(translator({}), "it-IT", data), "prima");
+  const after = must(journeyTexts(translator({}), "it-IT", richer), "dopo");
+  assert.notEqual(before["journey-pick-company"], after["journey-pick-company"], "le cifre seguono lo snapshot");
+});
+
+// La terza domanda: i tre single del modello con le stesse regole della prima, così lo stipendio medio
+// ha la cifra dell'apertura.
+void test("i tre stipendi: ognuno con il carrello arrotondato come nella prima domanda, e il medio è quello dell'apertura", async () => {
+  const data = await snapshot();
+  const year = data.coverage.latestYear;
+  const texts = must(journeyTexts(translator({}), "it-IT", data), "frasi");
+  const widths = must(journeyWidths(data), "larghezze");
+  const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
+  const residuals = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).residual);
+  TABLE_CASE_IDS.forEach((id, index) => {
+    const gross = earningsFor(findCase(data, id), year).gross;
+    assert.equal(texts[`journey-case-${index + 1}-value`], `${must(residuals[index], id)}\u00a0€ su 100`);
+    assert.ok(must(texts[`journey-case-${index + 1}-name`], id).includes(`${integer.format(gross)}\u00a0€ lordi l’anno`), id);
+    assert.equal(widths[`journey-case-${index + 1}-fill`], `${must(residuals[index], id)}%`, `${id}: la barra è lunga quanto la cifra, sulla scala da 0 a 100`);
+  });
+  assert.equal(texts["journey-case-2-value"], `${texts["journey-stage-4-value"] ?? ""} su 100`, "lo stipendio medio ha la cifra della prima domanda");
+  assert.equal(texts["journey-cases-value"], `Da ${residuals[0]} a ${must(residuals.at(-1), "alto")}\u00a0€`);
+  // Le barre sono quote su 100: la nota dice che in euro l'anno lo stipendio alto tiene di più, perché
+  // nessuno legga «meno nel carrello» con un lordo più alto.
+  const perYear = TABLE_CASE_IDS.map(id => must(journey(data, id, "average", year), id).goods);
+  assert.ok(must(perYear.at(-1), "alto") > must(perYear[0], "basso"), "lo stipendio alto tiene più euro l'anno nel carrello");
+  const hundreds = (amount: number): string => `${integer.format(Math.round(amount / 100) * 100)}\u00a0€`;
+  assert.equal(
+    texts["journey-cases-note"],
+    `su 100 euro di costo. In euro l’anno restano circa ${hundreds(must(perYear[0], "basso"))} con lo stipendio basso e ${hundreds(must(perYear.at(-1), "alto"))} con l’alto.`
+  );
+  const taxes = TABLE_CASE_IDS.map(id => roundedJourney(must(journey(data, id, "average", year), id)).outflows.incomeTax);
+  assert.equal(
+    texts["journey-cases-tax"],
+    `Fra i tre casi cambia soprattutto l’imposta sul reddito: ${taxes[0]}\u00a0euro su 100 con lo stipendio basso, ${taxes[1]} con il medio, ${taxes[2]} con l’alto.`
+  );
+});
+
+void test("le tabelle dei dettagli: importi annui, quote con un decimale e cifre del disegno, i tre single e i cinque panieri", async () => {
   const data = await snapshot();
   const tables = must(journeyTables(translator({}), "it-IT", data), "tabelle");
   const rounded = roundedJourney(must(journey(data, PAGE_CASE, "average", data.coverage.latestYear), "ultimo anno"));
@@ -478,25 +612,54 @@ void test("i cinque panieri: lo stesso prelievo prima della spesa, cambia solo I
   assert.equal(journey(data, "average", "fuel", 2004), null);
 });
 
-// Consegna, «Viaggio»: stesso profilo e anno fra i panieri, ordinati; un paniere senza dato è omesso dal grafico e spiegato nella nota.
-void test("le righe dei panieri seguono l'ordine dei valori, e la benzina senza l'anno del Bollettino è omessa dal grafico, non zero", async () => {
+// La quarta domanda: le tasse dentro 100 euro spesi. Prima la media di tutti gli acquisti, poi gli altri
+// dal prezzo con più tasse; un paniere senza dato è omesso dal disegno e detto nei dettagli, mai zero.
+void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più tasse, e la benzina senza l'anno del Bollettino è omessa, non zero", async () => {
   const data = await snapshot();
   const t = translator({});
+  const year = data.coverage.latestYear;
   const texts = must(journeyTexts(t, "it-IT", data), "frasi");
-  const comparison = basketComparison(data, PAGE_CASE, data.coverage.latestYear);
+  const widths = must(journeyWidths(data), "larghezze");
   const tenths = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  comparison.carts.forEach((cart, index) => {
-    assert.equal(texts[`journey-basket-${index + 1}-value`], `${tenths.format(cart.goods)}\u00a0€`);
+  const share = (basket: (typeof BASKET_IDS)[number]): number => must(basketTaxShare(data, basket, year), basket) * 100;
+  const others = BASKET_IDS.filter(basket => basket !== "average").sort((left, right) => share(right) - share(left));
+  const order = ["average" as const, ...others];
+  assert.deepEqual(others, ["fuel", "goods", "bar", "food"], "oggi: benzina, IVA ordinaria, ridotta, minima");
+  order.forEach((basket, index) => {
+    assert.equal(texts[`journey-basket-${index + 1}-value`], `${tenths.format(share(basket))}\u00a0€`, basket);
+    assert.equal(
+      widths[`journey-basket-${index + 1}-fill`],
+      `${Math.round(share(basket) * 10) / 10}%`,
+      `${basket}: la barra è lunga quanto la cifra stampata, sulla scala da 0 a 100`
+    );
   });
-  const withoutFuel: EuroJourneySnapshot = { ...data, fuel: { ...data.fuel, years: data.fuel.years.filter(row => row.year !== data.coverage.latestYear) } };
+  assert.equal(texts["journey-basket-1-name"], "In media, su tutti gli acquisti");
+  assert.equal(texts["journey-baskets-value"], texts["journey-basket-1-value"], "la risposta è la media");
+  assert.equal(texts["journey-baskets-missing"], "");
+  const classes = must(journeyClasses(data), "classi");
+  // La media è la risposta (in primario), gli altri prezzi in grigio.
+  for (let index = 1; index <= BASKET_IDS.length; index += 1)
+    assert.equal(
+      classes[`journey-basket-${index}`],
+      index === 1 ? "scale-bar is-answer tone-2" : "scale-bar tone-2",
+      "le tasse dentro i prezzi nel colore delle imposte, come la loro pila"
+    );
+  // La tabella ha lo stesso ordine del disegno, con quanto resterebbe nel carrello in ogni scenario.
+  const tables = must(journeyTables(t, "it-IT", data), "tabelle");
+  assert.deepEqual(
+    tables.baskets.rows.map(cells => cells[0]),
+    order.map((_basket, index) => texts[`journey-basket-${index + 1}-name`])
+  );
+  const withoutFuel: EuroJourneySnapshot = { ...data, fuel: { ...data.fuel, years: data.fuel.years.filter(row => row.year !== year) } };
   const missing = must(journeyTexts(t, "it-IT", withoutFuel), "frasi senza benzina");
-  const widths = must(journeyWidths(withoutFuel), "larghezze senza benzina");
-  assert.equal(missing["journey-basket-5-name"], "Solo benzina");
+  const missingWidths = must(journeyWidths(withoutFuel), "larghezze senza benzina");
+  assert.equal(missing["journey-basket-2-name"], "Vestiti e telefono", "senza la benzina il secondo blocco è il successivo");
+  assert.equal(missing["journey-basket-5-name"], "");
   assert.equal(missing["journey-basket-5-value"], "");
-  assert.equal(widths["journey-basket-5"], "0%");
-  assert.match(must(journeyClasses(withoutFuel)?.["journey-basket-5-row"], "classe riga"), /is-missing-row/);
-  assert.match(must(missing["journey-baskets-note"], "nota"), /Dato non disponibile per il \d{4}: Solo benzina\./);
-  assert.equal(litreIn(withoutFuel, data.coverage.latestYear), null);
+  assert.equal(missingWidths["journey-basket-5-fill"], "0%");
+  assert.equal(journeyClasses(withoutFuel)?.["journey-basket-5"], "scale-bar is-missing-row");
+  assert.match(must(missing["journey-baskets-missing"], "nota"), /^Dato non disponibile per il \d{4}: Benzina\.$/);
+  assert.equal(litreIn(withoutFuel, year), null);
 });
 
 void test("le aliquote IVA seguono le date di legge, e un anno a cavallo è la media pesata sui giorni", () => {

@@ -352,10 +352,6 @@ export function mountPlayground<SceneId extends string>(ctx: AppContext, options
       stage.querySelectorAll(".stage-echart").forEach(node => {
         if (node instanceof HTMLElement) echartsLibrary()?.getInstanceByDom(node)?.dispose();
       });
-      // La dissolvenza d'ingresso è per il cambio di scena. Un anno o una voce diversi nella stessa
-      // scena riscrivono il palco senza animazione: i grafici non animano i dati.
-      stage.toggleAttribute("data-stage-still", stage.dataset["renderedScene"] === scene.id);
-      stage.dataset["renderedScene"] = scene.id;
       stage.innerHTML = view.stage;
       stageMarkup.set(stage, view.stage);
       scrollChartToLatest(stage);

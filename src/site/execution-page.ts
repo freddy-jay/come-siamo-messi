@@ -1,36 +1,51 @@
-// /previsto-e-speso sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre e barre le scrive
-// scripts/build-leads.ts da src/site/execution-model.ts, e i dettagli si aprono da soli (<details>). Qui
-// resta quello che ha bisogno del browser: il grafico della seconda domanda (autorizzato e pagato anno per
-// anno), le quattro tabelle dei dettagli, gli indirizzi delle pubblicazioni BDAP dell'anno letto e la
-// riscrittura delle frasi dallo snapshot arrivato. Tutte le cifre sono come pubblicate: la pagina non
-// rivaluta.
+// /previsto-e-speso su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, barre,
+// fasce e righe le scrive scripts/build-leads.ts da src/site/execution-model.ts, e i dettagli si aprono
+// da soli (<details>). Qui resta quello che ha bisogno del browser: la linea della seconda domanda (gli
+// euro pagati entro l'anno ogni 100 autorizzati), le quattro tabelle dei dettagli, gli indirizzi delle
+// pubblicazioni BDAP dell'anno letto, i disegni che entrano allo scorrere e la riscrittura delle frasi
+// dallo snapshot arrivato. Tutte le cifre sono come pubblicate: la pagina non rivaluta.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
-import { formatCompactMoney, moneyAxis } from "./app/format.ts";
+import { decimalFormatter, plainAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
 import type { AppContext } from "./context.ts";
-import { executionTables, executionTaxTypesCsv, executionTexts, executionWidths, historySeries, type ExecutionTable } from "./execution-model.ts";
+import {
+  executionClasses,
+  executionTables,
+  executionTaxTypesCsv,
+  executionTexts,
+  executionWidths,
+  historyLowNote,
+  historySeries,
+  unpaidOthers,
+  type ExecutionTable
+} from "./execution-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import { csvDownloadMarkup } from "./csv.ts";
 import type { ExecutionSnapshot, PlaygroundController } from "./types.ts";
 
-// Le scritte e le barre riscritte dallo snapshot arrivato, con le stesse funzioni di
-// scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
-// che dice lo snapshot (SITO-03). Di solito non cambia niente.
+// Le scritte, le larghezze, le altezze e le classi riscritte dallo snapshot arrivato, con le stesse
+// funzioni di scripts/build-leads.ts (SITO-03). Di solito non cambia niente.
 function renderTexts(data: ExecutionSnapshot): void {
-  const texts = executionTexts(t, LOCALE_TAG, data);
-  const widths = executionWidths(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
+  writeLeads({
+    texts: executionTexts(t, LOCALE_TAG, data),
+    widths: executionWidths(data),
+    classes: executionClasses(data)
+  });
+  // L'ultima riga dello scontrino del non pagato somma le categorie più piccole: aprendola si leggono
+  // una per una. La riga per aprirla compare solo quando l'elenco c'è.
+  const target = document.querySelector("[data-exec-others]");
+  const list = target?.querySelector("ul");
+  const others = unpaidOthers(t, LOCALE_TAG, data);
+  if (!(target instanceof HTMLElement) || !(list instanceof HTMLElement) || others === null) return;
+  // Ogni categoria nella misura delle righe sopra, euro ogni 100 autorizzati, e sotto l'importo.
+  list.innerHTML = others
+    .map(item => `<li><span>${escapeHtml(item.name)}</span><b>${escapeHtml(item.figure)}</b><small>${escapeHtml(item.value)}</small></li>`)
+    .join("");
+  target.hidden = others.length < 2;
 }
 
 // Una tabella dei dettagli, come su /europa: la prima colonna nomina la riga, le altre sono le cifre; la
@@ -84,9 +99,9 @@ function renderSources(data: ExecutionSnapshot): void {
   }
 }
 
-// Il grafico della seconda domanda: il pagato in conto competenza è la linea della scheda, l'autorizzazione
-// definitiva il contesto tratteggiato, ognuna con il suo nome in fondo. L'anno scelto si sposta con il
-// tocco o le frecce; la tabella dei valori sta nei dettagli del riquadro (ctx.cardDetails).
+// La linea della seconda domanda: gli euro pagati entro l'anno ogni 100 autorizzati in via definitiva,
+// da zero. L'anno scelto si sposta con il tocco o le frecce; la tabella dei valori sta nei dettagli del
+// riquadro (ctx.cardDetails).
 function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { year: number | null }): void {
   const chart = document.getElementById("execution-history-chart");
   if (!chart) return;
@@ -94,20 +109,22 @@ function renderHistory(ctx: AppContext, data: ExecutionSnapshot, selected: { yea
   const details = panel?.querySelector(":scope > .card-details > .card-details-body");
   if (panel && details instanceof HTMLElement) ctx.cardDetails.set(panel, details);
   const series = historySeries(data);
-  selected.year ??= series.paid.at(-1)?.year ?? null;
-  renderEchartsTimeLine(ctx, chart, series.paid, selected.year, {
+  selected.year ??= series.at(-1)?.year ?? null;
+  renderEchartsTimeLine(ctx, chart, series, selected.year, {
     onSelectYear: year => {
       selected.year = year;
       renderHistory(ctx, data, selected);
     },
-    formatValue: value => formatCompactMoney(value),
-    axis: moneyAxis([...series.paid, ...series.definitive].map(point => point.value)),
-    ariaTitle: t`Spese finali: autorizzazioni definitive e pagamenti in conto competenza, anno per anno`,
-    valueLabel: t`Pagato in conto competenza`,
-    seriesName: t`Pagato in conto competenza`,
-    reference: { name: t`Autorizzato in via definitiva`, points: series.definitive },
+    formatValue: value => t`${decimalFormatter.format(value)}\u00a0€`,
+    axis: plainAxis(t`€`),
+    ariaTitle: t`Spese finali: euro pagati entro l’anno ogni 100 euro autorizzati in via definitiva, anno per anno`,
+    valueLabel: t`Pagati ogni 100 euro autorizzati`,
+    share: true,
+    perHundred: true,
     anatomy: true,
-    zeroBased: true
+    zeroBased: true,
+    // L'anno più basso scritto sulla linea, accanto al suo punto.
+    annotation: historyLowNote(t, LOCALE_TAG, data)
   });
 }
 
@@ -127,7 +144,8 @@ export function createExecutionController(ctx: AppContext, data: ExecutionSnapsh
       renderHistory(ctx, data, selected);
     },
     bind() {
-      // Le righe e i dettagli sono <details>: si aprono da soli.
+      // I dettagli sono <details>: si aprono da soli. I disegni entrano quando arrivano sullo schermo.
+      bindReveals(document);
     }
   };
 }

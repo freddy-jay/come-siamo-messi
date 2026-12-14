@@ -71,7 +71,9 @@ const PAIRS: readonly DeclaredPair[] = [
   { foreground: "--sankey-current", background: "--card", minimum: 3, why: "la corsia della spesa corrente" },
   { foreground: "--sankey-capital", background: "--card", minimum: 3, why: "la corsia della spesa in conto capitale" },
   { foreground: "--sankey-gap", background: "--card", minimum: 3, why: "il nodo «Da finanziare»" },
-  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" }
+  { foreground: "--sankey-surplus", background: "--card", minimum: 3, why: "il nodo dell'avanzo nel sankey" },
+  { foreground: "--group-other", background: "--card", minimum: 3, why: "i gruppi che non sono la risposta su /disuguaglianza, il primo compreso" },
+  { foreground: "--group-other", background: "--surface-soft", minimum: 3, why: "gli stessi gruppi dentro la scheda" }
 ];
 
 const THEMES: readonly ThemeName[] = ["light", "dark"];

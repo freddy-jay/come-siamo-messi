@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=348">
+    <link rel="stylesheet" href="/styles.css?v=348">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/inequality.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,6 +52,7 @@
         <a href="/pensioni">Pensioni</a>
         <a href="/debito-pubblico">Debito pubblico</a>
         <a href="/ricchezza">Ricchezza</a>
+        <a href="/risparmi">Risparmi</a>
         <a href="/regioni">Regioni</a>
         <a href="/europa">Europa</a><a href="/lavoro">Lavoro</a><a href="/crescita">Crescita</a><a href="/pressione-fiscale">Pressione fiscale</a>
         <a href="/redditi">Redditi</a>
@@ -61,34 +62,33 @@
     </header>
 
     <main id="contenuto">
-      <!-- /disuguaglianza sul modello A2 (CLAUDE.md, «Il modello A2»): la domanda, la risposta in una frase,
-           poi quattro domande che si seguono (consegna in docs/design/developer-handoff, «Disuguaglianza»).
-           Frasi, cifre e larghezze delle barre le scrive scripts/build-leads.ts da src/site/inequality-model.ts:
-           la pagina si legge senza JavaScript; i grafici a linee e le tabelle dei dettagli li disegna
+      <!-- /disuguaglianza sul modello A2 (CLAUDE.md, «Il modello A2»), nella direzione di «Il dato parla
+           da sé» (14 dicembre 2026): la domanda, la risposta in una frase, poi quattro domande, ognuna
+           con la sua forma (quadrati che si contano, una linea, fasce in proporzione, 100 quadratini) e
+           una frase sola. Frasi, cifre, larghezze, altezze e classi le scrive scripts/build-leads.ts da
+           src/site/inequality-model.ts: la pagina si legge senza JavaScript; i grafici a linee, le
+           tabelle dei dettagli e l'entrata dei disegni allo scorrimento sono di
            src/site/inequality-page.ts. -->
       <section class="home-hero" id="disuguaglianza">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> Eurostat · indagine EU-SILC, Italia e UE-27</p>
+          <p class="eyebrow"><span></span> Eurostat, l’ufficio statistico europeo</p>
           <h1 id="disuguaglianza-title">Quanto distano i redditi alti da quelli bassi?</h1>
-          <p class="home-lead"><b id="disuguaglianza-intro-answer" data-lead="ineq-lead">Con i redditi del 2024 (indagine 2025), il 20% più ricco delle persone in Italia ha ricevuto in tutto 5,13 volte il reddito del 20% più povero; nell’UE-27 il rapporto è 4,62.</b></p>
-          <p class="home-source">Eurostat, indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT. Il reddito è quello disponibile equivalente: quello che resta alla famiglia dopo imposte e trasferimenti, corretto per quante persone ci vivono e di che età. Ogni indagine misura i redditi dell’anno prima.</p>
+          <p class="home-lead"><b id="disuguaglianza-intro-answer" data-lead="ineq-lead">Nel 2024 in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti 5,13. Nell’Unione europea (UE) 4,62.</b></p>
+          <p class="home-source">Il reddito è quello che resta alle famiglie dopo le tasse, aiuti in denaro compresi.</p>
         </div>
         <article class="analysis-card thread-card" id="distanza" aria-labelledby="disuguaglianza-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="ineq-ratio-label">Reddito del quinto più ricco rispetto al più povero in Italia, indagine 2025 (redditi 2024)</span><b data-lead="ineq-ratio-value">5,13 volte</b><small data-lead="ineq-ratio-note">Nell’UE-27 il rapporto è 4,62. L’Italia è 6ª su 27 paesi UE, dal rapporto più alto: posizione calcolata dal portale.</small></div></div>
-          <p class="card-callout">Il rapporto divide il reddito totale del 20% più ricco per quello del 20% più povero. Confronta due gruppi di persone, non due persone prese a un punto della classifica.</p>
           <div class="chart-panel">
-            <h3 data-lead="ineq-ratio-title">Reddito del quinto più ricco rispetto al più povero, indagine 2025 (redditi 2024)</h3>
-            <ol class="bar-rows answer-bars" aria-label="Reddito del quinto più ricco rispetto al più povero dell’Italia e dell’UE-27 nella stessa indagine, su una scala che parte da zero">
-              <li class="bar-row bar-row-static"><span class="bar-row-name">Italia</span><span class="bar-row-figure" data-lead="ineq-ratio-it-value">5,13</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-ratio-it" style="width:64.1%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name">UE-27</span><span class="bar-row-figure" data-lead="ineq-ratio-eu-value">4,62</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-aggregate" data-lead-width="ineq-ratio-eu" style="width:57.8%"></span></span></li>
-            </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Rapporto fra i redditi dei due gruppi (volte)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-ratio-scale-high">8</span></p></div>
+            <p class="unit-key">Un quadrato: un euro di reddito.</p>
+            <div class="ratio-pairs"><ol class="ratio-blocks is-paired" data-reveal aria-label="Per ogni euro di reddito del 20% più povero delle persone, quanti euro riceve il 20% più ricco: Italia e Unione europea nello stesso anno, un quadrato per ogni euro">
+              <li class="ratio-key" aria-hidden="true"><span class="ratio-key-base">20% più povero</span><span data-lead-width="ineq-ratio-it" style="width:73.3%">20% più ricco</span></li>
+              <li class="ratio-block is-answer"><p class="ratio-name">Italia</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base tone-soft"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-it" style="width:73.3%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">1 €</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-it" style="width:73.3%"><b class="ratio-count" data-lead="ineq-ratio-it-value">5,13 €</b></span></span></li>
+              <li class="ratio-block is-context"><p class="ratio-name">UE</p><span class="ratio-track is-base" aria-hidden="true"><span class="ratio-fill is-base"></span></span><span class="ratio-track" aria-hidden="true"><span class="ratio-fill" data-lead-width="ineq-ratio-eu" style="width:66%"></span></span><span class="ratio-sum is-base"><span class="ratio-brace"><b class="ratio-count">1 €</b></span></span><span class="ratio-sum"><span class="ratio-brace" data-lead-width="ineq-ratio-eu" style="width:66%"><b class="ratio-count" data-lead="ineq-ratio-eu-value">4,62 €</b></span></span></li>
+            </ol></div>
           </div>
-          <p class="card-caption">Le barre partono da zero, con la stessa scala per le due righe; la scala contiene anche il rapporto più alto fra i 27 paesi. L’UE-27, a righe, è un aggregato dei 27 paesi. Rapporti pubblicati da Eurostat; la posizione dell’Italia è un calcolo del portale: prima vuol dire rapporto più alto, non peggiore.</p>
           <details class="card-details">
             <summary>Dettagli, metodo e fonte</summary>
-            <div class="card-details-body"><p>Eurostat, ilc_di11: rapporto fra il reddito disponibile equivalente complessivo del 20% delle persone con i redditi più alti e quello del 20% con i redditi più bassi (età TOTAL, sesso T). Eurostat lo calcola sui valori non arrotondati e lo pubblica con due decimali. Il portale prende l’ultima indagine che hanno tutti i 27 paesi e l’UE-27 e li mette in fila dal rapporto più alto; a pari valore la stessa posizione. L’UE-27 è il valore europeo pubblicato da Eurostat, non la media dei paesi. Il reddito disponibile equivalente non coincide con il reddito dichiarato al fisco né con lo stipendio netto.</p><div data-inequality-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm" target="_blank" rel="noreferrer">Definizione ufficiale dell’indicatore&nbsp;↗</a></p></div>
+            <div class="card-details-body"><p>Eurostat, ilc_di11 (rapporto S80/S20): rapporto fra il reddito disponibile equivalente complessivo del 20% delle persone con i redditi più alti e quello del 20% con i redditi più bassi (età TOTAL, sesso T). Confronta due gruppi di persone, non due persone prese a un punto della classifica. Eurostat lo calcola sui valori non arrotondati e lo pubblica con due decimali: il portale lo dice in euro per ogni euro del gruppo più povero. I dati vengono dall’indagine europea sul reddito e le condizioni di vita (EU-SILC), che per l’Italia conduce ISTAT: ogni indagine misura i redditi dell’anno prima, e la pagina dice l’anno dei redditi; l’indagine è quella dell’anno dopo. Il portale prende l’ultima indagine che hanno tutti i 27 paesi e l’UE-27. L’UE-27, che la pagina chiama UE, è il valore europeo pubblicato da Eurostat, non la media dei paesi.</p><p data-lead="ineq-ratio-rank">L’Italia è 6ª su 27 paesi UE, dal rapporto più alto: posizione calcolata dal portale. Prima vuol dire rapporto più alto, non peggiore.</p><p>Il reddito disponibile equivalente è quello che resta alla famiglia dopo imposte e trasferimenti, corretto per quante persone ci vivono e di che età: non coincide con il reddito dichiarato al fisco né con lo stipendio netto. L’ultimo quadrato di ogni fila è tagliato al decimale; la fila ha posto per sette quadrati.</p><div data-inequality-table="countries"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/cache/metadata/en/sdg_10_41_esmsip2.htm" target="_blank" rel="noreferrer">Definizione ufficiale dell’indicatore&nbsp;↗</a></p></div>
           </details>
         </article>
       </section>
@@ -98,30 +98,18 @@
           <p class="thread-question">Domanda 2 di 4</p>
           <h2 id="storia-title">Questa distanza si sta riducendo?</h2>
           <article class="analysis-card step-card" aria-labelledby="storia-title">
-            <div class="playground-answer"><div><span data-lead="ineq-history-label">Media stimata del quinto più povero, euro correnti, redditi 2013 e 2024</span><b data-lead="ineq-history-value">6.091 → 9.379 €</b><small data-lead="ineq-history-note">Dall’indagine 2014 a quella 2025 il rapporto fra i due quinti è sceso da 5,78 a 5,13. Nello stesso periodo la media stimata del quinto più povero è salita del 54%; quella del più ricco è salita del 37%, da 35.201 a 48.396 €. Nella prima indagine EU-SILC, nel 2004, il rapporto era 5,62.</small></div></div>
-            <p class="card-callout" data-lead="ineq-history-callout">Le medie sono stime del portale: usano le quote arrotondate di Eurostat, quindi sono approssimate. Sono euro correnti, non corretti per l’inflazione: un aumento non significa per forza poter comprare di più. Formula e dati nei dettagli.</p>
-            <div class="chart-panels">
-              <div class="chart-panel" aria-busy="true">
-                <h3>Reddito del quinto più ricco rispetto al più povero, per anno d’indagine</h3>
-                <div class="stage-echart chart-panel-chart" id="inequality-ratio-chart" role="img" aria-label="Reddito del quinto più ricco rispetto al più povero dell’Italia dal 2004 e dell’UE-27 dal 2010, per anno d’indagine. I valori sono nella tabella sotto il grafico."></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body" data-inequality-table="ratio"></div>
-                </details>
-              </div>
-              <div class="chart-panel" aria-busy="true">
-                <h3>Media stimata per quinto, euro correnti, per anno del reddito</h3>
-                <div class="stage-echart chart-panel-chart" id="inequality-estimates-chart" role="img" aria-label="Media stimata dal portale del reddito disponibile equivalente del quinto più povero e del quinto più ricco in Italia, in euro correnti, per anno del reddito. I valori sono nella tabella sotto il grafico."></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body" data-inequality-table="estimates"></div>
-                </details>
-              </div>
+            <div class="playground-answer"><div><span data-lead="ineq-history-label">In Italia, nel 2003 e nel 2024</span><b data-lead="ineq-history-value">Da 5,62 a 5,13 €</b><small data-lead="ineq-history-note">In mezzo è salita e scesa: il valore più alto è 6,27 €, nel 2015.</small></div></div>
+            <div class="chart-panel" aria-busy="true">
+              <h3>Quanti euro riceve il 20% più ricco per ogni euro del 20% più povero</h3>
+              <div class="stage-echart chart-panel-chart" id="inequality-ratio-chart" data-reveal role="img" aria-label="Euro di reddito del 20% più ricco per ogni euro del 20% più povero, in Italia e nell’Unione europea, per anno del reddito, su una scala che parte da zero. I valori sono nella tabella dei dettagli."></div>
             </div>
-            <p class="card-caption">Due grafici, due scale: uno mostra il rapporto pubblicato da Eurostat, l’altro le medie stimate dal portale. Dove manca un dato la linea non c’è, perché un dato mancante non è uno zero. I grafici descrivono i valori, non le loro cause.</p>
+            <details class="card-details">
+              <summary>I valori, anno per anno</summary>
+              <div class="card-details-body" data-inequality-table="ratio"></div>
+            </details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, ilc_di11 (rapporto S80/S20), ilc_di03 (reddito disponibile equivalente medio dell’Italia, età TOTAL, sesso T, MEAN_EI, in euro) e ilc_di01 (quota del reddito del quinto più povero, QU1, e del più ricco, QU5, SHARE). Il portale stima la media di un quinto come media nazionale × 5 × quota ÷ 100: le quote sono pubblicate con un decimale, quindi le stime sono approssimate e non sono il reddito più basso o più alto di nessuno. La risposta confronta l’ultima indagine con quella di undici anni prima; i grafici mostrano tutta la serie EU-SILC, dalla prima indagine del 2004. Ogni indagine misura i redditi dell’anno prima: per questo il secondo grafico va per anno del reddito. Euro correnti, non rivalutati.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di03&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, ilc_di11 (rapporto S80/S20), per anno del reddito: l’indagine è quella dell’anno dopo, e la tabella dice tutti e due gli anni. La risposta confronta la prima indagine EU-SILC dell’Italia con l’ultima. Il valore della prima indagine porta la nota (b) di Eurostat, interruzione di serie rispetto all’indagine precedente, che il portale non mostra. Dove manca un dato la linea non c’è: un dato mancante non è uno zero. L’UE-27 ha la serie dall’indagine 2010. Le note di Eurostat, (b) interruzione di serie ed (e) stimato, sono nella tabella. Il grafico descrive i valori, non le loro cause.</p><p>Nella tabella qui sotto ci sono anche le medie del reddito dei due quinti estremi: sono stime del portale, media nazionale (ilc_di03, MEAN_EI, in euro) × 5 × quota del quinto (ilc_di01) ÷ 100: le quote sono pubblicate con un decimale, quindi le stime sono approssimate e non sono il reddito più basso o più alto di nessuno. Sono euro correnti, non corretti per l’inflazione: un aumento non significa per forza poter comprare di più.</p><div data-inequality-table="estimates"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di11/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di11&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di03&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -129,24 +117,20 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="quinti-title">Come si dividono 100 euro di reddito?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="quinti-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">Al quinto più ricco, ogni 100 € di reddito, indagine 2025 (redditi 2024)</span><b data-lead="ineq-shares-value">38,7 €</b><small data-lead="ineq-shares-note">Al quinto più povero 7,5 €. Ogni quinto è un quinto delle persone, ordinate per reddito; le cinque quote pubblicate sommano 100,0.</small></div></div>
-            <p class="card-callout">Immagina tutto il reddito del paese come 100 euro. Ogni riga mostra quanto ne riceve un gruppo del 20% delle persone. Non sono 100 euro a testa né uno stipendio.</p></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="ineq-shares-label">In Italia nel 2024, alle 20 persone più ricche su 100</span><b data-lead="ineq-shares-value">38,7 €</b><small data-lead="ineq-shares-note">ogni 100 euro di reddito.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3 data-lead="ineq-shares-title">Su 100 € di reddito disponibile equivalente, indagine 2025 (redditi 2024)</h3>
-              <ol class="bar-rows answer-bars composition-bars" aria-label="Quota del reddito disponibile equivalente di ognuno dei cinque quinti della popolazione italiana, in euro su 100, su una scala che parte da zero">
-                <li class="bar-row bar-row-static composition-total"><span class="bar-row-name">Totale del reddito disponibile equivalente</span><span class="bar-row-figure">100&nbsp;€</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-share-total" style="width:100%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Quinto più povero</span><span class="bar-row-figure" data-lead="ineq-share-1-value">7,5 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-1-offset" style="width:92.5%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-1" style="width:7.5%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">2° quinto</span><span class="bar-row-figure" data-lead="ineq-share-2-value">13,2 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-2-offset" style="width:79.3%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-2" style="width:13.2%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">3° quinto</span><span class="bar-row-figure" data-lead="ineq-share-3-value">17,7 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-3-offset" style="width:61.6%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-3" style="width:17.7%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">4° quinto</span><span class="bar-row-figure" data-lead="ineq-share-4-value">22,9 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-4-offset" style="width:38.7%"></span><span class="bar-row-bar is-context" data-lead-width="ineq-share-4" style="width:22.9%"></span></span></li>
-                <li class="bar-row bar-row-static"><span class="bar-row-name">Quinto più ricco</span><span class="bar-row-figure" data-lead="ineq-share-5-value">38,7 €</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="ineq-share-5-offset" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="ineq-share-5" style="width:38.7%"></span></span></li>
+              <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di reddito.</p>
+              <ol class="coin-stacks is-five has-who" data-reveal aria-label="100 euro di reddito divisi fra cinque gruppi uguali di persone in Italia, dalle 20 più povere alle 20 più ricche: cinque pile di monete, ognuna alta quanto la parte del gruppo">
+                <li data-lead-class="ineq-pile-1" class="coin-stack"><b class="coin-count" data-lead="ineq-share-1-value">7,5 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-1" style="height:calc(7.5 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-1-name">Le 20 più povere</span></li>
+                <li data-lead-class="ineq-pile-2" class="coin-stack"><b class="coin-count" data-lead="ineq-share-2-value">13,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-2" style="height:calc(13.2 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-2-name">Sotto la metà</span></li>
+                <li data-lead-class="ineq-pile-3" class="coin-stack"><b class="coin-count" data-lead="ineq-share-3-value">17,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-3" style="height:calc(17.7 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-3-name">A metà</span></li>
+                <li data-lead-class="ineq-pile-4" class="coin-stack"><b class="coin-count" data-lead="ineq-share-4-value">22,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-4" style="height:calc(22.9 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-4-name">Sopra la metà</span></li>
+                <li data-lead-class="ineq-pile-5" class="coin-stack is-answer"><b class="coin-count" data-lead="ineq-share-5-value">38,7 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="ineq-pile-5" style="height:calc(38.7 * var(--coin))"></span><span class="coin-who" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="ineq-share-5-name">Le 20 più ricche</span></li>
               </ol>
-              <div class="chart-scale"><p class="chart-axis-title">Euro su 100 di reddito equivalente</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-shares-scale-high">100 €</span></p></div>
-            </div>
-            <p class="card-caption">Quote pubblicate da Eurostat, una per quinto, con un decimale. Il rapporto fra i due quinti della prima domanda è calcolato sui valori non arrotondati: dividere la quota del quinto più ricco per quella del più povero non lo ritrova esattamente. Il totale resta 100 euro; le cinque parti mantengono le quote pubblicate, anche quando la loro somma si scosta da 100 per gli arrotondamenti.</p></div>
+            </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, ilc_di01: quota del reddito disponibile equivalente totale (SHARE) di ognuno dei cinque quinti (QU1…QU5), Italia. Eurostat ordina le persone per reddito disponibile equivalente e le divide in cinque gruppi della stessa grandezza: il quinto più povero è il 20% con i redditi più bassi. Le quote sommano 100 a meno degli arrotondamenti.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p data-lead="ineq-shares-rounding">Le quote sono pubblicate con un decimale: 38,7 diviso 7,5 fa 5,16, non il 5,13 della prima domanda, che Eurostat calcola sui redditi non arrotondati.</p><p>Eurostat, ilc_di01: quota del reddito disponibile equivalente totale (SHARE) di ognuno dei cinque quinti (QU1…QU5), Italia. Eurostat ordina le persone per reddito disponibile equivalente e le divide in cinque gruppi della stessa grandezza: il quinto più povero è il 20% con i redditi più bassi. Nel disegno ogni gruppo sono 20 figure, una per persona, in quattro righe da cinque, e sopra ha la sua pila di monete; nella tabella ci sono i nomi di Eurostat. Non sono 100 euro a testa né uno stipendio: è tutto il reddito del paese detto come 100 euro.</p><p>Le quote sono pubblicate con un decimale e sommano 100 a meno degli arrotondamenti; le pile hanno tante monete quante dice la quota pubblicata, tutte dello stesso spessore. Il rapporto fra i due gruppi estremi della prima domanda è calcolato da Eurostat sui valori non arrotondati: dividere la quota del 20% più ricco per quella del più povero non lo ritrova esattamente.</p><div data-inequality-table="shares"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_di01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_di01&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -154,32 +138,37 @@
           <p class="thread-question">Domanda 4 di 4</p>
           <h2 id="poverta-title">Quanti sono a rischio di povertà?</h2>
           <article class="analysis-card step-card" aria-labelledby="poverta-title">
-            <div class="playground-answer"><div><span data-lead="ineq-poverty-label">Persone a rischio di povertà in Italia, indagine 2025 (redditi 2024)</span><b data-lead="ineq-poverty-value">18,6%</b><small data-lead="ineq-poverty-note">Hanno un reddito sotto la soglia del proprio paese. Il confronto con l’UE usa la stessa indagine.</small></div></div>
-            <p class="card-callout">Ogni paese ha la sua soglia: il 60% del reddito <a class="term-link" href="/vocabolario#mediana">mediano</a>, quello di chi sta a metà classifica. Misura un reddito basso rispetto agli altri, non la povertà assoluta né tutte le condizioni di vita.</p>
-            <div class="chart-panel"><h3 data-lead="ineq-poverty-title">Quante persone sono sotto la soglia? indagine 2025 (redditi 2024)</h3><ol class="bar-rows answer-bars"><li class="bar-row bar-row-static"><span class="bar-row-name">Italia</span><span class="bar-row-figure" data-lead="ineq-poverty-it-value">18,6%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-answer" data-lead-width="ineq-poverty-it" style="width:93%"></span></span></li><li class="bar-row bar-row-static"><span class="bar-row-name">UE-27</span><span class="bar-row-figure" data-lead="ineq-poverty-eu-value">16,3%</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="ineq-poverty-eu" style="width:81.5%"></span></span></li></ol><div class="chart-scale"><p class="chart-axis-title">Persone sotto la soglia (% della popolazione)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="ineq-poverty-scale-high">20,0%</span></p></div></div>
-            <div class="chart-panel"><h3>Che cosa significa “sotto la soglia”?</h3><p data-lead="ineq-threshold-year">Soglie italiane sui redditi 2024, indagine 2025</p><p data-lead="ineq-threshold-example">Per una persona sola: 13.237 € l’anno.</p><p data-lead="ineq-threshold-family">Per due adulti con due figli sotto i 14 anni: 27.798 € l’anno per tutta la famiglia.</p><p class="card-caption">Si considera il reddito disponibile della famiglia: dopo le imposte e compresi gli aiuti in denaro. La soglia cambia con il numero e l’età dei familiari.</p></div>
-            <details class="card-details" id="poverty-history"><summary>Come sono cambiati nel tempo?</summary><div class="card-details-body">            <div class="chart-panels">
-              <div class="chart-panel" aria-busy="true">
-                <h3>Come cambia la quota di persone a rischio di povertà</h3>
-                <div class="stage-echart chart-panel-chart" id="inequality-poverty-chart" role="img" aria-label="Quota di persone a rischio di povertà in Italia dal 2004 e nell’UE-27 dal 2013, per anno d’indagine. I valori sono nella tabella sotto il grafico."></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body" data-inequality-table="poverty"></div>
-                </details>
-              </div>
-              <div class="chart-panel" aria-busy="true">
-                <h3>Come cambia la soglia in euro per una persona sola</h3>
-                <div class="stage-echart chart-panel-chart" id="inequality-threshold-chart" role="img" aria-label="Soglia di rischio di povertà per una persona sola in Italia, in euro l’anno, per anno d’indagine. I valori, anche per due adulti con due figli, sono nella tabella sotto il grafico."></div>
-                <details class="card-details">
-                  <summary>I valori, anno per anno</summary>
-                  <div class="card-details-body" data-inequality-table="threshold"></div>
-                </details>
-              </div>
+            <div class="playground-answer"><div><span data-lead="ineq-poverty-label">Su 100 persone in Italia nel 2024, a rischio di povertà</span><b data-lead="ineq-poverty-value">18,6</b><small data-lead="ineq-poverty-note">Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di 13.237 € l’anno.</small></div></div>
+            <div class="chart-panel">
+              <p class="unit-key">100 quadratini: 100 persone. Quelli pieni: le persone a rischio di povertà.</p>
+              <ol class="unit-blocks" data-reveal aria-label="Persone a rischio di povertà su 100, in Italia e nell’Unione europea nello stesso anno">
+              <li class="unit-block is-answer"><p class="unit-head"><span class="unit-name">Italia</span> <span class="unit-count" data-lead="ineq-poverty-it-value">18,6 su 100</span> <small class="unit-gap" data-lead="ineq-poverty-gap">2,3 su 100 in più dell’UE</small></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-it-row-1" style="width:20%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-it-row-2" style="width:20%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-it-row-3" style="width:20%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-it-row-4" style="width:16%"></span></span></span></li>
+              <li class="unit-block is-context"><p class="unit-head"><span class="unit-name">UE</span> <span class="unit-count" data-lead="ineq-poverty-eu-value">16,3 su 100</span></p><span class="unit-grid" aria-hidden="true"><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-eu-row-1" style="width:16%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-eu-row-2" style="width:16%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-eu-row-3" style="width:16%"></span></span><span class="unit-row"><span class="unit-fill" data-lead-width="ineq-poverty-eu-row-4" style="width:16%"></span></span></span></li>
+              </ol>
             </div>
-<p class="card-caption">La soglia è in euro dell’anno, senza correzione per l’inflazione. Se sale, non significa che più persone siano a rischio di povertà.</p></div></details>
+            <details class="card-details" id="poverty-history"><summary>Come sono cambiati nel tempo?</summary><div class="card-details-body">
+              <div class="chart-panels">
+                <div class="chart-panel" aria-busy="true">
+                  <h3>Come cambia la quota di persone a rischio di povertà</h3>
+                  <div class="stage-echart chart-panel-chart" id="inequality-poverty-chart" role="img" aria-label="Quota di persone a rischio di povertà in Italia e nell’Unione europea, per anno del reddito, su una scala che parte da zero. I valori sono nella tabella sotto il grafico."></div>
+                  <details class="card-details">
+                    <summary>I valori, anno per anno</summary>
+                    <div class="card-details-body" data-inequality-table="poverty"></div>
+                  </details>
+                </div>
+                <div class="chart-panel" aria-busy="true">
+                  <h3>Come cambia la soglia in euro per una persona sola</h3>
+                  <div class="stage-echart chart-panel-chart" id="inequality-threshold-chart" role="img" aria-label="Soglia di rischio di povertà per una persona sola in Italia, in euro l’anno, per anno del reddito. I valori, anche per due adulti con due figli, sono nella tabella sotto il grafico."></div>
+                  <details class="card-details">
+                    <summary>I valori, anno per anno</summary>
+                    <div class="card-details-body" data-inequality-table="threshold"></div>
+                  </details>
+                </div>
+              </div>
+              <p>La soglia è in euro dell’anno, senza correzione per l’inflazione. Se sale, non significa che più persone siano a rischio di povertà.</p></div></details>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, ilc_li02: quota di persone con un reddito disponibile equivalente sotto il 60% della mediana nazionale, dopo i trasferimenti sociali (B_60, età TOTAL, sesso T). È una quota, non un conteggio di persone, e la soglia è diversa in ogni paese. Eurostat, ilc_li01: la stessa soglia in euro l’anno, per una persona sola (A1) e per due adulti con due figli sotto i 14 anni (A2_CH2_LT14). L’Italia ha la serie EU-SILC dal 2004, l’UE-27 dal 2013. La soglia segue l’anno d’indagine e i redditi dell’anno prima.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li02/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li02&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li01&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, ilc_li02: quota di persone con un reddito disponibile equivalente sotto il 60% della <a class="term-link" href="/vocabolario#mediana">mediana</a> nazionale, il reddito di chi sta a metà classifica, dopo i trasferimenti sociali (B_60, età TOTAL, sesso T). Ogni paese ha la sua soglia: misura un reddito basso rispetto agli altri, non la povertà assoluta né tutte le condizioni di vita. È una quota, non un conteggio di persone. I quadratini pieni sono la quota arrotondata all’unità: un calcolo del portale. La differenza fra Italia e UE scritta accanto ai quadratini è un calcolo del portale sulle due quote pubblicate.</p><p data-lead="ineq-threshold-family">Soglie italiane sui redditi 2024 (indagine 2025): 13.237 € l’anno per una persona sola, 27.798 € per due adulti con due figli sotto i 14 anni, per tutta la famiglia.</p><p>Eurostat, ilc_li01: la stessa soglia in euro l’anno, per una persona sola (A1) e per due adulti con due figli sotto i 14 anni (A2_CH2_LT14). Si considera il reddito disponibile della famiglia: dopo le imposte e compresi gli aiuti in denaro. La soglia cambia con il numero e l’età dei familiari. L’Italia ha la serie EU-SILC dal 2004, l’UE-27 dal 2013. L’anno della pagina è quello dei redditi; l’indagine è quella dell’anno dopo.</p><p><a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li02/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li02&nbsp;↗</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_li01/default/table" target="_blank" rel="noreferrer">Eurostat, ilc_li01&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -218,6 +207,7 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/come-va-model.js",
         "/context.js",
         "/echarts.js",
@@ -225,13 +215,17 @@
         "/europe-model.js",
         "/inequality-model.js",
         "/inequality-page.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/reveal.js",
         "/text.js",
         "/theme.js",
-        "/types.js"
+        "/treemap.js",
+        "/types.js",
+        "/unit-grid.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=348" }));
     </script>
     <!-- caricatore:fine -->
   </body>

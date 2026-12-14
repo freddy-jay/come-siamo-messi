@@ -25,6 +25,12 @@ void test("la mappa copre ogni pagina di dati e gli snapshot che carica", () => 
   for (const page of SOURCE_PAGES) {
     const entry = MAIN_PAGES.find(([id]) => id === page.page)?.[1];
     assert.ok(entry, page.page);
+    // Una pagina tutta statica (/risparmi) non chiede snapshot nel browser: li legge solo
+    // scripts/build-leads.ts. Deve comunque dichiarare da quali file vengono i suoi numeri.
+    if (entry.data.length === 0 && entry.modules.length === 0) {
+      assert.ok(page.uses.length > 0, `${page.href}: una pagina statica dichiara lo stesso i file da cui vengono i numeri`);
+      continue;
+    }
     assert.deepEqual(new Set(page.uses.map(use => `/data/${use.file}`)), new Set(entry.data.map(path => startPath(path, "it"))), page.href);
   }
   assert.deepEqual(sourcesCounts(t, sourceRows(t, data)), { pages: SOURCE_PAGES.length, sources: 7 });

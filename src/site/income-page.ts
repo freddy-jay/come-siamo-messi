@@ -1,8 +1,9 @@
-// /redditi sul modello A2. Quasi tutto è già nell'HTML: frasi, cifre, barre e intervalli per età le
-// scrive scripts/build-leads.ts da src/site/income-model.ts, e le righe che si aprono sono <details>.
-// Qui resta quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le
-// quattro tabelle dei dettagli e la ricerca della classe. Conteggi e ammontari sono del MEF; fasce,
-// quote, classi dei quantili e medie sono calcoli del portale, e la pagina lo dice dove li mostra.
+// /redditi sul modello A2, su «Il dato parla da sé». Quasi tutto è già nell'HTML: frasi, cifre, fasce in
+// proporzione e quadratini per età li scrive scripts/build-leads.ts da src/site/income-model.ts. Qui
+// resta quello che ha bisogno del browser: la riscrittura delle frasi dallo snapshot arrivato, le
+// quattro tabelle dei dettagli, l'entrata dei disegni allo scorrimento e la ricerca della classe.
+// Conteggi e ammontari sono del MEF; fasce, quote, classi dei quantili e medie sono calcoli del
+// portale, e la pagina lo dice dove li mostra.
 //
 // La ricerca non stima una posizione dentro la classe né un percentile: dice la classe ufficiale, la
 // fascia della prima domanda, quanti contribuenti ha la classe e il suo reddito medio. L'importo scritto
@@ -10,8 +11,11 @@
 
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { bindScrollEdge } from "./chart-frame.ts";
+import { classPositionMarkup } from "./class-position.ts";
 import { parseIncomeInput } from "./income-classes.ts";
 import { incomeClasses, incomeTables, incomeTexts, incomeWidths, placementText, type IncomeTable } from "./income-model.ts";
+import { writeLeads } from "./lead-writer.ts";
+import { bindReveals } from "./reveal.ts";
 import { escapeHtml } from "./text.ts";
 import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
 
@@ -19,24 +23,7 @@ import type { IncomeSnapshot, PlaygroundController } from "./types.ts";
 // scripts/build-leads.ts: se l'HTML è indietro rispetto ai dati, a dati arrivati la pagina dice quello
 // che dice lo snapshot (SITO-03). Di solito non cambia niente.
 function renderTexts(data: IncomeSnapshot): void {
-  const texts = incomeTexts(t, LOCALE_TAG, data);
-  const widths = incomeWidths(data);
-  const classes = incomeClasses(data);
-  for (const node of document.querySelectorAll("main [data-lead]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const text = texts?.[node.dataset["lead"] ?? ""];
-    if (text !== undefined && node.textContent !== text) node.textContent = text;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-width]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const width = widths?.[node.dataset["leadWidth"] ?? ""];
-    if (width !== undefined) node.style.width = width;
-  }
-  for (const node of document.querySelectorAll("main [data-lead-class]")) {
-    if (!(node instanceof HTMLElement)) continue;
-    const name = classes?.[node.dataset["leadClass"] ?? ""];
-    if (name !== undefined && node.className !== name) node.className = name;
-  }
+  writeLeads({ texts: incomeTexts(t, LOCALE_TAG, data), widths: incomeWidths(data), classes: incomeClasses(data) });
 }
 
 // Una tabella dei dettagli: la prima colonna nomina la riga, le altre sono le cifre. La didascalia sta
@@ -82,14 +69,33 @@ function bindSearch(data: IncomeSnapshot): void {
     input.setAttribute("aria-invalid", String(parsed.kind === "invalid"));
     switch (parsed.kind) {
       case "empty":
-        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi un reddito annuo, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
-        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.`)}</p>`;
+        output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(
+          parsed.reason === "cents"
+            ? t`Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.`
+            : t`Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.`
+        )}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
-        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines">${result.lines
+        // La classe come intervallo di euro (il limite di sinistra escluso, quello di destra incluso) e poi
+        // come tratto fra 100 contribuenti in ordine di reddito, dentro la fascia della prima domanda.
+        const limits =
+          result.limits === null
+            ? ""
+            : `<p class="class-range"><i aria-hidden="true"></i><span>${escapeHtml(result.limits[0])}</span><span>${escapeHtml(result.limits[1])}</span></p>`;
+        const position =
+          result.position === null
+            ? ""
+            : classPositionMarkup(t, LOCALE_TAG, result.position, {
+                title: t`100 contribuenti, dal reddito dichiarato più basso al più alto`,
+                band: result.band,
+                official: result.official,
+                description: result.description
+              });
+        output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p>${limits}${position}<ul class="income-search-lines">${result.lines
           .map(line => `<li>${escapeHtml(line)}</li>`)
           .join("")}</ul>`;
         return;
@@ -130,6 +136,8 @@ export function createIncomeController(data: IncomeSnapshot): PlaygroundControll
     },
     bind() {
       if (searchBound) return;
+      // I disegni entrano quando arrivano sullo schermo, una volta sola.
+      bindReveals(document);
       bindSearch(data);
       searchBound = true;
     }

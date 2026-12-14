@@ -429,7 +429,7 @@ const debtNote = ((): ExpectedNote => {
   const step = largestJump(values);
   const year = step === null ? undefined : years[step.index];
   if (step === null || year === undefined) throw new E2EError("debt.json non ha due anni consecutivi con la quota sul PIL");
-  return { year, text: `${year}: ${sign(step.change)}${italian(Math.abs(Math.round(step.change * 10) / 10), 1)} punti in un anno` };
+  return { year, text: `${year}: ${sign(step.change)}${italian(Math.abs(Math.round(step.change * 10) / 10), 1)} € in un anno` };
 })();
 
 // Una nota in italiano sta nel testo uguale all'atteso; in inglese si controlla la forma e l'anno (le parole sono tradotte).

@@ -48,14 +48,17 @@ problem is on `main` already: say so, do not blame the PR).
   «Dettagli, metodo e fonte»; when a card gains a second callout; when a data page goes above
   about 200 words of visible prose without the reason in the PR body. A caveat that prevents a
   false reading is never the thing to cut.
-- **The chart form fits the data.** A third bar chart in a row, parts of a total drawn as
-  slivers, territories without a map, one small card per period where a line with periods
-  would do: ask for the form in the table of `telling-with-data`, or for the reason in the PR
-  body.
-- **Motion explains and never excludes** (skill `animating-the-site`). **Important**: an
-  animation without its `prefers-reduced-motion` rule, content that is invisible until a script
-  runs, animated layout properties (width, height, margin, top, left), a figure that counts up
-  through false values, anything that blocks scrolling or tapping. **Nit**: `transition: all`,
+- **The chart form fits the data.** One chart form per question, picked from the table of
+  `telling-with-data` (two values on one zero scale, a part of 100 with the rest hatched, parts
+  of a total as coins, people or a receipt, ranked columns, a line from zero). **Important**: a
+  new or changed drawing with no blind reading by seven readers who did not get `CLAUDE.md` or
+  `AGENTS.md`, or a reading that failed and was answered with more text instead of a new form;
+  a callout or caption added under a drawing.
+- **Motion never hides data** (skill `animating-the-site`). **Important**: a drawing clipped,
+  transparent or shortened until it scrolls in or until a script runs, an animation without its
+  `prefers-reduced-motion` rule, animated layout properties (width, height, margin, top, left),
+  a figure that counts up through false values, motion on data other than the brief accent on
+  the answer mark, anything that blocks scrolling or tapping. **Nit**: `transition: all`,
   `ease-in`, a UI duration over 300 ms, a replay on every scroll past.
 - **Long comparisons and cut axes.** A headline that compares euros across more than five
   years leads with the revalued or relative figure and gives the nominal one second; a line

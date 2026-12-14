@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=303">
-    <link rel="stylesheet" href="/styles.css?v=303">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=348">
+    <link rel="stylesheet" href="/styles.css?v=348">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/state-account.json" as="fetch" crossorigin>
     <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
@@ -55,6 +55,7 @@
         <a href="/en/pensioni">Pensions</a>
         <a href="/en/debito-pubblico">Public debt</a>
         <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/risparmi">Savings</a>
         <a href="/en/regioni">Regions</a>
         <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
         <a href="/en/redditi">Income</a>
@@ -69,25 +70,74 @@
            scripts/build-leads.ts da src/site/home-model.ts: la pagina si legge senza JavaScript. -->
       <section class="home-hero" id="conti">
         <div class="home-hero-copy">
-          <p class="eyebrow"><span></span> The State budget</p>
           <h1>How are we doing?</h1>
           <p class="home-lead"><b data-lead="home-lead">In 2025 the State authorised €941.6bn of spending and expects €754.6bn of revenue: €186.9bn is left to finance.</b></p>
-          <p class="home-source">Ragioneria generale dello Stato (MEF), <span data-lead="home-year">2025</span> final accounts. These are <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>: authorised spending and expected revenue, not payments.</p>
+          <p class="home-source">MEF, <span data-lead="home-year">2025</span> final accounts: <a class="term-link" href="/en/vocabolario#previsione-definitiva">final forecasts</a>, not payments. It is not the deficit in the news.</p>
         </div>
         <article class="analysis-card thread-card" id="da-finanziare" aria-labelledby="da-finanziare-title">
           <p class="thread-question">Question 1 of 4</p>
           <h2 id="da-finanziare-title">Does revenue cover spending?</h2>
-          <div class="playground-answer"><div><span data-lead="home-gap-label">Left to finance in 2025</span><b data-lead="home-gap-value">€186.9bn</b><small data-lead="home-gap-note">the authorised spending that expected revenue does not cover</small></div></div>
-          <ol class="bar-rows answer-bars" aria-label="Budget total and the two parts that cover it">
-            <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-coverage-total-name">Authorised spending</span><span class="bar-row-figure" data-lead="home-coverage-total-value">€941.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-coverage-total" style="width:100%"></span></span></li>
-            <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-coverage-part-name">Expected revenue</span><span class="bar-row-figure" data-lead="home-coverage-part-value">€754.6bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-coverage-part-gap" style="width:19.9%"></span><span class="bar-row-bar is-context" data-lead-width="home-coverage-part" style="width:80.1%"></span></span></li>
-            <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-coverage-balance-name">To be financed, calculated by this site</span><span class="bar-row-figure" data-lead="home-coverage-balance-value">€186.9bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-coverage-balance-gap" style="width:0%"></span><span class="bar-row-bar is-answer" data-lead-width="home-coverage-balance" style="width:19.9%"></span></span></li>
-          </ol>
-            <div class="chart-scale"><p class="chart-axis-title">Spending and funding (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="home-coverage-scale-high">€941.6bn</span></p></div>
-          <p class="card-caption">This is not the deficit in the news: Eurostat computes that one for the whole general government sector, with different rules.</p>
+          <div class="chart-panel">
+            <ol class="scale-bars is-share is-cover" data-reveal aria-label="On a scale from 0 to 100 euros: authorised spending, 100 euros, and below it expected revenue per 100 euros of spending; hatched, what revenue lacks to reach spending, left to finance">
+              <li class="scale-bar is-base"><p class="scale-bar-head"><span class="scale-bar-name">Authorised spending</span> <span class="scale-bar-amount" data-lead="home-cover-spending">€941.6bn</span> <b class="scale-bar-value">€100</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" style="width:100%"></span></span></li>
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">Expected revenue</span> <span class="scale-bar-amount" data-lead="home-cover-revenue">€754.6bn</span> <b class="scale-bar-value" data-lead="home-gap-value">€80.1</b></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="home-cover-fill" style="width:80.1%"></span><span class="scale-bar-rest" data-lead-width="home-cover-rest" style="width:19.9%"></span></span><p class="scale-bar-note"><b data-lead="home-cover-rest">€19.9 left to finance: €186.9bn</b></p></li>
+            </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span>50</span><span>100&nbsp;€</span></p><p class="chart-axis-title">Euros per 100 euros of authorised spending</p></div>
+          </div>
+          <details class="flow-more" id="entrate-e-spese">
+            <summary data-lead="home-flow-question">Which revenues add up, and how is spending divided?</summary>
+            <div class="flow-body" data-flow-unit="hundred">
+              <p class="flow-head" data-lead="home-flow-head">2025, euros per 100 euros of authorised spending. Final forecasts: amounts expected and authorised, not receipts or payments.</p>
+              <div class="view-switch flow-unit-switch" role="group" aria-label="Units of the figures">
+                <button type="button" class="active" aria-pressed="true" data-flow-unit-choice="hundred">Per &euro;100</button>
+                <button type="button" aria-pressed="false" data-flow-unit-choice="billions">Billions</button>
+              </div>
+              <div class="flow-drawing" data-flow-drawing>
+                <div class="flow-simple" data-flow-simple>
+                  <div class="flow-row">
+                    <p class="flow-row-head"><span class="flow-row-name">Expected revenue</span></p>
+                    <span class="flow-track" aria-hidden="true"><span data-lead-class="home-flow-tax" class="flow-part is-source" data-lead-width="home-flow-tax" style="width:69.244%"></span><span data-lead-class="home-flow-other" class="flow-part is-source" data-lead-width="home-flow-other" style="width:10.904%"></span><span data-lead-class="home-flow-finance" class="flow-part is-source is-hatched" data-lead-width="home-flow-finance" style="width:19.852%"></span></span>
+                    <ul class="flow-keys"><li data-lead-class="home-flow-tax-key" class="flow-key is-source"><span class="flow-key-lead" data-lead-width="home-flow-tax-lead" style="width:0%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-tax-name">Taxes</span> <b class="flow-hundred" data-lead="home-flow-tax-hundred">€69.2</b><b class="flow-billions" data-lead="home-flow-tax-billions">€652.0bn</b><span class="flow-key-note" data-lead="home-flow-tax-note"></span></span></li><li data-lead-class="home-flow-other-key" class="flow-key is-source is-end"><span class="flow-key-lead" data-lead-width="home-flow-other-lead" style="width:19.852%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-other-name">Other revenue</span> <b class="flow-hundred" data-lead="home-flow-other-hundred">€10.9</b><b class="flow-billions" data-lead="home-flow-other-billions">€102.7bn</b><span class="flow-key-note" data-lead="home-flow-other-note"></span></span></li><li data-lead-class="home-flow-finance-key" class="flow-key is-source is-hatched is-end"><span class="flow-key-lead" data-lead-width="home-flow-finance-lead" style="width:0%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-finance-name">To be financed</span> <b class="flow-hundred" data-lead="home-flow-finance-hundred">€19.9</b><b class="flow-billions" data-lead="home-flow-finance-billions">€186.9bn</b><span class="flow-key-note" data-lead="home-flow-finance-note">new borrowing, not revenue</span></span></li></ul>
+                  </div>
+                  <div class="flow-row">
+                    <p class="flow-row-head"><span class="flow-row-name">Authorised spending</span> <b class="flow-hundred" data-lead="home-flow-spending-hundred">€100</b><b class="flow-billions" data-lead="home-flow-spending-billions">€941.6bn</b></p>
+                    <span class="flow-track" aria-hidden="true"><span data-lead-class="home-flow-current" class="flow-part is-use" data-lead-width="home-flow-current" style="width:83.802%"></span><span data-lead-class="home-flow-capital" class="flow-part is-use" data-lead-width="home-flow-capital" style="width:16.198%"></span><span data-lead-class="home-flow-surplus" class="flow-part is-use is-missing-row" data-lead-width="home-flow-surplus" style="width:0%"></span></span>
+                    <ul class="flow-keys"><li data-lead-class="home-flow-current-key" class="flow-key is-use"><span class="flow-key-lead" data-lead-width="home-flow-current-lead" style="width:0%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-current-name">Current spending</span> <b class="flow-hundred" data-lead="home-flow-current-hundred">€83.8</b><b class="flow-billions" data-lead="home-flow-current-billions">€789.1bn</b><span class="flow-key-note" data-lead="home-flow-current-note"></span></span></li><li data-lead-class="home-flow-capital-key" class="flow-key is-use is-end"><span class="flow-key-lead" data-lead-width="home-flow-capital-lead" style="width:0%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-capital-name">Capital spending</span> <b class="flow-hundred" data-lead="home-flow-capital-hundred">€16.2</b><b class="flow-billions" data-lead="home-flow-capital-billions">€152.5bn</b><span class="flow-key-note" data-lead="home-flow-capital-note"></span></span></li><li data-lead-class="home-flow-surplus-key" class="flow-key is-use is-missing-row"><span class="flow-key-lead" data-lead-width="home-flow-surplus-lead" style="width:0%"></span><span class="flow-key-text"><span class="flow-key-name" data-lead="home-flow-surplus-name">Surplus</span> <b class="flow-hundred" data-lead="home-flow-surplus-hundred"></b><b class="flow-billions" data-lead="home-flow-surplus-billions"></b><span class="flow-key-note" data-lead="home-flow-surplus-note">revenue above spending</span></span></li></ul>
+                  </div>
+                  <div class="chart-scale" aria-hidden="true"><p class="bar-scale"><span>0</span><span><span class="flow-hundred" data-lead="home-flow-tick-mid-hundred">50</span><span class="flow-billions" data-lead="home-flow-tick-mid-billions">470.8</span></span><span><span class="flow-hundred" data-lead="home-flow-tick-end-hundred">€100</span><span class="flow-billions" data-lead="home-flow-tick-end-billions">€941.6bn</span></span></p><p class="chart-axis-title"><span class="flow-hundred" data-lead="home-flow-axis-hundred">Euros per 100 euros of authorised spending</span><span class="flow-billions" data-lead="home-flow-axis-billions">Billion euros</span></p></div>
+                </div>
+              </div>
+              <p class="flow-current" data-lead="home-flow-current">Expected revenue, €80.1, does not cover even current spending, €83.8: €3.7 per 100 euros of authorised spending is missing, €34.4bn. A portal calculation.</p>
+              <p class="flow-note">The drawing does not say which revenue pays for which spending: all revenue goes into the State budget, and spending comes out of it.</p>
+              <details class="supporting-details flow-details">
+                <summary>The table, the calculation and what it is not</summary>
+                <div class="flow-details-body">
+                  <div class="card-table is-whole"><table>
+                    <caption>Expected revenue, amount to finance and authorised spending, <span data-lead="home-year">2025</span></caption>
+                    <thead><tr><th scope="col">Item</th><th scope="col">Euros per 100 of authorised spending</th><th scope="col">Amount</th></tr></thead>
+                    <tbody>
+                      <tr data-lead-class="home-flow-tax-row" class="flow-table-row"><th scope="row" data-lead="home-flow-tax-name">Taxes</th><td data-lead="home-flow-tax-hundred">€69.2</td><td data-lead="home-flow-tax-billions">€652.0bn</td></tr>
+                      <tr data-lead-class="home-flow-other-row" class="flow-table-row"><th scope="row" data-lead="home-flow-other-name">Other revenue</th><td data-lead="home-flow-other-hundred">€10.9</td><td data-lead="home-flow-other-billions">€102.7bn</td></tr>
+                      <tr class="flow-table-total"><th scope="row">Expected revenue</th><td data-lead="home-flow-revenue-hundred">€80.1</td><td data-lead="home-flow-revenue-billions">€754.6bn</td></tr>
+                      <tr data-lead-class="home-flow-finance-row" class="flow-table-row"><th scope="row" data-lead="home-flow-finance-label">To be financed: new borrowing, not revenue</th><td data-lead="home-flow-finance-hundred">€19.9</td><td data-lead="home-flow-finance-billions">€186.9bn</td></tr>
+                      <tr data-lead-class="home-flow-current-row" class="flow-table-row"><th scope="row" data-lead="home-flow-current-name">Current spending</th><td data-lead="home-flow-current-hundred">€83.8</td><td data-lead="home-flow-current-billions">€789.1bn</td></tr>
+                      <tr data-lead-class="home-flow-capital-row" class="flow-table-row"><th scope="row" data-lead="home-flow-capital-name">Capital spending</th><td data-lead="home-flow-capital-hundred">€16.2</td><td data-lead="home-flow-capital-billions">€152.5bn</td></tr>
+                      <tr data-lead-class="home-flow-surplus-row" class="flow-table-row is-missing-row"><th scope="row" data-lead="home-flow-surplus-label">Surplus: revenue above spending</th><td data-lead="home-flow-surplus-hundred"></td><td data-lead="home-flow-surplus-billions"></td></tr>
+                      <tr class="flow-table-total"><th scope="row">Authorised spending</th><td data-lead="home-flow-spending-hundred">€100</td><td data-lead="home-flow-spending-billions">€941.6bn</td></tr>
+                    </tbody>
+                  </table></div>
+                  <p data-lead="home-flow-detail">Taxes: tax revenue (title I). Other revenue: non-tax revenue (title II) and sales of assets and collection of loans (title III). Current spending: salaries, purchases, transfers to other bodies and to households, interest on the debt; capital spending: investment and investment grants. The figures per 100 euros are portal calculations: each is rounded to one decimal, and the last on each side is 100 minus the others, so they add up.</p>
+                  <p data-lead="home-flow-distinct">The comparison with current spending is not the “to be financed” amount of question 1, which compares revenue with all spending, and it is not the public saving of the State accounts (€−35.7bn), which leaves sales of assets and collection of loans out of revenue.</p>
+                  <p>Source: State General Accounting Office, State accounts, final commitment-basis forecasts (BDAP). The same tables as question 1.</p>
+                </div>
+              </details>
+            </div>
+          </details>
           <details class="card-details">
             <summary>Details, method and source</summary>
             <div class="card-details-body">
+              <p data-lead="home-cover-detail">In 2025 authorised spending is €941.6bn and expected revenue €754.6bn: €186.9bn is left to finance, the difference. The filled part of the bar is revenue divided by spending, times 100: a portal calculation.</p>
+              <p>This is not the deficit in the news: Eurostat computes that one for the whole general government sector, with different rules.</p>
               <p>“Left to finance” is the net balance to be financed in the final accounts: final authorised spending minus final expected revenue, both final forecasts. The State covers it with new borrowing, that is by issuing government bonds.</p>
               <p data-lead="account-per-head">about €15,970 of authorised spending per resident · a portal calculation</p>
               <p data-lead="account-per-head-method">Spending per resident, a portal calculation: authorised spending for 2025 (the figure at the top, final appropriations) divided by 58,943,464 residents of Italy on 1 January 2025 (Eurostat, demo_pjan, version of 25 September 2026, read on 29 October 2026), rounded to the nearest ten euros. The figure is as published.</p>
@@ -95,7 +145,6 @@
               <div data-home-sources></div>
             </div>
           </details>
-          <!-- percorso:gap:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="gap"><a href="/en/debito-pubblico">Budget guide. Continue: how much debt do we have, and who holds it?&nbsp;→</a></p><!-- percorso:continua:fine -->
         </article>
       </section>
 
@@ -103,67 +152,65 @@
         <li class="thread-step" id="dove-vanno">
           <p class="thread-question">Question 2 of 4</p>
           <h2 id="dove-vanno-title" data-lead="home-missions-question">And where does the €941.6bn go?</h2>
-          <article class="analysis-card step-card" aria-labelledby="dove-vanno-title">
-            <div class="step-card-answer">
-              <div class="playground-answer"><div><span data-lead="home-missions-label">The largest item, 2025</span><b data-lead="home-missions-value">€154.1bn</b><small data-lead="home-missions-note">Money for Regions and Municipalities (health is included)</small></div></div>
-              <p class="step-card-rest" data-lead="home-missions-rest">The other 26 spending areas together: €185.7bn. The remainder is the difference from total authorised spending: a calculation by this site.</p>
-            </div>
-            <ul class="bar-rows answer-bars" aria-label="Total spending and its parts; open a row for the official name">
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-mission-total-name">Total authorised spending</span><span class="bar-row-figure" data-lead="home-mission-total-value">€941.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-mission-total" style="width:100%"></span></span></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-1-name">Money for Regions and Municipalities (health is included)</span><span class="bar-row-figure" data-lead="home-mission-1-value">€154.1bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-1-gap" style="width:83.6%"></span><span class="bar-row-bar is-answer" data-lead-width="home-mission-1" style="width:16.4%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">The money the State passes on to Regions and Municipalities. This is mostly funding for regional health services (hospitals, family doctors, medicines), plus funds for Municipal services.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-2-name">Tax administration, tax refunds and public finance operations</span><span class="bar-row-figure" data-lead="home-mission-2-value">€132.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-2-gap" style="width:69.6%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-2" style="width:14%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-2-official">Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica</span>». <span data-lead="home-mission-2-example">The State’s tax and finance machinery: the Revenue Agency and tax collection, tax refunds to taxpayers, management of State shareholdings.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-3-name">Pensions: State transfers to INPS</span><span class="bar-row-figure" data-lead="home-mission-3-value">€122.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-3-gap" style="width:56.6%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-3" style="width:13%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-3-official">Politiche previdenziali</span>». <span data-lead="home-mission-3-example">State transfers to INPS: these cover the part of pensions and welfare payments that workers&#39; contributions aren’t enough to pay for.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-4-name">Interest on the public debt</span><span class="bar-row-figure" data-lead="home-mission-4-value">€99.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-4-gap" style="width:46.1%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-4" style="width:10.5%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">The amounts authorised for interest to those who have lent money to the State by buying BTP, BOT and other government bonds.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-5-name">Incentives and support for businesses</span><span class="bar-row-figure" data-lead="home-mission-5-value">€85.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-5-gap" style="width:37%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-5" style="width:9.1%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-5-official">Competitività e sviluppo delle imprese</span>». <span data-lead="home-mission-5-example">Incentives for businesses: tax credits, loan guarantee funds, support for sectors in crisis or considered strategic.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-6-name">Universal child benefit, poverty and disability</span><span class="bar-row-figure" data-lead="home-mission-6-value">€67.1bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-6-gap" style="width:29.9%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-6" style="width:7.1%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-6-official">Diritti sociali, politiche sociali e famiglia</span>». <span data-lead="home-mission-6-example">Support for people: the universal child benefit, anti-poverty measures such as the inclusion allowance, support for disability and long-term care needs.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-7-name">Schools</span><span class="bar-row-figure" data-lead="home-mission-7-value">€58.2bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-7-gap" style="width:23.7%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-7" style="width:6.2%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-7-official">Istruzione scolastica</span>». <span data-lead="home-mission-7-example">Schools: the pay of teachers, the running of schools, support for pupils with disabilities.</span></p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-mission-8-name">The European Union, embassies and cooperation</span><span class="bar-row-figure" data-lead="home-mission-8-value">€37.7bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-8-gap" style="width:19.7%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-8" style="width:4%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-mission-8-official">L&#39;Italia in Europa e nel mondo</span>». <span data-lead="home-mission-8-example">Italy’s contribution to the European Union budget, embassies and consulates, development cooperation.</span></p></details></li>
-                          <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-mission-rest-1-name">Other missions, difference from the total</span><span class="bar-row-figure" data-lead="home-mission-rest-1-value">€185.7bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-mission-rest-1-gap" style="width:0%"></span><span class="bar-row-bar is-context" data-lead-width="home-mission-rest-1" style="width:19.7%"></span></span></li>
-            </ul>
-            <div class="chart-scale"><p class="chart-axis-title">Authorised spending (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="home-mission-scale-high">€941.6bn</span></p></div>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="dove-vanno-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-missions-label">Regions and towns, with health: the largest area, 2025</span><b data-lead="home-missions-value">€16.4</b><small data-lead="home-missions-note">in every 100 euros of authorised spending.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <div class="receipt has-amounts" data-reveal>
+                <p class="receipt-head" data-lead="home-receipt-head">The State, 2025 · every 100 euros of authorised spending</p>
+                <ol class="receipt-lines" aria-label="One hundred euros of authorised spending, area by area, with the amount in billions: eight lines and, set apart, one adding up the other areas">
+                  <li data-lead-class="home-line-1" class="receipt-line is-answer"><span class="receipt-name" data-lead="home-line-1-name">Regions and towns, with health</span><b data-lead="home-line-1-value">16.4</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-1" style="width:100%"></span><small class="receipt-amount" data-lead="home-line-1-amount">€154.1bn</small></li>
+                  <li data-lead-class="home-line-2" class="receipt-line"><span class="receipt-name" data-lead="home-line-2-name">Tax administration and tax refunds</span><b data-lead="home-line-2-value">14.0</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-2" style="width:85.8%"></span><small class="receipt-amount" data-lead="home-line-2-amount">€132.2bn</small></li>
+                  <li data-lead-class="home-line-3" class="receipt-line"><span class="receipt-name" data-lead="home-line-3-name">Pensions: State money to INPS</span><b data-lead="home-line-3-value">13.0</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-3" style="width:79.3%"></span><small class="receipt-amount" data-lead="home-line-3-amount">€122.2bn</small></li>
+                  <li data-lead-class="home-line-4" class="receipt-line"><span class="receipt-name" data-lead="home-line-4-name">Interest on the public debt</span><b data-lead="home-line-4-value">10.5</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-4" style="width:64.3%"></span><small class="receipt-amount" data-lead="home-line-4-amount">€99.2bn</small></li>
+                  <li data-lead-class="home-line-5" class="receipt-line"><span class="receipt-name" data-lead="home-line-5-name">Incentives and support for businesses</span><b data-lead="home-line-5-value">9.0</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-5" style="width:55.3%"></span><small class="receipt-amount" data-lead="home-line-5-amount">€85.2bn</small></li>
+                  <li data-lead-class="home-line-6" class="receipt-line"><span class="receipt-name" data-lead="home-line-6-name">Universal child benefit, poverty and disability</span><b data-lead="home-line-6-value">7.1</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-6" style="width:43.6%"></span><small class="receipt-amount" data-lead="home-line-6-amount">€67.1bn</small></li>
+                  <li data-lead-class="home-line-7" class="receipt-line"><span class="receipt-name" data-lead="home-line-7-name">Schools</span><b data-lead="home-line-7-value">6.2</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-7" style="width:37.7%"></span><small class="receipt-amount" data-lead="home-line-7-amount">€58.2bn</small></li>
+                  <li data-lead-class="home-line-8" class="receipt-line"><span class="receipt-name" data-lead="home-line-8-name">The European Union, embassies and cooperation</span><b data-lead="home-line-8-value">4.0</b><span class="receipt-bar" aria-hidden="true" data-lead-width="home-line-8" style="width:24.4%"></span><small class="receipt-amount" data-lead="home-line-8-amount">€37.7bn</small></li>
+                  <li data-lead-class="home-line-rest" class="receipt-line is-rest"><span class="receipt-name" data-lead="home-line-rest-name">The other 26 areas together</span><b data-lead="home-line-rest-value">19.8</b><small class="receipt-amount" data-lead="home-line-rest-amount">€185.7bn</small><details class="receipt-more" data-home-others hidden><summary data-lead="home-line-rest-more">Open the other 26 areas</summary><ul></ul></details></li>
+                </ol>
+                <p class="receipt-total"><span>Total</span><b data-lead="home-receipt-total">€100.0</b></p>
+                <p class="receipt-foot" data-lead="home-receipt-foot">€941.6 billion in all</p>
+              </div>
+            </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Spending areas (missioni) are the large chapters the final accounts divide spending into: each figure adds the area’s current and capital spending. The names are rewritten by the portal; the official name is in the opened row. The examples are indicative: an area contains hundreds of budget chapters.</p><p>Interest here is the “Debito pubblico” area. The Public debt page shows accrued interest of all general government (Eurostat) and, separately, the “Spese per interessi” line of the State final-accounts balances (BDAP). The spending area and the balances line classify items differently: both are final forecasts, not payments.</p></div>
+              <div class="card-details-body"><div class="card-table is-whole"><table><thead><tr><th scope="col">Spending area</th><th scope="col">Amount</th></tr></thead><tbody><tr><th scope="row"><b data-lead="home-mission-1-name">Money for Regions and Municipalities (health is included)</b><small>In the final accounts: «<span data-lead="home-mission-1-official">Relazioni finanziarie con le autonomie territoriali</span>». <span data-lead="home-mission-1-example">The money the State passes on to Regions and Municipalities. This is mostly funding for regional health services (hospitals, family doctors, medicines), plus funds for Municipal services.</span></small></th><td data-lead="home-mission-1-value">€154.1bn</td></tr><tr><th scope="row"><b data-lead="home-mission-2-name">Tax administration, tax refunds and public finance operations</b><small>In the final accounts: «<span data-lead="home-mission-2-official">Politiche economico-finanziarie e di bilancio e tutela della finanza pubblica</span>». <span data-lead="home-mission-2-example">The State’s tax and finance machinery: the Revenue Agency and tax collection, tax refunds to taxpayers, management of State shareholdings.</span></small></th><td data-lead="home-mission-2-value">€132.2bn</td></tr><tr><th scope="row"><b data-lead="home-mission-3-name">Pensions: State transfers to INPS</b><small>In the final accounts: «<span data-lead="home-mission-3-official">Politiche previdenziali</span>». <span data-lead="home-mission-3-example">State transfers to INPS: these cover the part of pensions and welfare payments that workers&#39; contributions aren’t enough to pay for.</span></small></th><td data-lead="home-mission-3-value">€122.2bn</td></tr><tr><th scope="row"><b data-lead="home-mission-4-name">Interest on the public debt</b><small>In the final accounts: «<span data-lead="home-mission-4-official">Debito pubblico</span>». <span data-lead="home-mission-4-example">The amounts authorised for interest to those who have lent money to the State by buying BTP, BOT and other government bonds.</span></small></th><td data-lead="home-mission-4-value">€99.2bn</td></tr><tr><th scope="row"><b data-lead="home-mission-5-name">Incentives and support for businesses</b><small>In the final accounts: «<span data-lead="home-mission-5-official">Competitività e sviluppo delle imprese</span>». <span data-lead="home-mission-5-example">Incentives for businesses: tax credits, loan guarantee funds, support for sectors in crisis or considered strategic.</span></small></th><td data-lead="home-mission-5-value">€85.2bn</td></tr><tr><th scope="row"><b data-lead="home-mission-6-name">Universal child benefit, poverty and disability</b><small>In the final accounts: «<span data-lead="home-mission-6-official">Diritti sociali, politiche sociali e famiglia</span>». <span data-lead="home-mission-6-example">Support for people: the universal child benefit, anti-poverty measures such as the inclusion allowance, support for disability and long-term care needs.</span></small></th><td data-lead="home-mission-6-value">€67.1bn</td></tr><tr><th scope="row"><b data-lead="home-mission-7-name">Schools</b><small>In the final accounts: «<span data-lead="home-mission-7-official">Istruzione scolastica</span>». <span data-lead="home-mission-7-example">Schools: the pay of teachers, the running of schools, support for pupils with disabilities.</span></small></th><td data-lead="home-mission-7-value">€58.2bn</td></tr><tr><th scope="row"><b data-lead="home-mission-8-name">The European Union, embassies and cooperation</b><small>In the final accounts: «<span data-lead="home-mission-8-official">L&#39;Italia in Europa e nel mondo</span>». <span data-lead="home-mission-8-example">Italy’s contribution to the European Union budget, embassies and consulates, development cooperation.</span></small></th><td data-lead="home-mission-8-value">€37.7bn</td></tr><tr><th scope="row"><b data-lead="home-mission-rest-1-name">Other missions, difference from the total</b></th><td data-lead="home-mission-rest-1-value">€185.7bn</td></tr><tr><th scope="row"><b data-lead="home-mission-total-name">Total authorised spending</b></th><td data-lead="home-mission-total-value">€941.6bn</td></tr></tbody></table></div><p data-lead="home-missions-rest">The other 26 spending areas together: €185.7bn. The remainder is the difference from total authorised spending: a calculation by this site.</p><p>Spending areas (missioni) are the large chapters the final accounts divide spending into: each figure adds the area’s current and capital spending. The names are rewritten by the portal; the official name is in the table. The examples are indicative: an area contains hundreds of budget chapters.</p><p>Interest here is the “Debito pubblico” area. The Public debt page shows accrued interest of all general government (Eurostat) and, separately, the “Spese per interessi” line of the State final-accounts balances (BDAP). The spending area and the balances line classify items differently: both are final forecasts, not payments.</p></div>
             </details>
           </article>
         </li>
         <li class="thread-step" id="da-dove-arrivano">
           <p class="thread-question">Question 3 of 4</p>
           <h2 id="da-dove-arrivano-title" data-lead="home-taxes-question">And where does the €754.6bn come from?</h2>
-          <article class="analysis-card step-card" aria-labelledby="da-dove-arrivano-title">
-            <div class="step-card-answer">
-              <div class="playground-answer"><div><span data-lead="home-taxes-label">The largest source, 2025</span><b data-lead="home-taxes-value">€244.8bn</b><small data-lead="home-taxes-note">IRPEF, the personal income tax</small></div></div>
-              <p class="step-card-rest" data-lead="home-taxes-rest">Other taxes together: €60.1bn. Other revenue (fines, dividends, refunds): €102.7bn.</p>
-              <p class="step-card-link"><a href="/en/le-mie-tasse">How much IRPEF is reported relative to declared income?&nbsp;→</a></p>
-            </div>
-            <ul class="bar-rows answer-bars" aria-label="Total revenue and its parts; open a row for the official name">
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-tax-total-name">Total expected revenue</span><span class="bar-row-figure" data-lead="home-tax-total-value">€754.6bn</span><span class="bar-row-track" aria-hidden="true"><span class="bar-row-bar is-context" data-lead-width="home-tax-total" style="width:100%"></span></span></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-1-name">IRPEF, the personal income tax</span><span class="bar-row-figure" data-lead="home-tax-1-value">€244.8bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-1-gap" style="width:67.6%"></span><span class="bar-row-bar is-answer" data-lead-width="home-tax-1" style="width:32.4%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-2-name">VAT, the tax on what you buy</span><span class="bar-row-figure" data-lead="home-tax-2-value">€206.5bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-2-gap" style="width:40.2%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-2" style="width:27.4%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-tax-2-official">Imposta sul valore aggiunto</span>».</p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-3-name">IRES, the tax on company profits</span><span class="bar-row-figure" data-lead="home-tax-3-value">€64.0bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-3-gap" style="width:31.7%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-3" style="width:8.5%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-tax-3-official">Imposta sul reddito delle società</span>».</p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-4-name">Substitute taxes on income</span><span class="bar-row-figure" data-lead="home-tax-4-value">€44.9bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-4-gap" style="width:25.8%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-4" style="width:5.9%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-tax-4-official">Imposte sostitutive sui redditi</span>».</p></details></li>
-                <li><details class="bar-row-more"><summary class="bar-row"><span class="bar-row-name" data-lead="home-tax-5-name">Excise duties on fuel and energy</span><span class="bar-row-figure" data-lead="home-tax-5-value">€31.6bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-5-gap" style="width:21.6%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-5" style="width:4.2%"></span></span></summary><p class="bar-row-official">In the final accounts: «<span data-lead="home-tax-5-official">Accise su energia e oli minerali</span>».</p></details></li>
-                          <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-tax-rest-1-name">Other taxes, difference from the tax revenue total</span><span class="bar-row-figure" data-lead="home-tax-rest-1-value">€60.1bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-rest-1-gap" style="width:13.6%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-rest-1" style="width:8%"></span></span></li>
-              <li class="bar-row bar-row-static"><span class="bar-row-name" data-lead="home-tax-rest-2-name">Other revenue, excluding taxes</span><span class="bar-row-figure" data-lead="home-tax-rest-2-value">€102.7bn</span><span class="bar-row-track waterfall-track" aria-hidden="true"><span class="waterfall-gap" data-lead-width="home-tax-rest-2-gap" style="width:0%"></span><span class="bar-row-bar is-context" data-lead-width="home-tax-rest-2" style="width:13.6%"></span></span></li>
-            </ul>
-            <div class="chart-scale"><p class="chart-axis-title">Forecast revenue (billion euros)</p><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="home-tax-scale-high">€754.6bn</span></p></div>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="da-dove-arrivano-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="home-taxes-label">IRPEF, the personal income tax: the largest revenue, 2025</span><b data-lead="home-taxes-value">€32.4</b><small data-lead="home-taxes-note">in every 100 euros of expected revenue. That is €244.8 billion.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key is-new-base">Now the base is revenue: <b>€100 of expected revenue</b>. One coin: 1&nbsp;euro.</p>
+              <ol class="coin-stacks is-four" data-reveal aria-label="The State’s expected revenue: one hundred coins in four piles, each pile as tall as its part">
+                <li data-lead-class="home-tax-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="home-tax-pile-1-value">€32.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-1" style="height:calc(32.44 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-1-name">IRPEF, on incomes</span></li>
+                <li data-lead-class="home-tax-pile-2" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-2-value">€27.4</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-2" style="height:calc(27.36 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-2-name">VAT, on what people buy</span></li>
+                <li data-lead-class="home-tax-pile-3" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-3-value">€26.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-3" style="height:calc(26.59 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-3-name">Other taxes</span></li>
+                <li data-lead-class="home-tax-pile-4" class="coin-stack"><b class="coin-count" data-lead="home-tax-pile-4-value">€13.6</b><span class="coin-pile" aria-hidden="true" data-lead-height="home-tax-pile-4" style="height:calc(13.61 * var(--coin))"></span><span class="coin-name" data-lead="home-tax-pile-4-name">Fines, dividends, refunds</span></li>
+              </ol>
+            </div></div>
             <details class="card-details">
               <summary>Details, method and source</summary>
-              <div class="card-details-body"><p>Taxes are the tax revenue of the final accounts by item, final forecasts. The names are rewritten by the portal; the official name is in the opened row. “Other revenue” is final revenue that is not tax: fines, dividends, refunds and sales of assets.</p></div>
+              <div class="card-details-body"><div class="card-table is-whole"><table><thead><tr><th scope="col">Revenue</th><th scope="col">Amount</th></tr></thead><tbody><tr><th scope="row"><b data-lead="home-tax-1-name">IRPEF, the personal income tax</b><small>In the final accounts: «<span data-lead="home-tax-1-official">Imposta sul reddito delle persone fisiche</span>».</small></th><td data-lead="home-tax-1-value">€244.8bn</td></tr><tr><th scope="row"><b data-lead="home-tax-2-name">VAT, the tax on what you buy</b><small>In the final accounts: «<span data-lead="home-tax-2-official">Imposta sul valore aggiunto</span>».</small></th><td data-lead="home-tax-2-value">€206.5bn</td></tr><tr><th scope="row"><b data-lead="home-tax-3-name">IRES, the tax on company profits</b><small>In the final accounts: «<span data-lead="home-tax-3-official">Imposta sul reddito delle società</span>».</small></th><td data-lead="home-tax-3-value">€64.0bn</td></tr><tr><th scope="row"><b data-lead="home-tax-4-name">Substitute taxes on income</b><small>In the final accounts: «<span data-lead="home-tax-4-official">Imposte sostitutive sui redditi</span>».</small></th><td data-lead="home-tax-4-value">€44.9bn</td></tr><tr><th scope="row"><b data-lead="home-tax-5-name">Excise duties on fuel and energy</b><small>In the final accounts: «<span data-lead="home-tax-5-official">Accise su energia e oli minerali</span>».</small></th><td data-lead="home-tax-5-value">€31.6bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-1-name">Other taxes, difference from the tax revenue total</b></th><td data-lead="home-tax-rest-1-value">€60.1bn</td></tr><tr><th scope="row"><b data-lead="home-tax-rest-2-name">Other revenue, excluding taxes</b></th><td data-lead="home-tax-rest-2-value">€102.7bn</td></tr><tr><th scope="row"><b data-lead="home-tax-total-name">Total expected revenue</b></th><td data-lead="home-tax-total-value">€754.6bn</td></tr></tbody></table></div><p data-lead="home-taxes-rest">The drawing has 100 coins, all of the same thickness. “Other taxes” adds up every tax except the two shown by name: a calculation by this portal. Revenue that is not tax is fines, dividends, refunds and sales of assets.</p><p>Taxes are the tax revenue of the final accounts by item, final forecasts. The names are rewritten by the portal; the official name is in the table. “Other revenue” is final revenue that is not tax: fines, dividends, refunds and sales of assets.</p><p class="step-card-link"><a href="/en/le-mie-tasse">How much IRPEF is reported relative to declared income?&nbsp;→</a></p></div>
             </details>
-            <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/en/previsto-e-speso">Budget guide. Continue: how much of the authorised amount was paid?&nbsp;→</a></p><!-- percorso:continua:fine -->
           </article>
         </li>
         <li class="thread-step" id="sempre-cosi">
           <p class="thread-question">Question 4 of 4</p>
           <h2 id="sempre-cosi-title">Has it always been like this?</h2>
           <article class="analysis-card analysis-card-dark" aria-labelledby="sempre-cosi-title">
-            <div class="playground-answer"><div><span data-lead="home-history-label">Left to finance, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019 between €18bn and €78bn a year was left to finance. In 2020, €337.7bn, and never below €178bn since.</b></div></div>
-            <div class="stage-echart home-history-chart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
-            <p class="card-caption" data-home-history-caption>Net balance to be financed, final forecasts of the final accounts. Chart and sentence above in euros of each year, as published.</p>
+            <div class="playground-answer"><div><span data-lead="home-history-label">Left to finance: spending minus revenue, 2003 to 2025</span><b class="wordy" data-lead="home-history-answer">No. Until 2019, between €18bn and €78bn a year; since 2020, never below €178bn.</b></div></div>
+            <div class="chart-panel">
+              <h3>The State’s spending minus revenue, billions of euros</h3>
+              <div class="stage-echart" id="home-history-chart" role="img" aria-label="Left to finance, year by year"></div>
+            </div>
             <details class="card-details">
               <summary>Details, method and source</summary>
               <div class="card-details-body">
+                <p data-home-history-caption>Net balance to be financed, final forecasts of the final accounts. Chart and sentence above in euros of each year, as published.</p>
                 <div class="view-switch value-switch" id="value-mode-switch" role="group" aria-label="Adjust values for inflation">
                   <button type="button" class="active" data-value-mode="nominal" aria-pressed="true">As published</button>
                   <button type="button" data-value-mode="real" aria-pressed="false">In today’s euros</button>
@@ -175,13 +222,20 @@
         </li>
       </ol>
 
+      <!-- Il percorso sul bilancio continua in altre pagine: i due rimandi stanno qui, dopo la quarta
+           domanda, così nessuno lascia la home prima di averne letto la storia. -->
+      <nav class="home-path" aria-label="Budget guide">
+        <!-- percorso:revenue:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="revenue"><a href="/en/previsto-e-speso">Budget guide. Continue: how much of the authorised amount was paid?&nbsp;→</a></p><!-- percorso:continua:fine -->
+        <!-- percorso:gap:inizio (scritto da scripts/build-budget-path.ts) --><p class="step-card-link" data-budget-continue="gap"><a href="/en/debito-pubblico">Budget guide. Continue: how much debt do we have, and who holds it?&nbsp;→</a></p><!-- percorso:continua:fine -->
+      </nav>
+
       <section class="home-questions" aria-labelledby="home-questions-title">
         <h2 id="home-questions-title">More questions you can ask</h2>
         <div class="next-grid">
           <a href="/en/previsto-e-speso"><span>Planned vs spent</span><h3>How much of the authorised amount was paid?</h3></a>
 
           <a href="/en/debito-pubblico"><span>Public debt</span><h3>How much debt do we have, and who holds it?</h3></a>
-          <a href="/en/pensioni"><span>Pensions</span><h3>How much do pensions weigh?</h3></a>
+          <a href="/en/pensioni"><span>Pensions</span><h3>How much of GDP goes to pensions?</h3></a>
           <a href="/en/regioni"><span>Regions</span><h3>Which territories contribute more than they receive?</h3></a>
           <a href="/en/europa"><span>Europe</span><h3>Is Italian public spending higher than in other EU countries?</h3></a>
           <a href="/en/lavoro"><span>Jobs</span><h3>How many people are employed in Italy?</h3></a>
@@ -191,6 +245,7 @@
           <a href="/en/viaggio-di-un-euro"><span>The journey of a euro</span><h3>How much of €100 in labour cost ends up in the basket?</h3></a>
           <a href="/en/redditi"><span>Income</span><h3>How is reported income distributed?</h3></a>
           <a href="/en/ricchezza"><span>Wealth</span><h3>How much does an Italian household own?</h3></a>
+          <a href="/en/risparmi"><span>Savings</span><h3>How much money do Italian households have in the bank?</h3></a>
           <a href="/en/disuguaglianza"><span>Inequality</span><h3>How far apart are high and low incomes?</h3></a>
         </div>
       </section>
@@ -223,23 +278,29 @@
         "/app/state.js",
         "/app/theme-switch.js",
         "/breakdown.js",
+        "/budget-flow.js",
         "/budget-items.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
         "/home-model.js",
         "/home-page.js",
         "/i18n/en.js",
+        "/lead-writer.js",
         "/leads.js",
         "/page-start.js",
+        "/reveal.js",
+        "/scale-bars.js",
         "/series-break.js",
         "/text.js",
         "/theme.js",
+        "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=303" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=348" }));
     </script>
     <!-- caricatore:fine -->
   </body>

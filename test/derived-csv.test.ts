@@ -29,13 +29,16 @@ void test("CSV crescita: tutti i paesi, trimestri e governi; precisione piena e 
       const to = data.gdp.quarters.indexOf(row[4] ?? "");
       assert.equal(Number(row[5]), (must(values[to], "fine") / must(values[from], "inizio") - 1) * 100);
     }
+    // Dal trimestre di confronto in poi (le strisce della pagina partono da lì): quanto si produce in
+    // più o in meno di allora, in %, senza arrotondare.
     const recovery = csvRows(serializeCsv(files.recovery)).slice(1);
-    assert.equal(recovery.length, data.gdp.quarters.length);
     const base = data.gdp.quarters.indexOf("2008-Q1");
+    assert.equal(recovery.length, data.gdp.quarters.length - base);
+    assert.equal(recovery.at(-1)?.[0], "2008-Q1");
     const italy: readonly (number | null)[] = must(data.gdp.series["IT"], "Italia");
     for (const row of recovery) {
       const value: number | null | undefined = italy[data.gdp.quarters.indexOf(row[0] ?? "")];
-      assert.equal(row[1], value == null ? "" : String((value / must(italy[base], "base")) * 100));
+      assert.equal(row[1], value == null ? "" : String((value / must(italy[base], "base")) * 100 - 100));
     }
     const governments = csvRows(serializeCsv(files.governments)).slice(1);
     assert.deepEqual(

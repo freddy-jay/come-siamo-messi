@@ -328,7 +328,7 @@ const DERIVED_SECTIONS = [
   { path: "/pressione-fiscale", sections: ["#storia", "#governi"] },
   { path: "/le-mie-tasse", sections: ["#classe", "#rapporto", "#quote"] },
   { path: "/redditi", sections: ["#apertura", "#eta"] },
-  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#carrelli"] },
+  { path: "/viaggio-di-un-euro", sections: ["#viaggio", "#uscite", "#stipendi", "#prezzi"] },
   { path: "/disuguaglianza", sections: ["#storia"] }
 ] as const;
 const PORTAL_LABEL =
@@ -704,8 +704,8 @@ for (const entry of SITE_PAGES) {
   });
 }
 
-// Le animazioni di ingresso (stage-in: dissolvenza e scorrimento) che girano subito dopo una
-// scelta, su un grafico o su una barra. Se questo conti come «barre che si animano» è da confermare.
+// Le animazioni che girano subito dopo una scelta, su un grafico o su una barra. L'ingresso a
+// dissolvenza del palco (stage-in) non c'è più dal 14 dicembre 2026 (SITO-98).
 async function animationsAfterChoices(page: Page): Promise<readonly string[]> {
   const found: string[] = [];
   const probe = async (what: string): Promise<void> => {
@@ -736,11 +736,9 @@ async function animationsAfterChoices(page: Page): Promise<readonly string[]> {
 }
 
 for (const path of ["/debito-pubblico", "/ricchezza"] as const) {
-  toConfirm(run, "SITO-69", `${path}: cambiando anno o voce nessuna animazione corre su grafici e barre`, async ({ open, observe }) => {
+  check(run, "SITO-69", `${path}: cambiando anno o voce nessuna animazione corre su grafici e barre`, async ({ open }) => {
     const page = await open(path, sizeFor(1280));
-    const found = await animationsAfterChoices(page);
-    observe("animazioni dopo la scelta", found);
-    assert.deepEqual(found, []);
+    assert.deepEqual(await animationsAfterChoices(page), []);
   });
 }
 
