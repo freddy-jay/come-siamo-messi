@@ -93,7 +93,7 @@ export function waterfallRows(start: number, outflows: readonly number[], scale:
 // /pressione-fiscale) e per tutte le righe di ogni scheda:
 // il passo è 1, 2 o 5 per una potenza di dieci, circa un sesto dell'escursione, e il limite è il primo
 // multiplo del passo che contiene il valore più lontano dallo zero (la regola del prototipo,
-// mockups/arena-a2/review_charts.py). Nessun valore tagliato.
+// mockups/arena-a2/review_charts.py al commit 7c437415). Nessun valore tagliato.
 export function symmetricLimit(values: readonly number[]): number {
   const largest = Math.max(0, ...values.map(value => Math.abs(value)));
   const target = (2 * largest) / 6;
@@ -124,7 +124,7 @@ export function gdpLimit(values: readonly number[]): number {
 
 // Il limite destro di una scala che parte da zero (i confronti di quantità: «0–50% del PIL»): il passo
 // è 1, 2 o 5 per una potenza di dieci, circa un quinto del valore più alto, e il limite è il primo
-// multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py,
+// multiplo del passo che lo contiene (la stessa regola del prototipo, mockups/arena-a2/review_charts.py al commit 7c437415,
 // nice_step). Nessun valore tagliato; senza valori positivi la scala va da 0 a 1.
 export function roundedLimit(values: readonly number[]): number {
   const largest = Math.max(0, ...values.filter(value => Number.isFinite(value)));
