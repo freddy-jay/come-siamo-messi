@@ -226,7 +226,7 @@ function historyTexts(t: Translate, w: Words, points: readonly HistoryPoint[], a
     };
   return {
     "wealth-history-label": t`Metà delle famiglie aveva fino a: dal ${w.period(first.year)} al ${w.period(chosen.year)}`,
-    "wealth-history-value": t`Da ${w.integer.format(first.value)} a ${w.figure(chosen.value)}`
+    "wealth-history-value": t`Da ${w.integer.format(first.value)} a ${w.integer.format(chosen.value)}\u00a0€`
   };
 }
 

@@ -874,6 +874,7 @@ html.nav-locked { overflow: hidden; }
 /* /regioni: il menu del territorio sta in testa alla seconda domanda, largo quanto i nomi più lunghi e
    non quanto la scheda. */
 #componenti .field-box { max-width: 360px; }
+#componenti .step-visual { margin-top: 12px; }
 .field-number { display: flex; align-items: baseline; gap: 8px; }
 .field-number input { width: 100%; min-width: 0; padding: 0; border: 0; color: var(--ink); background: transparent; font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: var(--tracking-short); }
 .field-number b { color: var(--muted); white-space: nowrap; font-size: 14px; }
@@ -2619,6 +2620,13 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .step-intro > h3 { grid-column: 1 / -1; grid-row: 1; }
   .step-intro:has(> h3) > .card-callout { grid-row: 2; }
 }
+/* Una scheda che apre con un campo (/regioni, il menu del territorio): la risposta sta sotto il campo e,
+   dal computer, accanto a lui, così il disegno sotto prende tutta la larghezza. */
+.step-intro.has-field > .playground-answer { margin-top: 12px; }
+@media (min-width: 1100px) {
+  .step-intro.has-field > .field-box { grid-column: 1; }
+  .step-intro.has-field > .playground-answer { grid-column: 2; grid-row: 1; margin-top: 0; align-self: center; }
+}
 .driver-list { grid-template-columns: minmax(0, 1fr); }
 .driver-track i { max-width: 50%; }
 .driver-axis { grid-column: 1 / -1; }
@@ -2848,9 +2856,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .ratio-track { width: 240px; margin-bottom: 8px; display: block; container-type: inline-size; }
 .ratio-fill { height: 28px; display: block; background: linear-gradient(to right, var(--aggregate-grey) calc(100% - 2px), transparent 0) 0 0 / 30px 100% repeat-x; }
 .ratio-block.is-answer .ratio-fill:not(.is-base) { background-image: linear-gradient(to right, var(--primary) calc(100% - 2px), transparent 0); }
+/* Due importi sulla stessa misura come file di quadratini (/regioni: entrate e spese per abitante): la
+   fila ha posto per venti quadratini (ROW_SQUARES in src/site/regioni-model.ts), 5cqw l'uno, 12px dove le
+   unità del contenitore non ci sono, ed è larga fino a 800px: dal computer i quadratini crescono con la
+   scheda, fino a 40px l'uno. */
+.ratio-blocks.is-fine { max-width: 800px; }
+.ratio-blocks.is-fine .ratio-fill { height: 10px; background-size: 12px 100%; }
 @supports (width: 1cqw) {
   .ratio-track { width: auto; }
   .ratio-fill { height: calc(12.5cqw - 2px); background-size: 12.5cqw 100%; }
+  .ratio-blocks.is-fine .ratio-fill { height: calc(5cqw - 2px); background-size: 5cqw 100%; }
 }
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i

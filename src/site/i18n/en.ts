@@ -873,29 +873,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Quali territori versano più di quanto ricevono?": "Which territories contribute more than they receive?",
   // /regioni sul modello A2 (src/site/regioni-model.ts, src/site/regioni-page.ts).
   "{0}{1}\u00a0euro": "{0}€{1}",
-  "Nel {0}, in un territorio su {1} le entrate pubbliche attribuite superano le spese senza interessi.":
-    "In {0}, in one territory out of {1} attributed public revenue exceeds spending excluding interest.",
-  "Nel {0}, in {1} territori su {2} le entrate pubbliche attribuite superano le spese senza interessi.":
-    "In {0}, in {1} territories out of {2} attributed public revenue exceeds spending excluding interest.",
-  "In un territorio il residuo è negativo": "In one territory the residual is negative",
-  "In {0} territori il residuo è negativo": "In {0} territories the residual is negative",
-  ", in uno è zero": ", in one it is zero",
-  ", in {0} è zero": ", in {0} it is zero",
-  "{0} Il residuo per abitante, calcolo del portale, va da {1} ({2}) a {3} ({4}).":
-    "{0} The residual per resident, a portal calculation, ranges from {1} ({2}) to {3} ({4}).",
-  "Residuo per abitante più alto, {0}, {1}": "Highest residual per resident, {0}, {1}",
-  "Il più basso: {0}, {1}. {2}{3}: lì le spese senza interessi superano le entrate attribuite.":
-    "The lowest: {0}, {1}. {2}{3}: there, spending excluding interest exceeds attributed revenue.",
-  "Residuo per abitante, tutti i {0} territori, {1}, euro": "Residual per resident, all {0} territories, {1}, euros",
-  "Residuo per abitante, {0}, {1}": "Residual per resident, {0}, {1}",
-  "{0}, {1}: i CPT attribuiscono {2} di entrate e {3} di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale.":
-    "{0}, {1}: the CPT attribute {2} of revenue and {3} of spending excluding interest per resident. The residual is the difference, calculated by the portal.",
-  "{0}, {1}: i CPT attribuiscono {2} di entrate e {3} di spese senza interessi per abitante. Il residuo è la differenza, calcolata dal portale e arrotondata a parte: per questo si scosta di 1 euro dalla sottrazione delle due cifre.":
-    "{0}, {1}: the CPT attribute {2} of revenue and {3} of spending excluding interest per resident. The residual is the difference, calculated by the portal and rounded separately: that is why it is €1 away from subtracting the two figures.",
-  "Entrate e spese per abitante, {0}, {1}, euro": "Revenue and spending per resident, {0}, {1}, euros",
-  "Nel {0} era {1}. Dal {2} al {3} il valore più alto è del {4} ({5}), il più basso del {6} ({7}). Euro correnti, non rivalutati per l’inflazione.":
-    "In {0} it was {1}. From {2} to {3} the highest value is in {4} ({5}), the lowest in {6} ({7}). Current euros, not adjusted for inflation.",
-  "Residuo per abitante, {0}, dal {1} al {2}, euro correnti": "Residual per resident, {0}, {1} to {2}, current euros",
   "I {0} territori nel {1}, dal residuo per abitante più alto: abitanti al 1° gennaio (Eurostat), entrate e spese senza interessi per abitante e residuo per abitante, in euro. Calcoli del portale sui CPT, arrotondati all’euro uno per uno.":
     "The {0} territories in {1}, from the highest residual per resident: population on 1 January (Eurostat), revenue and spending excluding interest per resident and residual per resident, in euros. Portal calculations on the CPT, each rounded to the euro.",
   "Abitanti al 1° gennaio": "Population on 1 January",
@@ -922,7 +899,6 @@ export const EN: Readonly<Record<string, string>> = {
   "entrate per abitante (euro)": "revenue per resident (euros)",
   "spese senza interessi per abitante (euro)": "spending excluding interest per resident (euros)",
   "residuo per abitante (euro)": "residual per resident (euros)",
-  "Residuo per abitante del territorio scelto, anno per anno": "Residual per resident of the selected territory, year by year",
   "abitanti non pubblicati da Eurostat per quell’anno": "population not published by Eurostat for that year",
   "Residuo fiscale per abitante nei 21 territori dal 2001, con i Conti Pubblici Territoriali della Presidenza del Consiglio e gli abitanti Eurostat.":
     "Fiscal residual per resident in the 21 territories since 2001, from the Territorial Public Accounts of the Prime Minister’s Office and Eurostat population.",
@@ -2022,5 +1998,28 @@ export const EN: Readonly<Record<string, string>> = {
   "Metà delle famiglie aveva fino a: {0}": "Half of households had up to: {0}",
   "La cifra sotto cui sta metà delle famiglie, anno per anno": "The amount half of households stay under, year by year",
   "Metà delle famiglie aveva fino a": "Half of households had up to",
-  "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year"
+  "mediana non pubblicata dalla Banca d’Italia per quell’anno": "median not published by Banca d’Italia for that year",
+  "entrate più alte di {0} per abitante": "revenue higher by {0} per resident",
+  "spese più alte di {0} per abitante": "spending higher by {0} per resident",
+  "entrate e spese pari": "revenue and spending equal",
+  "Nel {0}, in un territorio su {1} le entrate pubbliche superano le spese pubbliche.":
+    "In {0}, in one territory out of {1} public revenue exceeds public spending.",
+  "Nel {0}, in {1} territori su {2} le entrate pubbliche superano le spese pubbliche.":
+    "In {0}, in {1} territories out of {2} public revenue exceeds public spending.",
+  "{0}: territori dove le entrate superano le spese": "{0}: territories where revenue exceeds spending",
+  "{0}, {1}: per ogni abitante, entrate più alte delle spese di": "{0}, {1}: per resident, revenue higher than spending by",
+  "{0}, {1}: per ogni abitante, spese più alte delle entrate di": "{0}, {1}: per resident, spending higher than revenue by",
+  "{0}, {1}: per ogni abitante, entrate e spese": "{0}, {1}: per resident, revenue and spending",
+  pari: "equal",
+  "{0}, per abitante: entrate più alte delle spese, {1}": "{0}, per resident: revenue higher than spending, {1}",
+  "{0}, per abitante: entrate meno spese, {1}": "{0}, per resident: revenue minus spending, {1}",
+  "Entrate meno spese per abitante del territorio scelto, anno per anno": "Revenue minus spending per resident of the selected territory, year by year",
+  "Entrate meno spese per abitante": "Revenue minus spending per resident",
+  "Un quadratino: un territorio.": "One square: one territory.",
+  "Un quadratino: un territorio. Entrate e spese pari in {0}.": "One square: one territory. Revenue and spending equal in {0}.",
+  "{0}: entrate più alte delle spese.": "{0}: revenue higher than spending.",
+  "{0}: spese più alte delle entrate.": "{0}: spending higher than revenue.",
+  "Un quadratino: {0}\u00a0euro per abitante.": "One square: {0}\u00a0euros per resident.",
+  "Sotto lo zero: spese più alte delle entrate.": "Below zero: spending higher than revenue.",
+  "Da {0}{1} a {2}{3}\u00a0€": "From {0}€{1} to {2}€{3}"
 };

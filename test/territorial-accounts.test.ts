@@ -31,6 +31,7 @@ import {
   historySeries,
   latestYear,
   rankPerHead,
+  regionsClasses,
   regionsTables,
   regionsTexts,
   regionsWidths,
@@ -328,9 +329,9 @@ void test("il residuo per abitante riproduce le cifre di prova della consegna, t
   );
 });
 
-// Ogni territorio, in italiano e in inglese: risposta, barre, storia, tabelle e file dicono tutti lo stesso
-// territorio e le stesse cifre, e la scala delle due barre non cambia con il territorio.
-void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file, sulla stessa scala", async () => {
+// Ogni territorio, in italiano e in inglese: risposta, file di quadratini, storia, tabelle e file dicono
+// tutti lo stesso territorio e le stesse cifre, e la misura delle due file non cambia con il territorio.
+void test("ogni territorio aggiorna insieme frasi, quadratini, storia, tabelle e file, sulla stessa misura", async () => {
   const accounts = await localSnapshot();
   const year = must(latestYear(accounts), "ultimo anno con gli abitanti");
   const limit = componentLimit(accounts, year);
@@ -340,6 +341,7 @@ void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file
       ranking.find(item => item.code === region.code),
       region.code
     );
+    const digits = (value: string | undefined): string => (value ?? "").replace(/[^\d]/g, "");
     for (const [t, locale] of [
       [it, "it-IT"],
       [en, "en-GB"]
@@ -347,16 +349,36 @@ void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file
       const base = must(regionsTexts(t, locale, accounts), `frasi di partenza ${locale}`);
       const texts = must(regionsTexts(t, locale, accounts, region.code), `${region.code} ${locale}`);
       assert.deepEqual(Object.keys(texts).sort(), Object.keys(base).sort(), `${region.code} ${locale}: le stesse voci`);
-      for (const key of ["regions-territory-label", "regions-territory-title", "regions-history-label", "regions-history-title"])
+      for (const key of ["regions-territory-label", "regions-history-label"])
         assert.ok(must(texts[key], key).includes(region.name), `${region.code} ${locale}: ${key} nomina il territorio`);
       // La classifica non dipende dal territorio scelto.
       for (const key of Object.keys(texts).filter(name => name.startsWith("regions-rank") || name === "regions-lead"))
         assert.equal(texts[key], base[key], `${region.code} ${locale}: ${key}`);
+      // La risposta della seconda domanda dice da che parte sta la differenza, senza segno.
+      assert.doesNotMatch(must(texts["regions-territory-value"], "risposta"), /[+\u2212-]/, `${region.code} ${locale}: la risposta non ha segno`);
+      // Un quadratino della seconda domanda vale la misura comune divisa per venti, uguale per tutti.
+      assert.equal(texts["regions-territory-key"], base["regions-territory-key"], `${region.code} ${locale}: il quadratino vale lo stesso`);
+      assert.ok(digits(texts["regions-territory-key"]).startsWith(String(limit / 20)), `${region.code} ${locale}: quanto vale un quadratino`);
+      // La storia: la riga «Sotto lo zero» c'è solo se la linea ci scende, e allora la risposta porta i segni
+      // come il disegno, a meno che i due capi stiano sopra lo zero.
+      const history = territoryHistory(accounts, region.code);
+      const first = must(history[0], "primo anno");
+      const last = must(history.at(-1), "ultimo anno");
+      assert.equal(
+        texts["regions-history-key"] !== "",
+        history.some(item => item.residual < 0),
+        `${region.code} ${locale}: la riga sotto lo zero`
+      );
+      assert.equal(
+        must(texts["regions-history-value"], "storia").includes("\u2212"),
+        first.residual < 0 || last.residual < 0,
+        `${region.code} ${locale}: il segno meno nella risposta della storia`
+      );
+      assert.ok(digits(texts["regions-history-value"]).endsWith(String(Math.abs(last.residual))), `${region.code} ${locale}: l'ultimo anno della storia`);
       const tables = must(regionsTables(t, locale, accounts, region.code), `${region.code} tabelle`);
       assert.equal(tables.ranking.rows.length, 21);
       assert.equal(tables.history.rows.length, territoryHistory(accounts, region.code).length);
       assert.ok(tables.territory.caption.includes(region.name));
-      const digits = (value: string | undefined): string => (value ?? "").replace(/[^\d]/g, "");
       assert.equal(
         digits(texts["regions-territory-value"]),
         digits(must(tables.territory.rows[4], "riga del residuo")[2]),
@@ -387,6 +409,26 @@ void test("ogni territorio aggiorna insieme frasi, barre, storia, tabelle e file
     );
   }
   assert.equal(territoryCsvName(accounts, "22"), "regioni-22.csv");
+  // La fila della prima domanda: un quadratino per territorio, colorati quelli con le entrate sopra le
+  // spese, tanti quanti ne dicono la risposta e la riga accanto al campione di colore.
+  const classes = must(regionsClasses(accounts), "classi");
+  const cells = ranking.map((_, index) => must(classes[`regions-cell-${String(index + 1)}`], `quadratino ${String(index + 1)}`));
+  assert.equal(Object.keys(classes).length, ranking.length);
+  const above = ranking.filter(item => item.residual > 0).length;
+  const below = ranking.filter(item => item.residual < 0).length;
+  assert.equal(cells.filter(name => name === "rank-cell is-answer").length, above);
+  assert.deepEqual(
+    cells.map(name => name === "rank-cell is-answer"),
+    ranking.map(item => item.residual > 0),
+    "i quadratini colorati sono i territori con le entrate sopra le spese, nell'ordine della fila"
+  );
+  const texts = must(regionsTexts(it, "it-IT", accounts), "frasi");
+  assert.equal(texts["regions-rank-value"], `${String(above)} su ${String(ranking.length)}`);
+  assert.ok(must(texts["regions-rank-above"], "sopra").startsWith(`${String(above)}:`));
+  assert.ok(must(texts["regions-rank-below"], "sotto").startsWith(`${String(below)}:`));
+  assert.ok(must(texts["regions-lead"], "apertura").includes(`${String(above)} territori su ${String(ranking.length)}`));
+  assert.equal(texts["regions-rank-first-name"], must(ranking[0], "primo").name);
+  assert.equal(texts["regions-rank-last-name"], must(ranking.at(-1), "ultimo").name);
 });
 
 // Un codice che lo snapshot non ha (il Trentino-Alto Adige, 04, che i CPT dividono in due; un codice scritto
@@ -420,7 +462,7 @@ void test("un anno senza abitanti resta vuoto: niente interpolazione e niente ze
   assert.deepEqual(rankPerHead(holed, gap), []);
   // L'ultimo anno senza gli abitanti della Lombardia: la classifica scende all'anno prima, per tutti.
   assert.equal(latestYear(holed), previous);
-  assert.ok(must(regionsTexts(it, "it-IT", holed)?.["regions-rank-title"], "titolo").includes(String(previous)));
+  assert.ok(must(regionsTexts(it, "it-IT", holed)?.["regions-rank-label"], "risposta").includes(String(previous)));
   assert.equal(must(regionsTables(it, "it-IT", holed, "03"), "tabelle").history.rows.length, territoryHistory(accounts, "03").length - 2);
 });
 

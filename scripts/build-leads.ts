@@ -70,7 +70,7 @@ import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.t
 import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
-import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
+import { regionsClasses, regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
 import { wealthRealTexts, wealthClasses, wealthHeights, wealthTexts } from "../src/site/wealth-model.ts";
 import { homeTexts, homeWidths } from "../src/site/home-model.ts";
 import { debtClasses, debtHeights, debtTexts, debtWidths, type DebtPageData } from "../src/site/debt-model.ts";
@@ -194,7 +194,7 @@ function executionLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /regioni sul modello A2, come /previsto-e-speso: frasi, cifre e larghezze delle barre da
+// /regioni, come /previsto-e-speso: frasi, cifre, larghezze e classi da
 // territorial-accounts.json, con le funzioni di src/site/regioni-model.ts, che usa anche il browser, per il
 // territorio di partenza (il Piemonte). Le chiavi si leggono in italiano.
 function regionsLeads(
@@ -304,6 +304,7 @@ export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
 // class="…", e solo quel valore si riscrive.
 export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...wealthLeads((_t, _locale, data) => wealthClasses(data)),
+  ...regionsLeads((_t, _locale, data) => regionsClasses(data)),
   ...journeyLeads((_t, _locale, data) => journeyClasses(data)),
   ...comeVaLeads((_t, _locale, data) => growthClasses(data)),
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
