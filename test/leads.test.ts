@@ -76,10 +76,10 @@ void test("una larghezza scritta a mano viene riscritta dallo snapshot, e un dat
   for (const page of ["viaggio-di-un-euro.html", "en/viaggio-di-un-euro.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    // I quadratini del carrello: la prima riga piena è larga quanto dice lo snapshot, in colonne del riquadro.
-    const key = 'data-lead-width="journey-cart-row-1"';
+    // Il viaggio dei 100 euro: quello che resta nello stipendio netto è largo quanto dice lo snapshot.
+    const key = 'data-lead-width="journey-stage-3-keep"';
     const row = new RegExp(`${key} style="width:(\\d+)%"`).exec(html)?.[1];
-    assert.ok(row !== undefined && Number(row) > 0 && Number(row) < 100, `${page}: la prima riga dei quadratini ha la sua larghezza nell'HTML`);
+    assert.ok(row !== undefined && Number(row) > 0 && Number(row) < 100, `${page}: lo stipendio netto ha la sua larghezza nell'HTML`);
     const stale = html.replace(`${key} style="width:${row}%"`, `${key} style="width:1%"`);
     assert.notEqual(stale, html);
     assert.equal(withLeads(stale, lang), html, `${page}: la larghezza torna quella dello snapshot`);

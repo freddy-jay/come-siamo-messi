@@ -1510,7 +1510,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Stipendio basso, 67% del medio": "Low wage, 67% of the average",
   "Stipendio alto, 167% del medio": "High wage, 167% of the average",
   "Coppia con due figli, un solo stipendio medio": "Couple with two children, one average wage",
-  "Circa {0}": "About {0}",
 
   "Dato non disponibile per il {0}: {1}.": "No data for {0}: {1}.",
   "Da {0} a {1}": "From {0} to {1}",
@@ -1915,8 +1914,6 @@ export const EN: Readonly<Record<string, string>> = {
   Benzina: "Petrol",
   "Nel {0}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, circa {1} restano nel carrello.":
     "In {0}, of 100 euros a company spends on an employee on the average wage, about {1} are left in the basket.",
-  "Beni e servizi nel carrello su 100 euro spesi dall’azienda, {0}": "Goods and services in the basket per 100 euros the company spends, {0}",
-  "{0} nel carrello": "{0} in the basket",
   "Senza arrotondare le uscite, i beni nel carrello sono {0} su 100.": "Without rounding the outflows, the goods in the basket are {0} per 100.",
   "Contributi versati dall’azienda": "Contributions paid by the company",
   "Contributi versati dal dipendente": "Contributions paid by the employee",
@@ -1932,6 +1929,9 @@ export const EN: Readonly<Record<string, string>> = {
   "Fra i tre casi cambia soprattutto l’imposta sul reddito: {0}\u00a0euro su 100 con lo stipendio basso, {1} con il medio, {2} con l’alto.":
     "Among the three cases it is mostly income tax that changes: {0}\u00a0euros per 100 on the low wage, {1} on the average one, {2} on the high one.",
   "Tasse dentro 100 euro spesi in negozio, in media, {0}": "Taxes inside 100 euros spent in a shop, on average, {0}",
+  "Sui {0} netti della prima domanda fanno circa {1}.": "On the {0} of take-home pay in question 1 they come to about {1}.",
+  "su 100 euro di costo. In euro l’anno restano circa {0} con lo stipendio basso e {1} con l’alto.":
+    "per 100 euros of cost. In euros a year about {0} stay in the basket on the low wage and {1} on the high one.",
   "Tasse dentro i prezzi: IVA e accise, stima del portale": "Taxes inside prices: VAT and excise, portal estimate",
   "Il viaggio dello stipendio medio, {0}: euro l’anno, quote su 100 euro di costo del lavoro con un decimale e cifre del disegno":
     "The journey of the average wage, {0}: euros a year, shares per 100 euros of labour cost with one decimal and the figures in the drawing",
@@ -2014,10 +2014,7 @@ export const EN: Readonly<Record<string, string>> = {
   "Le 50 famiglie meno ricche": "The 50 least wealthy households",
   "{0}: alle 10 famiglie più ricche su 100": "{0}: to the 10 richest households out of 100",
   "ogni 100\u00a0euro di patrimonio.": "in every 100\u00a0euros of wealth.",
-  "Tasse dentro i prezzi": "Taxes inside prices",
   "ogni 100\u00a0euro spesi dall’azienda.": "in every 100\u00a0euros spent by the company.",
-  "Contributi azienda": "Company contributions",
-  "Contributi dipendente": "Employee contributions",
   "ogni 100\u00a0euro autorizzati. Sono {0}\u00a0miliardi di euro.": "in every 100\u00a0euros authorised. That is {0}\u00a0billion euros.",
   "{0} · non pagato entro l’anno, ogni 100\u00a0euro autorizzati": "{0} · not paid within the year, per 100\u00a0euros authorised"
 };
