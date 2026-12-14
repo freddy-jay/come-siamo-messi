@@ -200,8 +200,8 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
     const entries = glossaryEntries(t, locale);
     const count = vocabularyCount(t, entries);
     assert.ok(html.includes(`<p class="home-source" data-vocabulary-count>${count}</p>`), `${lang}: la frase con i conteggi non è quella del registro`);
-    assert.match(count, lang === "it" ? /tutte le 23 parole/ : /all 23 public-accounts words/);
-    assert.match(count, lang === "it" ? /Per 4 c’è anche un esempio/ : /For 4 of them/);
+    assert.match(count, lang === "it" ? /tutte le 23 parole/ : /all 23 words/);
+    assert.match(count, lang === "it" ? /4 hanno un esempio/ : /4 have an example/);
     assert.ok(
       html.includes(`<small data-vocabulary-definition="accertato">${glossaryDefinition(t, locale, "accertato")}</small>`),
       `${lang}: la prima domanda ripete la definizione della voce «accertato»`
@@ -216,7 +216,7 @@ void test("l'apertura: la frase su «accertato», i conteggi del registro, la de
     assert.equal((html.match(/class="analysis-card-dark/g) ?? []).length, 0, `${lang}: nessuna scheda scura, non c'è una serie da spezzare`);
     // L'indice sta chiuso nell'apertura: 23 pillole, una per voce, e il primo schermo resta la risposta.
     const index = must(
-      /<details class="page-detail"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
+      /<details class="page-detail" id="indice"><summary>[^<]+<\/summary><nav class="vocabulary-index"[\s\S]*?<\/nav><\/details>/.exec(html),
       `${lang}: indice`
     )[0];
     assert.deepEqual(

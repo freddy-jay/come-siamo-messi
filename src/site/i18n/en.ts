@@ -220,7 +220,6 @@ export const EN: Readonly<Record<string, string>> = {
   "nessun confronto": "no comparison",
   "dato non disponibile": "data not available",
   "previsione definitiva meno legge di bilancio": "final forecast minus budget law",
-  "{0}, rendiconto": "{0}, final accounts",
   "Rispetto al {0}": "Compared to {0}",
   "Rispetto alla legge": "Compared to the budget law",
   "Entrate extra-tributarie e patrimoniali": "Non-tax and property revenue",
@@ -349,8 +348,6 @@ export const EN: Readonly<Record<string, string>> = {
   scesi: "fell",
   " Tra il {0} e il {1} i prezzi sono {2} del {3}% (indice ISTAT): i valori qui sotto sono già rivalutati a euro di oggi, per confrontare a parità di potere d’acquisto.":
     " Between {0} and {1} prices {2} by {3}% (ISTAT index): the values below are already in today’s euros, so the comparison is at equal purchasing power.",
-  "{0} {1} di {2}. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.{3}":
-    "{0} {1} by {2}. The bars show which items pushed the change up or down.{3}",
   "Impatto maggiore": "Biggest impact",
   "{0} sulla voce": "{0} on the item",
   "base precedente non confrontabile": "previous base not comparable",
@@ -1087,17 +1084,9 @@ export const EN: Readonly<Record<string, string>> = {
   "ISTAT, indici dei prezzi al consumo": "ISTAT, consumer price indices",
   "Banca d’Italia, Conti distributivi sulla ricchezza delle famiglie": "Banca d’Italia, Distributional Wealth Accounts of households",
   "Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri": "Conti Pubblici Territoriali, Presidenza del Consiglio dei Ministri",
-  "Per una c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
-    "For one of them there is also an example you can try, with figures from the official sources.",
   "Indice delle parole": "Index of words",
   "Una fascia di reddito fissata dalla legge, con l’aliquota IRPEF che vale solo per la parte di reddito dentro la fascia: non è una classe delle statistiche MEF sulle dichiarazioni. Dal {0}: {1}.":
     "A band of income set by law, whose IRPEF rate applies only to the part of income inside the band: it is not a class of the MEF statistics on tax returns. Since {0}: {1}.",
-  "Prima una parola in tre domande, poi la {0} parola del sito: definizione, pagine dove la usiamo e fonte ufficiale.":
-    "First, one word in three questions, then the {0} public-accounts word: definition, pages where we use it and official source.",
-  "Prima una parola in tre domande, poi tutte le {0} parole del sito: definizione, pagine dove le usiamo e fonte ufficiale.":
-    "First, one word in three questions, then all {0} public-accounts words: definitions, pages where we use them and official sources.",
-  "Per {0} c’è anche un esempio da toccare, con i numeri delle fonti ufficiali.":
-    "For {0} of them there is also an example you can try, with figures from the official sources.",
   "Indice delle {0} parole": "Index of the {0} words",
   "Tutte le {0} parole, in quattro gruppi": "All {0} words, in four groups",
   "Le definizioni sono scritte dal portale, in parole semplici: non sono citazioni. Ognuna segue l’uso che della parola fa una fonte ufficiale, quella scritta sotto la voce, e il collegamento porta alla sua pagina.":
@@ -1621,8 +1610,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Mean disposable income, Italy, for the quintile means estimated by the portal",
   "Persone a rischio di povertà (sotto il 60% del reddito mediano), Italia e UE-27": "People at risk of poverty (below 60% of median income), Italy and EU-27",
   "Soglia di rischio di povertà in euro l’anno, per tipo di famiglia": "At-risk-of-poverty threshold in euros a year, by household type",
-  "Le {0} pagine di dati del sito usano {1} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), il debito pubblico e i confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.":
-    "The site’s {0} data pages use {1} official sources: the State budget comes from the MEF (BDAP), public debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.",
+  "Le {0} pagine di dati usano {1} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.":
+    "The {0} data pages use {1} official sources: the State budget comes from the MEF (BDAP), debt and European comparisons from Eurostat, household wealth from the Banca d’Italia.",
   file: "file",
   "Pagine:": "Pages:",
   "Serie curata a mano dal portale sui dati ISTAT, fino al {0}.": "Series kept by hand by the portal from ISTAT data, up to {0}.",
@@ -2026,5 +2015,29 @@ export const EN: Readonly<Record<string, string>> = {
   "{0} non pagati entro l’anno: {1}": "{0} not paid within the year: {1}",
   "del non pagato entro l’anno, ogni 100\u00a0euro autorizzati.": "of what was not paid within the year, per 100\u00a0euros authorised.",
   "{0}: più del previsto": "{0}: more than forecast",
-  "{0} non riscossi: {1}": "{0} not collected: {1}"
+  "{0} non riscossi: {1}": "{0} not collected: {1}",
+  "Spese finali autorizzate": "Authorised final spending",
+  "Entrate finali previste": "Expected final revenue",
+  "{0} {1} di {2} nella previsione definitiva. Le barre mostrano quali voci hanno spinto il cambiamento in alto o in basso.{3}":
+    "{0} {1} by {2} in the final forecast. The bars show which items pushed the change up or down.{3}",
+  "MEF · BDAP": "MEF · BDAP",
+  "MEF · Finanze": "MEF · Finance",
+  CPT: "CPT",
+  "Commissione UE": "EU Commission",
+  Governi: "Governments",
+  Norme: "Laws",
+  sì: "yes",
+  no: "no",
+  "Quali fonti usa ogni pagina": "Which sources each page uses",
+  "Fonti di dati": "Data sources",
+  Riferimenti: "References",
+  Pagina: "Page",
+  Pagine: "Pages",
+  "Sotto, la {0} parola del sito, con le pagine dove la usiamo e la fonte.": "Below, the site’s {0} word, with the pages where we use it and its source.",
+  "Sotto, tutte le {0} parole del sito, con le pagine dove le usiamo e la fonte.":
+    "Below, all {0} words on the site, with the pages where we use them and their source.",
+  "Una ha un esempio da toccare.": "One has an example you can try.",
+  "{0} hanno un esempio da toccare.": "{0} have an example you can try.",
+  "Torna a {0}": "Back to {0}",
+  "Torna alla pagina di prima": "Back to the previous page"
 };

@@ -2444,14 +2444,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (max-width: 767px) {
   .sources-case tbody th > a { min-width: 44px; min-height: 44px; display: inline-block; box-sizing: border-box; padding-block: 11px; }
 }
-.sources-map { margin: 0; display: grid; gap: 20px; }
-.sources-map dt { display: grid; gap: 2px; color: var(--ink); font-weight: 700; }
-.sources-map dt span { color: var(--ink-secondary); font-weight: 400; }
-.sources-map dd { margin: 8px 0 0; }
-.sources-map ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
-.sources-map li p { margin: 0; color: var(--ink); }
-.sources-map li .sources-map-meta { color: var(--ink-secondary); }
-.sources-map code { font-family: var(--font-mono); font-size: 13px; }
 .journey-case td { font-variant-numeric: tabular-nums; }
 
 /* Una tabella corta che si legge intera, senza scorrere in altezza (il viaggio passaggio per passaggio di
@@ -3216,6 +3208,114 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   /* Lo scontrino è testo: resta fermo e leggibile da subito. Crescono solo le barrette, insieme. */
   .receipt[data-reveal="pending"] .receipt-bar { clip-path: inset(0 100% 0 0); }
   .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+}
+
+/* ---------------------------------------------------------------- gruppo G: 404, vocabolario, fonti, analisi
+   La 404 serve a ripartire: due mete grandi (la pagina iniziale e le domande), poi le domande nei
+   gruppi del menu, chiusi. Nessun disegno di dati: il compito qui è ritrovare la strada. */
+.not-found .section-heading { margin-bottom: 24px; }
+.not-found-routes { display: flex; flex-wrap: wrap; gap: 12px; }
+.not-found-routes .button { min-height: 48px; }
+.button.is-primary { border-color: var(--primary); color: var(--on-primary); background: var(--primary); }
+.not-found .language-note { margin: 16px 0 0; }
+.language-note { color: var(--muted); }
+.not-found-groups { margin-top: 32px; scroll-margin-top: 96px; }
+.not-found-groups .page-detail { margin-top: 0; }
+.not-found-groups summary small { margin-left: 8px; color: var(--muted); }
+.next-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.next-grid.is-compact a { padding: 14px 18px; }
+.next-grid.is-compact h3 { margin-bottom: 0; }
+/* /catalogo: pagine × fonti come una tabella di punti, la prima cosa sotto la risposta. Le sette fonti
+   di dati sono punti pieni; i due riferimenti (governi, norme), staccati da una riga tratteggiata, punti
+   vuoti: non danno numeri. Ogni nome di pagina apre la sua riga di «Pagina per pagina». */
+.source-matrix-panel { margin-top: 24px; }
+.source-matrix-panel .unit-key { margin: 0 0 8px; }
+.source-matrix { width: 100%; max-width: 760px; border-collapse: collapse; color: var(--ink); font-size: 14px; line-height: 1.25; }
+.source-matrix :is(th, td) { padding: 0; }
+.source-matrix thead tr:first-child > * { padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; text-align: left; vertical-align: bottom; }
+.source-matrix thead th[scope="col"] { width: 40px; vertical-align: bottom; }
+.source-matrix thead th[scope="col"] > span:not(.visually-hidden) { display: inline-block; padding: 8px 0 6px; color: var(--ink-secondary); font-size: 12px; font-weight: 700; white-space: nowrap; writing-mode: sideways-lr; }
+.source-matrix tbody th { padding-right: 12px; border-top: 1px solid var(--line-soft); text-align: left; font-weight: 600; }
+.source-matrix tbody th a { min-height: 44px; display: flex; align-items: center; color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.source-matrix tbody td { height: 44px; border-top: 1px solid var(--line-soft); text-align: center; vertical-align: middle; }
+.source-matrix tbody td.is-used::before { content: ""; width: 14px; height: 14px; display: inline-block; border-radius: var(--radius-round); background: var(--primary); vertical-align: middle; }
+.source-matrix tbody td.is-reference.is-used::before { box-sizing: border-box; border: 2px solid var(--ink-secondary); background: transparent; }
+.source-matrix :is(th, td).is-reference:not(.is-reference + .is-reference) { border-left: 1px dashed var(--line); }
+.source-matrix tfoot :is(th, td) { padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
+.source-matrix tfoot th { text-align: left; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .source-matrix tbody td.is-used::before { animation: matrix-dot var(--reveal) var(--ease-out) both; }
+  .source-matrix tbody td:nth-child(3).is-used::before { animation-delay: calc(1 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(4).is-used::before { animation-delay: calc(2 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(5).is-used::before { animation-delay: calc(3 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(6).is-used::before { animation-delay: calc(4 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(7).is-used::before { animation-delay: calc(5 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(8).is-used::before { animation-delay: calc(6 * var(--reveal-step)); }
+  .source-matrix tbody td:nth-child(n+9).is-used::before { animation-delay: calc(7 * var(--reveal-step)); }
+}
+@keyframes matrix-dot { from { opacity: 0; clip-path: circle(0 at 50% 50%); } to { opacity: 1; clip-path: circle(50% at 50% 50%); } }
+
+/* «Pagina per pagina»: una riga chiusa per pagina (nome e fonti), aperta i dataset e il file. */
+.sources-map { margin: 16px 0 0; display: grid; }
+.sources-page { border-top: 1px solid var(--line-soft); scroll-margin-top: 96px; }
+.sources-page:last-child { border-bottom: 1px solid var(--line-soft); }
+.sources-page > summary { min-height: 44px; padding: 10px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; cursor: pointer; }
+.sources-page > summary b { color: var(--ink); }
+.sources-page > summary span { color: var(--ink-secondary); font-size: 14px; }
+.sources-page:target, .sources-page.is-target { background: var(--surface-soft); }
+.sources-page-body { padding: 0 0 16px; }
+.sources-page-body > p { margin: 0 0 8px; }
+.sources-page-body ul { margin: 0; padding-left: 18px; display: grid; gap: 10px; }
+.sources-page-body li p { margin: 0; color: var(--ink); }
+.sources-page-body li .sources-map-meta { color: var(--ink-secondary); }
+.sources-page-body code { font-family: var(--font-mono); font-size: 13px; }
+.source-path a { white-space: nowrap; }
+
+/* Il catalogo BDAP: un ingresso a parte, dopo le fonti del sito, perché non è quello che il sito usa. */
+.catalog-entrance { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-soft); }
+.catalog-entrance > .page-detail { margin-top: 0; border-top: 0; }
+
+/* /vocabolario: la parola d'apertura si vede subito (100 euro accertati, quanti riscossi), poi i quattro
+   passi di un'entrata con le due basi a confronto: la barra in cima parte dall'accertato, quella di
+   «Previsto e speso» dal previsto. Mentre si scorrono le voci, una pillola riporta all'indice; chi è
+   arrivato da un grafico trova sotto la voce il ritorno. */
+.vocabulary-opening { margin-top: 20px; }
+.vocabulary-opening-key { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--ink-secondary); font-size: 14px; font-weight: 700; }
+.vocabulary-opening-key b { color: var(--primary); font: 700 var(--type-title-3)/1.1 var(--font-display); }
+.word-steps { margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; counter-reset: word-step; }
+.word-steps li { position: relative; padding: 28px 8px 0 0; display: grid; align-content: start; gap: 4px; font-size: 14px; line-height: 1.3; counter-increment: word-step; }
+.word-steps li::before { content: ""; position: absolute; top: 7px; left: 0; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid var(--ink-secondary); border-radius: var(--radius-round); background: var(--card); }
+.word-steps li::after { content: ""; position: absolute; top: 13px; left: 18px; right: 4px; height: 2px; background: var(--line); }
+.word-steps li:last-child::after { content: none; }
+.word-steps li.is-current::before { border-color: var(--primary); background: var(--primary); }
+.word-steps li > :first-child { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.word-steps li > span { color: var(--ink-secondary); }
+.word-steps-spans { margin-top: 12px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
+.word-steps-spans span { padding-top: 6px; border-top: 2px solid var(--line); }
+.word-steps-spans .is-assessed { grid-column: 2 / 4; border-top-color: var(--primary); color: var(--ink); }
+.word-steps-spans .is-forecast { grid-column: 1 / 4; }
+.vocabulary-back { margin: 12px 0 0; }
+.vocabulary-back a { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
+.vocabulary-jump { position: sticky; bottom: 16px; z-index: 2; margin: 24px 0 0; display: flex; justify-content: flex-end; pointer-events: none; }
+.vocabulary-jump a { min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elevation-medium); color: var(--ink); font-weight: 700; text-decoration: none; pointer-events: auto; }
+
+/* /analisi (non pubblicata): i comandi stanno dopo la risposta, dentro il pannello; sul telefono le
+   domande del mazzo vanno a capo in due colonne invece di scorrere di lato mostrando mezza scheda. */
+.driver-controls { padding: 0 32px 24px; }
+@media (max-width: 767px) {
+  .not-found-routes .button { flex: 1 1 100%; }
+  .next-grid.is-compact { grid-template-columns: 1fr; }
+  .driver-controls { padding: 0 20px 20px; }
+  .source-matrix thead th[scope="col"] { width: 26px; }
+  .catalog-entrance { padding: 16px; }
+  .source-path a { min-height: 44px; display: inline-flex; align-items: center; }
+  /* Le tabelle delle fonti a righe sovrapposte: il nome sopra, la spiegazione sotto, a tutta larghezza. */
+  .sources-case :is(thead) { display: none; }
+  .sources-case, .sources-case :is(tbody, tr, th, td) { display: block; width: auto; }
+  .sources-case tbody tr { padding: 12px 0; border-top: 1px solid var(--line-soft); }
+  .sources-case tbody :is(th, td) { width: auto; padding: 0; border-top: 0; }
+  .sources-case tbody td { margin-top: 4px; }
+  .question-deck.is-wrapping { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-x: visible; scroll-snap-type: none; }
 }
 
 /* ---------------------------------------------------------------- controlli a 16px sul telefono

@@ -74,6 +74,8 @@ export const SOURCE_FAMILIES = [
 
 interface FamilyInfo {
   readonly name: string;
+  // Il nome corto, per la testata di una colonna della tabella pagine × fonti.
+  readonly short: string;
   readonly covers: string;
   // La pagina ufficiale da cui partire per controllare.
   readonly url: string;
@@ -86,6 +88,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "bdap":
       return {
         name: t`MEF · Ragioneria Generale dello Stato (BDAP)`,
+        short: t`MEF · BDAP`,
         covers: t`Il bilancio dello Stato: previsioni definitive, pagamenti e riscossioni`,
         url: "https://bdap-opendata.rgs.mef.gov.it/",
         data: true
@@ -93,6 +96,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "eurostat":
       return {
         name: t`Eurostat`,
+        short: t`Eurostat`,
         covers: t`Debito, crescita, lavoro, tasse, pensioni, disuguaglianza e spesa dei paesi UE; stipendi, consumi e abitanti`,
         url: "https://ec.europa.eu/eurostat/databrowser/",
         data: true
@@ -100,6 +104,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "bancaditalia":
       return {
         name: t`Banca d’Italia`,
+        short: t`Banca d’Italia`,
         covers: t`La ricchezza delle famiglie`,
         url: "https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html",
         data: true
@@ -107,6 +112,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "finanze":
       return {
         name: t`MEF · Dipartimento delle Finanze`,
+        short: t`MEF · Finanze`,
         covers: t`Redditi e IRPEF dichiarati`,
         url: "https://www1.finanze.gov.it/finanze/analisi_stat/public/index.php?opendata=yes",
         data: true
@@ -114,6 +120,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "cpt":
       return {
         name: t`Conti Pubblici Territoriali · Presidenza del Consiglio`,
+        short: t`CPT`,
         covers: t`Entrate e spese pubbliche attribuite alle regioni`,
         url: "https://politichecoesione.governo.it/it/politica-di-coesione/misurazione-valutazione-e-trasparenza/la-misurazione-delle-politiche-di-coesione/conti-pubblici-territoriali-cpt/i-dati/catalogo-open-cpt/",
         data: true
@@ -121,6 +128,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "oilBulletin":
       return {
         name: t`Commissione europea · Bollettino petrolifero settimanale`,
+        short: t`Commissione UE`,
         covers: t`Il prezzo della benzina, con e senza tasse`,
         url: "https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en",
         data: true
@@ -128,6 +136,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "istat":
       return {
         name: t`ISTAT`,
+        short: t`ISTAT`,
         covers: t`I prezzi al consumo, per «Rivalutato a oggi»`,
         url: "https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/",
         data: true
@@ -135,6 +144,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "governments":
       return {
         name: t`Presidenza del Consiglio · i governi`,
+        short: t`Governi`,
         covers: t`Inizio e fine dei governi`,
         url: "https://presidenza.governo.it/AmministrazioneTrasparente/Organizzazione/CessatiIncarico/index.html",
         data: false
@@ -142,6 +152,7 @@ export function sourceFamily(t: Translate, family: SourceFamily): FamilyInfo {
     case "laws":
       return {
         name: t`Normattiva ed EUR-Lex · le norme`,
+        short: t`Norme`,
         covers: t`Le regole su IVA e accise`,
         url: "https://www.normattiva.it/",
         data: false
@@ -560,7 +571,7 @@ export interface SourcesInput {
 }
 
 // I blocchi che scripts/build-sources.ts scrive nella pagina, fra i segnaposto con lo stesso nome.
-export type SourcesBlock = "lead" | "figure" | "families" | "map" | "files";
+export type SourcesBlock = "lead" | "figure" | "matrix" | "example" | "families" | "map" | "files";
 
 const ARROW = `&nbsp;<span aria-hidden="true">↗</span>`;
 
@@ -597,7 +608,7 @@ export function sourcesCounts(t: Translate, rows: readonly SourceRow[]): { reado
 // La frase d'apertura: quante pagine, quante fonti di dati, e le tre che si confondono più spesso.
 export function sourcesLead(t: Translate, rows: readonly SourceRow[]): string {
   const { pages, sources } = sourcesCounts(t, rows);
-  return t`Le ${pages} pagine di dati del sito usano ${sources} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), il debito pubblico e i confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.`;
+  return t`Le ${pages} pagine di dati usano ${sources} fonti ufficiali: il bilancio dello Stato viene dal MEF (BDAP), debito e confronti europei da Eurostat, la ricchezza delle famiglie dalla Banca d’Italia.`;
 }
 
 function familiesMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
@@ -619,19 +630,64 @@ function codesMarkup(row: SourceRow): string {
   return row.years === null ? codes : `${codes}, ${row.years[0]}-${row.years[1]}`;
 }
 
+// Pagina per pagina: una riga chiusa per pagina, con il nome, la domanda e le fonti; aperta, i dataset,
+// che cosa misurano e il file. È la prima strada di chi arriva da un grafico (revisione grafica del 14
+// dicembre 2026): la tabella qui sopra porta a ognuna con #fonte-<pagina>, che la apre.
 function mapMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
   const { t } = input;
   return SOURCE_PAGES.map(spec => {
     const page = pageName(input, spec.href);
-    const items = rows
-      .filter(row => row.href === spec.href)
+    const own = rows.filter(row => row.href === spec.href);
+    const families = familiesUsed(own)
+      .map(family => escapeHtml(sourceFamily(t, family).short))
+      .join(", ");
+    const items = own
       .map(
         row =>
           `<li><p>${escapeHtml(row.about)}</p><p class="sources-map-meta">${escapeHtml(sourceFamily(t, row.family).name)}: ${codesMarkup(row)} · ${t`file`} <a href="/data/${row.file}">${row.file}</a></p></li>`
       )
       .join("");
-    return `<div><dt>${pageLink(input, spec.href)}<span>${escapeHtml(page.question)}</span></dt><dd><ul>${items}</ul></dd></div>`;
+    return `<details class="sources-page" id="fonte-${spec.page}"><summary><b>${escapeHtml(page.label)}</b><span>${families}</span></summary><div class="sources-page-body"><p>${pageLink(input, spec.href)}: ${escapeHtml(page.question)}</p><ul>${items}</ul></div></details>`;
   }).join("");
+}
+
+// Le pagine e le fonti in una tabella di punti: una riga per pagina, una colonna per fonte, un punto
+// dove la pagina usa la fonte. Le sette fonti di dati vengono prima, staccate dai due riferimenti
+// (governi e norme), che non danno numeri; in fondo, quante pagine usa ogni fonte. Si legge senza
+// testo che Eurostat regge quasi tutto e che ogni altra fonte serve una o due pagine.
+function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
+  const { t } = input;
+  const families = familiesUsed(rows);
+  const data = families.filter(family => sourceFamily(t, family).data);
+  const references = families.filter(family => !sourceFamily(t, family).data);
+  const columns = [...data, ...references];
+  const kind = (family: SourceFamily): string => (sourceFamily(t, family).data ? "is-data" : "is-reference");
+  const head = columns.map(family => `<th scope="col" class="${kind(family)}"><span>${escapeHtml(sourceFamily(t, family).short)}</span></th>`).join("");
+  const body = SOURCE_PAGES.map(spec => {
+    const used = new Set(rows.filter(row => row.href === spec.href).map(row => row.family));
+    const cells = columns
+      .map(family =>
+        used.has(family)
+          ? `<td class="${kind(family)} is-used"><span class="visually-hidden">${escapeHtml(t`sì`)}</span></td>`
+          : `<td class="${kind(family)}"><span class="visually-hidden">${escapeHtml(t`no`)}</span></td>`
+      )
+      .join("");
+    return `<tr><th scope="row"><a href="#fonte-${spec.page}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
+  }).join("");
+  const totals = columns
+    .map(family => `<td class="${kind(family)}">${new Set(rows.filter(row => row.family === family).map(row => row.href)).size}</td>`)
+    .join("");
+  return `<table class="source-matrix" aria-label="${escapeHtml(t`Quali fonti usa ogni pagina`)}"><thead><tr><td><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></td><th scope="colgroup" colspan="${data.length}" class="is-data">${escapeHtml(t`Fonti di dati`)}</th><th scope="colgroup" colspan="${references.length}" class="is-reference">${escapeHtml(t`Riferimenti`)}</th></tr><tr><th scope="col"><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></th>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">${escapeHtml(t`Pagine`)}</th>${totals}</tr></tfoot></table>`;
+}
+
+// Un percorso d'esempio, dal grafico al file: la pagina delle pensioni, la sua fonte e il suo file.
+const EXAMPLE_PAGE = "/pensioni";
+
+function exampleMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
+  const row = rows.find(item => item.href === EXAMPLE_PAGE);
+  if (row === undefined) throw new PortalError(`${EXAMPLE_PAGE}: pagina d'esempio assente dalla mappa delle fonti`);
+  const arrow = `<span aria-hidden="true">→</span>`;
+  return `${pageLink(input, EXAMPLE_PAGE)} ${arrow} ${escapeHtml(sourceFamily(input.t, row.family).short)} ${arrow} <a href="/data/${row.file}">${row.file}</a>`;
 }
 
 // Quando il portale ha letto il file e, dove la fonte lo dichiara, quando la fonte l'ha pubblicato.
@@ -688,6 +744,8 @@ export function sourcesMarkup(input: SourcesInput): Readonly<Record<SourcesBlock
   return {
     lead: escapeHtml(sourcesLead(t, rows)),
     figure: escapeHtml(t`${sources} fonti → ${pages} pagine`),
+    matrix: matrixMarkup(input, rows),
+    example: exampleMarkup(input, rows),
     families: familiesMarkup(input, rows),
     map: mapMarkup(input, rows),
     files: filesMarkup(input, rows)
