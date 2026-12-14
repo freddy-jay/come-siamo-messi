@@ -747,15 +747,24 @@ check(run, "CAT-02", "la risposta collega le fonti alle pagine e i dettagli ai d
   const page = await open("/catalogo");
   assert.equal(await textOf(page, ".home-lead"), sourcesLead(translator({}), sourceRows(translator({}), sourceSnapshots())));
   assert.equal(await page.locator("#dataset-count, #family-count, #theme-count, #catalog-answer").count(), 0);
-  assert.equal(await page.locator("#mappa .sources-map > div").count(), SOURCE_PAGES.length);
+  // Pagina per pagina è fuori dal dettaglio (revisione grafica del 14 dicembre 2026): una riga chiusa per
+  // pagina, e sopra la tabella pagine × fonti, con una riga per pagina che porta alla sua.
+  assert.equal(await page.locator("#mappa > details.sources-page").count(), SOURCE_PAGES.length);
+  assert.equal(await page.locator(".source-matrix tbody tr").count(), SOURCE_PAGES.length);
   assert.equal(await page.locator("#catalogo").evaluate(element => element instanceof HTMLDetailsElement && element.open), false);
   const fetched = await page.evaluate(() => performance.getEntriesByType("resource").map(entry => new URL(entry.name).pathname));
   assert.ok(!fetched.includes("/data/catalog-families.json"), "il catalogo BDAP resta da caricare finché il dettaglio è chiuso");
   assert.ok(!fetched.includes("/data/catalog.json"), "le pubblicazioni non sono richieste per la mappa");
-  const details = page.locator("#mappa");
-  await toggleSummary(details);
-  assert.ok(await page.locator('#mappa a[href="/data/debt.json"]').first().isVisible());
-  assert.ok(await page.locator('#mappa a[href="/data/wealth.json"]').first().isVisible());
+  await page.locator('.source-matrix a[href="#fonte-debt"]').click();
+  await settle(page);
+  assert.equal(
+    await page.locator("#fonte-debt").evaluate(element => element instanceof HTMLDetailsElement && element.open),
+    true,
+    "la riga della tabella apre la sua pagina"
+  );
+  assert.ok(await page.locator('#fonte-debt a[href="/data/debt.json"]').first().isVisible());
+  await toggleSummary(page.locator("#fonte-wealth"));
+  assert.ok(await page.locator('#fonte-wealth a[href="/data/wealth.json"]').first().isVisible());
 });
 
 check(run, "CAT-03", "a 390×844 titolo e risposta sono nella prima schermata; ricerca e filtri restano nel dettaglio chiuso", async ({ open }) => {
@@ -1601,20 +1610,26 @@ check(run, "VOC-22", "negli esempi nessuna cifra come «7100 €» senza separat
   }
 });
 
-// Il modello A2 (29 ottobre 2026) e poi «Il dato parla da sé» (14 dicembre 2026): una parola in tre
-// domande, poi tutte le voci. La seconda domanda è un esempio vero, con i numeri del rendiconto.
+// Il modello A2 (29 ottobre 2026), «Il dato parla da sé» e la revisione grafica (14 dicembre 2026): una
+// parola con il suo esempio vero disegnato nell'apertura, poi tre domande, poi tutte le voci. La seconda
+// domanda mette la parola fra i quattro passi di un'entrata, con le due basi (accertato e previsto).
 check(run, "VOC-23", "sotto l'apertura tre domande su «accertato», «Domanda n di 3»; la prima ripete la definizione della voce", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(VOCABULARY, { lang });
     const steps = (await page.locator("main .thread-question").allInnerTexts()).map(plain);
     assert.deepEqual(steps, lang === "it" ? ["Domanda 1 di 3", "Domanda 2 di 3", "Domanda 3 di 3"] : ["Question 1 of 3", "Question 2 of 3", "Question 3 of 3"]);
-    const titles = (await page.locator("main :is(#significato-title, #esempio-title, #fonte-title)").allInnerTexts()).map(plain);
+    const titles = (await page.locator("main :is(#significato-title, #passi-title, #fonte-title)").allInnerTexts()).map(plain);
     assert.deepEqual(
       titles,
       lang === "it"
-        ? ["Che cosa significa questa parola?", "E quanto dell’accertato è stato incassato?", "Dove lo incontro e qual è la fonte?"]
-        : ["What does this word mean?", "And how much of what was assessed was collected?", "Where do I encounter it, and what is the source?"]
+        ? ["Che cosa significa questa parola?", "E fra previsto e incassato, dove sta?", "Dove lo incontro e qual è la fonte?"]
+        : ["What does this word mean?", "And where does it sit between forecast and collected?", "Where do I encounter it, and what is the source?"]
     );
+    // I quattro passi, con la parola segnata e le due basi: la barra in cima parte dall'accertato (passi 2-3),
+    // quella di «Previsto e speso» dal previsto (passi 1-3).
+    assert.equal(await page.locator("#passi .word-steps > li").count(), 4);
+    assert.equal(plain(await textOf(page, "#passi .word-steps > li.is-current b")), lang === "it" ? "Accertato" : "Assessed");
+    assert.equal(await page.locator("#passi .word-steps-spans > span").count(), 2);
     const definition = plain(await textOf(page, "[data-vocabulary-definition]"));
     assert.equal(definition, plain(await textOf(page, "#accertato .vocabulary-definition")), `${lang}: la definizione della prima domanda è quella della voce`);
     // Gli accessi diretti restano: le ancore delle voci citate dalle tre domande esistono.
@@ -1645,7 +1660,9 @@ check(
     assert.ok(totals.assessed > 0);
     const share = (totals.collected / totals.assessed) * 100;
     const page = await open(VOCABULARY, { width: 390, height: 844 });
-    const card = page.locator("#esempio > article");
+    // Il disegno sta nell'apertura, sotto la frase: la barra comincia nella prima schermata del telefono.
+    const card = page.locator("#esempio");
+    assert.ok((await boxOf(card.locator(".scale-bar-track"))).top < 500, "la barra nella prima schermata");
     assert.equal(plain(await card.locator('[data-lead="voc-collected-label"]').innerText()), `${String(year)}: riscossi, ogni 100 euro accertati`);
     assert.equal(plain(await card.locator('[data-lead="voc-collected-value"]').innerText()), `${oneDecimal.format(share)} €`);
     assert.equal(plain(await card.locator('[data-lead="voc-assessed"]').innerText()), `${oneDecimal.format(totals.assessed / 1e9)} miliardi di euro accertati`);
@@ -1661,17 +1678,18 @@ check(
     assert.equal(plain(bar.note), rest > 0 ? `${oneDecimal.format(rest)} € non riscossi` : "");
     assert.deepEqual((await card.locator(".dot-strip-scale .bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100 €"]);
     assert.match(plain(await card.locator(".unit-key").innerText()), /^Riscosso vuol dire incassato davvero\.$/);
-    // Quello che manca non è chiamato evasione: la riga sotto la cifra lo dice.
-    assert.match(plain(await card.locator(".playground-answer small").innerText()), /non è per forza evasione/);
-    await card.locator("details.card-details > summary").click();
-    const details = plain(await card.locator("details.card-details").innerText());
+    // Quello che manca non è chiamato evasione: la seconda domanda lo dice, e i suoi dettagli fanno il conto.
+    const steps = page.locator("#passi > article");
+    assert.match(plain(await steps.locator(".playground-answer small").innerText()), /non è per forza evasione/);
+    await steps.locator("details.card-details > summary").click();
+    const details = plain(await steps.locator("details.card-details").innerText());
     assert.match(details, /calcolo del portale/);
     assert.ok(details.includes(`${oneDecimal.format(totals.paidToTreasury / 1e9)} mld € già versati in Tesoreria`), details);
-    assert.equal(await card.locator("details.card-details .vocabulary-case tbody tr").count(), 3, "accertato, riscosso e versato nei dettagli");
-    // Fuori dalla seconda domanda l'apertura e la terza domanda non hanno importi.
+    assert.equal(await steps.locator("details.card-details .vocabulary-case tbody tr").count(), 3, "accertato, riscosso e versato nei dettagli");
+    // Fuori dal disegno dell'apertura e dai dettagli, nessun importo.
     const others = plain(
       await page
-        .locator("main .home-hero, main #fonte")
+        .locator("main .home-lead, main #significato, main #passi .playground-answer, main #passi .chart-panel, main #fonte")
         .allInnerTexts()
         .then(parts => parts.join(" "))
     );

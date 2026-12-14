@@ -2020,6 +2020,7 @@ export const EN: Readonly<Record<string, string>> = {
   Governi: "Governments",
   Norme: "Laws",
   sì: "yes",
+  no: "no",
   "Quali fonti usa ogni pagina": "Which sources each page uses",
   "Fonti di dati": "Data sources",
   Riferimenti: "References",

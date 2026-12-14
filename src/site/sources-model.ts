@@ -669,7 +669,7 @@ function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
       .map(family =>
         used.has(family)
           ? `<td class="${kind(family)} is-used"><span class="visually-hidden">${escapeHtml(t`sì`)}</span></td>`
-          : `<td class="${kind(family)}"></td>`
+          : `<td class="${kind(family)}"><span class="visually-hidden">${escapeHtml(t`no`)}</span></td>`
       )
       .join("");
     return `<tr><th scope="row"><a href="#fonte-${spec.page}">${escapeHtml(pageName(input, spec.href).label)}</a></th>${cells}</tr>`;
@@ -677,7 +677,7 @@ function matrixMarkup(input: SourcesInput, rows: readonly SourceRow[]): string {
   const totals = columns
     .map(family => `<td class="${kind(family)}">${new Set(rows.filter(row => row.family === family).map(row => row.href)).size}</td>`)
     .join("");
-  return `<table class="source-matrix" aria-label="${escapeHtml(t`Quali fonti usa ogni pagina`)}"><thead><tr><td></td><th scope="colgroup" colspan="${data.length}" class="is-data">${escapeHtml(t`Fonti di dati`)}</th><th scope="colgroup" colspan="${references.length}" class="is-reference">${escapeHtml(t`Riferimenti`)}</th></tr><tr><th scope="col"><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></th>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">${escapeHtml(t`Pagine`)}</th>${totals}</tr></tfoot></table>`;
+  return `<table class="source-matrix" aria-label="${escapeHtml(t`Quali fonti usa ogni pagina`)}"><thead><tr><td><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></td><th scope="colgroup" colspan="${data.length}" class="is-data">${escapeHtml(t`Fonti di dati`)}</th><th scope="colgroup" colspan="${references.length}" class="is-reference">${escapeHtml(t`Riferimenti`)}</th></tr><tr><th scope="col"><span class="visually-hidden">${escapeHtml(t`Pagina`)}</span></th>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr><th scope="row">${escapeHtml(t`Pagine`)}</th>${totals}</tr></tfoot></table>`;
 }
 
 // Un percorso d'esempio, dal grafico al file: la pagina delle pensioni, la sua fonte e il suo file.

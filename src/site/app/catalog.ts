@@ -521,6 +521,10 @@ export function mountCatalog(ctx: AppContext, loaders: CatalogLoaders): void {
         renderCatalog(ctx, { resetVisible: true });
         renderAtlas(ctx);
         bindCatalog(ctx, loaders.full);
+        // Arrivati con #catalogo o #atlante, la pagina era già scesa all'ancora prima che le schede
+        // arrivassero e la spingessero più giù: ci si torna, ora che il contenuto sopra è al suo posto.
+        const anchor = window.location.hash === "#atlante" ? atlas : window.location.hash === "#catalogo" ? outer : null;
+        if (anchor?.open) anchor.scrollIntoView({ block: "start" });
       },
       () => {
         // Si può riprovare richiudendo e riaprendo il dettaglio: la richiesta riparte.
