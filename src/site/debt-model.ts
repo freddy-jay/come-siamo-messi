@@ -15,7 +15,16 @@ import { debtShareNote } from "./chart-notes.ts";
 import { defaultEuropeChoice } from "./europe-lead.ts";
 import { observation } from "./europe-model.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
-import { compactMoney, DEBT_HOLDER_KEYS, debtHolderShort, debtLead, type DebtHolderKey, type LeadLanguage, type MoneyFormatters } from "./leads.ts";
+import {
+  compactMoney,
+  DEBT_HOLDER_KEYS,
+  debtHolderShort,
+  debtLead,
+  type DebtHolderKey,
+  type LeadLanguage,
+  type MoneyFormatters,
+  type SearchHead
+} from "./leads.ts";
 import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import type { DebtSnapshot, EuropeDebtSnapshot, StateAccountSnapshot, Translate } from "./types.ts";
@@ -423,6 +432,22 @@ function writeBars(texts: Record<string, string>, prefix: string, bars: readonly
     texts[`${key}-value`] = bar.value;
     if (bar.about) texts[`${key}-about`] = bar.about;
   });
+}
+
+// Il risultato di ricerca della pagina (SearchHead in leads.ts): la cifra e l'anno del debito nel titolo,
+// la frase d'apertura, il primo detentore e gli interessi nella descrizione. Sono le tre domande che le
+// ricerche fanno di più: quanto è, chi lo detiene, quanto costa.
+export function debtHead(t: Translate, formatters: MoneyFormatters, _lang: LeadLanguage, data: DebtPageData): SearchHead | null {
+  const lead = debtLead(t, formatters, data.debt);
+  const holders = debtHolders(t, formatters, data.debt);
+  const interest = debtInterest(t, formatters, data);
+  const last = data.debt.stock.at(-1);
+  const first = data.debt.stock[0];
+  if (lead === null || holders === null || interest === null || last === undefined || first === undefined) return null;
+  return {
+    title: t`Debito pubblico italiano: ${compactMoney(t, formatters, last.euro)} a fine ${last.year}, chi lo detiene · Come siamo messi?`,
+    description: `${lead} ${t`${holders.label}, ${holders.value} ogni 100 euro. ${interest.label}: ${interest.value}. La serie dal ${first.year} e il confronto con l’UE, dati Eurostat.`}`
+  };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e

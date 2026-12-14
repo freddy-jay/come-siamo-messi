@@ -25,6 +25,15 @@ export function translator(table: Readonly<Record<string, string>>): Translate {
   };
 }
 
+// Il titolo e la descrizione di una pagina nei risultati di ricerca: <title>, meta description e i due
+// og:* che le copiano. Li scrive scripts/build-leads.ts dallo stesso snapshot della frase d'apertura,
+// perché chi cerca «a quanto ammonta il debito pubblico» legga la cifra già nel risultato, e la cifra
+// non resti quella dell'anno prima dopo una sincronizzazione.
+export interface SearchHead {
+  readonly title: string;
+  readonly description: string;
+}
+
 export interface MoneyFormatters {
   // Una cifra decimale sempre: "331,9 mld €".
   readonly decimal: NumberFormat;

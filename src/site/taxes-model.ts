@@ -323,15 +323,29 @@ export function taxesWidths(data: IrpefSnapshot): Readonly<Record<string, string
   return { ...widths, ...peopleGrid, ...taxGrid, "tax-people-top-start": gridOffset(before(people)), "tax-euro-top-start": gridOffset(before(tax)) };
 }
 
-// Le classi delle barre delle fasce, per nome di data-lead-class: la fascia con il rapporto più alto
-// prende il colore della risposta; una fascia senza rapporto non si disegna.
+// Il colore di una fascia è quello del suo gruppo nella terza domanda, così la stessa fascia ha lo stesso
+// colore nei due disegni della pagina: le fasce fuori da TOP_BANDS prendono in ordine i colori delle parti
+// (arancio, verde acqua, rosso, come le figure là); le due più alte stanno nel blu del gruppo «oltre
+// 50.000 euro», la più alta piena e l'altra più chiara.
+const LOW_TONES = ["tone-1", "tone-2", "tone-3", "tone-4"] as const;
+
+function bandTone(index: number): string {
+  if (TOP_BANDS.includes(index)) return index === Math.max(...TOP_BANDS) ? "tone-primary" : "tone-soft";
+  const position = Array.from({ length: index }, (_unused, before) => before).filter(before => !TOP_BANDS.includes(before)).length;
+  return LOW_TONES[position] ?? "tone-rest";
+}
+
+// Le classi delle barre delle fasce, per nome di data-lead-class: la fascia con il rapporto più alto è la
+// risposta (la sua cifra è in primario); il colore della barra è quello della fascia (bandTone). Una fascia
+// senza rapporto non si disegna.
 export function taxesClasses(data: IrpefSnapshot): Readonly<Record<string, string>> | null {
   const figures = taxFigures(data);
   if (figures === null) return null;
   const top = highest(figures.bands);
   const classes: Record<string, string> = {};
   figures.bands.forEach((band, index) => {
-    classes[`tax-band-${String(index + 1)}-block`] = band.ratio === null ? "scale-bar is-missing-row" : index === top ? "scale-bar is-answer" : "scale-bar";
+    classes[`tax-band-${String(index + 1)}-block`] =
+      band.ratio === null ? "scale-bar is-missing-row" : `scale-bar${index === top ? " is-answer" : ""} ${bandTone(index)}`;
   });
   return classes;
 }

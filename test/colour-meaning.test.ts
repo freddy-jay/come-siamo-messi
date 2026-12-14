@@ -61,7 +61,8 @@ void test("una scelta fra i dati prende --selected, con la scritta in --on-selec
 // Il rosso del negativo scritto a parole scrive un VALORE sotto zero (il saldo di «Un dato, tanti
 // anni»), col meno vero e una parola. Una variazione non lo prende mai, di qualunque segno:
 // «−3,6% rispetto al 2022» nell'elenco del conto resta nel grigio delle note, come «+2,6%».
-const NEGATIVE_VALUES = [".history-comparison b.is-negative"] as const;
+// /risparmi: il patrimonio senza la casa della metà meno ricca, un valore e non una variazione.
+const NEGATIVE_VALUES = [".history-comparison b.is-negative", ".bar-row-figure.is-negative"] as const;
 
 void test("il rosso del negativo scrive un valore sotto zero, mai una variazione", async () => {
   const rules = cssRules(await stylesheet());

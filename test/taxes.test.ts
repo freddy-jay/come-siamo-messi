@@ -213,8 +213,8 @@ void test("le cinque fasce: rapporti di totali, quote sui totali ufficiali, ness
   const classes = must(taxesClasses(data), "classi");
   assert.deepEqual(
     [1, 2, 3, 4, 5].map(n => classes[`tax-band-${String(n)}-block`]),
-    ["scale-bar", "scale-bar", "scale-bar", "scale-bar", "scale-bar is-answer"],
-    "la fascia con il rapporto più alto è la risposta"
+    ["scale-bar tone-1", "scale-bar tone-2", "scale-bar tone-3", "scale-bar tone-soft", "scale-bar is-answer tone-primary"],
+    "la fascia con il rapporto più alto è la risposta; ogni fascia ha il colore del suo gruppo nella terza domanda"
   );
   // Una barra per fascia sulla stessa scala da zero: il limite è la cifra tonda che contiene il rapporto
   // più alto (40), scritto in fondo alla scala con la sua metà, e ogni barra è il rapporto su quel limite.

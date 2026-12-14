@@ -2052,5 +2052,57 @@ export const EN: Readonly<Record<string, string>> = {
   "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte dei {1}\u00a0\u20ac di tasse e contributi della prima domanda.":
     "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the {1}\u00a0\u20ac of taxes and contributions in the first question.",
   "Scala nuova, da 0 a {0}\u00a0\u20ac. Sono una parte delle tasse e dei contributi della prima domanda.":
-    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the taxes and contributions in the first question."
+    "A new scale, from 0 to {0}\u00a0\u20ac. They are part of the taxes and contributions in the first question.",
+  "Debito pubblico italiano: {0} a fine {1}, chi lo detiene · Come siamo messi?":
+    "Italy’s public debt: {0} at the end of {1}, and who holds it · Come siamo messi?",
+  "Quante persone lavorano in Italia? Tasso di occupazione {0}, UE-27 {1} · Come siamo messi?":
+    "Italy’s employment rate: {0}, against {1} in the EU-27 · Come siamo messi?",
+  "Com’è cambiato dal {0}, la distanza per donne e uomini e chi non lavora su 100 persone. Dati Eurostat.":
+    "How it has changed since the {0}, the gap for women and for men, and who is not employed out of 100 people. Eurostat data.",
+  "Ricchezza delle famiglie italiane: patrimonio mediano {0} · Come siamo messi?": "Italian household wealth: median net wealth {0} · Come siamo messi?",
+  "Ricchezza delle famiglie italiane: patrimonio mediano {0}, medio {1} · Come siamo messi?":
+    "Italian household wealth: median net wealth {0}, mean {1} · Come siamo messi?",
+  "La quota del 10% più ricco, la mediana dal 2010 e le soglie per collocare la tua famiglia. Banca d’Italia, conti distributivi.":
+    "The share of the richest 10%, the median since 2010 and the thresholds to place your household. Banca d’Italia, distributional wealth accounts.",
+  Risparmi: "Savings",
+  "Quanti soldi hanno in banca le famiglie italiane?": "How much money do Italian households have in the bank?",
+  "I depositi medi per famiglia, dalla metà meno ricca al 10% più ricco e dal 2010, dove sta il resto del patrimonio e quanto resta senza la casa. Dati Banca d’Italia.":
+    "Mean deposits per household, from the less wealthy half to the richest 10% and since 2010, where the rest of the wealth is and what is left without the house. Banca d’Italia data.",
+  Case: "Homes",
+  Depositi: "Deposits",
+  "a fine {0}": "at the end of {0}",
+  "nel {0} trimestre {1}": "in the {0} quarter of {1}",
+  "{0} le famiglie italiane avevano in media {1} di depositi.": "{0} Italian households had on average {1} in deposits.",
+  "{0} le famiglie italiane avevano {1} di depositi: in media {2} per famiglia.": "{0} Italian households had {1} in deposits: on average {2} per household.",
+  "Nel {0} erano {1} di allora, pari a {2} del {3}.": "In {0} they were {1} at the time, equal to {2} of {3}.",
+  "Ricchezza senza la casa e il suo mutuo, media, {0}": "Wealth without the house and its mortgage, mean, {0}",
+  "Indice dei prezzi per confrontare i depositi al netto dell’inflazione: calcolo del portale":
+    "Price index to compare deposits after inflation: a portal calculation",
+  "Le 50 meno ricche": "The 50 least wealthy",
+  "Dalla 51ª alla 60ª": "51st to 60th",
+  "Dalla 61ª alla 70ª": "61st to 70th",
+  "Dalla 71ª all’80ª": "71st to 80th",
+  "Dall’81ª alla 90ª": "81st to 90th",
+  "Le 10 più ricche": "The 10 wealthiest",
+  "Depositi per famiglia, media, {0}": "Deposits per household, mean, {0}",
+  "Imprese di famiglia e quote di società": "Family businesses and company shares",
+  "Fondi, polizze, titoli e azioni": "Funds, insurance, bonds and shares",
+  "Depositi, {0}: su 100 euro di tutto quello che le famiglie possiedono": "Deposits, {0}: out of 100 euros of everything households own",
+  "Calcolo di questo sito: {0}\u00a0miliardi di euro su {1}.": "Calculated by this site: {0}\u00a0billion euros out of {1}.",
+  "per famiglia.": "per household.",
+  "per famiglia. Le 10 più ricche su 100: {0} volte la media.": "per household. The 10 wealthiest out of 100: {0} times the mean.",
+  "{0}, {1} ogni 100 euro. {2}: {3}. La serie dal {4} e il confronto con l’UE, dati Eurostat.":
+    "{0}, {1} per 100 euros. {2}: {3}. The series since {4} and the EU comparison, Eurostat data.",
+  "Depositi per famiglia, dal {0} al {1}, tolta l’inflazione": "Deposits per household, {0} to {1}, after inflation",
+  "Depositi per famiglia, in euro del {0}": "Deposits per household, in euros of {0}",
+  "Il grafico non è disponibile in questo momento.": "The chart is not available right now.",
+  "€ del {0}": "€ of {0}",
+  "Depositi per famiglia": "Deposits per household",
+  "Nella metà meno ricca {0}, nel 10% più ricco {1}.": "In the less wealthy half {0}, in the richest 10% {1}.",
+  "Quanti soldi hanno in banca le famiglie italiane? In media {0} di depositi · Come siamo messi?":
+    "How much money do Italian households have in the bank? On average {0} in deposits · Come siamo messi?",
+  "E dove tengono il resto del patrimonio, con e senza la casa. Banca d’Italia, conti distributivi.":
+    "And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts.",
+  "Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali":
+    "Deposits, assets by item and net wealth per household, for all households and by group; experimental statistics"
 };

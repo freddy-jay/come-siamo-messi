@@ -44,6 +44,7 @@ import {
   litreIn,
   litreSentence,
   outflowAmounts,
+  outflowTone,
   rateOn,
   roundedJourney,
   taxShareInYear
@@ -448,7 +449,7 @@ void test("la pagina: stipendio medio, ultimo anno, le quattro tappe dei 100 eur
   // Le pile: ognuna ha tante monete quanti i suoi euro stampati; la più grande è la risposta.
   for (const id of OUTFLOW_IDS) {
     assert.equal(heights[`journey-out-${id}`], `calc(${outflows[id]} * var(--coin))`);
-    assert.equal(classes[`journey-out-${id}`], outflows[id] === largest ? "coin-stack is-answer" : "coin-stack", id);
+    assert.equal(classes[`journey-out-${id}`], `${outflows[id] === largest ? "coin-stack is-answer" : "coin-stack"} ${outflowTone(id)}`, id);
   }
   // Il caso Eurostat in importi annui, come pubblicati, nei dettagli.
   const integer = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 0 });
@@ -567,7 +568,11 @@ void test("le tasse dentro i prezzi: la media per prima, poi dal prezzo con più
   const classes = must(journeyClasses(data), "classi");
   // La media è la risposta (in primario), gli altri prezzi in grigio.
   for (let index = 1; index <= BASKET_IDS.length; index += 1)
-    assert.equal(classes[`journey-basket-${index}`], index === 1 ? "scale-bar is-answer" : "scale-bar");
+    assert.equal(
+      classes[`journey-basket-${index}`],
+      index === 1 ? "scale-bar is-answer tone-2" : "scale-bar tone-2",
+      "le tasse dentro i prezzi nel colore delle imposte, come la loro pila"
+    );
   // La tabella ha lo stesso ordine del disegno, con quanto resterebbe nel carrello in ogni scenario.
   const tables = must(journeyTables(t, "it-IT", data), "tabelle");
   assert.deepEqual(

@@ -497,6 +497,18 @@ export const SOURCE_PAGES: readonly SourcePageSpec[] = [
     ]
   },
   {
+    href: "/risparmi",
+    page: "savings",
+    uses: [
+      {
+        file: "wealth.json",
+        keys: ["file"],
+        about: t => t`Depositi, attività per voce e patrimonio netto per famiglia, di tutte le famiglie e per gruppo; statistiche sperimentali`
+      },
+      { file: "inflation.json", keys: ["nic"], about: t => t`Indice dei prezzi per confrontare i depositi al netto dell’inflazione: calcolo del portale` }
+    ]
+  },
+  {
     href: "/disuguaglianza",
     page: "inequality",
     uses: [

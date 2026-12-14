@@ -612,15 +612,34 @@ export function journeyTexts(t: Translate, locale: string, data: EuroJourneySnap
 // Le classi che dipendono dai dati, per nome di data-lead-class: le pile delle uscite (la più grande nel
 // colore della risposta, una nulla non si disegna) e le barre; uno stipendio o un paniere senza dato non
 // si disegna.
+// Ogni uscita ha il colore del suo tipo in tutti i disegni della pagina (le tappe della prima domanda,
+// le pile della seconda, le barre della quarta): i contributi, dell'azienda e del dipendente, in arancio;
+// le imposte, sul reddito e dentro i prezzi, in verde acqua, come le due famiglie scritte sopra le pile.
+// Il blu resta a quello che arriva nel carrello, nella prima e nella terza domanda. Le tappe della prima
+// domanda portano la stessa classe nell'HTML (public/viaggio-di-un-euro.html e la sua copia inglese).
+export function outflowTone(id: OutflowId): "tone-1" | "tone-2" {
+  switch (id) {
+    case "employer":
+    case "employee":
+      return "tone-1";
+    case "incomeTax":
+    case "consumption":
+      return "tone-2";
+  }
+}
+
 export function journeyClasses(data: EuroJourneySnapshot): Readonly<Record<string, string>> | null {
   const f = pageFigures(data);
   if (f === null) return null;
   const largest = largestOutflow(f.rounded);
-  const pile = (id: OutflowId): string => (f.rounded.outflows[id] > 0 ? `coin-stack${id === largest ? " is-answer" : ""}` : "coin-stack is-missing-row");
+  const pile = (id: OutflowId): string =>
+    f.rounded.outflows[id] > 0 ? `coin-stack${id === largest ? " is-answer" : ""} ${outflowTone(id)}` : "coin-stack is-missing-row";
   const block = (present: boolean): string => (present ? "scale-bar is-answer" : "scale-bar is-missing-row");
-  // Nella quarta domanda «pieno» sono le tasse, non quello che resta nel carrello: la sola media è nel
-  // colore della risposta.
-  const price = (index: number): string => (index >= f.baskets.carts.length ? "scale-bar is-missing-row" : index === 0 ? "scale-bar is-answer" : "scale-bar");
+  // Nella quarta domanda «pieno» sono le tasse dentro i prezzi: tutte le barre nel colore delle imposte,
+  // la media è la risposta (la sua cifra in primario).
+  const prices = outflowTone("consumption");
+  const price = (index: number): string =>
+    index >= f.baskets.carts.length ? "scale-bar is-missing-row" : index === 0 ? `scale-bar is-answer ${prices}` : `scale-bar ${prices}`;
   const classes: Record<string, string> = {};
   for (const id of OUTFLOW_IDS) classes[`journey-out-${id}`] = pile(id);
   for (let index = 0; index < CASE_ROWS; index += 1) classes[`journey-case-${index + 1}`] = block(index < f.cases.length);

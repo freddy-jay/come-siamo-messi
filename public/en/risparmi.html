@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="In the first quarter of 2026 Italian households had €1,356.3 billion in deposits: on average €54,130 per household. In the less wealthy half €15,758, in the richest 10% €234,357. And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts." data-lead-content="savings-head-description">
+    <link rel="canonical" href="https://www.comesiamomessi.it/en/risparmi">
+    <link rel="alternate" hreflang="it" href="https://www.comesiamomessi.it/risparmi">
+    <link rel="alternate" hreflang="en" href="https://www.comesiamomessi.it/en/risparmi">
+    <link rel="alternate" hreflang="x-default" href="https://www.comesiamomessi.it/risparmi">
+    <meta property="og:site_name" content="Come siamo messi?">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="How much money do Italian households have in the bank? On average €54,130 in deposits · Come siamo messi?" data-lead-content="savings-head-title">
+    <meta property="og:description" content="In the first quarter of 2026 Italian households had €1,356.3 billion in deposits: on average €54,130 per household. In the less wealthy half €15,758, in the richest 10% €234,357. And where they keep the rest of their wealth, with and without the house. Banca d’Italia, distributional wealth accounts." data-lead-content="savings-head-description">
+    <meta property="og:url" content="https://www.comesiamomessi.it/en/risparmi">
+    <meta property="og:image" content="https://www.comesiamomessi.it/og-image.png">
+    <meta property="og:image:width" content="2400">
+    <meta property="og:image:height" content="1260">
+    <meta property="og:image:alt" content="Come siamo messi? Follow the public money: the State accounts with data from the Ministero dell’Economia e delle Finanze (MEF), ISTAT, Eurostat and Banca d’Italia">
+    <meta name="twitter:card" content="summary_large_image">
+    <title data-lead="savings-head-title">How much money do Italian households have in the bank? On average €54,130 in deposits · Come siamo messi?</title>
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=340">
+    <link rel="stylesheet" href="/styles.css?v=340">
+    <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
+    <link rel="preload" href="/data/wealth.json" as="fetch" crossorigin>
+    <link rel="preload" href="/data/inflation.json" as="fetch" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/titillium-web-latin-600.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+    <link rel="preload" href="/vendor/echarts.min.js?echarts=6.1.0" as="script" fetchpriority="low">
+    <!-- precarichi:fine -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenuto">Skip to content</a>
+    <header class="site-header" data-source="bancaditalia">
+      <a class="brand" href="/en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Come siamo messi?</span></a>
+      <nav aria-label="Main navigation">
+
+        <a href="/en#conti">The accounts</a>
+        <a href="/en/previsto-e-speso">Planned vs spent</a>
+        <a href="/en/le-mie-tasse">My taxes</a>
+        <a href="/en/viaggio-di-un-euro">The journey of a euro</a>
+        <a href="/en/pensioni">Pensions</a>
+        <a href="/en/debito-pubblico">Public debt</a>
+        <a href="/en/ricchezza">Wealth</a>
+        <a href="/en/risparmi">Savings</a>
+        <a href="/en/regioni">Regions</a>
+        <a href="/en/europa">Europe</a><a href="/en/lavoro">Jobs</a><a href="/en/crescita">Growth</a><a href="/en/pressione-fiscale">Tax burden</a>
+        <a href="/en/redditi">Income</a>
+        <a href="/en/disuguaglianza">Inequality</a>
+        <a href="/risparmi" hreflang="it" lang="it">Italiano</a>
+      </nav>
+    </header>
+
+    <main id="contenuto">
+      <!-- /risparmi: la domanda, la risposta in una frase, poi quattro domande. Frasi, cifre, barre e
+           pile le scrive scripts/build-leads.ts da src/site/savings-model.ts; src/site/savings-page.ts
+           disegna la linea della seconda domanda. Stesso snapshot di /ricchezza (wealth.json). -->
+      <section class="home-hero" id="risparmi">
+        <div class="home-hero-copy">
+          <p class="eyebrow"><span></span> Source: Banca d’Italia</p>
+          <h1 id="risparmi-title">How much money do Italian households have in the bank?</h1>
+          <p class="home-lead"><b id="risparmi-intro-answer" data-lead="savings-lead">In the first quarter of 2026 Italian households had €1,356.3 billion in deposits: on average €54,130 per household.</b></p>
+          <p class="home-source">Deposits: current accounts, deposit accounts and savings books. These are <a class="term-link" href="/en/vocabolario#media">means</a>: the source does not say how much the typical household has.</p>
+        </div>
+        <article class="analysis-card thread-card" id="risparmi-depositi" aria-labelledby="risparmi-title">
+          <p class="thread-question">Question 1 of 4</p>
+          <div class="playground-answer"><div><span data-lead="savings-deposits-label">Deposits per household, mean, Q1 2026</span><b data-lead="savings-deposits-value">€54,130</b></div></div>
+          <div class="chart-panel">
+            <p class="unit-key">100 households in a row, from the least to the most wealthy.</p>
+            <ol class="scale-bars is-tight" data-reveal aria-label="Average deposits per household, for all households and for each wealth group: one bar per group on the same scale starting from zero">
+            <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">All households</span> <span class="scale-bar-value" data-lead="savings-deposits-all">€54,130</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-deposits-all" style="width:21.7%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-b50-name">The 50 least wealthy</span> <span class="scale-bar-value" data-lead="savings-group-b50-deposits">€15,758</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-b50" style="width:6.3%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d6-name">51st to 60th</span> <span class="scale-bar-value" data-lead="savings-group-d6-deposits">€29,891</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d6" style="width:12%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d7-name">61st to 70th</span> <span class="scale-bar-value" data-lead="savings-group-d7-deposits">€36,036</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d7" style="width:14.4%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d8-name">71st to 80th</span> <span class="scale-bar-value" data-lead="savings-group-d8-deposits">€60,480</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d8" style="width:24.2%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d9-name">81st to 90th</span> <span class="scale-bar-value" data-lead="savings-group-d9-deposits">€101,481</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d9" style="width:40.6%"></span></span></li>
+            <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-group-d10-name">The 10 wealthiest</span> <span class="scale-bar-value" data-lead="savings-group-d10-deposits">€234,357</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-group-d10" style="width:93.7%"></span></span></li>
+            </ol>
+            <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-deposits-scale-mid">125,000</span><span data-lead="savings-deposits-scale-high">€250,000</span></p><p class="chart-axis-title">Deposits per household, in euros</p></div>
+          </div>
+          <details class="card-details" id="risparmi-depositi-dettagli">
+            <summary>Details, method and source</summary>
+            <div class="card-details-body"><p>Banca d’Italia, Distributional Wealth Accounts of Italian households (DWA), item «Depositi» (code F2M): mean value per household, in current euros, for all households and for each net wealth group. Banca d’Italia distributes the national balance sheets across households by combining them with the European household survey (HFCS), and classifies these statistics as experimental. The groups are ordered by net wealth, not by income or deposits: a household with large deposits and few other assets can sit in a low group.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+          </details>
+        </article>
+      </section>
+
+      <ol class="question-thread">
+        <li class="thread-step" id="storia">
+          <p class="thread-question">Question 2 of 4</p>
+          <h2 id="storia-title">Are they more or less than in 2010?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-history-label">Deposits per household, 2010 to 2025, after inflation</span><b data-lead="savings-history-value">−0.3%</b><small data-lead="savings-history-note">In 2010 they were €41,375 at the time, equal to €54,468 of 2025.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel" aria-busy="true">
+              <h3 data-lead="savings-history-title">Deposits per household, in euros of 2025</h3>
+              <div class="stage-echart chart-panel-chart" id="savings-history-chart" data-reveal role="img" aria-label="Mean deposits per household from 2010 to 2025 in 2025 euros, with the first year, the highest and the latest marked. The nominal values are in the data file."></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>The same item as in the first question, mean of all households, at the end of the year (fourth quarter). Each year is brought to the prices of the latest year of the ISTAT NIC index with the ratio between the two annual indices: a portal calculation. 2026 is left out because the annual index stops at 2025. The full series, in current euros, is in the data file.</p><p><a href="https://www.istat.it/tavole-di-dati/prezzi-al-consumo-dati/" target="_blank" rel="noreferrer">ISTAT, consumer prices (NIC)&nbsp;↗</a> · <a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="attivita">
+          <p class="thread-question">Question 3 of 4</p>
+          <h2 id="attivita-title">How much of everything they own is in deposits?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="attivita-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-assets-label">Deposits, Q1 2026: out of 100 euros of everything households own</span><b data-lead="savings-assets-value">€11.2</b><small data-lead="savings-assets-note">Calculated by this site: 1,356.3 billion euros out of 12,104.4.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">One coin: 1&nbsp;euro in every 100 of what households own.</p>
+              <ol class="coin-stacks is-four" data-reveal aria-label="Everything households own: one hundred coins in four piles, each pile as tall as its share">
+                <li data-lead-class="savings-pile-1" class="coin-stack"><b class="coin-count" data-lead="savings-pile-1-value">€46.3</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-1" style="height:calc(46.32 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-1-name">Homes</span></li>
+                <li data-lead-class="savings-pile-2" class="coin-stack"><b class="coin-count" data-lead="savings-pile-2-value">€22.7</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-2" style="height:calc(22.71 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-2-name">Family businesses and company shares</span></li>
+                <li data-lead-class="savings-pile-3" class="coin-stack"><b class="coin-count" data-lead="savings-pile-3-value">€19.8</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-3" style="height:calc(19.77 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-3-name">Funds, insurance, bonds and shares</span></li>
+                <li data-lead-class="savings-pile-4" class="coin-stack is-answer"><b class="coin-count" data-lead="savings-pile-4-value">€11.2</b><span class="coin-pile" aria-hidden="true" data-lead-height="savings-pile-4" style="height:calc(11.21 * var(--coin))"></span><span class="coin-name" data-lead="savings-pile-4-name">Deposits</span></li>
+              </ol>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: total assets of all households by instrument, in current euros. Source items and codes: housing (NUN), deposits (F2M), unlisted shares and other equity (F51M), unincorporated business wealth (NUB), investment fund shares (F52), life insurance and annuities (F62), debt securities (F3), listed shares (F511). Debts: mortgages (F4B) and other loans (F4X). The shares of total assets are a portal calculation.</p><p>In the drawing the items are grouped into four piles: homes (NUN); family businesses and company shares (NUB, F51M); deposits (F2M); funds, insurance, bonds and shares (F52, F62, F3, F511). There are 100 coins, all equally thick. The figure for «Funds, insurance, bonds and shares» is what is left of 100 once the other three are taken away, so the printed figures add up to 100.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+        <li class="thread-step" id="senza-casa">
+          <p class="thread-question">Question 4 of 4</p>
+          <h2 id="senza-casa-title">And without the house and its mortgage, what is left?</h2>
+          <article class="analysis-card step-card has-side-visual" aria-labelledby="senza-casa-title">
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="savings-nohouse-label">Wealth without the house and its mortgage, mean, Q1 2026</span><b data-lead="savings-nohouse-value">€247,811</b><small data-lead="savings-nohouse-note">per household. The 10 wealthiest out of 100: 7.7 times the mean.</small></div></div></div>
+            <div class="step-visual"><div class="chart-panel">
+              <p class="unit-key">100 households in a row, from the least to the most wealthy.</p>
+              <ol class="scale-bars is-tight" data-reveal aria-label="Wealth without the house and its mortgage, average per household, for all households and for each group: one bar per group on the same scale starting from zero">
+              <li class="scale-bar is-answer"><p class="scale-bar-head"><span class="scale-bar-name">All households</span> <span class="scale-bar-value" data-lead="savings-nohouse-all">€247,811</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-all" style="width:12.4%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-b50-name">The 50 least wealthy</span> <span class="scale-bar-value" data-lead="savings-nohouse-b50-value">€16,849</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-b50" style="width:0.8%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d6-name">51st to 60th</span> <span class="scale-bar-value" data-lead="savings-nohouse-d6-value">€44,204</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d6" style="width:2.2%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d7-name">61st to 70th</span> <span class="scale-bar-value" data-lead="savings-nohouse-d7-value">€62,289</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d7" style="width:3.1%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d8-name">71st to 80th</span> <span class="scale-bar-value" data-lead="savings-nohouse-d8-value">€125,822</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d8" style="width:6.3%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d9-name">81st to 90th</span> <span class="scale-bar-value" data-lead="savings-nohouse-d9-value">€246,286</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d9" style="width:12.3%"></span></span></li>
+              <li class="scale-bar"><p class="scale-bar-head"><span class="scale-bar-name" data-lead="savings-nohouse-d10-name">The 10 wealthiest</span> <span class="scale-bar-value" data-lead="savings-nohouse-d10-value">€1,912,265</span></p><span class="scale-bar-track" aria-hidden="true"><span class="scale-bar-fill" data-lead-width="savings-nohouse-d10" style="width:95.6%"></span></span></li>
+              </ol>
+              <div class="chart-scale dot-strip-scale"><p class="bar-scale" aria-hidden="true"><span>0</span><span data-lead="savings-nohouse-scale-mid">1,000,000</span><span data-lead="savings-nohouse-scale-high">€2,000,000</span></p><p class="chart-axis-title">Wealth without the house and its mortgage, per household, in euros</p></div>
+            </div></div>
+            <details class="card-details">
+              <summary>Details, method and source</summary>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: net wealth, housing (NUN) and mortgages (F4B) per household, means of each group. Portal calculation: net wealth minus housing plus mortgages, that is the house removed together with the debt taken on to buy it. The source does not tie each mortgage to a home: all mortgages are treated as mortgages on the homes removed. For all households, mortgages per household are total mortgages divided by the number of households implied by the source. Unincorporated business wealth (NUB) remains included.</p><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Distributional wealth accounts&nbsp;↗</a> · <a href="/data/wealth.json" download>Download the page data (JSON)&nbsp;↓</a></p></div>
+            </details>
+          </article>
+        </li>
+      </ol>
+
+      <section class="analysis-section">
+        <p class="next-chapter"><a href="/en/ricchezza">Next: and how much is a household’s wealth worth?&nbsp;→</a></p>
+      </section>
+    </main>
+
+    <footer data-footer>
+      <p>Deposits, assets by item, debts, net wealth and housing per household come from the Distributional Wealth Accounts published by Banca d’Italia (experimental statistics). The comparison after inflation uses the ISTAT consumer price index (NIC). The shares of total assets, wealth without the house and its mortgage, and the changes at constant prices are portal calculations, stated as such.</p>
+      <nav class="footer-links" data-static-links>
+        <a href="/en/vocabolario">Glossary</a>
+        <a href="/en/catalogo">Data sources</a>
+        <a href="/en/catalogo#atlante">Atlas of the systems</a>
+        <a href="/en/catalogo#copertura">What the data measure</a>
+      </nav>
+    </footer>
+    <div class="toast" id="error-toast" role="alert" hidden>Unable to load the data on household savings. Reload the page to try again.</div>
+    <!-- caricatore:inizio (scritto da scripts/build-preloads.ts) -->
+    <script>
+      for (const href of [
+        "/answer-bars.js",
+        "/app/chart-controls.js",
+        "/app/chart-state.js",
+        "/app/charts.js",
+        "/app/format.js",
+        "/app/i18n.js",
+        "/app/inflation-note.js",
+        "/app/inflation.js",
+        "/app/nav.js",
+        "/app/playground.js",
+        "/app/state.js",
+        "/app/theme-switch.js",
+        "/breakdown.js",
+        "/chart-frame.js",
+        "/chart-theme.js",
+        "/coin-piles.js",
+        "/context.js",
+        "/echarts.js",
+        "/errors.js",
+        "/i18n/en.js",
+        "/leads.js",
+        "/page-start.js",
+        "/reveal.js",
+        "/savings-model.js",
+        "/savings-page.js",
+        "/scale-bars.js",
+        "/text.js",
+        "/theme.js",
+        "/treemap.js",
+        "/types.js"
+      ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=340" }));
+    </script>
+    <!-- caricatore:fine -->
+  </body>
+</html>

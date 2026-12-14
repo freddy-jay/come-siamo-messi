@@ -231,8 +231,12 @@ void test("la pagina della ricchezza apre con la risposta e quattro domande in o
       assert.ok(html.includes(`data-lead-height="${name}" style="height:${height}"`), `${page}: ${name} ${height}`);
     // «Il dato parla da sé»: nessun richiamo e nessuna didascalia sotto un disegno, nessuna riga di barre.
     assert.doesNotMatch(html, /card-callout|card-caption|class="bar-row/, `${page}: niente richiami, didascalie o righe di barre`);
-    assert.equal((html.match(/class="rank-cell is-answer"/g) ?? []).length, 5, `${page}: cinque quadratini pieni, le 50 famiglie con meno patrimonio`);
-    assert.equal((html.match(/class="rank-cell(?: is-answer)?"/g) ?? []).length, 20, `${page}: due file di dieci quadratini`);
+    assert.equal(
+      (html.match(/class="rank-cell is-answer tone-1"/g) ?? []).length,
+      5,
+      `${page}: cinque quadratini pieni, le 50 famiglie con meno patrimonio, nell'arancio della loro pila`
+    );
+    assert.equal((html.match(/class="rank-cell(?: is-answer tone-1)?"/g) ?? []).length, 20, `${page}: due file di dieci quadratini`);
     const order = ["mediana", "storia", "concentrazione", "soglie"].map(id => html.indexOf(`id="${id}"`));
     assert.ok(!order.includes(-1), `${page}: le quattro ancore della consegna`);
     assert.deepEqual(
