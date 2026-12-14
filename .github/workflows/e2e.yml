@@ -139,6 +139,13 @@ jobs:
       # Lo stesso comando di `npm run e2e`, sui file dei gruppi del lavoro.
       # Come in locale: massimo due file per worker pool, contesti isolati e rapporti per file.
       - run: npm run build:site && node --test --test-concurrency=2 --test-global-setup=test/e2e/global-setup.ts ${{ steps.file.outputs.files }}
+      # Lighthouse SEO su ogni pagina indicizzabile (scripts/misura-seo.ts), una volta sola: nel
+      # lavoro che esegue il gruppo «sito». Circa due minuti e mezzo sullo stesso Chromium.
+      - if: matrix.gruppi == 'sito' || startsWith(matrix.gruppi, 'sito+')
+        run: |
+          node server.ts &
+          until curl -sf -o /dev/null http://127.0.0.1:4173/; do sleep 1; done
+          npm run misura:seo -- --port 4173 --pages tutte
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
