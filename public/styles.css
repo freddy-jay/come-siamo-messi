@@ -2876,6 +2876,10 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .rank-bars-sides { font-size: 12px; }
   .rank-bar { min-height: 24px; }
 }
+/* Sopra la classifica di /regioni (.rank-bars-head), dopo l'unità: quale territorio è in blu. Prima del
+   disegno, così chi legge sa che cosa misura e dove guardare prima di scorrere 21 righe (revisione
+   dell'anteprima, 14 dicembre 2026). */
+.rank-bars-head { margin: -4px 0 12px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
 /* La scritta in fondo alla classifica (.rank-bars-foot): dove si trova il resto, in poche parole. */
 .rank-bars-foot { margin: 8px 0 0; color: var(--ink-secondary); font-size: 12px; line-height: 16px; }
 /* Sotto tutta la scheda, quando la risposta e il disegno stanno affiancati (/crescita, domanda 4). */
