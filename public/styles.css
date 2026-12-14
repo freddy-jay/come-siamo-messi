@@ -1204,7 +1204,6 @@ a.term-link { padding-block: 12px; }
 .analysis-card-dark .analysis-boundary { color: var(--on-dark-soft); border-color: var(--on-dark-divider); background: var(--on-dark-fill); }
 .analysis-provenance { margin: 16px 4px 0; color: var(--ink-secondary); font-size: 14px; }
 .analysis-provenance a { color: var(--primary); font-weight: 700; }
-@keyframes stage-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
 .analysis-explorer { margin-top: 96px; }
 .explorer-intro { margin-bottom: 24px; display: grid; grid-template-columns: 1fr .65fr; gap: 48px; align-items: end; }
 .explorer-intro .eyebrow { margin-bottom: 12px; }
@@ -1239,10 +1238,6 @@ a.term-link { padding-block: 12px; }
 }
 .playground-stage { min-height: 430px; padding: 20px 16px; display: grid; place-items: center; background: var(--card); }
 .playground-stage:has(.flow-steps) { min-height: 0; }
-/* 240ms e la curva del sito: sopra i 300ms una scena che cambia a ogni scelta si fa aspettare. */
-.playground-stage > * { animation: stage-in .24s var(--ease-out) both; }
-/* Stessa scena, anno o voce diversi: il palco si aggiorna fermo (vedi render in playground.ts). */
-.playground-stage[data-stage-still] > * { animation: none; }
 .playground-empty { max-width: 42ch; margin: 0; color: var(--muted); text-align: center; font-size: 16px; }
 .playground-readout { padding: 12px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; border-top: 1px solid var(--line); background: var(--card); }
 .playground-readout > div { min-height: 82px; padding: 8px; display: flex; flex-direction: column; justify-content: center; background: var(--card); }
@@ -1505,18 +1500,8 @@ a.term-link { padding-block: 12px; }
 .bar-row-more[open] > summary .bar-row-name { text-decoration: underline; text-underline-offset: 3px; }
 .bar-row-official { max-width: var(--measure); margin: 0 0 12px; color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
 /* Il pezzo che le entrate non coprono: contornato, sulla stessa scala, con la sua cifra sotto. */
-/* Le barre crescono all'apertura, una dopo l'altra (60 ms): la larghezza non cambia, si scopre con un
-   ritaglio, quindi la pagina non si sposta e la barra non si deforma (nessuna scala: la lunghezza è il
-   dato). Con «riduci movimento» compaiono ferme. */
-@keyframes bar-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.answer-bars .bar-row-bar { animation: bar-reveal .6s var(--ease-out) both; }
-.answer-bars > li:nth-child(2) .bar-row-bar { animation-delay: 60ms; }
-.answer-bars > li:nth-child(3) .bar-row-bar { animation-delay: 120ms; }
-.answer-bars > li:nth-child(4) .bar-row-bar { animation-delay: 180ms; }
-.answer-bars > li:nth-child(5) .bar-row-bar { animation-delay: 240ms; }
-.answer-bars > li:nth-child(6) .bar-row-bar { animation-delay: 300ms; }
-.answer-bars > li:nth-child(7) .bar-row-bar { animation-delay: 360ms; }
-.answer-bars > li:nth-child(8) .bar-row-bar { animation-delay: 420ms; }
+/* Le barre si vedono intere dal primo pixel: niente ritaglio all'apertura (revisione del 14 dicembre
+   2026, SITO-98; prima crescevano da sinistra in 0,6 s e chi le guardava subito vedeva barre corte). */
 @media (prefers-reduced-motion: reduce) {
   .answer-bars .bar-row-bar { animation: none; }
 }

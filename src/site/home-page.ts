@@ -5,6 +5,7 @@
 // delle fonti nei dettagli della domanda 1 e l'ingresso dei disegni quando arrivano in vista.
 
 import { renderEchartsTimeLine } from "./app/charts.ts";
+import { bindScrollEdge } from "./chart-frame.ts";
 import { formatCompactMoney, moneyAxis } from "./app/format.ts";
 import { LOCALE_TAG, t } from "./app/i18n.ts";
 import { inflationFactor } from "./app/inflation.ts";
@@ -208,6 +209,9 @@ export function createHomeController(ctx: AppContext): PlaygroundController {
     },
     bind() {
       renderSources(ctx);
+      // La tabella della scomposizione ha tre colonne e sul telefono scorre di lato: la sfumatura sul
+      // bordo destro lo dice finché c'è altro da vedere, come nelle altre tabelle dei dettagli.
+      for (const box of document.querySelectorAll(".flow-details .card-table")) if (box instanceof HTMLElement) bindScrollEdge(box);
       bindFlowUnits();
       bindFlowTrial(ctx);
       bindReveals(document);

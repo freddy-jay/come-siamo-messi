@@ -398,10 +398,11 @@ export async function waitForData(page: Page, options: { readonly timeout?: numb
 
 // Aspetta i caratteri, la fine delle animazioni e transizioni CSS in corso (al massimo due secondi;
 // quelle infinite, come lo scheletro di caricamento, non contano) e due fotogrammi: dopo, misure e
-// schermate vedono la pagina ferma. Serve anche dopo un clic: le schede entrano con `stage-in`, che
-// le scala a .99 per 320 ms, e un bottone da 44 px misurato in quel momento ne misura 43,7.
+// schermate vedono la pagina ferma. Serve anche dopo un clic: fino al 14 dicembre 2026 le schede
+// entravano con `stage-in`, che le scalava a .99 per 320 ms, e un bottone da 44 px misurato in quel
+// momento ne misurava 43,7; oggi restano l'accento sui segni della risposta e il «Rivedi il viaggio».
 // Si guarda playState a ogni fotogramma invece di aspettare animation.finished: misurato su
-// /pensioni, le promesse di stage-in restano appese anche ad animazioni finite.
+// /pensioni, le promesse di stage-in restavano appese anche ad animazioni finite.
 export async function settle(page: Page): Promise<void> {
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -418,6 +419,16 @@ export async function settle(page: Page): Promise<void> {
       });
     const deadline = performance.now() + 2000;
     while (moving() && performance.now() < deadline) await nextFrame();
+    // Anche lo scorrimento è movimento: il foglio di stile ha `scroll-behavior: smooth`, e un'ancora
+    // raggiunta da codice (scrollIntoView) arriva in mezzo secondo. Si aspetta che scrollY resti fermo
+    // per tre fotogrammi di fila (prima l'ingresso a dissolvenza dei palchi copriva questa attesa).
+    let still = 0;
+    let last = window.scrollY;
+    while (still < 3 && performance.now() < deadline + 1000) {
+      await nextFrame();
+      still = window.scrollY === last ? still + 1 : 0;
+      last = window.scrollY;
+    }
     await nextFrame();
     await nextFrame();
   });

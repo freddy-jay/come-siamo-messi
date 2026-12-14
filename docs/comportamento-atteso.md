@@ -688,7 +688,6 @@ Comportamenti che le fonti scritte non stabiliscono (visti solo nel codice, o no
 - VOC-14: l'esempio riaperto resta com'era.
 - VOC-15: la frase quando i dati di un esempio non arrivano.
 - VIA-30: le tabelle senza `euro-journey.json`.
-- SITO-69: se l'ingresso a dissolvenza e scorrimento (`stage-in`, 320 ms) che il grafico ripete a ogni scelta di anno o di voce conta come «barre o linee che si animano» (visto su /pensioni, /debito-pubblico e /ricchezza) [#31; #35; #39].
 - SITO-42: se, scegliendo un anno dopo aver scelto una voce, la voce deve restare: su /pensioni, scheda del finanziamento, la voce torna a «Contributi» e `voce` esce dall'indirizzo [#35].
 
 ### Da confermare all'unione
