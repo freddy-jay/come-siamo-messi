@@ -1,14 +1,8 @@
 // English translations of Italian app and catalogue strings.
 // Tabella di sola lettura testo italiano → testo inglese: le chiavi sono i testi t`…`.
 export const EN: Readonly<Record<string, string>> = {
-  "Chi ha un reddito {0} rappresenta {1} di tutti i contribuenti e contribuisce al {2} dell’IRPEF totale dichiarata.":
-    "People with income {0} make up {1} of all taxpayers and contribute {2} of total declared IRPEF.",
-  "Contribuenti e IRPEF per fascia di reddito, {0}": "Taxpayers and IRPEF by income band, {0}",
-  "Anno d’imposta {0} · Dichiarazioni {1}": "Tax year {0} · Returns filed in {1}",
   "Totali MEF: {0}\u00a0milioni di contribuenti · {1}\u00a0miliardi di euro di IRPEF netta dichiarata.":
     "MEF totals: {0}\u00a0million taxpayers · {1}\u00a0billion euros of declared net IRPEF.",
-  "% di tutti i contribuenti": "% of all taxpayers",
-  "% dell’IRPEF totale": "% of total IRPEF",
   "Calcolo del portale con i prezzi al consumo ISTAT.": "Portal calculation using ISTAT consumer prices.",
   "Per gli anni successivi manca ancora l’indice annuo.": "The annual index is not yet available for later years.",
   "Indice dei prezzi per confrontare il patrimonio al netto dell’inflazione: calcolo del portale":
@@ -34,8 +28,6 @@ export const EN: Readonly<Record<string, string>> = {
 
   "Rapporto non calcolabile su una previsione non positiva.": "The ratio cannot be calculated when the forecast is zero or negative.",
   "Previsione definitiva: {0}\u00a0miliardi.": "Final forecast: {0}\u00a0billion.",
-  "Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo.":
-    "The ratio for this band cannot be calculated because total income is zero or negative.",
   "Rapporto non calcolabile": "Ratio cannot be calculated",
   "Il totale dei costi della sanità regionale, seguito dalle voci che lo compongono.":
     "Total regional healthcare costs, followed by the items that make them up.",
@@ -47,8 +39,6 @@ export const EN: Readonly<Record<string, string>> = {
     " The historical series reports {0} for the same year: it is a separate Eurostat publication from this breakdown.",
   "Caso Eurostat, {0}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.":
     "Eurostat case, {0}: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.",
-  "Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel grafico. I valori pubblicati restano nella tabella.":
-    "Bands without positive total income have no calculable ratio and are omitted from the chart. Published values remain in the table.",
   "{0}% delle famiglie": "{0}% of households",
   "Soglia del 10% più ricco, {0}": "Threshold for the richest 10%, {0}",
   "Da questa cifra in su c’è il 10% delle famiglie con il patrimonio netto più alto. La prima soglia separa il 20% con il patrimonio più basso.":
@@ -57,7 +47,6 @@ export const EN: Readonly<Record<string, string>> = {
     "Below the 20% threshold, Banca d’Italia publishes no further thresholds: we cannot be more precise. Negative wealth, with debts exceeding assets, belongs here.",
   "Sopra la soglia del 90% la Banca d’Italia non pubblica altre soglie: non si può dire di più.":
     "Above the 90% threshold, Banca d’Italia publishes no further thresholds: we cannot be more precise.",
-  "Media non disponibile": "Mean unavailable",
   "Confronto precedente non disponibile": "Previous comparison unavailable",
   "Variazione non disponibile": "Change unavailable",
   "Quota non disponibile": "Share unavailable",
@@ -1483,7 +1472,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Comprende i redditi oltre {0}: la classe non ha un limite superiore.": "It contains incomes over {0}: the class has no upper limit.",
   "Comprende i redditi da {0} incluso fino a zero escluso.": "It contains incomes from {0} included up to zero excluded.",
   "Comprende i redditi oltre {0} e fino a {1} incluso.": "It contains incomes over {0} and up to {1} included.",
-  "{0}: classe MEF «{1}»": "{0}: MEF class «{1}»",
   "Questo non è un importo: scrivi solo cifre, per esempio 25.000 oppure −1.500.": "This is not an amount: type digits only, for example 25,000 or −1,500.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
@@ -1494,27 +1482,11 @@ export const EN: Readonly<Record<string, string>> = {
   "fino a {0}\u00a0euro": "up to {0}\u00a0euros",
   "oltre {0}\u00a0euro": "above {0}\u00a0euros",
   "oltre {0} e fino a {1}\u00a0euro": "over {0} and up to {1}\u00a0euros",
-  "Per il {0} risultano circa {1}\u00a0euro di IRPEF netta dichiarata ogni 100\u00a0euro di reddito complessivo, esclusi gli affitti tassati a parte. Sono {2}\u00a0miliardi di imposta su {3}\u00a0miliardi di reddito: un rapporto fra totali, non la percentuale dovuta da ciascuno.":
-    "For tax year {0}, declared net IRPEF is about €{1} per €100 of total income, excluding rents taxed separately. That is €{2}\u00a0billion of tax on €{3}\u00a0billion of income: a ratio of totals, not each person’s tax rate.",
-  "IRPEF netta ogni 100\u00a0€ di reddito complessivo al netto della cedolare secca, anno d’imposta {0}":
-    "Net IRPEF per €100 of total income excluding rents taxed separately, {0} tax year",
-  "Rapporto fra due totali ufficiali MEF delle dichiarazioni presentate nel {0}: non è l’aliquota di ogni contribuente.":
-    "Ratio of two official MEF totals from the returns filed in {0}: it is not every taxpayer’s tax rate.",
-  "Due totali dalle stesse dichiarazioni, anno d’imposta {0}, miliardi di euro": "Two totals from the same tax returns, {0} tax year, billion euros",
   "La somma delle {0} classi dà lo stesso totale dell’imposta netta.": "The {0} classes add up to the same net tax total.",
   "in meno": "less",
   "in più": "more",
   "La somma delle imposte nette delle {0} classi dà {1}\u00a0migliaia di euro, {2}\u00a0migliaia {3} del totale ufficiale: il MEF arrotonda ogni importo alle migliaia. Il portale usa il totale ufficiale e non corregge nessuna classe.":
     "The net tax of the {0} classes adds up to {1}\u00a0thousand euros, {2}\u00a0thousand {3} than the official total: the MEF rounds every amount to the thousand. The portal uses the official total and does not adjust any class.",
-  "Nelle tre fasce intermedie è {0}, {1} e {2}\u00a0euro.": "In the three middle bands it is {0}, {1} and {2}\u00a0euros.",
-  "Il rapporto fra i totali dichiarati varia da {0}\u00a0euro di imposta netta ogni 100\u00a0euro di reddito complessivo al netto della cedolare secca nella fascia {1} a {2}\u00a0euro nella fascia {3}.":
-    "The ratio of reported totals ranges from {0}\u00a0euros of net tax per €100 of total income excluding rents taxed separately in the band {1} to {2}\u00a0euros in the band {3}.",
-  "Il rapporto fra i totali dichiarati è {0} di imposta netta ogni 100\u00a0euro di reddito complessivo al netto della cedolare secca nella fascia {1} e {2} nella fascia {3}.":
-    "The ratio of reported totals is {0} of net tax per €100 of total income excluding rents taxed separately in the band {1} and {2} in the band {3}.",
-  "IRPEF netta ogni 100\u00a0€ di reddito nella fascia {0}, anno d’imposta {1}": "Net IRPEF per €100 of income in the band {0}, {1} tax year",
-  "IRPEF netta ogni 100\u00a0€ di reddito della fascia, {0}, euro": "Net IRPEF per €100 of income in each band, {0}, euros",
-  "Classi MEF comprese: da «{0}» a «{1}» ({2} classi). IRPEF netta {3}\u00a0miliardi di euro su {4}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
-    "MEF classes included: from «{0}» to «{1}» ({2} classes). Net IRPEF €{3}\u00a0billion on €{4}\u00a0billion of total income excluding rents taxed separately.",
 
   "Riga TOTALE del calcolo dell’IRPEF, anno d’imposta {0}, come la pubblica il MEF: frequenze in numero di contribuenti, ammontari in migliaia di euro.":
     "TOTALE row of the IRPEF calculation, {0} tax year, as published by the MEF: frequencies in number of taxpayers, amounts in thousands of euros.",
@@ -1540,19 +1512,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Con imposta netta": "With net tax",
   "Imposta netta (migliaia di €)": "Net tax (thousand €)",
   "Media per contribuente": "Average per taxpayer",
-  "L’IRPEF netta media della classe non si può calcolare.": "The class’s average net IRPEF cannot be calculated.",
-  "IRPEF netta media della classe: {0} per contribuente, anno d’imposta {1} (imposta netta MEF divisa per tutti i {2} contribuenti della classe, calcolo del portale).":
-    "Average net IRPEF in the class: {0} per taxpayer, {1} tax year (MEF net tax divided by all {2} taxpayers in the class, calculated by the portal).",
-  "Nella classe 1 contribuente su {0} ha un’imposta netta; la media comprende anche gli altri.":
-    "In the class, 1 taxpayer out of {0} has a net tax; the average includes the others too.",
-  "Nella classe {0} contribuenti su {1} hanno un’imposta netta; la media comprende anche gli altri.":
-    "In the class, {0} taxpayers out of {1} have a net tax; the average includes the others too.",
-  "Sta nella fascia «{0}».": "It falls in the band «{0}».",
-  "Sta nella fascia «{0}», con {1} di IRPEF netta ogni 100\u00a0€ di reddito.": "It falls in the band «{0}», with {1} of net IRPEF per €100 of income.",
-  "È la media della classe, non il calcolo della tua imposta: chi è nella stessa classe può dichiarare un’imposta molto diversa.":
-    "This is the class average, not a calculation of your tax: people in the same class can report very different amounts.",
-  "Scrivi un reddito complessivo annuo, anche zero o negativo, per vedere la classe MEF che lo contiene e la sua IRPEF netta media.":
-    "Type an annual total income, even zero or negative, to see the MEF class that contains it and its average net IRPEF.",
   "Imposte di registro e di bollo": "Registration and stamp duties",
   "Imposte sui giochi": "Gaming taxes",
   "Altre imposte sugli affari": "Other taxes on transactions",
@@ -1872,12 +1831,6 @@ export const EN: Readonly<Record<string, string>> = {
   "La differenza è pari al {0}% delle autorizzazioni definitive. ": "The difference is {0}% of definitive authorisations. ",
   "Fonte: BDAP · Ragioneria Generale dello Stato; quota pagata in conto competenza e differenza rispetto alle autorizzazioni definitive sono calcoli del portale":
     "Source: BDAP · Ragioneria Generale dello Stato; the share paid against current-year appropriations and the difference from definitive authorisations are portal calculations",
-  "IRPEF netta media nella classe MEF «{0}», anno d’imposta {1}": "Average net IRPEF in MEF class «{0}», tax year {1}",
-  "{0} di reddito dichiarato: classe MEF «{1}».": "Declared income of {0}: MEF class «{1}».",
-  "Imposta netta divisa per tutti i {0} contribuenti della classe: calcolo del portale.":
-    "Net tax divided by all {0} taxpayers in the class: a portal calculation.",
-  "La media della classe non è disponibile.": "The class average is unavailable.",
-  "Esempio con {0} di reddito: IRPEF netta media della classe, anno d’imposta {1}": "Example with {0} of income: average net IRPEF for the class, tax year {1}",
   "{0}\u00a0miliardi di euro": "€{0}\u00a0billion",
   "Ai familiari di chi è morto": "To relatives of someone who died",
   "Il {0} è l’anno più alto.": "{0} is the highest year.",
@@ -2070,5 +2023,24 @@ export const EN: Readonly<Record<string, string>> = {
     "It is one of the {0} classes, that is groups of amounts, in which the tax office counts incomes.",
   "Quanto hanno dichiarato in media non si può calcolare: il MEF non pubblica tutti gli importi della classe.":
     "What they reported on average cannot be calculated: the MEF does not publish every amount of the class.",
-  "In media hanno dichiarato {0}.": "On average they reported {0}."
+  "In media hanno dichiarato {0}.": "On average they reported {0}.",
+  "Nel {0}, su 100\u00a0euro di reddito dichiarato, {1} sono di imposta sul reddito (IRPEF).":
+    "In {0}, out of 100\u00a0euros of reported income, {1} are income tax (IRPEF).",
+  "Su 100\u00a0euro di reddito dichiarato nel {0}, IRPEF": "Out of 100\u00a0euros of income reported in {0}, IRPEF",
+  "Nelle dichiarazioni presentate nel {0} l’IRPEF netta è {1}\u00a0miliardi di euro, su {2}\u00a0miliardi di reddito complessivo al netto della cedolare secca.":
+    "In the returns filed in {0} net IRPEF is {1}\u00a0billion euros, on {2}\u00a0billion of total income excluding rents taxed separately.",
+  "Su 100\u00a0euro di reddito di chi ha dichiarato {0} nel {1}, IRPEF": "Out of 100\u00a0euros of income of those who reported {0} in {1}, IRPEF",
+  "Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel disegno. I valori pubblicati restano nella tabella.":
+    "Bands without a positive total income have no ratio that can be calculated and do not appear in the drawing. The published values remain in the table.",
+  "Su 100\u00a0euro di IRPEF nel {0}, vengono da chi ha dichiarato {1}": "Out of 100\u00a0euros of IRPEF in {0}, come from those who reported {1}",
+  "{0} classi": "{0} classes",
+  "{0}: l’IRPEF media non si può calcolare": "{0}: the average IRPEF cannot be calculated",
+  "{0}: in media {1} di IRPEF": "{0}: {1} of IRPEF on average",
+  "Nel {0} sono {1} persone.": "In {0} they are {1} people.",
+  "È una media: non è il calcolo della tua imposta.": "It is an average: it is not the calculation of your tax.",
+  "Chi ha dichiarato zero euro": "People who reported zero euros",
+  "Chi ha dichiarato meno di {0}\u00a0euro": "People who reported less than {0}\u00a0euros",
+  "Chi ha dichiarato oltre {0}\u00a0euro": "People who reported over {0}\u00a0euros",
+  "Chi ha dichiarato tra {0} e {1}\u00a0euro": "People who reported between {0} and {1}\u00a0euros",
+  "{0} vengono da loro": "{0} come from them"
 };

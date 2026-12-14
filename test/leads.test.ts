@@ -120,6 +120,6 @@ void test("la pressione fiscale e l’IRPEF hanno risposte d’apertura distinte
   const incomeAnswer = /id="tasse-intro-answer"[^>]*>([^<]*)</.exec(incomeTax)?.[1] ?? "";
   assert.match(burdenAnswer, /tasse e contributi erano/);
   assert.match(burdenAnswer, /ogni 100\u00a0euro che il paese produce in un anno \(il PIL\)/);
-  assert.match(incomeAnswer, /IRPEF netta/);
+  assert.match(incomeAnswer, /di reddito dichiarato, .* sono di imposta sul reddito \(IRPEF\)/);
   assert.notEqual(burdenAnswer, incomeAnswer);
 });

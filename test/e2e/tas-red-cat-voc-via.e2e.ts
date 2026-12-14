@@ -18,6 +18,7 @@ import { BASKET_IDS, OUTFLOW_IDS, PAGE_CASE, basketComparison, earningsFor, find
 import { estimateIrpef } from "../../src/site/irpef.ts";
 import { placeTaxIncome, taxFigures, taxesTexts, taxPlacementText } from "../../src/site/taxes-model.ts";
 import { translator } from "../../src/site/leads.ts";
+import { numberFormat } from "../../src/site/text.ts";
 import {
   isCatalogSnapshot,
   isEuroJourneySnapshot,
@@ -153,16 +154,8 @@ const TAX_QUESTION: Readonly<Record<Lang, string>> = {
   en: "How much IRPEF is reported relative to declared income?"
 };
 const TAX_STEPS: Readonly<Record<Lang, readonly string[]>> = {
-  it: [
-    "Quanto risulta di IRPEF ogni 100 euro di reddito?",
-    "Quanti contribuenti ci sono in ogni fascia e quale quota dell’IRPEF viene da quella fascia?",
-    "Qual è la media nella classe che comprende il tuo reddito?"
-  ],
-  en: [
-    "How much IRPEF is recorded for every €100 of income?",
-    "How many taxpayers are in each income band, and what share of total IRPEF comes from it?",
-    "What is the average in the class containing your income?"
-  ]
+  it: ["Cambia con il reddito?", "Da chi viene l’IRPEF?", "E chi ha un reddito come il tuo?"],
+  en: ["Does it change with income?", "Who does IRPEF come from?", "And people with an income like yours?"]
 };
 const TAX_TRANSLATE: Readonly<Record<Lang, Translate>> = { it: translator({}), en: translator(EN) };
 const TAX_LOCALE: Readonly<Record<Lang, string>> = { it: "it-IT", en: "en-GB" };
@@ -180,13 +173,19 @@ async function searchTax(page: Page, text: string): Promise<string> {
   return plain(await page.locator("#tax-search-result").innerText());
 }
 
-// La larghezza di ogni barra di una scheda in quota del suo binario.
-async function barShares(card: Locator): Promise<readonly number[]> {
-  return card
-    .locator(".bar-row-track")
-    .evaluateAll(tracks =>
-      tracks.map(track => (track.querySelector(".bar-row-bar")?.getBoundingClientRect().width ?? 0) / track.getBoundingClientRect().width)
-    );
+// I riquadri di quadratini di una scheda: quanti posti ha ognuno e quanti sono pieni.
+async function unitGrids(card: Locator): Promise<readonly { places: number; filled: number }[]> {
+  return card.locator(".unit-grid").evaluateAll(nodes =>
+    nodes.map(node => {
+      const grid = node.getBoundingClientRect();
+      const lines = [...node.querySelectorAll(".unit-row")].map(row => row.getBoundingClientRect());
+      const fills = [...node.querySelectorAll(".unit-fill")].map(fill => fill.getBoundingClientRect());
+      return {
+        places: lines.reduce((sum, row) => sum + Math.round((row.width / grid.width) * 25), 0),
+        filled: fills.reduce((sum, fill) => sum + Math.round((fill.width / grid.width) * 25), 0)
+      };
+    })
+  );
 }
 
 for (const lang of LANGS_BOTH) {
@@ -198,7 +197,7 @@ for (const lang of LANGS_BOTH) {
     assert.equal(await servedText(page, "main h1"), TAX_QUESTION[lang], "nell'HTML servito");
   });
 
-  check(run, "TAS-26", `la prima frase dà IRPEF netta, reddito al netto della cedolare secca e rapporto, già nell'HTML (${lang})`, async ({ open }) => {
+  check(run, "TAS-26", `la prima frase dice quanti euro di IRPEF su 100 di reddito dichiarato, già nell'HTML (${lang})`, async ({ open }) => {
     const page = await open(TAX, { lang });
     const expected = taxText(lang, "tax-lead");
     assert.ok(expected.includes(String(irpef.taxYear)), expected);
@@ -218,93 +217,113 @@ for (const lang of LANGS_BOTH) {
   });
 }
 
-check(run, "TAS-28", "domanda 1: il rapporto sulla riga TOTALE, due totali sulla stessa scala, il limite visibile senza aprire nulla", async ({ open }) => {
-  const page = await open(TAX, { width: 1280, height: 900 });
+check(run, "TAS-28", "domanda 1: il rapporto sulla riga TOTALE come 100 quadratini, i due totali e i limiti nei dettagli", async ({ open }) => {
+  const page = await open(TAX, { width: 390, height: 844 });
   const card = page.locator("#classe");
+  const figures = must(taxFigures(irpef), "cifre");
   assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-ratio-value"));
-  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1, "l'IRPEF è la risposta, il reddito il contesto");
-  const shares = await barShares(card);
-  const ratio = must(shares[1], "barra dell'IRPEF") / must(shares[0], "barra del reddito");
-  assert.ok(Math.abs(ratio - irpef.total.netTax / irpef.total.incomeNetOfFlatTax) < 0.01, "le due barre stanno sulla stessa scala");
-  const callout = card.locator(".card-callout");
-  assert.ok(await isShown(callout), "il limite si vede senza aprire nulla");
-  assert.match(plain(await callout.innerText()), /una sola imposta, l’IRPEF/);
+  assert.equal(plain(await card.locator(".playground-answer span").innerText()), taxText("it", "tax-ratio-label"));
+  assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
+  assert.equal(plain(await card.locator(".unit-key").innerText()), "100 quadratini: 100 euro di reddito dichiarato. Quelli pieni: l’IRPEF.");
+  assert.deepEqual(await unitGrids(card), [{ places: 100, filled: Math.round(figures.ratio) }], "i quadrati pieni sono il rapporto arrotondato all'unità");
+  assert.equal(await card.locator(".unit-block.is-answer").count(), 1);
+  // I due totali, il metodo e i limiti stanno nei dettagli.
+  const totals = card.locator('[data-lead="tax-totals-note"]');
+  assert.equal(await isShown(totals), false, "i totali stanno nei dettagli");
   await openAllDetails(page);
+  assert.equal(plain(await totals.innerText()), taxText("it", "tax-totals-note"));
+  assert.match(plain(await card.locator(".card-details").innerText()), /non è il gettito incassato dallo Stato.*non calcola le tasse di nessuno/s);
+  assert.equal(await card.locator('.card-details a[href="/vocabolario#irpef"]').count(), 1, "«IRPEF» porta al vocabolario");
   assert.equal(await card.locator('[data-irpef-table="totals"] tbody tr').count(), 4);
   assert.match(plain(await card.locator('[data-lead="tax-totals-rounding"]').innerText()), /migliaia in meno del totale ufficiale/);
 });
 
-check(run, "TAS-29", "domanda 2: cinque fasce sulla stessa scala, la più alta in primario, le classi MEF in ogni riga", async ({ open }) => {
-  const page = await open(TAX, { width: 1280, height: 900 });
-  const card = page.locator("#rapporto");
-  const figures = must(taxFigures(irpef), "cifre");
-  assert.deepEqual(
-    (await card.locator(".bar-row-figure").allInnerTexts()).map(plain),
-    figures.bands.map((_, index) => taxText("it", `tax-band-${String(index + 1)}-value`))
-  );
-  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), 1);
-  const limit = Number.parseFloat(plain(await card.locator(".bar-scale > span").last().innerText()));
-  const shares = await barShares(card);
-  figures.bands.forEach((band, index) => {
-    assert.ok(Math.abs(must(shares[index], "riga") - (band.ratio ?? 0) / limit) < 0.01, `riga ${String(index + 1)}`);
-  });
-  assert.match(plain(await card.locator(".card-callout").innerText()), /non sono gli scaglioni di legge/);
-  assert.equal(await card.locator('.card-callout a[href="/vocabolario#scaglione"]').count(), 1, "«scaglioni» porta al vocabolario");
-  const first = card.locator("details.bar-row-more").first();
-  await first.locator("summary").click();
-  await settle(page);
-  assert.equal(await first.getAttribute("open"), "");
-  assert.match(plain(await first.locator(".bar-row-official").innerText()), /^Classi MEF comprese: da «minore di -1\.000» a «da 15\.000 a 20\.000»/);
-});
+check(
+  run,
+  "TAS-29",
+  "domanda 2: per ogni fascia 100 quadratini, pieni quelli dell'IRPEF, la più alta in primario; le classi MEF nei dettagli",
+  async ({ open }) => {
+    const page = await open(TAX, { width: 390, height: 844 });
+    const card = page.locator("#rapporto");
+    const figures = must(taxFigures(irpef), "cifre");
+    assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-bands-value"));
+    assert.equal(plain(await card.locator(".playground-answer span").innerText()), taxText("it", "tax-bands-label"));
+    assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
+    const blocks = card.locator(".unit-block");
+    assert.equal(await blocks.count(), figures.bands.length);
+    // Nel disegno i redditi più alti stanno per primi, accanto alla cifra della scheda.
+    const drawn = figures.bands.map((_, index) => figures.bands.length - index);
+    assert.deepEqual(
+      (await blocks.locator(".unit-name").allInnerTexts()).map(plain),
+      drawn.map(n => taxText("it", `tax-band-${String(n)}-name`))
+    );
+    assert.deepEqual(
+      (await blocks.locator(".unit-count").allInnerTexts()).map(plain),
+      drawn.map(n => taxText("it", `tax-band-${String(n)}-value`))
+    );
+    const expected = drawn.map(n => Math.round(must(must(figures.bands[n - 1], "fascia").ratio, "rapporto della fascia")));
+    assert.deepEqual(
+      await unitGrids(card),
+      expected.map(filled => ({ places: 100, filled })),
+      "i quadrati pieni sono il rapporto della fascia arrotondato all'unità"
+    );
+    // Una sola fascia in primario: quella con più quadrati pieni, ed è la cifra grande della scheda.
+    assert.equal(await card.locator(".unit-block.is-answer").count(), 1);
+    const best = expected.indexOf(Math.max(...expected));
+    assert.equal(await blocks.nth(best).evaluate(node => node.classList.contains("is-answer")), true);
+    assert.equal(taxText("it", "tax-bands-value"), taxText("it", `tax-band-${String(must(drawn[best], "fascia disegnata"))}-value`));
+    await openAllDetails(page);
+    assert.match(plain(await card.locator(".card-details").innerText()), /non sono gli scaglioni di legge/);
+    const rows = card.locator('[data-irpef-table="bands"] tbody tr');
+    assert.equal(await rows.count(), figures.bands.length + 1);
+    assert.match(plain(await rows.first().innerText()), /da «minore di -1\.000» a «da 15\.000 a 20\.000» \(17 classi\)/);
+  }
+);
 
-check(run, "TAS-30", "domanda 3: due barre per fascia, stesso zero e scala comune", async ({ open }) => {
-  const page = await open(TAX, { width: 1280, height: 900 });
+check(run, "TAS-30", "domanda 3: su 100 persone e su 100 euro di IRPEF, pieni i quadratini di chi ha dichiarato oltre 50.000 euro", async ({ open }) => {
+  const page = await open(TAX, { width: 390, height: 844 });
   const card = page.locator("#quote");
   const figures = must(taxFigures(irpef), "cifre");
-  const pairs = card.locator(".tax-share-pair");
-  assert.equal(await pairs.count(), figures.bands.length);
-  await card.scrollIntoViewIfNeeded();
+  assert.equal(plain(await card.locator(".playground-answer b").innerText()), taxText("it", "tax-shares-value"));
+  assert.equal(plain(await card.locator(".playground-answer span").innerText()), taxText("it", "tax-shares-label"));
+  assert.equal(
+    await card.locator(".bar-row, .treemap, .card-callout, .card-caption").count(),
+    0,
+    "nessuna fila di barre, nessun riquadro a fasce, nessun richiamo, nessuna didascalia"
+  );
+  // Due riquadri di 100 quadratini: prima le persone, poi la loro imposta, ognuno con la sua frase.
+  const blocks = card.locator(".unit-block");
+  assert.equal(await blocks.count(), 2);
+  assert.deepEqual((await blocks.locator(".unit-name").allInnerTexts()).map(plain), ["100 persone che hanno dichiarato un reddito", "100 euro di IRPEF"]);
+  assert.deepEqual((await blocks.locator(".unit-count").allInnerTexts()).map(plain), [
+    taxText("it", "tax-top-people-value"),
+    taxText("it", "tax-top-tax-value")
+  ]);
+  await card.locator(".unit-blocks").scrollIntoViewIfNeeded();
   await settle(page);
-  for (const [index, band] of figures.bands.entries()) {
-    const pair = pairs.nth(index);
-    assert.deepEqual((await pair.locator(".bar-row-figure").allInnerTexts()).map(plain), [
-      taxText("it", `tax-share-${String(index + 1)}-people-value`),
-      taxText("it", `tax-share-${String(index + 1)}-tax-value`)
-    ]);
-    const tracks = await pair.locator(".bar-row-track").evaluateAll(nodes =>
-      nodes.map(node => {
-        const track = node.getBoundingClientRect();
-        const bar = node.firstElementChild?.getBoundingClientRect();
-        return { x: track.x, width: track.width, barX: bar?.x, barWidth: bar?.width };
-      })
-    );
-    const people = must(tracks[0], "contribuenti");
-    const tax = must(tracks[1], "imposta");
-    assert.equal(people.x, tax.x, "stesso zero per il confronto");
-    assert.equal(people.width, tax.width, "stessa scala per entrambe le misure");
-    for (const [at, share] of [band.taxpayerShare, band.taxShare].entries()) {
-      const track = must(tracks[at], "barra");
-      assert.equal(track.barX, track.x, "ogni barra parte da zero");
-      const renderedPercent = (must(track.barWidth, "larghezza") / track.width) * 100;
-      assert.ok(Math.abs(renderedPercent - share * 2) < 0.1, "larghezza proporzionale alla quota su scala 0–50%");
-    }
-  }
-  assert.equal(plain(await card.locator(".bar-scale > span").last().innerText()), "50%");
-  assert.equal(await card.locator(".bar-row-bar.is-answer").count(), figures.bands.length);
-  assert.equal(await card.locator(".bar-row-bar.is-context").count(), figures.bands.length);
+  assert.deepEqual(
+    await unitGrids(card),
+    [figures.top.taxpayerShare, figures.top.taxShare].map(share => ({ places: 100, filled: Math.round(share) })),
+    "i quadratini pieni sono le due quote sui totali ufficiali, arrotondate all'unità"
+  );
+  assert.equal(await card.locator(".unit-block.is-answer").count(), 2, "lo stesso gruppo, nello stesso colore, nei due riquadri");
   assert.equal(figures.total.netTax - figures.classTaxSum, 3, "scarto MEF di 3.000 euro, non redistribuito");
   await openAllDetails(page);
+  assert.equal(plain(await card.locator('[data-lead="tax-shares-totals"]').innerText()), taxText("it", "tax-shares-totals"));
   assert.match(plain(await card.locator('[data-lead="tax-shares-rounding"]').innerText()), /3.000 euro in meno/);
-  const total = card.locator('[data-irpef-table="shares"] tbody tr').last();
-  assert.match(plain(await total.innerText()), /Totale MEF/);
+  assert.match(plain(await card.locator(".card-details").innerText()), /riunisce le due fasce più alte, senza dividere nessuna classe MEF/);
+  const rows = card.locator('[data-irpef-table="shares"] tbody tr');
+  assert.equal(await rows.count(), figures.bands.length + 1, "la tabella ha le cinque fasce e il totale");
+  assert.match(plain(await rows.last().innerText()), /Totale MEF/);
 });
 
 // I confini della consegna («Ricerca classe»): vuoto, testo non valido, −2.000 … 1.000.000 euro.
-check(run, "TAS-31", "domanda 4: la ricerca dà la classe MEF, la sua media e i contribuenti, mai l'imposta del lettore", async ({ open }) => {
+check(run, "TAS-31", "domanda 4: la ricerca dà i limiti della classe MEF, la sua media e quante persone sono, mai l'imposta del lettore", async ({ open }) => {
   const page = await open(TAX, { width: 1280, height: 900 });
   const field = page.locator("#tax-search-amount");
   assert.equal(await field.isDisabled(), false, "a dati arrivati il campo si può usare");
-  assert.match(await searchTax(page, ""), /^Scrivi un reddito complessivo annuo/);
+  assert.equal(await page.locator("#fascia .playground-answer").count(), 0, "nessun esempio in grande: la scheda si apre con il campo");
+  assert.match(await searchTax(page, ""), /^Scrivi un reddito annuo, anche zero o negativo\. Resta in questa pagina/);
   assert.match(await searchTax(page, "abc"), /^Questo non è un importo/);
   assert.equal(await field.getAttribute("aria-invalid"), "true");
   for (const text of ["−2.000", "-1.000", "0", "1.000", "20.000", "20.001", "29.000", "30.000", "35.000", "35.001", "100.000", "1.000.000"]) {
@@ -313,10 +332,18 @@ check(run, "TAS-31", "domanda 4: la ricerca dà la classe MEF, la sua media e i 
     const expected = taxPlacementText(translator({}), "it-IT", irpef, parsed.value);
     const shown = await searchTax(page, text);
     assert.ok(shown.startsWith(plain(expected.title)), `${text}: «${shown}»`);
-    assert.ok(shown.includes(`«${placeTaxIncome(irpef, parsed.value).item.label}»`), `${text}: il nome MEF della classe`);
-    assert.match(shown, /non il calcolo della tua imposta/);
+    assert.match(shown, /^Chi ha dichiarato /, `${text}: la classe detta con i suoi limiti`);
+    assert.ok(
+      shown.includes(`${numberFormat("it-IT", { maximumFractionDigits: 0 }).format(placeTaxIncome(irpef, parsed.value).item.taxpayers)} persone`),
+      `${text}: quante persone sono nella classe`
+    );
+    assert.match(shown, /non è il calcolo della tua imposta/);
     assert.doesNotMatch(shown, /paghi|dovrai pagare|la tua IRPEF è/, `${text}: nessuna imposta personale`);
   }
+  // I nomi ufficiali delle 34 classi e la regola dei limiti stanno nei dettagli della scheda.
+  await openAllDetails(page);
+  assert.equal(await page.locator('#fascia [data-irpef-table="classes"] tbody tr').count(), irpef.classes.length);
+  assert.match(plain(await page.locator("#fascia .card-details").innerText()), /il limite inferiore è escluso e quello superiore incluso/);
 });
 
 check(run, "TAS-32", "i link della pagina di prima portano alle domande nuove", async ({ open }) => {
@@ -332,7 +359,7 @@ check(run, "TAS-32", "i link della pagina di prima portano alle domande nuove", 
 check(run, "TAS-21", "la parola «scaglioni» porta al vocabolario, nella lingua della pagina", async ({ open }) => {
   for (const lang of LANGS_BOTH) {
     const page = await open(TAX, { lang, width: 1280 });
-    const link = page.locator(`#rapporto .card-callout a[href="${lang === "it" ? "/vocabolario" : "/en/vocabolario"}#scaglione"]`);
+    const link = page.locator(`#rapporto .card-details a[href="${lang === "it" ? "/vocabolario" : "/en/vocabolario"}#scaglione"]`);
     assert.equal(await link.count(), 1, `${lang}: il collegamento alla voce «Scaglione»`);
   }
 });
