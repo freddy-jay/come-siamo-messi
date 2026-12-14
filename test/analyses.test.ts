@@ -141,7 +141,7 @@ void test("la frase di /previsto-e-speso fa la differenza sulle cifre che stampa
         `${row.year}: ${formatBillions(figures.authorised)} − ${formatBillions(figures.paid)} = ${formatBillions(figures.unspent)}`
       );
     }
-    // La scena del rendiconto di /analisi fa la stessa sottrazione sulle cifre delle sue tappe, per il
+    // La sottrazione si fa sulle cifre stampate, per il
     // totale e per ogni voce: «rimasto sulla carta» non dice 97,6 dove la pagina dice 97,7.
     const { asShownCompact } = await import("../src/site/budget-totals.ts");
     const { formatCompactMoney } = await import("../src/site/app/format.ts");

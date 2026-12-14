@@ -2,20 +2,18 @@
 
 Data: 29 ottobre 2026. Riferimento dei mockup: commit `30b80d54`, branch `codex/editorial-storylines`. Il feedback più recente del proprietario conferma la direzione. Questo documento prepara l’integrazione; non certifica che le altre pagine di produzione siano già state riscritte.
 
+> **Archivio.** La consegna è stata integrata: tutte le pagine sono in produzione dal 29 ottobre 2026. Il pacchetto dei mockup (`mockups/arena-a2/`), le note delle Arena (`docs/design/arena-2026-10-28/`) e i file JSON della consegna sono stati tolti dal ramo principale il 14 dicembre 2026, prima della pubblicazione del repository; restano nella storia git al commit `7c437415`. La galleria dei mockup era privata e non è più collegata.
+
 ## Da dove partire
 
-- [Galleria privata dei 17 mockup](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/).
-- [Handoff completo leggibile dal telefono](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/handoff.html).
-- [Riscontro alle 29 annotazioni](https://come-siamo-messi-anteprime-mobile.savory-otter-9394.chatgpt.site/commenti.html).
 - [Schede delle 17 pagine](pages.md): domande nell’ordine effettivo, ancore, grafici, dati e moduli da integrare.
 - [Piano dati e formule](data-plan.md): cosa è già nella produzione, cosa va aggiunto e quali limiti preservare.
 - [Criteri di accettazione e sequenza dei lavori](acceptance.md).
 
-Nel repository, il pacchetto di riferimento è `mockups/arena-a2/`. `content/*.json` contiene testo IT/EN, figure, grafici, note visibili, metodo e fonti. `review-decisions.json` è il registro corrente delle domande; `synthesis.json` conserva la proposta precedente, superata dove i commenti hanno richiesto modifiche. Non ripartire dai vecchi vincitori in `arena/` per riscegliere il filo delle pagine.
+Il pacchetto di riferimento era `mockups/arena-a2/` (al commit `7c437415`). `content/*.json` contiene testo IT/EN, figure, grafici, note visibili, metodo e fonti. `review-decisions.json` è il registro corrente delle domande; `synthesis.json` conserva la proposta precedente, superata dove i commenti hanno richiesto modifiche. Non ripartire dai vecchi vincitori in `arena/` per riscegliere il filo delle pagine.
 
 `review_charts.py` e `render_mockups.py` sono prototipi eseguibili, utili a capire geometria e comportamento. Il codice da consegnare al sito resta TypeScript sotto `src/site/`, HTML statico e CSS condiviso. Non portare Python, la struttura della galleria, i testi numerici congelati o il suo JavaScript inline nel percorso di produzione.
 
-La galleria è privata del proprietario: un altro sviluppatore può usare il pacchetto locale anche senza accesso a Sites. Per riprodurla: dalla cartella `mockups/arena-a2/`, eseguire `python render_mockups.py`, poi `python build_comment_report.py` e servire `site/` con un server statico. `python validate_review.py` verifica il materiale del mockup. Per la produzione restano validi i comandi Node e TypeScript del repository.
 
 ## Obiettivo editoriale
 

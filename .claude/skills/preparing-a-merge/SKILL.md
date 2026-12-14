@@ -12,8 +12,9 @@ stacked on), `<n>` the PR number, `<branch>` its head branch.
 
 ## CI minutes
 
-The repository is private: 2,000 GitHub Actions minutes a month, every job rounded up to a
-whole minute. The numbers are in `CLAUDE.md`, «Minuti di GitHub Actions». Three rules:
+The repository is public since 14 December 2026, so standard GitHub Actions runners are free;
+the rules stay because they keep CI short and the queue free. The numbers are in `CLAUDE.md`,
+«Minuti di GitHub Actions». Three rules:
 
 - **Batch the pushes.** Every push to an open PR runs `check` (2 to 3 minutes). Never push
   work-in-progress commits one by one: run `npm run check` locally, then push once per

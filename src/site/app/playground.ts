@@ -1,4 +1,4 @@
-// La fabbrica delle scene interattive, condivisa da analisi, pensioni, debito e ricchezza:
+// La fabbrica delle scene interattive, condivisa da pensioni, debito e ricchezza:
 // mazzo di schede, controlli, palco e riga di lettura sotto.
 // Qui stanno anche l'interruttore euro/quota e i pezzi di markup comuni a ogni scena.
 
@@ -147,7 +147,7 @@ function detailsBodyOf(details: HTMLDetailsElement | null): HTMLElement {
   );
 }
 
-// Fabbrica condivisa da analisi/pensioni/debito/ricchezza: stessa struttura
+// Fabbrica condivisa da pensioni/debito/ricchezza: stessa struttura
 // (mazzo di schede opzionale, controlli, stage, readout) dietro nomi di elementi diversi.
 // deckScenes finiscono nel mazzo cliccabile; deepScenes restano raggiungibili solo da URL.
 // elementsFor() è una funzione, non un oggetto già pronto: i nodi della pagina esistono

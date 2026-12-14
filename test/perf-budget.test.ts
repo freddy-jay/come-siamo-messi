@@ -47,7 +47,7 @@ const JSON_OVER_BUDGET: Readonly<Record<string, { readonly ceilingKb: number; re
 // «Grafici più puliti» (3 ottobre 2026): chart-theme.js prende scala, unità in cima, anni ed etichette
 // sulla linea per tutti i grafici (3,8 KB), charts.js le usa (10,1 KB): grafo di app.js 81,0 KB.
 // «I grafici partono prima» (3 ottobre 2026): app/home.ts e app/analyses.ts escono dal grafo di
-// app.js e arrivano con import() solo sulla home, su /previsto-e-speso e su /analisi. Grafo di app.js
+// app.js e arrivano con import() solo sulla home e su /previsto-e-speso (/analisi è stata tolta il 14 dicembre 2026). Grafo di app.js
 // da 81,0 a 54,6 KB. I moduli che prima venivano con loro (budget.js, budget-path.js, glossary.js,
 // chart-notes.js, pensions-model.js) ora li porta il modulo della pagina che li usa, quindi i margini
 // dei moduli di pagina salgono: ognuno è la sua parte fuori dal grafo condiviso, misurata, più il 3%.

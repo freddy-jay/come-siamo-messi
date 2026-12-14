@@ -160,7 +160,7 @@ export function taxLabels(t: Translate) {
 // Le categorie economiche della spesa del rendiconto hanno nomi da contabilità pubblica, in maiuscolo
 // («TRASFERIMENTI CORRENTI AD AMMINISTRAZIONI PUBBLICHE»): qui diventano leggibili. Il nome ufficiale
 // resta nei dati, nelle tabelle dei dettagli e nella fonte collegata. Le usano il pannello «Voce per
-// voce» di /analisi (app/budget.ts) e /previsto-e-speso (execution-model.ts).
+// voce» di /previsto-e-speso (execution-model.ts).
 export function budgetCategoryLabels(t: Translate) {
   return {
     "1": t`Stipendi dei dipendenti pubblici`,

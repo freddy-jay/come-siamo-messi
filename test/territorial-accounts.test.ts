@@ -299,7 +299,7 @@ void test("/regioni apre con la domanda del menu e la risposta, e il menu ha i 2
 // dopo la divisione, con gli abitanti Eurostat dello stesso anno.
 void test("il residuo per abitante riproduce le cifre di prova della consegna, territorio per territorio e anno per anno", async () => {
   const accounts = await localSnapshot();
-  const evidence: unknown = JSON.parse(await readFile(new URL("../mockups/arena-a2/evidence/regioni-eur-pro-capite.json", import.meta.url), "utf8"));
+  const evidence: unknown = JSON.parse(await readFile(new URL("./fixtures/regioni-eur-pro-capite.json", import.meta.url), "utf8"));
   if (!isRecord(evidence) || !isUnknownArray(evidence["territories"])) throw new SnapshotShapeError("regioni-eur-pro-capite.json", "file di prova fuori forma");
   let checked = 0;
   for (const item of evidence["territories"]) {
