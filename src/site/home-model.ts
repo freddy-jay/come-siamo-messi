@@ -16,6 +16,7 @@ import { hasCode, missionExamples, missionLabels, stateMissions, stateTaxes, tax
 import { compactMoney, longBillions, type MoneyFormatters } from "./leads.ts";
 import { seriesBreak } from "./series-break.ts";
 import { tidyLabel } from "./text.ts";
+import type { ChartNote } from "./chart-notes.ts";
 import type { StateAccountRow, StateAccountSnapshot, Translate } from "./types.ts";
 import { shareBar, shareBarWidths } from "./scale-bars.ts";
 
@@ -74,16 +75,19 @@ export function homeCoverage(row: StateAccountRow): HomeCoverage | null {
   return { year: row.year, spending: finalSpending, revenue: finalRevenue, share: Math.min(100, (finalRevenue / finalSpending) * 100), gap: toFinance(row) };
 }
 
+// Il disegno della domanda 1 (dicembre 2026, «insegnare con il disegno»): due barre sulla stessa scala
+// da 0 a 100, le spese autorizzate tutte piene e sotto le entrate previste, con il pezzo che manca alle
+// entrate per arrivare alle spese tratteggiato e scritto sotto, in euro ogni 100 e in miliardi. La cifra
+// della risposta sta sulla barra delle entrate: la scheda non la ripete sopra il disegno.
 function coverageTexts(t: Translate, formatters: MoneyFormatters, coverage: HomeCoverage): Record<string, string> {
   const money = (value: number): string => compactMoney(t, formatters, value);
   const rest = shareBar(coverage.share)?.rest ?? 0;
   return {
-    "home-gap-label": t`${coverage.year}: coperti dalle entrate, ogni 100 euro di spese autorizzate`,
     "home-gap-value": t`${formatters.decimal.format(coverage.share)}\u00a0€`,
-    "home-cover-spending": t`${longBillions(t, formatters, coverage.spending)} di spese autorizzate`,
-    "home-cover-revenue": t`${billions(formatters, coverage.revenue)} di entrate previste`,
-    // Quello che manca a 100, sulle cifre stampate: sotto il tratteggio della barra.
-    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare` : "",
+    "home-cover-spending": money(coverage.spending),
+    "home-cover-revenue": money(coverage.revenue),
+    // Quello che manca a 100, sulle cifre stampate: sotto il tratteggio, con i miliardi che vale.
+    "home-cover-rest": rest > 0 ? t`${formatters.decimal.format(rest)}\u00a0€ da finanziare: ${money(coverage.gap)}` : "",
     "home-cover-detail":
       coverage.gap > 0
         ? t`Nel ${coverage.year} le spese autorizzate sono ${money(coverage.spending)} e le entrate previste ${money(coverage.revenue)}: restano da finanziare ${money(coverage.gap)}, la differenza. La parte piena della barra sono le entrate divise per le spese, per 100: calcolo del portale.`
@@ -122,6 +126,8 @@ export interface HomePart {
 // Una voce dentro la riga che si apre in fondo allo scontrino.
 export interface HomeOther {
   readonly name: string;
+  // Gli euro ogni 100 del totale, la stessa misura delle righe, e accanto l'importo.
+  readonly figure: string;
   readonly value: string;
 }
 
@@ -180,6 +186,12 @@ function partsOf(items: readonly { readonly name: string; readonly amount: numbe
   return items.map((item, index) => ({ ...item, share: (item.amount / total) * 100, figure: figures[index] ?? 0 }));
 }
 
+// Una voce piccola ogni 100 euro, senza unità come le righe dello scontrino, con un decimale; sotto il
+// decimo «meno di 0,1», così una missione minuscola non diventa «0,0», che direbbe zero.
+function smallPerHundred(t: Translate, formatters: MoneyFormatters, value: number): string {
+  return value >= 0.05 ? formatters.decimal.format(value) : t`meno di ${formatters.decimal.format(0.1)}`;
+}
+
 // «16,4 €»: gli euro ogni 100 del totale, con un decimale.
 function perHundred(t: Translate, formatters: MoneyFormatters, value: number): string {
   return t`${formatters.decimal.format(value)}\u00a0€`;
@@ -232,7 +244,7 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
     question: t`E dove vanno i ${billions(formatters, row.actual.finalSpending)}\u00a0miliardi?`,
     label: t`${lead.name}: il capitolo più grande, ${row.year}`,
     value: perHundred(t, formatters, lead.figure),
-    note: t`ogni 100 euro di spese autorizzate. Sono ${longBillions(t, formatters, top.value)}.`,
+    note: t`ogni 100 euro di spese autorizzate.`,
     rows,
     total,
     remainders: [
@@ -244,7 +256,11 @@ export function homeMissions(t: Translate, formatters: MoneyFormatters, row: Sta
     ],
     rest: `${rest} ${t`Il resto è la differenza dal totale autorizzato: calcolo del portale.`}`,
     parts,
-    others: others.map(item => ({ name: short[item.code] ?? nameOf(item.code, item.label), value: compactMoney(t, formatters, item.value) }))
+    others: others.map(item => ({
+      name: short[item.code] ?? nameOf(item.code, item.label),
+      figure: smallPerHundred(t, formatters, (item.value / total) * 100),
+      value: compactMoney(t, formatters, item.value)
+    }))
   };
 }
 
@@ -334,15 +350,30 @@ export function homeHistory(t: Translate, formatters: MoneyFormatters, data: Sta
   const step = seriesBreak(points);
   if (step === null) return null;
   const whole = (value: number): string => formatters.integer.format(Math.round(value / 1_000_000_000));
-  const before = t`Fino al ${step.beforeLastYear} restavano da finanziare fra ${whole(step.beforeMin)} e ${whole(step.beforeMax)}\u00a0mld\u00a0€ l’anno.`;
+  // La cifra dell'anno del salto è scritta sulla linea (homeHistoryNote): la frase dice il campo di prima
+  // e il minimo dopo, e ripete la cifra solo quando il salto è l'ultimo anno e non c'è un dopo.
+  const before = t`Fino al ${step.beforeLastYear} fra ${whole(step.beforeMin)} e ${whole(step.beforeMax)}\u00a0mld\u00a0€ l’anno;`;
   const pivot =
-    step.afterMin === null
-      ? t`Nel ${step.breakYear} ${billions(formatters, step.breakValue)}.`
-      : t`Nel ${step.breakYear} ${billions(formatters, step.breakValue)}, e da allora mai meno di ${whole(step.afterMin)}.`;
+    step.afterMin === null ? t`nel ${step.breakYear} ${billions(formatters, step.breakValue)}.` : t`dal ${step.breakYear} mai meno di ${whole(step.afterMin)}.`;
   const shifted = step.afterMin !== null && step.afterMin > step.beforeMax;
   return {
     label: t`Da finanziare: spese meno entrate, dal ${step.firstYear} al ${step.lastYear}`,
     answer: shifted ? `${t`No.`} ${before} ${pivot}` : `${before} ${pivot}`
+  };
+}
+
+// La nota sul grafico della scheda scura: il passo più grande scritto accanto al suo punto, con la cifra
+// dell'anno, così la frase sopra può restare corta e il lettore trova l'anno sulla linea. Come la frase,
+// senza cause. Vale per gli euro come pubblicati: la pagina non la passa quando la linea è rivalutata.
+export function homeHistoryNote(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): ChartNote | null {
+  const step = seriesBreak(data.series.map(row => ({ year: row.year, value: toFinance(row) })));
+  if (step === null) return null;
+  const value = billions(formatters, step.breakValue);
+  return {
+    key: String(step.breakYear),
+    year: step.breakYear,
+    text: t`${step.breakYear}: ${value}\u00a0mld\u00a0€`,
+    aria: t`Nota sul grafico: nel ${step.breakYear} restavano da finanziare ${value}\u00a0miliardi di euro, il salto più grande della serie rispetto all’anno prima.`
   };
 }
 
@@ -391,15 +422,18 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
   }
   // Lo scontrino: le righe delle missioni con la loro cifra senza unità (l'unità è nell'intestazione),
   // la riga che somma le altre, il totale delle cifre scritte e, sotto, il totale in miliardi.
+  // Accanto a ogni cifra, sotto, l'importo in miliardi: la stessa riga detta in euro veri.
   const lines = missions.parts.filter(part => !part.summed);
   const summed = missions.parts.find(part => part.summed);
   for (let index = 0; index < HOME_MISSIONS; index += 1) {
     const line = lines[index];
     texts[`home-line-${String(index + 1)}-name`] = line?.name ?? "";
     texts[`home-line-${String(index + 1)}-value`] = line === undefined ? "" : formatters.decimal.format(line.figure);
+    texts[`home-line-${String(index + 1)}-amount`] = line === undefined ? "" : compactMoney(t, formatters, line.amount);
   }
   texts["home-line-rest-name"] = summed?.name ?? "";
   texts["home-line-rest-value"] = summed === undefined ? "" : formatters.decimal.format(summed.figure);
+  texts["home-line-rest-amount"] = summed === undefined ? "" : compactMoney(t, formatters, summed.amount);
   texts["home-line-rest-more"] = missions.others.length < 2 ? "" : t`Apri gli altri ${missions.others.length} capitoli`;
   texts["home-receipt-head"] = t`Lo Stato, ${row.year} · ogni 100 euro di spese autorizzate`;
   texts["home-receipt-total"] = perHundred(t, formatters, missions.parts.reduce((sum, part) => sum + Math.round(part.figure * 10), 0) / 10);
@@ -412,20 +446,20 @@ export function homeTexts(t: Translate, formatters: MoneyFormatters, data: State
   return texts;
 }
 
-// Le larghezze della home, per nome di data-lead-width: la parte piena della barra di 100 della
-// domanda 1 e le barrette dello scontrino della domanda 2, tutte sulla riga più lunga (vedi homeTexts).
+// Le larghezze della home, per nome di data-lead-width: le entrate e il tratteggio della domanda 1 e le
+// barrette dello scontrino della domanda 2, sulla missione più grande. La riga che somma gli altri
+// capitoli non ha barretta: è un totale parziale, non una voce in gara con le altre, e una barretta
+// sua sarebbe la più lunga dello scontrino.
 export function homeWidths(t: Translate, formatters: MoneyFormatters, data: StateAccountSnapshot): Readonly<Record<string, string>> | null {
   const row = homeRow(data);
   const coverage = row === null ? null : homeCoverage(row);
   const missions = row === null ? null : homeMissions(t, formatters, row);
   if (coverage === null || missions === null) return null;
   const widths: Record<string, string> = { ...shareBarWidths("home-cover", coverage.share) };
-  const top = Math.max(...missions.parts.map(part => part.share));
   const lines = missions.parts.filter(part => !part.summed);
-  const summed = missions.parts.find(part => part.summed);
+  const top = Math.max(...lines.map(part => part.share));
   const bar = (part: HomePart | undefined): string => widthStyle(part === undefined ? 0 : (barWidths([part.share], top)[0] ?? 0));
   for (let index = 0; index < HOME_MISSIONS; index += 1) widths[`home-line-${String(index + 1)}`] = bar(lines[index]);
-  widths["home-line-rest"] = bar(summed);
   return widths;
 }
 

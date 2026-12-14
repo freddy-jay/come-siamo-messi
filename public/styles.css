@@ -3117,19 +3117,50 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .receipt-bar { grid-column: 1 / -1; height: 6px; margin-top: 4px; border-radius: 0 3px 3px 0; background: var(--aggregate-grey); }
 .receipt-line.is-answer > .receipt-bar { background: var(--primary); }
 .receipt-line.is-answer > b { color: var(--primary); }
-.receipt-line.is-rest > .receipt-bar { opacity: .5; }
 .receipt-line.is-rest > .receipt-name { font-weight: 400; }
 .receipt-more { grid-column: 1 / -1; margin-top: 6px; font-size: 13px; line-height: 18px; }
 .receipt-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--primary); font-weight: 600; cursor: pointer; }
 .receipt-more > ul { margin: 0; padding: 0; list-style: none; color: var(--ink-secondary); }
-.receipt-more li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
-.receipt-more li > span:last-child { font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-more li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 3px 0; }
+.receipt-more li > span { grid-row: 1 / span 2; }
+.receipt-more li > b { grid-column: 2; justify-self: end; font: 500 13px/18px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .receipt-total { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 0; padding-top: 10px; border-top: 3px double var(--ink); font: 500 18px/24px var(--font-mono); }
 .receipt-total > span { text-transform: uppercase; }
 .receipt-foot { margin: 6px 0 0; color: var(--muted); font: 400 12px/18px var(--font-mono); text-align: center; }
 @media (min-width: 768px) {
   .receipt { padding: 28px 26px 26px; }
 }
+
+/* Gruppo A (home e /previsto-e-speso, dicembre 2026, «insegnare con il disegno»). Lo scontrino con
+   gli importi (.receipt.has-amounts): sotto la cifra su 100 euro di ogni riga, accanto alla sua
+   barretta, l'importo in miliardi, così la stessa riga si legge nelle due misure. La riga che somma le
+   voci più piccole (.is-rest) è un totale parziale: niente barretta, che sarebbe la più lunga senza
+   essere una voce, e una riga tratteggiata che la separa dalle voci. Aperta, ogni voce ha la stessa
+   misura delle righe e l'importo sotto. */
+.receipt.has-amounts .receipt-name { grid-row: 1 / span 2; }
+.receipt.has-amounts .receipt-line > b { grid-row: 1; grid-column: 2; justify-self: end; }
+.receipt.has-amounts .receipt-bar { grid-column: 1 / -1; grid-row: 3; }
+.receipt-amount { grid-column: 2; grid-row: 2; justify-self: end; align-self: start; color: var(--muted); font: 400 11px/16px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt-line.is-rest { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+.receipt-more li > small { grid-column: 2; grid-row: 2; justify-self: end; color: var(--muted); font: 400 11px/14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt.has-amounts .receipt-total { flex-wrap: wrap; }
+.receipt-total > .receipt-amount { flex-basis: 100%; text-align: right; }
+/* Lo scontrino del non pagato (/previsto-e-speso, domanda 3) spiega il tratteggio della prima domanda:
+   le barrette sono tratteggiate come quello, e lunghe quanto la loro parte del totale non pagato, che
+   sotto il totale è una barra tratteggiata intera. */
+.receipt.is-unpaid .receipt-bar { height: 10px; border-radius: 0; background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
+.receipt.is-unpaid .receipt-total > .receipt-bar { flex-basis: 100%; margin: 6px 0 2px; }
+/* La barra intera e la sua parte (.scale-bars.is-cover; la prima domanda della home e di
+   /previsto-e-speso): sopra la barra il nome, l'importo in miliardi e, in fondo alla riga, gli euro
+   ogni 100, la cifra della risposta in primario. La risposta sta sulla barra, non sopra il disegno. */
+.scale-bars.is-cover .scale-bar-head { flex-wrap: nowrap; }
+.scale-bars.is-cover .scale-bar-amount { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scale-bars.is-cover .scale-bar-value { margin-left: auto; font-size: 18px; line-height: 24px; font-weight: 700; white-space: nowrap; }
+.scale-bars.is-cover .scale-bar.is-answer .scale-bar-value { color: var(--primary); }
+.scale-bars.is-cover .scale-bar-note > b { white-space: normal; text-align: right; }
+}
+.chart-panel > .scale-bar-aside { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 20px; }
+.receipt.is-unpaid .receipt-head::before { content: ""; display: inline-block; width: 18px; height: 10px; margin-right: 8px; vertical-align: 0; background: repeating-linear-gradient(135deg, var(--primary) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--primary); }
 
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
