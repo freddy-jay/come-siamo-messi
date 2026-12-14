@@ -35,16 +35,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Le barre mostrano i conteggi pubblicati. Per una piccola parte dei contribuenti non conosciamo la fascia precisa: il totale li comprende. Apri una fascia per vedere i limiti possibili.":
     "The bars show the published counts. For a small number of taxpayers the exact band is unknown; the total includes them. Open a band to see its possible range.",
 
-  "La soglia per la famiglia non è disponibile per questa indagine.": "The household threshold is unavailable for this survey.",
-  "Per due adulti con due figli sotto i 14 anni: {0} l’anno per tutta la famiglia.":
-    "For two adults with two children under 14: {0} a year for the whole household.",
-  "Persone a rischio di povertà in Italia, {0}": "People at risk of poverty in Italy, {0}",
-  "Hanno un reddito sotto la soglia del proprio paese. Il confronto con l’UE usa la stessa indagine.":
-    "Their income is below their country’s threshold. The EU comparison uses the same survey.",
-  "Quante persone sono sotto la soglia? {0}": "How many people are below the threshold? {0}",
-  "Per una persona sola: {0} l’anno.": "For a person living alone: {0} a year.",
-  "Soglie italiane sui redditi {0}, indagine {1}": "Italian thresholds for {0} incomes, {1} survey",
-
   "Rapporto non calcolabile su una previsione non positiva.": "The ratio cannot be calculated when the forecast is zero or negative.",
   "Previsione definitiva: {0}\u00a0miliardi.": "Final forecast: {0}\u00a0billion.",
   "Il rapporto della fascia non è calcolabile perché il reddito totale non è positivo.":
@@ -60,14 +50,6 @@ export const EN: Readonly<Record<string, string>> = {
     " The historical series reports {0} for the same year: it is a separate Eurostat publication from this breakdown.",
   "Caso Eurostat, {0}: una persona single senza figli con il 100% del salario medio, nel modello fiscale con cui la Commissione europea confronta i paesi. Il portale riporta questi importi a 100 euro per mostrare le quote.":
     "Eurostat case, {0}: a single person with no children earning 100% of the average wage, in the tax model used by the European Commission to compare countries. The site scales these amounts to 100 euros to show the shares.",
-  "Reddito del quinto più ricco rispetto al più povero in Italia, {0}": "Income of the richest fifth relative to the poorest fifth in Italy, {0}",
-  "Reddito del quinto più ricco rispetto al più povero, {0}": "Income of the richest fifth relative to the poorest fifth, {0}",
-  "Dall’indagine {0} a quella {1} il rapporto fra i due quinti è sceso da {2} a {3}.":
-    "From the {0} survey to the {1} survey, the ratio between the two fifths fell from {2} to {3}.",
-  "Dall’indagine {0} a quella {1} il rapporto fra i due quinti è salito da {2} a {3}.":
-    "From the {0} survey to the {1} survey, the ratio between the two fifths rose from {2} to {3}.",
-  "Dall’indagine {0} a quella {1} il rapporto fra i due quinti è rimasto a {2}.":
-    "From the {0} survey to the {1} survey, the ratio between the two fifths stayed at {2}.",
   "Le fasce senza un reddito totale positivo non hanno un rapporto calcolabile e non compaiono nel grafico. I valori pubblicati restano nella tabella.":
     "Bands without positive total income have no calculable ratio and are omitted from the chart. Published values remain in the table.",
   "{0}% delle famiglie": "{0}% of households",
@@ -101,8 +83,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Contribuenti per fascia di reddito complessivo, anno d’imposta {0} (MEF). Fasce, quote e limiti possibili: calcoli del portale. I conteggi pubblicati escludono {1} contribuenti nelle celle nascoste; il totale ufficiale li comprende.":
     "Taxpayers by total-income band, tax year {0} (Ministry of Economy and Finance). Bands, shares and possible bounds: calculated by this site. Published counts exclude {1} taxpayers in suppressed cells; the official total includes them.",
 
-  "Anno del reddito": "Income year",
-  "Anno d’indagine": "Survey year",
   "Costo del paniere (€)": "Basket cost (€)",
   "Patrimonio netto per famiglia (€)": "Net wealth per household (€)",
   "Euro per 100 € accertati": "Euros per €100 assessed",
@@ -722,7 +702,6 @@ export const EN: Readonly<Record<string, string>> = {
   "{0}° trimestre {1}": "Q{0} {1}",
   "l’{0}%": "{0}%",
   "il {0}%": "{0}%",
-  "{0} volte": "{0} times",
   "{0}\u00a0milioni": "{0}\u00a0million",
   "100\u00a0€": "€100",
   "prezzo di riferimento": "reference price",
@@ -1412,30 +1391,11 @@ export const EN: Readonly<Record<string, string>> = {
   "Il rapporto S80/S20 contro l’UE-27 e i 27 Stati, come si dividono 100 euro di reddito e quante persone sono a rischio di povertà. Dati Eurostat (EU-SILC).":
     "The S80/S20 ratio against the EU-27 and the 27 countries, how €100 of income is divided and how many people are at risk of poverty. Eurostat data (EU-SILC).",
   "indagine {0} (redditi {1})": "{0} survey ({1} incomes)",
-  "Con i redditi del {0} (indagine {1}), il 20% più ricco delle persone in Italia ha ricevuto in tutto {2} volte il reddito del 20% più povero; nell’UE-27 il rapporto è {3}.":
-    "On {0} incomes ({1} survey), the richest 20% of people in Italy received in total {2} times the income of the poorest 20%; the EU-27 ratio is {3}.",
   "L’Italia è {0} a pari merito su {1} paesi UE, dal rapporto più alto: posizione calcolata dal portale.":
     "Italy ranks joint {0} of {1} EU countries, from the highest ratio: a ranking calculated by the portal.",
   "L’Italia è {0} su {1} paesi UE, dal rapporto più alto: posizione calcolata dal portale.":
     "Italy ranks {0} of {1} EU countries, from the highest ratio: a ranking calculated by the portal.",
 
-  "Nell’UE-27 il rapporto è {0}.": "In the EU-27 the ratio is {0}.",
-
-  "non si può confrontare": "cannot be compared",
-  "è salita del {0}%": "rose by {0}%",
-  "è scesa del {0}%": "fell by {0}%",
-  "è rimasta uguale": "stayed the same",
-  "Media stimata del quinto più povero, euro correnti, redditi {0} e {1}": "Estimated mean of the poorest fifth, current euros, {0} and {1} incomes",
-  "{0} → {1}": "€{0} → {1}",
-  "Nello stesso periodo la media stimata del quinto più povero {0}; quella del più ricco {1}, da {2} a {3}.":
-    "Over the same period the estimated mean of the poorest fifth {0}; that of the richest {1}, from €{2} to {3}.",
-  "Nella prima indagine EU-SILC, nel {0}, il rapporto era {1}.": "In the first EU-SILC survey, in {0}, the ratio was {1}.",
-  "Le medie sono stime del portale: usano le quote arrotondate di Eurostat, quindi sono approssimate. Sono euro correnti, non corretti per l’inflazione: un aumento non significa per forza poter comprare di più. Formula e dati nei dettagli.":
-    "The means are portal estimates based on rounded Eurostat shares, so they are approximate. They are current euros, not adjusted for inflation: an increase does not always mean being able to buy more. Formula and data are in the details.",
-  "Al quinto più ricco, ogni 100\u00a0€ di reddito, {0}": "To the richest fifth, out of every €100 of income, {0}",
-  "Al quinto più povero {0}. Ogni quinto è un quinto delle persone, ordinate per reddito; le cinque quote pubblicate sommano {1}.":
-    "To the poorest fifth {0}. Each fifth is a fifth of the people, sorted by income; the five published shares add up to {1}.",
-  "Su 100\u00a0€ di reddito disponibile equivalente, {0}": "Out of €100 of equivalised disposable income, {0}",
   "Rapporto S80/S20 dei 27 paesi UE, {0} (Eurostat), dal più alto: il primo è il più alto, non il peggiore. Le posizioni sono un calcolo del portale; «=» vuol dire a pari merito. L’UE-27, in fondo, è un aggregato e non entra nell’ordine. Note di Eurostat: (p) provvisorio, (b) interruzione di serie, (e) stimato.":
     "S80/S20 ratio of the 27 EU countries, {0} (Eurostat), from the highest: first is the highest, not the worst. The ranks are a portal calculation; «=» means joint rank. The EU-27, at the bottom, is an aggregate and is not ranked. Eurostat flags: (p) provisional, (b) break in series, (e) estimated.",
   "S80/S20": "S80/S20",
@@ -1462,9 +1422,6 @@ export const EN: Readonly<Record<string, string>> = {
   "3° quinto": "Third fifth",
   "4° quinto": "Fourth fifth",
   "Quinto più ricco": "Richest fifth",
-  "indagine {0}": "{0} survey",
-  rapporto: "ratio",
-  "redditi {0}": "{0} incomes",
   "Persona sola": "Single adult",
   "Indagine (redditi)": "Survey (incomes)",
   "{0} (redditi {1})": "{0} ({1} incomes)",
@@ -2114,5 +2071,24 @@ export const EN: Readonly<Record<string, string>> = {
   "polizia, tribunali, carceri": "police, courts, prisons",
   "rifiuti, fognature, inquinamento": "waste, sewers, pollution",
   "alloggi, acqua, illuminazione delle strade": "housing, water, street lighting",
-  "quasi come l’UE": "close to the EU"
+  "quasi come l’UE": "close to the EU",
+  "Nel {0} in Italia, per ogni euro ricevuto dal 20% più povero delle persone, il 20% più ricco ne ha ricevuti {1}. Nell’Unione europea (UE) {2}.":
+    "In {0} in Italy, for each euro received by the poorest 20% of people, the richest 20% received {1}. In the European Union (EU) {2}.",
+  "Prima vuol dire rapporto più alto, non peggiore.": "First means the highest ratio, not the worst.",
+  "20% più povero": "Poorest 20%",
+  "20% medio-basso": "Lower-middle 20%",
+  "20% di mezzo": "Middle 20%",
+  "20% medio-alto": "Upper-middle 20%",
+  "20% più ricco": "Richest 20%",
+  "Soglia italiana sui redditi {0} (indagine {1}): {2} l’anno per una persona sola. Quella per due adulti con due figli non è disponibile per questa indagine.":
+    "Italian threshold on {0} incomes ({1} survey): {2} a year for a single adult. The one for two adults with two children is not available for this survey.",
+  "Soglie italiane sui redditi {0} (indagine {1}): {2} l’anno per una persona sola, {3} per due adulti con due figli sotto i 14 anni, per tutta la famiglia.":
+    "Italian thresholds on {0} incomes ({1} survey): {2} a year for a single adult, {3} for two adults with two children under 14, for the whole household.",
+  "{0} su 100": "{0} out of 100",
+  "In Italia nel {0}, al 20% più ricco per ogni euro al 20% più povero": "In Italy in {0}, to the richest 20% for each euro to the poorest 20%",
+  "In Italia, nel {0} e nel {1}": "In Italy, in {0} and in {1}",
+  "In Italia nel {0}, al 20% più ricco ogni 100\u00a0euro di reddito": "In Italy in {0}, to the richest 20% out of every 100\u00a0euros of income",
+  "Su 100 persone in Italia nel {0}, a rischio di povertà": "Out of 100 people in Italy in {0}, at risk of poverty",
+  "Vuol dire un reddito basso rispetto agli altri: per chi vive solo, meno di {0} l’anno.":
+    "It means an income that is low compared with the others: for someone living alone, less than {0} a year."
 };

@@ -2886,10 +2886,28 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .rank-swatch { width: .7em; height: .7em; margin-right: 2px; display: inline-block; background: var(--aggregate-grey); }
 .rank-swatch.is-answer { background: var(--primary); }
 
+/* Un rapporto fra due gruppi come quadrati che si contano (/disuguaglianza): un quadrato è un euro. Il
+   gruppo di partenza ne ha uno, l'altro quanti ne dice il rapporto, con l'ultimo quadrato tagliato al
+   decimale. La fila ha posto per otto quadrati (RATIO_SQUARES in src/site/inequality-model.ts): la
+   parte piena è larga quanto i suoi quadrati e ripete il motivo ogni ottavo della fila (12.5cqw), con
+   2px di stacco fra un quadrato e l'altro. Dove le unità del contenitore non ci sono la fila è larga
+   240px fissi, 30px a quadrato. */
+.ratio-blocks { max-width: 440px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 20px; }
+.ratio-name { margin: 0 0 4px; font-size: 14px; line-height: 20px; font-weight: 700; }
+.ratio-head { margin: 0 0 2px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 20px; }
+.ratio-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ratio-track { width: 240px; margin-bottom: 8px; display: block; container-type: inline-size; }
+.ratio-fill { height: 28px; display: block; background: linear-gradient(to right, var(--aggregate-grey) calc(100% - 2px), transparent 0) 0 0 / 30px 100% repeat-x; }
+.ratio-block.is-answer .ratio-fill:not(.is-base) { background-image: linear-gradient(to right, var(--primary) calc(100% - 2px), transparent 0); }
+@supports (width: 1cqw) {
+  .ratio-track { width: auto; }
+  .ratio-fill { height: calc(12.5cqw - 2px); background-size: 12.5cqw 100%; }
+}
+
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .unit-swatch, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2899,15 +2917,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
    tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
+  [data-reveal="pending"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
   [data-reveal="pending"] .dot-strip-gap-bar { clip-path: inset(0 100% 0 0); animation: none; }
   [data-reveal="pending"] .dot-strip-mark.is-answer::after { opacity: 0; animation: none; }
-  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
+  [data-reveal="in"] :is(.treemap-tile, .unit-fill, .ratio-fill, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal .6s var(--ease-out) both; }
   .stage-echart[data-reveal="in"] { animation-duration: .9s; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(1), [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: 120ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(2), [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: 200ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(3), [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: 280ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
+  [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(5) { animation-delay: 440ms; }
+  [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: 160ms; }
   /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
   [data-reveal="pending"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { clip-path: none; }
   [data-reveal="in"] .unit-block.is-growth .unit-row:not(.is-extra) > .unit-fill { animation: none; }

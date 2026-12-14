@@ -67,7 +67,7 @@ import { decodeEuropeSnapshot } from "../src/site/europe-wire.ts";
 import { pensionsClasses, pensionsHeights, pensionsTexts, pensionsWidths } from "../src/site/pensions-model.ts";
 import { incomeClasses, incomeTexts, incomeWidths } from "../src/site/income-model.ts";
 import { taxesClasses, taxesTexts, taxesWidths } from "../src/site/taxes-model.ts";
-import { inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
+import { inequalityClasses, inequalityHeights, inequalityTexts, inequalityWidths } from "../src/site/inequality-model.ts";
 import { defaultEuropeChoice, europeRankingCaption } from "../src/site/europe-lead.ts";
 import { europePageClasses, europePageTexts, europePageWidths } from "../src/site/europe-page-model.ts";
 import { regionsTexts, regionsWidths } from "../src/site/regioni-model.ts";
@@ -145,7 +145,7 @@ function europeLeads(
   return Object.fromEntries(keys.map(key => [key, ({ t, locale }: LeadContext) => read(t, locale, data())?.[key] ?? null]));
 }
 
-// /disuguaglianza sul modello A2, come /europa: frasi, cifre e larghezze delle barre da inequality.json,
+// /disuguaglianza sul modello A2, come /europa: frasi, cifre, larghezze, altezze e classi da inequality.json,
 // con le funzioni di src/site/inequality-model.ts, che usa anche il browser. Le chiavi si leggono in
 // italiano.
 function inequalityLeads(
@@ -289,12 +289,13 @@ export const LEAD_WIDTHS: Readonly<Record<string, Lead>> = {
 
 // Le altezze che sono un dato: i tasselli in colonna della terza domanda di /pensioni e di
 // /debito-pubblico, alti quanto la loro parte di quello che resta dopo il tassello più grande, e i tre
-// gruppi su 100 persone di /lavoro. L'elemento porta
+// gruppi su 100 persone di /lavoro, e le cinque fasce dei 100 euro di reddito di /disuguaglianza. L'elemento porta
 // data-lead-height="<nome>" seguito da style="height:…".
 export const LEAD_HEIGHTS: Readonly<Record<string, Lead>> = {
   ...pensionsLeads((_t, _locale, data) => pensionsHeights(data)),
   ...debtLeads((t, formatters, _lang, data) => debtHeights(t, formatters, data)),
-  ...comeVaLeads((_t, _locale, data) => labourHeights(data))
+  ...comeVaLeads((_t, _locale, data) => labourHeights(data)),
+  ...inequalityLeads((_t, _locale, data) => inequalityHeights(data))
 };
 
 // Le classi scritte nell'attributo class, una per nome: le barre dei paesi di /crescita e di /pressione-fiscale, dove la riga
@@ -307,6 +308,7 @@ export const LEAD_CLASSES: Readonly<Record<string, Lead>> = {
   ...comeVaLeads((_t, _locale, data) => taxBurdenClasses(data)),
   ...comeVaLeads((_t, _locale, data) => labourClasses(data)),
   ...europeLeads((_t, _locale, data) => europePageClasses(data)),
+  ...inequalityLeads((_t, _locale, data) => inequalityClasses(data)),
   ...pensionsLeads((_t, _locale, data) => pensionsClasses(data)),
   ...debtLeads((t, formatters, _lang, data) => debtClasses(t, formatters, data)),
   ...incomeLeads((_t, _locale, data) => incomeClasses(data)),
