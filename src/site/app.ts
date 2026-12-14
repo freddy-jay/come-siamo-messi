@@ -424,6 +424,8 @@ async function initializeExecution(context: AppContext): Promise<void> {
   const page = createExecutionController(context, await data);
   context.playgrounds.set("execution", page);
   bindEvents(context);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
   page.render();
   restoreExecutionLocation();
   // Il grafico della storia arriva con ECharts: allora la pagina si ridisegna, e la tabella dei valori
@@ -550,6 +552,8 @@ async function initializeGrowth(context: AppContext): Promise<void> {
   const page = createGrowthController(snapshot);
   context.playgrounds.set("growth", page);
   bindEvents(context);
+  // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+  page.bind();
   page.render();
   restoreGrowthLocation();
 }
@@ -565,6 +569,8 @@ async function initializeLabour(context: AppContext): Promise<void> {
     const page = createLabourController(snapshot);
     context.playgrounds.set("labour", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreLabourLocation();
     void echartsReady().then(() => {
@@ -594,6 +600,8 @@ async function initializeTaxBurden(context: AppContext): Promise<void> {
     const page = createTaxBurdenController(snapshot);
     context.playgrounds.set("taxBurden", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreTaxBurdenLocation();
   } catch (error) {
@@ -619,6 +627,8 @@ async function initializeEurope(context: AppContext): Promise<void> {
     const page = createEuropeController(snapshot);
     context.playgrounds.set("europe", page);
     bindEvents(context);
+    // I disegni con data-reveal entrano quando si possono leggere (src/site/reveal.ts).
+    page.bind();
     page.render();
     restoreEuropeLocation();
   } catch (error) {

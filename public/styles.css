@@ -1555,14 +1555,21 @@ a.term-link { padding-block: 12px; }
   .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
   .chart-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 }
+/* Sul telefono i disegni hanno bisogno di larghezza e di arrivare presto (revisione del 14 dicembre
+   2026: il primo segno stava in media a 658 px su 844). Margini della pagina come l'intestazione, 16 px;
+   nessun filo a sinistra, che toglieva 24 px a ogni disegno: lo dice già «Domanda n di N»; schede con
+   16 px di margine interno; meno aria sopra il titolo e fra le domande. */
 @media (max-width: 767px) {
-  .question-thread { padding-left: 24px; gap: 48px; }
-  .question-thread::before { left: 5px; }
-  .thread-step::before { left: -24px; width: 12px; height: 12px; }
+  .home-hero, .question-thread, .home-questions { width: calc(100% - 32px); }
+  .home-hero { padding: 20px 0 40px; gap: 20px; }
+  .home-hero .eyebrow { margin-bottom: 8px; }
+  .question-thread { padding-left: 0; gap: 40px; }
+  .question-thread::before, .thread-step::before { display: none; }
+  .home-hero .analysis-card, .question-thread .analysis-card { padding: 16px 16px 0; }
   .home-questions { padding: 56px 0 40px; }
   .home-questions .next-grid { grid-template-columns: 1fr; gap: 12px; }
-  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -20px; }
-  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 20px; }
+  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details { margin-inline: -16px; }
+  :is(.thread-card, .step-card, .question-thread .analysis-card-dark) > .card-details > :is(summary, .card-details-body) { padding-inline: 16px; }
 }
 /* Le tabelle delle schede hanno più colonne di cifre: le intestazioni si allineano a destra come le cifre. */
 
@@ -1991,15 +1998,14 @@ dialog h3 { margin-top: 32px; }
   .dialog-facts { grid-template-columns: 1fr; }
 }
 
-/* «Riduci movimento»: le linee guida di Apple chiedono di sostituire gli spostamenti con una
-   dissolvenza (developer.apple.com/design/human-interface-guidelines/accessibility). Le
-   transizioni si azzerano; il palco della scena, che entra salendo, entra solo sfumando. */
+/* «Riduci movimento»: il risultato finito, subito, senza nessun movimento (consegna del 14 dicembre
+   2026). Le transizioni si azzerano e il palco della scena compare già fermo: la dissolvenza di
+   prima era ancora un movimento di 240 ms. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
-  .playground-stage > * { animation-name: stage-fade; }
+  .playground-stage > * { animation: none; }
 }
-@keyframes stage-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Pagina Europa (e confronto europeo dentro /debito-pubblico): la classifica è una scheda leggera
    (D38, .analysis-playground.playground-light), la serie storica un dettaglio della pagina
