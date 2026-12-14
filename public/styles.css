@@ -827,8 +827,13 @@ a:active { color: var(--primary-active); }
 .nav-group-caret { font-size: 12px; transition: transform .15s; }
 .nav-group-toggle[aria-expanded="true"] .nav-group-caret { transform: rotate(180deg); }
 .nav-group-count, .nav-panel-tools { display: none; }
-/* A pannello aperto la pagina sotto non scorre: la classe la mette app.js su <html>. */
+/* A pannello aperto la pagina sotto non scorre: la classe la mette app.js su <html>. Il corpo passa da
+   overflow-x: hidden a clip: con <html> a overflow: hidden, un corpo «hidden» diventava lui il
+   contenitore che scorre, l'intestazione sticky si agganciava a lui e saltava in cima alla pagina,
+   sopra lo schermo, con il pulsante per chiudere; e chiudendo la pagina tornava in cima (14 dicembre
+   2026, 74 casi su 74 a 390 e 820 px). clip taglia senza creare un contenitore che scorre. */
 html.nav-locked { overflow: hidden; }
+html.nav-locked body { overflow-x: clip; }
 .nav-group-links { position: absolute; top: calc(100% + 8px); left: 0; z-index: 70; min-width: 340px; padding: 8px; display: grid; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--elevation-medium); }
 .nav-group-links[hidden] { display: none; }
 .nav-group-links a { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius); color: var(--ink); }
@@ -1505,7 +1510,6 @@ a.term-link { padding-block: 12px; }
    ritaglio, quindi la pagina non si sposta e la barra non si deforma (nessuna scala: la lunghezza è il
    dato). Con «riduci movimento» compaiono ferme. */
 @keyframes bar-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes bar-reveal-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 .answer-bars .bar-row-bar { animation: bar-reveal .6s var(--ease-out) both; }
 .answer-bars > li:nth-child(2) .bar-row-bar { animation-delay: 60ms; }
 .answer-bars > li:nth-child(3) .bar-row-bar { animation-delay: 120ms; }
@@ -1900,8 +1904,9 @@ dialog h3 { margin-top: 32px; }
     background: var(--paper); transition: transform .2s var(--ease-out);
   }
   .site-header.header-hidden { transform: translateY(-100%); }
-  /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo. */
-  .site-header.menu-open { background: var(--card); }
+  /* Aperto, barra e pannello sono un foglio solo, con lo stesso fondo, e la barra resta al suo posto
+     anche se lo scorrimento l'aveva appena ritirata. */
+  .site-header.menu-open { background: var(--card); transform: none; }
   .site-header nav, .source-link { display: none; }
   /* La lingua resta in barra: gli strumenti vanno a destra e l'hamburger li segue a 10px, come
      prima. Nell'HTML l'hamburger viene prima del menu, per portare il fuoco nel pannello: order
@@ -2691,9 +2696,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .dot-strip-scale .bar-scale > span:nth-child(2) { text-align: center; }
 .dot-strip-scale .bar-scale > span:last-child { text-align: right; }
 .dot-strip-scale > .chart-axis-title { margin: 6px 0 0; }
-/* All'apertura i segni compaiono dopo le barre (mark-in); le pile salgono dal basso (pile-rise). */
-@keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes pile-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-16px 0 0 0); } }
 
 /* I quadrati che si contano (domanda 4 di /pensioni). Ogni paese ha un solo riquadro di 25 colonne
    per 4 righe: 100 quadrati vuoti, le 100 persone che lavorano. Sopra gli stessi quadrati si
@@ -2901,13 +2903,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .gap-sides > span > span { white-space: nowrap; }
 .gap-sides > span > span:first-child { padding-right: 6px; text-align: right; }
 .gap-sides > span > span:last-child { padding-left: 6px; }
-@media screen and (prefers-reduced-motion: no-preference) {
-  [data-reveal="pending"] .rank-bar-fill { clip-path: inset(0 100% 0 0); }
-  [data-reveal="pending"] .rank-bar.is-negative .rank-bar-fill { clip-path: inset(0 0 0 100%); }
-  [data-reveal="in"] .rank-bar-fill { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] .rank-bar.is-negative .rank-bar-fill { animation-name: bar-reveal-left; }
-}
-@keyframes bar-reveal-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
 
 /* Un rapporto fra due gruppi come quadrati che si contano (/disuguaglianza): un quadrato è un euro. Il
    gruppo di partenza ne ha uno, l'altro quanti ne dice il rapporto, con l'ultimo quadrato tagliato al
@@ -3101,26 +3096,16 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 @media (min-width: 768px) {
   .journey-track { height: 32px; }
 }
-/* Il movimento insegna l'ordine del viaggio: una tappa dopo l'altra, e in ogni tappa il pezzo che esce
-   è prima ancora del colore di quello che resta (::after), poi diventa tratteggiato. Le lunghezze sono
-   sempre quelle vere: cambia solo il colore. Il disegno è finito già all'avvio; si muove quando arriva
-   in vista o quando il lettore chiede «Rivedi», mai per chi ha chiesto meno movimento. */
+/* Il viaggio si vede intero da subito, con le lunghezze vere. Quando arriva in vista, o quando il
+   lettore chiede «Rivedi», il pezzo che esce in ogni tappa si accende un attimo, una tappa dopo l'altra:
+   niente si nasconde e niente cambia lunghezza. Mai per chi ha chiesto meno movimento. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .journey-flow[data-reveal] { --journey-step: .55s; }
-  .journey-piece.is-new::after { content: ""; position: absolute; inset: 0; background: var(--aggregate-grey); opacity: 0; }
-  .journey-flow[data-reveal="pending"] > .journey-stage { opacity: 0; }
-  .journey-flow[data-reveal="pending"] .journey-piece.is-new::after { opacity: 1; }
-  .journey-flow[data-reveal="in"] > .journey-stage { animation: mark-in .25s ease-out both; }
-  .journey-flow[data-reveal="in"] .journey-piece.is-new::after { animation: journey-split .4s var(--ease-out) .3s both; }
-  .journey-flow[data-reveal="in"] .journey-outs { animation: mark-in .25s ease-out .3s both; }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(2) { animation-delay: calc(1 * var(--journey-step)); }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(3) { animation-delay: calc(2 * var(--journey-step)); }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(4) { animation-delay: calc(3 * var(--journey-step)); }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(2) .journey-outs, .journey-flow[data-reveal="in"] > .journey-stage:nth-child(2) .journey-piece.is-new::after { animation-delay: calc(1 * var(--journey-step) + .3s); }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(3) .journey-outs, .journey-flow[data-reveal="in"] > .journey-stage:nth-child(3) .journey-piece.is-new::after { animation-delay: calc(2 * var(--journey-step) + .3s); }
-  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(4) .journey-outs, .journey-flow[data-reveal="in"] > .journey-stage:nth-child(4) .journey-piece.is-new::after { animation-delay: calc(3 * var(--journey-step) + .3s); }
+  .journey-flow[data-reveal] { --journey-step: .45s; }
+  .journey-flow[data-reveal="in"] .journey-piece.is-new { animation: mark-emphasis .8s ease-out .1s 1; }
+  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(2) .journey-piece.is-new { animation-delay: calc(1 * var(--journey-step) + .1s); }
+  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(3) .journey-piece.is-new { animation-delay: calc(2 * var(--journey-step) + .1s); }
+  .journey-flow[data-reveal="in"] > .journey-stage:nth-child(4) .journey-piece.is-new { animation-delay: calc(3 * var(--journey-step) + .1s); }
 }
-@keyframes journey-split { from { opacity: 1; } to { opacity: 0; } }
 
 /* Gruppo B (/debito-pubblico, /pensioni), 14 dicembre 2026.
    Le linee di riferimento sulle due barre (.scale-bars.has-marks): la barra dell'Italia resta piena fino
@@ -3348,62 +3333,17 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    gli sfondi. */
 .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .coin-pile::after, .coin-who > i, .crowd-line, .crowd-run, .receipt, .receipt::before, .receipt::after, .receipt-bar { print-color-adjust: exact; }
 
-/* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
-   quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
-   disegno finito è già nella pagina: qui si scopre con un ritaglio da sinistra, una volta, senza
-   spostare nulla (la misura non cambia: la lunghezza e l'area sono il dato). Le regole valgono solo a
-   schermo e senza «riduci movimento»: in stampa, e per chi ha chiesto meno movimento, anche un
-   "pending" rimasto appeso non nasconde niente. La linea del grafico si disegna da sinistra, come il
-   tempo; i tasselli e i blocchi entrano uno dopo l'altro. */
+/* I disegni si vedono interi dal primo pixel che entra nello schermo: niente si nasconde e niente
+   cresce (14 dicembre 2026: prima un disegno sotto il primo schermo aspettava nascosto finché non si
+   poteva leggere tutto, e chi si fermava a metà scorrimento vedeva i nomi senza le barre). Il
+   movimento resta solo come un accento breve sul segno che porta la risposta: lo scarto, la riga
+   scelta, il gruppo in primario. src/site/reveal.ts mette data-reveal="in" quando il disegno si può
+   leggere; "pending" non nasconde niente. Mai in stampa e mai con «riduci movimento». */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Un disegno finisce di entrare entro circa mezzo secondo da quando arriva in vista: chi scorre
-     non deve aspettarlo. Le durate stanno in due variabili, i ritardi fra un pezzo e l'altro in una. */
-  [data-reveal] { --reveal: .35s; --reveal-step: 40ms; }
-  [data-reveal="pending"] :is(.unit-fill, .ratio-fill, .ratio-brace, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
-  [data-reveal="pending"] .scale-bar-fill { clip-path: inset(0 100% 0 0); }
-  [data-reveal="pending"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { opacity: 0; }
-  [data-reveal="in"] .scale-bar-fill { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] :is(.scale-bar-rest, .scale-bar-gap, .scale-bar-note) { animation: mark-in .2s ease-out var(--reveal) both; }
-  [data-reveal="in"] .scale-bar:nth-child(2) .scale-bar-fill { animation-delay: calc(1 * var(--reveal-step)); }
-  [data-reveal="in"] .scale-bar:nth-child(3) .scale-bar-fill { animation-delay: calc(2 * var(--reveal-step)); }
-  [data-reveal="in"] .scale-bar:nth-child(4) .scale-bar-fill { animation-delay: calc(3 * var(--reveal-step)); }
-  [data-reveal="in"] .scale-bar:nth-child(5) .scale-bar-fill { animation-delay: calc(4 * var(--reveal-step)); }
-  [data-reveal="in"] :is(.unit-fill, .ratio-fill, .ratio-brace, .rank-strip-cells, .gap-row-track, .time-strip-track), .stage-echart[data-reveal="in"] { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  .stage-echart[data-reveal="in"] { animation-duration: .5s; }
-  [data-reveal="in"] .unit-block:nth-child(2) .unit-fill { animation-delay: calc(1 * var(--reveal-step)); }
-  [data-reveal="in"] .unit-block:nth-child(3) .unit-fill { animation-delay: calc(2 * var(--reveal-step)); }
-  [data-reveal="in"] .unit-block:nth-child(4) .unit-fill { animation-delay: calc(3 * var(--reveal-step)); }
-  [data-reveal="in"] .ratio-block:nth-child(2) :is(.ratio-fill, .ratio-brace) { animation-delay: calc(2 * var(--reveal-step)); }
-  /* Gruppo C: le cento figure ci sono già, in grigio chiaro; poi i gruppi prendono il loro colore uno
-     dopo l'altro, da sinistra: si vede la stessa popolazione che si divide, non gruppi che arrivano. */
-  [data-reveal="pending"] .crowd-run { clip-path: inset(0 100% 0 0); }
-  [data-reveal="in"] .crowd-run { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] .crowd-run:nth-child(2) { animation-delay: calc(4 * var(--reveal-step)); }
-  [data-reveal="in"] .crowd-run:nth-child(3) { animation-delay: calc(8 * var(--reveal-step)); }
-  [data-reveal="in"] .crowd-run:nth-child(4) { animation-delay: calc(12 * var(--reveal-step)); }
-  [data-reveal="in"] .crowd-run:nth-child(5) { animation-delay: calc(16 * var(--reveal-step)); }
-  [data-reveal="pending"] :is(.ref-bar-fill, .split-bar-fill) { clip-path: inset(0 100% 0 0); }
-  [data-reveal="pending"] .split-bar-rest { clip-path: inset(0 0 0 100%); }
-  [data-reveal="pending"] :is(.ref-bar-gap, .ref-bar-line) { opacity: 0; }
-  [data-reveal="in"] :is(.ref-bar-fill, .split-bar-fill) { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] .split-bar-rest { animation: bar-reveal-left var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] :is(.ref-bar-gap, .ref-bar-line) { animation: mark-in .2s ease-out var(--reveal) both; }
-  /* Le pile salgono dal basso, una dopo l'altra: il ritaglio finisce 16px sopra la pila, dove sta la
-     faccia della moneta in cima, e non sposta né scala niente. */
-  [data-reveal="pending"] .coin-pile { clip-path: inset(100% 0 0 0); }
-  [data-reveal="in"] .coin-pile { animation: pile-rise var(--reveal) var(--ease-out) both; }
-  [data-reveal="in"] .coin-stack:nth-child(2) .coin-pile { animation-delay: calc(1 * var(--reveal-step)); }
-  [data-reveal="in"] .coin-stack:nth-child(3) .coin-pile { animation-delay: calc(2 * var(--reveal-step)); }
-  [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: calc(3 * var(--reveal-step)); }
-  [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: calc(4 * var(--reveal-step)); }
-  [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: calc(5 * var(--reveal-step)); }
-  /* Gruppo B: sul telefono le file di monete del debito entrano da sinistra, tutte insieme. */
-  [data-reveal="pending"] .coin-roll { clip-path: inset(0 100% 0 0); }
-  [data-reveal="in"] .coin-roll { animation: bar-reveal var(--reveal) var(--ease-out) both; }
-  /* Lo scontrino è testo: resta fermo e leggibile da subito. Crescono solo le barrette, insieme. */
-  .receipt[data-reveal="pending"] .receipt-bar { clip-path: inset(0 100% 0 0); }
-  .receipt[data-reveal="in"] .receipt-bar { animation: bar-reveal var(--reveal) var(--ease-out) both; }
+  [data-reveal] { --reveal: .8s; }
+  [data-reveal="in"] :is(.scale-bar-gap, .scale-bar-rest, .ref-bar-gap, .split-bar-rest, .scale-bar.is-answer .scale-bar-fill, .unit-block.is-answer .unit-fill, .ratio-block.is-answer .ratio-fill:not(.is-base), .rank-cell.is-answer, .rank-bar.is-answer .rank-bar-fill, .gap-row-bar.is-answer, .time-strip.is-answer .time-fill, .crowd-run.is-answer, .coin-stack.is-answer .coin-pile, .receipt-line.is-answer .receipt-bar) { animation: mark-emphasis var(--reveal) ease-out .1s 1; }
 }
+@keyframes mark-emphasis { 0%, 100% { filter: none; } 35% { filter: brightness(1.3) saturate(1.2); } }
 
 /* ---------------------------------------------------------------- gruppo G: 404, vocabolario, fonti, analisi
    La 404 serve a ripartire: due mete grandi (la pagina iniziale e le domande), poi le domande nei
@@ -3438,17 +3378,6 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .source-matrix :is(th, td).is-reference:not(.is-reference + .is-reference) { border-left: 1px dashed var(--line); }
 .source-matrix tfoot :is(th, td) { padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; text-align: center; }
 .source-matrix tfoot th { text-align: left; }
-@media screen and (prefers-reduced-motion: no-preference) {
-  .source-matrix tbody td.is-used::before { animation: matrix-dot var(--reveal) var(--ease-out) both; }
-  .source-matrix tbody td:nth-child(3).is-used::before { animation-delay: calc(1 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(4).is-used::before { animation-delay: calc(2 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(5).is-used::before { animation-delay: calc(3 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(6).is-used::before { animation-delay: calc(4 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(7).is-used::before { animation-delay: calc(5 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(8).is-used::before { animation-delay: calc(6 * var(--reveal-step)); }
-  .source-matrix tbody td:nth-child(n+9).is-used::before { animation-delay: calc(7 * var(--reveal-step)); }
-}
-@keyframes matrix-dot { from { opacity: 0; clip-path: circle(0 at 50% 50%); } to { opacity: 1; clip-path: circle(50% at 50% 50%); } }
 
 /* «Pagina per pagina»: una riga chiusa per pagina (nome e fonti), aperta i dataset e il file. */
 .sources-map { margin: 16px 0 0; display: grid; }

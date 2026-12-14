@@ -953,6 +953,109 @@ check(run, "SITO-24", "sotto i 992 px scorrendo verso il basso l'intestazione si
   assert.ok((await headerBottom()) > 20, `scorrendo in alto riappare (bordo inferiore a ${await headerBottom()} px)`);
 });
 
+// SITO-97: aprire il menu a metà pagina, dopo essere risaliti quanto basta perché l'hamburger torni.
+// Con <html> bloccato e il corpo a overflow-x: hidden l'intestazione sticky saltava in cima alla pagina,
+// sopra lo schermo, con il pulsante per chiudere, e chiudendo si tornava in cima (14 dicembre 2026, 74
+// casi su 74 a 390 e 820 px). Ogni pagina, al tocco: il pulsante resta nello schermo, il pannello si
+// apre sotto la barra, la pagina non scorre, e chiudendo si resta dove si era.
+for (const width of [390, 820] as const) {
+  for (const entry of SITE_PAGES) {
+    check(run, "SITO-97", `${entry.path} a ${String(width)} px: il menu aperto a metà pagina resta nello schermo e chiudendo si resta lì`, async ({ open }) => {
+      const page = await open(entry.path, { width, height: 844, touch: true });
+      const middle = await page.evaluate(() => Math.round(Math.max(0, document.documentElement.scrollHeight * 0.6 - innerHeight)));
+      await page.evaluate((y: number) => {
+        window.scrollTo({ top: y, behavior: "instant" });
+      }, middle + 300);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(150);
+      await page.mouse.wheel(0, -150);
+      await page
+        .waitForFunction(() => (document.querySelector("header.site-header")?.getBoundingClientRect().bottom ?? 0) > 20, undefined, { timeout: 3000 })
+        .catch(() => undefined);
+      // Lo scorrimento con la rotella è animato: la posizione si legge quando è ferma da cinque fotogrammi.
+      const still = async (): Promise<number> =>
+        page.evaluate(
+          () =>
+            new Promise<number>(resolve => {
+              let last = -1;
+              let same = 0;
+              const tick = (): void => {
+                const y = Math.round(window.scrollY);
+                same = y === last ? same + 1 : 0;
+                last = y;
+                if (same >= 5) resolve(y);
+                else requestAnimationFrame(tick);
+              };
+              tick();
+            })
+        );
+      await page.waitForTimeout(600);
+      const before = await still();
+      const toggle = page.locator(".nav-toggle");
+      await toggle.tap();
+      await page.waitForFunction(() => document.querySelector("#primary-nav")?.classList.contains("open") ?? false);
+      const opened = await page.evaluate(() => {
+        const button = document.querySelector(".nav-toggle")?.getBoundingClientRect();
+        const nav = document.querySelector("#primary-nav")?.getBoundingClientRect();
+        return { top: button?.top ?? -1, bottom: button?.bottom ?? -1, navTop: nav?.top ?? -1, height: innerHeight, y: Math.round(window.scrollY) };
+      });
+      assert.ok(
+        opened.top >= 0 && opened.bottom <= opened.height,
+        `il pulsante per chiudere è nello schermo (da ${String(opened.top)} a ${String(opened.bottom)} px)`
+      );
+      assert.ok(opened.navTop >= opened.bottom - 1 && opened.navTop < opened.height / 2, `il pannello si apre sotto la barra (a ${String(opened.navTop)} px)`);
+      assert.ok(Math.abs(opened.y - before) <= 2, `a menu aperto la pagina resta dov'era (${String(opened.y)} invece di ${String(before)})`);
+      assert.equal(await toggle.getAttribute("aria-label"), "Chiudi il menu");
+      await toggle.tap();
+      await page.waitForFunction(() => !(document.querySelector("#primary-nav")?.classList.contains("open") ?? true));
+      const after = await still();
+      assert.ok(Math.abs(after - before) <= 2, `chiudendo si resta dove si era (${String(after)} invece di ${String(before)})`);
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains("nav-locked")), false, "la pagina torna a scorrere");
+    });
+  }
+}
+
+// SITO-98: un disegno si vede dal primo pixel che entra nello schermo. Fino al 14 dicembre 2026 un
+// disegno sotto il primo schermo aspettava nascosto (clip-path, opacity 0) finché non si poteva leggere
+// tutto: fermandosi a metà, su /europa domanda 2 con 440 px su 614 si vedevano 19 nomi e nessuna
+// barra, su /debito-pubblico domanda 2 un grafico vuoto con 210 px su 240. A ogni fermata dello
+// scorrimento, ogni segno dei disegni che toccano lo schermo è visibile: nessun ritaglio e nessuna
+// opacità a zero, movimento o no.
+for (const entry of SITE_PAGES) {
+  check(run, "SITO-98", `${entry.path} a 390 px: a ogni fermata dello scorrimento i disegni in vista mostrano i loro dati`, async ({ open }) => {
+    const page = await open(entry.path, { width: 390, height: 844, reducedMotion: "no-preference" });
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const hidden: string[] = [];
+    for (let y = 0; y < height; y += 300) {
+      await page.evaluate((top: number) => {
+        window.scrollTo({ top, behavior: "instant" });
+      }, y);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const found = await page.evaluate(() => {
+        const problems: string[] = [];
+        for (const drawing of document.querySelectorAll("main [data-reveal]")) {
+          const box = drawing.getBoundingClientRect();
+          if (box.bottom <= 0 || box.top >= window.innerHeight || box.height === 0) continue;
+          // I ritagli interni dei grafici SVG (la griglia di ECharts) sono disegno, non attesa: si
+          // guardano solo gli elementi HTML.
+          for (const node of [drawing, ...drawing.querySelectorAll("*")]) {
+            if (!(node instanceof HTMLElement)) continue;
+            const style = getComputedStyle(node);
+            if (style.clipPath !== "none" || style.opacity === "0") {
+              const name = node.getAttribute("class") ?? node.tagName.toLowerCase();
+              problems.push(`${drawing.closest("[id]")?.id ?? "?"} ${name}: clip-path ${style.clipPath}, opacity ${style.opacity}`);
+              break;
+            }
+          }
+        }
+        return problems;
+      });
+      for (const problem of found) hidden.push(`a ${String(y)} px: ${problem}`);
+    }
+    assert.deepEqual([...new Set(hidden)], [], "nessun segno nascosto in un disegno in vista");
+  });
+}
+
 const SOURCE_HOSTS: Readonly<Record<string, RegExp>> = {
   mef: /(^|\.)rgs\.mef\.gov\.it$/,
   eurostat: /(^|\.)ec\.europa\.eu$/,

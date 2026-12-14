@@ -102,9 +102,9 @@ export function bindJourneyPage(): void {
 }
 
 // «Rivedi il viaggio»: il viaggio della prima domanda sta quasi sempre nel primo schermo, e il disegno
-// in vista all'avvio resta fermo e finito. Il bottone lo fa ripartire dall'inizio: le tappe tornano una
-// dopo l'altra e in ognuna il pezzo che esce si stacca da quello che resta. Non compare per chi ha chiesto
-// meno movimento, né senza JavaScript (hidden nell'HTML).
+// in vista all'avvio resta fermo e finito. Il bottone riaccende, una tappa dopo l'altra, il pezzo che
+// esce in ogni tappa; il disegno resta intero. Non compare per chi ha chiesto meno movimento, né senza
+// JavaScript (hidden nell'HTML).
 function bindReplay(): void {
   const row = document.querySelector("[data-journey-replay]");
   const flow = document.querySelector(".journey-flow[data-reveal]");
@@ -115,7 +115,7 @@ function bindReplay(): void {
   row.hidden = false;
   button.addEventListener("click", () => {
     flow.dataset["reveal"] = "pending";
-    // Una lettura della misura fa applicare lo stato nascosto prima di ripartire.
+    // Una lettura della misura fa ripartire l'accento.
     flow.getBoundingClientRect();
     flow.dataset["reveal"] = "in";
   });

@@ -1,27 +1,22 @@
-// I disegni che si scoprono quando arrivano in vista: il movimento accompagna la lettura, una
-// domanda alla volta. Il disegno finito è già nell'HTML: qui si decide soltanto quando farlo
-// entrare. Un elemento con data-reveal che all'avvio sta tutto fuori dallo schermo passa a
-// data-reveal="pending" (nascosto con un ritaglio, mai tolto dalla pagina: l'altezza resta e niente si
-// sposta) e, la prima volta che entra in vista, a data-reveal="in", dove il foglio di stile lo scopre
-// una volta sola. Quello che all'avvio è già in vista resta com'è: niente si nasconde sotto gli occhi
-// di chi legge.
+// I disegni che si accendono un attimo quando arrivano in vista. Il disegno finito è nell'HTML e si
+// vede intero dal primo pixel che entra nello schermo: qui si decide soltanto quando dare un accento
+// breve al segno che porta la risposta (lo scarto, la riga scelta, il gruppo in primario). Un elemento
+// con data-reveal che all'avvio sta tutto fuori dallo schermo passa a data-reveal="pending", che non
+// nasconde niente, e la prima volta che si può leggere a data-reveal="in", dove il foglio di stile dà
+// l'accento una volta sola. Fino al 14 dicembre 2026 "pending" nascondeva il disegno con un ritaglio, e
+// chi si fermava a metà scorrimento vedeva i nomi senza le barre: non succede più.
 //
-// Niente da fare, e quindi disegni fermi e finiti, per chi ha chiesto meno movimento, senza
-// IntersectionObserver, senza JavaScript e in stampa: le regole di "pending" in public/styles.css
-// valgono solo a schermo e senza «riduci movimento», quindi anche un valore rimasto appeso non nasconde
-// niente a quei lettori.
+// Niente da fare, e quindi nessun accento, per chi ha chiesto meno movimento, senza
+// IntersectionObserver, senza JavaScript e in stampa.
 
-// Un disegno entra quando si può leggere tutto: quando è tutto sullo schermo o, se è più alto, quando ne
-// occupa almeno il 60%. Prima entrava appena il bordo alto superava il fondo dello schermo, e uno
-// scontrino o una fila di pile finiva di entrare quando la sua base e le cifre più in basso erano ancora
-// fuori (revisione del 14 dicembre 2026): il lettore vedeva crescere colonne di cui non vedeva il fondo.
+// L'accento arriva quando il disegno si può leggere tutto: quando è tutto sullo schermo o, se è più alto,
+// quando ne occupa almeno il 60%.
 const READABLE_SHARE = 0.6;
 // Quanto del tratto da vedere basta: un disegno dentro una scheda che taglia i bordi (overflow) non
 // arriva mai a mostrarsi tutto.
 const READABLE_SLACK = 0.9;
 
-// Si misura la scatola e non l'intersezione dell'IntersectionObserver: un disegno in attesa è ritagliato
-// (clip-path) e per l'osservatore ha area zero finché non entra.
+// Si misura la scatola: l'osservatore dice soltanto quali disegni toccano lo schermo.
 function readable(node: HTMLElement): boolean {
   const box = node.getBoundingClientRect();
   const viewport = window.innerHeight;
@@ -68,7 +63,7 @@ export function bindReveals(root: ParentNode): void {
   for (const node of revealNodes(root)) {
     if (node.dataset["reveal"] === "pending" || node.dataset["reveal"] === "in") continue;
     const box = node.getBoundingClientRect();
-    // Già in vista, anche in parte: resta finito.
+    // Già in vista, anche in parte: nessun accento, il lettore lo sta già guardando.
     if (box.top < viewport && box.bottom > 0) continue;
     node.dataset["reveal"] = "pending";
     observer.observe(node);
