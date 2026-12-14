@@ -373,7 +373,7 @@ function chartNotesIn(): readonly ChartReading[] {
         const label = isRecord(mark) && isRecord(mark["label"]) ? mark["label"] : null;
         if (label?.["show"] !== true || typeof label["formatter"] !== "function") continue;
         const text: unknown = Reflect.apply(label["formatter"], null, [{}]);
-        if (typeof text === "string" && pattern.test(text.replaceAll(" ", " "))) notes.push(text);
+        if (typeof text === "string" && pattern.test(text.replaceAll("\u00a0", " "))) notes.push(text);
       }
     }
     readings.push({

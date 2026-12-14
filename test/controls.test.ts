@@ -166,7 +166,7 @@ const pages = async (): Promise<string[]> => [
 
 // L'etichetta sopra il campo, scritta come testo nudo dentro <label> prima del controllo: era il
 // campo di /europa e /redditi. Il campo del sito ha l'etichetta in uno <span> dentro la scatola.
-const LABEL_ABOVE = /<label\b[^>]*>(?!\s*<span)((?:\$\{[^}]*\}|[^<])+?)<(?:select|input|div)\b/g;
+const LABEL_ABOVE = /<label\b[^>]*>(?!\s*<span)((?:\$\{[^}]*\}|[^<$]|\$(?!\{))+?)<(?:select|input|div)\b/g;
 
 void test("ogni campo è una scatola con l'etichetta dentro, nelle pagine e nei moduli", async () => {
   const sources = [

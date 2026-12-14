@@ -9,6 +9,7 @@ import { isAnalysesSnapshot, isExecutionSnapshot, type AnalysesSnapshot } from "
 import { SnapshotShapeError } from "../scripts/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { must } from "../src/site/errors.ts";
+import { escapeRegExp } from "./regexp-helpers.ts";
 
 function closeEnough(left: number, right: number): boolean {
   return Math.abs(left - right) <= Math.max(1, Math.abs(left) * 1e-8);
@@ -125,11 +126,7 @@ void test("l’interfaccia presenta una sola scena interattiva per tutte le doma
 void test("il titolo di /previsto-e-speso è la domanda del menu, e la risposta viene prima delle domande", async () => {
   const question = "Quanto è stato pagato dell’autorizzato?";
   const nav = await readFile(new URL("../src/site/app/nav.ts", import.meta.url), "utf8");
-  assert.match(
-    nav,
-    new RegExp(`href: "/previsto-e-speso",[\\s\\S]{0,160}question: t\`${question.replace(/[?]/g, "\\?")}\``),
-    "la domanda è quella di NAV_LINKS"
-  );
+  assert.match(nav, new RegExp(`href: "/previsto-e-speso",[\\s\\S]{0,160}question: t\`${escapeRegExp(question)}\``), "la domanda è quella di NAV_LINKS");
   for (const [page, title] of [
     ["../public/previsto-e-speso.html", question],
     ["../public/en/previsto-e-speso.html", EN[question]]

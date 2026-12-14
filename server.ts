@@ -137,7 +137,11 @@ async function respond(request: IncomingMessage, response: ServerResponse): Prom
         .replace(/index\.html$/i, "")
         .replace(/\.html$/i, "")
         .replace(/^[/\\]+/, "/") || "/";
-    response.writeHead(308, { Location: clean + query, ...PLAIN_TEXT }).end("Indirizzo spostato");
+    // Il rinvio si rilegge come indirizzo di questo server e si tiene solo il percorso con la query:
+    // qualunque cosa ci sia nella richiesta, Location non può uscire da qui.
+    const local = new URL(clean + query, "http://localhost");
+    const location = local.origin === "http://localhost" ? `${local.pathname}${local.search}` : "/";
+    response.writeHead(308, { Location: location, ...PLAIN_TEXT }).end("Indirizzo spostato");
     return;
   }
 
