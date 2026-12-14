@@ -162,8 +162,8 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
       itemStyle: kind === "italy" ? markedPoint(theme, theme.primary) : kind === "peer" ? markedPoint(theme, theme.ink) : { color: theme.barGrey }
     };
   });
-  // I nomi: una serie a parte che non riceve eventi, solo per l'Italia e il paese scelto. Un nome che
-  // si sovrappone a un altro non si scrive.
+  // I nomi: una serie a parte che non riceve eventi (silent), solo per l'Italia e il paese scelto. Un
+  // nome che si sovrappone a un altro non si scrive.
   const labels: EChartsScatterPoint[] = points
     .filter(point => role(point.geo) !== "other")
     .map(point => {
@@ -172,6 +172,10 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
       return {
         value: [point.debt, point.saving],
         name: point.geo,
+        // Lo stesso punto della serie sotto, disegnato sopra uguale: la serie non riceve eventi, quindi il
+        // tocco arriva al punto sotto.
+        symbolSize: pointSize(theme, "focus"),
+        itemStyle: markedPoint(theme, italy ? theme.primary : theme.ink),
         label: {
           show: true,
           position: point.debt > xScale.max * 0.75 ? "left" : "right",
@@ -208,7 +212,7 @@ function drawCountries(node: HTMLElement, data: SavingsDebtData, state: PeerStat
       yAxis: valueAxis(theme, yScale, { unit: t`Risparmio, €`, tick: value => integer.format(value) }),
       series: [
         { id: "countries", type: "scatter", data: dots, cursor: "pointer", emphasis: { disabled: true } },
-        { id: "names", type: "scatter", data: labels, symbol: "none", silent: true, z: 3, labelLayout: { hideOverlap: true } }
+        { id: "names", type: "scatter", data: labels, silent: true, z: 3, labelLayout: { hideOverlap: true } }
       ]
     },
     { notMerge: true }

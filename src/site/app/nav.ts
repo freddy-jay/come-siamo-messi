@@ -84,7 +84,7 @@ export const NAV_LINKS = [
     group: "stato",
     label: t`Risparmio e debito`,
     question: t`Nei paesi con più debito pubblico si risparmia di più?`,
-    blurb: t`Debito e risparmio nei paesi UE, i saldi dei settori, i prestiti con l’estero e chi possiede il debito. Dati Eurostat.`
+    blurb: t`Debito e risparmio nei paesi UE, prestiti con l’estero e chi possiede il debito. Dati Eurostat.`
   },
   {
     href: "/pensioni",

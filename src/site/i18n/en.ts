@@ -2148,8 +2148,8 @@ export const EN: Readonly<Record<string, string>> = {
     "Flow diagram: taxes, other revenue and, apart, the amount still to be financed go into the State budget; current and capital spending come out of it. It does not say which revenue pays for which spending.",
   "Risparmio e debito": "Saving and debt",
   "Nei paesi con più debito pubblico si risparmia di più?": "Do countries with more public debt save more?",
-  "Debito e risparmio nei paesi UE, i saldi dei settori, i prestiti con l’estero e chi possiede il debito. Dati Eurostat.":
-    "Debt and saving across EU countries, sector balances, borrowing from abroad and who holds the debt. Eurostat data.",
+  "Debito e risparmio nei paesi UE, prestiti con l’estero e chi possiede il debito. Dati Eurostat.":
+    "Debt and saving across EU countries, borrowing from abroad and who holds the debt. Eurostat data.",
   Famiglie: "Households",
   "Imprese, banche e assicurazioni": "Firms, banks and insurers",
   "Enti pubblici": "Public bodies",
