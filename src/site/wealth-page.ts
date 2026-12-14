@@ -18,7 +18,16 @@ import { writeLeads } from "./lead-writer.ts";
 import { bindReveals } from "./reveal.ts";
 import { escapeHtml, numberFormat } from "./text.ts";
 import type { InflationSnapshot, PlaygroundController, WealthSnapshot } from "./types.ts";
-import { historySeries, placementText, wealthHeights, wealthRealTexts, wealthTables, wealthTexts, type WealthTable } from "./wealth-model.ts";
+import {
+  historySeries,
+  placementText,
+  wealthHeights,
+  wealthRealTexts,
+  wealthTables,
+  wealthTexts,
+  type PlacementSegment,
+  type WealthTable
+} from "./wealth-model.ts";
 
 // L'anno scelto sul grafico va nell'indirizzo (?anno=), così il link dell'altra lingua e un link
 // condiviso riaprono la stessa lettura; l'anno di partenza (l'ultimo) non ci va.
@@ -130,6 +139,30 @@ function lightCells(cells: readonly [number, number] | null): void {
   });
 }
 
+// Le classi dei tratti scritte per intero, così il test del foglio di stile le trova nel modulo.
+function splitClass(kind: PlacementSegment["kind"]): string {
+  switch (kind) {
+    case "less":
+      return "rank-split is-less";
+    case "band":
+      return "rank-split is-band";
+    case "more":
+      return "rank-split is-more";
+  }
+}
+
+// Sotto la fila, i tratti con le loro famiglie: quante hanno meno, quante stanno nell'intervallo
+// scritto, quante hanno di più, ognuno largo quanto le sue famiglie su 100. Senza importo la riga sparisce.
+function writeSegments(segments: readonly PlacementSegment[]): void {
+  const node = document.getElementById("wealth-line-split");
+  if (!(node instanceof HTMLElement)) return;
+  node.hidden = segments.length === 0;
+  node.style.gridTemplateColumns = segments.map(segment => `${String(segment.count)}fr`).join(" ");
+  node.innerHTML = segments
+    .map(segment => `<span class="${splitClass(segment.kind)}"><b>${String(segment.count)}</b> ${escapeHtml(segment.label)}</span>`)
+    .join("");
+}
+
 // La ricerca dell'intervallo. Campo vuoto: un invito, nessun calcolo. Testo che non è un importo: una
 // richiesta comprensibile, e il campo dice aria-invalid. Importo (anche zero o negativo): fra quali soglie
 // cade. Il risultato vive in aria-live: durante la scrittura si aspetta una pausa, così non si annuncia
@@ -145,16 +178,19 @@ function bindSearch(data: WealthSnapshot): void {
     switch (parsed.kind) {
       case "empty":
         lightCells(null);
+        writeSegments([]);
         output.innerHTML = `<p class="income-search-hint">${escapeHtml(t`Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.`)}</p>`;
         return;
       case "invalid":
         lightCells(null);
+        writeSegments([]);
         output.innerHTML = `<p class="income-search-hint is-invalid">${escapeHtml(t`Questo non è un importo: scrivi solo cifre, per esempio 150.000 oppure −5.000.`)}</p>`;
         return;
       case "value": {
         const result = placementText(t, LOCALE_TAG, data, parsed.value);
         if (result === null) return;
         lightCells(result.cells);
+        writeSegments(result.segments);
         // La riga sotto il titolo comincia con il quadratino colorato: dice che cosa sono quelli accesi nella fila.
         output.innerHTML = `<p class="income-search-title">${escapeHtml(result.title)}</p><ul class="income-search-lines is-keyed">${result.lines
           .map(line => `<li><span class="rank-swatch is-answer" aria-hidden="true"></span> ${escapeHtml(line)}</li>`)

@@ -9,7 +9,8 @@ import { inequalityTexts } from "../../src/site/inequality-model.ts";
 import { translator } from "../../src/site/leads.ts";
 import { isInequalitySnapshot } from "../../src/site/types.ts";
 import type { InequalityPoint, InequalitySnapshot, Translate } from "../../src/site/types.ts";
-import { assertCoinPiles, check, coinPilesShape, firstScreen, openAllDetails, settle, startE2E } from "./harness.ts";
+import { check, coinPilesShape, firstScreen, openAllDetails, settle, startE2E } from "./harness.ts";
+import { assertCoinPilesAnswerAt } from "./harness-f.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -227,36 +228,42 @@ for (const width of [390, 1280] as const) {
   check(
     run,
     "DIS-21",
-    `/disuguaglianza a ${String(width)} px: domanda 1, un quadrato per ogni euro, uno al 20% più povero e il rapporto al più ricco, Italia e UE; la posizione fra i 27 nei dettagli`,
+    `/disuguaglianza a ${String(width)} px: domanda 1, un quadrato per ogni euro, uno al 20% più povero e il rapporto al più ricco, Italia sopra l'UE con lo stesso quadrato; la posizione fra i 27 nei dettagli`,
     async ({ open }) => {
       const page = await open(DIS_PATH, { width, height: 900 });
       const card = page.locator("#distanza");
-      assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${twoDecimals("it", DIS_RATIO.italy)} €`);
-      assert.equal(
-        norm(await card.locator(".playground-answer span").innerText()),
-        `In Italia nel ${String(DIS_RATIO.year - 1)}, al 20% più ricco per ogni euro al 20% più povero`
-      );
-      assert.deepEqual((await card.locator(".ratio-name").allInnerTexts()).map(norm), ["Italia", "UE"]);
-      assert.deepEqual((await card.locator(".ratio-count").allInnerTexts()).map(norm), [
-        "1 €",
-        `${twoDecimals("it", DIS_RATIO.italy)} €`,
-        "1 €",
-        `${twoDecimals("it", DIS_RATIO.eu)} €`
+      // La frase d'apertura dice già il rapporto: la scheda non lo ripete sopra i quadrati.
+      assert.equal(await card.locator(".playground-answer").count(), 0, "nessuna risposta ripetuta nella scheda");
+      assert.deepEqual((await card.locator(".ratio-name").allInnerTexts()).map(norm), [
+        `Italia ${twoDecimals("it", DIS_RATIO.italy)} €`,
+        `UE ${twoDecimals("it", DIS_RATIO.eu)} €`
       ]);
       assert.equal(await card.locator(".ratio-block.is-answer").count(), 1, "solo la fila dell'Italia in primario");
-      // Otto quadrati di scala: la parte piena è larga quanto i suoi euro, e i quadrati sono quadrati.
-      const fills = await card.locator(".ratio-track").evaluateAll(tracks =>
-        tracks.map(track => {
-          const fill = track.firstElementChild?.getBoundingClientRect();
-          const box = track.getBoundingClientRect();
-          return { share: (fill?.width ?? 0) / box.width, height: fill?.height ?? 0, cell: box.width / 8 };
+      // Un quadrato del 20% più povero e sette di scala per il più ricco, tutti dello stesso lato nelle due
+      // righe: la parte piena è larga quanto i suoi euro, i quadrati sono quadrati, le due file partono
+      // dallo stesso punto.
+      const rows = await card.locator(".ratio-block").evaluateAll(blocks =>
+        blocks.map(block => {
+          const base = block.querySelector(".ratio-track.is-base .ratio-fill")?.getBoundingClientRect();
+          const track = block.querySelector(".ratio-track:not(.is-base)")?.getBoundingClientRect();
+          const fill = block.querySelector(".ratio-track:not(.is-base) .ratio-fill")?.getBoundingClientRect();
+          return {
+            base: base?.width ?? 0,
+            baseHeight: base?.height ?? 0,
+            left: track?.left ?? 0,
+            share: (fill?.width ?? 0) / (track?.width ?? 1),
+            cell: (track?.width ?? 0) / 7,
+            height: fill?.height ?? 0
+          };
         })
       );
-      [1, DIS_RATIO.italy, 1, DIS_RATIO.eu].forEach((value, index) => {
-        const fill = must(fills[index], "fila");
-        assert.ok(Math.abs(fill.share - value / 8) < 0.005, `fila ${String(index + 1)}: ${String(fill.share)}`);
-        assert.ok(Math.abs(fill.height - (fill.cell - 2)) < 1, `fila ${String(index + 1)}: quadrati alti quanto larghi`);
+      [DIS_RATIO.italy, DIS_RATIO.eu].forEach((value, index) => {
+        const row = must(rows[index], "fila");
+        assert.ok(Math.abs(row.share - value / 7) < 0.005, `fila ${String(index + 1)}: ${String(row.share)}`);
+        assert.ok(Math.abs(row.height - (row.cell - 2)) < 1, `fila ${String(index + 1)}: quadrati alti quanto larghi`);
+        assert.ok(Math.abs(row.base - row.cell) < 1 && Math.abs(row.baseHeight - (row.cell - 2)) < 1, `fila ${String(index + 1)}: un euro, un quadrato`);
       });
+      assert.ok(Math.abs(must(rows[0], "Italia").left - must(rows[1], "UE").left) < 0.5, "Italia e UE sulla stessa linea di partenza");
       assert.equal(await card.locator(".unit-key").isVisible(), true, "la riga che dice che cos'è un quadrato");
       await card.locator("details.card-details > summary").click();
       const details = norm(await card.locator(".card-details-body").innerText());
@@ -279,6 +286,12 @@ check(
     const last = lastOf(inequality.ratio.italy, "ultima indagine");
     assert.equal(norm(await card.locator(".playground-answer b").innerText()), `Da ${twoDecimals("it", first.value)} a ${twoDecimals("it", last.value)} €`);
     assert.equal(norm(await card.locator(".playground-answer span").innerText()), `In Italia, nel ${String(first.year - 1)} e nel ${String(last.year - 1)}`);
+    // I due capi non dicono che cosa c'è in mezzo: la nota dice il punto più alto della linea.
+    const peak = inequality.ratio.italy.reduce((best, point) => (point.value > best.value ? point : best), first);
+    assert.equal(
+      norm(await card.locator(".playground-answer small").innerText()),
+      `In mezzo è salita e scesa: il valore più alto è ${twoDecimals("it", peak.value)} €, nel ${String(peak.year - 1)}.`
+    );
     assert.equal(await card.locator(".stage-echart").count(), 1, "un grafico solo");
     await page.locator("#inequality-ratio-chart svg").waitFor();
     const chart = await page.evaluate(readChart, "#storia .chart-panel");
@@ -303,27 +316,27 @@ for (const width of [390, 1280] as const) {
   check(
     run,
     "DIS-23",
-    `/disuguaglianza a ${String(width)} px: domanda 3, cinque pile di monete alte quanto le quote sopra venti persone ciascuna, dalle 20 più ricche alle 20 più povere, la più ricca è la risposta`,
+    `/disuguaglianza a ${String(width)} px: domanda 3, cinque pile di monete alte quanto le quote sopra venti persone ciascuna, dalle 20 più povere alle 20 più ricche, la più ricca è la risposta`,
     async ({ open }) => {
       const page = await open(DIS_PATH, { width, height: 900 });
       const card = page.locator("#quinti");
       const year = Math.min(...QUINTILE_CODES.map(code => lastOf(inequality.shares[code], code).year));
-      const values = [...QUINTILE_CODES].reverse().map(code => must(disValue(inequality.shares[code], year), code));
+      const values = QUINTILE_CODES.map(code => must(disValue(inequality.shares[code], year), code));
       const sum = values.reduce((total, value) => total + value, 0);
       assert.ok(Math.abs(sum - 100) <= 0.3, String(sum));
-      assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${oneDecimal("it", must(values[0], "QU5"))} €`);
+      assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${oneDecimal("it", must(values[4], "QU5"))} €`);
       await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
       await settle(page);
       // Le quote pubblicate, senza riproporzionarle: ogni pila ha tante monete quanta è la sua quota.
       const piles = await coinPilesShape(card.locator(".coin-stacks"));
-      assertCoinPiles(piles, values, "DIS-23");
+      assertCoinPilesAnswerAt(piles, values, 4, "DIS-23");
       assert.deepEqual(
         piles.map(pile => norm(pile.figure)),
         values.map(value => `${oneDecimal("it", value)} €`)
       );
       assert.deepEqual(
         piles.map(pile => norm(pile.name)),
-        ["Le 20 più ricche", "20 persone", "20 persone", "20 persone", "Le 20 più povere"]
+        ["Le 20 più povere", "Sotto la metà", "A metà", "Sopra la metà", "Le 20 più ricche"]
       );
       // Sotto ogni pila le sue venti persone, una figura per ciascuna: quattro righe da cinque, larghe
       // cinque figure e dentro la colonna della pila.
@@ -372,6 +385,13 @@ check(
     );
     assert.deepEqual((await card.locator(".unit-name").allInnerTexts()).map(norm), ["Italia", "UE"]);
     assert.deepEqual((await card.locator(".unit-count").allInnerTexts()).map(norm), [`${oneDecimal("it", italy)} su 100`, `${oneDecimal("it", eu)} su 100`]);
+    // La distanza fra le due griglie, scritta accanto alla cifra dell'Italia: differenza delle due quote
+    // pubblicate a un decimale.
+    const gap = (Math.round(italy * 10) - Math.round(eu * 10)) / 10;
+    assert.equal(
+      norm(await card.locator(".unit-gap").innerText()),
+      gap === 0 ? "come l’UE" : `${oneDecimal("it", Math.abs(gap))} su 100 ${gap > 0 ? "in più" : "in meno"} dell’UE`
+    );
     // I quadratini pieni sono la quota arrotondata all'unità: 25 per riga, quattro righe.
     const filled = await card.locator(".unit-block").evaluateAll(blocks =>
       blocks.map(block =>
@@ -408,7 +428,9 @@ for (const lang of LANG_LIST) {
     async ({ open }) => {
       const page = await open(DIS_PATH, { lang });
       const labels = (await page.locator("main .playground-answer span").allInnerTexts()).map(norm);
-      assert.equal(labels.length, 4);
+      // Tre risposte nelle schede: la prima domanda la dice la frase d'apertura, che ha il suo anno.
+      assert.equal(labels.length, 3);
+      assert.match(norm(await page.locator("#disuguaglianza-intro-answer").innerText()), lang === "it" ? /^Nel \d{4}\b/ : /^In \d{4}\b/);
       for (const label of labels) assert.match(label, lang === "it" ? /\bnel \d{4}\b/ : /\bin \d{4}\b/, label);
       for (const label of labels) assert.doesNotMatch(label, /indagine|survey/, label);
       await openAllDetails(page);

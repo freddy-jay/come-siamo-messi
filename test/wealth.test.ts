@@ -274,7 +274,9 @@ void test("ricchezza: mediana e media con lo stesso valore delle soglie, quote c
   assert.equal(thresholds.p50, row.medianWealth, "p50 è la mediana pubblicata");
   const texts = must(wealthTexts(translator({}), "it-IT", data), "frasi");
   const median = must(texts["wealth-median-value"], "mediana");
-  assert.equal(texts["wealth-median-low"], `fino a ${median}`, "la fila delle 100 famiglie dice la stessa mediana");
+  // La mediana sta una volta sola nella scheda: sul confine fra le due metà della fila.
+  assert.equal(texts["wealth-median-low"], undefined);
+  assert.equal(texts["wealth-median-label"], undefined);
   assert.equal(`${numberFormat("it-IT").format(thresholds.p50)}\u00a0€`, median, "la soglia p50 e la mediana della prima domanda sono la stessa cifra");
   assert.match(must(texts["wealth-lead"], "frase"), new RegExp(median.replace("\u00a0€", "")), "la frase d'apertura dice la stessa mediana");
   // La media non è più nel disegno: resta nella tabella dei dettagli, con il rapporto sulla mediana.
@@ -334,6 +336,15 @@ void test("ricchezza: la ricerca dà l'intervallo ufficiale fra due soglie, mai 
   const wide = must(placementText(it, "it-IT", data, row.p20 + 1), "fra p20 e p40");
   assert.equal(wide.title, "20 famiglie su 100 hanno meno. 60 hanno di più.");
   assert.deepEqual(wide.cells, [3, 4], "fra p20 e p40 non c'è una soglia: due quadratini");
+  // Sotto la fila, i tratti dicono le stesse famiglie del titolo e sommano 100.
+  assert.deepEqual(
+    wide.segments.map(segment => [segment.kind, segment.count]),
+    [
+      ["less", 20],
+      ["band", 20],
+      ["more", 60]
+    ]
+  );
   const exact = must(placementText(it, "it-IT", data, row.p50), "p50");
   assert.equal(exact.title, "50 famiglie su 100 hanno fino a questa cifra. Le altre 50 hanno di più.");
   assert.equal(exact.cells, null, "una soglia è il confine fra due gruppi: nessun quadratino");
@@ -345,6 +356,17 @@ void test("ricchezza: la ricerca dà l'intervallo ufficiale fra due soglie, mai 
   assert.equal(above.title, "90 famiglie su 100 hanno meno.");
   assert.match(above.lines.join(" "), /^La tua è fra le altre 10: hanno oltre /);
   assert.deepEqual(above.cells, [10, 10]);
+  for (const result of [between, wide, exact, below, above])
+    assert.equal(
+      result.segments.reduce((sum, segment) => sum + segment.count, 0),
+      100,
+      result.title
+    );
+  assert.deepEqual(
+    exact.segments.map(segment => segment.kind),
+    ["less", "more"],
+    "su una soglia nessun intervallo: solo chi ha fino a lì e chi ha di più"
+  );
   const en = must(placementText(translator(EN), "en-GB", data, row.p40 + 1000), "en");
   assert.equal(en.title, "40 households out of 100 have less. 50 have more.");
   assert.doesNotMatch([en.title, ...en.lines].join(" "), /[—–]/);
@@ -393,13 +415,14 @@ void test("ricchezza: le tre pile dei 100 euro hanno le monete delle quote, con 
   assert.equal(texts["wealth-pile-top-name"], "Le 10 famiglie più ricche");
   assert.equal(texts["wealth-pile-bottom-name"], "Le 50 famiglie meno ricche");
   assert.equal(texts["wealth-top-note"], "ogni 100\u00a0euro di patrimonio.");
-  // Le case sotto le pile sono scritte nell'HTML: una ogni dieci famiglie, 1, 4 e 5.
+  // Le case sotto le pile sono scritte nell'HTML, righe da dieci, nello stesso verso della fila delle 100
+  // famiglie: 5, 4 e 1 righe, dalle meno ricche alle più ricche.
   for (const page of ["../public/ricchezza.html", "../public/en/ricchezza.html"]) {
     const html = await readFile(new URL(page, import.meta.url), "utf8");
     const homes = [...html.matchAll(/<span class="coin-who is-homes" aria-hidden="true">((?:<i><\/i>)+)<\/span>/g)].map(
       match => (match[1] ?? "").length / "<i></i>".length
     );
-    assert.deepEqual(homes, [1, 4, 5], page);
+    assert.deepEqual(homes, [5, 4, 1], page);
   }
 });
 

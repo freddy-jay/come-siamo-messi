@@ -108,6 +108,9 @@ interface PanelSpec {
   readonly lines: readonly PanelLine[];
   readonly axis: ValueAxisFormat;
   readonly zeroBased: boolean;
+  // I nomi in fondo alle linee anche sul telefono: «Italia» e «UE» sono corti e ci stanno, e una
+  // legenda sopra il grafico costringe a guardare due volte.
+  readonly namesAtEnd: boolean;
 }
 
 // La larghezza che serve a destra per i nomi in fondo alle linee: circa 7px per carattere a 12px, più
@@ -165,7 +168,7 @@ function drawPanel(node: HTMLElement, spec: PanelSpec, redraw: () => void): void
   const years = spec.panel.years;
   const last = years.length - 1;
   const names = spec.lines.map(item => item.name);
-  const inKey = endNames(theme, names, instance.getWidth()).inKey;
+  const inKey = !spec.namesAtEnd && endNames(theme, names, instance.getWidth()).inKey;
   const right = endLabelRoom(inKey ? [] : names);
   lineKey(node, inKey ? spec.lines.map(item => ({ name: item.name, reference: !item.focus })) : []);
   const plot = {
@@ -230,21 +233,24 @@ function panelSpecs(data: InequalitySnapshot): readonly PanelSpec[] {
       panel: panels.ratio,
       lines: named(panels.ratio, [t`Italia`, t`UE`], [true, false]),
       axis: ratioAxis,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: true
     },
     {
       id: "inequality-poverty-chart",
       panel: panels.poverty,
       lines: named(panels.poverty, [t`Italia`, t`UE`], [true, false]),
       axis: percentAxis,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: false
     },
     {
       id: "inequality-threshold-chart",
       panel: panels.threshold,
       lines: named(panels.threshold, [t`Persona sola`], [true]),
       axis: euroAxis,
-      zeroBased: true
+      zeroBased: true,
+      namesAtEnd: false
     }
   ];
 }

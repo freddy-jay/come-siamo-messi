@@ -2841,7 +2841,8 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 
 /* Un rapporto fra due gruppi come quadrati che si contano (/disuguaglianza): un quadrato è un euro. Il
    gruppo di partenza ne ha uno, l'altro quanti ne dice il rapporto, con l'ultimo quadrato tagliato al
-   decimale. La fila ha posto per otto quadrati (RATIO_SQUARES in src/site/inequality-model.ts): la
+   decimale. La fila di base ha posto per otto quadrati (su /disuguaglianza, .is-paired qui sotto, sono
+   RATIO_SQUARES di src/site/inequality-model.ts): la
    parte piena è larga quanto i suoi quadrati e ripete il motivo ogni ottavo della fila (12.5cqw), con
    2px di stacco fra un quadrato e l'altro. Dove le unità del contenitore non ci sono la fila è larga
    240px fissi, 30px a quadrato. */
@@ -2857,6 +2858,20 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    unità del contenitore non ci sono, ed è larga fino a 800px: dal computer i quadratini crescono con la
    scheda, fino a 40px l'uno. */
 .ratio-blocks.is-fine { max-width: 800px; }
+/* Gruppo F (/disuguaglianza, domanda 1): Italia e UE una sotto l'altra, con lo stesso quadrato da un
+   euro. Tre colonne comuni alle due righe: il nome con la cifra sotto, il quadrato del 20% più povero
+   (il suo nome, sopra, finisce sul quadrato), i quadrati del 20% più ricco; i nomi delle due colonne stanno una volta sola, sopra. Il lato del
+   quadrato viene dalla larghezza della scheda (--sq), uguale nelle due colonne e nelle due righe. */
+.ratio-pairs { max-width: 480px; margin-top: 12px; container-type: inline-size; }
+.ratio-blocks.is-paired { --sq: min(44px, calc((100cqw - 3.25rem - 16px) / 8)); margin: 0; display: grid; grid-template-columns: 3.25rem var(--sq) calc(7 * var(--sq)); gap: 8px; align-items: center; }
+.ratio-blocks.is-paired > li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.ratio-key { color: var(--ink-secondary); font-size: 12px; line-height: 16px; align-items: end; }
+.ratio-key-base { grid-column: 1 / span 2; text-align: right; }
+.ratio-blocks.is-paired .ratio-name { margin: 0; }
+.ratio-blocks.is-paired .ratio-track { width: auto; margin: 0; display: flex; align-items: center; container-type: normal; }
+.ratio-blocks.is-paired .ratio-track.is-base .ratio-fill { width: var(--sq); }
+.ratio-blocks.is-paired .ratio-fill { flex: none; height: calc(var(--sq) - 2px); background-size: var(--sq) 100%; }
+.ratio-blocks.is-paired .ratio-count { display: block; font-size: 14px; line-height: 20px; white-space: nowrap; }
 .ratio-blocks.is-fine .ratio-fill { height: 10px; background-size: 12px 100%; }
 @supports (width: 1cqw) {
   .ratio-track { width: auto; }
@@ -2904,6 +2919,23 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .coin-who.is-homes { grid-template-columns: minmax(0, 130px); }
 .coin-who.is-homes > i { width: 100%; height: auto; aspect-ratio: 10 / 1; -webkit-mask-size: 10% 100%; mask-size: 10% 100%; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E"); }
 .coin-stack.is-answer .coin-who > i { background: var(--primary); }
+/* Gruppo F (/disuguaglianza, domanda 4): la distanza fra Italia e UE scritta accanto alla cifra
+   dell'Italia, fra le due griglie. */
+.unit-gap { color: var(--ink-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Gruppo F (/ricchezza): la fila delle 100 famiglie fatta di case, una per famiglia, dieci per
+   quadratino (due per riga, cinque righe), la stessa casa che sta sotto le pile della terza domanda.
+   Sotto la fila, la mediana sul confine fra le due metà e, dopo la ricerca, i tratti con le famiglie che
+   hanno meno, quelle dell'intervallo e quelle che hanno di più. */
+.rank-strip.is-homes .rank-strip-cells { gap: 4px; }
+.rank-strip.is-homes .rank-cell { aspect-ratio: 2 / 5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5 10.8 2.8Q12 1.8 13.2 2.8L17 5.7V3.5Q17 3 17.5 3H19.5Q20 3 20 3.5V8L22 9.5C23.2 10.5 22.65 12 21.3 12H20.5V20Q20.5 22 18.5 22H15V16a3 3 0 0 0-6 0V22H5.5Q3.5 22 3.5 20V12H2.7C1.35 12 .8 10.5 2 9.5Z'/%3E%3C/svg%3E") 0 0 / 50% 20% repeat; }
+.rank-strip-mid { position: relative; margin: 0; padding-top: 12px; color: var(--primary); text-align: center; font-size: 16px; font-weight: 700; line-height: 22px; font-variant-numeric: tabular-nums; }
+.rank-strip-mid::before { content: ""; position: absolute; top: -8px; left: 50%; width: 2px; height: 14px; translate: -1px 0; background: var(--ink); }
+.rank-strip-split { margin: 0; display: grid; column-gap: 4px; font-size: 12px; line-height: 16px; text-align: center; }
+.rank-strip-split[hidden] { display: none; }
+.rank-split { min-width: 0; padding-top: 4px; border-top: 2px solid var(--line-strong); color: var(--ink-secondary); overflow-wrap: anywhere; }
+.rank-split > b { display: block; color: var(--ink); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.rank-split.is-band { border-top-color: var(--primary); color: var(--primary); font-weight: 700; }
+.rank-split.is-band > b { color: var(--primary); }
 @media (min-width: 768px) {
   .coin-stacks, .coin-stacks.is-four, .coin-stacks.is-five { --coin: 5px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
   .coin-stacks.has-who { grid-template-rows: auto auto auto auto; }

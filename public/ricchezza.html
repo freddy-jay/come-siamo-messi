@@ -76,12 +76,12 @@
         </div>
         <article class="analysis-card thread-card" id="mediana" aria-labelledby="ricchezza-title">
           <p class="thread-question">Domanda 1 di 4</p>
-          <div class="playground-answer"><div><span data-lead="wealth-median-label">1° trimestre 2026: metà delle famiglie aveva fino a</span><b data-lead="wealth-median-value">178.262 €</b></div></div>
           <div class="chart-panel">
-            <p class="unit-key">100 famiglie in fila per patrimonio. Ogni quadratino: 10 famiglie.</p>
-            <div class="rank-strip is-short" data-reveal>
-              <p class="rank-strip-ends"><span><span class="rank-swatch is-answer" aria-hidden="true"></span> Le 50 con meno<small data-lead="wealth-median-low">fino a 178.262 €</small></span><span><span class="rank-swatch" aria-hidden="true"></span> Le 50 con più</span></p>
-              <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, dieci per quadratino: colorati i cinque quadratini delle 50 famiglie con meno patrimonio"><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+            <p class="unit-key">Una casa per famiglia, in fila per patrimonio.</p>
+            <div class="rank-strip is-short is-homes" data-reveal>
+              <p class="rank-strip-ends"><span><span class="rank-swatch is-answer" aria-hidden="true"></span> Le 50 con meno</span><span><span class="rank-swatch" aria-hidden="true"></span> Le 50 con più</span></p>
+              <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, una casa per famiglia: colorate le 50 con meno patrimonio; la cifra sotto la fila è il confine fra le due metà"><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell is-answer"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+              <p class="rank-strip-mid"><b data-lead="wealth-median-value">178.262 €</b></p>
             </div>
           </div>
           <details class="card-details" id="mediana-dettagli">
@@ -98,7 +98,7 @@
           <article class="analysis-card step-card has-side-visual" aria-labelledby="storia-title">
             <div class="step-intro"><div class="playground-answer" data-playground-answer aria-live="polite"><div><span data-lead="wealth-history-label">Metà delle famiglie aveva fino a: dal 2010 al 1° trimestre 2026</span><b data-lead="wealth-history-value">Da 200.104 a 178.262 €</b></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <h3>Metà delle famiglie aveva fino a (euro)</h3>
+              <h3>Metà delle famiglie aveva fino a: euro come pubblicati, senza togliere l’inflazione</h3>
               <div class="stage-echart chart-panel-chart" id="wealth-history-chart" data-reveal role="img" aria-label="La cifra sotto cui sta metà delle famiglie, anno per anno dal 2010, in euro come pubblicati, su una scala che parte da zero. I valori sono nella tabella sotto il grafico."></div>
               <details class="card-details">
                 <summary>I valori, anno per anno</summary>
@@ -119,14 +119,14 @@
             <div class="step-visual"><div class="chart-panel">
               <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di patrimonio.</p>
               <ol class="coin-stacks is-tall has-who" data-reveal aria-label="100 euro di patrimonio netto divisi fra tre gruppi di famiglie, dalle 10 più ricche su 100 alle 50 meno ricche: tre pile di monete, ognuna alta quanto la parte del gruppo">
-                <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">60,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">Le 10 famiglie più ricche</span></li>
-                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">32,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">Le 40 famiglie in mezzo</span></li>
                 <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-bottom-value">7,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-bottom" style="height:calc(7.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-bottom-name">Le 50 famiglie meno ricche</span></li>
+                <li class="coin-stack"><b class="coin-count" data-lead="wealth-pile-middle-value">32,3 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-middle" style="height:calc(32.3 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="coin-name" data-lead="wealth-pile-middle-name">Le 40 famiglie in mezzo</span></li>
+                <li class="coin-stack is-answer"><b class="coin-count" data-lead="wealth-pile-top-value">60,4 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="wealth-pile-top" style="height:calc(60.4 * var(--coin))"></span><span class="coin-who is-homes" aria-hidden="true"><i></i></span><span class="coin-name" data-lead="wealth-pile-top-name">Le 10 famiglie più ricche</span></li>
               </ol>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Banca d’Italia, DWA: quota del patrimonio netto di tutte le famiglie che va al 10% delle famiglie con il patrimonio netto più alto e alla metà con il patrimonio più basso, pubblicate con un decimale. Il 40% in mezzo, le famiglie fra la mediana e la soglia del 10% più ricco, non ha una quota pubblicata: il portale la calcola come 100 meno le due quote pubblicate, quindi porta il loro arrotondamento. Non sono 100 euro a famiglia: è tutto il patrimonio delle famiglie detto come 100 euro. Nel disegno una casa sono dieci famiglie su 100 e le monete sono 100, tutte dello stesso spessore.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
+              <div class="card-details-body"><p>Banca d’Italia, DWA: quota del patrimonio netto di tutte le famiglie che va al 10% delle famiglie con il patrimonio netto più alto e alla metà con il patrimonio più basso, pubblicate con un decimale. Il 40% in mezzo, le famiglie fra la mediana e la soglia del 10% più ricco, non ha una quota pubblicata: il portale la calcola come 100 meno le due quote pubblicate, quindi porta il loro arrotondamento. Non sono 100 euro a famiglia: è tutto il patrimonio delle famiglie detto come 100 euro. Nel disegno una casa è una famiglia su 100 e le monete sono 100, tutte dello stesso spessore.</p><div data-wealth-table="shares"></div><p><a href="https://www.bancaditalia.it/statistiche/tematiche/conti-patrimoniali/conti-distributivi/index.html" target="_blank" rel="noreferrer">Banca d’Italia, Conti distributivi sulla ricchezza&nbsp;↗</a> · <a href="/data/wealth.json" download>Scarica i dati della pagina (JSON)&nbsp;↓</a></p></div>
             </details>
           </article>
         </li>
@@ -139,10 +139,11 @@
             </form>
             <div id="wealth-search-result" class="income-search-result" aria-live="polite"><p class="income-search-hint">Scrivi il patrimonio netto della tua famiglia, anche zero o negativo. Resta in questa pagina: non viene inviato né salvato.</p></div>
             <div class="chart-panel">
-              <p class="unit-key">100 famiglie in fila per patrimonio. Ogni quadratino: 10 famiglie.</p>
-              <div class="rank-strip is-short" id="wealth-line" data-reveal>
+              <p class="unit-key">Una casa per famiglia, in fila per patrimonio.</p>
+              <div class="rank-strip is-short is-homes" id="wealth-line" data-reveal>
                 <p class="rank-strip-ends"><span>Meno patrimonio</span><span>Più patrimonio</span></p>
-                <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, dieci per quadratino; scritto un importo, si colorano i quadratini del suo intervallo"><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+                <ol class="rank-strip-cells" aria-label="100 famiglie in fila per patrimonio netto, una casa per famiglia; scritto un importo, si colorano le famiglie del suo intervallo"><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li><li class="rank-cell"></li></ol>
+                <p class="rank-strip-split" id="wealth-line-split" aria-hidden="true" hidden></p>
               </div>
             </div>
             <details class="card-details">

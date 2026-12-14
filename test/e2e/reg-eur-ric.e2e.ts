@@ -20,7 +20,6 @@ import {
   startE2E,
   toConfirm,
   waitForData,
-  assertCoinPiles,
   assertPairBars,
   assertRankColumns,
   coinPilesShape,
@@ -28,6 +27,7 @@ import {
   scaleBarRows,
   signedColumnsShape
 } from "./harness.ts";
+import { assertCoinPilesAnswerAt } from "./harness-f.ts";
 import { decodeEuropeSnapshot } from "../../src/site/europe-wire.ts";
 import { E2EError } from "./services.ts";
 import {
@@ -1047,18 +1047,14 @@ check(run, "RIC-02", "la prima frase dice la mediana del patrimonio netto, con i
   const page = await open(WEALTH_PATH);
   assert.equal(plain(await page.locator("#ricchezza-intro-answer").innerText()), WEALTH_LEAD);
   assert.equal(plain(await page.locator('#mediana [data-lead="wealth-median-value"]').innerText()), euros(WEALTH_MEDIAN));
-  assert.equal(
-    plain(await page.locator('#mediana [data-lead="wealth-median-low"]').innerText()),
-    `fino a ${euros(WEALTH_MEDIAN)}`,
-    "la fila ripete la mediana"
-  );
+  assert.equal(await page.locator('#mediana [data-lead="wealth-median-value"]').count(), 1, "la mediana una volta sola nella scheda");
   assert.equal(WEALTH_THRESHOLDS.p50, WEALTH_MEDIAN, "la soglia p50 è la stessa mediana");
 });
 
 check(
   run,
   "RIC-03",
-  "h1 e frase prima di ogni comando; nessun «Come pubblicato / Rivalutato a oggi»; la cifra della prima domanda sta sopra la fila delle 100 famiglie",
+  "h1 e frase prima di ogni comando; nessun «Come pubblicato / Rivalutato a oggi»; la cifra della prima domanda sta sotto la fila delle 100 famiglie, sul confine fra le due metà",
   async ({ open }) => {
     const page = await open(WEALTH_PATH);
     assert.equal(await page.locator("#value-mode-switch, [data-value-mode]").count(), 0, "la pagina non rivaluta");
@@ -1074,8 +1070,19 @@ check(
       };
     });
     assert.ok(order.h1 < order.lead && order.lead < order.control, JSON.stringify(order));
-    assert.ok(order.figure >= 0 && order.figure < order.bars, "la cifra prima della fila");
-    assert.equal(await page.locator("#mediana .rank-cell").count(), 10, "dieci quadratini da dieci famiglie");
+    assert.ok(order.figure > order.bars, "la cifra sotto la fila");
+    // La cifra sta sul confine fra il quinto e il sesto gruppo di case: il suo centro è a metà fra i due.
+    const boundary = await page.evaluate(() => {
+      const cells = [...document.querySelectorAll("#mediana .rank-cell")].map(cell => cell.getBoundingClientRect());
+      const figure = document.querySelector('#mediana [data-lead="wealth-median-value"]')?.getBoundingClientRect();
+      const fifth = cells[4];
+      const sixth = cells[5];
+      if (!figure || !fifth || !sixth) return null;
+      return { mid: (fifth.right + sixth.left) / 2, figure: figure.left + figure.width / 2 };
+    });
+    assert.ok(boundary !== null && Math.abs(boundary.mid - boundary.figure) < 2, JSON.stringify(boundary));
+    assert.equal(await page.locator("#mediana .rank-cell").count(), 10, "dieci gruppi da dieci case, una per famiglia");
+    assert.match(plain(await page.locator("#mediana .unit-key").innerText()), /Una casa per famiglia/);
     assert.equal(await page.locator("#mediana .rank-cell.is-answer").count(), 5, "colorata la metà con meno patrimonio");
     assert.equal(await page.locator("main :is(.bar-row, .card-callout, .card-caption)").count(), 0, "nessuna barra, nessun riquadro di testo sotto un disegno");
   }
@@ -1111,20 +1118,20 @@ check(
     const answer = plain(await page.locator('[data-lead="wealth-top-value"]').innerText());
     assert.equal(answer, `${italian(WEALTH_TOP, 1)} €`);
     const middle = Math.round((100 - WEALTH_TOP - WEALTH_BOTTOM) * 10) / 10;
-    const shares = [WEALTH_TOP, middle, WEALTH_BOTTOM];
+    const shares = [WEALTH_BOTTOM, middle, WEALTH_TOP];
     assert.ok(Math.abs(WEALTH_TOP + middle + WEALTH_BOTTOM - 100) < 0.05, "le tre parti sommano 100");
     const card = page.locator("#concentrazione");
     await card.locator(".coin-stacks").scrollIntoViewIfNeeded();
     await settle(page);
     const piles = await coinPilesShape(card.locator(".coin-stacks"));
-    assertCoinPiles(piles, shares, "RIC-06");
+    assertCoinPilesAnswerAt(piles, shares, 2, "RIC-06");
     assert.deepEqual(
       piles.map(pile => plain(pile.figure)),
       shares.map(share => `${italian(share, 1)} €`)
     );
     assert.deepEqual(
       piles.map(pile => plain(pile.name)),
-      ["Le 10 famiglie più ricche", "Le 40 famiglie in mezzo", "Le 50 famiglie meno ricche"]
+      ["Le 50 famiglie meno ricche", "Le 40 famiglie in mezzo", "Le 10 famiglie più ricche"]
     );
     // Sotto ogni pila le sue famiglie, una casa per ciascuna: righe da dieci, dentro la colonna della pila.
     const homes = await card.locator(".coin-stack").evaluateAll(stacks =>
@@ -1148,8 +1155,8 @@ check(
     );
     assert.deepEqual(
       homes.map(group => group.houses),
-      [10, 40, 50],
-      "una casa per famiglia: 10, 40 e 50"
+      [50, 40, 10],
+      "una casa per famiglia: 50, 40 e 10, nello stesso verso della fila delle 100 famiglie"
     );
     assert.ok(
       homes.every(group => group.inside && group.square),
@@ -1253,6 +1260,26 @@ check(
       "fra p20 e p40 la fonte non pubblica una soglia"
     );
     assert.deepEqual(await lit(), [3, 4]);
+    // Sotto la fila i tratti dicono le stesse famiglie, ognuno largo quanto le sue: 20, 20 e 60.
+    const split = await page.locator("#wealth-line-split .rank-split").evaluateAll(parts =>
+      parts.map(part => ({
+        text: part.textContent.replace(/\s+/g, " ").trim(),
+        width: part.getBoundingClientRect().width,
+        band: part.classList.contains("is-band")
+      }))
+    );
+    assert.deepEqual(
+      split.map(part => [part.text, part.band]),
+      [
+        ["20 con meno", false],
+        ["20 con la tua", true],
+        ["60 con più", false]
+      ]
+    );
+    const [less, band, more] = split.map(part => part.width);
+    assert.ok(less !== undefined && band !== undefined && more !== undefined && Math.abs(less - band) < 2 && more > 2.5 * band, JSON.stringify(split));
+    await typeWealth(page, "");
+    assert.equal(await page.locator("#wealth-line-split").isHidden(), true, "senza importo i tratti spariscono");
   }
 );
 
