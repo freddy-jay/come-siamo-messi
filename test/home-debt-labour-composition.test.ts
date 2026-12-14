@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { homeCoverage, homeHeights, homeWidths, homeTexts, homeMissions, homeTaxes } from "../src/site/home-model.ts";
 import { debtHolders, debtInstruments, debtMaturity, type DebtHolders, type DebtSplit } from "../src/site/debt-model.ts";
-import { labourHeights } from "../src/site/labour-model.ts";
+import { labourHeights, labourWidths } from "../src/site/labour-model.ts";
+import { PEOPLE_PER_ROW } from "../src/site/people-rows.ts";
 import { isStateAccountSnapshot, isDebtSnapshot, isComeVaSnapshot, type DebtSnapshot } from "../src/site/types.ts";
 import { moneyFormatters, translator } from "../src/site/leads.ts";
 import { must } from "../src/site/errors.ts";
@@ -101,13 +102,18 @@ void test("debt parts use their own composition, independent of the historical s
   }
 });
 
-void test("labour composition: three stacked disjoint tiles that exhaust the 100 people", async () => {
+void test("labour composition: three disjoint groups of figures that exhaust the 100 people", async () => {
   const raw: unknown = JSON.parse(await readFile(new URL("../public/data/come-va.json", import.meta.url), "utf8"));
   assert.ok(isComeVaSnapshot(raw));
-  // I tre tasselli stanno uno sotto l'altro nella stessa colonna: le altezze, quote su 100, la riempiono
-  // entro l'arrotondamento al decimale, senza sovrapporsi.
+  // I tre gruppi sono figure che si contano, venti per riga: le righe piene (altezze) e l'ultima riga
+  // (larghezze) di ogni gruppo danno le sue persone su 100 arrotondate all'unità, e i tre gruppi insieme
+  // fanno le 100 persone entro l'arrotondamento.
   const heights = must(labourHeights(raw), "labour heights");
-  const parts = ["employed", "inactive", "looking"].map(key => parseFloat(must(heights[`labour-tile-${key}`], "height")));
-  assert.ok(parts.every(part => part >= 0));
-  assert.ok(Math.abs(parts.reduce((sum, part) => sum + part, 0) - 100) < 0.11, "parts exhaust the total");
+  const widths = must(labourWidths(raw), "labour widths");
+  const parts = ["employed", "inactive", "looking"].map(key => {
+    const rows = Number(must(/^calc\((\d+) \* var\(--person-row\)\)$/.exec(must(heights[`labour-crowd-${key}`], "height"))?.[1], "full rows"));
+    return rows * PEOPLE_PER_ROW + (parseFloat(must(widths[`labour-crowd-${key}`], "width")) / 100) * PEOPLE_PER_ROW;
+  });
+  assert.ok(parts.every(part => part >= 0 && Number.isInteger(Math.round(part * 1e6) / 1e6)));
+  assert.ok(Math.abs(parts.reduce((sum, part) => sum + part, 0) - 100) <= 1, "the groups exhaust the 100 people within unit rounding");
 });

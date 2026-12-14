@@ -30,7 +30,9 @@ import {
   euroSwitchChecked,
   valueSwitch,
   type ScaleBarRow,
-  delayRequests
+  delayRequests,
+  assertCoinPiles,
+  coinPilesShape
 } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import {
@@ -633,7 +635,7 @@ check(run, "DEB-10", "domanda 2: la tabella dei valori di ogni grafico ha tutti 
 check(
   run,
   "DEB-12",
-  "domanda 3: sei tasselli in proporzione con la loro parte del totale; nei dettagli le sei righe con gli importi, che si aprono",
+  "domanda 3: sei pile di monete, 100 in tutto, ognuna alta quanto la parte del gruppo; nei dettagli le sei righe con gli importi, che si aprono",
   async ({ open }) => {
     const page = await open(DEB_PATH, { width: 1280, height: HEIGHTS[1280] });
     const card = page.locator("#chi-lo-detiene");
@@ -643,34 +645,33 @@ check(
     ).euro;
     const sorted = [...HOLDER_KEYS].sort((left, right) => LATEST_HOLDERS[right] - LATEST_HOLDERS[left]);
     const top = must(sorted[0], "gruppo più grande");
-    assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), percent((LATEST_HOLDERS[top] / total) * 100));
-    assert.ok((await textOf(card.locator('[data-lead="debt-holders-note"]'))).startsWith("Percentuali calcolate da questo sito sugli importi Eurostat."));
-    // Sopra i tasselli nessun secondo totale: quello della composizione resta nei dettagli.
-    assert.equal(await textOf(card.locator(".treemap-total")), "Il riquadro intero è tutto il debito pubblico.");
-    // I tasselli: uno per gruppo, dal più grande, il primo in primario, l'area in proporzione all'importo.
-    const tiles = await card.locator(".treemap-tile").evaluateAll(nodes =>
-      nodes.map(node => {
-        const box = node.getBoundingClientRect();
-        return { figure: node.querySelector(".treemap-figure")?.textContent ?? "", area: box.width * box.height, answer: node.classList.contains("is-answer") };
-      })
+    const coins = (key: (typeof HOLDER_KEYS)[number]): string => `${num((LATEST_HOLDERS[key] / total) * 100, 1)}${NBSP}€`;
+    assert.equal(await textOf(card.locator('[data-lead="debt-holders-value"]')), coins(top));
+    assert.ok(
+      (await textOf(card.locator('[data-lead="debt-holders-note"]'))).startsWith(
+        `ogni 100${NBSP}euro di debito. Calcolo di questo sito sugli importi Eurostat.`
+      )
     );
-    assert.equal(tiles.length, sorted.length, "un tassello per gruppo");
-    assert.deepEqual(
-      tiles.map(tile => tile.answer),
-      sorted.map((_, at) => at === 0),
-      "solo il tassello più grande in primario"
-    );
-    assert.deepEqual(
-      tiles.map(tile => normalizeText(tile.figure)),
-      sorted.map((key, at) => (at === 0 ? "" : percent((LATEST_HOLDERS[key] / total) * 100))),
-      "ogni tassello porta la sua parte del totale; quella del più grande è la risposta della scheda, detta una volta"
-    );
-    const whole = await card.locator(".treemap").evaluate(node => node.getBoundingClientRect().width * node.getBoundingClientRect().height);
+    // Sopra le pile, che cosa vale una moneta; nessun secondo totale: quello della composizione resta nei dettagli.
+    assert.equal(await textOf(card.locator(".unit-key")), `Una moneta: 1${NBSP}euro ogni 100 di debito.`);
+    assert.equal(await card.locator(".treemap").count(), 0, "nessun riquadro a fasce");
+    // Le pile: una per gruppo, dalla più grande, la prima in primario, alta quante monete ha.
+    const piles = await coinPilesShape(card.locator(".coin-stacks"));
     const published = sorted.reduce((sum, key) => sum + LATEST_HOLDERS[key], 0);
-    tiles.forEach((tile, at) => {
-      const share = LATEST_HOLDERS[must(sorted[at], "gruppo")] / Math.max(total, published);
-      assert.ok(Math.abs(tile.area / whole - share) < 0.012, `tassello ${String(at + 1)}: area ${(tile.area / whole).toFixed(3)}, quota ${share.toFixed(3)}`);
-    });
+    assertCoinPiles(
+      piles,
+      sorted.map(key => (LATEST_HOLDERS[key] / Math.max(total, published)) * 100),
+      "DEB-12"
+    );
+    assert.deepEqual(
+      piles.map(pile => normalizeText(pile.figure)),
+      sorted.map(key => coins(key)),
+      "sopra ogni pila le sue monete: gli euro ogni 100 di debito"
+    );
+    assert.ok(
+      piles.every(pile => normalizeText(pile.name).length > 0),
+      "sotto ogni pila il nome del gruppo"
+    );
     assert.equal(await card.locator(".bar-row:visible").count(), 0, "nessuna barra in vista: le righe stanno nei dettagli");
     // Nei dettagli: il totale e le sei righe con quota e importo, che si aprono.
     await card.locator(":scope > article > details.card-details > summary, :scope details.card-details > summary").first().click();

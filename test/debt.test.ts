@@ -27,7 +27,7 @@ import {
   debtStockTable,
   debtTexts,
   debtWidths,
-  HOLDER_SIDE_TILES
+  HOLDER_PILES
 } from "../src/site/debt-model.ts";
 import { debtShareNote } from "../src/site/chart-notes.ts";
 import { EN } from "../src/site/i18n/en.ts";
@@ -242,13 +242,11 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
     for (const name of ["debt-stock-value", "debt-holders-value", "debt-interest-value", "debt-history-value", "debt-interest-state"])
       assert.match(html, new RegExp(`data-lead="${name}">[^<]*\\d`), `${page}: ${name} già nell'HTML`);
     // «Il dato parla da sé» (13 dicembre 2026): una forma per domanda, nell'ordine delle domande: due
-    // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), una linea, tasselli in proporzione, una linea. Nessuna barra in vista nelle
-    // quattro domande (le righe dei detentori sono il dettaglio dei tasselli), nessuna avvertenza e
+    // barre sulla stessa scala (dal 14 dicembre, al posto dei due punti), una linea, pile di monete (dal 14 dicembre, al posto dei tasselli), una linea. Nessuna barra in vista nelle
+    // quattro domande (le righe dei detentori sono il dettaglio delle pile), nessuna avvertenza e
     // nessuna didascalia sotto i disegni: quello che serve sta nel disegno, il resto nei dettagli.
     const thread = html.slice(html.indexOf('id="quanto-debito"'), html.indexOf('id="debt-more"'));
-    const forms = ['class="scale-bars is-pair"', 'id="debt-history-ratio"', 'class="treemap is-rows"', 'id="debt-interest-pa"'].map(mark =>
-      thread.indexOf(mark)
-    );
+    const forms = ['class="scale-bars is-pair"', 'id="debt-history-ratio"', 'class="coin-stacks"', 'id="debt-interest-pa"'].map(mark => thread.indexOf(mark));
     assert.ok(!forms.includes(-1), `${page}: ${JSON.stringify(forms)}`);
     assert.deepEqual(
       forms,
@@ -273,11 +271,12 @@ void test("la pagina del debito apre con la risposta e quattro domande che si se
     );
     assert.equal(thread.split(" data-reveal ").length - 1, 4, `${page}: quattro disegni con data-reveal`);
     assert.match(thread, /<b data-lead="debt-ratio-gap-value">[^<]*\d[^<]*<\/b>/, `${page}: la distanza dall'UE ha la sua cifra sotto la barra dell'Italia`);
-    // Sopra i tasselli si dice che cosa è il riquadro, senza un secondo totale: quello della composizione
-    // è di un'altra pubblicazione Eurostat e in vista sembrava un altro debito (resta nei dettagli).
-    assert.match(thread, /class="treemap-total">[^<\d]+<\/p>/, `${page}: il riquadro intero è detto tutto il debito, senza cifra`);
-    assert.match(thread, /data-lead="debt-tile-side-1-value">[\d.,]+%</, `${page}: i tasselli portano le parti del totale`);
-    assert.doesNotMatch(thread, /debt-tile-lead-value/, `${page}: la parte del tassello più grande è la risposta della scheda, detta una volta`);
+    // Le pile portano le parti del totale come euro ogni 100 di debito, senza un secondo totale: quello
+    // della composizione è di un'altra pubblicazione Eurostat e in vista sembrava un altro debito.
+    assert.equal(thread.split('class="coin-pile"').length - 1, HOLDER_PILES, `${page}: sei pile di monete`);
+    assert.match(thread, /data-lead="debt-pile-2-value">(?:[\d.,]+\u00a0€|€[\d.,]+)</, `${page}: sopra ogni pila le sue monete, in euro ogni 100`);
+    assert.match(thread, /data-lead-height="debt-pile-1" style="height:calc\([\d.]+ \* var\(--coin\)\)"/, `${page}: una pila è alta quante monete ha`);
+    assert.doesNotMatch(thread, /treemap/, `${page}: nessun riquadro a fasce`);
     // Le righe dei detentori, con chi fa parte di ogni gruppo, restano nei dettagli della terza domanda.
     const holders = thread.slice(thread.indexOf('id="chi-lo-detiene"'), thread.indexOf('id="interessi"'));
     assert.ok(holders.indexOf('class="bar-rows answer-bars"') > holders.indexOf('<details class="card-details">'), `${page}: le righe stanno nei dettagli`);
@@ -380,48 +379,51 @@ void test("la pagina del debito: stesso anno per Italia e UE-27, quote dei deten
     assert.match(holders.caption, /provvisori/, "il dato provvisorio è detto nei dettagli");
     assert.match(holders.note, /possono ancora cambiare/, "e accanto alla risposta, in parole di tutti i giorni");
   }
-  // I tasselli: ogni gruppo ha il suo, nessun importo perso o contato due volte, e la risposta è la
-  // parte del più grande sul totale ufficiale della composizione (calcolo dichiarato accanto alla cifra).
-  const tiles = holders.tiles;
-  const top = must(tiles.lead.keys[0], "gruppo più grande");
-  assert.equal(tiles.lead.keys.length, 1);
-  assert.equal(tiles.side.length, HOLDER_SIDE_TILES, "cinque tasselli in colonna");
+  // Le pile: ogni gruppo ha la sua, nessun importo perso o contato due volte, e la risposta è la parte
+  // del più grande sul totale ufficiale della composizione (calcolo dichiarato accanto alla cifra).
+  const piles = holders.piles;
+  const lead = must(piles[0], "pila più grande");
+  const top = must(lead.keys[0], "gruppo più grande");
+  assert.equal(piles.length, HOLDER_PILES, "sei pile");
   assert.ok(
-    tiles.side.every(tile => tile.keys.length === 1),
+    piles.every(pile => pile.keys.length === 1),
     "nessun gruppo sommato con un altro"
   );
   assert.ok(
-    closeEnough(holders.total, tiles.lead.value + tiles.side.reduce((sum, tile) => sum + tile.value, 0)),
-    "i tasselli coprono il totale della composizione"
+    closeEnough(
+      holders.total,
+      piles.reduce((sum, pile) => sum + pile.value, 0)
+    ),
+    "le pile coprono il totale della composizione"
   );
-  assert.equal(holders.value, `${formatters.decimal.format((row[top] / holders.total) * 100)}%`);
-  assert.match(holders.note, /^Percentuali calcolate da questo sito sugli importi Eurostat\./);
-  // Il tassello più grande sta sopra, alto quanto la sua parte; gli altri si dividono quello che resta.
-  const { "debt-tile-lead": leadHeight, ...sideHeights } = must(debtHeights(t, formatters, data), "altezze");
-  assert.ok(Math.abs(parseFloat(must(leadHeight, "altezza del più grande")) - (tiles.lead.value / tiles.base) * 100) < 0.06);
-  const column = Object.values(sideHeights).reduce((sum, height) => sum + parseFloat(height), 0);
-  assert.ok(Math.abs(column - 100) < 0.6, `la colonna dei tasselli è alta quanto il riquadro: ${String(column)}`);
+  assert.equal(holders.value, `${formatters.decimal.format((row[top] / holders.total) * 100)}\u00a0€`);
+  assert.match(holders.note, /^ogni 100\u00a0euro di debito\. Calcolo di questo sito sugli importi Eurostat\./);
+  // Una pila è alta quante monete ha, e le monete di tutte le pile sono 100: lo spessore di una moneta
+  // lo decide il foglio di stile, uguale per tutte.
+  const heights = must(debtHeights(t, formatters, data), "altezze");
+  const coins = piles.map((pile, index) => {
+    const height = must(/^calc\(([\d.]+) \* var\(--coin\)\)$/.exec(must(heights[`debt-pile-${String(index + 1)}`], "altezza"))?.[1], "monete della pila");
+    assert.ok(Math.abs(Number(height) - (pile.value / holders.total) * 100) < 0.006, "le monete sono la parte su 100 del totale");
+    return Number(height);
+  });
+  assert.ok(Math.abs(coins.reduce((sum, count) => sum + count, 0) - 100) < 0.05, `cento monete in tutto: ${coins.join(" + ")}`);
   const classes = must(debtClasses(t, formatters, data), "classi");
   const texts3 = must(debtTexts(t, formatters, "it", data), "scritte");
-  tiles.side.forEach((tile, index) => {
-    const share = (tile.value / (tiles.base - tiles.lead.value)) * 100;
+  piles.forEach((pile, index) => {
     assert.equal(
-      classes[`debt-tile-side-${String(index + 1)}`],
-      share >= 10 ? "treemap-tile" : "treemap-tile is-unnamed",
-      "un tassello troppo basso lascia il nome alla riga sotto"
+      classes[`debt-pile-${String(index + 1)}`],
+      index === 0 ? "coin-stack is-answer" : "coin-stack",
+      "solo la pila più grande ha il colore della risposta"
     );
-  });
-  // Ogni tassello porta la sua parte del totale ufficiale, la stessa della riga nei dettagli.
-  tiles.side.forEach((tile, index) => {
-    assert.equal(texts3[`debt-tile-side-${String(index + 1)}-value`], `${formatters.decimal.format((tile.value / holders.total) * 100)}%`);
+    // Sopra ogni pila la sua parte del totale ufficiale, la stessa della riga nei dettagli.
+    assert.equal(texts3[`debt-pile-${String(index + 1)}-value`], `${formatters.decimal.format((pile.value / holders.total) * 100)}\u00a0€`);
+    assert.ok(must(texts3[`debt-pile-${String(index + 1)}-name`], "nome della pila").length > 0);
   });
   assert.doesNotMatch(
     [holders.label, holders.value, holders.note].join(" "),
     new RegExp(formatters.decimal.format(holders.total / 1e9).replace(".", "\\.")),
     "il totale della composizione non è in vista accanto al debito della prima frase"
   );
-  const thin = tiles.side.filter(tile => (tile.value / (tiles.base - tiles.lead.value)) * 100 < 10);
-  if (thin.length === 1) assert.ok(must(texts3["debt-tile-key"], "nome sotto la colonna").length > 0, "il tassello senza nome è nominato sotto la colonna");
 
   const interest = must(debtInterest(t, formatters, data), "domanda 4");
   assert.equal(interest.value, compactMoney(t, formatters, must(data.debt.interest.at(-1), "ultimo anno").euro));

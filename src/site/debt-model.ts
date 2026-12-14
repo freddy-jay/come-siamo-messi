@@ -10,23 +10,14 @@
 // solo Stato centrale, non un pagamento. Le due cifre degli interessi non si sottraggono.
 
 import { hasUnavailableDeepDetails, SPENDING_GROUPS } from "./budget-items.ts";
-import { barWidths, dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { debtShareNote } from "./chart-notes.ts";
 import { defaultEuropeChoice } from "./europe-lead.ts";
 import { observation } from "./europe-model.ts";
 import { decodeEuropeSnapshot } from "./europe-wire.ts";
-import {
-  compactMoney,
-  DEBT_HOLDER_KEYS,
-  debtHolderShort,
-  debtLead,
-  longBillions,
-  type DebtHolderKey,
-  type LeadLanguage,
-  type MoneyFormatters
-} from "./leads.ts";
+import { compactMoney, DEBT_HOLDER_KEYS, debtHolderShort, debtLead, type DebtHolderKey, type LeadLanguage, type MoneyFormatters } from "./leads.ts";
+import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
 import { pairBarsClass } from "./scale-bars.ts";
-import { rowNamed, sideShare, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
 import type { DebtSnapshot, EuropeDebtSnapshot, StateAccountSnapshot, Translate } from "./types.ts";
 
 export interface DebtPageData {
@@ -138,8 +129,8 @@ export function debtStockTable(t: Translate, formatters: MoneyFormatters, data: 
 
 // Domanda 3, «Chi detiene il debito?»: i sei gruppi di detentori di Eurostat nell'ultimo anno, dal più
 // grande, con la quota sul totale ufficiale della stessa pubblicazione e l'importo.
-// I tasselli della colonna: con sei gruppi ognuno ha il suo, e nessuno è sommato con un altro.
-export const HOLDER_SIDE_TILES = 5;
+// Le pile del disegno: con sei gruppi ognuno ha la sua, e nessuno è sommato con un altro.
+export const HOLDER_PILES = 6;
 
 export interface DebtHolders {
   readonly total: number;
@@ -148,8 +139,8 @@ export interface DebtHolders {
   readonly note: string;
   readonly caption: string;
   readonly bars: readonly DebtBar[];
-  // Il disegno: tasselli in proporzione (src/site/treemap.ts). Le righe sono il dettaglio.
-  readonly tiles: TreemapTiles<DebtHolderKey>;
+  // Il disegno: pile di monete, 100 in tutto (src/site/coin-piles.ts). Le righe sono il dettaglio.
+  readonly piles: readonly CoinPile<DebtHolderKey>[];
 }
 
 function holderAbout(t: Translate, key: DebtHolderKey): string {
@@ -191,22 +182,22 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
   );
   const share = (key: DebtHolderKey): string => percent(formatters, (row[key] / total) * 100);
   const provisional = Object.values(row.flags ?? {}).includes("p");
-  const tiles = treemapTiles(
+  const piles = coinPiles(
     keys.map(key => ({ key, value: row[key] })),
     total,
-    HOLDER_SIDE_TILES
+    HOLDER_PILES
   );
-  if (tiles === null) return null;
-  // I tasselli portano le parti del totale, non gli importi: il totale della composizione è di una
-  // pubblicazione Eurostat distinta dalla serie del debito e in vista sembrava un secondo debito
-  // (letture alla cieca del 13 dicembre 2026). Importi, totale e la frase sulle due pubblicazioni
-  // stanno nei dettagli, riga per riga.
-  const division = t`Percentuali calcolate da questo sito sugli importi Eurostat.`;
+  if (piles === null) return null;
+  // Le pile portano le parti del totale, dette come euro ogni 100 di debito, non gli importi: il totale
+  // della composizione è di una pubblicazione Eurostat distinta dalla serie del debito e in vista
+  // sembrava un secondo debito (letture alla cieca del 13 dicembre 2026). Importi, totale, la frase
+  // sulle due pubblicazioni e «calcolo del portale» stanno nei dettagli, riga per riga.
+  const unit = t`ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.`;
   return {
     total,
     label: t`${debtHolderShort(t, top)}: la parte più grande del debito, fine ${row.year}`,
-    value: share(top),
-    note: provisional ? `${division} ${t`Dati che possono ancora cambiare.`}` : division,
+    value: euros(t, formatters, (row[top] / total) * 100),
+    note: provisional ? `${unit} ${t`Dati che possono ancora cambiare.`}` : unit,
     caption:
       (provisional
         ? t`Quote sul totale ufficiale della composizione: calcolo del portale. Dati ${row.year} provvisori (Eurostat).`
@@ -219,15 +210,15 @@ export function debtHolders(t: Translate, formatters: MoneyFormatters, data: Deb
       offset: geometry[index + 1]?.offset ?? 0,
       about: holderAbout(t, key)
     })),
-    tiles
+    piles
   };
 }
 
-// Il nome su un tassello: il gruppo, o «Altri detentori» se più gruppi sono sommati (con sei gruppi e
-// cinque tasselli in colonna non succede: resta per uno snapshot con più voci).
-function tileName(t: Translate, tile: TreemapTile<DebtHolderKey>): string {
-  const [only] = tile.keys;
-  return only !== undefined && tile.keys.length === 1 ? debtHolderShort(t, only) : t`Altri detentori`;
+// Il nome sotto una pila: il gruppo, o «Altri detentori» se più gruppi sono sommati (con sei gruppi e
+// sei pile non succede: resta per uno snapshot con più voci).
+function pileName(t: Translate, pile: CoinPile<DebtHolderKey>): string {
+  const [only] = pile.keys;
+  return only !== undefined && pile.keys.length === 1 ? debtHolderShort(t, only) : t`Altri detentori`;
 }
 
 // Domanda 4, «Quanto costano gli interessi?»: gli interessi passivi di tutta la PA (Eurostat, D.41,
@@ -424,20 +415,6 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
   const education = debtEducationComparison(t, formatters, data.account);
   if (lead === null || stock === null || history === null || holders === null) return null;
   if (interest === null || instruments === null || maturity === null) return null;
-  // La parte del totale di un tassello, come la risposta della scheda: un decimale.
-  const tileShare = (value: number): string => percent(formatters, (value / holders.total) * 100);
-  // Le fasce stanno una sotto l'altra: il nome sta nella fascia se è alta almeno un decimo del riquadro.
-  const key = treemapKey(
-    t,
-    holders.tiles,
-    {
-      name: tile => tileName(t, tile),
-      money: tileShare,
-      longMoney: value => longBillions(t, formatters, value),
-      bare: value => formatters.decimal.format(value / 1_000_000_000)
-    },
-    rowNamed
-  );
   const texts: Record<string, string> = {
     // Il confronto con l'UE entra nella frase solo se è dello stesso anno del debito in euro.
     debt: stock.year === data.debt.stock.at(-1)?.year ? `${lead} ${stock.union}` : lead,
@@ -464,11 +441,6 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
     "debt-holders-value": holders.value,
     "debt-holders-note": holders.note,
     "debt-holders-caption": holders.caption,
-    "debt-tile-lead-name": tileName(t, holders.tiles.lead),
-    // Il tassello più grande porta solo il nome: la sua parte è la risposta della scheda, scritta sopra
-    // nello stesso colore, e una cifra si dice una volta.
-    "debt-tile-key": key.text,
-    "debt-tile-key-value": key.value,
     "debt-interest-label": interest.label,
     "debt-interest-value": interest.value,
     "debt-interest-note": interest.note,
@@ -481,10 +453,11 @@ export function debtTexts(t: Translate, formatters: MoneyFormatters, _lang: Lead
     "debt-maturity-title": maturity.title,
     "debt-maturity-caption": maturity.caption
   };
-  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
-    const tile = holders.tiles.side[index];
-    texts[`debt-tile-side-${String(index + 1)}-name`] = tile === undefined ? "" : tileName(t, tile);
-    texts[`debt-tile-side-${String(index + 1)}-value`] = tile === undefined ? "" : tileShare(tile.value);
+  // Sopra ogni pila le sue monete, con un decimale come la risposta della scheda; sotto, il nome.
+  for (let index = 0; index < HOLDER_PILES; index += 1) {
+    const pile = holders.piles[index];
+    texts[`debt-pile-${String(index + 1)}-name`] = pile === undefined ? "" : pileName(t, pile);
+    texts[`debt-pile-${String(index + 1)}-value`] = pile === undefined ? "" : euros(t, formatters, pile.coins);
   }
   writeBars(texts, "debt-holder", holders.bars);
   writeBars(texts, "debt-instrument", instruments.bars);
@@ -520,31 +493,25 @@ export function debtWidths(t: Translate, formatters: MoneyFormatters, data: Debt
   return widths;
 }
 
-// Le altezze dei tasselli della colonna, per nome di data-lead-height: la parte di ciascuno di quello
-// che resta dopo il tassello più grande. Un tassello che non c'è vale zero ed è nascosto dalla classe.
+// Le altezze delle pile, per nome di data-lead-height: le monete di ciascuna per lo spessore di una
+// moneta. Una pila che non c'è vale zero ed è nascosta dalla classe.
 export function debtHeights(t: Translate, formatters: MoneyFormatters, data: DebtPageData): Readonly<Record<string, string>> | null {
   const holders = debtHolders(t, formatters, data.debt);
   if (holders === null) return null;
-  // Il tassello più grande sta sopra ed è alto quanto la sua parte della base; gli altri prendono il resto.
-  const heights: Record<string, string> = { "debt-tile-lead": widthStyle(barWidths([holders.tiles.lead.value], holders.tiles.base)[0] ?? 0) };
-  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
-    const tile = holders.tiles.side[index];
-    heights[`debt-tile-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(holders.tiles, tile)], 100)[0] ?? 0));
-  }
+  const heights: Record<string, string> = {};
+  for (let index = 0; index < HOLDER_PILES; index += 1) heights[`debt-pile-${String(index + 1)}`] = pileHeight(holders.piles[index]?.coins ?? 0);
   return heights;
 }
 
-// Le classi dei tasselli della colonna, per nome di data-lead-class: nascosti se non ci sono, senza
-// nome dentro se sono troppo bassi per contenerlo.
+// Le classi per nome di data-lead-class: le due barre dell'apertura e le pile, la prima nel colore
+// della risposta, nascoste se non ci sono.
 export function debtClasses(t: Translate, formatters: MoneyFormatters, data: DebtPageData): Readonly<Record<string, string>> | null {
   const stock = debtStock(t, formatters, data);
   const holders = debtHolders(t, formatters, data.debt);
   if (stock === null || holders === null) return null;
   const classes: Record<string, string> = { "debt-ratio-strip": pairBarsClass(stock.italy, stock.eu) };
-  for (let index = 0; index < HOLDER_SIDE_TILES; index += 1) {
-    const tile = holders.tiles.side[index];
-    classes[`debt-tile-side-${String(index + 1)}`] =
-      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${rowNamed(holders.tiles, tile) ? "" : " is-unnamed"}`;
-  }
+  for (let index = 0; index < HOLDER_PILES; index += 1)
+    classes[`debt-pile-${String(index + 1)}`] =
+      holders.piles[index] === undefined ? "coin-stack is-missing-row" : `coin-stack${index === 0 ? " is-answer" : ""}`;
   return classes;
 }

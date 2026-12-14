@@ -18,6 +18,7 @@ import {
   latestCommon,
   rateSeries
 } from "../src/site/labour-model.ts";
+import { PEOPLE_PER_ROW } from "../src/site/people-rows.ts";
 import { must } from "../src/site/errors.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
@@ -191,22 +192,16 @@ void test("Domanda 4: occupate, in cerca e inattive su 100 persone, sulla stessa
   const one = (value: number): string => value.toFixed(1).replace(".", ",");
   assert.equal(texts["labour-groups-value"], one(notWorking));
   assert.equal(texts["labour-groups-note"], `Sono ${one(mix.inactive)} inattive più ${one(mix.looking)} disoccupate.`, "da dove viene la cifra");
-  // I tre tasselli: alti quanto la quota su 100, chi lavora in grigio e chi non lavora nel colore della
-  // risposta; quello troppo basso per il nome lo ha scritto sotto la colonna.
+  // I tre gruppi di figure: tante figure quante sono le persone su 100 arrotondate all'unità, venti per
+  // riga. Le righe piene sono un'altezza, l'ultima riga una larghezza.
   const heights = must(labourHeights(data), "altezze");
-  const classes = must(labourClasses(data), "classi");
-  assert.deepEqual(heights, {
-    "labour-tile-employed": `${String(mix.employed)}%`,
-    "labour-tile-inactive": `${String(mix.inactive)}%`,
-    "labour-tile-looking": `${String(mix.looking)}%`
-  });
-  assert.equal(classes["labour-tile-employed"], "treemap-tile");
-  assert.equal(classes["labour-tile-inactive"], "treemap-tile is-answer");
-  assert.equal(classes["labour-tile-looking"], mix.looking < 10 ? "treemap-tile is-answer is-unnamed" : "treemap-tile is-answer");
-  if (mix.looking < 10) {
-    assert.equal(texts["labour-groups-key"], "In fondo: Disoccupate (cercano lavoro)");
-    assert.equal(texts["labour-groups-key-value"], one(mix.looking));
+  const crowdWidths = must(labourWidths(data), "larghezze");
+  for (const group of ["employed", "inactive", "looking"] as const) {
+    const count = Math.round(mix[group]);
+    assert.equal(heights[`labour-crowd-${group}`], `calc(${String(Math.floor(count / PEOPLE_PER_ROW))} * var(--person-row))`, group);
+    assert.equal(crowdWidths[`labour-crowd-${group}`], `${String(((count % PEOPLE_PER_ROW) * 100) / PEOPLE_PER_ROW)}%`, group);
   }
+  assert.equal(Object.keys(heights).length, 3, "tre gruppi, nessun altro");
   const tables = must(labourTables(italian, "it-IT", data), "tabelle");
   assert.equal(tables.groups.rows.length, 4, "occupate, in cerca, inattive e il totale");
   assert.deepEqual(tables.groups.rows.at(-1), ["Totale", "100,0", "100,0"]);
@@ -252,10 +247,13 @@ void test("la pagina /lavoro apre con la risposta e ha le quattro domande in ord
     assert.ok(!order.includes(-1) && order.every((at, index) => index === 0 || at > (order[index - 1] ?? 0)), `${page}: domande in ordine`);
     assert.equal((html.match(/analysis-card-dark/g) ?? []).length, 0, `${page}: nessuna scheda scura`);
     // Una forma per domanda, in quest'ordine, e nessuna riga a barre.
-    const forms = ['class="scale-bars is-share is-pair', 'id="labour-total-chart"', 'class="dot-strip has-gap-row', 'class="treemap is-rows"'].map(mark =>
+    const forms = ['class="scale-bars is-share is-pair', 'id="labour-total-chart"', 'class="dot-strip has-gap-row', 'class="crowd-groups is-wide"'].map(mark =>
       main.indexOf(mark)
     );
-    assert.ok(!forms.includes(-1) && forms.every((at, index) => index === 0 || at > (forms[index - 1] ?? 0)), `${page}: due barre, linea, punti, tasselli`);
+    assert.ok(
+      !forms.includes(-1) && forms.every((at, index) => index === 0 || at > (forms[index - 1] ?? 0)),
+      `${page}: due barre, linea, punti, persone a gruppi`
+    );
     assert.equal((main.match(/class="stage-echart/g) ?? []).length, 1, `${page}: un solo grafico a linee`);
     assert.equal((main.match(/class="dot-strip has-gap-row/g) ?? []).length, 2, `${page}: una striscia per le donne e una per gli uomini`);
     assert.doesNotMatch(main, /class="bar-rows|card-callout|class="card-caption"/, `${page}: niente barre, callout o didascalie sotto i disegni`);

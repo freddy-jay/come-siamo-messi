@@ -43,10 +43,12 @@ import {
   SITE_PAGES,
   blockSnapshot,
   check,
+  crowdGroupsShape,
   firstScreen,
   horizontalOverflow,
   normalizeText,
   openAllDetails,
+  scaleBarRows,
   scrollToTop,
   settle,
   startE2E,
@@ -54,6 +56,7 @@ import {
   type Lang,
   type Theme
 } from "./harness.ts";
+import { PEOPLE_PER_ROW } from "../../src/site/people-rows.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 import { sourceSnapshots } from "../../scripts/build-sources.ts";
 import { SOURCE_PAGES, sourceRows, sourcesLead } from "../../src/site/sources-model.ts";
@@ -473,7 +476,7 @@ for (const lang of LANGS_BOTH) {
 check(
   run,
   "RED-24",
-  "domanda 1: 100 contribuenti divisi in cinque fasce in proporzione, i conteggi non assegnabili e i nomi ufficiali nei dettagli",
+  "domanda 1: 100 contribuenti in cinque gruppi di figure, una per contribuente, i conteggi non assegnabili e i nomi ufficiali nei dettagli",
   async ({ open }) => {
     const page = await open(INCOME, { width: 390, height: 844 });
     const card = page.locator("#apertura");
@@ -481,35 +484,35 @@ check(
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-share-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-share-label"));
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
-    assert.match(plain(await card.locator(".treemap-total").innerText()), /^Il riquadro intero sono 100 contribuenti\./);
-    const tiles = card.locator(".treemap.is-rows .treemap-tile");
-    assert.equal(await tiles.count(), figures.rows.length);
+    assert.equal(plain(await card.locator(".unit-key").innerText()), "Una figura: un contribuente su 100.");
+    assert.equal(await card.locator(".treemap").count(), 0, "nessun riquadro a fasce");
+    // Cinque gruppi, dal reddito più basso: ognuno con la sua cifra, la fascia a parole e tante figure
+    // quanti sono i suoi conteggi pubblicati su 100 del totale ufficiale, arrotondati all'unità. Niente
+    // viene riscalato; la prima fascia è la risposta.
+    await card.locator(".crowd-groups").scrollIntoViewIfNeeded();
+    await settle(page);
+    const groups = await crowdGroupsShape(card.locator(".crowd-groups"), PEOPLE_PER_ROW);
+    assert.equal(groups.length, figures.rows.length);
     assert.deepEqual(
-      (await tiles.locator(".treemap-name").allTextContents()).map(plain),
+      groups.map(group => plain(group.words)),
       figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-name`))
     );
     assert.deepEqual(
-      (await tiles.locator(".treemap-figure").allTextContents()).map(plain),
+      groups.map(group => plain(group.figure)),
       figures.rows.map((_, index) => redText("it", `inc-band-${String(index + 1)}-value`))
     );
-    assert.equal(await card.locator(".treemap-tile.is-answer").count(), 1);
-    assert.equal(await card.locator(".treemap-tile:first-child.is-answer").count(), 1, "la prima fascia è la risposta");
-    // Ogni fascia è alta quanto i suoi conteggi pubblicati sul totale ufficiale: niente viene riscalato.
-    await card.locator(".treemap").scrollIntoViewIfNeeded();
-    await settle(page);
-    const heights = await card.locator(".treemap").evaluate(box => {
-      const whole = box.getBoundingClientRect().height;
-      return [...box.querySelectorAll(".treemap-tile")].map(tile => tile.getBoundingClientRect().height / whole);
-    });
+    assert.deepEqual(
+      groups.map(group => group.answer),
+      figures.rows.map((_, index) => index === 0),
+      "la prima fascia è la risposta"
+    );
     for (const [index, row] of figures.rows.entries()) {
-      const share = (row.known / income.total) * 100;
-      assert.ok(Math.abs(must(heights[index], "altezza") * 100 - share) < 1.2, `fascia ${String(index + 1)}: ${String(heights[index])} per ${String(share)}`);
-      // Una fascia troppo bassa per il suo nome lo ha nella riga sotto il disegno, con la sua cifra.
-      const unnamed = await tiles.nth(index).evaluate(tile => tile.classList.contains("is-unnamed"));
-      assert.equal(unnamed, share < 10, `fascia ${String(index + 1)}`);
-      if (unnamed) assert.ok(plain(await card.locator(".treemap-key").innerText()).includes(redText("it", `inc-band-${String(index + 1)}-value`)));
+      const people = Math.round((row.known / income.total) * 100);
+      assert.ok(
+        Math.abs(must(groups[index], "gruppo").people - people) < 0.05,
+        `gruppo ${String(index + 1)}: ${String(groups[index]?.people)} figure per ${String(people)}`
+      );
     }
-    assert.equal(plain(await card.locator(".treemap-key").innerText()), redText("it", "inc-bands-key"));
     // Nei dettagli: chi sono i contribuenti, i conteggi che non si possono assegnare, i nomi ufficiali.
     const unallocated = card.locator('[data-lead="inc-unallocated-note"]');
     assert.equal(await isShown(unallocated), false, "i limiti stanno nei dettagli");
@@ -535,7 +538,7 @@ check(
 check(
   run,
   "RED-25",
-  "domanda 2: per ogni età 100 quadratini, pieni quelli che hanno dichiarato più di 20.000 euro; soglie e medie nei dettagli",
+  "domanda 2: per ogni età una barra su una scala da 0 a 100, lunga quanti hanno dichiarato più di 20.000 euro; soglie e medie nei dettagli",
   async ({ open }) => {
     const page = await open(INCOME, { width: 390, height: 844 });
     const card = page.locator("#eta");
@@ -544,45 +547,29 @@ check(
     assert.equal(plain(await card.locator(".playground-answer b").innerText()), redText("it", "inc-age-value"));
     assert.equal(plain(await card.locator(".playground-answer span").innerText()), redText("it", "inc-age-label"));
     assert.equal(await card.locator(".bar-row, .card-callout, .card-caption").count(), 0, "nessuna fila di barre, nessun richiamo, nessuna didascalia");
-    assert.equal(
-      plain(await card.locator(".unit-key").innerText()),
-      "100 quadratini: 100 contribuenti di quell’età. Quelli pieni: chi ha dichiarato più di 20.000 €."
-    );
-    const blocks = card.locator(".unit-block");
-    assert.equal(await blocks.count(), shares.length);
+    assert.equal(await card.locator(".unit-grid, .unit-block").count(), 0, "nessun riquadro di quadratini");
+    // Una barra per età, tutte sulla stessa scala da 0 a 100 detta sotto: lunga quanti contribuenti di
+    // quell'età su 100 hanno dichiarato più della soglia, conteggi pubblicati arrotondati all'unità.
+    const bars = await scaleBarRows(card);
+    assert.equal(bars.length, shares.length);
     assert.deepEqual(
-      (await blocks.locator(".unit-name").allInnerTexts()).map(plain),
+      bars.map(bar => plain(bar.name)),
       shares.map((_, index) => redText("it", `inc-age-${String(index + 1)}-name`))
     );
     assert.deepEqual(
-      (await blocks.locator(".unit-count").allInnerTexts()).map(plain),
+      bars.map(bar => plain(bar.value)),
       shares.map((_, index) => redText("it", `inc-age-${String(index + 1)}-value`))
     );
-    const grids = await card.locator(".unit-grid").evaluateAll(nodes =>
-      nodes.map(node => {
-        const grid = node.getBoundingClientRect();
-        const lines = [...node.querySelectorAll(".unit-row")].map(row => row.getBoundingClientRect());
-        const fills = [...node.querySelectorAll(".unit-fill")].map(fill => fill.getBoundingClientRect());
-        return {
-          places: lines.reduce((sum, row) => sum + Math.round((row.width / grid.width) * 25), 0),
-          filled: fills.reduce((sum, fill) => sum + Math.round((fill.width / grid.width) * 25), 0)
-        };
-      })
-    );
-    assert.ok(
-      grids.every(grid => grid.places === 100),
-      "ogni riquadro ha 100 quadrati"
-    );
     const expected = shares.map(row => Math.round(row.known));
-    assert.deepEqual(
-      grids.map(grid => grid.filled),
-      expected,
-      "i quadrati pieni sono i conteggi pubblicati su 100, arrotondati all'unità"
-    );
-    // Una sola età in primario: quella con più quadrati pieni, ed è la cifra grande della scheda.
-    assert.equal(await card.locator(".unit-block.is-answer").count(), 1);
+    bars.forEach((bar, index) => {
+      assert.ok(Math.abs(bar.fill - must(expected[index], "quota")) < 0.6, `${bar.name}: barra al ${String(bar.fill)}%, attesa ${String(expected[index])}%`);
+    });
+    assert.deepEqual((await card.locator(".bar-scale > span").allInnerTexts()).map(plain), ["0", "50", "100"], "la scala è scritta sotto le barre");
+    assert.match(plain(await card.locator(".chart-axis-title").innerText()), /ogni 100 della stessa età$/);
+    // Una sola età in primario: quella con la barra più lunga, ed è la cifra grande della scheda.
+    assert.equal(bars.filter(bar => bar.answer).length, 1);
     const best = expected.indexOf(Math.max(...expected));
-    assert.equal(await blocks.nth(best).evaluate(node => node.classList.contains("is-answer")), true);
+    assert.equal(must(bars[best], "età della risposta").answer, true);
     assert.equal(redText("it", "inc-age-value"), String(expected[best]));
     // Soglie (classi possibili, mai importi interpolati) e medie stanno nei dettagli.
     assert.equal(await isShown(card.locator('[data-lead="inc-age-means"]')), false);

@@ -20,9 +20,12 @@ import type { ComeVaSnapshot, Government, PensionsSnapshot, Translate } from "..
 import {
   LANGS,
   THEMES,
+  assertCoinPiles,
   assertPairBars,
   assertRankColumns,
   check,
+  coinPilesShape,
+  crowdGroupsShape,
   firstScreen,
   horizontalOverflow,
   openAllDetails,
@@ -32,6 +35,7 @@ import {
   signedColumnsShape,
   startE2E
 } from "./harness.ts";
+import { PEOPLE_PER_ROW } from "../../src/site/people-rows.ts";
 import type { Lang } from "./harness.ts";
 import { E2EError, PROJECT_ROOT } from "./services.ts";
 
@@ -335,7 +339,7 @@ check(
 check(
   run,
   "PEN-38",
-  "/pensioni: domanda 3, le categorie pubblicate come tasselli in proporzione sotto il totale, i mancanti e gli importi completi nei dettagli",
+  "/pensioni: domanda 3, le categorie pubblicate come pile di monete, 100 in tutto, i mancanti e gli importi completi nei dettagli",
   async ({ open }) => {
     const page = await open(PEN_PATH, { width: 1280, height: 900 });
     const card = page.locator("#composizione");
@@ -343,69 +347,41 @@ check(
     const parts = SPENDING_CATEGORIES.flatMap(key => (row[key] === null ? [] : [row[key]])).sort((left, right) => right - left);
     const covered = parts.reduce<number>((sum, value) => sum + value, 0);
     const lead = must(parts[0], "la categoria più grande");
-    const money = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} mld €`;
-    assert.equal(norm(await card.locator(".playground-answer b").innerText()), `${FORMATS.it.one.format((lead / row.total) * 100)}%`);
-    assert.equal(norm(await card.locator(".playground-answer small").innerText()), penText("it", "pens-mix-note"));
+    const coins = (value: number): string => `${FORMATS.it.one.format((value / row.total) * 100)} €`;
+    assert.equal(norm(await card.locator(".playground-answer b").innerText()), coins(lead));
+    assert.equal(norm(await card.locator(".playground-answer small").innerText()), norm(penText("it", "pens-mix-note")));
     assert.ok(
-      penText("it", "pens-mix-note").startsWith(
-        `Percentuale calcolata da questo sito: ${FORMATS.it.one.format(lead / 1e9)} miliardi di euro su ${FORMATS.it.one.format(row.total / 1e9)}.`
+      norm(penText("it", "pens-mix-note")).startsWith(
+        `ogni 100 euro di pensioni. Calcolo di questo sito: ${FORMATS.it.one.format(lead / 1e9)} miliardi di euro su ${FORMATS.it.one.format(row.total / 1e9)}.`
       ),
-      "i due importi, con l'unità per esteso, e la quota detta calcolo del sito"
+      "i due importi, con l'unità per esteso, e la cifra detta calcolo del sito"
     );
-    const longMoney = (value: number): string => `${FORMATS.it.one.format(value / 1e9)} miliardi di euro`;
-    assert.equal(
-      norm(await card.locator(".treemap-total").innerText()),
-      `Il riquadro intero è il totale: ${longMoney(row.total)} (mld €)`,
-      "sopra i tasselli: che cosa è il riquadro, il totale e la sigla dei tasselli piccoli"
-    );
-    assert.equal(await card.locator(".bar-row").count(), 0, "nessuna barra: tasselli");
-    // I tasselli che si vedono: nome e importo dello snapshot, il più grande in primario.
-    const tiles = card.locator(".treemap-tile:visible");
-    const shown = await tiles.evaluateAll(nodes =>
-      nodes.map(node => {
-        const box = node.getBoundingClientRect();
-        return {
-          name: node.querySelector(".treemap-name")?.textContent ?? "",
-          figure: (node.querySelector(".treemap-figure")?.textContent ?? "").replace(/\s+/g, " "),
-          area: box.width * box.height,
-          answer: node.classList.contains("is-answer")
-        };
-      })
-    );
-    assert.deepEqual(
-      shown.map(tile => tile.name),
-      ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"],
-      "i tasselli dicono chi riceve la pensione, non la parola della fonte"
-    );
-    assert.deepEqual(
-      shown.map(tile => tile.answer),
-      [true, false, false, false, false],
-      "solo il tassello più grande in primario"
-    );
+    assert.equal(norm(await card.locator(".unit-key").innerText()), "Una moneta: 1 euro ogni 100 di pensioni.", "sopra le pile: che cosa vale una moneta");
+    assert.equal(await card.locator(".bar-row, .treemap").count(), 0, "nessuna barra e nessun riquadro: pile di monete");
+    // Le pile che si vedono: nome dello snapshot e monete, la più grande in primario, ognuna alta quante
+    // monete ha (la sua parte su 100 del totale).
     const values = [...parts.slice(0, 4), parts.slice(4).reduce((sum, value) => sum + value, 0)];
-    assert.deepEqual(
-      shown.map(tile => norm(tile.figure)),
-      values.map((value, index) => (index === 0 ? longMoney(value) : money(value))),
-      "il tassello più grande per esteso, gli altri con «mld €»"
+    const piles = await coinPilesShape(card.locator(".coin-stacks"));
+    assertCoinPiles(
+      piles,
+      values.map(value => (value / Math.max(row.total, covered)) * 100),
+      "PEN-38"
     );
-    // L'area di ogni tassello è la sua parte del totale (il riquadro intero): entro un punto.
-    const whole = await card.locator(".treemap").evaluate(node => node.getBoundingClientRect().width * node.getBoundingClientRect().height);
-    shown.forEach((tile, index) => {
-      const share = must(values[index], "importo") / row.total;
-      assert.ok(Math.abs(tile.area / whole - share) < 0.01, `${tile.name}: area ${(tile.area / whole).toFixed(3)}, quota ${share.toFixed(3)}`);
-    });
+    assert.deepEqual(
+      piles.map(pile => pile.name),
+      ["A chi ha raggiunto l’età della pensione", "Ai familiari di chi è morto", "A chi va in pensione prima dell’età", "Invalidità", "Altre pensioni"],
+      "le pile dicono chi riceve la pensione, non la parola della fonte"
+    );
+    assert.deepEqual(
+      piles.map(pile => norm(pile.figure)),
+      values.map(value => coins(value)),
+      "sopra ogni pila le sue monete: gli euro ogni 100 di pensioni"
+    );
     assert.doesNotMatch(
-      norm(await card.locator(".treemap").innerText()),
+      norm(await card.locator(".coin-stacks").innerText()),
       /\((?:OLD|SRV|AOLD|DIS|ERLM|ERRC|PART|p)\)|n\.d\./,
       "niente codici o abbreviazioni nel disegno"
     );
-    // Il tassello troppo basso per il suo nome lo porta scritto sotto, nella sua colonna, come un tassello.
-    assert.equal(norm(await card.locator(".treemap-key-label").innerText()), `Altre pensioni ${money(must(values[4], "le altre"))}`);
-    const key = await card.locator(".treemap-key-label").evaluate(node => {
-      const column = node.closest(".chart-panel")?.querySelector(".treemap-tile:not(.is-answer)")?.getBoundingClientRect();
-      return column === undefined ? null : node.getBoundingClientRect().left - column.left;
-    });
-    assert.ok(key !== null && key >= -4 && key < 24, `l'etichetta sta sotto la colonna dei tasselli piccoli: ${String(key)}`);
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
     assert.match(penText("it", "pens-mix-note"), /Dati che possono ancora cambiare\.$/, "la nota di Eurostat è detta in parole accanto alla cifra");
     assert.equal(covered, row.total, "i sei importi pubblicati riconciliano al totale; PART resta mancante");
@@ -484,20 +460,20 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
   assert.deepEqual(
     await states(),
     ["", "pending", "pending", "pending"],
-    "le prime barre sono in vista; linea, tasselli e barre dei paesi aspettano fuori dallo schermo"
+    "le prime barre sono in vista; linea, pile e barre dei paesi aspettano fuori dallo schermo"
   );
   assert.equal(await page.locator("#peso .scale-bars").isVisible(), true, "il primo disegno, in vista, non aspetta");
-  const hidden = await page.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath);
-  assert.notEqual(hidden, "none", "in attesa il tassello è ritagliato, non tolto dalla pagina");
+  const hidden = await page.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath);
+  assert.notEqual(hidden, "none", "in attesa la pila è ritagliata, non tolta dalla pagina");
   const before = await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height);
-  await page.locator(".treemap").scrollIntoViewIfNeeded();
-  await page.locator('.treemap[data-reveal="in"]').waitFor();
+  await page.locator(".coin-stacks").scrollIntoViewIfNeeded();
+  await page.locator('.coin-stacks[data-reveal="in"]').waitFor();
   await settle(page);
   assert.equal(await page.locator("#composizione").evaluate(node => node.getBoundingClientRect().height), before, "entrando, la scheda non cambia altezza");
   assert.match(
-    await page.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath),
-    /^inset\(0px(?: 0(?:px|%)){0,3}\)$/,
-    "finita l'entrata il tassello è intero"
+    await page.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath),
+    /^inset\((?:-12px|calc\(0% - 12px\)) 0(?:px|%)? 0(?:px|%)?(?: 0(?:px|%)?)?\)$/,
+    "finita l'entrata la pila è intera, con la moneta in cima"
   );
   await page.locator("#persone .scale-bars").scrollIntoViewIfNeeded();
   await page.locator('#persone .scale-bars[data-reveal="in"]').waitFor();
@@ -507,7 +483,7 @@ check(run, "PEN-43", "/pensioni: i disegni sotto il primo schermo entrano allo s
     ["", "", "", ""],
     "con «riduci movimento» nessun disegno aspetta"
   );
-  assert.equal(await calm.locator(".treemap-tile.is-answer").evaluate(node => getComputedStyle(node).clipPath), "none");
+  assert.equal(await calm.locator(".coin-stack.is-answer .coin-pile").evaluate(node => getComputedStyle(node).clipPath), "none");
   assert.equal(await calm.locator("#peso .scale-bar-gap").evaluate(node => getComputedStyle(node).animationName), "none");
 });
 
@@ -928,7 +904,7 @@ check(
 check(
   run,
   "LAV-21",
-  "domanda 4: chi lavora, inattive e disoccupate come tasselli alti quanto la loro quota su 100; la cifra è la somma di chi non lavora, detta; il limite sul tasso di disoccupazione nei dettagli",
+  "domanda 4: inattive, disoccupate e chi lavora come tre gruppi di figure, una per persona su 100; la cifra è la somma di chi non lavora, detta; il limite sul tasso di disoccupazione nei dettagli",
   async ({ open }) => {
     const page = await open(LAV_PATH, { width: 390, height: 844 });
     const card = page.locator("#chi-non-lavora");
@@ -940,30 +916,30 @@ check(
     assert.ok(Math.abs(employed + looking + inactive - 100) < 0.05 + 1e-9, "le tre quote fanno 100");
     assert.equal(await readText(card.locator(".playground-answer b")), one(round1(looking + inactive)));
     assert.equal(await readText(card.locator(".playground-answer small")), `Sono ${one(inactive)} inattive più ${one(looking)} disoccupate.`);
-    const tiles = card.locator(".treemap-tile");
+    assert.equal(norm(await card.locator(".unit-key").innerText()), "Una figura: una persona su 100.");
+    assert.equal(await card.locator(".treemap").count(), 0, "nessun riquadro a fasce");
+    // Tre gruppi: prima chi non lavora, nel colore della risposta, poi chi lavora. Ogni gruppo ha la sua
+    // cifra con un decimale e tante figure quante sono le sue persone su 100, arrotondate all'unità.
+    const groups = await crowdGroupsShape(card.locator(".crowd-groups"), PEOPLE_PER_ROW);
     assert.deepEqual(
-      (await tiles.locator(".treemap-name").allTextContents()).map(norm),
-      ["Lavorano", "Inattive (non cercano lavoro o non possono iniziare subito)", "Disoccupate (cercano lavoro)"],
-      "dall'alto: chi lavora, poi chi non lavora"
+      groups.map(group => norm(group.words)),
+      ["inattive (non cercano lavoro o non possono iniziare subito)", "disoccupate (cercano lavoro)", "lavorano"],
+      "dall'alto: chi non lavora, poi chi lavora"
     );
-    assert.deepEqual((await tiles.locator(".treemap-figure").allTextContents()).map(norm), [employed, inactive, looking].map(one));
-    // Ogni tassello è alto quanto la sua quota del riquadro; chi non lavora ha il colore della risposta.
-    const shape = await card.locator(".treemap").evaluate(node => {
-      const box = node.getBoundingClientRect();
-      return [...node.querySelectorAll(".treemap-tile")].map(tile => ({
-        share: (tile.getBoundingClientRect().height / box.height) * 100,
-        answer: tile.classList.contains("is-answer")
-      }));
-    });
-    [employed, inactive, looking].forEach((value, index) => {
-      assert.ok(Math.abs((shape[index]?.share ?? 0) - value) < 1.5, `tassello ${String(index + 1)} alto ${String(value)}% del riquadro`);
+    assert.deepEqual(
+      groups.map(group => norm(group.figure)),
+      [inactive, looking, employed].map(one)
+    );
+    [inactive, looking, employed].forEach((value, index) => {
+      assert.ok(
+        Math.abs((groups[index]?.people ?? -1) - Math.round(value)) < 0.05,
+        `gruppo ${String(index + 1)}: ${String(groups[index]?.people)} figure, attese ${String(Math.round(value))}`
+      );
     });
     assert.deepEqual(
-      shape.map(tile => tile.answer),
-      [false, true, true]
+      groups.map(group => group.answer),
+      [true, true, false]
     );
-    // Il tassello troppo basso per il suo nome lo ha scritto sotto la colonna, con la sua cifra.
-    if (looking < 10) assert.equal(norm(await card.locator(".treemap-key").innerText()), `In fondo: Disoccupate (cercano lavoro) ${one(looking)}`);
     assert.equal(await card.locator(".card-callout").count(), 0, "nessuna avvertenza sotto il disegno");
     const details = norm((await card.locator(".card-details-body").textContent()) ?? "");
     assert.match(details, /su tutte le persone fra 15 e 64 anni/);

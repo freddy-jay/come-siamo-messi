@@ -18,6 +18,7 @@ import {
   quantileSpan
 } from "../src/site/income-model.ts";
 import { countBounds, nationalBounds } from "../src/site/income-counts.ts";
+import { PEOPLE_PER_ROW } from "../src/site/people-rows.ts";
 import { EN } from "../src/site/i18n/en.ts";
 import { translator } from "../src/site/leads.ts";
 import { AMOUNT_COLUMN, parseIncomeCsv, parseAgeTotals, validateIncomeSnapshot, officialFinanceUrl, SOURCES } from "../scripts/sync-income.ts";
@@ -269,28 +270,30 @@ void test("le frasi, le altezze, le larghezze e le classi della pagina vengono d
   if (first.share[0].toFixed(1) === first.share[1].toFixed(1)) assert.equal(texts["inc-share-value"], share);
   for (const [key, value] of Object.entries(english)) assert.doesNotMatch(value, /\b(contribuenti|anni|classi|fascia|fasce|mediana|calcolo)\b/, key);
 
-  // Le fasce in proporzione: ogni fascia alta quanto i suoi conteggi pubblicati sul totale ufficiale,
-  // senza riscalare e senza assegnare le celle nascoste.
+  // I gruppi di figure: ogni fascia ha tante figure quanti sono i suoi conteggi pubblicati su 100 del
+  // totale ufficiale, arrotondati all'unità, venti per riga, senza riscalare e senza assegnare le celle
+  // nascoste. Le righe piene sono un'altezza, l'ultima riga una larghezza.
   const heights = must(incomeHeights(data), "altezze");
-  figures.rows.forEach((row, index) => {
-    const middle = (row.known / data.total) * 100;
-    assert.ok(Math.abs(parseFloat(must(heights[`inc-tile-${String(index + 1)}`], "altezza")) - middle) < 0.11, `fascia ${String(index + 1)}`);
-  });
-  for (const value of Object.values(heights)) assert.match(value, /^\d+(\.\d)?%$/);
-  assert.ok(Object.values(heights).reduce((sum, value) => sum + parseFloat(value), 0) <= 100.05, "le fasce non escono dal riquadro");
-  // La prima fascia è la risposta; una fascia sotto un decimo del riquadro perde il nome, e la riga
-  // sotto il disegno la nomina con la sua cifra.
-  const classes = must(incomeClasses(data), "classi");
-  assert.equal(classes["inc-tile-1"], "treemap-tile is-answer");
-  figures.rows.forEach((row, index) => {
+  const groupWidths = must(incomeWidths(data), "larghezze");
+  const drawn = figures.rows.map((row, index) => {
     const n = String(index + 1);
-    const thin = (row.known / data.total) * 100 < 10;
-    assert.equal(must(classes[`inc-tile-${n}`], "classe").includes("is-unnamed"), thin, `fascia ${n}`);
-    if (thin) assert.ok(must(texts["inc-bands-key"], "riga").includes(must(texts[`inc-band-${n}-value`], "cifra")), `fascia ${n} nella riga`);
+    const rows = Number(must(/^calc\((\d+) \* var\(--person-row\)\)$/.exec(must(heights[`inc-crowd-${n}`], "altezza"))?.[1], "righe piene"));
+    const rest = Math.round((parseFloat(must(groupWidths[`inc-crowd-${n}`], "larghezza")) / 100) * PEOPLE_PER_ROW);
+    assert.ok(rest >= 0 && rest < PEOPLE_PER_ROW, `gruppo ${n}: l'ultima riga non è una riga piena`);
+    assert.equal(rows * PEOPLE_PER_ROW + rest, Math.round((row.known / data.total) * 100), `gruppo ${n}`);
+    return rows * PEOPLE_PER_ROW + rest;
   });
+  assert.ok(drawn.reduce((sum, count) => sum + count, 0) <= 100 + drawn.length / 2, "le figure non superano le 100 persone oltre l'arrotondamento");
+  // La prima fascia è la risposta; ogni gruppo ha la sua cifra con un decimale e la fascia a parole.
+  const classes = must(incomeClasses(data), "classi");
+  assert.equal(classes["inc-crowd-1"], "crowd-group is-answer");
+  for (const index of [2, 3, 4, 5]) assert.equal(classes[`inc-crowd-${String(index)}`], "crowd-group");
+  assert.equal(texts["inc-band-1-value"], texts["inc-share-value"], "la cifra del primo gruppo è la risposta della scheda");
   if (data.taxYear === 2024) {
-    assert.equal(texts["inc-bands-key"], "In fondo, in ordine: 50.000–100.000\u00a0€, 5,9 su 100; oltre 100.000\u00a0€, 1,8 su 100.");
-    assert.equal(texts["inc-band-2-name"], "20.000–35.000\u00a0€");
+    assert.equal(texts["inc-band-1-name"], "fino a 20.000\u00a0€");
+    assert.equal(texts["inc-band-2-name"], "fra 20.000 e 35.000\u00a0€");
+    assert.equal(texts["inc-band-5-name"], "oltre 100.000\u00a0€");
+    assert.equal(texts["inc-band-4-value"], "5,9");
   }
 
   // Le età: su 100 contribuenti di ogni età, quanti hanno dichiarato più della soglia della prima fascia.

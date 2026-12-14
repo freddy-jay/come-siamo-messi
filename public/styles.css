@@ -2691,6 +2691,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 /* All'apertura il tratto si scopre dal riferimento alla risposta, poi compare il punto della risposta:
    prima da dove si parte, poi la distanza. Le scritte non si muovono. */
 @keyframes mark-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pile-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(-12px 0 0 0); } }
 .dot-strip-gap-bar { animation: bar-reveal .6s var(--ease-out) .2s both; }
 .dot-strip-mark.is-answer::after { animation: mark-in .3s ease-out .6s both; }
 @media (prefers-reduced-motion: reduce) {
@@ -2918,10 +2919,74 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .ratio-blocks.is-fine .ratio-fill { height: calc(5cqw - 2px); background-size: 5cqw 100%; }
 }
 
+/* Parti di un totale come pile di monete (.coin-stacks; src/site/coin-piles.ts; /debito-pubblico): il
+   totale sono 100 monete e una pila è alta quante monete ha, per lo spessore di una moneta (--coin),
+   uguale per tutte le pile della scheda: due pile si confrontano anche da una riga all'altra. Sopra
+   ogni pila la sua cifra, sotto il nome; la più grande è la risposta, in primario. Le righe fra le
+   monete sono un motivo che si ripete ogni --coin, quindi una pila di 2,7 monete è alta 2,7 monete e
+   nessuna regola le dà un'altezza minima: l'altezza è il dato. Sul telefono tre pile per riga, da
+   768px tutte su una riga. Cifra, pila e nome stanno sulle stesse tre righe per tutta la riga di pile
+   (subgrid), così le basi delle pile sono allineate anche quando un nome va a capo. */
+.coin-stacks { --coin: 5px; --coin-edge: var(--surface-soft); max-width: 760px; margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px; }
+.coin-stack { --coin-fill: var(--aggregate-grey); min-width: 0; padding-bottom: 20px; display: grid; grid-row: span 3; grid-template-rows: subgrid; justify-items: center; text-align: center; }
+.coin-stack.is-answer { --coin-fill: var(--primary); }
+.coin-count { align-self: end; margin-bottom: 14px; font-size: 18px; line-height: 24px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.coin-stack.is-answer > .coin-count { color: var(--primary); }
+.coin-pile { position: relative; align-self: end; width: min(56px, 88%); border-radius: 0 0 50% 50% / 0 0 7px 7px; background: repeating-linear-gradient(to top, var(--coin-edge) 0 1px, var(--coin-fill) 1px var(--coin)); }
+.coin-pile::before { content: "€"; position: absolute; top: -7px; left: 0; width: 100%; height: 14px; border-radius: 50%; background: var(--coin-fill); box-shadow: inset 0 0 0 1px var(--coin-edge); color: var(--coin-edge); font: 700 10px/14px var(--font-sans); text-align: center; }
+.coin-name { margin-top: 10px; font-size: 13px; line-height: 18px; font-weight: 600; overflow-wrap: anywhere; }
+/* Una pila molto più alta delle altre (/pensioni, 70 monete su 100): monete più sottili, così la pila
+   più alta non occupa lo schermo del telefono. */
+.coin-stacks.is-tall { --coin: 4px; }
+@media (min-width: 768px) {
+  .coin-stacks { --coin: 6px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .coin-pile { width: 72px; }
+  .coin-pile::before { top: -9px; height: 18px; font-size: 12px; line-height: 18px; }
+  .coin-stacks.is-tall { --coin: 5px; }
+  .coin-name { font-size: 14px; line-height: 20px; }
+}
+/* Dal computer il disegno sta sotto la risposta, largo quanto la scheda: le pile si allargano e si
+   distribuiscono su tutta la riga, senza un vuoto alla loro destra. */
+@media (min-width: 1100px) {
+  .coin-stacks { --coin: 7px; max-width: none; }
+  .coin-stacks.is-tall { --coin: 6px; }
+  .coin-pile { width: 104px; border-radius: 0 0 50% 50% / 0 0 10px 10px; }
+  .coin-pile::before { top: -10px; height: 20px; font-size: 13px; line-height: 20px; }
+  .coin-count { font-size: 20px; line-height: 28px; }
+}
+
+/* Cento persone divise in gruppi, come figure che si contano (.crowd-groups; src/site/people-rows.ts;
+   /redditi): ogni gruppo ha la sua riga, cifra e parole, e sotto tante figure quante sono le sue persone
+   su 100, venti per riga. Le figure sono una maschera che si ripete ogni ventesimo della riga (5cqw di
+   larghezza, 7cqw di altezza, lo stacco è dentro il disegno della figura): un pezzo alto quante sono le
+   righe piene (.crowd-full) e sotto un pezzo largo quante sono le figure dell'ultima riga (.crowd-rest),
+   così si vedono solo figure intere. Il gruppo della risposta è in primario. Dove le unità del
+   contenitore non ci sono la riga è larga 280px fissi, 14px a figura. */
+.crowd-groups { max-width: 560px; margin: 12px 0 20px; padding: 0; list-style: none; display: grid; gap: 16px; }
+.crowd-group { min-width: 0; }
+.crowd-head { margin: 0 0 6px; font-size: 15px; line-height: 20px; }
+.crowd-head > b { margin-right: 2px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.crowd-group.is-answer > .crowd-head > b { color: var(--primary); }
+.crowd-figures { --person-row: 19.6px; width: 280px; display: block; container-type: inline-size; }
+.crowd-full, .crowd-rest { display: block; background: var(--aggregate-grey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -2.1 23 32.2'%3E%3Ccircle cx='10' cy='5' r='4.4'/%3E%3Cpath d='M2.5 28V18a7.5 7.5 0 0 1 15 0v10z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1.5 -2.1 23 32.2'%3E%3Ccircle cx='10' cy='5' r='4.4'/%3E%3Cpath d='M2.5 28V18a7.5 7.5 0 0 1 15 0v10z'/%3E%3C/svg%3E") 0 0 / 14px var(--person-row) repeat; }
+.crowd-rest { height: var(--person-row); }
+.crowd-group.is-answer :is(.crowd-full, .crowd-rest) { background: var(--primary); }
+/* Pochi gruppi in una scheda larga (/lavoro): dal computer i gruppi stanno uno accanto all'altro, in
+   colonne larghe uguali, così una figura è grande uguale in tutti i gruppi; riga di testo e figure
+   stanno sulle stesse due righe (subgrid), e le figure partono alla stessa altezza. */
+@media (min-width: 1100px) {
+  .crowd-groups.is-wide { max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 40px; row-gap: 0; }
+  .crowd-groups.is-wide > .crowd-group { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+}
+@supports (width: 1cqw) {
+  .crowd-figures { --person-row: 7cqw; width: auto; }
+  .crowd-full, .crowd-rest { -webkit-mask-size: 5cqw var(--person-row); mask-size: 5cqw var(--person-row); }
+}
+
 /* In stampa il colore è il dato: senza, i tasselli sono riquadri vuoti con le scritte chiare e i
    quadrati non ci sono. Questi segni si stampano con il loro colore anche quando il browser toglie
    gli sfondi. */
-.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch { print-color-adjust: exact; }
+.dot-strip::before, .dot-strip-gap-bar, .dot-strip-mark::after, .scale-bar-track, .scale-bar-fill, .scale-bar-rest, .scale-bar-gap, .treemap-tile, .treemap-area, .unit-row, .unit-fill, .ratio-fill, .rank-cell, .rank-swatch, .gap-row-bar, .time-strip-track, .time-fill, .time-swatch, .coin-pile, .coin-pile::before, .crowd-full, .crowd-rest { print-color-adjust: exact; }
 
 /* I disegni che entrano quando arrivano in vista (src/site/reveal.ts mette data-reveal="pending" a
    quelli che all'avvio stanno fuori dallo schermo, poi "in" la prima volta che ci entrano). Il
@@ -2950,6 +3015,21 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(4) { animation-delay: 360ms; }
   [data-reveal="in"] .treemap-side > .treemap-tile:nth-child(5) { animation-delay: 440ms; }
   [data-reveal="in"] .ratio-block:nth-child(2) .ratio-fill { animation-delay: 160ms; }
+  /* Le pile salgono dal basso, una dopo l'altra: il ritaglio finisce 12px sopra la pila, dove sta la
+     moneta in cima, e non sposta né scala niente. */
+  [data-reveal="pending"] .crowd-figures { clip-path: inset(0 100% 0 0); }
+  [data-reveal="in"] .crowd-figures { animation: bar-reveal .7s var(--ease-out) both; }
+  [data-reveal="in"] .crowd-group:nth-child(2) .crowd-figures { animation-delay: 90ms; }
+  [data-reveal="in"] .crowd-group:nth-child(3) .crowd-figures { animation-delay: 180ms; }
+  [data-reveal="in"] .crowd-group:nth-child(4) .crowd-figures { animation-delay: 270ms; }
+  [data-reveal="in"] .crowd-group:nth-child(5) .crowd-figures { animation-delay: 360ms; }
+  [data-reveal="pending"] .coin-pile { clip-path: inset(100% 0 0 0); }
+  [data-reveal="in"] .coin-pile { animation: pile-rise .8s var(--ease-out) both; }
+  [data-reveal="in"] .coin-stack:nth-child(2) .coin-pile { animation-delay: 70ms; }
+  [data-reveal="in"] .coin-stack:nth-child(3) .coin-pile { animation-delay: 140ms; }
+  [data-reveal="in"] .coin-stack:nth-child(4) .coin-pile { animation-delay: 210ms; }
+  [data-reveal="in"] .coin-stack:nth-child(5) .coin-pile { animation-delay: 280ms; }
+  [data-reveal="in"] .coin-stack:nth-child(6) .coin-pile { animation-delay: 350ms; }
   /* /crescita: le 100 unità di partenza ci sono già, entrano solo i quadratini aggiunti. */
 }
 

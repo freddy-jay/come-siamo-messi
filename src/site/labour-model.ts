@@ -13,9 +13,9 @@
 // disoccupazione, che si calcola sulle sole forze di lavoro. Le differenze fra due tassi sono in punti
 // percentuali, mai in percentuale.
 
-import { barWidths, dotStrip, widthStyle } from "./answer-bars.ts";
+import { dotStrip, widthStyle } from "./answer-bars.ts";
 import { comeVaWords, quarterMonths, quarterPeriod, type Period } from "./come-va-model.ts";
-import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
+import { fullRowsHeight, peopleShape, restWidth, type PeopleShape } from "./people-rows.ts";
 import { pairBarsClass } from "./scale-bars.ts";
 import type { ComeVaLabour, ComeVaRateSeries, ComeVaSnapshot, LabourGeo, LabourSex, Translate } from "./types.ts";
 
@@ -185,21 +185,19 @@ export function euSide(snapshot: ComeVaSnapshot, figures: LabourFigures): "above
   return other === 0 && below === 0 && above > 0 ? "above" : other === 0 && above === 0 && below > 0 ? "below" : "mixed";
 }
 
-// --- Domanda 4: i tre gruppi su 100 persone, come tasselli in righe ---------------------------------
-// Dall'alto: chi lavora (grigio), poi chi non lavora (la risposta, in primario): inattive e disoccupate.
-// Ogni tassello è alto quanto la sua quota su 100.
+// --- Domanda 4: i tre gruppi su 100 persone, come figure che si contano ------------------------------
+// Prima chi non lavora (la risposta, in primario): inattive e disoccupate; poi chi lavora (grigio). Ogni
+// gruppo ha tante figure quante sono le sue persone su 100, arrotondate all'unità
+// (src/site/people-rows.ts). Fino al 14 dicembre 2026 erano tre fasce di un riquadro.
 export type LabourGroup = "employed" | "inactive" | "looking";
-export const GROUP_TILES: readonly LabourGroup[] = ["employed", "inactive", "looking"];
+export const GROUP_ORDER: readonly LabourGroup[] = ["inactive", "looking", "employed"];
 
-function groupName(t: Translate, group: LabourGroup): string {
-  switch (group) {
-    case "employed":
-      return t`Lavorano`;
-    case "inactive":
-      return t`Inattive (non cercano lavoro o non possono iniziare subito)`;
-    case "looking":
-      return t`Disoccupate (cercano lavoro)`;
-  }
+// Le figure dei tre gruppi; null se una quota non sta fra 0 e 100.
+function groupShapes(mix: Readonly<Record<LabourGroup, number>>): Readonly<Record<LabourGroup, PeopleShape>> | null {
+  const inactive = peopleShape(mix.inactive);
+  const looking = peopleShape(mix.looking);
+  const employed = peopleShape(mix.employed);
+  return inactive === null || looking === null || employed === null ? null : { inactive, looking, employed };
 }
 
 // Tutte le scritte della pagina, per nome di data-lead: le scrive nell'HTML scripts/build-leads.ts e le
@@ -226,9 +224,6 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     const distance = words.one.format(Math.abs(value));
     return value === 0 ? "" : value < 0 ? t`${distance} su 100 in meno dell’UE` : t`${distance} su 100 in più dell’UE`;
   };
-  const unnamed = GROUP_TILES.filter(group => italyMix[group] < TILE_NAME_MIN_SHARE);
-  // Uno solo senza nome: la sua cifra sta accanto al nome, sotto la colonna.
-  const thin = unnamed.length === 1 ? unnamed[0] : undefined;
   return {
     "labour-lead": lead,
     "labour-rate-scale-mid": "50",
@@ -258,12 +253,7 @@ export function labourTexts(t: Translate, locale: string, snapshot: ComeVaSnapsh
     "labour-groups-employed-value": words.one.format(italyMix.employed),
     "labour-groups-inactive-value": words.one.format(italyMix.inactive),
     "labour-groups-looking-value": words.one.format(italyMix.looking),
-    "labour-groups-note": t`Sono ${words.one.format(italyMix.inactive)} inattive più ${words.one.format(italyMix.looking)} disoccupate.`,
-    // Un tassello troppo basso per il suo nome lo ha scritto sotto la colonna: «In fondo:» quando è
-    // l'ultimo, ed è vero.
-    "labour-groups-key":
-      thin !== undefined && thin === GROUP_TILES.at(-1) ? t`In fondo: ${groupName(t, thin)}` : unnamed.map(group => groupName(t, group)).join("; "),
-    "labour-groups-key-value": thin === undefined ? "" : words.one.format(italyMix[thin])
+    "labour-groups-note": t`Sono ${words.one.format(italyMix.inactive)} inattive più ${words.one.format(italyMix.looking)} disoccupate.`
   };
 }
 
@@ -288,33 +278,32 @@ export function labourWidths(snapshot: ComeVaSnapshot): Readonly<Record<string, 
       [`labour-sex-${name}-gap`]: widthStyle(marks.gap)
     };
   };
-  return { ...pair, ...strip("women", figures.womenItaly, figures.womenEu), ...strip("men", figures.menItaly, figures.menEu) };
+  // Domanda 4: l'ultima riga di figure di ogni gruppo, larga quante figure ha.
+  const shapes = groupShapes(figures.composition.IT);
+  if (shapes === null) return null;
+  const crowd = Object.fromEntries(GROUP_ORDER.map(group => [`labour-crowd-${group}`, restWidth(shapes[group])]));
+  return { ...pair, ...strip("women", figures.womenItaly, figures.womenEu), ...strip("men", figures.menItaly, figures.menEu), ...crowd };
 }
 
-// Le altezze dei tre tasselli della domanda 4, per nome di data-lead-height: la quota su 100 persone.
+// Le righe piene di figure dei tre gruppi della domanda 4, per nome di data-lead-height.
 export function labourHeights(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const figures = labourFigures(snapshot);
-  if (figures === null) return null;
-  const italyMix = figures.composition.IT;
-  return Object.fromEntries(GROUP_TILES.map(group => [`labour-tile-${group}`, `${String(barWidths([italyMix[group]], 100)[0] ?? 0)}%`]));
+  const shapes = figures === null ? null : groupShapes(figures.composition.IT);
+  if (shapes === null) return null;
+  return Object.fromEntries(GROUP_ORDER.map(group => [`labour-crowd-${group}`, fullRowsHeight(shapes[group])]));
 }
 
 // Le classi che dipendono dai dati, per nome di data-lead-class: da che parte sta l'Italia rispetto
 // all'UE-27 nelle due strisce (sotto: la sua scritta passa sotto la riga, quella dell'UE sopra; la
-// distanza ha sempre una riga sua), e quali
-// tasselli sono troppo bassi per il proprio nome.
+// distanza ha sempre una riga sua).
 export function labourClasses(snapshot: ComeVaSnapshot): Readonly<Record<string, string>> | null {
   const figures = labourFigures(snapshot);
   if (figures === null) return null;
-  const italyMix = figures.composition.IT;
   const strip = (italy: number, eu: number): string => (italy < eu ? "dot-strip has-gap-row is-below" : "dot-strip has-gap-row");
-  const tile = (group: LabourGroup): string =>
-    `treemap-tile${group === "employed" ? "" : " is-answer"}${italyMix[group] < TILE_NAME_MIN_SHARE ? " is-unnamed" : ""}`;
   return {
     "labour-level-strip": pairBarsClass(figures.italy, figures.eu, true),
     "labour-sex-women-strip": strip(figures.womenItaly, figures.womenEu),
-    "labour-sex-men-strip": strip(figures.menItaly, figures.menEu),
-    ...Object.fromEntries(GROUP_TILES.map(group => [`labour-tile-${group}`, tile(group)]))
+    "labour-sex-men-strip": strip(figures.menItaly, figures.menEu)
   };
 }
 

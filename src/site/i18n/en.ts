@@ -1675,7 +1675,6 @@ export const EN: Readonly<Record<string, string>> = {
   "A chi ha raggiunto l’età della pensione": "To people who have reached pension age",
   "A chi va in pensione prima dell’età": "To people who retire before that age",
   "La parte più grande delle pensioni, {0}": "The largest part of pensions, {0}",
-  "Percentuale calcolata da questo sito: {0} su {1}.": "Percentage calculated by this site: {0} out of {1}.",
   "Italia, {0}: pensionati ogni 100 persone che lavorano": "Italy, {0}: pensioners per 100 people in work",
   "Numero calcolato da questo sito. Non dice chi paga le pensioni.": "Number calculated by this site. It does not say who pays for pensions.",
   "{0}\u00a0pensionati": "{0}\u00a0pensioners",
@@ -1691,7 +1690,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Nell’Unione europea (UE) {0}\u00a0euro{1}.": "In the European Union (EU), {0}\u00a0euros{1}.",
   "Nel {0} Eurostat segnala un’interruzione di serie (b): i valori prima e dopo non sono del tutto confrontabili.":
     "In {0} Eurostat flags a break in the series (b): the values before and after are not fully comparable.",
-  "Percentuali calcolate da questo sito sugli importi Eurostat.": "Percentages calculated by this site from the Eurostat amounts.",
   "Da {0} a {1} €": "From €{0} to €{1}",
   "Di tutti gli enti pubblici, non solo dello Stato.": "Of all public bodies, not only the State.",
   "{0}: {1}{2} € in un anno": "{0}: {1}€{2} in one year",
@@ -1712,7 +1710,6 @@ export const EN: Readonly<Record<string, string>> = {
   "Debito ogni 100 € prodotti": "Debt per €100 produced",
   "A fine {0} il debito pubblico italiano è {1}: {2} euro ogni 100 euro che il paese produce in un anno (il PIL).":
     "At the end of {0} Italy’s public debt is {1}: {2} euros per 100 euros the country produces in a year (its GDP).",
-  Lavorano: "In work",
   "Italia, {0}: persone fra 15 e 64 anni che lavorano": "Italy, {0}: people aged 15 to 64 in work",
   "Italia, persone fra 15 e 64 anni che lavorano: dal {0} al {1}": "Italy, people aged 15 to 64 in work: from {0} to {1}",
   "L’UE è sopra l’Italia in ogni trimestre.": "The EU is above Italy in every quarter.",
@@ -1728,8 +1725,6 @@ export const EN: Readonly<Record<string, string>> = {
   "ottobre-dicembre {0}": "October to December {0}",
   "Nel trimestre {0} in Italia lavorava {1} delle persone fra 15 e 64 anni. Nell’Unione europea (UE) {2}.":
     "In the quarter {0}, {1} of people aged 15 to 64 in Italy were in work. In the European Union (EU), {2}.",
-  "Inattive (non cercano lavoro o non possono iniziare subito)": "Inactive (not seeking work or unable to start right away)",
-  "Disoccupate (cercano lavoro)": "Unemployed (seeking work)",
   "{0} su 100 in meno dell’UE": "{0} in 100 fewer than the EU",
   "{0} su 100 in più dell’UE": "{0} in 100 more than the EU",
   "Sono {0} inattive più {1} disoccupate.": "That is {0} inactive plus {1} unemployed.",
@@ -1831,7 +1826,6 @@ export const EN: Readonly<Record<string, string>> = {
   "da «{0}» a «{1}» ({2} classi)": "from «{0}» to «{1}» ({2} classes)",
   "{0}: classe «{1}»": "{0}: class «{1}»",
   "fino a {0}": "up to {0}",
-  "In fondo, in ordine: {0}.": "At the bottom, in order: {0}.",
   "Su 100 contribuenti {0} nel {1}, hanno dichiarato più di {2}": "Out of 100 taxpayers {0} in {1}, reported more than {2}",
   "È una delle {0} classi, cioè gruppi di importo, in cui il fisco conta i redditi.":
     "It is one of the {0} classes, that is groups of amounts, in which the tax office counts incomes.",
@@ -2009,5 +2003,9 @@ export const EN: Readonly<Record<string, string>> = {
   "L’UE-27 non ha ancora un dato dopo il {0} ({1}): quegli anni non hanno una colonna, perché un dato mancante non è uno zero.":
     "The EU-27 has no figure yet after {0} ({1}): those years have no column, because a missing figure is not a zero.",
   "Un calo non si può disegnare come una barra che parte da zero: la sua barra non c’è, e la cifra resta scritta.":
-    "A fall cannot be drawn as a bar that starts from zero: its bar is not there, and the figure stays written."
+    "A fall cannot be drawn as a bar that starts from zero: its bar is not there, and the figure stays written.",
+  "ogni 100\u00a0euro di debito. Calcolo di questo sito sugli importi Eurostat.":
+    "in every 100\u00a0euros of debt. Calculated by this site from the Eurostat amounts.",
+  "fra {0} e {1}": "between {0} and {1}",
+  "ogni 100\u00a0euro di pensioni. Calcolo di questo sito: {0} su {1}.": "in every 100\u00a0euros of pensions. Calculated by this site: {0} out of {1}."
 };

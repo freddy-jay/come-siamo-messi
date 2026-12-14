@@ -542,6 +542,81 @@ export async function rankColumnsShape(strip: Locator): Promise<RankColumnsShape
   });
 }
 
+// Le pile di monete (.coin-stacks): per ogni pila in vista la cifra sopra, il nome sotto, le monete
+// (l'altezza della pila divisa per lo spessore di una moneta, --coin), se è in primario e dove sta la base.
+export interface CoinPileShape {
+  readonly figure: string;
+  readonly name: string;
+  readonly coins: number;
+  readonly answer: boolean;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+export async function coinPilesShape(stacks: Locator): Promise<readonly CoinPileShape[]> {
+  return stacks.evaluate(node => {
+    const coin = parseFloat(getComputedStyle(node).getPropertyValue("--coin"));
+    return [...node.querySelectorAll(".coin-stack")]
+      .filter(stack => stack.getClientRects().length > 0)
+      .map(stack => {
+        const pile = stack.querySelector(".coin-pile")?.getBoundingClientRect();
+        return {
+          figure: stack.querySelector(".coin-count")?.textContent ?? "",
+          name: stack.querySelector(".coin-name")?.textContent ?? "",
+          coins: pile && coin > 0 ? pile.height / coin : -1,
+          answer: stack.classList.contains("is-answer"),
+          top: pile?.top ?? -1,
+          bottom: pile?.bottom ?? -1
+        };
+      });
+  });
+}
+
+// Una pila è alta quante monete ha (le parti su 100 del totale), entro un terzo di moneta; solo la prima è
+// in primario; le pile che stanno sulla stessa riga hanno la stessa base, così si confrontano.
+export function assertCoinPiles(shape: readonly CoinPileShape[], coins: readonly number[], what: string): void {
+  if (shape.length !== coins.length) throw new E2EError(`${what}: ${String(shape.length)} pile, attese ${String(coins.length)}`);
+  coins.forEach((expected, index) => {
+    const pile = shape[index];
+    if (pile === undefined || Math.abs(pile.coins - expected) > 0.34)
+      throw new E2EError(`${what}: la pila ${String(index + 1)} ha ${String(pile?.coins)} monete, attese ${expected.toFixed(2)}`);
+    if (pile.answer !== (index === 0)) throw new E2EError(`${what}: solo la prima pila è in primario (pila ${String(index + 1)})`);
+    const row = shape.filter(other => other.bottom > pile.top && other.top < pile.bottom + 1);
+    if (row.some(other => Math.abs(other.bottom - pile.bottom) > 0.6))
+      throw new E2EError(`${what}: le pile della stessa riga non hanno la stessa base (pila ${String(index + 1)})`);
+  });
+}
+
+// Le persone a gruppi (.crowd-groups): per ogni gruppo la cifra, le parole, se è in primario e le figure
+// disegnate: le righe piene (l'altezza del pezzo pieno divisa per l'altezza di una riga) per le figure di
+// una riga, più quelle dell'ultima riga (la sua larghezza divisa per quella di una figura).
+export interface CrowdGroupShape {
+  readonly figure: string;
+  readonly words: string;
+  readonly answer: boolean;
+  readonly people: number;
+}
+
+export async function crowdGroupsShape(groups: Locator, perRow: number): Promise<readonly CrowdGroupShape[]> {
+  return groups.evaluate(
+    (node, columns) =>
+      [...node.querySelectorAll(".crowd-group")].map(group => {
+        const figures = group.querySelector(".crowd-figures")?.getBoundingClientRect();
+        const full = group.querySelector(".crowd-full")?.getBoundingClientRect();
+        const rest = group.querySelector(".crowd-rest")?.getBoundingClientRect();
+        const person = figures ? figures.width / columns : 0;
+        const rows = rest && full && rest.height > 0 ? full.height / rest.height : 0;
+        return {
+          figure: group.querySelector(".crowd-head > b")?.textContent ?? "",
+          words: group.querySelector(".crowd-head > span")?.textContent ?? "",
+          answer: group.classList.contains("is-answer"),
+          people: person > 0 && rest ? Math.round(rows * columns * 100 + (rest.width / person) * 100) / 100 : -1
+        };
+      }),
+    perRow
+  );
+}
+
 // Le colonne in ordine (.rank-strip.is-columns): ogni colonna è alta quanto il suo valore sul più alto fra
 // i valori e il riferimento, tutte da zero; la linea tratteggiata sta all'altezza del riferimento; una
 // sola colonna, al suo posto, è in primario, e tutte sono larghe uguali.

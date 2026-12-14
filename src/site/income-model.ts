@@ -21,7 +21,7 @@ import { must } from "./errors.ts";
 import { INCOME_RANGES, classLimits, locateIncome, rangeClasses, rangeOf, type IncomeBandBounds, type IncomeRange } from "./income-classes.ts";
 import { countBounds, nationalBounds, type CountBounds, type IncomeCounts } from "./income-counts.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import { TILE_NAME_MIN_SHARE } from "./treemap.ts";
+import { fullRowsHeight, peopleShape, restWidth, type PeopleShape } from "./people-rows.ts";
 import { scaleBarWidth } from "./scale-bars.ts";
 import type { IncomeBand, IncomeGroup, IncomeSnapshot, Translate } from "./types.ts";
 
@@ -252,11 +252,12 @@ export function rangeShort(t: Translate, words: IncomeWords, range: IncomeRange)
   return t`${words.integer.format(range.lower)}–${words.integer.format(range.upper)}\u00a0€`;
 }
 
-// Lo stesso nome dentro una frase, senza maiuscola: «oltre 100.000 €».
+// Lo stesso nome dopo la cifra del gruppo, senza maiuscola e a parole: «47,1 fino a 20.000 €», «34,1 fra
+// 20.000 e 35.000 €». Con il trattino due cifre di seguito («34,1 20.000–35.000 €») non si leggevano.
 function rangeInline(t: Translate, words: IncomeWords, range: IncomeRange): string {
   if (range.lower === null) return t`fino a ${words.money(must(range.upper, "limite della prima fascia"))}`;
   if (range.upper === null) return t`oltre ${words.money(range.lower)}`;
-  return rangeShort(t, words, range);
+  return t`fra ${words.integer.format(range.lower)} e ${words.money(range.upper)}`;
 }
 
 // Quanti su 100, con i due estremi: una cifra sola se arrotondate coincidono, altrimenti l'intervallo.
@@ -302,37 +303,26 @@ function joinList(items: readonly string[]): string {
 }
 
 // --- Le scritte della pagina ----------------------------------------------------------------------
-// I conteggi pubblicati di una fascia su 100 contribuenti del totale ufficiale: l'altezza della fascia nel
-// disegno. Il residuo delle celle nascoste non si assegna a nessuna fascia: resta in fondo al riquadro.
+// I conteggi pubblicati di una fascia su 100 contribuenti del totale ufficiale: le figure del gruppo nel
+// disegno, arrotondate all'unità. Il residuo delle celle nascoste non si assegna a nessun gruppo.
 function knownShare(figures: DistributionFigures, row: DistributionRow): number {
   return (row.known / figures.total) * 100;
-}
-
-// Le fasce troppo basse per il proprio nome (sotto TILE_NAME_MIN_SHARE su 100): le nomina la riga sotto
-// il disegno, dall'alto.
-function thinBands(figures: DistributionFigures): readonly DistributionRow[] {
-  return figures.rows.filter(row => knownShare(figures, row) < TILE_NAME_MIN_SHARE);
 }
 
 function distributionTexts(t: Translate, words: IncomeWords, figures: DistributionFigures): Record<string, string> {
   const answer = must(figures.rows[ANSWER_RANGE], "prima fascia");
   const threshold = words.money(must(answer.range.upper, "soglia della prima fascia"));
-  const value = (row: DistributionRow): string => t`${perHundred(t, words, row.share)} su 100`;
-  const thinRows = thinBands(figures);
-  const thin = thinRows.map(row => t`${rangeInline(t, words, row.range)}, ${value(row)}`);
-  // «In fondo» solo quando è vero: le fasce senza nome sono le ultime del riquadro.
-  const atBottom = thinRows.every((row, index) => row === figures.rows[figures.rows.length - thinRows.length + index]);
   const texts: Record<string, string> = {
     "inc-share-label": t`Su 100 contribuenti nel ${figures.taxYear}, hanno dichiarato fino a ${threshold}`,
     "inc-share-value": perHundred(t, words, answer.share),
-    "inc-bands-key": !thin.length ? "" : atBottom ? t`In fondo, in ordine: ${joinList(thin)}.` : t`Le fasce più sottili, dall’alto: ${joinList(thin)}.`,
     "inc-total-note": t`I contribuenti sono ${words.integer.format(figures.total)}. Le dichiarazioni sono quelle presentate nel ${figures.declarationYear}.`,
     "inc-unallocated-note": t`${words.integer.format(figures.unallocated)} contribuenti sono compresi nel totale, ma non possiamo distribuirli con precisione fra le fasce. È la differenza calcolata dal portale fra il totale ufficiale e i conteggi pubblicati, non una sesta fascia di reddito.`
   };
+  // Ogni gruppo: quanti su 100, con un decimale come la risposta, e la fascia a parole.
   figures.rows.forEach((row, index) => {
     const n = String(index + 1);
-    texts[`inc-band-${n}-name`] = rangeShort(t, words, row.range);
-    texts[`inc-band-${n}-value`] = value(row);
+    texts[`inc-band-${n}-name`] = rangeInline(t, words, row.range);
+    texts[`inc-band-${n}-value`] = perHundred(t, words, row.share);
   });
   return texts;
 }
@@ -387,12 +377,23 @@ export function incomeTexts(t: Translate, locale: string, data: IncomeSnapshot):
 }
 
 // --- Le larghezze, le altezze e le classi -----------------------------------------------------------
+// Le figure di ogni gruppo del disegno: i suoi conteggi pubblicati su 100 contribuenti del totale
+// ufficiale, arrotondati all'unità (src/site/people-rows.ts). Niente viene riscalato e nessuna cella
+// nascosta viene assegnata: se manca qualcosa al totale, le figure sono meno di 100.
+function groupShapes(figures: DistributionFigures): readonly PeopleShape[] | null {
+  const shapes = figures.rows.flatMap(row => peopleShape(knownShare(figures, row)) ?? []);
+  return shapes.length === figures.rows.length ? shapes : null;
+}
+
 // I quadratini pieni di un'età: i conteggi pubblicati di chi ha dichiarato più della soglia, su 100
 // contribuenti di quell'età, arrotondati all'unità.
 export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
   const shares = ageShares(data);
-  if (shares === null) return null;
-  const widths: Record<string, string> = {};
+  const figures = distributionFigures(data);
+  const shapes = figures === null ? null : groupShapes(figures);
+  if (shares === null || shapes === null) return null;
+  // Domanda 1: l'ultima riga di figure di ogni gruppo, larga quante figure ha.
+  const widths: Record<string, string> = Object.fromEntries(shapes.map((shape, index) => [`inc-crowd-${String(index + 1)}`, restWidth(shape)]));
   for (const [index, row] of shares.entries()) {
     const fill = scaleBarWidth(Math.round(row.known), 100);
     if (fill === null) return null;
@@ -401,26 +402,24 @@ export function incomeWidths(data: IncomeSnapshot): Readonly<Record<string, stri
   return widths;
 }
 
-// L'altezza di ogni fascia del disegno, per nome di data-lead-height: i suoi conteggi pubblicati sul
-// totale ufficiale dei contribuenti. Niente viene riscalato e nessuna cella nascosta viene assegnata:
-// la differenza con il totale resta vuota in fondo al riquadro.
+// Per nome di data-lead-height: le righe piene di figure di ogni gruppo.
 export function incomeHeights(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
   const figures = distributionFigures(data);
-  if (figures === null) return null;
-  return Object.fromEntries(figures.rows.map((row, index) => [`inc-tile-${String(index + 1)}`, `${String(Math.round(knownShare(figures, row) * 10) / 10)}%`]));
+  const shapes = figures === null ? null : groupShapes(figures);
+  if (shapes === null) return null;
+  return Object.fromEntries(shapes.map((shape, index) => [`inc-crowd-${String(index + 1)}`, fullRowsHeight(shape)]));
 }
 
-// Le classi dei tasselli e dei riquadri, per nome di data-lead-class: la prima fascia e l'età della
-// risposta prendono il colore della risposta; una fascia troppo bassa per il suo nome lo perde.
+// Le classi dei gruppi e delle barre, per nome di data-lead-class: la prima fascia e l'età della
+// risposta prendono il colore della risposta.
 export function incomeClasses(data: IncomeSnapshot): Readonly<Record<string, string>> | null {
   const figures = distributionFigures(data);
   const shares = ageShares(data);
   if (figures === null || shares === null) return null;
-  const thin = thinBands(figures);
   const best = highestShare(shares);
   const classes: Record<string, string> = {};
-  figures.rows.forEach((row, index) => {
-    classes[`inc-tile-${String(index + 1)}`] = `treemap-tile${index === ANSWER_RANGE ? " is-answer" : ""}${thin.includes(row) ? " is-unnamed" : ""}`;
+  figures.rows.forEach((_row, index) => {
+    classes[`inc-crowd-${String(index + 1)}`] = index === ANSWER_RANGE ? "crowd-group is-answer" : "crowd-group";
   });
   shares.forEach((row, index) => {
     classes[`inc-age-${String(index + 1)}-block`] = row === best ? "scale-bar is-answer" : "scale-bar";

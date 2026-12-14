@@ -25,8 +25,8 @@
     <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <script>try{var p=localStorage.getItem("come-siamo-messi:tema");document.documentElement.dataset.theme=p==="light"||p==="dark"?p:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}</script>
-    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=333">
-    <link rel="stylesheet" href="/styles.css?v=333">
+    <link rel="stylesheet" href="/vendor/tokens-italia.css?v=334">
+    <link rel="stylesheet" href="/styles.css?v=334">
     <!-- precarichi:inizio (scritti da scripts/build-preloads.ts) -->
     <link rel="preload" href="/data/pensions.json" as="fetch" crossorigin>
     <link rel="preload" href="/fonts/titillium-web-latin-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -115,23 +115,20 @@
           <p class="thread-question">Domanda 3 di 4</p>
           <h2 id="composizione-title">Quali pensioni formano il totale?</h2>
           <article class="analysis-card step-card has-side-visual" aria-labelledby="composizione-title">
-            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">La parte più grande delle pensioni, 2024</span><b data-lead="pens-mix-value">70,2%</b><small data-lead="pens-mix-note">Percentuale calcolata da questo sito: 246,1 miliardi di euro su 350,4. Dati che possono ancora cambiare.</small></div></div></div>
+            <div class="step-intro"><div class="playground-answer"><div><span data-lead="pens-mix-label">La parte più grande delle pensioni, 2024</span><b data-lead="pens-mix-value">70,2 €</b><small data-lead="pens-mix-note">ogni 100 euro di pensioni. Calcolo di questo sito: 246,1 miliardi di euro su 350,4. Dati che possono ancora cambiare.</small></div></div></div>
             <div class="step-visual"><div class="chart-panel">
-              <p class="treemap-total">Il riquadro intero è il totale: <b data-lead="pens-mix-total-value">350,4 miliardi di euro</b> (mld&nbsp;€)</p>
-              <div class="treemap" role="list" data-reveal aria-label="Spesa per pensioni in Italia per categoria, in miliardi di euro: l’area di ogni tassello è la sua parte del totale">
-                <div class="treemap-tile is-answer" role="listitem" data-lead-width="pens-mix-lead" style="width:70.2%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-lead-name">A chi ha raggiunto l’età della pensione</span> <span class="treemap-figure" data-lead="pens-mix-lead-value">246,1 miliardi di euro</span></div>
-                <div class="treemap-side" role="presentation">
-                  <div role="listitem" data-lead-class="pens-mix-side-1" class="treemap-tile" data-lead-height="pens-mix-side-1" style="height:49.7%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-1-name">Ai familiari di chi è morto</span> <span class="treemap-figure" data-lead="pens-mix-side-1-value">51,8 mld €</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-2" class="treemap-tile" data-lead-height="pens-mix-side-2" style="height:35.5%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-2-name">A chi va in pensione prima dell’età</span> <span class="treemap-figure" data-lead="pens-mix-side-2-value">37,0 mld €</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-3" class="treemap-tile" data-lead-height="pens-mix-side-3" style="height:12.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-3-name">Invalidità</span> <span class="treemap-figure" data-lead="pens-mix-side-3-value">13,5 mld €</span></div>
-                  <div role="listitem" data-lead-class="pens-mix-side-4" class="treemap-tile is-unnamed" data-lead-height="pens-mix-side-4" style="height:1.9%"><span class="treemap-area" aria-hidden="true"></span><span class="treemap-name" data-lead="pens-mix-side-4-name">Altre pensioni</span> <span class="treemap-figure" data-lead="pens-mix-side-4-value">1,9 mld €</span></div>
-                </div>
-              </div>
-              <p class="treemap-key"><span data-lead-width="pens-mix-lead" style="width:70.2%"></span><span class="treemap-key-label"><b data-lead="pens-mix-key">Altre pensioni</b> <span data-lead="pens-mix-key-value">1,9 mld €</span></span></p>
+              <p class="unit-key">Una moneta: 1&nbsp;euro ogni 100 di pensioni.</p>
+              <ol class="coin-stacks is-tall" data-reveal aria-label="Spesa per pensioni in Italia per categoria: cento monete in pile, ogni pila è alta quanto la parte della categoria">
+                <li data-lead-class="pens-pile-1" class="coin-stack is-answer"><b class="coin-count" data-lead="pens-pile-1-value">70,2 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="pens-pile-1" style="height:calc(70.23 * var(--coin))"></span><span class="coin-name" data-lead="pens-pile-1-name">A chi ha raggiunto l’età della pensione</span></li>
+                <li data-lead-class="pens-pile-2" class="coin-stack"><b class="coin-count" data-lead="pens-pile-2-value">14,8 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="pens-pile-2" style="height:calc(14.8 * var(--coin))"></span><span class="coin-name" data-lead="pens-pile-2-name">Ai familiari di chi è morto</span></li>
+                <li data-lead-class="pens-pile-3" class="coin-stack"><b class="coin-count" data-lead="pens-pile-3-value">10,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="pens-pile-3" style="height:calc(10.57 * var(--coin))"></span><span class="coin-name" data-lead="pens-pile-3-name">A chi va in pensione prima dell’età</span></li>
+                <li data-lead-class="pens-pile-4" class="coin-stack"><b class="coin-count" data-lead="pens-pile-4-value">3,9 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="pens-pile-4" style="height:calc(3.85 * var(--coin))"></span><span class="coin-name" data-lead="pens-pile-4-name">Invalidità</span></li>
+                <li data-lead-class="pens-pile-5" class="coin-stack"><b class="coin-count" data-lead="pens-pile-5-value">0,6 €</b><span class="coin-pile" aria-hidden="true" data-lead-height="pens-pile-5" style="height:calc(0.56 * var(--coin))"></span><span class="coin-name" data-lead="pens-pile-5-name">Altre pensioni</span></li>
+              </ol>
             </div></div>
             <details class="card-details">
               <summary>Dettagli, metodo e fonte</summary>
-              <div class="card-details-body"><p>Eurostat, spr_exp_pens: il totale (TOTAL) e tutte le sette categorie pensionistiche ESSPROS, con verifica dei redditi TOTAL. MIO_NAC indica milioni di moneta nazionale: per l’Italia euro, con gli anni della lira convertiti al cambio fisso. Le categorie dividono la spesa; i conteggi dei beneficiari possono invece sovrapporsi. La somma usa solo gli importi pubblicati; i dati mancanti restano n.d.</p><p>Nel disegno l’area di ogni tassello è la sua parte del totale, in euro dell’anno; le cifre sui tasselli sono miliardi di euro arrotondati a un decimale, gli importi completi sono nella tabella. Fino a cinque categorie hanno ciascuna il suo tassello; quando sono di più, le più piccole sono sommate in «Altre pensioni», e la tabella le riporta una per una. Nel disegno i nomi dicono chi riceve la pensione: «A chi ha raggiunto l’età della pensione» sono le pensioni di vecchiaia (OLD), «Ai familiari di chi è morto» le pensioni ai superstiti (SRV), «A chi va in pensione prima dell’età» le pensioni di vecchiaia anticipate (AOLD). «Possono ancora cambiare» traduce la nota «provvisorio» (p) di Eurostat. La parte del totale scritta nella risposta è un calcolo del portale.</p><p>Nomi ufficiali della fonte: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-sum-note">Le 6 categorie disponibili sommano il totale. Somma e differenza sono calcoli del portale.</p><p data-lead="pens-mix-missing-note">Dato non disponibile: Pensioni parziali.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
+              <div class="card-details-body"><p>Eurostat, spr_exp_pens: il totale (TOTAL) e tutte le sette categorie pensionistiche ESSPROS, con verifica dei redditi TOTAL. MIO_NAC indica milioni di moneta nazionale: per l’Italia euro, con gli anni della lira convertiti al cambio fisso. Le categorie dividono la spesa; i conteggi dei beneficiari possono invece sovrapporsi. La somma usa solo gli importi pubblicati; i dati mancanti restano n.d.</p><p>Nel disegno le monete sono 100, tutte dello stesso spessore: ogni pila ha quelle della sua parte del totale, e gli importi sono nella tabella. Fino a cinque categorie hanno ciascuna la sua pila; quando sono di più, le più piccole sono sommate in «Altre pensioni», e la tabella le riporta una per una. Nel disegno i nomi dicono chi riceve la pensione: «A chi ha raggiunto l’età della pensione» sono le pensioni di vecchiaia (OLD), «Ai familiari di chi è morto» le pensioni ai superstiti (SRV), «A chi va in pensione prima dell’età» le pensioni di vecchiaia anticipate (AOLD). «Possono ancora cambiare» traduce la nota «provvisorio» (p) di Eurostat. La parte del totale scritta nella risposta è un calcolo del portale.</p><p>Nomi ufficiali della fonte: OLD: Old age pension; AOLD: Anticipated old age pension; PART: Partial pension; DIS: Disability pension; SRV: Survivors’ pension; ERRC: Early retirement benefit due to reduced capacity to work; ERLM: Early retirement benefit for labour market reasons.</p><p data-lead="pens-mix-sum-note">Le 6 categorie disponibili sommano il totale. Somma e differenza sono calcoli del portale.</p><p data-lead="pens-mix-missing-note">Dato non disponibile: Pensioni parziali.</p><div data-pensions-table="mix"></div><p><a href="https://ec.europa.eu/eurostat/databrowser/view/spr_exp_pens/default/table" target="_blank" rel="noreferrer">Eurostat, spr_exp_pens&nbsp;↗</a></p></div>
             </details>
           </article>
         </li>
@@ -209,6 +206,7 @@
         "/breakdown.js",
         "/chart-frame.js",
         "/chart-theme.js",
+        "/coin-piles.js",
         "/context.js",
         "/echarts.js",
         "/errors.js",
@@ -224,7 +222,7 @@
         "/treemap.js",
         "/types.js"
       ]) document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href }));
-      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=333" }));
+      document.body.append(Object.assign(document.createElement("script"), { type: "module", src: "/app.js?v=334" }));
     </script>
     <!-- caricatore:fine -->
   </body>

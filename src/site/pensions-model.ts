@@ -17,12 +17,12 @@
 // calcoli del portale, dichiarati dove compaiono: somma delle categorie pubblicate, differenza
 // dal totale, beneficiari per 100 occupati, quote delle entrate, anni sopra l'UE-27.
 
-import { barWidths, dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
+import { dotStrip, roundedLimit, waterfallRows, widthStyle } from "./answer-bars.ts";
 import { assertNever } from "./errors.ts";
 import { billions, moneyFormatters, percentArticle } from "./leads.ts";
 import { pairBarsClass, scaleBarWidth } from "./scale-bars.ts";
 import { numberFormat, type NumberFormat } from "./text.ts";
-import { sideShare, tileNamed, treemapKey, treemapTiles, type TreemapTile, type TreemapTiles } from "./treemap.ts";
+import { coinPiles, pileHeight, type CoinPile } from "./coin-piles.ts";
 import type { EurostatFlags, PensionCountry, PensionCountryRow, PensionReceiptsRow, PensionsSnapshot, Translate } from "./types.ts";
 
 // --- Domanda 1: il peso sul PIL, Italia e UE-27 -----------------------------------------------------
@@ -139,7 +139,7 @@ export function categoryLabels(t: Translate): Readonly<Record<SpendingCategory, 
   };
 }
 
-// I nomi scritti sui tasselli: parole di tutti i giorni, perché il disegno si legga senza una riga di
+// I nomi scritti sotto le pile: parole di tutti i giorni, perché il disegno si legga senza una riga di
 // spiegazione sotto. I nomi di categoryLabels e quelli ufficiali restano nella tabella dei dettagli.
 export function tileLabels(t: Translate): Readonly<Record<SpendingCategory, string>> {
   return {
@@ -150,23 +150,22 @@ export function tileLabels(t: Translate): Readonly<Record<SpendingCategory, stri
   };
 }
 
-// Il disegno della terza domanda: tasselli in proporzione (parti di un totale). Il tassello più grande
-// sta a sinistra, largo quanto la sua parte del totale; gli altri in colonna a destra, alti quanto la
-// loro parte di quello che resta. Hanno un tassello loro le quattro categorie più grandi; le altre
-// pubblicate stanno insieme in «Altre pensioni», che somma solo importi pubblicati (calcolo del portale).
-// Una categoria non pubblicata non ha tassello: non è uno zero, e lo dicono i dettagli.
-export const MIX_SIDE_TILES = 4;
+// Il disegno della terza domanda: pile di monete, 100 in tutto (src/site/coin-piles.ts). Hanno una pila
+// loro le quattro categorie più grandi; le altre pubblicate stanno insieme in «Altre pensioni», che somma
+// solo importi pubblicati (calcolo del portale). Una categoria non pubblicata non ha pila: non è uno
+// zero, e lo dicono i dettagli. Fino al 14 dicembre 2026 erano tasselli in proporzione: nelle letture
+// alla cieca le pile sono state capite al primo colpo da 12 lettori su 14.
+export const MIX_PILES = 5;
 
-// Una categoria, o più d'una per «Altre pensioni» (src/site/treemap.ts).
-export type MixTile = TreemapTile<SpendingCategory>;
-export type MixTiles = TreemapTiles<SpendingCategory>;
+// Una categoria, o più d'una per «Altre pensioni».
+export type MixPile = CoinPile<SpendingCategory>;
 
-export function mixTiles(mix: MixFigures): MixTiles | null {
+export function mixPiles(mix: MixFigures): readonly MixPile[] | null {
   const published = SPENDING_CATEGORIES.flatMap(category => {
     const value = mix.values[category];
     return value !== null && value > 0 ? [{ key: category, value }] : [];
   });
-  return treemapTiles(published, Math.max(mix.total, mix.covered), MIX_SIDE_TILES);
+  return coinPiles(published, Math.max(mix.total, mix.covered), MIX_PILES);
 }
 
 // --- Domanda 4: beneficiari per 100 occupati, quattro paesi -----------------------------------------
@@ -354,7 +353,7 @@ function historyTexts(t: Translate, words: PensionsWords, history: HistoryFigure
   };
 }
 
-function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, tiles: MixTiles): Record<string, string> {
+function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, piles: readonly MixPile[]): Record<string, string> {
   const labels = categoryLabels(t);
   const names = tileLabels(t);
   const missing = SPENDING_CATEGORIES.filter(category => mix.values[category] === null);
@@ -364,38 +363,32 @@ function mixTexts(t: Translate, words: PensionsWords, mix: MixFigures, tiles: Mi
     mix.rest === 0
       ? t`Le ${SPENDING_CATEGORIES.length - missing.length} categorie disponibili sommano il totale.`
       : t`La differenza fra il totale e la somma degli importi pubblicati è ${words.preciseMoney(mix.rest)}.`;
-  // Il nome sul tassello: la categoria, o «Altre pensioni» per quelle sommate (i loro nomi e importi
+  // Il nome sotto la pila: la categoria, o «Altre pensioni» per quelle sommate (i loro nomi e importi
   // sono nella tabella dei dettagli).
-  const shortName = (tile: MixTile): string => {
-    const [only] = tile.keys;
-    return only !== undefined && tile.keys.length === 1 ? names[only] : t`Altre pensioni`;
+  const shortName = (pile: MixPile): string => {
+    const [only] = pile.keys;
+    return only !== undefined && pile.keys.length === 1 ? names[only] : t`Altre pensioni`;
   };
-  // Sui tasselli le cifre sono nude: l'unità è scritta una volta sopra il riquadro, come sugli assi.
   const bare = (value: number): string => words.one.format(value / 1_000_000_000);
-  // I tasselli troppo bassi per il loro nome: lo dice la riga sotto il disegno.
-  const key = treemapKey(t, tiles, { name: shortName, money: words.money, longMoney: words.longMoney, bare });
+  // «70,2 €»: le monete di una pila, cioè gli euro ogni 100 di pensioni, con un decimale.
+  const coins = (pile: MixPile): string => t`${words.one.format(pile.coins)}\u00a0€`;
+  const [lead] = piles;
   const texts: Record<string, string> = {
     "pens-mix-label": t`La parte più grande delle pensioni, ${mix.year}`,
-    "pens-mix-value": `${words.one.format((tiles.lead.value / mix.total) * 100)}%`,
+    "pens-mix-value": lead === undefined ? "" : coins(lead),
     // La divisione è scritta per intero, così «calcolo» ha il suo conto accanto; le note di Eurostat
     // dell'anno seguono in due o tre parole.
     "pens-mix-note": [
-      t`Percentuale calcolata da questo sito: ${words.longMoney(tiles.lead.value)} su ${bare(mix.total)}.`,
+      t`ogni 100\u00a0euro di pensioni. Calcolo di questo sito: ${words.longMoney(lead?.value ?? 0)} su ${bare(mix.total)}.`,
       ...flags.map(flag => dataFlagSentence(t, flag))
     ].join(" "),
     "pens-mix-sum-note": `${reconciliation} ${t`Somma e differenza sono calcoli del portale.`}`,
-    "pens-mix-missing-note": missingNote,
-    "pens-mix-total-value": words.longMoney(mix.total),
-    "pens-mix-lead-name": shortName(tiles.lead),
-    // Il tassello più grande porta l'unità per esteso; gli altri, e il nome sotto la colonna, la cifra.
-    "pens-mix-lead-value": words.longMoney(tiles.lead.value),
-    "pens-mix-key": key.text,
-    "pens-mix-key-value": key.value
+    "pens-mix-missing-note": missingNote
   };
-  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
-    const tile = tiles.side[index];
-    texts[`pens-mix-side-${String(index + 1)}-name`] = tile === undefined ? "" : shortName(tile);
-    texts[`pens-mix-side-${String(index + 1)}-value`] = tile === undefined ? "" : words.money(tile.value);
+  for (let index = 0; index < MIX_PILES; index += 1) {
+    const pile = piles[index];
+    texts[`pens-pile-${String(index + 1)}-name`] = pile === undefined ? "" : shortName(pile);
+    texts[`pens-pile-${String(index + 1)}-value`] = pile === undefined ? "" : coins(pile);
   }
   return texts;
 }
@@ -504,13 +497,13 @@ export function pensionsTexts(t: Translate, locale: string, data: PensionsSnapsh
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
-  const tiles = mix === null ? null : mixTiles(mix);
-  if (lead === null || weight === null || history === null || mix === null || tiles === null || people === null || funding === null) return null;
+  const piles = mix === null ? null : mixPiles(mix);
+  if (lead === null || weight === null || history === null || mix === null || piles === null || people === null || funding === null) return null;
   return {
     "pens-lead": lead,
     ...weightTexts(t, words, weight),
     ...historyTexts(t, words, history),
-    ...mixTexts(t, words, mix, tiles),
+    ...mixTexts(t, words, mix, piles),
     ...peopleTexts(t, locale, words, people),
     ...fundingTexts(t, words, funding)
   };
@@ -527,8 +520,7 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   const mix = mixFigures(data);
   const people = peopleFigures(data);
   const funding = fundingFigures(data);
-  const tiles = mix === null ? null : mixTiles(mix);
-  if (weight === null || mix === null || tiles === null || people === null || funding === null) return null;
+  if (weight === null || mix === null || people === null || funding === null) return null;
   // Domanda 1: i due punti sulla stessa scala da zero, e il tratto fra i due. Il tratto comincia dove
   // sta il punto più basso ed è largo la differenza fra le due posizioni già arrotondate, così combacia
   // con i due punti.
@@ -538,8 +530,6 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
     "pens-weight-gap-start": widthStyle(strip.gapStart),
     "pens-weight-gap": widthStyle(strip.gap)
   };
-  // Domanda 3: il tassello più grande è largo quanto la sua parte della base; la colonna prende il resto.
-  widths["pens-mix-lead"] = widthStyle(barWidths([tiles.lead.value], tiles.base)[0] ?? 0);
   // Domanda 4: una barra per paese sulla scala da 0 a 100 persone che lavorano.
   for (const [index, row] of people.rows.entries()) {
     const fill = scaleBarWidth(row.perHundred, 100);
@@ -560,38 +550,31 @@ export function pensionsWidths(data: PensionsSnapshot): Readonly<Record<string, 
   return widths;
 }
 
-// Le altezze dei tasselli della colonna, per nome di data-lead-height: la parte di ciascuno di quello
-// che resta dopo il tassello più grande. Un tassello che non c'è vale zero ed è nascosto dalla classe.
+// Le altezze delle pile, per nome di data-lead-height: le monete di ciascuna per lo spessore di una
+// moneta. Una pila che non c'è vale zero ed è nascosta dalla classe.
 export function pensionsHeights(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const mix = mixFigures(data);
-  const tiles = mix === null ? null : mixTiles(mix);
-  if (tiles === null) return null;
+  const piles = mix === null ? null : mixPiles(mix);
+  if (piles === null) return null;
   const heights: Record<string, string> = {};
-  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
-    const tile = tiles.side[index];
-    heights[`pens-mix-side-${String(index + 1)}`] = widthStyle(tile === undefined ? 0 : (barWidths([sideShare(tiles, tile)], 100)[0] ?? 0));
-  }
+  for (let index = 0; index < MIX_PILES; index += 1) heights[`pens-pile-${String(index + 1)}`] = pileHeight(piles[index]?.coins ?? 0);
   return heights;
 }
 
 // Le classi che dipendono dai dati, per nome di data-lead-class: il blocco dell'Italia in primario (la
-// risposta) e gli altri paesi in grigio; i tasselli della colonna, nascosti se non ci sono e senza nome
-// dentro se sono troppo bassi per contenerlo.
+// risposta) e gli altri paesi in grigio; le pile, la più grande in primario, nascoste se non ci sono.
 export function pensionsClasses(data: PensionsSnapshot): Readonly<Record<string, string>> | null {
   const weight = weightFigures(data);
   const people = peopleFigures(data);
   const mix = mixFigures(data);
-  const tiles = mix === null ? null : mixTiles(mix);
-  if (weight === null || people === null || tiles === null) return null;
+  const piles = mix === null ? null : mixPiles(mix);
+  if (weight === null || people === null || piles === null) return null;
   const classes: Record<string, string> = { "pens-weight-strip": pairBarsClass(weight.italy, weight.eu) };
   people.rows.forEach((row, index) => {
     classes[`pens-people-${String(index + 1)}`] = row.geo === "IT" ? "scale-bar is-answer" : "scale-bar";
   });
-  for (let index = 0; index < MIX_SIDE_TILES; index += 1) {
-    const tile = tiles.side[index];
-    classes[`pens-mix-side-${String(index + 1)}`] =
-      tile === undefined ? "treemap-tile is-missing-row" : `treemap-tile${tileNamed(tiles, tile) ? "" : " is-unnamed"}`;
-  }
+  for (let index = 0; index < MIX_PILES; index += 1)
+    classes[`pens-pile-${String(index + 1)}`] = piles[index] === undefined ? "coin-stack is-missing-row" : `coin-stack${index === 0 ? " is-answer" : ""}`;
   return classes;
 }
 

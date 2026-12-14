@@ -59,16 +59,16 @@ void test("ogni altezza dichiarata in LEAD_HEIGHTS è usata nelle due lingue, e 
   for (const page of ["pensioni.html", "en/pensioni.html"]) {
     const html = readPage(page);
     const lang = pageLanguage(page);
-    const height = /data-lead-height="pens-mix-side-1" style="height:([\d.]+)%"/.exec(html)?.[1];
-    assert.ok(height, `${page}: l'altezza del primo tassello della colonna`);
-    const written = `data-lead-height="pens-mix-side-1" style="height:${height}%"`;
+    const height = /data-lead-height="pens-pile-2" style="height:(calc\([\d.]+ \* var\(--coin\)\))"/.exec(html)?.[1];
+    assert.ok(height, `${page}: l'altezza della seconda pila`);
+    const written = `data-lead-height="pens-pile-2" style="height:${height}"`;
     assert.equal(
-      withLeads(html.replace(written, 'data-lead-height="pens-mix-side-1" style="height:1%"'), lang),
+      withLeads(html.replace(written, 'data-lead-height="pens-pile-2" style="height:1%"'), lang),
       html,
       `${page}: l'altezza torna quella dello snapshot`
     );
-    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="pens-mix-side-1"'), lang), /data-lead-height senza style/);
-    assert.throws(() => withLeads(html.replace('data-lead-height="pens-mix-side-1"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
+    assert.throws(() => withLeads(html.replace(written, 'data-lead-height="pens-pile-2"'), lang), /data-lead-height senza style/);
+    assert.throws(() => withLeads(html.replace('data-lead-height="pens-pile-2"', 'data-lead-height="senza-voce"'), lang), /senza voce in LEAD_HEIGHTS/);
   }
 });
 
