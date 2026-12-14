@@ -1397,13 +1397,16 @@ export const EN: Readonly<Record<string, string>> = {
   "Comprende i redditi da {0} incluso fino a zero escluso.": "It contains incomes from {0} included up to zero excluded.",
   "Comprende i redditi oltre {0} e fino a {1} incluso.": "It contains incomes over {0} and up to {1} included.",
   "Questo non è un importo: scrivi solo cifre, per esempio 40000 oppure −1500.": "This is not an amount: type digits only, for example 40000 or −1500.",
-  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.": "Amounts go down to cents at most, two digits after the decimal point: type for example 40000.",
+  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 40000.":
+    "Amounts go down to cents at most, two digits after the decimal point: type for example 40000.",
   "Questo non è un importo: scrivi solo cifre, per esempio 150000 oppure −5000.": "This is not an amount: type digits only, for example 150000 or −5000.",
-  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.": "Amounts go down to cents at most, two digits after the decimal point: type for example 150000.",
+  "Si arriva al massimo ai centesimi, due cifre dopo la virgola: scrivi per esempio 150000.":
+    "Amounts go down to cents at most, two digits after the decimal point: type for example 150000.",
   "Fascia più ampia: {0}": "Wider band: {0}",
   "{0} = PIL": "{0} = GDP",
   "Classe ufficiale «{0}»": "Official class “{0}”",
-  "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe ufficiale «{0}», dentro la fascia più ampia {1}.": "100 taxpayers in order of reported income: the official class “{0}” is highlighted, inside the wider band {1}.",
+  "100 contribuenti in ordine di reddito dichiarato: è evidenziata la classe ufficiale «{0}», dentro la fascia più ampia {1}.":
+    "100 taxpayers in order of reported income: the official class “{0}” is highlighted, inside the wider band {1}.",
   "Non è stato possibile caricare le classi MEF: la ricerca non è disponibile. Ricarica la pagina per riprovare, oppure apri i file originali nei dettagli.":
     "The MEF classes could not be loaded: the search is not available. Reload the page to try again, or open the original files in the details.",
   // /le-mie-tasse sul modello A2 (src/site/taxes-model.ts, src/site/taxes-page.ts)
@@ -1880,8 +1883,20 @@ export const EN: Readonly<Record<string, string>> = {
   "Imposte di registro e di bollo": "Registration and stamp duties",
   "In media, su tutti gli acquisti": "On average, across all purchases",
   Benzina: "Petrol",
-  "Nel {0}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, circa {1} restano nel carrello.":
-    "In {0}, of 100 euros a company spends on an employee on the average wage, about {1} are left in the basket.",
+  "Nel {0}, di 100 euro spesi da un’azienda per un dipendente con lo stipendio medio, {1} arrivano in busta paga e circa {2} restano nel carrello in beni e servizi.":
+    "In {0}, of 100 euros a company spends on an employee on the average wage, {1} reach the payslip and about {2} are left in the basket as goods and services.",
+  "{0} è quello che spende l’azienda: lo stipendio lordo più {1} di contributi che versa lei.":
+    "{0} is what the company spends: gross pay plus {1} of contributions it pays itself.",
+  "{0} è lo stipendio lordo, quello del contratto: i {1} di contributi dell’azienda non ne fanno parte.":
+    "{0} is gross pay, the figure in the contract: the company’s {1} of contributions are not part of it.",
+  "{0} arrivano in busta paga: dal lordo escono {1} di contributi del dipendente e {2} di imposta sul reddito.":
+    "{0} reaches the payslip: {1} of employee contributions and {2} of income tax come out of gross pay.",
+  "Spendendo tutti i {0} netti, {1} sono IVA e accise dentro i prezzi: restano beni e servizi per circa {2}.":
+    "Spending all {0} of take-home pay, {1} is VAT and excise inside prices: what remains is about {2} of goods and services.",
+  "Caso modello Eurostat, {0}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro.":
+    "Eurostat model case, {0}: a single person without children on the average wage, who spends all take-home pay in the average basket. Figures rounded to the euro.",
+  "Caso modello Eurostat, {0}: una persona single senza figli con lo stipendio medio, che spende tutto il netto nel paniere medio. Cifre arrotondate all’euro; il netto comprende {1} di piccoli trasferimenti.":
+    "Eurostat model case, {0}: a single person without children on the average wage, who spends all take-home pay in the average basket. Figures rounded to the euro; take-home pay includes {1} of small transfers.",
   "Senza arrotondare le uscite, i beni nel carrello sono {0} su 100.": "Without rounding the outflows, the goods in the basket are {0} per 100.",
   "Contributi versati dall’azienda": "Contributions paid by the company",
   "Contributi versati dal dipendente": "Contributions paid by the employee",

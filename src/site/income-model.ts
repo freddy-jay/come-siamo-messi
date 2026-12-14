@@ -530,9 +530,7 @@ export function placementText(t: Translate, locale: string, data: IncomeSnapshot
           known: indices => publishedCount(data, indices)
         });
   const names =
-    range === null
-      ? { band: "", official: "", description: "" }
-      : placeLabels(t, value => words.integer.format(value), words.money, range, place.band.label);
+    range === null ? { band: "", official: "", description: "" } : placeLabels(t, value => words.integer.format(value), words.money, range, place.band.label);
   const limits: readonly [string, string] | null =
     lower !== null && upper !== null && lower >= 0 && upper > lower ? [t`${words.money(lower)} escluso`, t`${words.money(upper)} incluso`] : null;
   const classes = t`È una delle ${data.bands.length} classi, cioè gruppi di importo, in cui il fisco conta i redditi.`;

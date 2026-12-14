@@ -3049,11 +3049,23 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
    tappe, ognuna su un binario largo 100 euro (.journey-track): a sinistra quello che resta
    (.journey-keep), a destra le uscite già tolte, ognuna sempre nello stesso punto del binario, così i
    100 euro di partenza non si perdono e si vede dove va ogni euro. L'uscita appena tolta è tratteggiata
-   in primario come il suo campione nella riga sopra il binario (.journey-swatch); quelle tolte prima
-   restano tratteggiate in grigio. Il carrello, l'ultima tappa, è la risposta. Lunghezze sulla stessa
-   scala da 0 a 100 in ogni tappa: i pezzi di un binario sommano a 100. */
+   nel colore del suo tipo come il suo campione nella riga sopra il binario (.journey-swatch); quelle
+   tolte prima sono spazio smorzato, senza tratteggio: si tratteggia solo quello che cambia rispetto
+   alla tappa di prima. Il carrello, l'ultima tappa, è la risposta. Lunghezze sulla stessa scala da 0 a
+   100 in ogni tappa: i pezzi di un binario sommano a 100. I quattro bottoni sopra il disegno (Azienda,
+   Lordo, Netto, Acquisti; .journey-picker, una variante di .view-switch) scelgono una tappa: la tappa
+   scelta ha il fondo e il filo di sinistra della scelta (.is-picked), e una frase sola la spiega. */
+.journey-picker { margin: 16px 0 8px; }
+.journey-picker button { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+.journey-pick-notes { margin: 0 0 12px; display: grid; font-size: 15px; line-height: 22px; }
+.journey-pick-notes > * { grid-area: 1 / 1; margin: 0; }
+/* Le quattro frasi stanno tutte nella stessa cella: quelle nascoste tengono il posto della più lunga,
+   così il disegno sotto non salta quando si cambia tappa. Restano fuori dal lettore di schermo. */
+.journey-pick-notes > [hidden] { display: block; visibility: hidden; }
+.journey-case-note { margin: 0; color: var(--ink-secondary); font-size: 13px; line-height: 18px; }
 .journey-flow { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.journey-stage { min-width: 0; }
+.journey-stage { min-width: 0; margin-inline: -8px; padding: 6px 8px; border-radius: var(--radius); }
+.journey-stage.is-picked { background: var(--surface-soft); box-shadow: inset 0 0 0 2px var(--selected); }
 .journey-stage-head { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 15px; line-height: 20px; }
 .journey-stage-name { font-weight: 700; }
 .journey-stage-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -3062,7 +3074,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .journey-track { height: 28px; display: flex; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; background: var(--track-fill); }
 .journey-keep { flex: none; background: var(--aggregate-grey); }
 .journey-stage.is-answer .journey-keep { background: var(--primary); }
-.journey-piece { position: relative; flex: none; border-left: 2px solid var(--card); background: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, transparent 1.5px 6px); }
+.journey-piece { position: relative; flex: none; border-left: 2px solid var(--card); background: transparent; }
 .journey-piece.is-new, .journey-swatch { background: repeating-linear-gradient(135deg, var(--tone, var(--primary)) 0 2px, transparent 2px 6px); box-shadow: inset 0 0 0 2px var(--tone, var(--primary)); }
 .journey-outs { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 2px; color: var(--ink-secondary); font-size: 14px; line-height: 20px; }
 .journey-out { display: flex; align-items: baseline; gap: 6px; }
@@ -3071,7 +3083,7 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
 .journey-ticks { margin-top: 2px; display: flex; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 16px; font-variant-numeric: tabular-nums; }
 .journey-ticks > span { flex: none; }
 .journey-tick { display: flex; justify-content: center; white-space: nowrap; }
-.journey-flow { margin-bottom: 20px; }
+.journey-flow { margin-bottom: 12px; }
 .journey-replay-row { margin: 16px 0 0; }
 .journey-replay-row[hidden] { display: none; }
 .journey-track, .journey-keep, .journey-piece, .journey-swatch { print-color-adjust: exact; }
@@ -3100,7 +3112,14 @@ main:has([aria-busy="true"]) { min-height: 100vh; }
   .journey-flow[data-reveal="in"] > .journey-stage:nth-child(2) .journey-piece.is-new { animation-delay: calc(1 * var(--journey-step) + .1s); }
   .journey-flow[data-reveal="in"] > .journey-stage:nth-child(3) .journey-piece.is-new { animation-delay: calc(2 * var(--journey-step) + .1s); }
   .journey-flow[data-reveal="in"] > .journey-stage:nth-child(4) .journey-piece.is-new { animation-delay: calc(3 * var(--journey-step) + .1s); }
+  /* «Rivedi il viaggio» rifà solo il distacco: il pezzo che esce è per un attimo grigio, poi torna
+     tratteggiato. Niente sparisce e niente cambia lunghezza. */
+  .journey-piece.is-new::after { content: ""; position: absolute; inset: 0; background: var(--aggregate-grey); opacity: 0; }
+  .journey-flow[data-replay="on"] .journey-piece.is-new::after { animation: journey-split .5s var(--ease-out) both; }
+  .journey-flow[data-replay="on"] > .journey-stage:nth-child(3) .journey-piece.is-new::after { animation-delay: var(--journey-step); }
+  .journey-flow[data-replay="on"] > .journey-stage:nth-child(4) .journey-piece.is-new::after { animation-delay: calc(2 * var(--journey-step)); }
 }
+@keyframes journey-split { from { opacity: 1; } to { opacity: 0; } }
 
 /* Gruppo B (/debito-pubblico, /pensioni), 14 dicembre 2026.
    Le linee di riferimento sulle due barre (.scale-bars.has-marks): la barra dell'Italia resta piena fino
